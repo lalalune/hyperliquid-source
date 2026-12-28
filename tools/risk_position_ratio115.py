@@ -1728,6 +1728,7 @@ def spec_run(case, locs, floor, m=frozenset()):
     result = ratio * factor
     out[0:8] = (1).to_bytes(8, "little")
     out[8:16] = struct.pack("<d", result)
+    if len(case.blk[:16]) != 16: raise ValueError('strict-slice-assign: value must be exactly 16 bytes')
     out[0x10:0x20] = case.blk[:16]
     if "no_blk_tail" not in m:
         out[0x20:0x24] = case.blk[16:20]
