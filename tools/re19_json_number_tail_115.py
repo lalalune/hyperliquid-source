@@ -419,6 +419,20 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 3 and window[pos + 1] & 3 == 1 and window[pos + 1] & 0x78 == 0x78
+            and window[pos + 2] == 0x62):
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("vpcmpistrm", ("x", reg), rm,
+                      w=(8 if vex_w else 4) if False else (32 if vex_l else 16), cc=vex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1260,6 +1274,92 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vpcmpistrm":
+            first = self.xmm[row.a[1]]
+            if row.b[0] == "x":
+                second = self.xmm[row.b[1]]
+            else:
+                second = self.memory.read(self.address(row.b), 16)
+            imm = row.target
+            size = 2 if imm & 1 else 1
+            signed = bool(imm & 2)
+            def elems(value, count):
+                out = []
+                for i in range(count):
+                    lane = (value >> (8 * size * i)) & ((1 << (8 * size)) - 1)
+                    if signed and lane & (1 << (8 * size - 1)):
+                        lane -= 1 << (8 * size)
+                    out.append(lane)
+                return out
+            if False:
+                len_first = min(abs(self.regs[0] & 0xFFFFFFFF
+                                    if self.regs[0] < (1 << 31)
+                                    else self.regs[0] - (1 << 32)), 16)
+                len_second = min(abs(self.regs[2] & 0xFFFFFFFF
+                                     if self.regs[2] < (1 << 31)
+                                     else self.regs[2] - (1 << 32)), 16)
+            else:
+                def implicit_len(value):
+                    for i in range(16 // size):
+                        if not (value >> (8 * size * i)) & ((1 << (8 * size)) - 1):
+                            return i * size
+                    return 16
+                len_first = implicit_len(first)
+                len_second = implicit_len(second)
+            count_first = len_first // size
+            count_second = len_second // size
+            a_vals = elems(first, 16 // size)
+            b_vals = elems(second, 16 // size)
+            aggregation = (imm >> 2) & 3
+            res = 0
+            for i in range(16 // size):
+                if aggregation == 0:
+                    hit = i < count_second and any(
+                        a_vals[j] == b_vals[i] for j in range(count_first))
+                elif aggregation == 1:
+                    hit = i < count_second and any(
+                        a_vals[j] <= b_vals[i] <= a_vals[j + 1]
+                        for j in range(0, count_first - 1, 2))
+                elif aggregation == 2:
+                    hit = (i < count_first and i < count_second
+                           and a_vals[i] == b_vals[i])
+                else:
+                    hit = (count_first > 0
+                           and i + count_first <= count_second
+                           and a_vals[:count_first]
+                           == b_vals[i:i + count_first])
+                if hit:
+                    res |= 1 << i
+            polarity = (imm >> 4) & 3
+            valid = (1 << count_second) - 1
+            if polarity == 1:
+                res = ~res & ((1 << (16 // size)) - 1)
+            elif polarity == 2:
+                res &= valid
+            elif polarity == 3:
+                res = ~res & valid
+            self.cf = bool(res)
+            self.zf = len_second < 16
+            self.sf = len_first < 16
+            self.of = self.af = self.pf = False
+            if True:
+                if imm & 0x40:
+                    mask_value = res
+                else:
+                    mask_value = 0
+                    for i in range(16 // size):
+                        if res >> i & 1:
+                            mask_value |= ((1 << (8 * size)) - 1) << (8 * size * i)
+                self.xmm[0] = mask_value
+                ymm = getattr(self, "ymm", None)
+                if ymm is not None:
+                    ymm[0] = mask_value
+            else:
+                if res:
+                    indexes = [i for i in range(16 // size) if res >> i & 1]
+                    self.regs[1] = indexes[-1] if imm & 0x40 else indexes[0]
+                else:
+                    self.regs[1] = 16
         else:
             self.step_vector(row, op)
         return row.next
