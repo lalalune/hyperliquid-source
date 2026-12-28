@@ -13,6 +13,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-map-owner'
@@ -261,7 +281,7 @@ def _pin(data,site,expected,label):
     # could match the wrong bytes or record a bad label.
     if type(data) is not bytes or type(site) is not int or type(expected) is not str or type(label) is not str:
         raise ValueError('_pin requires exact bytes data, int site and str expected/label')
-    raw=read(data,site,len(bytes.fromhex(expected)))[1]
+    raw=read(data,site,len(_fromhex_strict(expected)))[1]
     if raw.hex()!=expected:
         raise ValueError(f'{label} changed')
     return hex(site)
@@ -348,14 +368,14 @@ def handle_census(data):
     body=read(data,CONSUMER,CONSUMER_END-CONSUMER)[1]
     census={}
     for name,(hexpat,expected) in HANDLE_CENSUS.items():
-        pat=bytes.fromhex(hexpat);sites=[];index=body.find(pat)
+        pat=_fromhex_strict(hexpat);sites=[];index=body.find(pat)
         while index!=-1:
             sites.append(CONSUMER+index);index=body.find(pat,index+1)
         if sites!=expected:
             raise ValueError(f'handle census {name} changed')
         census[name]=[hex(s) for s in sites]
     for hexpat in HEIGHT_STORE_PATTERNS:
-        if body.find(bytes.fromhex(hexpat))!=-1:
+        if body.find(_fromhex_strict(hexpat))!=-1:
             raise ValueError('consumer height store census changed')
     census['height_stores']=[]
     census['total_accesses']=sum(len(v) for v in census.values() if isinstance(v,list))
@@ -428,13 +448,13 @@ def collect_layout_census(data):
     body=read(data,COLLECT,COLLECT_END-COLLECT)[1]
     out={}
     for name,hexpat in COLLECT_COUNT_PATTERNS.items():
-        pat=bytes.fromhex(hexpat);sites=[];index=body.find(pat)
+        pat=_fromhex_strict(hexpat);sites=[];index=body.find(pat)
         while index!=-1:
             sites.append(COLLECT+index);index=body.find(pat,index+1)
         out[name]=[hex(s) for s in sites]
     children=[]
     for hexpat in COLLECT_CHILD_PATTERNS:
-        pat=bytes.fromhex(hexpat);index=body.find(pat)
+        pat=_fromhex_strict(hexpat);index=body.find(pat)
         while index!=-1:
             children.append(COLLECT+index);index=body.find(pat,index+1)
     out['child_accesses']=[hex(s) for s in sorted(set(children))]
