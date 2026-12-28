@@ -12,6 +12,17 @@ readelf output is parsed and the binary is never executed. Standard library only
     python3 tools/asset_decimal_scale_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import os
@@ -802,15 +813,15 @@ def generate(out, case_count=24000):
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     image = load_image()
-    tables = {target: decode_range(image, *image.exact_fde(target)) for target in TARGETS}
+    tables = strict_dict_comp(((target), (decode_range(image, *image.exact_fde(target)))) for target in (TARGETS))
     harness = Harness(image)
     rows = []
     named = named_cases()
     total = check_stream(harness, named, rows)
     total += check_stream(harness, stream_cases(case_count), rows, every=240)
     seen = set(harness.machine.seen)
-    reached = {target: sum(1 for row in tables[target] if row.va in seen) for target in TARGETS}
-    sizes = {target: image.exact_fde(target) for target in TARGETS}
+    reached = strict_dict_comp(((target), (sum(1 for row in tables[target] if row.va in seen))) for target in (TARGETS))
+    sizes = strict_dict_comp(((target), (image.exact_fde(target))) for target in (TARGETS))
     for target in TARGETS:
         if reached[target] != len(tables[target]) and target != POW:
             missing = [hex(row.va) for row in tables[target] if row.va not in seen]
@@ -828,7 +839,7 @@ def generate(out, case_count=24000):
                "instructions_total": sum(len(tables[t]) for t in TARGETS)}
     write_rows(out / "cases-sample.tsv", ("body", "case", "result"), rows)
     write_rows(out / "controls.tsv", ("kind", "name", "state", "note"), controls)
-    by_name = {NAMES[t]: t for t in TARGETS}
+    by_name = strict_dict_comp(((NAMES[t]), (t)) for t in (TARGETS))
     unexplained = [(n, v) for n, v, _, _ in survivors if (by_name[n], v) not in EQUIVALENT]
     if unexplained or len(EQUIVALENT) != len(survivors):
         raise EvidenceError("edited bytes that no case notices and no reason covers: %r" % unexplained)
