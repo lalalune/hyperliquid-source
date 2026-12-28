@@ -113,3 +113,25 @@ class WeightedComparisonTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ReadPositiveLengthTests(unittest.TestCase):
+    def test_zero_length_refused(self):
+        # AST-extract read with a stubbed section table: a
+        # zero length passed containment and attested a
+        # truncated or empty extent. It must refuse; a positive
+        # read still works.
+        import ast as _ast
+        src = (Path(__file__).resolve().parents[1] / "tools" / "weighted_comparison_static.py").read_text()
+        nodes = [n for n in _ast.parse(src).body
+                 if isinstance(n, _ast.FunctionDef) and n.name in ("read",)]
+        ns = {"sections": lambda data: [
+            {"type": 1, "flags": 2, "address": 0, "offset": 0,
+              "size": 0x100, "name": ".text"}],
+            "require": lambda c, m: (_ for _ in ()).throw(ValueError(m)) if not c else None,
+            "U64": (1 << 64) - 1}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]), "weighted_comparison_static.py", "exec"), ns)
+        self.assertEqual(ns["read"](b"\x01\x02\x03\x04", 0, 2)[1], b"\x01\x02")
+        for n in (0,):
+            with self.assertRaises(ValueError):
+                ns["read"](b"\x01\x02\x03\x04", 0, n)
