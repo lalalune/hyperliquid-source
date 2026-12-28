@@ -17,6 +17,17 @@ This tool:
    the final cursor / depth state, the order in which the drop glue frees a tree, and a no-leak check;
 4. proves that wrong reconstructions, corrupted images and out-of-range inputs are rejected.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import bisect
 import hashlib
@@ -1411,7 +1422,7 @@ def enc(rng, s):
     if t == 'ext':
         n = len(s[2])
         if n in (1, 2, 4, 8, 16) and rng.below(2):
-            return bytes([0xd4 + n.bit_length() - 1, s[1]]) + s[2]
+            return bytes([0xd4 + strict_bit_length((n)) - 1, s[1]]) + s[2]
         return enc_len(rng, n, ((0xc7, 1, 256), (0xc8, 2, 65536), (0xc9, 4, 1 << 32))) + bytes([s[1]]) + s[2]
     if t == 'arr':
         n = len(s[1])
