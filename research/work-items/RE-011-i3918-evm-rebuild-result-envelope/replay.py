@@ -31,11 +31,11 @@ def compare(label, replacement=None):
     d.mkdir(exist_ok=True)
     lib = source
     if replacement:
-        (d / 'lib.rs').write_text(source.read_text())
+        (d / 'lib.rs').write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
         old, new = replacement
-        body = envelope.read_text()
+        body = envelope.read_text(encoding="utf-8")
         assert body.count(old) == 1, old
-        (d / 'envelope.rs').write_text(body.replace(old, new))
+        (d / 'envelope.rs').write_text(body.replace(old, new), encoding="utf-8")
         lib = d / 'lib.rs'
     rlib = d / 'libnode115_read_precompile_result.rlib'
     run(['rustc', '--edition=2021', '--crate-type=rlib', '--crate-name=node115_read_precompile_result', '-C', 'opt-level=3', str(lib), '-o', str(rlib)])
@@ -69,5 +69,5 @@ report = {
     'results': results,
     'limits': 'Helper-stubbed static comparison; no target execution, raw-byte identity, native ABI or helper closure claim.'
 }
-(WORK / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
+(WORK / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8")
 print(json.dumps(report, indent=2))
