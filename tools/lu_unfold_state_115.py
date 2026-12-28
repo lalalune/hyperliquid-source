@@ -188,6 +188,10 @@ SIP_MOVABS = (0x1564667, 0x1564676, 0x1564685, 0x1564694)  # v0, v2, v1, v3
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    if va < 0 or size < 0 or va + size > 1 << 64:
+        # A negative size is not a short read: the slice below
+        # would wrap to nearly the whole section.
+        raise ValueError('read va/size outside the native u64 span')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
