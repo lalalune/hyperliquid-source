@@ -927,7 +927,7 @@ def digest(obs):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--out', required=True)
     args = ap.parse_args(argv)
     total, bad, controls, detected = generate(args.out)
