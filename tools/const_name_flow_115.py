@@ -13,6 +13,17 @@ the specification are then perturbed to show the comparison can fail. No disasse
 executed. Standard library only.
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import argparse
 import bisect
 import fractions
@@ -1170,10 +1181,10 @@ class Machine:
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
-                self.put(row.a, width, source.bit_length() - 1)
+                self.put(row.a, width, strict_bit_length((source)) - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
-            count = 8 * width - source.bit_length()
+            count = 8 * width - strict_bit_length((source))
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
