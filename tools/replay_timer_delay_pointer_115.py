@@ -36,6 +36,8 @@ def _pinned(name, expected):
 
 
 def decode_window(body, start, end):
+    if type(body) is not bytes or type(start) is not int or type(end) is not int or start < 0 or end < start or len(body) != end - start:
+        raise ValueError('decode window requires exact bytes body and a non-negative exact int window matching its length')
     insns = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in insns) != end - start:
         raise ValueError(f'incomplete instruction decode for {start:#x}..{end:#x}')
