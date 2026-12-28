@@ -43,7 +43,7 @@ def inputs(args):
             "Cargo.lock": "0ecb88bf5af23ace1f1f621b542d7afecbf35e23b7509f10325d5d5cf51e8928"}.items():
         get(origin/rel, sha)
     lock = get(HERE/"Cargo.lock", "87069612078792fd588fd3622f99ff4d93dfc7a280cba478a9a52ce5691d169d")
-    old = tomllib.loads((origin/"Cargo.lock").read_text())
+    old = tomllib.loads((origin/"Cargo.lock").read_text(encoding="utf-8"))
     new = tomllib.loads(lock.decode())
     assert old.keys() == new.keys()
     assert len(old["package"]) == len(new["package"])
