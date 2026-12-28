@@ -55,23 +55,39 @@ U64_MAX = 0xFFFFFFFFFFFFFFFF
 ABORTED_MEMORY_LIMIT = 0x70A  # code byte 0x0a (kAborted), subcode byte 0x07
 
 
+def _exact(value, name, mask=None):
+    # Native code/count words: a bool aliases 0/1, an int
+    # subclass masks through its own __and__, and a float/str
+    # crashes raw instead of refusing (cf. varint_encode's
+    # exact-int guard below).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value if mask is None else value & mask
+
+
 def _nonnull(value):
     """A pointer field against null (test reg,reg / cmpq $0x0): None
     and an integer whose low 64 bits are zero are null."""
-    if isinstance(value, int):
+    if type(value) is int:
         return value & U64_MAX != 0
+    # Opaque non-numeric tokens stay live, but a bool/float or
+    # int-subclass spelling is a numeric word, not a pointer:
+    # True read non-null, False/0.0 spelled the null qword.
+    if isinstance(value, (bool, float, complex)) \
+            or isinstance(value, int):
+        raise ValueError("pointer field must be an exact integer")
     return value is not None
 
 
 def _code(status):
     """The code byte at Status+0: the caller loads and compares it
     with movzbl / cmpb, so the subcode byte at +1 is not part of it."""
-    return status.code & 0xFF
+    return _exact(status.code, "status code", 0xFF)
 
 
 def _bump_tag(owner):
     """addq $0x1,0x8(owner)."""
-    owner["count8"] = (owner.get("count8", 0) + 1) & U64_MAX
+    owner["count8"] = (_exact(owner.get("count8", 0), "count8") + 1) & U64_MAX
 
 
 class Status:
@@ -108,7 +124,7 @@ def status_move(dst, src):
 
 def status_build(code, msg):
     """Status builder 0x61cf670: Status{code, code2=0, msg}."""
-    return Status(code, 0, msg)
+    return Status(_exact(code, "status code"), 0, msg)
 
 
 def varint_encode(value):
