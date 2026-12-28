@@ -110,6 +110,12 @@ def arena_allocate(arena, size, slow):
         return arena.end
     # The slow window is read only on this arm; on the fast arm it
     # stays unread, callable or not.
-    if not callable(slow):
+    try:
+        is_callable = callable(slow)
+        if is_callable:
+            slow.__call__
+    except Exception:
+        is_callable = False
+    if not is_callable:
         raise ValueError("slow window must be callable")
     return slow(size, 0)
