@@ -97,5 +97,31 @@ class CheckpointLifecycleTests(unittest.TestCase):
                 self.assertFalse(output.exists())
 
 
+
+class MappingAllocatedSectionTests(unittest.TestCase):
+    def test_non_allocated_section_does_not_host_read(self):
+        # AST-extract mapping with a stubbed section table: a
+        # non-allocated (exec-only) section is not loaded, so its
+        # file bytes must not answer a VA read; the allocated
+        # spelling of the same section still does.
+        import ast as _ast
+        src = (Path(__file__).resolve().parents[1] / "tools" / "checkpoint_lifecycle_static.py").read_text()
+        nodes = [n for n in _ast.parse(src).body
+                 if isinstance(n, _ast.FunctionDef) and n.name == "mapping"]
+        self.assertEqual(len(nodes), 1)
+        for flags, ok in [(4, False), (0, False), (6, True)]:
+            ns = {"sections": lambda data, f=flags: [
+                {"type": 1, "flags": f, "address": 0x1000,
+                  "offset": 0, "size": 4, "name": ".text"}],
+                "require": lambda c, m: (_ for _ in ()).throw(ValueError(m)) if not c else None}
+            exec(compile(_ast.Module(body=nodes, type_ignores=[]), "checkpoint_lifecycle_static.py", "exec"), ns)
+            read = ns["mapping"](b"\x01\x02\x03\x04")[1]
+            if ok:
+                self.assertEqual(read(0x1000, 2)[1], b"\x01\x02")
+            else:
+                with self.assertRaises(ValueError):
+                    read(0x1000, 2)
+
+
 if __name__ == '__main__':
     unittest.main()
