@@ -11,7 +11,7 @@ if not __debug__:
     raise RuntimeError('assertions required')
 here = Path(__file__).resolve().parent
 probe = here.parent / 'RE-002-i3929-p01-clap-parser-help'
-obj = json.loads((here / 'object.json').read_text())
+obj = json.loads((here / 'object.json').read_text(encoding="utf-8"))
 node = Path('artifacts/node/115/hl-node')
 digest = sha256(node.read_bytes()).hexdigest()
 assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -21,19 +21,19 @@ section = elf.get_section_by_name
 base = 0x165bcd0
 fill = obj['fill']
 raw = bytes.fromhex(fill['code'])
-records = json.loads((probe / 'census.json').read_text())['records']
+records = json.loads((probe / 'census.json').read_text(encoding="utf-8"))['records']
 prior, = [r for r in records if r['start'] == base]
 assert prior['source_symbol'] == fill['symbol']
 assert sha256(raw).hexdigest() == prior['source_body_sha256']
 assert [(o, k, a) for o, k, a, _ in fill['reloc']] == [
     (r['offset'], r['kind'], r['addend']) for r in prior['relocations']]
 assert len(fill['reloc']) == 64 and len(raw) == 4057
-windows = json.loads(Path('research/catalogue/byte-coverage.json').read_text())['windows']
+windows = json.loads(Path('research/catalogue/byte-coverage.json').read_text(encoding="utf-8"))['windows']
 owners = {w['start']: w for w in windows if w['target'] == 'node115'}
 assert owners[base]['target_body_sha256'] == prior['target_body_sha256']
 assert prior['raw_equal_bytes'] == 3807
 fde = {}
-for line in Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]:
+for line in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]:
     cols = line.split()
     fde[int(cols[0], 16)] = (int(cols[2]), int(cols[4], 16))
 
