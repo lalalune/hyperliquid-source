@@ -78,7 +78,7 @@ script = work / "place.ld"
 script.write_text("SECTIONS {\n" + "".join(
     f' .s{va:x} 0x{va:x} : {{ *("{name}") }}\n' for va, name in sorted(layout.items()))
     + " .text 0x6700000 : { *(.text*) }\n .got : { *(.got) }\n"
-      " /DISCARD/ : { *(.eh_frame*) }\n}\n")
+      " /DISCARD/ : { *(.eh_frame*) }\n}\n", encoding="utf-8")
 subprocess.run([lld, "-flavor", "gnu", "-shared", "-T", script, work / "family.o",
                 "-o", work / "family.so"], check=True)
 linked = ELFFile(open(work / "family.so", "rb"))
