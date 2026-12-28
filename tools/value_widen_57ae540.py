@@ -107,7 +107,10 @@ def widen(inp, out):
     # the slot it yields, and a bytearray subclass can drop the
     # output stores through __setitem__, reporting a conversion
     # that never landed.
-    if type(inp) not in (bytes, bytearray, memoryview):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if (type(inp) is not bytes and type(inp) is not bytearray and type(inp) is not memoryview):
         raise ValueError("input slot must be a byte buffer")
     if type(inp) is memoryview and (inp.ndim != 1
                                     or not inp.c_contiguous):
@@ -118,7 +121,7 @@ def widen(inp, out):
         # value.
         raise ValueError("input slot must be a byte buffer")
     inp = bytes(inp)
-    if type(out) not in (bytearray, memoryview):
+    if (type(out) is not bytearray and type(out) is not memoryview):
         raise ValueError("output slot must be a writable byte buffer")
     if type(out) is memoryview and (out.ndim != 1
                                     or not out.c_contiguous):
