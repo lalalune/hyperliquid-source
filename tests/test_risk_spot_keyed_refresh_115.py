@@ -64,6 +64,8 @@ class SpotKeyedRefresh115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-spot-keyed-refresh/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-spot-keyed-refresh/README.md', 'research/work-items/RE-007-node115-risk-spot-keyed-refresh/bodies.bin', 'research/work-items/RE-007-node115-risk-spot-keyed-refresh/comparison.txt', 'research/work-items/RE-007-node115-risk-spot-keyed-refresh/packet.json', 'research/work-items/RE-007-node115-risk-spot-keyed-refresh/records.json', 'research/work-items/RE-007-node115-risk-spot-keyed-refresh/register.py', 'research/work-items/RE-007-node115-risk-spot-keyed-refresh/target-disassembly.txt', 'research/work-items/RE-007-node115-risk-spot-keyed-refresh/verify.py', 'src/node115-risk-spot-keyed-refresh/Cargo.lock', 'src/node115-risk-spot-keyed-refresh/Cargo.toml', 'src/node115-risk-spot-keyed-refresh/README.md', 'src/node115-risk-spot-keyed-refresh/main.rs', 'tests/test_risk_spot_keyed_refresh_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 10)
         for digest, name in rows:
