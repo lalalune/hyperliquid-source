@@ -10,6 +10,14 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Connection work at 0x2aa59f0 and 0x2aa7750
+
+The [two specializations](../RE-012-i3927-connection-work-drop/README.md)
+add 46 direct sites. Both [decoders](connection-work.log) agree on
+8,648 sites in 895 functions. Of 2,363 targets, 431 are counted,
+1,928 have other registrations and four lack windows (51,545 bytes).
+The four are 0x2e1b6b0, 0x55ea030, 0x5acfd40 and 0x5ad0110.
+
 ## Suspended startup at 0x2aa1170 and 0x2c8d400
 
 The [two placements](../RE-012-i3927-suspended-startup/README.md)

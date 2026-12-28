@@ -1,0 +1,12 @@
+Linux x86-64 node #115, #3927 connection work cleanups. Base e47790fa776269f0448fb2a12dfd4602b1f83222. Static only.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 675776, different bytes in fields 0, filled rows 2274, rebuild equal to the target 860, recorded addresses 3768, rows 16722, rows without a type 1206, windows 860, windows without a finding 860
+types: 2 4771, 22 16, 23 8, 4 5626, 41 442, 42 3, 9 4650, None 1206
+reached: .bss 14, .data 310, .data.rel.ro 1710, .plt 683, .rodata 2415, .text 11224, import 342, thread-local 24
+global symbols: 107, at two addresses: none
+functions reached: 2017, without a window at the snapshot: 9 (58243 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 500, .data.rel.ro without a data window 3, .rodata with a data window 946
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

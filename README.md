@@ -59,7 +59,7 @@ The published #115 code catalogue leaves **6,363,407 bytes** outside raw equalit
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 67 of 102 | **66%** |
-| Node code matched | 30.7 of 33.0 MB | **93%** |
+| Node code matched | 30.7 of 33.1 MB | **93%** |
 | All code matched, including libraries | 79.0 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 3 of 23 | 13% |
@@ -95,7 +95,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,700 of 1,756 | 2,693 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,353 | 3,405 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **55%** | 858 of 929 | 1,231 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **55%** | 860 of 931 | 1,234 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -251,7 +251,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [858 of 893 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [6 of 2,363 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Six methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [860 of 895 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [4 of 2,363 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Six methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |
