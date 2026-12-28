@@ -72,6 +72,17 @@ Assumptions recorded explicitly:
     empty one) as the group's elements.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 MASK64 = (1 << 64) - 1
 SENTINEL = 0x400000
 SPECIAL_CAP = 20
@@ -131,7 +142,7 @@ def accumulate(acc, elt):
             raise ValueError("element is missing field %s" % field)
     # Validate every leaf field and accumulator qword before any
     # counter write, so a refusal leaves the block untouched.
-    vals = {f: u64(elt[f]) for f in LEAF_FIELDS}
+    vals = strict_dict_comp(((f), (u64(elt[f]))) for f in (LEAF_FIELDS))
     cur = {k: u64(acc[k]) for k in
            ("f88", "f90", "f98", "fa0", "fa8", "fb0", "fb8", "fc0")}
     acc["f88"] = u64(cur["f88"] + vals["f10"])
