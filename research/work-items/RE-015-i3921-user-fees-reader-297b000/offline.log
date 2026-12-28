@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+
+running 8 tests
+test reader::tests::absent_row_still_has_rates_and_fifteen_dates ... ok
+test reader::tests::active_trial_uses_its_own_rates_and_utc_midnight ... ok
+test reader::tests::compact_maps_quote_decimals_and_ninety_days_across_leap_day ... ok
+test reader::tests::non_quote_credit_needs_no_metadata_and_early_dates_clamp ... ok
+test reader::tests::quote_without_token_metadata_panics - should panic ... ok
+test reader::tests::staking_takes_last_tier_through_equality ... ok
+test reader::tests::tree_maps_unsigned_escrow_and_owned_link ... ok
+test reader::tests::trial_date_overflow_panics - should panic ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x297b000..0x297b758 (1880 bytes)
+node panic site 0x64768d8 l1/src/spot_meta.rs line 119
+node panic site 0x63fc130 chrono/src/naive/date/mod.rs line 1909
+22 RELA records, 7 GOT targets, 2122 constant bytes verified
+raw reader sha256 d495319958a1fedfa0b7fecd5d46b0094acb1f5034fb76fa5ec36b3b6a46a7c2
+before placement 84/1880 differing bytes +0x7c +0x7d +0x7e +0x7f +0x8b +0x8c +0x8d +0xbf
+RELA placement 0/1880 differing bytes
+placed sha256 8831098aaa77c5b520643ebe8f528831a055fac17562dbdc5c1908dea4e8a407
+opcode control 1/1880 differing bytes +0x7b
+destination control 1/1880 differing bytes +0x7c
+PASS  exact reader, 2/2 corruptions rejected
