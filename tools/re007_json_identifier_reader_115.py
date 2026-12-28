@@ -208,6 +208,9 @@ class Machine(base.Machine):
                 self.put(ins.rm, r, size)
             elif op == 'bt':
                 self.cf = bool((self.get(ins.rm, size) >> (regs[ins.reg] % (8 * size))) & 1)
+                # BT defines CF only; OF/SF/ZF are undefined (Intel SDM),
+                # so poison them instead of keeping stale values.
+                self.of = self.sf = self.zf = None
             elif op == 'mov':
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
@@ -234,6 +237,8 @@ class Machine(base.Machine):
                                 else 1 << (8 * size - 1))
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
+                if op not in ('jb', 'jae') and None in (self.zf, self.sf, self.of):
+                    raise Reject('jcc %s reads flag undefined after bt at 0x%x' % (op, pc))
                 le = self.zf or (self.sf != self.of)
                 take = {'je': self.zf, 'jne': not self.zf, 'jb': self.cf, 'jae': not self.cf,
                         'jbe': self.cf or self.zf, 'ja': not (self.cf or self.zf),
