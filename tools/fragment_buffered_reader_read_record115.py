@@ -201,6 +201,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 
 def _require_fields(*names):
@@ -481,13 +501,13 @@ def make_try_read_fragment(script):
         entry = script[pos[0]]
         pos[0] += 1
         if entry.get("buffer_after") is not None:
-            reader.buffer = bytes.fromhex(entry["buffer_after"])
+            reader.buffer = _fromhex_strict(entry["buffer_after"])
         if entry.get("end_offset_after") is not None:
             reader.end_of_buffer_offset = entry["end_offset_after"]
         if "recycled" in entry:
             reader.recycled = entry["recycled"]
         if entry.get("ok"):
-            fragment[0] = bytes.fromhex(entry.get("fragment", ""))
+            fragment[0] = _fromhex_strict(entry.get("fragment", ""))
             frag_type[0] = entry["type"] & 0xFFFFFFFF
             drop_size[0] = entry.get("drop_size", 0)
             return True
@@ -732,7 +752,7 @@ def _fail(type=None, drop_size=None, type_untouched=False, **kw):
 
 
 def _as_bytes(v):
-    return v if isinstance(v, bytes) else bytes.fromhex(v)
+    return v if isinstance(v, bytes) else _fromhex_strict(v)
 
 
 def _run_scenario(p):
