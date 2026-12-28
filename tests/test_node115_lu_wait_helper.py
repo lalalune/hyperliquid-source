@@ -99,6 +99,8 @@ class TestWaitHelper(unittest.TestCase):
             self.assertEqual(site + 5 + rel, 0x63bf680)
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-wait-helper/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_wait_helper.py', '../../../tests/test_node115_lu_wait_helper_identity.py', '../../../tools/node115_lu_wait_helper.py', 'EVIDENCE.md', 'README.md', 'records.json', 'wt_acct.hex', 'wt_acct.objdump.txt', 'wt_entry.hex', 'wt_entry.objdump.txt', 'wt_exit.hex', 'wt_exit.objdump.txt', 'wt_slow.hex', 'wt_slow.objdump.txt', 'wt_spin.hex', 'wt_spin.objdump.txt'])
         man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
         self.assertEqual(len([l for l in man if l.strip()]),16)
         for line in man:
