@@ -217,6 +217,7 @@ def byte_walk_model(records):
 
 def equality_mask(a, b):
     """MOVD zero-fill + PCMPEQB + PAND + PMOVMSKB, for the observed load offsets."""
+    require(type(a) is bytes and type(b) is bytes, 'Expected complete records')
     require(len(a) == len(b) == 32, 'Expected complete records')
     first = [0xff if x == y else 0 for x, y in zip(a[:16], b[:16])]
     tail = [0xff if x == y else 0 for x, y in zip(a[16:20], b[16:20])] + [0xff] * 12
