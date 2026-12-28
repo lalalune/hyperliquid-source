@@ -20,6 +20,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -76,7 +95,7 @@ class Image:
         self.relative, self.symbolic = {}, {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
-            off, info, add = struct.unpack_from('<QQq', data, rd['offset'] + i * 24)
+            off, info, add = _unpack_from_strict('<QQq', data, rd['offset'] + i * 24)
             if info & 0xffffffff == 8:
                 self.relative[off] = add
             else:
@@ -110,7 +129,7 @@ class Image:
             _entsize = struct.unpack_from('<H', self.data, 58)[0]
             if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
                 raise ValueError('invalid ELF section header table')
-            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            _sh_link = _unpack_from_strict('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
             if _sh_link >= len(_secs) or _secs[_sh_link]['type'] != 3:
                 raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
             dynstr = _secs[_sh_link]
@@ -118,7 +137,7 @@ class Image:
             dynstr = self.by_name['.dynstr']
         if index < 0 or (index + 1) * 24 > dynsym['size']:
             raise ValueError('dynamic symbol index outside .dynsym')
-        name = struct.unpack_from('<I', self.data, dynsym['offset'] + 24 * index)[0]
+        name = _unpack_from_strict('<I', self.data, dynsym['offset'] + 24 * index)[0]
         if name >= dynstr['size']:
             raise ValueError('dynamic symbol name outside string table')
         start = dynstr['offset'] + name
@@ -178,7 +197,7 @@ def decode(img, va):
             scale, idx, bs = 1 << (sib >> 6), (sib >> 3 & 7) | X << 3, sib & 7
             index = None if idx == 4 else idx
             if bs == 5 and mod == 0:
-                base, disp = None, struct.unpack_from('<i', b, p)[0]
+                base, disp = None, _unpack_from_strict('<i', b, p)[0]
                 p += 4
             else:
                 base = bs | B << 3
@@ -188,13 +207,13 @@ def decode(img, va):
             base = rm | B << 3
         if rip or (mod == 0 and rm == 4 and base is None):
             if rip:
-                disp = struct.unpack_from('<i', b, p)[0]
+                disp = _unpack_from_strict('<i', b, p)[0]
                 p += 4
         elif mod == 1:
             disp = sx(b[p], 8)
             p += 1
         elif mod == 2:
-            disp = struct.unpack_from('<i', b, p)[0]
+            disp = _unpack_from_strict('<i', b, p)[0]
             p += 4
         else:
             disp = 0
