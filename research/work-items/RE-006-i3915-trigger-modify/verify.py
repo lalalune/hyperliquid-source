@@ -125,15 +125,15 @@ def main():
                  main=[dict(at=hex(f),size=len(fde_body(image,f)),sha256=hashlib.sha256(fde_body(image,f)).hexdigest())
                        for f in (*SWEPT,0x58fc770,0x58e0280)])
     if a.no_mutations:
-        if a.save: VECTORS.write_text(text)
+        if a.save: VECTORS.write_text(text, encoding="utf-8")
         print("vectors",records["vectors"]); return
     records["mutations"]=mutations(image)
     body=json.dumps(records,indent=1,sort_keys=True)+"\n"
     if a.save:
-        VECTORS.write_text(text); (HERE/"records.json").write_text(body)
-        (HERE/"replay.log").write_text("\n".join(log)+"\n"+"\n".join(f"{v:#x}" for v in sorted(hit))+"\n")
+        VECTORS.write_text(text, encoding="utf-8"); (HERE/"records.json").write_text(body, encoding="utf-8")
+        (HERE/"replay.log").write_text("\n".join(log)+"\n"+"\n".join(f"{v:#x}" for v in sorted(hit))+"\n", encoding="utf-8")
     else:
-        require(VECTORS.read_text()==text,"vector drift"); require((HERE/"records.json").read_text()==body,"record drift")
+        require(VECTORS.read_text(encoding="utf-8")==text,"vector drift"); require((HERE/"records.json").read_text(encoding="utf-8")==body,"record drift")
     print("ok",records["vectors"])
 
 
