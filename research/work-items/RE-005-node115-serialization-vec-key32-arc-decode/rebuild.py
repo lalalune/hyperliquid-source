@@ -59,15 +59,15 @@ def build_variant(units: int = 16, inline_helper: bool = True) -> dict:
         shutil.copytree(BASE_HARNESS, h)
         if inline_helper:
             blib = h / 'bincode_fork/src/lib.rs'
-            bs = blib.read_text()
+            bs = blib.read_text(encoding="utf-8")
             idx = bs.index('impl<T: Decode> Decode for Vec<T>')
             end_idx = bs.index('impl Decode for [u8; 20]', idx)
-            bs = bs[:idx] + (HERE / 'harness/vec_decode_patch.rs').read_text() + bs[end_idx:]
-            blib.write_text(bs)
+            bs = bs[:idx] + (HERE / 'harness/vec_decode_patch.rs').read_text(encoding="utf-8") + bs[end_idx:]
+            blib.write_text(bs, encoding="utf-8")
         tlib = h / 'types_crate/src/lib.rs'
-        tlib.write_text(tlib.read_text() + (HERE / 'harness/key_arc40_patch.rs').read_text())
+        tlib.write_text(tlib.read_text(encoding="utf-8") + (HERE / 'harness/key_arc40_patch.rs').read_text(encoding="utf-8"), encoding="utf-8")
         m = h / 'app/src/main.rs'
-        ms = m.read_text()
+        ms = m.read_text(encoding="utf-8")
         ms = ms.replace('pub fn drops(a: Vec<Arcs16>,', 'pub fn drops(k40: Vec<KeyArc40Dir>, a: Vec<Arcs16>,')
         ms = ms.replace('drop(a);', 'drop(k40); println!("k"); drop(a);')
         ms = ms.replace('black_box(grow_host as *const ());', 'black_box(grow_host as *const ()); black_box(grow_host_40 as *const ());')
@@ -75,7 +75,7 @@ def build_variant(units: int = 16, inline_helper: bool = True) -> dict:
             'let _ = black_box(<Vec<Arcs16Dir> as Decode>::decode(&mut dec));',
             'let _ = black_box(<Vec<Arcs16Dir> as Decode>::decode(&mut dec));\n    let _ = black_box(<Vec<KeyArc40Dir> as Decode>::decode(&mut dec));',
         )
-        m.write_text(ms)
+        m.write_text(ms, encoding="utf-8")
         env = dict(os.environ, CARGO_TARGET_DIR=f'{tmp}/t', RUSTFLAGS='-C save-temps', CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units))
         subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--manifest-path', str(h / 'Cargo.toml')],
                        env=env, check=True, capture_output=True, text=True)
@@ -131,7 +131,7 @@ def report(data, secs, rows, fn):
 
 
 def committed():
-    return json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    return json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
 
 
 def check_committed(data, secs, rows, rec, blob):
@@ -175,7 +175,7 @@ def main():
     fn = build_variant(units=16, inline_helper=True)
     rec, blob = report(data, secs, rows, fn)
     if a.write:
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
         (HERE / 'bodies.bin').write_bytes(blob)
     old, old_blob = committed()
     check(rec['records'][0]['source_body_sha256'] == old['records'][0]['source_body_sha256'] and blob == old_blob,
