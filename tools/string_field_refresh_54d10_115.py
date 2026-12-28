@@ -95,6 +95,11 @@ def _check(value, name):
             raise ValueError(f"{name}: short value needs no capacity")
         if data is None:
             raise ValueError(f"{name}: short value needs a buffer")
+        # MAX_SHORT is the inline buffer's pinned 15 bytes: a
+        # rebound limit admitted short values it cannot hold.
+        if type(globals().get("MAX_SHORT")) is not int or \
+                globals().get("MAX_SHORT") != 15:
+            raise ValueError("MAX_SHORT constant is not pinned")
         if len(data) > MAX_SHORT:
             raise ValueError(f"{name}: short value over 15 bytes")
 
