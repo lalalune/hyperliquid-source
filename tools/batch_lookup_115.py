@@ -136,7 +136,9 @@ def pair_index(ptr, begin):
     diff = (ptr - begin) & MASK64
     if diff >> 63:
         diff -= 1 << 64
-    return (diff >> 3) & MASK64
+    if diff < 0 or diff % 8:
+        raise ValueError("pointer is not an aligned pair-array slot")
+    return diff >> 3
 
 
 def pair_address(pairs, index):
