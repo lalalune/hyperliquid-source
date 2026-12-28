@@ -176,6 +176,8 @@ def sections(data):
         if end < 0:
             raise ValueError('unterminated section name in .shstrtab')
         name = data[str_off + name_off:end].decode()
+        if name and name in out:
+            raise ValueError('duplicate section name %r' % name)
         out[name] = {'addr': addr, 'offset': off, 'size': size}
     return out
 
