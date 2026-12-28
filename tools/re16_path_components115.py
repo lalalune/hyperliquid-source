@@ -19,6 +19,17 @@ the two panic slots are stubs that stop the run).  Each case is compared with th
 reconstructions, flipped code bytes, a corrupted input binary, an out-of-range address) must all be caught.
 Names (Components, as_path, next_back) are inferences from the standard-library shape, not proven by any string.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -371,7 +382,7 @@ def run_case(m, image, case, sites, mut=frozenset()):
 def panic_matches(res, want, sites):
     if "panic" not in res or not isinstance(want, Panic):
         return False
-    loc = {n: l for n, _, _, l in sites}[want.site]
+    loc = strict_dict_comp(((n), (l)) for n, _, _, l in (sites))[want.site]
     if res["panic"] == "unreachable":
         return want.site == "next_back_unreachable"
     return res["regs"][3] == loc and (not want.args or res["regs"][:3] == tuple(want.args))
