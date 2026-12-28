@@ -157,7 +157,7 @@ def fde_extent(data):
 
 
 def caller_attribution(data):
-    closure = json.loads((ROOT / "research/work-items/RE-008-node115-consensus-closure/records.json").read_text())
+    closure = json.loads((ROOT / "research/work-items/RE-008-node115-consensus-closure/records.json").read_text(encoding="utf-8"))
     locations = {}
     for fl in closure["files"]:
         for line in fl["locations"]:
@@ -237,11 +237,11 @@ def build():
         fde=fde_extent(data),
     )
     assert {c["name"]: c["source_length"] for c in record["controls"]} == EXPECTED_CONTROLS
-    (HERE / "rebuilt.hex").write_text(body.hex() + "\n")
+    (HERE / "rebuilt.hex").write_text(body.hex() + "\n", encoding="utf-8")
     (HERE / "target.objdump").write_text(subprocess.check_output([
-        "objdump", "-d", "--start-address=0x5a5ba50", "--stop-address=0x5a5bacb", str(TARGET)], text=True))
+        "objdump", "-d", "--start-address=0x5a5ba50", "--stop-address=0x5a5bacb", str(TARGET)], text=True), encoding="utf-8")
     (HERE / "candidate.objdump").write_text(subprocess.check_output([
-        "objdump", "-d", "--disassemble=" + sym, str(OUT / "candidate/release/composite-drop-5a5ba50")], text=True))
+        "objdump", "-d", "--disassemble=" + sym, str(OUT / "candidate/release/composite-drop-5a5ba50")], text=True), encoding="utf-8")
     version = subprocess.run(["rustc", "+1.95.0", "-V"], capture_output=True, text=True).stdout.strip()
     doc = dict(target_sha256=TARGET_SHA256, component="consensus",
                status="negative-extent-mismatch-no-registration", toolchain=version,
@@ -249,16 +249,16 @@ def build():
                      "repository path dependencies; tokio sync only; lto=thin; opt-level=3; "
                      "overflow-checks; candidate codegen-units=2; -Wl,--emit-relocs (link-time only)",
                record=record)
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(cmp, indent=2))
 
 
 def check():
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     rec = doc["record"]
     data = target_data()
     target = va_bytes(data, START, END - START)
-    body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+    body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding="utf-8"))
     assert doc["target_sha256"] == TARGET_SHA256
     assert doc["status"] == "negative-extent-mismatch-no-registration"
     assert (rec["start"], rec["end"], rec["source_length"]) == (START, END, 128)
