@@ -131,7 +131,7 @@ def window(index, record, image, parents):
 def register(image, stored):
     """Register library generics that no other packet holds. Own-type bodies are only recorded."""
     path, index_path = ROOT / SHARD, ROOT / 'research/byte-windows.json'
-    shard = json.loads(path.read_text()) if path.exists() else dict(schema_version=1, windows=[])
+    shard = json.loads(path.read_text(encoding="utf-8")) if path.exists() else dict(schema_version=1, windows=[])
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     taken = sorted((w['start'], w['end']) for w in base.load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
@@ -142,13 +142,13 @@ def register(image, stored):
         if free and not base.own(record['symbol']):
             added.append(window(index, record, image, parents[record['start']]))
     shard['windows'] += added
-    path.write_text(json.dumps(shard, separators=(',', ':')) + '\n')
-    index = json.loads(index_path.read_text())
+    path.write_text(json.dumps(shard, separators=(',', ':')) + '\n', encoding="utf-8")
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('bodies.bin', 'records.json'):
         index['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+    index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -167,12 +167,12 @@ def main():
         found, data = base.records(image, merged, b'')
         text = json.dumps(dict(target_sha256=base.SHA, records=found), separators=(',', ':')) + '\n'
         if args.write:
-            document.write_text(text)
+            document.write_text(text, encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
+            require(document.read_text(encoding="utf-8") == text and bodies.read_bytes() == data, 'build differs from stored result')
             print('build equals the stored result')
-    stored = json.loads(document.read_text())['records']
+    stored = json.loads(document.read_text(encoding="utf-8"))['records']
     print(json.dumps(base.measure(image, stored, bodies.read_bytes())))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
