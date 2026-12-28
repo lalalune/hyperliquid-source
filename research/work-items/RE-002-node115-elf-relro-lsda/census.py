@@ -191,7 +191,7 @@ def census(export=None):
     require(visited == owners.keys() and v == area.stop, 'missed LSDA boundary')
     slot_text = '\n'.join(slot_rows)+'\n'
     if export:
-        export.with_name('slots.tsv').write_text(slot_text)
+        export.with_name('slots.tsv').write_text(slot_text, encoding="utf-8")
     summary = dict(target_sha256=SHA, tables=len(tables), drop_tables=len(tables.keys() & slots.keys()),
                    adjacent_pairs=len(adjacent), examples=adjacent[:3], slots=len(slots),
                    slot_roles=Counter(x.split('\t')[2] for x in slot_rows[1:]),
@@ -209,7 +209,7 @@ if __name__ == '__main__':
         out.mkdir(parents=True, exist_ok=True)
         dest = out / 'sites.tsv'
     result, targets = census(dest)
-    require(result == json.loads((HERE / 'records.json').read_text()), 'census drift')
+    require(result == json.loads((HERE / 'records.json').read_text(encoding="utf-8")), 'census drift')
     print(HERE.name, SHA)
     for k in ('slots', 'tables', 'adjacent_pairs', 'slot_roles', 'unique_linked_pads', 'classes'):
         print(k, result[k])
@@ -220,4 +220,4 @@ if __name__ == '__main__':
     print('live unmatched', len(missing), 'of', len(targets),
           Counter('+'.join(sorted(targets[a])) for a in missing))
     if dest:
-        dest.with_name('unmatched.txt').write_text(''.join(f'{a:x}\n' for a in sorted(missing)))
+        dest.with_name('unmatched.txt').write_text(''.join(f'{a:x}\n' for a in sorted(missing)), encoding="utf-8")
