@@ -11,7 +11,7 @@ when a registry is unreadable or malformed -- a malformed registry is never
 a clean report.
 """
 import json, subprocess, sys
-from pathlib import PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 REG = 'research/byte-windows.json'
 DATA_REG = 'research/data-windows.json'
@@ -192,6 +192,14 @@ def main(argv):
             r = subprocess.run(['git', 'show', f'{rev}:{path}'],
                                capture_output=True)
             return r.stdout if r.returncode == 0 else None
+        # A shard path is contained lexically by _shards, but a
+        # symlinked shard (or index) resolving outside the worktree
+        # would be read from there: a clean outside file then
+        # reports no overlaps for windows the repository does not
+        # hold, where byte_progress.load_registry refuses the same
+        # escape. Judge the resolved file, as the reader does.
+        if not Path(path).resolve().is_relative_to(Path.cwd().resolve()):
+            raise _Unreadable(path)
         try:
             return open(path, 'rb').read()
         except FileNotFoundError:
