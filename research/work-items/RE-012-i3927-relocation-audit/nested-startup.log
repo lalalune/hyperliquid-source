@@ -1,0 +1,12 @@
+Linux x86-64 node #115, #3927 nested startup cleanup, inventory based on 2c6e9222e1 and relocation audit on 9003e6bdaa. Static only.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 671280, different bytes in fields 0, filled rows 2092, rebuild equal to the target 856, recorded addresses 3586, rows 16540, rows without a type 1206, windows 856, windows without a finding 856
+types: 2 4769, 22 16, 23 8, 4 5516, 41 442, 42 3, 9 4580, None 1206
+reached: .bss 14, .data 310, .data.rel.ro 1710, .plt 677, .rodata 2413, .text 11050, import 342, thread-local 24
+global symbols: 107, at two addresses: none
+functions reached: 1994, without a window at the snapshot: 13 (62739 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 500, .data.rel.ro without a data window 3, .rodata with a data window 944
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

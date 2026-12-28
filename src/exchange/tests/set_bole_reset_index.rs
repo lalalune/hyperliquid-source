@@ -2,6 +2,9 @@
 //! research/work-items/RE-010-node115-set-bole-reset-index/verify.py and
 //! research/work-items/RE-010-node115-set-bole-adl/verify.py.
 
+#[path = "support/bole_wire.rs"]
+mod bole_wire;
+use action_wire::user::nested::global::{DdAdl, DdRi, GlobalVote};
 use std::collections::BTreeMap;
 
 use exchange::action_dispatch::account_preparation::borrow_lend::Settings;
@@ -155,7 +158,14 @@ fn resets_match_the_target() {
                 seen[at] += 1;
 
                 let (mut voted_pools, mut voted) = (reserves(f[1]), users(f[2], large));
-                let vote = SetBole::ResetIndex { token: TOKEN, side };
+                let wire = GlobalVote::DD_ri(DdRi {
+                    t: TOKEN,
+                    s: f[0] == "0",
+                });
+                let BoleVote::Set(vote) = bole_wire::project(&wire) else {
+                    panic!("unexpected route")
+                };
+                assert_eq!(vote, SetBole::ResetIndex { token: TOKEN, side });
                 let reported = vote.apply(&mut settings(), spot, &mut voted_pools, &mut voted);
                 let want = match f[3] {
                     "17" => Ok(()),
@@ -197,10 +207,20 @@ fn write_offs_match_the_target() {
             let (pools_after, users_after) = (same(f[1], f[4]), same(f[2], f[5]));
             for large in [false, true] {
                 let (mut pools, mut held) = (reserves(f[1]), users(f[2], large));
-                let vote = SetBole::Adl {
-                    token: TOKEN,
-                    amount,
+                let wire = GlobalVote::DD_adl(DdAdl {
+                    t: TOKEN,
+                    w: amount,
+                });
+                let BoleVote::Set(vote) = bole_wire::project(&wire) else {
+                    panic!("unexpected route")
                 };
+                assert_eq!(
+                    vote,
+                    SetBole::Adl {
+                        token: TOKEN,
+                        amount
+                    }
+                );
                 let result = match vote.apply(&mut settings(), spot, &mut pools, &mut held) {
                     Ok(()) => "ok".into(),
                     Err(SetBoleError::AmountOutOfRange(value)) => format!("340:{value}"),

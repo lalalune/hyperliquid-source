@@ -1,0 +1,66 @@
+RE-001 #3906 / RE-002 #11364. Linux x86-64 node #115. Selected offline output.
+Local paths and dependency warnings omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+58b0a77b87d5cbdcbfb3f8f8412b5c1dbb7eebf6d69278c8fc775e26cd9a41e4  src/node115-base/src/l1_map.rs
+8053236d9c811698ba0fec411785e0712f0512d6abdf8e203ba412b71d5c9442  src/node115-base/src/l1_map_iter.rs
+c6ce3dbd89234e27803b351e3bcb3fbb98aee1624b082735813d01304f793541  src/node115-base/tests/l1_map_iter.rs
+    Finished `release` profile [optimized] target(s) in 3.05s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x2666c80 45 calls, 74 bytes and unwind equal, tree 0x239a3d0
+0x2666cd0 46 calls, 74 bytes and unwind equal, tree 0x239a3d0
+0x4e2a4e0 43 calls, 74 bytes and unwind equal, tree 0x514dc20
+0x4e2a530 43 calls, 74 bytes and unwind equal, tree 0x514dc20
+177 direct calls, 296 wrapper bytes, 1386 tree bytes, 12 fields, 4 source locations.
+Rejected three alternate row layouts. Four new Foundation unwind records.
+    Finished `release` profile [optimized] target(s) in 2.89s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x2666c80 45 calls, 74 bytes and unwind equal, tree 0x239a3d0
+0x2666cd0 46 calls, 74 bytes and unwind equal, tree 0x239a3d0
+0x4e2a4e0 43 calls, 74 bytes and unwind equal, tree 0x514dc20
+0x4e2a530 43 calls, 74 bytes and unwind equal, tree 0x514dc20
+177 direct calls, 296 wrapper bytes, 1386 tree bytes, 12 fields, 4 source locations.
+Rejected three alternate row layouts. Four new Foundation unwind records.
+    Finished `release` profile [optimized] target(s) in 3.09s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x2666c80 45 calls, 74 bytes and unwind equal, tree 0x239a3d0
+0x2666cd0 46 calls, 74 bytes and unwind equal, tree 0x239a3d0
+0x4e2a4e0 43 calls, 74 bytes and unwind equal, tree 0x514dc20
+0x4e2a530 43 calls, 74 bytes and unwind equal, tree 0x514dc20
+177 direct calls, 296 wrapper bytes, 1386 tree bytes, 12 fields, 4 source locations.
+Rejected three alternate row layouts. Four new Foundation unwind records.
+running 3 tests
+test wrapped_deque_crosses_the_seam_exactly_once ... ok
+test empty_singleton_and_multi_level_tree ... ok
+test before_and_after_tree_promotion ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node115-base default features 299 passed, 0 failed, 0 ignored
+test_cfa_padding (tests.test_foundation_next_back_115.NextBack.test_cfa_padding) ... ok
+test_length_and_content (tests.test_foundation_next_back_115.NextBack.test_length_and_content) ... ok
+test_missing_controls (tests.test_foundation_next_back_115.NextBack.test_missing_controls) ... ok
+test_missing_copy (tests.test_foundation_next_back_115.NextBack.test_missing_copy) ... ok
+test_replay (tests.test_foundation_next_back_115.NextBack.test_replay) ... ok
+test_same_length_controls_cannot_replace_match (tests.test_foundation_next_back_115.NextBack.test_same_length_controls_cannot_replace_match) ... ok
+test_wrong_helper (tests.test_foundation_next_back_115.NextBack.test_wrong_helper) ... ok
+test_wrong_source_line (tests.test_foundation_next_back_115.NextBack.test_wrong_source_line) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.249s
+
+OK
+5247 functions 4302998 bytes
+unwind Counter({'equal': 4995, 'unassessed': 252})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600

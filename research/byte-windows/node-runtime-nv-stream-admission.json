@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nv-stream-admission-5a89540",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94934336,
+      "end": 94934996,
+      "label": "NV stream admission before execution wait (0x5a89540)",
+      "source_kind": "Rust 1.95.0 ThinLTO, 17 observed relocation placements",
+      "boundary_basis": "Complete node #115 FDE, poll caller via GOT 0x64ebfd0, matching CIE, CFA, personality and LSDA",
+      "target_body_sha256": "e01056f1c1cdbbb3b8cb13297acb83edce71f295a2d358344fce41a179550cb7",
+      "evidence": "research/work-items/RE-012-i3927-nv-stream-admission/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-nv-stream-admission/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 660,
+        "body_sha256": "e01056f1c1cdbbb3b8cb13297acb83edce71f295a2d358344fce41a179550cb7"
+      }
+    }
+  ]
+}

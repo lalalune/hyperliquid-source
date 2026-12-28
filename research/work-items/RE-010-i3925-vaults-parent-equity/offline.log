@@ -1,0 +1,113 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -B parent.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x44aad40 0x44ab017
+FDE 0x44ab020 0x44ab49b
+FDE 0x44a9430 0x44a97af
+lifecycle 180 walks
+isolated_short 95 walks
+isolated_flag_loss 100 walks
+three_flag 100 walks
+saturation 9223372036854775804 10 -9223372036854775807 53 -> 53 reports 1
+saturation -9223372036854775806 -7 9223372036854775807 -22 -> -23 reports 1
+0x44aad69: 0x2 -> 0x3: rejected at 0x44aad40 on account order
+0x44ab16f: 0x2 -> 0x3: rejected at 0x44ab020 on account order
+0x44aad57: 0x8c -> 0x8d: rejected at 0x44aad40 on account order
+0x44ab158: 0x8c -> 0x8d: rejected at 0x44ab020 on account order
+d4a79ec4ef94e66aaac5c05c7bc3c23e9754ab9329030cfcbbbfebbff3e66da9  src/hl-node/tests/data/vault_parent_equity_115.tsv
+cargo +1.95.0 test --offline --locked -j3 --manifest-path src/hl-node/Cargo.toml --lib -- parent_vault_equity named_vault_relationships restored_vault_summaries
+running 3 tests
+test state_start::clock_tests::named_vault_relationships_and_stored_addresses_survive_the_local_checkpoint ... ok
+test user_vaults::trading_tests::parent_vault_equity_and_follower_use_direct_child_accounts ... ok
+test engine::vault_summaries_tests::restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 583 filtered out; finished in 107.55s
+
+python3 tools/run_tests.py --only tests/test_cloid_tracker_restore_115.py tests/test_node115_vault_equity_walk.py
+
+[1/2] test_cloid_tracker_restore_115.py
+test_manifest (test_cloid_tracker_restore_115.TrackerLog.test_manifest) ... ok
+test_states (test_cloid_tracker_restore_115.TrackerLog.test_states) ... ok
+test_replay_matches_log (test_cloid_tracker_restore_115.TrackerReplay.test_replay_matches_log) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.294s
+
+OK
+
+[2/2] test_node115_vault_equity_walk.py
+test_rows_rederive_from_target (test_node115_vault_equity_walk.VaultEquityWalk.test_rows_rederive_from_target) ... ok
+test_source_matches_and_wrong_walks_fail (test_node115_vault_equity_walk.VaultEquityWalk.test_source_matches_and_wrong_walks_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 192.474s
+
+OK
+
+Isolated unittest discovery: 2 files attempted; 0 failed.
+TMPDIR=/dev/shm/vaults3925/tmp cargo +1.95.0 test --offline --locked -j3 --manifest-path src/hl-node/Cargo.toml --lib -- vault sub_account subaccount ledgers state_start
+running 61 tests
+test block_actions::tests::a_multi_sig_user_has_no_vault_or_sub_account_among_its_members ... ok
+test block_actions::tests::builder_fees::a_builder_fee_of_a_vault_refuses_the_block ... ok
+test block_actions::tests::a_vault_address_reaches_the_lookup ... ok
+test block_actions::tests::an_unpaid_owner_pays_the_activation_fee_on_a_sub_account_spot_deposit ... ok
+test block_actions::tests::the_fields_of_vault_actions_reach_their_handlers ... ok
+test block_actions::tests::sub_accounts_info_nests_the_replies_of_each_sub_account ... ok
+test block_actions::tests::sub_account_creation_persists_only_the_successful_child_in_ust ... ok
+test block_actions::tests::a_key_acts_for_a_sub_account_of_its_account_from_the_next_block ... ok
+test block_actions::tests::the_fields_of_a_sub_account_spot_transfer_reach_its_handler ... ok
+test block_actions::tests::a_sub_account_has_the_fees_of_its_owner ... ok
+test block_actions::tests::sub_account_creation_checks_ust_before_volume_and_name ... ok
+test block_actions::tests::disable_trader::lookup_checks_the_source_and_at_most_two_leaders_before_sub_account_fallback ... ok
+test block_actions::tests::the_owner_moves_a_token_between_its_spot_balance_and_a_sub_account ... ok
+test fee_tiers::tests::sub_account_volume_counts_toward_the_owner_tier ... ok
+test block_actions::tests::the_fields_of_sub_account_actions_reach_their_handlers ... ok
+test block_actions::tests::sub_accounts2_lists_the_dexes_that_each_sub_account_uses ... ok
+test block_actions::tests::the_leader_acts_for_its_vault_on_the_first_dex ... ok
+test block_actions::tests::the_assets_of_an_action_for_a_vault_are_those_of_its_rows ... ok
+test ledgers::tests::a_trigger_client_id_tracker_entry_survives_a_round_trip ... ok
+test http_server::web_data::tests::vaults_are_answered_as_by_0x2b80e80 ... ok
+test block_actions::tests::moves_between_accounts_and_vaults_add_to_cum_ledger ... ok
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... ok
+test sub_accounts::tests::a_stored_owner_has_sub_accounts_of_its_own ... ok
+test sub_accounts::tests::an_isolated_balance_without_size_still_uses_the_dex ... ok
+test sub_accounts::tests::the_abstraction_byte_follows_the_class_and_the_exchange_flags ... ok
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test block_actions::tests::vaults_are_created_after_the_checks_of_node_115 ... ok
+test user_vaults::equities::tests::parent_vault_saturates_in_key_order_before_the_next_child ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_creations ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_transfers ... ok
+test state_start::clock_tests::named_vault_relationships_and_stored_addresses_survive_the_local_checkpoint ... ok
+test user_vaults::tests::out_of_range_block_time_preserves_vaults_and_spot_state ... ok
+test user_vaults::trading_tests::a_missing_trigger_child_refuses_the_block_before_cancelling ... ok
+test vault_address::tests::a_vault_takes_actions_of_its_leader_on_the_first_dex ... ok
+test vault_address::tests::the_checks_come_in_the_order_of_the_target ... ok
+test vault_address::tests::the_classes_cover_the_92_actions ... ok
+test user_vaults::trading_tests::vault_withdrawal_rejects_a_foreign_or_one_way_trigger_peer ... ok
+test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... ok
+test user_vaults::trading_tests::vault_equity_matches_node_115_with_cross_and_isolated_positions ... ok
+test user_vaults::trading_tests::parent_vault_equity_and_follower_use_direct_child_accounts ... ok
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test ledgers::tests::vault_relationship_tail_is_optional_and_canonical ... ok
+test l1_votes::registration::tests::a_decided_vote_leaves_the_ledgers_of_the_interpreted_code ... ok
+test state_start::clock_tests::precise_start_refuses_a_legacy_ledger_that_lost_the_initial_fraction ... ok
+test engine::leading_vaults_tests::restored_leading_vaults_filter_by_leader_and_closed_flag_in_key_order ... ok
+test state_start::clock_tests::precise_clocks_keep_the_original_whole_millisecond_format ... ok
+test engine::vault_summaries_cache_tests::vault_summaries_follow_the_startup_cache_the_count_rule_and_the_wall_clock ... ok
+test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
+test engine::user_vault_equities_tests::restored_user_vault_equities_apply_follower_weight_and_lockup ... ok
+test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... ok
+test engine::vault_summaries_tests::restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed ... ok
+test engine::vault_blocks_tests::vault_withdrawal_cancels_stored_children_across_restart ... ok
+test user_vaults::trading_tests::vaults_that_trade_match_the_handlers_of_node_115 ... ok
+test engine::vault_blocks_tests::vault_withdrawal_unlinks_the_surviving_trigger_peer_across_restart ... ok
+test engine::vault_blocks_tests::vault_withdrawal_removes_only_the_cancelled_triggers_client_mapping ... ok
+test engine::vault_blocks_tests::vaults_match_node_115_in_signed_blocks_with_a_restart_after_each ... ok
+test user_vaults::trading_tests::a_changed_digit_of_the_vectors_is_reported ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 527 filtered out; finished in 17.07s

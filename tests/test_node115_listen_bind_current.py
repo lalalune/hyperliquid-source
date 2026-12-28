@@ -42,7 +42,7 @@ class ListenBindCurrentTests(unittest.TestCase):
                 entry["source_body_sha256"],
             )
 
-    def test_registry_retains_extent_mismatch_mode(self):
+    def test_registry_retains_both_extent_mismatch_records(self):
         shard = json.loads((ROOT / "research/byte-windows/fp-node-runtime.json").read_text())
         windows = {
             window["start"]: window
@@ -55,6 +55,10 @@ class ListenBindCurrentTests(unittest.TestCase):
         self.assertEqual(set(windows), set(VERIFY.BIND))
         for pc, entry in zip(VERIFY.BIND, self.report["records"], strict=True):
             window = windows[pc]
+            self.assertNotIn("comparison_mode", window)
+            self.assertEqual(window["source"]["length"], window["end"] - pc)
+            self.assertEqual(window["evidence"], "research/work-items/RE-012-i3927-listener-bind-polls/records.json")
+            window = window["prior_candidate"]
             self.assertEqual(window["comparison_mode"], "extent-mismatch")
             self.assertEqual(window["evidence"], "research/work-items/RE-012-node115-listen-bind-current/records.json")
             self.assertEqual(window["source"]["path"], "research/work-items/RE-012-node115-listen-bind-current/rebuilt.bin")

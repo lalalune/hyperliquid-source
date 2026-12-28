@@ -1,0 +1,51 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3912-oracle-pretty-46b4230",
+   "label": "UnvalidatedReferenceOracleConfigChange pretty JSON writer, TT setting. Helper bodies not credited.",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 74138160,
+   "end": 74139059,
+   "target_body_sha256": "bd1ec5089d760138fd00b61e72d7a8941db3c27b340ee2d2f598c9d02fba8a6d",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-oracle-pretty-115/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 899,
+    "body_sha256": "bd1ec5089d760138fd00b61e72d7a8941db3c27b340ee2d2f598c9d02fba8a6d"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node #115 FDE. All 26 displacements calculated from #115 destinations. See prior_candidate for the unlinked object.",
+   "evidence": "research/work-items/RE-010-i3912-oracle-pretty-115/README.md",
+   "prior_candidate": {
+    "id": "node115-i3912-oracle-pretty-46b4230",
+    "label": "UnvalidatedReferenceOracleConfigChange pretty JSON writer, TT setting. Helper bodies not credited.",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 74138160,
+    "end": 74139059,
+    "target_body_sha256": "bd1ec5089d760138fd00b61e72d7a8941db3c27b340ee2d2f598c9d02fba8a6d",
+    "source": {
+     "path": "research/work-items/RE-001-i3914-oracle-pretty-46b4230/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 899,
+     "body_sha256": "fb0fbecc642d7104f11139765bc3dde03eebab80f1323ceaa935ff7023cecc4e"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 .text FDE with equal non-relocation code, CIE and resolved FDE, no LSDA.",
+    "evidence": "research/work-items/RE-001-i3914-oracle-pretty-46b4230/census.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3914-oracle-pretty-46b4230/census.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

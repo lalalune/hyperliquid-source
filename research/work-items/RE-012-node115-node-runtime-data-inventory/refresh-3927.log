@@ -1,0 +1,86 @@
+RE-012 #3927 node #115 | 1975fae88d4f with the shared message window
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6a5679530131ef199cfe34cf099cce9f5c00feac5680f80c159914e8f62a647b  research/work-items/RE-012-node115-node-runtime-function-inventory/inventory.tsv
+$ python3 -B research/work-items/RE-002-node115-data-objects/scan.py 4
+135440 ranges (127 without FDE), 955404 references, 19974 jump-table candidates, 4 undecoded bytes
+Original table with fresh reference cache (excerpt)
+FAIL: test_recompute_reproduces_stable_columns (test_node_runtime_data_inventory_115.NodeRuntimeDataInventoryTests.test_recompute_reproduces_stable_columns)
+AssertionError: Tuples differ: ('0x4337e8', '35', '.rodata', 'text, referenced', 'no') != ('0x4337e8', '35', '.rodata', 'text, referenced', 'yes')
+$ python3 -B research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py
+{
+ "exclusive": {
+  "bytes": 86248,
+  "differs_by_link_packets_bytes": 0,
+  "equal_by_link_packets_bytes": 0,
+  "equal_bytes": 38072,
+  "equal_objects": 143,
+  "objects": 1882,
+  "open_by_kind": {
+   "Rust vtable": 3600,
+   "binary data, referenced": 6158,
+   "constant loaded by code": 1120,
+   "function pointer table": 16,
+   "jump table": 11408,
+   "panic location": 10800,
+   "plain words, type undecided": 8,
+   "relative string table": 44,
+   "string pointer table": 128,
+   "string slices": 1440,
+   "text, length from a slice": 123,
+   "text, referenced": 13299,
+   "zero words, referenced": 32
+  },
+  "open_bytes": 48176,
+  "open_bytes_all_users_compared": 26060,
+  "open_bytes_some_user_uncompared": 22116,
+  "open_text_in_source": {
+   "bytes": 6696,
+   "objects": 404
+  },
+  "open_text_not_in_source": {
+   "bytes": 6726,
+   "objects": 208
+  }
+ },
+ "shared": {
+  "bytes": 11699,
+  "differs_by_link_packets_bytes": 0,
+  "equal_by_link_packets_bytes": 55,
+  "equal_bytes": 5151,
+  "equal_objects": 246,
+  "objects": 543,
+  "open_by_kind": {
+   "Rust vtable": 1608,
+   "binary data, referenced": 689,
+   "bytes smaller than a word": 1,
+   "constant loaded by code": 340,
+   "function pointer table": 88,
+   "panic location": 1560,
+   "plain words, type undecided": 48,
+   "string pointer table": 8,
+   "string slices": 160,
+   "text, length from a slice": 32,
+   "text, referenced": 1958,
+   "zero bytes, referenced": 16,
+   "zero words, referenced": 40
+  },
+  "open_bytes": 6548,
+  "open_bytes_all_users_compared": 1868,
+  "open_bytes_some_user_uncompared": 4680,
+  "open_text_in_source": {
+   "bytes": 1200,
+   "objects": 74
+  },
+  "open_text_not_in_source": {
+   "bytes": 790,
+   "objects": 15
+  }
+ }
+}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py --check
+check equal
+$ python3 -B tools/run_tests.py --only test_node_runtime_data_inventory_115.py (test output excerpts)
+test_recompute_reproduces_stable_columns (test_node_runtime_data_inventory_115.NodeRuntimeDataInventoryTests.test_recompute_reproduces_stable_columns) ... ok
+Ran 3 tests in 15.982s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.

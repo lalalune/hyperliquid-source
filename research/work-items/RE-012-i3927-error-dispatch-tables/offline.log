@@ -1,0 +1,65 @@
+RE-012 #3927 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+4 tables 128 raw-equal bytes
+wallet 0x6443e38 [2910, 2973]
+caller 0x2a45950 3628 / 3628 matched [] unwind differences []
+drop 0x29ec070 8 / 8 matched [] unwind differences []
+debug 0x1457040 9 / 9 matched [] unwind differences []
+server 0x6447428 [608]
+caller 0x2ae1360 801 / 801 matched [] unwind differences ['cfa']
+drop 0x2aaf970 208 / 208 matched [] unwind differences []
+debug 0x2e723f0 495 / 495 matched [] unwind differences []
+replica 0x649cc58 [236]
+caller 0x4e09ab0 335 / 335 matched [] unwind differences []
+drop 0x4df4c50 70 / 70 matched [] unwind differences []
+debug 0x4e00bf0 652 / 796 extent mismatch - unwind differences ['range', 'cfa']
+isolated 0x4e00bf0 796 / 796 matched [] unwind differences []
+command 0x64aae40 [4137]
+caller 0x5654bf0 4460 / 4460 matched [] unwind differences not compared
+drop 0x5630000 842 / 842 matched [] unwind differences []
+debug 0x46ef6d0 58 / 58 matched [] unwind differences []
+validator {'callback': 90523936, 'display': 74381072, 'tag': 179, 'case': 74392986, 'message': 'Parse CValidator'}
+checked 225 drop cases
+baseline 0x5630000 842 / 842 instruction mismatch [300, 301, 381, 382, 449] unwind differences []
+io 0x5631740 209 / 209 matched [] unwind differences ['cfa']
+nested 0x563cec0 226 / 226 matched [] unwind differences []
+Rejected mutations {'byte': 128, 'moved': 8, 'omitted': 8, 'substituted': 8}
+
+Rust 1.95.0 offline tests in src/node-runtime
+test cli::tests::rejects_serve_eth_rpc_as_a_subcommand ... ok
+test cli::tests::serve_eth_rpc_flag_sets_serve_evm_rpc_on_run_non_validator ... ok
+test cli::tests::parses_node115_subcommands ... ok
+test cli::tests::delegate_uses_validator_error_for_all_address_failures ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+test foreign_options_cannot_change_a_command_payload ... ok
+test command_fields_and_first_failure_follow_the_extractor ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test opaque_wallet_result_moves_success_and_drops_the_error_once ... ok
+test action_borrows_from_the_command_and_rejects_invalid_and_trailing_input ... ok
+test action_tail_matches_the_four_whitespace_bytes_at_1d77f7c ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+counts: bytes 667769, different bytes in fields 0, filled rows 1993, rebuild equal to the target 853, recorded addresses 3487, rows 16441, rows without a type 1206, windows 853, windows without a finding 853
+types: 2 4763, 22 16, 23 8, 4 5485, 41 442, 42 3, 9 4518, None 1206
+reached: .bss 14, .data 308, .data.rel.ro 1708, .plt 672, .rodata 2409, .text 10967, import 339, thread-local 24
+global symbols: 103, at two addresses: none
+functions reached: 1992, without a window at the snapshot: 15 (64903 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 500, .data.rel.ro without a data window 3, .rodata with a data window 940
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed
+
+[1/7] test_node_runtime_cli_structopt_115.py
+Ran 2 tests in 0.434s
+[2/7] test_node_runtime_cli_validators_115.py
+Ran 36 tests in 5.535s
+[3/7] test_node_runtime_data_inventory_115.py
+Ran 3 tests in 17.889s
+[4/7] test_node_runtime_error_dispatch_115.py
+Ran 4 tests in 0.809s
+[5/7] test_node_runtime_i3927_hl_node_cli_validators_and_opts_115.py
+Ran 3 tests in 32.993s
+[6/7] test_node_runtime_relocation_audit_115.py
+Ran 4 tests in 5.089s
+[7/7] test_node_runtime_vtable_closure_115.py
+Ran 6 tests in 5.843s
+Isolated unittest discovery: 7 files attempted; 0 failed.

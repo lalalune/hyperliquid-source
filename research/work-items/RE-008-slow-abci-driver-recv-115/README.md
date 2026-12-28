@@ -29,7 +29,7 @@ The tool reads the ELF. It does not execute the captured binary and does not sta
 - The pop `0x58189f0` takes `chan+0x1a0` and `chan+0x80` (`0x5a348b6`). An empty result `0x8000000000000001` registers the waker at `chan+0x100` through slot `0x64e0518` (relocated to `0x5ce91b0`) and pops again (`0x5a34904`).
 - Closed: the byte at `chan+0x1b8` is 1 and the word at `chan+0x1c0` is below 2 (`0x5a34935`, `0x5a3495b`).
 - Taken: `lock sub [chan+0x1c0], 2` (`0x5a34a10`, `0x5a34a24`) -- the same word and step the sender adds (#6014).
-- While nothing is ready, the thread parks on `[r14+0x18]` with `ecx = 1000000000` through slot `0x64e73b8` (relocated to `0x5bb4670`) and loops (`0x5a34b50..0x5a34b6e`). Inference: the driver blocks its own thread on the channel with a 1-second park timeout; it is not an async task.
+- While nothing is ready, the thread parks on `[r14+0x18]` with `ecx = 1000000000` through slot `0x64e73b8` (relocated to `0x5bb4670`) and loops (`0x5a34b50..0x5a34b6e`). The earlier one-second interpretation was wrong. The callee compares against that exact value at `0x5bb486a` and passes a null timeout pointer to the futex wait on equality. The thread can wait without a deadline. See the [driver comparison and timed controls](../RE-012-i3927-slow-driver-receive/README.md).
 
 ## Evidence 3: each message
 

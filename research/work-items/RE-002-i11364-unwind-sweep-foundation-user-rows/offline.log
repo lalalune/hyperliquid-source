@@ -1,0 +1,136 @@
+RE-001 #3906 / RE-002 #11364, Foundation user maps
+Reference 34dfe74ca07c0202221dbf467fc71dcbdd1cf081 plus these changes
+Linux x86_64
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Offline build from the existing user_rows harness with the three profiles in build.sh
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-user-rows/replay.py --objects <initial build> --write
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiler objects
+start	packet	result	record	symbol
+5970100	RE-002-i11364-unwind-sweep-foundation-user-rows	equal	0b38facd2ec1de28	_ZN188_$LT$state_map_b..read..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$state_map_b..map..L1Map$LT$K$C$V$GT$$GT$..deserialize..Rows$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17hba8ab8206cc8b67cE
+597dba0	RE-002-i11364-unwind-sweep-foundation-user-rows	equal	0b38facd2ec1de28	_ZN188_$LT$state_map_b..read..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$state_map_b..map..L1Map$LT$K$C$V$GT$$GT$..deserialize..Rows$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17hf1e622cb3773c0a6E
+0x5970100 tuple struct Spot 23 direct calls, 8 cleanup sites, control {'model': 'v4', 'differences': [1252, 1253, 1255, 1256, 1257, 1258, 1259, 1260, 1261]}
+0x597dba0 tuple struct Perp 24 direct calls, 8 cleanup sites, control {'model': 'v3', 'differences': [1252, 1253, 1255, 1256, 1257, 1258, 1259, 1260, 1261]}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-user-rows/replay.py --objects <clean build>
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiler objects
+start	packet	result	record	symbol
+5970100	RE-002-i11364-unwind-sweep-foundation-user-rows	equal	0b38facd2ec1de28	_ZN188_$LT$state_map_b..read..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$state_map_b..map..L1Map$LT$K$C$V$GT$$GT$..deserialize..Rows$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17hba8ab8206cc8b67cE
+597dba0	RE-002-i11364-unwind-sweep-foundation-user-rows	equal	0b38facd2ec1de28	_ZN188_$LT$state_map_b..read..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$state_map_b..map..L1Map$LT$K$C$V$GT$$GT$..deserialize..Rows$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17hf1e622cb3773c0a6E
+0x5970100 tuple struct Spot 23 direct calls, 8 cleanup sites, control {'model': 'v4', 'differences': [1252, 1253, 1255, 1256, 1257, 1258, 1259, 1260, 1261]}
+0x597dba0 tuple struct Perp 24 direct calls, 8 cleanup sites, control {'model': 'v3', 'differences': [1252, 1253, 1255, 1256, 1257, 1258, 1259, 1260, 1261]}
+$ TMPDIR=/dev/shm bash research/work-items/RE-002-i11364-unwind-sweep-foundation-user-rows/build.sh
+    Finished `release` profile [optimized] target(s) in 1m 01s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiler objects
+start	packet	result	record	symbol
+5970100	RE-002-i11364-unwind-sweep-foundation-user-rows	equal	0b38facd2ec1de28	_ZN188_$LT$state_map_b..read..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$state_map_b..map..L1Map$LT$K$C$V$GT$$GT$..deserialize..Rows$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17hba8ab8206cc8b67cE
+597dba0	RE-002-i11364-unwind-sweep-foundation-user-rows	equal	0b38facd2ec1de28	_ZN188_$LT$state_map_b..read..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$state_map_b..map..L1Map$LT$K$C$V$GT$$GT$..deserialize..Rows$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17hf1e622cb3773c0a6E
+0x5970100 tuple struct Spot 23 direct calls, 8 cleanup sites, control {'model': 'v4', 'differences': [1252, 1253, 1255, 1256, 1257, 1258, 1259, 1260, 1261]}
+0x597dba0 tuple struct Perp 24 direct calls, 8 cleanup sites, control {'model': 'v3', 'differences': [1252, 1253, 1255, 1256, 1257, 1258, 1259, 1260, 1261]}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-user-rows/replay.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 saved records
+start	packet	result	record	symbol
+5970100	RE-002-i11364-unwind-sweep-foundation-user-rows	equal	0b38facd2ec1de28	_ZN188_$LT$state_map_b..read..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$state_map_b..map..L1Map$LT$K$C$V$GT$$GT$..deserialize..Rows$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17hba8ab8206cc8b67cE
+597dba0	RE-002-i11364-unwind-sweep-foundation-user-rows	equal	0b38facd2ec1de28	_ZN188_$LT$state_map_b..read..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$state_map_b..map..L1Map$LT$K$C$V$GT$$GT$..deserialize..Rows$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17hf1e622cb3773c0a6E
+0x5970100 tuple struct Spot 23 direct calls, 8 cleanup sites, control {'model': 'v4', 'differences': [1252, 1253, 1255, 1256, 1257, 1258, 1259, 1260, 1261]}
+0x597dba0 tuple struct Perp 24 direct calls, 8 cleanup sites, control {'model': 'v3', 'differences': [1252, 1253, 1255, 1256, 1257, 1258, 1259, 1260, 1261]}
+The first growth-slot test used a mock object in place of the ELF byte array. Repeated with the actual image bytes.
+export PYTHONPATH=tests:tools
+python3 -B -m unittest -v tests/test_foundation_{user_row_frames,map_visitors,json_map_frames,rmp_key_flow,smallmap_frames,registration_frames}_115.py tests/test_action_dispatch_i3924_book_user_state_from_115.py tests/test_unwind_registry_115.py
+test_changed_frame (tests.test_foundation_user_row_frames_115.MarketRows.test_changed_frame) ... ok
+test_control_must_adjust_value_pointer (tests.test_foundation_user_row_frames_115.MarketRows.test_control_must_adjust_value_pointer) ... ok
+test_duplicate_reader (tests.test_foundation_user_row_frames_115.MarketRows.test_duplicate_reader) ... ok
+test_formatter_swap (tests.test_foundation_user_row_frames_115.MarketRows.test_formatter_swap) ... ok
+test_full_pair (tests.test_foundation_user_row_frames_115.MarketRows.test_full_pair) ... ok
+test_growth_slot (tests.test_foundation_user_row_frames_115.MarketRows.test_growth_slot) ... ok
+test_no_spurious_match_by_name (tests.test_foundation_user_row_frames_115.MarketRows.test_no_spurious_match_by_name) ... ok
+test_operand (tests.test_foundation_user_row_frames_115.MarketRows.test_operand) ... ok
+test_swapped_path (tests.test_foundation_user_row_frames_115.MarketRows.test_swapped_path) ... ok
+test_wrong_market_destructor (tests.test_foundation_user_row_frames_115.MarketRows.test_wrong_market_destructor) ... ok
+test_wrong_target (tests.test_foundation_user_row_frames_115.MarketRows.test_wrong_target) ... ok
+test_direct_control_must_remain_distinct (tests.test_foundation_map_visitors_115.Visitors.test_direct_control_must_remain_distinct) ... ok
+test_field_corruption (tests.test_foundation_map_visitors_115.Visitors.test_field_corruption) ... ok
+test_full_bytes_and_extent (tests.test_foundation_map_visitors_115.Visitors.test_full_bytes_and_extent) ... ok
+test_only_exact_functions_registered (tests.test_foundation_map_visitors_115.Visitors.test_only_exact_functions_registered) ... ok
+test_target_and_order (tests.test_foundation_map_visitors_115.Visitors.test_target_and_order) ... ok
+test_unwind_with_recomputed_digest (tests.test_foundation_map_visitors_115.Visitors.test_unwind_with_recomputed_digest) ... ok
+test_vault_key_spill_pairs (tests.test_foundation_map_visitors_115.Visitors.test_vault_key_spill_pairs) ... ok
+test_full_placements_and_control (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_full_placements_and_control) ... ok
+test_long_constructor_changed_stride (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_long_constructor_changed_stride) ... ok
+test_long_constructor_uses_its_own_sort_alias (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_long_constructor_uses_its_own_sort_alias) ... ok
+test_missing_alias (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_missing_alias) ... ok
+test_missing_tree_copy (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_missing_tree_copy) ... ok
+test_old_reader_line (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_old_reader_line) ... ok
+test_rehashed_lsda (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_rehashed_lsda) ... ok
+test_wrong_addend (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_addend) ... ok
+test_wrong_caller_site (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_caller_site) ... ok
+test_wrong_decoder_symbol (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_decoder_symbol) ... ok
+test_wrong_growth_slot_with_same_target (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_growth_slot_with_same_target) ... ok
+test_wrong_literal (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_literal) ... ok
+test_full_comparison (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_full_comparison) ... ok
+test_misdirected_field (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_misdirected_field) ... ok
+test_register_copy (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_register_copy) ... ok
+test_spill_alias (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_spill_alias) ... ok
+test_wrong_literal_or_exception_table (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_wrong_literal_or_exception_table) ... ok
+test_wrong_stride (tests.test_foundation_rmp_key_flow_115.MessagePackKeys.test_wrong_stride) ... ok
+test_corrupt_helper (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_corrupt_helper) ... ok
+test_duplicate_range (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_duplicate_range) ... ok
+test_elf_addend (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_elf_addend) ... ok
+test_false_prefix (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_false_prefix) ... ok
+test_forged_short_drop (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_forged_short_drop) ... ok
+test_full_capture (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_full_capture) ... ok
+test_import_substitution (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_import_substitution) ... ok
+test_lost_row_pointer_difference (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_lost_row_pointer_difference) ... ok
+test_rehashed_unwind_change (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_rehashed_unwind_change) ... ok
+test_user_rows_with_swapped_helper_names (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_user_rows_with_swapped_helper_names) ... ok
+test_wrong_drop_copy (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_wrong_drop_copy) ... ok
+test_wrong_helper_profile (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_wrong_helper_profile) ... ok
+test_wrong_input (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_wrong_input) ... ok
+test_wrong_sort_threshold_and_storage_threshold (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_wrong_sort_threshold_and_storage_threshold) ... ok
+test_calls (tests.test_foundation_registration_frames_115.RegistrationFrames.test_calls) ... ok
+test_changed_lsda_with_recomputed_digest (tests.test_foundation_registration_frames_115.RegistrationFrames.test_changed_lsda_with_recomputed_digest) ... ok
+test_exact_records_and_cleanup (tests.test_foundation_registration_frames_115.RegistrationFrames.test_exact_records_and_cleanup) ... ok
+test_incomplete_or_duplicate_set (tests.test_foundation_registration_frames_115.RegistrationFrames.test_incomplete_or_duplicate_set) ... ok
+test_no_credit_for_padding (tests.test_foundation_registration_frames_115.RegistrationFrames.test_no_credit_for_padding) ... ok
+test_target_extent_and_identity (tests.test_foundation_registration_frames_115.RegistrationFrames.test_target_extent_and_identity) ... ok
+test_tls_and_field_extent (tests.test_foundation_registration_frames_115.RegistrationFrames.test_tls_and_field_extent) ... ok
+test_wrong_landing_pad (tests.test_foundation_registration_frames_115.RegistrationFrames.test_wrong_landing_pad) ... ok
+test_corruption_is_rejected (tests.test_action_dispatch_i3924_book_user_state_from_115.BookUserStateFromTest.test_corruption_is_rejected) ... ok
+test_manifest (tests.test_action_dispatch_i3924_book_user_state_from_115.BookUserStateFromTest.test_manifest) ... ok
+test_registered_once (tests.test_action_dispatch_i3924_book_user_state_from_115.BookUserStateFromTest.test_registered_once) ... ok
+test_replay (tests.test_action_dispatch_i3924_book_user_state_from_115.BookUserStateFromTest.test_replay) ... ok
+test_compiled_record_ledgers_are_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_compiled_record_ledgers_are_imported) ... ok
+test_exclude_respellings_still_exclude_the_sweep (tests.test_unwind_registry_115.TestUnwindRegistry115.test_exclude_respellings_still_exclude_the_sweep) ... ok
+test_import_and_summary (tests.test_unwind_registry_115.TestUnwindRegistry115.test_import_and_summary) ... ok
+test_negative_controls (tests.test_unwind_registry_115.TestUnwindRegistry115.test_negative_controls) ... ok
+test_sweep_cfa_and_table_verdict_is_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_sweep_cfa_and_table_verdict_is_imported) ... ok
+
+----------------------------------------------------------------------
+Ran 67 tests in 11.497s
+
+OK
+0x58c2440 ok raw-equal 400/431
+0x58c25f0 ok raw-equal 400/431
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1

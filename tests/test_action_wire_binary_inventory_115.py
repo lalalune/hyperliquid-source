@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -53,6 +54,93 @@ class ActionWireBinaryInventory(unittest.TestCase):
         cls.table, cls.match = rows('action-wire.tsv'), rows('to-match.tsv')
         cls.summary = json.loads((PACKET / 'summary.json').read_text())
 
+    def test_validator_and_signer_parents(self):
+        packet = PACKET.with_name('RE-010-i3912-validator-signer-parents-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        seen = set()
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, kind = line.split()[:2]
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window']),
+                                 ('anchor', 'action-wire', 'raw-equal'))
+                self.assertIn(kind, row['evidence'])
+                seen.add(address)
+        self.assertEqual(len(seen), 14)
+
+    def test_spot_variants_and_profile_fields(self):
+        packet = PACKET.with_name('RE-010-i3912-spot-profile-keys-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'selectors.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        seen = set()
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, kind = line.split()[:2]
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window']),
+                                 ('anchor', 'action-wire', 'raw-equal'))
+                self.assertIn(kind, row['evidence'])
+                seen.add(address)
+        self.assertEqual(len(seen), 11)
+
+    def test_validator_and_signer_selectors(self):
+        packet = PACKET.with_name('RE-010-i3912-validator-signer-selectors-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'selectors.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        seen = set()
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, kind = line.split()[:2]
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window']),
+                                 ('anchor', 'action-wire', 'raw-equal'))
+                self.assertIn(kind, row['evidence'])
+                seen.add(address)
+        self.assertEqual(len(seen), 13)
+
+    def test_sub_deployer_list_and_vote_readers(self):
+        packet = PACKET.with_name('RE-010-i3912-four-action-readers-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        for address, size in [('0x38a0bb0', 474), ('0x404a470', 2783),
+                              ('0x39a25e0', 6956), ('0x3f95240', 1975)]:
+            row = by_address[address]
+            self.assertEqual((row['registered_owner'], row['registered_dependency']), ('action-wire', ''))
+            self.assertEqual((row['counted'], row['window'], int(row['bytes'])), ('yes', 'raw-equal', size))
+
+    def test_buffered_action_readers(self):
+        packet = PACKET.with_name('RE-010-i3912-nested-action-readers-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        addresses = {line.split()[0] for line in output.decode().splitlines() if line.startswith('0x')}
+        selected = [row for row in self.table if row['start'] in addresses]
+        self.assertEqual((len(selected), sum(int(row['bytes']) for row in selected)), (18, 63423))
+        for row in selected:
+            self.assertEqual((row['decision'], row['basis'], row['window']), ('action-wire', 'type', 'raw-equal'))
+            self.assertEqual((row['registered_owner'], row['registered_dependency']), ('action-wire', ''))
+
+    def test_json_vote_parents_and_settings(self):
+        by_address = {r['start']: r for r in self.table}
+        for start, size, label in (
+            ('0x2943460', 6707, 'VoteGlobalAction'),
+            ('0x4730610', 6707, 'VoteGlobalAction'),
+            ('0x28e59c0', 744, 'TwapSettings'),
+            ('0x28dcd10', 744, 'TrailingStopSettings'),
+        ):
+            row = by_address[start]
+            self.assertEqual((row['decision'], row['basis'], row['window'], int(row['bytes'])),
+                             ('action-wire', 'anchor', 'raw-equal', size))
+            self.assertIn(label, row['evidence'])
+        packet = PACKET.with_name('RE-010-i3912-vote-json-dispatch-115')
+        result = subprocess.run([sys.executable, '-B', str(packet / 'verify.py')],
+                                cwd=ROOT, capture_output=True, check=True)
+        self.assertEqual(result.stdout, (packet / 'offline.log').read_bytes())
+
     def test_files_agree(self):
         self.assertEqual(problems(self.table, self.summary, self.match), [])
 
@@ -72,20 +160,66 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('research/work-items/RE-010-node115-action-wire-binary-inventory/README.md', row['evidence'])
         self.assertFalse(row['gates']['identity'])
 
+    def test_pretty_set_bole(self):
+        r, = [r for r in self.table if r['start'] == '0x46b68e0']
+        self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '2683', 'raw-equal'))
+        self.assertEqual(r['registered_id'], 'node115-i3912-set-bole-pretty-46b68e0')
+        self.assertIn('18 DD branches', r['evidence'])
+        self.assertIn('adl.w', r['evidence'])
+
+    def test_pretty_reference_oracle_change(self):
+        r, = [r for r in self.table if r['start'] == '0x46b4230']
+        self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '899', 'raw-equal'))
+        self.assertEqual(r['registered_id'], 'node115-i3912-oracle-pretty-46b4230')
+        self.assertIn('UnvalidatedReferenceOracleConfigChange', r['evidence'])
+        self.assertIn('0x28e1150', r['evidence'])
+
+    def test_oracle_price_validator(self):
+        r, = [r for r in self.table if r['start'] == '0x46c73f0']
+        self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '2906', 'raw-equal'))
+        self.assertEqual(r['registered_id'], 'node115-i3912-oracle-map-validator-46c73f0')
+        self.assertIn('iii and ppp', r['evidence'])
+        self.assertIn('pmpo or pmep', r['evidence'])
+
     def test_functions_without_a_body(self):
-        self.assertEqual([r['start'] for r in self.match], ['0x28cd7a0', '0x538cd30', '0x5397b50'])
+        executors = ['0x28cd7a0', '0x538cd30', '0x5397b50']
+        validators = {
+            '0x28faf90': '0x28cd7a0',
+            '0x53c3830': '0x5397b50',
+            '0x53c3c00': '0x538cd30',
+        }
+        settings = {
+            '0x46af290': ('TrailingStopSettings', 'mmm', '126'),
+            '0x46b79c0': ('TwapSettings', 'kkk', '124'),
+        }
+        self.assertEqual([r['start'] for r in self.match],
+                         executors + list(validators) + list(settings) + ['0x46c83b0'])
         gas, = [r for r in self.table if r['start'] == '0x46c6460']
         self.assertEqual((gas['window'], gas['registered_id']), ('raw-equal', 'node115-i3912-gas-auction-json-46c6460'))
         order, = [r for r in self.table if r['start'] == '0x2893980']
         self.assertEqual((order['counted'], order['window'], order['registered_id']),
                          ('yes', 'raw-equal', 'node115-i3912-order-pretty-2893980'))
         for start, name in [('0x20f00b0', 'node115-i3912-multisig-payload-20f00b0'),
+                            ('0x421ad40', 'node115-action-wire-oid-or-cloid-json-421ad40'),
                             ('0x421af50', 'node115-action-wire-oid-or-cloid-rmp-421af50'),
                             ('0x3bee640', 'node115-i3912-delayed-action-3bee640')]:
             row, = [r for r in self.table if r['start'] == start]
             self.assertEqual((row['counted'], row['window'], row['registered_id']), ('yes', 'raw-equal', name))
         for r in self.match:
-            self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
+            if r['start'] in executors:
+                self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
+            elif r['start'] in settings:
+                self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '805', 'none'))
+                for term in settings[r['start']]:
+                    self.assertIn(term, r['evidence'])
+            elif r['start'] == '0x46c83b0':
+                self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '701', 'none'))
+                self.assertIn('UnvalidatedReferenceOracleConfigChange', r['evidence'])
+                self.assertIn('TT', r['evidence'])
+            else:
+                self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '963', 'none'))
+                self.assertIn('ww and xx', r['evidence'])
+                self.assertIn(validators[r['start']], r['evidence'])
 
     def test_rules_do_not_open_the_registry(self):
         for path in (PACKET / 'tool').glob('*.py'):

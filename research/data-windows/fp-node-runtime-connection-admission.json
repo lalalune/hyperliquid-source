@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-runtime-listener-64478b8",
+      "component": "node-runtime",
+      "target": "node115",
+      "label": "Boxed gossip listener 6 Future table",
+      "section": ".data.rel.ro",
+      "address": 105150648,
+      "size": 32,
+      "target_body_sha256": "e25624abb0a060a3efa1ab57632222c80b4cfdbebb87d246274634d8be81bf50",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-connection-admission/tables.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "e25624abb0a060a3efa1ab57632222c80b4cfdbebb87d246274634d8be81bf50"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO Future table with #115 RELATIVE addends",
+      "boundary_basis": "Complete 32-byte Rust object section, PC32 caller and all dynamic pointer slots",
+      "evidence": "research/work-items/RE-012-i3927-connection-admission/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-connection-admission/records.json",
+        "pointer": [
+          "tables",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-runtime-listener-64478d8",
+      "component": "node-runtime",
+      "target": "node115",
+      "label": "Boxed gossip listener 5 Future table",
+      "section": ".data.rel.ro",
+      "address": 105150680,
+      "size": 32,
+      "target_body_sha256": "e25624abb0a060a3efa1ab57632222c80b4cfdbebb87d246274634d8be81bf50",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-connection-admission/tables.bin",
+        "encoding": "binary",
+        "offset": 32,
+        "length": 32,
+        "body_sha256": "e25624abb0a060a3efa1ab57632222c80b4cfdbebb87d246274634d8be81bf50"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO Future table with #115 RELATIVE addends",
+      "boundary_basis": "Complete 32-byte Rust object section, PC32 caller and all dynamic pointer slots",
+      "evidence": "research/work-items/RE-012-i3927-connection-admission/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-connection-admission/records.json",
+        "pointer": [
+          "tables",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

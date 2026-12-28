@@ -501,7 +501,7 @@ def model_case(case):
     }
 
 
-def emulate_case(image, case, patches=None, poison_byte=x.STACK_MARK):
+def emulate_case(image, case, patches=None, poison_byte=x.STACK_MARK, *, rmp=None):
     m = x.Machine(image, patches=patches)
     m.memory.fresh = (bytes([poison_byte]) * x.STACK_SIZE, bytes([poison_byte]) * x.HEAP_SIZE)
     m.memory.reset()
@@ -706,33 +706,63 @@ def emulate_case(image, case, patches=None, poison_byte=x.STACK_MARK):
                 "final_has_value": bool(m.memory.read(SER_ADDR + 0x20, 1)),
             }
 
-        elif kind == "extra_rmp":
-            name_bytes = bytes.fromhex(case["name_hex"]) * case["name_repeat"]
-            if name_bytes:
-                name_ptr = bump_alloc(len(name_bytes), 8)
-                m.memory.put_bytes(name_ptr, name_bytes)
-                m.memory.write(AGENT_ADDR + 0x00, 8, len(name_bytes))
-                m.memory.write(AGENT_ADDR + 0x08, 8, name_ptr)
-                m.memory.write(AGENT_ADDR + 0x10, 8, len(name_bytes))
+        elif kind in ("main_rmp", "extra_rmp"):
+            entry, borrowed = FN_EXTRA_RMP, False
+            if rmp is not None:
+                entry, borrowed, allowed, pointers, reserve = rmp
+                m.real |= frozenset(allowed)
+                m.calls[reserve] = hook_rawvec_reserve
+                for slot, target in pointers.items():
+                    require(rel[slot] == target, "agent helper pointer")
+                    m.memory.statics[slot] = target
+            offset = 0
+            if kind == "extra_rmp":
+                name_bytes = bytes.fromhex(case["name_hex"]) * case["name_repeat"]
+                if name_bytes:
+                    name_ptr = bump_alloc(len(name_bytes), 8)
+                    m.memory.put_bytes(name_ptr, name_bytes)
+                    m.memory.write(AGENT_ADDR + 0x00, 8, len(name_bytes))
+                    m.memory.write(AGENT_ADDR + 0x08, 8, name_ptr)
+                    m.memory.write(AGENT_ADDR + 0x10, 8, len(name_bytes))
+                else:
+                    m.memory.write(AGENT_ADDR + 0x00, 8, 0)
+                    m.memory.write(AGENT_ADDR + 0x08, 8, 1)
+                    m.memory.write(AGENT_ADDR + 0x10, 8, 0)
+                offset = 0x18
             else:
-                m.memory.write(AGENT_ADDR + 0x00, 8, 0)
-                m.memory.write(AGENT_ADDR + 0x08, 8, 1)
-                m.memory.write(AGENT_ADDR + 0x10, 8, 0)
-            write_option_ts(AGENT_ADDR + 0x18)
-            m.memory.put_bytes(AGENT_ADDR + 0x24, addr_bytes)
+                require(rmp is not None, "missing MainAgent writer")
+            write_option_ts(AGENT_ADDR + offset)
+            m.memory.put_bytes(AGENT_ADDR + offset + 12, addr_bytes)
 
-            # RmpSerializer at SER_ADDR: +0x00 cap, +0x08 ptr, +0x10 len, +0x1b struct_map flag
-            m.memory.write(SER_ADDR + 0x00, 8, init_cap)
-            m.memory.write(SER_ADDR + 0x08, 8, buf_ptr)
-            m.memory.write(SER_ADDR + 0x10, 8, len(prefix))
-            m.memory.write(SER_ADDR + 0x1B, 1, 1 if case["struct_map"] else 0)
+            # The borrowed serializer holds a Vec pointer in place of its three words.
+            vec = VEC_ADDR if borrowed else SER_ADDR
+            if borrowed:
+                m.memory.write(SER_ADDR, 8, vec)
+                # RawVec's fallible path calls realloc(ptr, new_size) for u8.
+                def grow_bytes(mach):
+                    old, size = mach.regs[x.RDI], mach.regs[x.RSI]
+                    capacity = mach.memory.read(vec, 8)
+                    length = mach.memory.read(vec + 16, 8)
+                    require(old == mach.memory.read(vec + 8, 8) and length <= capacity < size,
+                            "unexpected byte buffer reallocation")
+                    new = bump_alloc(size)
+                    mach.memory.copy(new, old, length)
+                    mach.regs[x.RAX] = new
 
-            ret = m.run(FN_EXTRA_RMP, {x.RDI: OUT_ADDR, x.RSI: AGENT_ADDR, x.RDX: SER_ADDR})
-            require(ret == OUT_ADDR, "ExtraAgent RMP sret mismatch: %#x" % ret)
+                require(rel[0x64DF588] == 0x635A7A0, "realloc slot")
+                m.memory.statics[0x64DF588] = rel[0x64DF588]
+                m.slots[rel[0x64DF588]] = grow_bytes
+            m.memory.write(vec, 8, init_cap)
+            m.memory.write(vec + 8, 8, buf_ptr)
+            m.memory.write(vec + 16, 8, len(prefix))
+            m.memory.write(SER_ADDR + (11 if borrowed else 27), 1, int(case["struct_map"]))
+
+            ret = m.run(entry, {x.RDI: OUT_ADDR, x.RSI: AGENT_ADDR, x.RDX: SER_ADDR})
+            require(ret == OUT_ADDR, "agent RMP sret mismatch: %#x" % ret)
 
             rmp_tag = m.memory.read(OUT_ADDR, 8)
-            final_ptr = m.memory.read(SER_ADDR + 8, 8)
-            final_len = m.memory.read(SER_ADDR + 0x10, 8)
+            final_ptr = m.memory.read(vec + 8, 8)
+            final_len = m.memory.read(vec + 16, 8)
             out_bytes = m.memory.bytes_at(final_ptr, final_len) if final_len else b""
             result = {
                 "status": "ok",

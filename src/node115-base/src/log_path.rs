@@ -19,7 +19,7 @@ fn dir_name(level: &LogLevel) -> String {
 
 /// With a custom directory a stream goes to `<dir>/<level in lowercase>/<YYYYMMDD>`
 /// and its configured filename is dropped. Otherwise the filename is returned unchanged.
-fn stream_path(
+pub(crate) fn stream_path(
     custom_dir: Option<&String>,
     fln: Option<String>,
     level: &LogLevel,

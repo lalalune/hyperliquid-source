@@ -1,0 +1,8 @@
+Linux x86-64 node #115, base 0568940cea plus #3927 NV stream admission. Static only.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
+{"counted_functions": 889, "distinct_targets": 2363, "by_class": {"counted": {"targets": 425, "bytes": 480560}, "registered": {"targets": 1928, "bytes": 897086}, "unregistered": {"targets": 10, "bytes": 58892}}, "unregistered_by_inventory_set": {"not listed": {"targets": 8, "bytes": 17325}, "open": {"targets": 2, "bytes": 41567}}, "unregistered_called_from_a_compared_window": {"targets": 8, "bytes": 48491}}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
+functions decoded 889, call/jump/lea sites 8522, targets 2363, disagreements 0, class drift since written 0
+control drop caller of 0x14994f0: detected
+control move 0x141c980 by 1: detected

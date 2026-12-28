@@ -248,12 +248,41 @@ def registered(image, windows, every):
     objects = [w for path in index['shards'] for w in base_json(path)['data_windows']] + index['data_windows']
     objects = sorted((w['address'], w['address'] + w['size']) for w in objects)
     starts = [a for a, _ in objects]
-    count = Counter()
-    for section, va in data:
+    count, missing = Counter(), defaultdict(list)
+    for section, va in sorted(data):
         at = bisect.bisect_right(starts, va) - 1
-        count[section + (' with' if at >= 0 and va < objects[at][1] else ' without') + ' a data window'] += 1
+        covered = at >= 0 and va < objects[at][1]
+        count[section + (' with' if covered else ' without') + ' a data window'] += 1
+        if not covered:
+            missing[section].append(hex(va))
     return {'functions': len(functions), 'data': dict(sorted(count.items())),
+            'data without a window': dict(missing),
             'functions without a window': {hex(f): sum(image.fde[f]) for f in sorted(functions - known)}}
+
+
+def placement_rows(window):
+    """Read already linked operands when the registry lacks a relocation pointer."""
+    packet = base_json(window['evidence'])
+    start = window['start']
+    records = packet.get('records', [packet])
+    if not isinstance(records, list):
+        return []
+    matches = [r for r in records if isinstance(r, dict) and
+               address(r.get('start', r.get('va'))) == start]
+    if not matches:
+        return []
+    record, = matches
+    # The two-await packet stores compiler tuples and destinations in parallel.
+    if 'destinations' in record and 'relocations' in record:
+        return [row_of(dict(offset=p, kind=k, symbol=s, addend=a, destination=d))
+                for (p, k, s, a), d in zip(record['relocations'], record['destinations'], strict=True)]
+    if isinstance(record.get('placed'), dict):
+        return [row_of(record['placed'])]
+    # Only the weighted peer-work candidate has the registered extent and bytes.
+    chosen = record.get('weighted', record)
+    fields = chosen.get('fields', chosen.get('operands', []))
+    bindings = packet.get('bindings', {})
+    return [row_of(dict(r, target=r.get('address', bindings.get(r.get('symbol'))))) for r in fields]
 
 
 def snapshot(image):
@@ -274,6 +303,9 @@ def snapshot(image):
         if len(rebuilt) != size:
             uncompared[hex(w['start'])] = [size, len(rebuilt), w['evidence'].split('/')[2]]
             continue
+        if not rows:
+            rows = placement_rows(w)
+            filled = len(rows)
         windows.append({'start': w['start'], 'end': w['end'], 'target_sha256': w['target_body_sha256'],
                         'evidence': w['evidence'].split('/')[2], 'rows': rows, 'filled': filled,
                         'different': [i for i in range(size) if rebuilt[i] != target[i]]})
@@ -299,9 +331,11 @@ def controls(image, windows):
     def put(rows, at, field, value):
         rows[at][field] = value(rows[at][field])
 
-    differing = next(w for w in clean if w['different'])
-    fields = {o + i for o in (r[0] for r in differing['rows']) for i in range(-3, 4)}
-    fixed = next(i for i in range(differing['end'] - differing['start']) if i not in fields)
+    # A fully placed registry has no pre-existing mismatch. Inject one into
+    # a clean window containing a real branch field in either case.
+    win = next(w for w in clean if any(r[1] == PLT32 for r in w['rows']))
+    fields = {o + i for o in (r[0] for r in win['rows']) for i in range(-3, 4)}
+    fixed = next(i for i in range(win['end'] - win['start']) if i not in fields)
     results = {
         'field moved by a byte': with_row(lambda r: r[1] == PLT32, lambda rows, i: put(rows, i, 0, lambda o: o + 1)),
         'GOT load called a branch': with_row(lambda r: r[1] == GOTPCREL, lambda rows, i: put(rows, i, 1, lambda _: PLT32)),
@@ -309,9 +343,8 @@ def controls(image, windows):
         'recorded address moved': with_row(lambda r: r[4] is not None, lambda rows, i: put(rows, i, 4, lambda a: a + 16)),
         'row left out': with_row(lambda r: r[1] == PLT32, lambda rows, i: rows.pop(i)),
         'end moved by a byte': changed(clean[0], end=clean[0]['end'] - 1),
-        'different byte outside the fields': changed(differing, different=[*differing['different'], fixed]),
+        'different byte outside the fields': changed(win, different=[*win['different'], fixed]),
     }
-    win = next(w for w in clean if any(r[1] == PLT32 for r in w['rows']))
     offset = next(r[0] for r in win['rows'] if r[1] == PLT32)
     text = next(s for s in image.secs if s['name'] == '.text')
     data = bytearray(image.data)
@@ -354,6 +387,10 @@ def main():
     functions, data = destinations(image, doc['windows'])
     if (len(functions), len(data)) != (seen['functions'], sum(seen['data'].values())):
         raise SystemExit('FAIL: what the fields reach differs from records.json')
+    for section, missing in seen.get('data without a window', {}).items():
+        if (len(set(missing)) != seen['data'][section + ' without a data window'] or
+                any((section, int(va, 16)) not in data for va in missing)):
+            raise SystemExit('FAIL: inconsistent uncovered addresses in ' + section)
     print('rebuilt with another size: %d' % len(doc['rebuilt with another size']))
     print('windows with a finding: %d' % len(found['findings']))
     if args.list:

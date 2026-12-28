@@ -1,0 +1,164 @@
+RE-012 #3927 Linux x86-64 node #115 NV history merge placement. Static offline checks.
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Preflight 80b715fb001cf3b9fc3299a680424f9c919ad36e, comparison inputs f8074b42a8b43cd96b195c0a25d15393f9deb451, focused tests and catalogue 7b90a4c6ac7ccc8c83cf6917b0149b03ec6b9279 with this change
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+GNU objdump (GNU Binutils) 2.47
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+}
+$ python3 -B research/work-items/RE-012-i3927-history-merge-placement/verify.py --write
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5acfd40 911 raw equal, 905 fixed equal, 16 references, 969 placed equal, unwind equal
+0x5ad0110 1204 raw equal, 1186 fixed equal, 29 references, 1302 placed equal, unwind equal
+{'worker_cases': 90, 'trees': 12, 'empty': 6, 'worker_sha256': '33c7a26c06dc0baf7ff8fe9138213de4ac8e0aeae3fb8da73a82b3a9ad62f7fe', 'coverage': [{'reached': 825, 'unvisited': [[160, 176], [341, 352], [633, 672], [713, 720], [824, 832], [906, 969]]}, {'reached': 1086, 'unvisited': [[341, 352], [403, 416], [824, 854], [964, 969], [1092, 1104], [1157, 1302]]}]}
+$ python3 -B research/work-items/RE-012-i3927-history-merge-placement/verify.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5acfd40 911 raw equal, 905 fixed equal, 16 references, 969 placed equal, unwind equal
+0x5ad0110 1204 raw equal, 1186 fixed equal, 29 references, 1302 placed equal, unwind equal
+{'worker_cases': 90, 'trees': 12, 'empty': 6, 'worker_sha256': '33c7a26c06dc0baf7ff8fe9138213de4ac8e0aeae3fb8da73a82b3a9ad62f7fe', 'coverage': [{'reached': 825, 'unvisited': [[160, 176], [341, 352], [633, 672], [713, 720], [824, 832], [906, 969]]}, {'reached': 1086, 'unvisited': [[341, 352], [403, 416], [824, 854], [964, 969], [1092, 1104], [1157, 1302]]}]}
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_node_runtime_history_merge_placement_115.py test_node_runtime_history_merge_model_115.py test_node_runtime_history_conversions_115.py test_node_runtime_history_ownership_115.py test_node_runtime_stake_history_clone_115.py test_node_runtime_function_inventory_115.py test_node_runtime_call_target_closure_115.py test_node_runtime_relocation_audit_115.py
+
+[1/8] test_node_runtime_call_target_closure_115.py
+tests/test_node_runtime_call_target_closure_115.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temp>/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.rows = list(csv.DictReader((cls.out / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_node_runtime_call_target_closure_115.py:25: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.committed = list(csv.DictReader((PACKET / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_binary_columns_reproduce (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_objdump_decode_agrees (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 41.556s
+
+OK
+
+[2/8] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.155s
+
+OK
+
+[3/8] test_node_runtime_history_conversions_115.py
+test_changed_boundaries_and_nested_operands (test_node_runtime_history_conversions_115.HistoryConversions.test_changed_boundaries_and_nested_operands) ... ok
+test_manifest (test_node_runtime_history_conversions_115.HistoryConversions.test_manifest) ... ok
+test_occupied_boundary_and_split (test_node_runtime_history_conversions_115.HistoryConversions.test_occupied_boundary_and_split) ... ok
+test_worker (test_node_runtime_history_conversions_115.HistoryConversions.test_worker) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.931s
+
+OK
+
+[4/8] test_node_runtime_history_merge_model_115.py
+test_compiled_merges (test_node_runtime_history_merge_model_115.HistoryMergeModel.test_compiled_merges) ... ok
+test_manifest (test_node_runtime_history_merge_model_115.HistoryMergeModel.test_manifest) ... ok
+test_model_trim (test_node_runtime_history_merge_model_115.HistoryMergeModel.test_model_trim) ... ok
+test_recursive_copy (test_node_runtime_history_merge_model_115.HistoryMergeModel.test_recursive_copy) ... ok
+test_wrong_tree_binding (test_node_runtime_history_merge_model_115.HistoryMergeModel.test_wrong_tree_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.643s
+
+OK
+
+[5/8] test_node_runtime_history_merge_placement_115.py
+test_changed_input_ir (test_node_runtime_history_merge_placement_115.HistoryPlacement.test_changed_input_ir) ... ok
+test_trim_and_zero_fields (test_node_runtime_history_merge_placement_115.HistoryPlacement.test_trim_and_zero_fields) ... ok
+test_two_complete_windows (test_node_runtime_history_merge_placement_115.HistoryPlacement.test_two_complete_windows) ... ok
+test_wrong_insert_and_wrong_cleanup (test_node_runtime_history_merge_placement_115.HistoryPlacement.test_wrong_insert_and_wrong_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.489s
+
+OK
+
+[6/8] test_node_runtime_history_ownership_115.py
+test_capture (test_node_runtime_history_ownership_115.HistoryOwnership.test_capture) ... ok
+test_delayed_release (test_node_runtime_history_ownership_115.HistoryOwnership.test_delayed_release) ... ok
+test_eviction_cannot_drop_an_occupied_copy (test_node_runtime_history_ownership_115.HistoryOwnership.test_eviction_cannot_drop_an_occupied_copy) ... ok
+test_lost_temporary_marker (test_node_runtime_history_ownership_115.HistoryOwnership.test_lost_temporary_marker) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.414s
+
+OK
+
+[7/8] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.497s
+
+OK
+
+[8/8] test_node_runtime_stake_history_clone_115.py
+test_corruption (test_node_runtime_stake_history_clone_115.StakeHistoryClone.test_corruption) ... ok
+test_history_inserts_and_duplicates (test_node_runtime_stake_history_clone_115.StakeHistoryClone.test_history_inserts_and_duplicates) ... ok
+test_manifest (test_node_runtime_stake_history_clone_115.StakeHistoryClone.test_manifest) ... ok
+test_wrapped_allocations_and_releases (test_node_runtime_stake_history_clone_115.StakeHistoryClone.test_wrapped_allocations_and_releases) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.735s
+
+OK
+
+Isolated unittest discovery: 8 files attempted; 0 failed.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

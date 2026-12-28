@@ -1,0 +1,78 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+317 checked state arguments
+0x5480950..0x548168c sha256=9787b4fea4b5bf19ed892ab95747cf8d7a20cda44177dd6743413e0fdb100697
+  0x5480dd9 lea r8, [r15 + 0x3ad8] with 0x938045 Books
+  0x54814b7 mov r8, qword ptr [r15 + 0x4268] with 0x9298f1 initial_usdc_evm_system_balance
+0x5481900..0x548263c sha256=56481aa7f6b04ac4f55d951ac00b7abac9bb62de928db341f9fb1e1d10b34b1b
+  0x5481d89 lea r8, [r15 + 0x4648] with 0x938045 Books
+  0x5482467 mov r8, qword ptr [r15 + 0x4dd8] with 0x9298f1 initial_usdc_evm_system_balance
+0x2bfd360..0x2c0045a sha256=896175f4c46e32e0e65b92a6fdd22c15c973db48a814310c1c7015b52b1a8d5d
+  0x28cd7a0 rdx -> rsi at 0x28d7368 direct callers 6
+  receiver offsets >= 0x700 0xa18 0xa20 0xa28 0xb9a 0x2fd0 0x3730 0x3738 0x3740 0x3758 0x37da 0x4268 0x42ac 0x42ad
+  0x2bfdb2d cmp rcx, qword ptr [rdx + 0x4268]
+0x54e9610..0x54ec707 sha256=e8991eb0f110450987cf0ccc30fffdbc24b9be3aa35148e636ae10596a1e245a
+  0x538cd30 rdx -> rsi at 0x5396405 direct callers 6
+  receiver offsets >= 0x700 0xa18 0xa20 0xa28 0xb9a 0x2fd0 0x3730 0x3738 0x3740 0x3758 0x37da 0x4268 0x42ac 0x42ad
+  0x54e9ddd cmp rcx, qword ptr [rdx + 0x4268]
+0x54e6510..0x54e9607 sha256=c80839cb926bce8590ebc0c54c3d39617086a00c57037ca050f100ca2709ae84
+  0x5397b50 rdx -> rsi at 0x53a1225 direct callers 6
+  receiver offsets >= 0x700 0x1588 0x1590 0x1598 0x170a 0x3b40 0x42a0 0x42a8 0x42b0 0x42c8 0x434a 0x4dd8 0x4e1c 0x4e1d
+  0x54e6cdd cmp rcx, qword ptr [rdx + 0x4dd8]
+0x2c52d30..0x2c53543 sha256=d619119c79bec1572034c0aed691037029aa98396a010fee8c2bf4c38536ef2b
+  0x28cd7a0 rdx -> rsi at 0x28cf50e direct callers 2
+  receiver offsets >= 0x700 0xb9a 0x3ae0 0x3ae8
+  0x2c52f5e mov rsi, qword ptr [r14 + 0x3ae8]
+  0x2c52f6e mov rax, qword ptr [r14 + 0x3ae0]
+0x55c3680..0x55c3e93 sha256=32d10bb37088a8af0e46e41af0369f50733785c72862dfd78e9530f7101b3b3f
+  0x538cd30 rdx -> rsi at 0x538eb36 direct callers 2
+  receiver offsets >= 0x700 0xb9a 0x3ae0 0x3ae8
+  0x55c38ae mov rsi, qword ptr [r14 + 0x3ae8]
+  0x55c38be mov rax, qword ptr [r14 + 0x3ae0]
+0x55c3ea0..0x55c46b3 sha256=2646bdacbff57bc1f0e8069cbd1ae69c6ebfe0d58388d36f231a2c0086927840
+  0x5397b50 rdx -> rsi at 0x5399956 direct callers 2
+  receiver offsets >= 0x700 0x170a 0x4650 0x4658
+  0x55c40ce mov rsi, qword ptr [r14 + 0x4658]
+  0x55c40de mov rax, qword ptr [r14 + 0x4650]
+0x2c552f0..0x2c5588f sha256=e56d537609d087ca927ade12095aa1aa085f3550caf38caa9e233ee2f97e735f
+  0x28cd7a0 rdx -> rsi at 0x28ce56c direct callers 1
+  receiver offsets >= 0x700 0x970 0x9a0 0x9a8 0x4268
+  0x2c553ab mov rcx, qword ptr [r14 + 0x4268]
+  0x2c554ec cmp qword ptr [r14 + 0x4268], 0
+  0x2c55649 mov r8, qword ptr [r14 + 0x4268]
+  0x2c55665 mov qword ptr [r14 + 0x4268], 0
+  0x2c5581b mov qword ptr [r14 + 0x4268], r15
+0x55c8120..0x55c86bf sha256=55559ac7f29456a98903b302f79aa1ed7dcd53f779a4c068848d100a4aaf7e59
+  0x538cd30 rdx -> rsi at 0x538daf5 direct callers 1
+  receiver offsets >= 0x700 0x970 0x9a0 0x9a8 0x4268
+  0x55c81db mov rcx, qword ptr [r14 + 0x4268]
+  0x55c831c cmp qword ptr [r14 + 0x4268], 0
+  0x55c8479 mov r8, qword ptr [r14 + 0x4268]
+  0x55c8495 mov qword ptr [r14 + 0x4268], 0
+  0x55c864b mov qword ptr [r14 + 0x4268], r15
+0x55c86c0..0x55c8c5f sha256=99c6e0e1272c473a81be8a235bbb3f1465313e0c81500b3c5c95118733551658
+  0x5397b50 rdx -> rsi at 0x5398915 direct callers 1
+  receiver offsets >= 0x700 0x14e0 0x1510 0x1518 0x4dd8
+  0x55c877b mov rcx, qword ptr [r14 + 0x4dd8]
+  0x55c88bc cmp qword ptr [r14 + 0x4dd8], 0
+  0x55c8a19 mov r8, qword ptr [r14 + 0x4dd8]
+  0x55c8a35 mov qword ptr [r14 + 0x4dd8], 0
+  0x55c8beb mov qword ptr [r14 + 0x4dd8], r15
+0x2c70160..0x2c70fd9 sha256=f6b3f8362de22deba7baa1853f97e8bf1ac35f93ea42ab1baf3eb0c67b511a61
+  0x28cd7a0 rdx -> rsi at 0x28d460c direct callers 2
+  receiver offsets >= 0x700 0xb9a 0x3750 0x3758 0x3780 0x3788 0x3790 0x3798 0x4268
+  0x2c707b9 mov rax, qword ptr [r14 + 0x4268]
+0x55ffc90..0x5600af9 sha256=ae853959cbd469c64b83b6327223d752c16d2f9773f6c2461c902912c1d5ae73
+  0x538cd30 rdx -> rsi at 0x53936ce direct callers 2
+  receiver offsets >= 0x700 0xb9a 0x3750 0x3758 0x3780 0x3788 0x3790 0x3798 0x4268
+  0x56002d9 mov rax, qword ptr [r14 + 0x4268]
+0x5600b00..0x5601969 sha256=35cb3760641fee8590f98245bd97e78389d6c062427d555f53bcdc7e46c79438
+  0x5397b50 rdx -> rsi at 0x539e4ee direct callers 2
+  receiver offsets >= 0x700 0x170a 0x42c0 0x42c8 0x42f0 0x42f8 0x4300 0x4308 0x4dd8
+  0x5601149 mov rax, qword ptr [r14 + 0x4dd8]
+12 receiver checks, 12 layout substitutions refused
+0x2c25160 rdi no such direct field, left open
+0x555ad20 rdi no such direct field, left open
+0x555bee0 rdi no such direct field, left open
+0x2c47660 rsi no such direct field, left open
+0x55aca20 rsi no such direct field, left open
+0x55b2720 rsi no such direct field, left open

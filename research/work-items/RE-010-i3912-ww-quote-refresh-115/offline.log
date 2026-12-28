@@ -1,0 +1,75 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x28cd7a0 ww 0x28cdbcd validator 0x28faf90 setter 0x2bedcb0
+0x28cd7a0 xx 0x28ce35d validator 0x28faf90 setter 0x44da4f0
+collection 0x2784600 0x2cfda80 0x235adf0 0x2707850
+0x2bedcb0 618 53461e3e9377447b907cb0045f81f2205a55f85e1c89422dbb3b55a14cc9f941 rejected 10
+0x2bec9d0 1528 cb2a81f47455eef6ef5ec9c063527b0754e7fbed37dd2f361a8fb55c31ded680 rejected 8
+0x538cd30 ww 0x538d159 validator 0x53c3c00 setter 0x54c8980
+0x538cd30 xx 0x538d8ed validator 0x53c3c00 setter 0x44da4f0
+collection 0x50faf90 0x5b9e440 0x4fea5c0
+0x54c8980 618 b32c3878bce25dabfb1732974dd4ba3a8b4ae9559508c851df51630758cbe25c rejected 10
+0x54c5f30 1383 15984bc740f1be2e87a2a8e0f4b1a059ab5424ba7af062ce1b97b88dacfed11a rejected 8
+0x5397b50 ww 0x5397f79 validator 0x53c3830 setter 0x54c8710
+0x5397b50 xx 0x539870d validator 0x53c3830 setter 0x44da4f0
+collection 0x50f9f80 0x5b9f8a0 0x4fea5c0
+0x54c8710 618 1d4331aa1936caf20976e1fbc85a225182a8bd9297d2e6c71fb0c6d5ffe69a9c rejected 10
+0x54c64a0 1383 ec3e55a3ba57e0d2bd85230f64d2a1d0a0e6a7f78690b6c9b8f9d0e327dcf6e2 rejected 8
+3 ww paths, 54 setter/refresh mutations rejected, direct and two-leg pricing edges
+test votes_for_the_same_set_count_together ... ok
+test a_vote_replaces_the_set_as_115_does ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test only_normally_returning_rows_reset ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test dependent_settings_require_their_prior_writes ... ok
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test keys_permute_slots_and_disable_ignores_token ... ok
+test duration_cap_bucket_floor_and_restart ... ok
+test first_error_and_no_partial_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test leverage_guard_exhausts_the_input_byte ... ok
+test rejection_precedes_lookup_and_preserves_state ... ok
+test selector_and_independent_writes ... ok
+test shortfall_lookup_then_numeric_bound_then_chain_cap ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test uu_skips_missing_fields_and_distinguishes_zero_and_false ... ok
+test uu_stops_at_first_bad_number_after_writing_the_valid_prefix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test unavailable_outcome_state_or_bad_index_cannot_commit_a_partial_vote ... ok
+test ww_checks_all_keys_then_only_enabled_markets_before_writing ... ok
+test empty_ww_still_refreshes_and_a_missing_direct_price_does_not_fall_back ... ok
+test ww_refreshes_active_and_extra_quotes_then_scales_collateral ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test xx_zero_is_out_of_range_when_the_token_table_is_empty ... ok
+test xx_validates_length_then_range_then_reserved_keys_before_any_update ... ok
+test xx_merges_instead_of_replacing_and_checks_the_last_valid_index ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gg_selects_one_period_and_leaves_bb_alone ... ok
+test qqq_validates_n_first_and_commits_both_or_neither ... ok
+test selector_words ... ok
+test n_skips_absent_fields_and_keeps_first_write_on_second_error ... ok
+test pp_preserves_active_sets_across_the_unrolled_loop_and_mode_changes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test every_interpreted_step_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 50.05s
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result

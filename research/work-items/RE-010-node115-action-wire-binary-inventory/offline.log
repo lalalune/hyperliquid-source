@@ -8,11 +8,11 @@ ok    owner-moves.tsv is reproduced from the binary and the stored registry colu
 ok    summary.json is reproduced from the binary and the stored registry columns
 ok    every counted window equals its FDE extent
 ok    no function registered here is dropped from the count
-ok    with an empty registry every function counted by location, type or anchor is still counted (1986)
-note  with an empty registry 3085 functions are counted; 44 that pass a bare type name need a registered twin of the same names
+ok    with an empty registry every function counted by location, type or anchor is still counted (2128)
+note  with an empty registry 3227 functions are counted; 44 that pass a bare type name need a registered twin of the same names
 ok    control: without Locations the vote_global body 0x28cd7a0 is not counted
 ok    control: without its derive text 0x20f00b0 is not counted by type
 ok    control: with SetBole given to risk its 96 functions, registered as library code, leave the count
 ok    control: with one more caller, a Bridge2 decoder, 0x21d44a0 is no visitor of an action
 ok    control: a changed size in the table is noticed
-count {'functions': 5905, 'bytes': 9166737} raw-equal 5902 equal outside fields 0 not matched {'functions': 3, 'bytes': 135006}
+count {'functions': 6049, 'bytes': 9410262} raw-equal 6040 equal outside fields 0 not matched {'functions': 9, 'bytes': 140206}

@@ -1,0 +1,240 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+running 2 tests
+test validator_and_signer_variant_keys_follow_the_native_reader ... FAILED
+test written_bodies_match_the_target ... ok
+
+failures:
+
+---- validator_and_signer_variant_keys_follow_the_native_reader stdout ----
+
+thread 'validator_and_signer_variant_keys_follow_the_native_reader' (3133200) panicked at tests/written_bodies_115.rs:84:13:
+assertion `left == right` failed: CValidatorAction	register	0	c4087265676973746572	0x1a2	82a474797065b04356616c696461746f72416374696f6ea8726567697374657283a770726f66696c6586a76e6f64655f697081a24970a93139322e302e322e31a46e616d65a474657374ab6465736372697074696f6ea474657874b464656c65676174696f6e735f64697361626c6564c2ae636f6d6d697373696f6e5f62707301a67369676e6572d92a307830333033303330333033303330333033303330333033303330333033303330333033303330333033a8756e6a61696c6564c2ab696e697469616c5f77656903	0082a474797065b04356616c696461746f72416374696f6ea87265676973746572939681a24970a93139322e302e322e31a474657374a474657874c201d92a307830333033303330333033303330333033303330333033303330333033303330333033303330333033c203
+  left: None
+ right: Some([130, 164, 116, 121, 112, 101, 176, 67, 86, 97, 108, 105, 100, 97, 116, 111, 114, 65, 99, 116, 105, 111, 110, 168, 114, 101, 103, 105, 115, 116, 101, 114, 131, 167, 112, 114, 111, 102, 105, 108, 101, 134, 167, 110, 111, 100, 101, 95, 105, 112, 129, 162, 73, 112, 169, 49, 57, 50, 46, 48, 46, 50, 46, 49, 164, 110, 97, 109, 101, 164, 116, 101, 115, 116, 171, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 164, 116, 101, 120, 116, 180, 100, 101, 108, 101, 103, 97, 116, 105, 111, 110, 115, 95, 100, 105, 115, 97, 98, 108, 101, 100, 194, 174, 99, 111, 109, 109, 105, 115, 115, 105, 111, 110, 95, 98, 112, 115, 1, 166, 115, 105, 103, 110, 101, 114, 217, 42, 48, 120, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 48, 51, 168, 117, 110, 106, 97, 105, 108, 101, 100, 194, 171, 105, 110, 105, 116, 105, 97, 108, 95, 119, 101, 105, 3])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    validator_and_signer_variant_keys_follow_the_native_reader
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `--test written_bodies_115`
+running 1 test
+test user::named::tests::named_action_parse_rejects_noncanonical_multisig_outer_encoding ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test replays_all_772_emulated_node115_action_wire_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test borrowed_calls_and_prefixes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test nested_first_error_reaches_delayed_caller ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test borrowed_growth_failure_keeps_only_completed_chunks ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test all_delay_tables_match_their_linked_destinations ... ok
+test timing_rejects_wrong_payloads_and_preserves_inner_errors ... ok
+test caller_floors_success_only_then_scales_both_paths ... ok
+test order_stride_and_iterator_advance ... ok
+test only_the_batch_modify_arm_has_the_ten_thousand_limit ... ok
+test delay_seconds_from_native_dispatch_and_priority_helpers ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test replays_all_delay_weight_multisig_emulation_115_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+running 1 test
+test native_governance_inside_delayed_writer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test malformed_action_id_and_broadcaster_are_rejected ... ok
+test both_writers_match_record_and_nested_action ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+running 4 tests
+test invalid_perp_modes_permissions_and_nested_count_fail ... ok
+test rejects_wrong_hints_roles_permissions_and_container_keys ... ok
+test perp_deploy_matches_all_selectors_and_star_operations ... ok
+test outcome_operations_match_deploy_and_vote_signing_paths ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+running 1 test
+test replay_all_retained_wrapper_digests ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+running 1 test
+test domain_presence_and_separator_match_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 1 test
+test borrowed_values_match_record_slots_at_exact_width ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test ethereum_invalid_nested_data_is_bounded ... ok
+test scalar_and_unresolved_records ... ok
+test ethereum_reverts_use_bounded_abi_words_and_utf8_fallback ... ok
+test indirect_fields_and_invalid_nested_discriminants_are_bounded ... ok
+test typed_display_argument_sources_follow_the_native_writer ... ok
+test all_arms_and_template_bytes ... ok
+test ethereum_message_selectors_match_the_native_writer ... ok
+test default_display_through_both_writer_callbacks ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test tt_nil_preserves_field_count_and_does_not_accept_integer_flags ... ok
+test optional_votes_reject_integer_flags_and_nil_for_required_p ... ok
+test invalid_vote_payloads_and_mixed_modes_fail ... ok
+test tt_optional_fields_match_both_node_writers ... ok
+test optional_h_hh_qq_fields_match_node_writers ... ok
+test global_votes_match_both_modes_and_signing_paths ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+running 1 test
+test proposal_matches_node_115_field_order_and_width_boundaries ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test multisig_admission_and_error_writes ... ok
+test exact_reply_test_and_signer_offsets ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test vote_inner_failures ... ok
+test proposal_inner_failures ... ok
+test parent_dispatch_to_scalar_writers ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test inline_delayed_first_error ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test error_display_template_decoder_handles_short_long_and_arg_opcodes ... ok
+test all_92_action_variants_and_vote_global_niche_rule_match_crosswalk ... ok
+test vault_transfer_withdraw3_fold_and_delayer_match_node115 ... ok
+test micro_crate_codecs_compose_cleanly ... ok
+test user_outcome_rejects_vault_keys_after_feature_checks ... ok
+test rmp_signable_connection_id_matches_node115_layout_rules ... ok
+test action_serializer_names_and_unit_handoffs ... ok
+test eip712_domain_and_usd_send_digest_are_deterministic_and_sensitive ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test an_absent_vault_flag_is_nil ... ok
+test optional_omission_nil_and_signed_boundaries_are_distinct ... ok
+test every_changed_native_field_changes_the_typed_record ... ok
+test l1_scalar_fields_maps_arrays_and_both_recovery_routes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+running 3 tests
+test named_envelope_is_the_native_tagged_map ... ok
+test outer_then_payload_and_late_failures ... ok
+test precheck_matches_both_caller_copies ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+running 1 test
+test wrapper_and_signing_field_boundaries ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test multisig_counts_modes_and_child_representation ... ok
+test paired_agent_and_outer_connection_ids ... ok
+test multisig_all_children_payload_and_outer_calls ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+running 12 tests
+test nested_order_tail_aliases_are_exact_and_local ... ok
+test order_aliases_sz ... ok
+test order_aliases_asset ... ok
+test order_aliases_asset_stays_in_nested_order ... ok
+test nested_limit_px_in_modify_batch_and_placement ... ok
+test order_aliases_together ... ok
+test orders_require_exact_decimal_fields_enums_and_collection_sizes ... ok
+test order_aliases_is_buy ... ok
+test order_aliases_require_exact_keys_and_values ... ok
+test limit_px_is_only_the_price_key ... ok
+test nested_order_tail_aliases ... ok
+test order_variants_match_serializers_and_both_recovery_callers ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+running 1 test
+test uu_preserves_all_three_den_encodings ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test three_native_handlers_agree_on_amount_and_key_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test absent_forwards_context_and_result ... ok
+test present_even_if_zero ... ok
+test payload_routes_follow_the_multisig_column ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test raw_tx_preserves_prefix_across_length_transitions ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+running 3 tests
+test expiry_follows_nonce_admission_in_both_callers ... ok
+test ordinary_actions_charge_their_weight_before_dispatch ... ok
+test all_weight_arms_and_overflow_paths ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test replays_all_replay_admission_emulation_115_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test every_recovery_byte_in_array_and_named_signature_fields ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test compact_orders_round_trip ... ok
+test bodies_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 1 test
+test unsorted_bodies_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 5 tests
+test evm_human_form_cannot_enter_named_recovery_even_in_a_multisig ... ok
+test malformed_envelopes_reject_ambiguous_and_noncanonical_fields ... ok
+test arrays_preserve_order_and_recovery_continues_after_errors ... ok
+test evm_raw_transaction_signs_a_binary_map_for_every_wire_representation ... ok
+test both_serializers_cover_every_index_and_the_recovery_loop ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+running 14 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test typed_readers_check_scratch_capacity_digits_and_minimal_widths ... ok
+test bounded_named_actions_reject_corrupt_fields_and_pass_context_guards ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test send_multi_sig_and_agent_domains ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test evm_data_length_boundaries ... ok
+test vote_global_primary_and_nested_selectors_match_signing_bodies ... ok
+test named_maps_cover_all_recovery_routes ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+test replay_full_width_chain_ids_from_wire_to_recovery ... ok
+test typed_readers_cover_both_containers_and_data_encodings ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+running 2 tests
+test rejects_out_of_range_decimals_and_noncanonical_fields ... ok
+test spot_deploy_records_match_both_signing_paths ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+running 3 tests
+test depth_failure_preserves_the_observed_prefix ... ok
+test unrelated_order_does_not_start_a_record ... ok
+test replay_dispatch_on_both_messagepack_forms ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 2 tests
+test validator_l1_vote_json_vectors_reject_other_forms ... ok
+test validator_l1_vote_matches_115_serde_json_serializers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 2 tests
+test validator_l1_vote_rmp_vectors_reject_corruption ... ok
+test validator_l1_vote_matches_115_rmp_serde_serializers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 5 tests
+test tagged_requests_ip_and_price_tuples_are_strict ... ok
+test profiles_registration_arrays_and_compact_child_tags_are_checked ... ok
+test merge_amount_distinguishes_nil_empty_and_present_in_both_signing_paths ... ok
+test liquidation_profile_and_price_updates_match_both_signing_paths ... ok
+test nested_validator_and_bridge_records_match_both_signing_paths ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+running 1 test
+test vote_reader_and_both_writers ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test individual_integer_fields ... ok
+test both_modes_of_all_vote_writer_records ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 2 tests
+test validator_and_signer_variant_keys_follow_the_native_reader ... ok
+test written_bodies_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

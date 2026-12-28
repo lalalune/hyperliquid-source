@@ -53,9 +53,8 @@ def clone(img, std, a, size, rel):
     return out
 
 
-def record_operands(img, table, listed):
+def record_operands(img, table, listed, p, label):
     """Replace only missing builds. Require the same extent, body and operand set."""
-    p = V / 'records'
     graph = json.loads((p / 'compiled.json').read_text())
     need(graph['target'] == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301',
          'wrong reader target')
@@ -79,7 +78,7 @@ def record_operands(img, table, listed):
     if '--write' in sys.argv:
         (p / 'operands.tsv').write_text(text)
     need((p / 'operands.tsv').read_text() == text, 'stale record comparisons')
-    checks = {'records ' + k: v for k, v in content.controls(graph, img).items()}
+    checks = {label + ' ' + k: v for k, v in content.controls(graph, img).items()}
     return [r for r in table if r[0] not in starts] + rows, checks
 
 
@@ -128,7 +127,9 @@ def main():
               if r['decision'] in ('vaults', 'undecided') and r['owner_on_main'] == 'vaults'}
     clones = {int(r['start'], 16): r['bytes'] for r in json.loads(CLONES.read_text())['records']}; img = content.Image()
     table = [l.split('\t') for l in gzip.open(V / 'operands.tsv.gz', 'rt').read().splitlines()[1:]]
-    table, checks = record_operands(img, table, listed)
+    table, checks = record_operands(img, table, listed, V / 'records', 'records')
+    table, tracker = record_operands(img, table, listed, V / 'records/tracker', 'tracker')
+    checks.update(tracker)
     out = {**count(img, table, clones, listed), 'controls': {**controls(img, table, clones), **checks}}; text = json.dumps(out, indent=1) + '\n'
     if '--write' in sys.argv: (V / 'current.json').write_text(text)
     same = (V / 'current.json').read_text() == text

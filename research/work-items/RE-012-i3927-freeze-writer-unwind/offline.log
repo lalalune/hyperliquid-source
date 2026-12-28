@@ -1,0 +1,118 @@
+RE-012 #3927 | Linux x86-64 node #115 | static offline checks
+3a0ac16141316abe7f5ae942cc84767ad7d15972
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ make doctor (readiness excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+$ python3 -B research/work-items/RE-012-i3927-freeze-writer-unwind/verify.py --rebuild (result lines, vendored warnings omitted)
+Both builds reproduced 13 cleanup bodies, 2276 placed bytes and unwind records
+#115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+46 calls, 168 return projections, 60 first failures, 188 second failures
+Prior missed replies in 36 cases
+Rust writer 2255 bytes vs 2248, no byte or unwind credit
+$ make verify test catalogue-check (exit 2 before test and catalogue-check)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+36d33234434bc45d7d8ca9c5c783e70f155deae2efb144c359d36822d40a7b43  src/evm-rpc/src/handlers.rs
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ python3 -B tools/run_tests.py --only test_node_runtime_freeze_writer_unwind_115.py test_node_runtime_freeze_writer_layout_115.py test_node_runtime_freeze_cleanups_115.py test_node_runtime_replay_response_lifetime_115.py test_node_runtime_freeze_return_115.py test_node_runtime_profiled_locks_wave34_115.py
+
+[1/6] test_node_runtime_freeze_cleanups_115.py
+test_bad_field_and_code (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_bad_field_and_code) ... ok
+test_nested_rows (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_nested_rows) ... ok
+test_replay (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_replay) ... ok
+test_swapped_history_vectors (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_swapped_history_vectors) ... ok
+test_wrong_writer_edge (test_node_runtime_freeze_cleanups_115.FreezeCleanups115.test_wrong_writer_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.429s
+
+OK
+
+[2/6] test_node_runtime_freeze_return_115.py
+test_bundle_stride (test_node_runtime_freeze_return_115.FreezeReturn.test_bundle_stride) ... ok
+test_final_flag (test_node_runtime_freeze_return_115.FreezeReturn.test_final_flag) ... ok
+test_forwarded_call (test_node_runtime_freeze_return_115.FreezeReturn.test_forwarded_call) ... ok
+test_outcome_stride (test_node_runtime_freeze_return_115.FreezeReturn.test_outcome_stride) ... ok
+test_span (test_node_runtime_freeze_return_115.FreezeReturn.test_span) ... ok
+test_store_overlap (test_node_runtime_freeze_return_115.FreezeReturn.test_store_overlap) ... ok
+test_writer_call (test_node_runtime_freeze_return_115.FreezeReturn.test_writer_call) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.449s
+
+OK
+
+[3/6] test_node_runtime_freeze_writer_layout_115.py
+test_distinct_header_words (test_node_runtime_freeze_writer_layout_115.FreezeWriterLayout.test_distinct_header_words) ... ok
+test_manifest (test_node_runtime_freeze_writer_layout_115.FreezeWriterLayout.test_manifest) ... ok
+test_reject_old_tuple_and_changed_copies (test_node_runtime_freeze_writer_layout_115.FreezeWriterLayout.test_reject_old_tuple_and_changed_copies) ... ok
+test_two_observations (test_node_runtime_freeze_writer_layout_115.FreezeWriterLayout.test_two_observations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.756s
+
+OK
+
+[4/6] test_node_runtime_freeze_writer_unwind_115.py
+test_first_and_second_failures (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_first_and_second_failures) ... ok
+test_wrong_cleanup_edges (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_wrong_cleanup_edges) ... ok
+test_wrong_symbol_or_exception_table (test_node_runtime_freeze_writer_unwind_115.FreezeWriterUnwind.test_wrong_symbol_or_exception_table) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.285s
+
+OK
+
+[5/6] test_node_runtime_profiled_locks_wave34_115.py
+test_changed_model_rejected (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_changed_model_rejected) ... ok
+test_freeze_references_in_instruction_order (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_freeze_references_in_instruction_order) ... ok
+test_manifest (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_manifest) ... ok
+test_numbers (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_numbers) ... ok
+test_rebuild_checks_pool_contents_and_anonymous_destinations (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_rebuild_checks_pool_contents_and_anonymous_destinations) ... ok
+test_rebuild_checks_the_symbol_mapping_and_the_full_model (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_rebuild_checks_the_symbol_mapping_and_the_full_model) ... ok
+test_registered_as_candidate (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_registered_as_candidate) ... ok
+test_replay (test_node_runtime_profiled_locks_wave34_115.NodeRuntimeProfiledLocksWave34.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.425s
+
+OK
+
+[6/6] test_node_runtime_replay_response_lifetime_115.py
+test_both_release_sites_before_handoff (test_node_runtime_replay_response_lifetime_115.ReplayResponses.test_both_release_sites_before_handoff) ... ok
+test_capacity_multiplier_on_each_owner (test_node_runtime_replay_response_lifetime_115.ReplayResponses.test_capacity_multiplier_on_each_owner) ... ok
+test_nested_stride (test_node_runtime_replay_response_lifetime_115.ReplayResponses.test_nested_stride) ... ok
+test_writer_and_worker_fields (test_node_runtime_replay_response_lifetime_115.ReplayResponses.test_writer_and_worker_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.570s
+
+OK
+
+Isolated unittest discovery: 6 files attempted; 0 failed.

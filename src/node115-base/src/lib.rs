@@ -6,6 +6,7 @@
 //! `l1_map`, `lock_id`, `log_settings`, and `runtime_utils` modules.
 
 pub mod accumulator;
+pub mod address_lookup;
 pub mod address_text;
 #[cfg(all(feature = "global-allocator", target_os = "linux"))]
 mod allocator;
@@ -16,8 +17,10 @@ pub mod cadence;
 pub mod calendar_hour;
 pub mod cgroup_v2;
 pub mod cid;
+pub mod client_monitor;
 pub mod comparison_entry;
 pub mod crit_msg;
+pub mod critical_handler;
 pub mod curl;
 pub mod daily_liner;
 pub mod data_cache;
@@ -32,6 +35,7 @@ pub mod fod_age;
 pub mod guards;
 pub mod iso_calendar_date;
 pub mod l1_map;
+mod l1_map_iter;
 pub mod latency_rounds;
 pub mod lazy_mutex;
 pub mod limited_display;
@@ -39,6 +43,7 @@ pub mod liner;
 pub mod liner_date;
 pub mod listing;
 pub mod lock_id;
+pub mod log_config;
 pub mod log_path;
 pub mod log_settings;
 pub mod occurrences;

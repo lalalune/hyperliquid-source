@@ -23,7 +23,6 @@ const SORTED: &[(&str, &str, Kind)] = &[
     ("SetGlobalAction", "externalPerpPxs", Map),
     ("SignValidatorSetUpdateAction", "validatorSet.profiles", Profiles),
     ("VoteEthFinalizedValidatorSetUpdateAction", "validatorSet.profiles", Profiles),
-    ("VoteGlobalAction", "YY.O.registerAndAssociateNamedOutcomeFromTemplate.namedOutcomeTemplateInstance.keywordToValue", Map),
     ("liquidate", "request.Cross.liquidator_to_assets", Map),
     ("liquidate", "request.Cross.liquidator_to_assets[][]", Set),
     ("outcomeDeploy", "operation.registerStandaloneOutcomeFromTemplate.keywordToValue", Map),

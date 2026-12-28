@@ -1,0 +1,64 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result
+control too_large: 131 of 151 rows change
+control already_set: 13 of 151 rows change
+control below_height: 12 of 151 rows change
+control window: 4 of 151 rows change
+control window_end: 5 of 151 rows change
+control is_scheduled: 13 of 151 rows change
+control freeze_passed: 10 of 151 rows change
+control freeze_reached: 11 of 151 rows change
+control write_error: 10 of 151 rows change
+control touch_error: 4 of 151 rows change
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+votes=133 dispatchers=3 files=18 panics=2 functions=10 controls=10
+     Running unittests src/lib.rs (work/limits3912/htarget/debug/deps/hl_node-c3454dc25da998ef)
+running 21 tests
+test block_actions::tests::cap_markets_vote::orders_in_a_voted_market_are_restricted ... ok
+test block_actions::tests::cap_markets_vote::a_voted_market_loses_its_aggressive_orders_when_the_guard_is_due ... ok
+test block_actions::tests::failed_transfer_vote::failed_transfer_tail_is_optional_and_rejects_corruption ... ok
+test block_actions::tests::cap_markets_vote::stake_alone_replaces_the_set_and_a_refusal_keeps_it ... ok
+test block_actions::tests::global_votes_stop_withdrawals ... ok
+test block_actions::tests::failed_transfer_vote::failed_transfer_votes_match_the_three_executors ... ok
+test block_actions::tests::hard_policy::a_policy_for_a_tracker_that_is_not_known_refuses_the_block ... ok
+test block_actions::tests::hard_policy::a_policy_for_deposits_credits_the_open_ones ... ok
+test block_actions::tests::usdc_votes::absent_state_and_invalid_maps ... ok
+test block_actions::tests::usdc_votes::reset_clears_all_four_limbs_and_cancels_competing_proposals ... ok
+test block_actions::tests::usdc_votes::subtract_held_checks_the_whole_proposal_after_quorum ... ok
+test global_votes::tests::a_node_is_disabled_by_the_stake_and_one_listed_address ... ok
+test l1_to_evm::tests::evm_blocks_are_due_as_in_0x2c71eb0 ... ok
+test l1_to_evm::tests::transfers_to_the_evm_follow_0x2bfd360 ... ok
+test ledgers::tests::a_trigger_client_id_tracker_entry_survives_a_round_trip ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test block_actions::tests::hard_policy::a_new_policy_changes_the_state_as_in_the_interpreted_node ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test ledgers::tests::vault_relationship_tail_is_optional_and_canonical ... ok
+test usdc_check::tests::usdc_is_compared_as_in_0x2c70160 ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 573 filtered out; finished in 14.08s
+     Running tests/end_block.rs (work/vote3912/target/debug/deps/end_block-6c5fb41d6fb37fa3)
+running 3 tests
+test held_amounts_and_increments_saturate_before_dispatch_and_latch_persists ... ok
+test token_suffix_is_big_endian_and_wrapper_reloads_the_sequence ... ok
+test unsigned_high_water_comparison_propagates_borrow_across_four_words ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/global_actions.rs (work/vote3912/target/debug/deps/global_actions-fc02afffa52e4451)
+running 5 tests
+test dependent_settings_require_their_prior_writes ... ok
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/global_usdc_contract_115.rs (work/vote3912/target/debug/deps/global_usdc_contract_115-011867d52d0d3497)
+running 4 tests
+test reset_only_the_four_high_water_words ... ok
+test release_drains_before_the_first_transfer_and_ignores_refusals ... ok
+test replay_contract_sequences_in_both_container_modes ... ok
+test held_changes_are_checked_before_any_balance_moves ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

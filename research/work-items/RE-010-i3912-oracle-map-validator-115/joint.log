@@ -1,0 +1,247 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+bash research/work-items/RE-010-i3912-oracle-map-validator-115/build.sh work/px3912/proof5
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+   Compiling autocfg v1.5.2
+   Compiling rust_decimal v1.36.0
+   Compiling arrayvec v0.7.9
+   Compiling num-traits v0.2.19
+   Compiling fee_decimal v0.1.0
+warning: variant `Large` is never constructed
+warning: variant `Large` is never constructed
+test tests::asset_encoding_precedes_name_equality - should panic ... ok
+test tests::selected_vote_rows ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B research/work-items/RE-010-i3912-oracle-map-validator-115/verify.py --build work/px3912/proof5 --controls
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x46c73f0 0x46c7f4a
++103 0x392d7d0 -> 0x392d7d0 BTreeMap
++160 0x4590750 -> 0x4590750 VecDeque
++185 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++318 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++478 0x3cdc4e0 -> 0x3cdc4e0 insert
++654 0x390c0c0 -> 0x390c0c0 dying_next
++771 0x64e69b8 -> 0x421a8b0 lookup
++811 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++883 0x64e4e60 -> 0x43099f0 decimal
++1062 0x64e6468 -> 0x421e9d0 scaled
++1117 0x3d57b80 -> 0x3d57b80 err..L1Err
++1429 0x3d57b80 -> 0x3d57b80 err..L1Err
++1596 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++1771 0x64768a8 -> 0x64768a8 ('l1/src/perp_meta.rs', 163, 38)
++1777 0x64df830 -> 0x1680c10 unwrap_failed
++1831 0x3908620 -> 0x3908620 dying_next
++1884 0x4590750 -> 0x4590750 VecDeque
++1925 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++1949 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2073 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2102 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2139 0x4590750 -> 0x4590750 VecDeque
++2180 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2203 0x390c0c0 -> 0x390c0c0 dying_next
++2275 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2310 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2321 0x390c0c0 -> 0x390c0c0 dying_next
++2543 0x390c0c0 -> 0x390c0c0 dying_next
++2611 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2646 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2657 0x390c0c0 -> 0x390c0c0 dying_next
++2679 0x6478258 -> 0x6478258 ('l1/src/perp_meta.rs', 287, 28)
++2685 0x64df848 -> 0x1681e40 panic_const_sub_overflow
++2759 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2807 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2862 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2875 0x46ec090 -> 0x46ec090 L1MapIntoIter
++2888 0x46eb3e0 -> 0x46eb3e0 L1Map$
++2896 0x63f0a50 -> 0x63f0a50 _Unwind_Resume
++2902 0x64df4c0 -> 0x1680cab panic_in_cleanup
+0x392d7d0 helper 248/248 fixed equal=True unwind equal
+0x4590750 helper 296/296 fixed equal=True unwind padding
+0x3cdc4e0 helper 325/1085 fixed equal=False unwind range
+0x390c0c0 helper 938/938 fixed equal=False unwind cfa-program
+0x421a8b0 helper 284/284 fixed equal=True unwind equal
+0x43099f0 helper 517/502 fixed equal=False unwind range
+0x421e9d0 helper 723/740 fixed equal=False unwind range
+0x3d57b80 helper 1412/842 fixed equal=False unwind range
+0x1680c10 helper 25/25 fixed equal=True unwind equal
+0x3908620 helper 938/938 fixed equal=False unwind cfa-program
+0x1681e40 helper 25/25 fixed equal=True unwind equal
+0x46ec090 helper 272/272 fixed equal=True unwind equal
+0x46eb3e0 helper 155/155 fixed equal=True unwind equal
+0x1680cab helper 20/20 fixed equal=True unwind equal
+raw 2749 fixed 2746/2746, placed 2906/2906, CIE/FDE/LSDA equal
+lookup +123 0x64df9f8 bcmp
+lookup +159 0x64df498 handle_error
+lookup +170 0x64df480 _rjem_malloc
+lookup +195 0x64df508 memcpy
+lookup +247 0x6483fb0 pdi.rs:32:14
+lookup +253 0x64df520 panic_const_add_overflow
+lookup +260 0x6483fb0 pdi.rs:32:14
+lookup +266 0x64df870 panic_const_mul_overflow
+lookup +280 0x64df498 handle_error
+lookup fixed 248/248, placed 284/284, CIE/FDE/LSDA equal
+46 corruptions rejected
+9 changed lookup relocations rejected
+bash research/work-items/RE-010-i3912-oracle-map-validator-115/build.sh work/px3912/proof6
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+   Compiling autocfg v1.5.2
+   Compiling rust_decimal v1.36.0
+   Compiling arrayvec v0.7.9
+   Compiling num-traits v0.2.19
+   Compiling fee_decimal v0.1.0
+warning: variant `Large` is never constructed
+warning: variant `Large` is never constructed
+test tests::asset_encoding_precedes_name_equality - should panic ... ok
+test tests::selected_vote_rows ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B research/work-items/RE-010-i3912-oracle-map-validator-115/verify.py --build work/px3912/proof6 --controls
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x46c73f0 0x46c7f4a
++103 0x392d7d0 -> 0x392d7d0 BTreeMap
++160 0x4590750 -> 0x4590750 VecDeque
++185 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++318 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++478 0x3cdc4e0 -> 0x3cdc4e0 insert
++654 0x390c0c0 -> 0x390c0c0 dying_next
++771 0x64e69b8 -> 0x421a8b0 lookup
++811 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++883 0x64e4e60 -> 0x43099f0 decimal
++1062 0x64e6468 -> 0x421e9d0 scaled
++1117 0x3d57b80 -> 0x3d57b80 err..L1Err
++1429 0x3d57b80 -> 0x3d57b80 err..L1Err
++1596 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++1771 0x64768a8 -> 0x64768a8 ('l1/src/perp_meta.rs', 163, 38)
++1777 0x64df830 -> 0x1680c10 unwrap_failed
++1831 0x3908620 -> 0x3908620 dying_next
++1884 0x4590750 -> 0x4590750 VecDeque
++1925 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++1949 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2073 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2102 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2139 0x4590750 -> 0x4590750 VecDeque
++2180 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2203 0x390c0c0 -> 0x390c0c0 dying_next
++2275 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2310 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2321 0x390c0c0 -> 0x390c0c0 dying_next
++2543 0x390c0c0 -> 0x390c0c0 dying_next
++2611 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2646 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2657 0x390c0c0 -> 0x390c0c0 dying_next
++2679 0x6478258 -> 0x6478258 ('l1/src/perp_meta.rs', 287, 28)
++2685 0x64df848 -> 0x1681e40 panic_const_sub_overflow
++2759 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2807 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2862 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2875 0x46ec090 -> 0x46ec090 L1MapIntoIter
++2888 0x46eb3e0 -> 0x46eb3e0 L1Map$
++2896 0x63f0a50 -> 0x63f0a50 _Unwind_Resume
++2902 0x64df4c0 -> 0x1680cab panic_in_cleanup
+0x392d7d0 helper 248/248 fixed equal=True unwind equal
+0x4590750 helper 296/296 fixed equal=True unwind padding
+0x3cdc4e0 helper 325/1085 fixed equal=False unwind range
+0x390c0c0 helper 938/938 fixed equal=False unwind cfa-program
+0x421a8b0 helper 284/284 fixed equal=True unwind equal
+0x43099f0 helper 517/502 fixed equal=False unwind range
+0x421e9d0 helper 723/740 fixed equal=False unwind range
+0x3d57b80 helper 1412/842 fixed equal=False unwind range
+0x1680c10 helper 25/25 fixed equal=True unwind equal
+0x3908620 helper 938/938 fixed equal=False unwind cfa-program
+0x1681e40 helper 25/25 fixed equal=True unwind equal
+0x46ec090 helper 272/272 fixed equal=True unwind equal
+0x46eb3e0 helper 155/155 fixed equal=True unwind equal
+0x1680cab helper 20/20 fixed equal=True unwind equal
+raw 2749 fixed 2746/2746, placed 2906/2906, CIE/FDE/LSDA equal
+lookup +123 0x64df9f8 bcmp
+lookup +159 0x64df498 handle_error
+lookup +170 0x64df480 _rjem_malloc
+lookup +195 0x64df508 memcpy
+lookup +247 0x6483fb0 pdi.rs:32:14
+lookup +253 0x64df520 panic_const_add_overflow
+lookup +260 0x6483fb0 pdi.rs:32:14
+lookup +266 0x64df870 panic_const_mul_overflow
+lookup +280 0x64df498 handle_error
+lookup fixed 248/248, placed 284/284, CIE/FDE/LSDA equal
+46 corruptions rejected
+9 changed lookup relocations rejected
+python3 -B research/work-items/RE-010-i3912-oracle-map-validator-115/verify.py --controls
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x46c73f0 0x46c7f4a
++103 0x392d7d0 -> 0x392d7d0 BTreeMap
++160 0x4590750 -> 0x4590750 VecDeque
++185 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++318 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++478 0x3cdc4e0 -> 0x3cdc4e0 insert
++654 0x390c0c0 -> 0x390c0c0 dying_next
++771 0x64e69b8 -> 0x421a8b0 lookup
++811 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++883 0x64e4e60 -> 0x43099f0 decimal
++1062 0x64e6468 -> 0x421e9d0 scaled
++1117 0x3d57b80 -> 0x3d57b80 err..L1Err
++1429 0x3d57b80 -> 0x3d57b80 err..L1Err
++1596 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++1771 0x64768a8 -> 0x64768a8 ('l1/src/perp_meta.rs', 163, 38)
++1777 0x64df830 -> 0x1680c10 unwrap_failed
++1831 0x3908620 -> 0x3908620 dying_next
++1884 0x4590750 -> 0x4590750 VecDeque
++1925 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++1949 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2073 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2102 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2139 0x4590750 -> 0x4590750 VecDeque
++2180 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2203 0x390c0c0 -> 0x390c0c0 dying_next
++2275 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2310 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2321 0x390c0c0 -> 0x390c0c0 dying_next
++2543 0x390c0c0 -> 0x390c0c0 dying_next
++2611 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2646 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2657 0x390c0c0 -> 0x390c0c0 dying_next
++2679 0x6478258 -> 0x6478258 ('l1/src/perp_meta.rs', 287, 28)
++2685 0x64df848 -> 0x1681e40 panic_const_sub_overflow
++2759 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2807 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2862 0x64df4a0 -> 0x635de30 _rjem_sdallocx
++2875 0x46ec090 -> 0x46ec090 L1MapIntoIter
++2888 0x46eb3e0 -> 0x46eb3e0 L1Map$
++2896 0x63f0a50 -> 0x63f0a50 _Unwind_Resume
++2902 0x64df4c0 -> 0x1680cab panic_in_cleanup
+0x392d7d0 helper 248/248 fixed equal=True unwind equal
+0x4590750 helper 296/296 fixed equal=True unwind padding
+0x3cdc4e0 helper 325/1085 fixed equal=False unwind range
+0x390c0c0 helper 938/938 fixed equal=False unwind cfa-program
+0x421a8b0 helper 284/284 fixed equal=True unwind equal
+0x43099f0 helper 517/502 fixed equal=False unwind range
+0x421e9d0 helper 723/740 fixed equal=False unwind range
+0x3d57b80 helper 1412/842 fixed equal=False unwind range
+0x1680c10 helper 25/25 fixed equal=True unwind equal
+0x3908620 helper 938/938 fixed equal=False unwind cfa-program
+0x1681e40 helper 25/25 fixed equal=True unwind equal
+0x46ec090 helper 272/272 fixed equal=True unwind equal
+0x46eb3e0 helper 155/155 fixed equal=True unwind equal
+0x1680cab helper 20/20 fixed equal=True unwind equal
+raw 2749 fixed 2746/2746, placed 2906/2906, CIE/FDE/LSDA equal
+lookup +123 0x64df9f8 bcmp
+lookup +159 0x64df498 handle_error
+lookup +170 0x64df480 _rjem_malloc
+lookup +195 0x64df508 memcpy
+lookup +247 0x6483fb0 pdi.rs:32:14
+lookup +253 0x64df520 panic_const_add_overflow
+lookup +260 0x6483fb0 pdi.rs:32:14
+lookup +266 0x64df870 panic_const_mul_overflow
+lookup +280 0x64df498 handle_error
+lookup fixed 248/248, placed 284/284, CIE/FDE/LSDA equal
+46 corruptions rejected
+9 changed lookup relocations rejected

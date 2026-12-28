@@ -8,6 +8,8 @@ Reads the #115 ELF as data (never runs it). A Rust vtable is [drop_in_place or 0
 slots are the R_X86_64_RELATIVE places of .rela.dyn; size and align are plain words. A relocated slot followed by two
 plain words whose second is a power of two up to 64 (and first below 1 MiB) starts a vtable; method slots run while
 the next word is relocated, points at an .eh_frame function start, and does not itself start a vtable.
+At a possible [method, 0, size] spanning adjacent tables, prefer the flanking headers. Separate
+caller evidence for all six affected starts is in RE-012-i3927-formatter-boundaries.
 
 --seed     rebuild vtables.tsv: every vtable with a slot that points at a first-party (no dependency)
            node-runtime window or at an unregistered inventory function (sets B and C).
@@ -44,9 +46,13 @@ def main():
     def q(va):
         return struct.unpack("<Q", blob[ro + va - ra: ro + va - ra + 8])[0]
 
-    def starts(s):
+    def header(s):
         return (ra <= s and s + 24 <= ra + rs and (s + 8) not in rel and (s + 16) not in rel
                 and q(s + 16) in ALIGN and q(s + 8) < 1 << 20 and (s in rel or q(s) == 0))
+
+    def starts(s):
+        # A method can read as [drop, 0, size] across the next null-drop header.
+        return header(s) and not (s in rel and header(s - 24) and header(s + 8))
 
     def slots(base):
         out = [base]

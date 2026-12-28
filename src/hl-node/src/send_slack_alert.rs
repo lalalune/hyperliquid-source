@@ -276,14 +276,15 @@ pub fn handler_report(error: &str) -> String {
 }
 
 /// Decide from the chain and the two tracker files. `read` returns the file
-/// bytes when the path is a regular file (0x1500d20), otherwise `None`.
-/// In that case `write` publishes the default through 0x15024a0, in
+/// bytes when the path is a regular file (0x1500d20), `None` when it is not,
+/// and an error when a regular file cannot be read. Only the `None` case
+/// makes `write` publish the default through 0x15024a0, in
 /// initializer order, and the tracker holds the default without rereading.
 /// `occurrence` is the counter 0x1563d10 for [`DROP_SITE`].
 pub fn plan(
     chain: ChainName,
     cham_dir: &str,
-    mut read: impl FnMut(&str) -> Option<Vec<u8>>,
+    mut read: impl FnMut(&str) -> Result<Option<Vec<u8>>, String>,
     mut write: impl FnMut(&str, &[u8]) -> io::Result<()>,
     mut occurrence: impl FnMut() -> Option<u64>,
 ) -> Plan {
@@ -297,22 +298,35 @@ pub fn plan(
     let mut ignore_error = None;
     for (name, location) in TRACKERS.into_iter().zip(UNWRAP_SITES) {
         let path = tracker_path(cham_dir, name);
-        let Some(bytes) = read(&path) else {
-            if let Some(default) = default_tracker_bytes(&path) {
-                if let Err(error) = write(&path, default) {
-                    // Every frame from the unwrap to the executor 0x2ae41e0
-                    // has a cleanup or no row, and the executor unwinds to
-                    // `lang_start_internal` (RE-008-node115-panic-exit-paths).
-                    return match anyhow_write_error(&path, &error) {
-                        Some(error) => Plan::Panicked { lines, location, error },
-                        None => Plan::Refused(format!(
-                            "send-slack-alert: writing the default {path} failed ({error}); #115 unwraps \
-                             this at {location}, but the error text of this step is not mapped"
-                        )),
-                    };
+        let bytes = match read(&path) {
+            // A regular file that cannot be read is a loader failure, like
+            // one that does not decode: report it and keep the file, rather
+            // than treating it as missing and overwriting it with `[]`.
+            Err(error) => {
+                lines.extend(reentrant_report(&loader_report(&error), occurrence()));
+                if name == TRACKERS[0] {
+                    ignore_error = Some(error);
                 }
+                continue;
             }
-            continue;
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => {
+                if let Some(default) = default_tracker_bytes(&path) {
+                    if let Err(error) = write(&path, default) {
+                        // Every frame from the unwrap to the executor 0x2ae41e0
+                        // has a cleanup or no row, and the executor unwinds to
+                        // `lang_start_internal` (RE-008-node115-panic-exit-paths).
+                        return match anyhow_write_error(&path, &error) {
+                            Some(error) => Plan::Panicked { lines, location, error },
+                            None => Plan::Refused(format!(
+                                "send-slack-alert: writing the default {path} failed ({error}); #115 unwraps \
+                                 this at {location}, but the error text of this step is not mapped"
+                            )),
+                        };
+                    }
+                }
+                continue;
+            }
         };
         // A decoded ack list is stored at state +0x90 (tracker +0x18, error
         // word +0x48 cleared) and is not read again on this path. Neither
@@ -423,11 +437,14 @@ pub fn decode_acks(bytes: &[u8]) -> Result<BugAlertAcks, String> {
 }
 
 /// Read a tracker file the way the loader gates it: regular files only.
-pub fn read_regular(path: &str) -> Option<Vec<u8>> {
+/// A regular file that cannot be read is an error, not a missing file.
+pub fn read_regular(path: &str) -> Result<Option<Vec<u8>>, String> {
     if !node115_base::daily_liner::is_file(path) {
-        return None;
+        return Ok(None);
     }
-    std::fs::read(path).ok()
+    std::fs::read(path)
+        .map(Some)
+        .map_err(|error| format!("read_to_string: {path}: {error}"))
 }
 
 /// The whole case. `sleep` is called once on the silent path, after the
@@ -436,7 +453,7 @@ pub fn run(
     chain: ChainName,
     cham_dir: &str,
     msg: &str,
-    read: impl FnMut(&str) -> Option<Vec<u8>>,
+    read: impl FnMut(&str) -> Result<Option<Vec<u8>>, String>,
     write: impl FnMut(&str, &[u8]) -> io::Result<()>,
     sleep: impl FnOnce(Duration),
 ) -> Result<(), Failure> {
@@ -458,7 +475,7 @@ pub fn run_with(
     chain: ChainName,
     cham_dir: &str,
     msg: &str,
-    read: impl FnMut(&str) -> Option<Vec<u8>>,
+    read: impl FnMut(&str) -> Result<Option<Vec<u8>>, String>,
     write: impl FnMut(&str, &[u8]) -> io::Result<()>,
     occurrence: impl FnMut() -> Option<u64>,
     mut stderr: impl FnMut(&str),
@@ -510,7 +527,7 @@ mod tests {
             ChainName::Local,
             "/c",
             "x",
-            |p| map.get(p).cloned(),
+            |p| Ok(map.get(p).cloned()),
             no_write,
             counter(),
             |line| lines.push(line.to_string()),
@@ -532,7 +549,7 @@ mod tests {
     fn local_with_default_trackers_is_silent_and_sleeps_five_seconds() {
         let map = files(&[("crit_msg_ignore", "[]"), ("bug_alert_ack", " [\n] ")]);
         let slept = Cell::new(None);
-        let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |d| slept.set(Some(d)));
+        let result = run(ChainName::Local, "/c", "x", |p| Ok(map.get(p).cloned()), no_write, |d| slept.set(Some(d)));
         assert_eq!(result, Ok(()));
         assert_eq!(slept.get(), Some(Duration::from_secs_f64(5.0)));
     }
@@ -543,7 +560,7 @@ mod tests {
             let reads = Cell::new(0);
             let outcome = plan(chain, "/c", |_| {
                 reads.set(reads.get() + 1);
-                Some(b"[]".to_vec())
+                Ok(Some(b"[]".to_vec()))
             }, no_write, || panic!("counted"));
             assert!(matches!(outcome, Plan::Refused(ref r) if r.contains("0x1562670")), "{chain:?}");
             assert_eq!(reads.get(), 0);
@@ -625,7 +642,7 @@ mod tests {
         ] {
             let map = files(&[("crit_msg_ignore", "[]"), ("bug_alert_ack", acks)]);
             let slept = Cell::new(false);
-            let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |_| slept.set(true));
+            let result = run(ChainName::Local, "/c", "x", |p| Ok(map.get(p).cloned()), no_write, |_| slept.set(true));
             assert_eq!(result, Ok(()), "{acks}");
             assert!(slept.get());
         }
@@ -664,7 +681,7 @@ mod tests {
         ] {
             let map = files(&[("crit_msg_ignore", rules), ("bug_alert_ack", "[]")]);
             let slept = Cell::new(false);
-            let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |_| slept.set(true));
+            let result = run(ChainName::Local, "/c", "x", |p| Ok(map.get(p).cloned()), no_write, |_| slept.set(true));
             assert_eq!(result, Ok(()), "{rules}");
             assert!(slept.get(), "{rules}");
         }
@@ -722,7 +739,7 @@ mod tests {
             ChainName::Local,
             "/c",
             "x",
-            |p| map.get(p).cloned(),
+            |p| Ok(map.get(p).cloned()),
             |p, b| {
                 written.borrow_mut().push((p.to_string(), b.to_vec()));
                 Ok(())
@@ -739,6 +756,36 @@ mod tests {
     }
 
     #[test]
+    fn an_unreadable_tracker_is_reported_and_not_overwritten_with_the_default() {
+        let written = std::cell::RefCell::new(Vec::new());
+        let mut lines = Vec::new();
+        let slept = Cell::new(false);
+        let result = run_with(
+            ChainName::Local,
+            "/c",
+            "x",
+            |p| {
+                if p.ends_with("crit_msg_ignore.json") {
+                    Err(format!("read_to_string: {p}: Permission denied (os error 13)"))
+                } else {
+                    Ok(Some(b"[]".to_vec()))
+                }
+            },
+            |p, b| {
+                written.borrow_mut().push((p.to_string(), b.to_vec()));
+                Ok(())
+            },
+            counter(),
+            |line| lines.push(line.to_string()),
+            |_| slept.set(true),
+        );
+        assert_eq!(result, Ok(()));
+        assert!(written.borrow().is_empty(), "{written:?}");
+        assert!(lines.iter().any(|line| line.contains("could not load file")), "{lines:?}");
+        assert!(slept.get());
+    }
+
+    #[test]
     fn missing_trackers_get_the_default_in_initializer_order_then_stay_silent() {
         for entries in [&[][..], &[("crit_msg_ignore", "[]")][..], &[("bug_alert_ack", "[]")][..]] {
             let map = files(entries);
@@ -748,7 +795,7 @@ mod tests {
                 ChainName::Local,
                 "/c",
                 "x",
-                |p| map.get(p).cloned(),
+                |p| Ok(map.get(p).cloned()),
                 |p, b| {
                     written.borrow_mut().push((p.to_string(), b.to_vec()));
                     Ok(())
@@ -774,7 +821,7 @@ mod tests {
             ChainName::Local,
             "/c",
             "x",
-            |_| None,
+            |_| Ok(None),
             |_, _| {
                 writes.set(writes.get() + 1);
                 Err(io::Error::other("read-only"))
@@ -806,7 +853,7 @@ mod tests {
                 ChainName::Local,
                 "/c",
                 "x",
-                |p| map.get(p).cloned(),
+                |p| Ok(map.get(p).cloned()),
                 |p, _| {
                     writes.set(writes.get() + 1);
                     Err(make(p))
@@ -896,7 +943,7 @@ mod tests {
             ChainName::Local,
             "/c",
             "x",
-            |p| map.get(p).cloned(),
+            |p| Ok(map.get(p).cloned()),
             |p, _| {
                 assert_eq!(p, path);
                 Err(io::Error::other(text.clone()))

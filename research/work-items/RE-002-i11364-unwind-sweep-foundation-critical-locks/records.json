@@ -1,0 +1,1616 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rows": [
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22069280,
+      "model": "combined",
+      "symbol": "_ZN6driver5State10initialize17ha3912ee9abcd32c2E",
+      "aliases": [],
+      "body": "534881ecc00000004889fb488d35000000004889e7e800000000488d3500000000488d7c2460e800000000bf14000000ff15000000004885c00f84370100000f1005000000000f1100c74010696f6e290f1004240f104c24100f105424200f105c24300f1143300f114b400f1153500f115b600f104424400f1143700f104424500f1183800000000f104424600f104c24700f109424800000000f109c24900000000f1183900000000f118ba00000000f1193b00000000f119bc00000000f108424a00000000f1183d00000000f108424b00000000f1183e000000066c78390010000000048c703140000004889430848c743101400000048b80000000000000080488983f0000000488983080100000f57c00f1183800100000f1005000000000f1183200100000f100d000000000f118b3001000048c743180000000048c743200100000048c74328000000000f118b500100000f1183400100000f118b700100000f1183600100004889d84881c4c00000005bc3bf01000000be14000000ff15000000000f0b4889c3488d7c2460e8000000004889e7e800000000eb11ff15000000004889c34889e7e8000000004889dfe800000000ff1500000000",
+      "names": [
+        "rel.ro..Lanon.ffb41399c7a0096fb43f1f74c0e7f8fe.7",
+        "_ZN6driver4load17h16b1e156367476ceE",
+        "rel.ro..Lanon.ffb41399c7a0096fb43f1f74c0e7f8fe.8",
+        "_ZN6driver4load17h45069f044ed3a7c1E",
+        "_rjem_malloc",
+        ".rodata..Lanon.ffb41399c7a0096fb43f1f74c0e7f8fe.9",
+        "rel.ro..Lanon.ffb41399c7a0096fb43f1f74c0e7f8fe.11",
+        "rel.ro..Lanon.ffb41399c7a0096fb43f1f74c0e7f8fe.11",
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "_ZN4core3ptr63drop_in_place$LT$driver..Cache$LT$alloc..string..String$GT$$GT$17ha33773abed242f90E",
+        "_ZN4core3ptr86drop_in_place$LT$driver..Cache$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17heb25668c14290b5bE",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+        "_ZN4core3ptr86drop_in_place$LT$driver..Cache$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17heb25668c14290b5bE",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        [
+          14,
+          2
+        ],
+        [
+          22,
+          4
+        ],
+        [
+          29,
+          2
+        ],
+        [
+          39,
+          4
+        ],
+        [
+          50,
+          9
+        ],
+        [
+          66,
+          2
+        ],
+        [
+          285,
+          2
+        ],
+        [
+          299,
+          2
+        ],
+        [
+          386,
+          9
+        ],
+        [
+          401,
+          4
+        ],
+        [
+          409,
+          4
+        ],
+        [
+          417,
+          9
+        ],
+        [
+          428,
+          4
+        ],
+        [
+          436,
+          4
+        ],
+        [
+          442,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        12,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x63fc1b8": [
+          "critical-locks/driver.rs",
+          86,
+          13
+        ],
+        "0x63fc1d0": [
+          "critical-locks/driver.rs",
+          87,
+          13
+        ],
+        "0x465b7c": [
+          "4e2f4120286e6f6e2d70726f64756374696f6e29"
+        ],
+        "0x63fc200": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "ffffffffffffffffffffffffffffffff"
+        ],
+        "0x63fc210": [
+          "00000000000000000000000000000000"
+        ]
+      },
+      "fde": [
+        664,
+        708,
+        824
+      ],
+      "frame": {
+        "range": 446,
+        "cfa": "0400000000410e10470ed0018302036c010e10410e08410ed0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b250120001a00001a11a50300f602108803008b03129f0301a80308b80301b0030e00007f000000",
+        "types": []
+      },
+      "record": "a0018e5453ec981f"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22069728,
+      "model": "message-init",
+      "symbol": "_ZN6driver8log_init17hcbb2c3a5a6ef5474E",
+      "aliases": [],
+      "body": "4889f848b9010000000000008048890f48c7475000000000c647580048894f60c3",
+      "names": [],
+      "relocations": [],
+      "addends": [],
+      "data": {},
+      "fde": [
+        352,
+        372,
+        472
+      ],
+      "frame": {
+        "range": 33,
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      },
+      "record": "93b2caa3dae1529a"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22070048,
+      "model": "builder",
+      "symbol": "_ZN4core3ptr63drop_in_place$LT$driver..Cache$LT$alloc..string..String$GT$$GT$17ha33773abed242f90E",
+      "aliases": [],
+      "body": "4157415641554154534889fb488b374885f6740c488b7b0831d2ff15000000004c8b73204c8b7b284d85ff74314d8d66084c8b2d00000000eb0f660f1f4400004983c42849ffcf7415498b7424f84885f674ed498b3c2431d241ffd5ebe2488b43184885c0741348c1e003488d34804c89f731d2ff1500000000488b7b484885ff740e488b075b415c415d415e415fff205b415c415d415e415fc3",
+      "names": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_rjem_sdallocx"
+      ],
+      "relocations": [
+        [
+          28,
+          9
+        ],
+        [
+          52,
+          9
+        ],
+        [
+          118,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4
+      ],
+      "data": {},
+      "fde": [
+        104,
+        180,
+        456
+      ],
+      "frame": {
+        "range": 155,
+        "cfa": "00420e10420e18420e20420e28410e3083068c058d048e038f02027e0e28420e20420e18420e10420e08420e30410e28420e20420e18420e10420e08",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      },
+      "record": "1ac5496e3aa16d17"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22070208,
+      "model": "builder",
+      "symbol": "_ZN4core3ptr86drop_in_place$LT$driver..Cache$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17heb25668c14290b5bE",
+      "aliases": [],
+      "body": "554157415641554154534883ec184889fb488b374885f6740c488b7b0831d2ff15000000004c8b732048895c2408488b432848894424104885c00f847f0000004531e44c8b2d00000000eb0e0f1f400049ffc44c3b64241074654b8d2ca4498b5cee104885db74384d8b7cee084983c708eb16666666662e0f1f8400000000004983c71848ffcb7417498b77f84885f674ee498b3f31d241ffd5ebe40f1f4000498d0cee488b014885c074a4488b790848c1e003488d344031d241ffd5eb91488b5c2408488b43184885c0741348c1e003488d34804c89f731d2ff1500000000488b7b484885ff7413488b074883c4185b415c415d415e415f5dff204883c4185b415c415d415e415f5dc3",
+      "names": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_rjem_sdallocx"
+      ],
+      "relocations": [
+        [
+          33,
+          9
+        ],
+        [
+          70,
+          9
+        ],
+        [
+          220,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4
+      ],
+      "data": {},
+      "fde": [
+        180,
+        276,
+        456
+      ],
+      "frame": {
+        "range": 267,
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202e20e38410e30420e28420e20420e18420e10410e08420e50440e38410e30420e28420e20420e18420e10410e08",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      },
+      "record": "78518640e3891286"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22092560,
+      "model": "combined",
+      "symbol": "_ZN6driver7counter4init17he0a7486963c6b1c5E",
+      "aliases": [],
+      "body": "4889f80f1005000000000f1147100f1005000000000f1107c3",
+      "names": [
+        "rel.ro..Lanon.07dda0fc971905c7435b7eae67577d25.1",
+        "rel.ro..Lanon.07dda0fc971905c7435b7eae67577d25.1"
+      ],
+      "relocations": [
+        [
+          6,
+          2
+        ],
+        [
+          17,
+          2
+        ]
+      ],
+      "addends": [
+        12,
+        -4
+      ],
+      "data": {
+        "0x63fc210": [
+          "00000000000000000000000000000000"
+        ],
+        "0x63fc200": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "ffffffffffffffffffffffffffffffff"
+        ]
+      },
+      "fde": [
+        180,
+        200,
+        400
+      ],
+      "frame": {
+        "range": 25,
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      },
+      "record": "8486b952c4d74ca7"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22301072,
+      "model": "combined",
+      "symbol": "_ZN6driver9operation3run17h13e07ec392812d7fE",
+      "aliases": [],
+      "body": "4157415641554154534881ecc00100004989f74989fe4c8b6e30498d5d48b10131c0f0410fb04d480f85dc0000004d8d655031c0493b4550711c488d7c242841ff5500488d742428ba980100004c89e7ff1500000000498b47100fb60040b60184c07507498b4f180fb631498b0f488b11488b4908498b7f204c8b47104c894424200f10070f29442410498b7f28448b47084489442408488b3f48893c244883ec084c8d15000000004c8d5c24084c8d7c2418440fb6c0440fb6ce488d7c24304c89e6415241534157e8000000004883c4200f104424280f104c24380f10542448410f115620410f114e10410f110631c9b001f00fb00b75344881c4c00100005b415c415d415e415fc34889dfba00ca9a3bff15000000004d8d655031c0493b45500f8012ffffffe929ffffff4889df31f6ff1500000000ebbf4989c631c9b001f00fb00b75084c89f7e8000000004889df31f6ff1500000000ebebff1500000000",
+      "names": [
+        "memcpy",
+        "rel.ro..Lanon.ffb41399c7a0096fb43f1f74c0e7f8fe.13",
+        "_ZN6driver9operation6handle17hd255351a4f11e704E",
+        "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha2c0ba89a775f291E",
+        "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17ha21491f6336c4d97E",
+        "_Unwind_Resume",
+        "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17ha21491f6336c4d97E",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        [
+          82,
+          9
+        ],
+        [
+          165,
+          2
+        ],
+        [
+          202,
+          4
+        ],
+        [
+          276,
+          9
+        ],
+        [
+          308,
+          9
+        ],
+        [
+          331,
+          4
+        ],
+        [
+          342,
+          9
+        ],
+        [
+          350,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x63fddc0": [
+          "critical-locks/operation.rs",
+          68,
+          10
+        ]
+      },
+      "fde": [
+        708,
+        824,
+        824
+      ],
+      "frame": {
+        "range": 354,
+        "cfa": "0400000000420e10420e18420e20420e28410e30470ef00383068c058d048e038f026a2e00492e00025b2e20440ef803630e8004420e8804420e9004490ef0036e0e30410e28420e20420e18420e10420e08410ef0032e00632e005a2e00482e004d2e00",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b21011a3a09ba0200435b00009e0134ba0200d2017d0000cf020bdc02017f0000000000",
+        "types": []
+      },
+      "record": "bdad3ae29703cd70"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22331072,
+      "model": "worker",
+      "symbol": "_ZN4rate7lock_id6LockId5track17h57d861d9a0f4711fE",
+      "aliases": [],
+      "body": "554157415641554154534881ecc80000004989d64889fb4889742408807e20000f847a01000089cd4d8b284d8b6008458b78104c896c24584c8964246044897c2468488d3d00000000488d742408488d542458e80000000048894424104084ed0f8523010000488b050000000064488338000f8411010000488d3500000000488d6c24304889efe8000000004c896c24704c896424784489bc2480000000bf01000000e800000000488d7c24704889c6ff15000000004883f8010f85ae0000004889542418488d0500000000488944244848c74424503b000000488d442408488944242048896c2428488d4424484889842488000000488d05000000004889842490000000488d4424204889842498000000488d050000000048898424a0000000488d44242848898424a8000000488d050000000048898424b0000000488d44241848898424b8000000488b050000000048898424c0000000488d3d00000000488db42488000000ff1500000000488b4424304885c07411488b7c2438486bf03831d2ff15000000004889df4c89f6e800000000488d7c2410e800000000eb0b4889df4c89f6e8000000004889d84881c4c80000005b415c415d415e415f5dc34889c3488b4424304885c07416488b7c2438486bf03831d2ff1500000000eb034889c3488d7c2410e8000000004889dfe800000000ff1500000000",
+      "names": [
+        "anon.decd9c0438527de3bfa7f2517472fb5a.0.llvm.7153856949372645506",
+        "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17h58300efc6ce5a171E",
+        "_ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h6010cefe3ad97756E",
+        "anon.decd9c0438527de3bfa7f2517472fb5a.0.llvm.7153856949372645506",
+        "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17h49c5b0792bdc5e92E",
+        "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+        "_ZN4rate11occurrences10occurrence17heefb900db6b36a5aE",
+        ".rodata..Lanon.decd9c0438527de3bfa7f2517472fb5a.1",
+        "_ZN85_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h3db8574074969233E",
+        "_ZN83_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hdc75360b00b9cb07E",
+        "_ZN83_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hc67744e4fae544f5E",
+        "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+        ".Lanon.decd9c0438527de3bfa7f2517472fb5a.2",
+        "_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio7__eprint",
+        "_rjem_sdallocx",
+        "_ZN6driver5drive28_$u7b$$u7b$closure$u7d$$u7d$17h9d474af51b3cc461E",
+        "_ZN69_$LT$rate..lock_id..Pop$LT$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h925857b41d8c46deE",
+        "_ZN6driver5drive28_$u7b$$u7b$closure$u7d$$u7d$17h9d474af51b3cc461E",
+        "_rjem_sdallocx",
+        "_ZN69_$LT$rate..lock_id..Pop$LT$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h925857b41d8c46deE",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        [
+          69,
+          2
+        ],
+        [
+          84,
+          4
+        ],
+        [
+          105,
+          22
+        ],
+        [
+          123,
+          2
+        ],
+        [
+          136,
+          4
+        ],
+        [
+          164,
+          4
+        ],
+        [
+          178,
+          9
+        ],
+        [
+          200,
+          2
+        ],
+        [
+          249,
+          2
+        ],
+        [
+          277,
+          2
+        ],
+        [
+          305,
+          2
+        ],
+        [
+          333,
+          9
+        ],
+        [
+          348,
+          2
+        ],
+        [
+          362,
+          9
+        ],
+        [
+          389,
+          9
+        ],
+        [
+          400,
+          4
+        ],
+        [
+          410,
+          4
+        ],
+        [
+          423,
+          4
+        ],
+        [
+          474,
+          9
+        ],
+        [
+          489,
+          4
+        ],
+        [
+          497,
+          4
+        ],
+        [
+          503,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x63fddb8": [
+          "_ZN4core3ops8function6FnOnce9call_once17h381befc32960b776E.llvm.7153856949372645506"
+        ],
+        "0x466fe2": [
+          "756e6578706563746564207261796f6e2074687265616420696e646578"
+        ],
+        "0x432670": [
+          "085b6572726f725d20c00b204040205b73656c663a20c00c5d2040205b737461636b3a20c0105d206e5f6f6363757272656e6365733dc0010a00"
+        ]
+      },
+      "fde": [
+        820,
+        904,
+        1064
+      ],
+      "frame": {
+        "range": 507,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f03860203a4010e38410e30420e28420e20420e18420e10410e08410e80020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b2d0126007800007814e003009e01d001c0030089030be0030094034f0000e3030af50301ed030e00007f0000000000",
+        "types": []
+      },
+      "record": "7081c85e8277b5b8"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22331584,
+      "model": "lazy-count",
+      "symbol": "_ZN4rate7lock_id6LockId14track_admitted17h42a0d097a71a0566E",
+      "aliases": [],
+      "body": "554157415641554154534881ecc80000004889f348897c2410807f20000f847b01000089d54c8b214c8b6908448b79104c896424584c896c246044897c2468488d3d000000004c8d742410488d5424584c89f6e80000000048894424084084ed0f851e010000488b050000000064488338000f840c010000488d3500000000488d6c24304889efe8000000004c896424704c896c24784489bc2480000000bf01000000e800000000488d7c24704889c6ff15000000004883f8010f85a90000004889542418488d0500000000488944244848c74424503b0000004c8974242048896c2428488d4424484889842488000000488d05000000004889842490000000488d4424204889842498000000488d050000000048898424a0000000488d44242848898424a8000000488d050000000048898424b0000000488d44241848898424b8000000488b050000000048898424c0000000488d3d00000000488db42488000000ff1500000000488b4424304885c07411488b7c2438486bf03831d2ff15000000004889dfe8000000004889d3488d7c2408e8000000004889daeb084889dfe80000000031c04881c4c80000005b415c415d415e415f5dc34889c3488b4424304885c07416488b7c2438486bf03831d2ff1500000000eb034889c3488d7c2408e8000000004889dfe800000000ff1500000000",
+      "names": [
+        "anon.5421a1cd9a8034e2cd902715d863127e.0.llvm.13056824244908672684",
+        "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17ha08557633d889d62E",
+        "_ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h6010cefe3ad97756E",
+        "anon.5421a1cd9a8034e2cd902715d863127e.0.llvm.13056824244908672684",
+        "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17h4396ce63ae6dbbebE",
+        "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+        "_ZN4rate11occurrences10occurrence17heefb900db6b36a5aE",
+        ".rodata..Lanon.5421a1cd9a8034e2cd902715d863127e.1",
+        "_ZN85_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h3db8574074969233E",
+        "_ZN83_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hdc75360b00b9cb07E",
+        "_ZN83_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hc67744e4fae544f5E",
+        "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+        ".Lanon.5421a1cd9a8034e2cd902715d863127e.2",
+        "_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio7__eprint",
+        "_rjem_sdallocx",
+        "_ZN6driver5scope28_$u7b$$u7b$closure$u7d$$u7d$17hac01f646d5c97e99E",
+        "_ZN69_$LT$rate..lock_id..Pop$LT$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7d32c96102d8acd9E",
+        "_ZN6driver5scope28_$u7b$$u7b$closure$u7d$$u7d$17hac01f646d5c97e99E",
+        "_rjem_sdallocx",
+        "_ZN69_$LT$rate..lock_id..Pop$LT$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7d32c96102d8acd9E",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        [
+          66,
+          2
+        ],
+        [
+          84,
+          4
+        ],
+        [
+          105,
+          22
+        ],
+        [
+          123,
+          2
+        ],
+        [
+          136,
+          4
+        ],
+        [
+          164,
+          4
+        ],
+        [
+          178,
+          9
+        ],
+        [
+          200,
+          2
+        ],
+        [
+          244,
+          2
+        ],
+        [
+          272,
+          2
+        ],
+        [
+          300,
+          2
+        ],
+        [
+          328,
+          9
+        ],
+        [
+          343,
+          2
+        ],
+        [
+          357,
+          9
+        ],
+        [
+          384,
+          9
+        ],
+        [
+          392,
+          4
+        ],
+        [
+          405,
+          4
+        ],
+        [
+          418,
+          4
+        ],
+        [
+          468,
+          9
+        ],
+        [
+          483,
+          4
+        ],
+        [
+          491,
+          4
+        ],
+        [
+          497,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x63fddb8": [
+          "_ZN4core3ops8function6FnOnce9call_once17h381befc32960b776E.llvm.13056824244908672684"
+        ],
+        "0x466fe2": [
+          "756e6578706563746564207261796f6e2074687265616420696e646578"
+        ],
+        "0x432670": [
+          "085b6572726f725d20c00b204040205b73656c663a20c00c5d2040205b737461636b3a20c0105d206e5f6f6363757272656e6365733dc0010a00"
+        ]
+      },
+      "fde": [
+        868,
+        952,
+        1000
+      ],
+      "frame": {
+        "range": 501,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f038602039e010e38410e30420e28420e20420e18420e10410e08410e80020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b2d0126007800007814da03009e01cb01ba0300840308da03008c03510000dd030aef0301e7030e00007f0000000000",
+        "types": []
+      },
+      "record": "b8d301ff5b67822a"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22332096,
+      "model": "lazy-scope",
+      "symbol": "_ZN4rate7lock_id6LockId14track_admitted17he841c4f1ff2352ccE",
+      "aliases": [],
+      "body": "554157415641554154534881ecc80000004889f348897c2410807f20000f847c01000089d54c8b214c8b6908448b79104c896424584c896c246044897c2468488d3d000000004c8d742410488d5424584c89f6e80000000048894424084084ed0f8523010000488b050000000064488338000f841101000040b501488d3500000000488d7c2418e8000000004c896424704c896c24784489bc2480000000bf01000000e800000000488d7c24704889c6ff15000000004883f8010f85ae0000004889542430488d0500000000488944244848c74424503b0000004c89742438488d4424184889442440488d4424484889842488000000488d05000000004889842490000000488d4424384889842498000000488d050000000048898424a0000000488d44244048898424a8000000488d050000000048898424b0000000488d44243048898424b8000000488b050000000048898424c0000000488d3d00000000488db42488000000ff1500000000488b4424184885c07411488b7c2420486bf03831d2ff150000000031ed4889dfe800000000488d7c2408e800000000eb084889dfe80000000031c04881c4c80000005b415c415d415e415f5dc34989c64889dfe8000000004c89f7e8000000004989c6488b44241840b5014885c07416488b7c2420486bf03831d2ff1500000000eb034989c6488d7c2408e8000000004084ed74084889dfe8000000004c89f7e800000000ff1500000000",
+      "names": [
+        "anon.83c759a5c6ff76c29520b7dbbd596071.0.llvm.9303479014623006148",
+        "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17h604c478572aeb916E",
+        "_ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h6010cefe3ad97756E",
+        "anon.83c759a5c6ff76c29520b7dbbd596071.0.llvm.9303479014623006148",
+        "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17h3f984b54cc40facaE",
+        "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+        "_ZN4rate11occurrences10occurrence17heefb900db6b36a5aE",
+        ".rodata..Lanon.83c759a5c6ff76c29520b7dbbd596071.1",
+        "_ZN85_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h3db8574074969233E",
+        "_ZN83_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hdc75360b00b9cb07E",
+        "_ZN83_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hc67744e4fae544f5E",
+        "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+        ".Lanon.83c759a5c6ff76c29520b7dbbd596071.2",
+        "_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio7__eprint",
+        "_rjem_sdallocx",
+        "_ZN6driver5scope28_$u7b$$u7b$closure$u7d$$u7d$17haa4fa8ce80073219E",
+        "_ZN69_$LT$rate..lock_id..Pop$LT$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h332d0dbabb56cedcE",
+        "_ZN6driver5scope28_$u7b$$u7b$closure$u7d$$u7d$17haa4fa8ce80073219E",
+        "_ZN4core3ptr82drop_in_place$LT$driver..scope$LT$driver..Log$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h0e2b18f674142124E",
+        "_Unwind_Resume",
+        "_rjem_sdallocx",
+        "_ZN69_$LT$rate..lock_id..Pop$LT$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h332d0dbabb56cedcE",
+        "_ZN4core3ptr82drop_in_place$LT$driver..scope$LT$driver..Log$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h0e2b18f674142124E",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        [
+          66,
+          2
+        ],
+        [
+          84,
+          4
+        ],
+        [
+          105,
+          22
+        ],
+        [
+          126,
+          2
+        ],
+        [
+          136,
+          4
+        ],
+        [
+          164,
+          4
+        ],
+        [
+          178,
+          9
+        ],
+        [
+          200,
+          2
+        ],
+        [
+          249,
+          2
+        ],
+        [
+          277,
+          2
+        ],
+        [
+          305,
+          2
+        ],
+        [
+          333,
+          9
+        ],
+        [
+          348,
+          2
+        ],
+        [
+          362,
+          9
+        ],
+        [
+          389,
+          9
+        ],
+        [
+          399,
+          4
+        ],
+        [
+          409,
+          4
+        ],
+        [
+          419,
+          4
+        ],
+        [
+          450,
+          4
+        ],
+        [
+          458,
+          4
+        ],
+        [
+          491,
+          9
+        ],
+        [
+          506,
+          4
+        ],
+        [
+          519,
+          4
+        ],
+        [
+          527,
+          4
+        ],
+        [
+          533,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x63fddb8": [
+          "_ZN4core3ops8function6FnOnce9call_once17h381befc32960b776E.llvm.9303479014623006148"
+        ],
+        "0x466fe2": [
+          "756e6578706563746564207261796f6e2074687265616420696e646578"
+        ],
+        "0x432670": [
+          "085b6572726f725d20c00b204040205b73656c663a20c00c5d2040205b737461636b3a20c0105d206e5f6f6363757272656e6365733dc0010a00"
+        ]
+      },
+      "fde": [
+        1056,
+        1140,
+        1192
+      ],
+      "frame": {
+        "range": 537,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f038602039f010e38410e30420e28420e20420e18420e10410e08410e80020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b2d01273f19bb03007b11f103009e01d001ce03008b0308f103009303610000f4030a930401fe031b00007f00000000",
+        "types": []
+      },
+      "record": "c7519774a3b68d77"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22332640,
+      "model": "lazy-scope",
+      "symbol": "_ZN4rate7lock_id6LockId14track_admitted17h15a0097bd78c1714E",
+      "aliases": [],
+      "body": "554157415641554154534881ecc80000004889f348897c2410807f20000f847c01000089d54c8b214c8b6908448b79104c896424584c896c246044897c2468488d3d000000004c8d742410488d5424584c89f6e80000000048894424084084ed0f8523010000488b050000000064488338000f841101000040b501488d3500000000488d7c2418e8000000004c896424704c896c24784489bc2480000000bf01000000e800000000488d7c24704889c6ff15000000004883f8010f85ae0000004889542430488d0500000000488944244848c74424503b0000004c89742438488d4424184889442440488d4424484889842488000000488d05000000004889842490000000488d4424384889842498000000488d050000000048898424a0000000488d44244048898424a8000000488d050000000048898424b0000000488d44243048898424b8000000488b050000000048898424c0000000488d3d00000000488db42488000000ff1500000000488b4424184885c07411488b7c2420486bf03831d2ff150000000031ed4889dfe800000000488d7c2408e800000000eb084889dfe80000000031c04881c4c80000005b415c415d415e415f5dc34989c64889dfe8000000004c89f7e8000000004989c6488b44241840b5014885c07416488b7c2420486bf03831d2ff1500000000eb034989c6488d7c2408e8000000004084ed74084889dfe8000000004c89f7e800000000ff1500000000",
+      "names": [
+        "anon.83c759a5c6ff76c29520b7dbbd596071.0.llvm.9303479014623006148",
+        "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17hec258c68d57e749dE",
+        "_ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h6010cefe3ad97756E",
+        "anon.83c759a5c6ff76c29520b7dbbd596071.0.llvm.9303479014623006148",
+        "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17h70e5c37e2f9dd59fE",
+        "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+        "_ZN4rate11occurrences10occurrence17heefb900db6b36a5aE",
+        ".rodata..Lanon.83c759a5c6ff76c29520b7dbbd596071.1",
+        "_ZN85_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h3db8574074969233E",
+        "_ZN83_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hdc75360b00b9cb07E",
+        "_ZN83_$LT$rate..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hc67744e4fae544f5E",
+        "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+        ".Lanon.83c759a5c6ff76c29520b7dbbd596071.2",
+        "_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio7__eprint",
+        "_rjem_sdallocx",
+        "_ZN6driver5scope28_$u7b$$u7b$closure$u7d$$u7d$17h65678e07b390ada5E",
+        "_ZN69_$LT$rate..lock_id..Pop$LT$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h332d0dbabb56cedcE",
+        "_ZN6driver5scope28_$u7b$$u7b$closure$u7d$$u7d$17h65678e07b390ada5E",
+        "_ZN4core3ptr87drop_in_place$LT$driver..scope$LT$driver..Critical$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h15a9836f6fbcd428E",
+        "_Unwind_Resume",
+        "_rjem_sdallocx",
+        "_ZN69_$LT$rate..lock_id..Pop$LT$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h332d0dbabb56cedcE",
+        "_ZN4core3ptr87drop_in_place$LT$driver..scope$LT$driver..Critical$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h15a9836f6fbcd428E",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        [
+          66,
+          2
+        ],
+        [
+          84,
+          4
+        ],
+        [
+          105,
+          22
+        ],
+        [
+          126,
+          2
+        ],
+        [
+          136,
+          4
+        ],
+        [
+          164,
+          4
+        ],
+        [
+          178,
+          9
+        ],
+        [
+          200,
+          2
+        ],
+        [
+          249,
+          2
+        ],
+        [
+          277,
+          2
+        ],
+        [
+          305,
+          2
+        ],
+        [
+          333,
+          9
+        ],
+        [
+          348,
+          2
+        ],
+        [
+          362,
+          9
+        ],
+        [
+          389,
+          9
+        ],
+        [
+          399,
+          4
+        ],
+        [
+          409,
+          4
+        ],
+        [
+          419,
+          4
+        ],
+        [
+          450,
+          4
+        ],
+        [
+          458,
+          4
+        ],
+        [
+          491,
+          9
+        ],
+        [
+          506,
+          4
+        ],
+        [
+          519,
+          4
+        ],
+        [
+          527,
+          4
+        ],
+        [
+          533,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x63fddb8": [
+          "_ZN4core3ops8function6FnOnce9call_once17h381befc32960b776E.llvm.9303479014623006148"
+        ],
+        "0x466fe2": [
+          "756e6578706563746564207261796f6e2074687265616420696e646578"
+        ],
+        "0x432670": [
+          "085b6572726f725d20c00b204040205b73656c663a20c00c5d2040205b737461636b3a20c0105d206e5f6f6363757272656e6365733dc0010a00"
+        ]
+      },
+      "fde": [
+        972,
+        1056,
+        1192
+      ],
+      "frame": {
+        "range": 537,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f038602039f010e38410e30420e28420e20420e18420e10410e08410e80020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b2d01273f19bb03007b11f103009e01d001ce03008b0308f103009303610000f4030a930401fe031b00007f00000000",
+        "types": []
+      },
+      "record": "c7519774a3b68d77"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22334736,
+      "model": "lazy-scope",
+      "symbol": "_ZN4rate7lock_id6LockId7is_held17h95b070708b35bfc0E",
+      "aliases": [],
+      "body": "554157415641554154534883ec18807f200175244c8b350000000064410fb6462083f801744183f8027514488d3d00000000ff150000000031c0e9d000000064488b0425000000004c01f0488d35000000004889fb4889c7ff15000000004889df6441c646200164498b0e48b8ffffffffffffff7f4839c10f83a0000000488d41016449890664498b46184885c0747948894c2408644d8b6e10486be8384c8b7f18448b6710488b0748894424104c8b770831dbeb13662e0f1f8400000000004883c3384839dd74304d397c1d1875f04539641d1075e94d39741d0875e2498b7c1d00488b7424104c89f2ff150000000085c075cbb001eb0231c04c8b3500000000488b4c2408eb0231c06449890e4883c4185b415c415d415e415f5dc3488d3d00000000ff1500000000",
+      "names": [
+        "_ZN4rate7lock_id4HELD29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hd21047f0df9dea63E",
+        "anon.d9e0be16def9fdc45b471a86d58f7cd1.1.llvm.17141337551271450828",
+        "_RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error",
+        "_ZN3std3sys12thread_local6native5eager7destroy17h5955ded86b9b2fbfE.llvm.1573863063445358545",
+        "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+        "bcmp",
+        "_ZN4rate7lock_id4HELD29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hd21047f0df9dea63E",
+        "anon.d9e0be16def9fdc45b471a86d58f7cd1.6.llvm.17141337551271450828",
+        "_RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed"
+      ],
+      "relocations": [
+        [
+          23,
+          22
+        ],
+        [
+          46,
+          2
+        ],
+        [
+          52,
+          9
+        ],
+        [
+          78,
+          2
+        ],
+        [
+          90,
+          9
+        ],
+        [
+          237,
+          9
+        ],
+        [
+          254,
+          22
+        ],
+        [
+          289,
+          2
+        ],
+        [
+          295,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x6401240": [
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+          479,
+          25
+        ],
+        "0x64015b8": [
+          "lazy-scope/lock_id.rs",
+          183,
+          38
+        ]
+      },
+      "fde": [
+        260,
+        336,
+        784
+      ],
+      "frame": {
+        "range": 299,
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020305010e38410e30420e28420e20420e18420e10410e08410e50",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      },
+      "record": "d322e5f692a72bb2"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22884048,
+      "model": "lazy-scope",
+      "symbol": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h49a2b31913af18dbE.llvm.5201984476122238683",
+      "aliases": [
+        "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hd27e5241b35914e8E.llvm.5201984476122238683"
+      ],
+      "body": "415741564154534883ec48488b074c8b30488b58084c8b601048c700000000004d85f60f84900000004885db790b31ff4889deff150000000074224889dfff15000000004885c0747d4989c74889c74c89f64889daff1500000000eb0641bf0100000048895c24084c897c241048895c2418488d1500000000488d7c2420488d742408ff1500000000c6442440010f104424200f104c2430410f114c2410410f110424488b44244049894424204883c4485b415c415e415fc3488d3d00000000ff1500000000bf010000004889deff1500000000",
+      "names": [
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "_rjem_malloc",
+        "memcpy",
+        "rel.ro..Lanon.f5d051cb5d4f6fbeafde0c9fbb7e19b5.6",
+        "_ZN4rate7lock_id6LockId3new17h92f5e86e54b4f0ccE",
+        "rel.ro..Lanon.f5d051cb5d4f6fbeafde0c9fbb7e19b5.4",
+        "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+      ],
+      "relocations": [
+        [
+          53,
+          9
+        ],
+        [
+          64,
+          9
+        ],
+        [
+          87,
+          9
+        ],
+        [
+          117,
+          2
+        ],
+        [
+          133,
+          9
+        ],
+        [
+          188,
+          2
+        ],
+        [
+          194,
+          9
+        ],
+        [
+          208,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x6401258": [
+          "lazy-scope/driver.rs",
+          61,
+          22
+        ],
+        "0x64011e8": [
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+          219,
+          49
+        ]
+      },
+      "fde": [
+        24,
+        84,
+        208
+      ],
+      "frame": {
+        "range": 212,
+        "cfa": "00420e10420e18420e20410e28440e7083058c048e038f0202a60e28410e20420e18420e10420e08410e7000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      },
+      "record": "b2c420ad63985c5e"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22905936,
+      "model": "lazy-scope",
+      "symbol": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h34a93cb091d84a19E.llvm.5201984476122238683",
+      "aliases": [
+        "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h4e5f09a2feed8810E.llvm.5201984476122238683"
+      ],
+      "body": "415741564154534883ec48488b074c8b30488b58084c8b601048c700000000004d85f60f84900000004885db790b31ff4889deff150000000074224889dfff15000000004885c0747d4989c74889c74c89f64889daff1500000000eb0641bf0100000048895c24084c897c241048895c2418488d1500000000488d7c2420488d742408ff1500000000c6442440010f104424200f104c2430410f114c2410410f110424488b44244049894424204883c4485b415c415e415fc3488d3d00000000ff1500000000bf010000004889deff1500000000",
+      "names": [
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "_rjem_malloc",
+        "memcpy",
+        "rel.ro..Lanon.f5d051cb5d4f6fbeafde0c9fbb7e19b5.6",
+        "_ZN4rate7lock_id6LockId3new17h92f5e86e54b4f0ccE",
+        "rel.ro..Lanon.f5d051cb5d4f6fbeafde0c9fbb7e19b5.4",
+        "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+      ],
+      "relocations": [
+        [
+          53,
+          9
+        ],
+        [
+          64,
+          9
+        ],
+        [
+          87,
+          9
+        ],
+        [
+          117,
+          2
+        ],
+        [
+          133,
+          9
+        ],
+        [
+          188,
+          2
+        ],
+        [
+          194,
+          9
+        ],
+        [
+          208,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x6401258": [
+          "lazy-scope/driver.rs",
+          61,
+          22
+        ],
+        "0x64011e8": [
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+          219,
+          49
+        ]
+      },
+      "fde": [
+        148,
+        208,
+        208
+      ],
+      "frame": {
+        "range": 212,
+        "cfa": "00420e10420e18420e20410e28440e7083058c048e038f0202a60e28410e20420e18420e10420e08410e7000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      },
+      "record": "b2c420ad63985c5e"
+    }
+  ],
+  "controls": [
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22069280,
+      "model": "builder",
+      "symbol": "_ZN6driver5State10initialize17ha3912ee9abcd32c2E",
+      "aliases": [],
+      "body": "534881ecc00000004889fb488d35000000004889e7e800000000488d3500000000488d7c2460e800000000bf14000000ff15000000004885c00f84370100000f1005000000000f1100c74010696f6e290f1004240f104c24100f105424200f105c24300f1143300f114b400f1153500f115b600f104424400f1143700f104424500f1183800000000f104424600f104c24700f109424800000000f109c24900000000f1183900000000f118ba00000000f1193b00000000f119bc00000000f108424a00000000f1183d00000000f108424b00000000f1183e000000066c78390010000000048c703140000004889430848c743101400000048b80000000000000080488983f0000000488983080100000f57c00f1183800100000f1005000000000f1183200100000f100d000000000f118b3001000048c743180000000048c743200100000048c74328000000000f118b500100000f1183400100000f118b700100000f1183600100004889d84881c4c00000005bc3bf01000000be14000000ff15000000000f0b4889c3488d7c2460e8000000004889e7e800000000eb11ff15000000004889c34889e7e8000000004889dfe800000000ff1500000000",
+      "names": [
+        "rel.ro..Lanon.f7f5b0042931d5c208a1fc73be5cf706.4",
+        "_ZN6driver4load17h16b1e156367476ceE",
+        "rel.ro..Lanon.f7f5b0042931d5c208a1fc73be5cf706.5",
+        "_ZN6driver4load17h45069f044ed3a7c1E",
+        "_rjem_malloc",
+        ".rodata..Lanon.f7f5b0042931d5c208a1fc73be5cf706.6",
+        "rel.ro..Lanon.f7f5b0042931d5c208a1fc73be5cf706.8",
+        "rel.ro..Lanon.f7f5b0042931d5c208a1fc73be5cf706.8",
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "_ZN4core3ptr63drop_in_place$LT$driver..Cache$LT$alloc..string..String$GT$$GT$17ha33773abed242f90E",
+        "_ZN4core3ptr86drop_in_place$LT$driver..Cache$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17heb25668c14290b5bE",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+        "_ZN4core3ptr86drop_in_place$LT$driver..Cache$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17heb25668c14290b5bE",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        [
+          14,
+          2
+        ],
+        [
+          22,
+          4
+        ],
+        [
+          29,
+          2
+        ],
+        [
+          39,
+          4
+        ],
+        [
+          50,
+          9
+        ],
+        [
+          66,
+          2
+        ],
+        [
+          285,
+          2
+        ],
+        [
+          299,
+          2
+        ],
+        [
+          386,
+          9
+        ],
+        [
+          401,
+          4
+        ],
+        [
+          409,
+          4
+        ],
+        [
+          417,
+          9
+        ],
+        [
+          428,
+          4
+        ],
+        [
+          436,
+          4
+        ],
+        [
+          442,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        12,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x63fc1b8": [
+          "research/work-items/RE-001-node115-foundation-message-init/critical/driver.rs",
+          86,
+          13
+        ],
+        "0x63fc1d0": [
+          "research/work-items/RE-001-node115-foundation-message-init/critical/driver.rs",
+          87,
+          13
+        ],
+        "0x465b7c": [
+          "4e2f4120286e6f6e2d70726f64756374696f6e29"
+        ],
+        "0x63fc200": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "ffffffffffffffffffffffffffffffff"
+        ],
+        "0x63fc210": [
+          "00000000000000000000000000000000"
+        ]
+      },
+      "fde": [
+        408,
+        456,
+        456
+      ],
+      "frame": {
+        "range": 446,
+        "cfa": "0400000000410e10470ed0018302036c010e10410e08410ed001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b250120001a00001a11a50300f602108803008b03129f0301a80308b80301b0030e00007f000000",
+        "types": []
+      },
+      "record": "1a3a93b0ef69477b"
+    },
+    {
+      "packet": "RE-002-i11364-unwind-sweep-foundation-critical-locks",
+      "start": 22301072,
+      "model": "critical-operation",
+      "symbol": "_ZN6driver3run17h2bf6d22a17654272E",
+      "aliases": [],
+      "body": "4157415641554154534881ecc00100004989f74989fe4c8b6e30498d5d48b10131c0f0410fb04d480f85dc0000004d8d655031c0493b4550711c488d7c242841ff5500488d742428ba980100004c89e7ff1500000000498b47100fb60040b60184c07507498b4f180fb631498b0f488b11488b4908498b7f204c8b47104c894424200f10070f29442410498b7f28448b47084489442408488b3f48893c244883ec084c8d15000000004c8d5c24084c8d7c2418440fb6c0440fb6ce488d7c24304c89e6415241534157e8000000004883c4200f104424280f104c24380f10542448410f115620410f114e10410f110631c9b001f00fb00b75344881c4c00100005b415c415d415e415fc34889dfba00ca9a3bff15000000004d8d655031c0493b45500f8012ffffffe929ffffff4889df31f6ff1500000000ebbf4989c631c9b001f00fb00b75084c89f7e8000000004889df31f6ff1500000000ebebff1500000000",
+      "names": [
+        "memcpy",
+        "rel.ro..Lanon.24296f4e5adbadb9e5b0d2325aab1cd4.1",
+        "_ZN6driver6handle17h6ba54335f00741e7E",
+        "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha2c0ba89a775f291E",
+        "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17ha21491f6336c4d97E",
+        "_Unwind_Resume",
+        "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17ha21491f6336c4d97E",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        [
+          82,
+          9
+        ],
+        [
+          165,
+          2
+        ],
+        [
+          202,
+          4
+        ],
+        [
+          276,
+          9
+        ],
+        [
+          308,
+          9
+        ],
+        [
+          331,
+          4
+        ],
+        [
+          342,
+          9
+        ],
+        [
+          350,
+          9
+        ]
+      ],
+      "addends": [
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "data": {
+        "0x63fddc0": [
+          "critical-operation/driver.rs",
+          68,
+          10
+        ]
+      },
+      "fde": [
+        160,
+        280,
+        280
+      ],
+      "frame": {
+        "range": 354,
+        "cfa": "0400000000420e10420e18420e20420e28410e30470ef00383068c058d048e038f026a2e00492e00025b2e20440ef803630e8004420e8804420e9004490ef0036e0e30410e28420e20420e18420e10420e08410ef0032e00632e005a2e00482e004d2e0000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b21011a3a09ba0200435b00009e0134ba0200d2017d0000cf020bdc02017f0000000000",
+        "types": []
+      },
+      "record": "56c9b279f8ced93b"
+    }
+  ]
+}

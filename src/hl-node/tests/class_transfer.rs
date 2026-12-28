@@ -514,6 +514,18 @@ fn the_end_of_a_block_builds_the_due_evm_blocks() {
     assert_eq!(run(&mut engine, &body, NOW + 3).unwrap(), APPLIED);
     let after = engine.l1_to_evm().unwrap();
     assert_eq!((engine.evm_head(), after.usdc_stopped, after.highest_rest), (head + 4, true, U256::from_u64(500)));
+
+    // HyperEvm.ul also stops withdrawals. Keep it in the bridge section
+    // while the optional transfer snapshot is absent, including on disk.
+    engine.set_l1_to_evm(None);
+    let root = engine.abci_state_root();
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!(engine.abci_state_root(), root);
+    assert!(engine.l1_to_evm().is_none());
+    engine.set_l1_to_evm(Some(L1ToEvm::default()));
+    assert!(engine.l1_to_evm().unwrap().usdc_stopped);
 }
 
 /// RE-011-i3918-node-state-reads: the contract of a token reads the height of the block whose end calls it, and

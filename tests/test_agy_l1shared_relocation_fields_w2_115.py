@@ -9,7 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
+from replaced_rows import ReplacedRows  # noqa: E402
 import byte_progress  # noqa: E402
 
 
@@ -31,10 +32,12 @@ class TestAgyL1SharedRelocationFieldsW2115(unittest.TestCase):
         self.assertEqual(len(promoted_ids), 145)
 
         reg = byte_progress.load_registry(ROOT)
+        chain = ReplacedRows(ROOT, reg)
+        path = (PKT / "placed.bin").relative_to(ROOT).as_posix()
         by_id = {w["id"]: w for w in reg["windows"]}
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
-            w = by_id[wid]
+            w = chain.pinned(by_id[wid], lambda row: row["source"]["path"] == path)
             self.assertEqual(w.get("component"), "l1-shared")
             self.assertNotIn("dependency", w)
             self.assertIsNone(w.get("relocations"))

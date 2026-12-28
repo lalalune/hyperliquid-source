@@ -1,0 +1,51 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-action-wire-oid-or-cloid-json-421ad40",
+   "label": "OidOrCloid buffered JSON reader, Oid then Cloid, ContentDeserializer<serde_json::Error>",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 69315904,
+   "end": 69316431,
+   "target_body_sha256": "4ee76eb4f22a8691384993081454210d2a27559d296a6a8a6ba4dfa13ea74981",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-010-i3912-oid-or-cloid-json-115/records.json",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-oid-or-cloid-json-115/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 527,
+    "body_sha256": "4ee76eb4f22a8691384993081454210d2a27559d296a6a8a6ba4dfa13ea74981"
+   },
+   "boundary_basis": "Complete #115 FDE with 16 displacements filled from decoded #115 destinations.",
+   "prior_candidate": {
+    "id": "node115-action-wire-oid-or-cloid-json-421ad40",
+    "label": "OidOrCloid buffered JSON reader, Oid then Cloid, ContentDeserializer<serde_json::Error>",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 69315904,
+    "end": 69316431,
+    "target_body_sha256": "4ee76eb4f22a8691384993081454210d2a27559d296a6a8a6ba4dfa13ea74981",
+    "source_kind": "first-party clean-room rebuild",
+    "evidence": "research/work-items/RE-010-i3912-oid-or-cloid-json-115/records.json",
+    "source": {
+     "path": "research/work-items/RE-010-i3912-oid-or-cloid-json-115/object.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 527,
+     "body_sha256": "7730381e5e7aa4157ace3ef8337e466d4b4562a0f42be5c4312753c003208ce8"
+    },
+    "boundary_basis": "Whole #115 FDE. Rust 1.95.0 ThinLTO, MIR inlining off, explicit Oid projection. 463 fixed bytes and 16 object relocations.",
+    "relocations": {
+     "path": "research/work-items/RE-010-i3912-oid-or-cloid-json-115/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

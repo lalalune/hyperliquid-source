@@ -59,7 +59,7 @@ The published #115 code catalogue leaves **6,363,407 bytes** outside raw equalit
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 67 of 102 | **66%** |
-| Node code matched | 30.7 of 33.0 MB | **93%** |
+| Node code matched | 30.9 of 33.2 MB | **93%** |
 | All code matched, including libraries | 79.0 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 3 of 23 | 13% |
@@ -80,22 +80,22 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,902 of 5,918 | 9,240 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,512 of 6,544 | 4,918 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,040 of 6,056 | 9,479 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **98%** | 6,515 of 6,543 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,012 of 1,029 | 1,180 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **91%** | 2,358 of 2,368 | 1,184 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 768 of 771 | 1,375 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 745 of 748 | 1,367 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 193 of 196 | 306 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **88%** | 955 of 994 | 1,138 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **86%** | 616 of 641 | 1,252 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 631 of 666 | 938 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 609 of 644 | 920 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,700 of 1,756 | 2,693 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,353 | 3,405 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 758 of 787 | 627 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 853 of 925 | 1,226 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,352 | 3,403 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **56%** | 869 of 933 | 1,236 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -107,16 +107,31 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 [Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
-has 5,247 functions. After placement, 5,235 match #115, including the
+has 5,247 functions. After placement, 5,240 match #115, including the
 [borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
-registered under Orderbook. Twelve functions still lack an exact match
-(54,109 bytes). This list includes dependency functions and
+registered under Orderbook. Seven functions still lack an exact match
+(45,418 bytes). This list includes dependency functions and
 differs from the first-party registry total above.
 
-[Two MessagePack readers](research/work-items/RE-001-i3906-foundation-rmp-key-flow/)
-preserve all 20 key bytes with spare capacity and after vector growth.
-Their unwind records match, but 21 and 19 code bytes still differ outside
-relocations. Both remain among the twelve open functions.
+The [ordered map merge](research/work-items/RE-002-i11364-unwind-sweep-foundation-absorb/)
+at `0x2cf8f20` matches all 3,328 bytes after placement. Both merge
+instances now have exact unwind records. The tree promotion and ring
+insertion helpers in this build are each one byte shorter than #115.
+
+The [critical-message counter](research/work-items/RE-002-i11364-unwind-sweep-foundation-critical-count/)
+matches all 1,377 code bytes after placement and its full unwind record.
+Changing rustc-hash from 2.1.0 to 2.1.1 changes a single byte in this
+function, the rotation count from 20 to 26.
+
+The [address lookup](research/work-items/RE-001-i3906-address-lookup/)
+accepts a readable override even when empty. Without one, it saves an
+IPv4 address when at least two of three replies agree. Otherwise it
+reads the last known address. The full caller still differs from #115.
+
+[Three MessagePack readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-map-visitors/)
+match all 3,986 bytes after placement and all three unwind records.
+This closes the two [earlier key-copy differences](research/work-items/RE-001-i3906-foundation-rmp-key-flow/).
+The vault reader at `0x596c600` still differs in four stack offsets.
 
 [Three collectors called by the map constructors](research/work-items/RE-002-i11364-unwind-sweep-foundation-slot-collect/)
 match 2,134 bytes after placement and all three unwind records. They
@@ -148,8 +163,116 @@ from the [earlier map builds](research/work-items/RE-002-i11364-unwind-sweep-fou
 [New map and blocking builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/)
 resolve the other six padding differences and add 22 comparisons.
 The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
-add five exact comparisons. Across the full list, 4,858 unwind records match
-exactly and 389 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+add five exact comparisons. [JSON report writers and their callers](research/work-items/RE-002-i11364-unwind-sweep-foundation-reports/)
+add 40 more, including all 40 exception tables. The [parallel map collectors](research/work-items/RE-002-i11364-unwind-sweep-foundation-parallel/)
+add eight exact records and identify the cleanup paths for 97 calls.
+[Five map ranges and eleven splits](research/work-items/RE-002-i11364-unwind-sweep-foundation-ranges/)
+add 16 exact records across 24 caller sites.
+[Map insertions](research/work-items/RE-002-i11364-unwind-sweep-foundation-inserts/)
+add 18 exact records and trace four helper calls that distinguish two copies.
+[Vote-map callers and ordering](research/work-items/RE-002-i11364-unwind-sweep-foundation-vote-maps/)
+add four exact records and trace how two constructors compare 22-byte rows.
+[Four JSON map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-json-maps/)
+add four exact records. Both vault readers build 72-byte rows and compare
+20-byte keys. Four MessagePack stack offsets still differ.
+[Six margin-table readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-margin-readers/)
+add six exact records and show how two different cleanup branches handle
+the same row layouts.
+[Critical-message initialization and lock scopes](research/work-items/RE-002-i11364-unwind-sweep-foundation-critical-locks/)
+add eleven exact records. Five source locations differ.
+The [critical-message handler](research/work-items/RE-001-i3906-critical-handler-accounting/)
+now tracks admitted messages by file and line, counts ignored messages, and
+selects a destination after refreshing the rules. All three typed map entry
+helpers match #115. The full 4,485-byte handler still differs.
+The [metric writers and buffered append](research/work-items/RE-002-i11364-unwind-sweep-foundation-metrics/)
+now match in one build. Three new unwind records cover the Stats, Sample
+and Delta writers. Twelve callees still have different lengths.
+The [alert tracker comparison](research/work-items/RE-002-i11364-unwind-sweep-foundation-trackers/)
+reproduces both constructors, readers and writers together with rule
+matching and reload. The CLI now preserves unreadable tracker files.
+The tracker builds add six unwind verdicts.
+The [six SmallMap constructors](research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap/)
+match across 34 caller sites and add six unwind verdicts. Of their 41
+direct Rust helpers, 40 match. The annotation collector still differs
+in cleanup.
+
+[Five SmallMap readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap-readers/)
+match all 4,461 bytes after placement and all five unwind records. Two
+MessagePack readers share one compiled body. Their growth slots point to
+the same function, but they call different map constructors.
+
+The [base crate](src/node115-base/src/l1_map_iter.rs) now supports reverse
+iteration over borrowed L1Map rows. [Four iterator functions](research/work-items/RE-002-i11364-unwind-sweep-foundation-next-back/)
+and both tree helpers match 1,682 bytes after placement and all six unwind
+records. Three callers account for 177 direct calls.
+
+[Six production monitor functions](research/work-items/RE-002-i11364-unwind-sweep-foundation-monitor/)
+match 1,944 bytes after placement and all six unwind records. Both
+watch-list copies share a 143-byte cleanup helper with the client loop.
+
+The [client monitor](research/work-items/RE-001-i3906-foundation-client-monitor/)
+checks its restart delay before skipping file checks in the first minute of
+each hour. Only stale files and age errors increase the daily restart count.
+The Rust probe recovers all four start calls at `0x1565f40`. Its loop is
+6,351 bytes against 6,334 in node #115, and the exception tables differ.
+
+The [file-age and active-index reads](research/work-items/RE-002-i11364-unwind-sweep-foundation-client-age/)
+match all 2,689 bytes after placing 45 operands. Both unwind records
+match including padding. Earlier builds added four bytes to each record.
+
+The directory listing, single-attempt read and both retry attempts use the
+same command-output reader at `0x1536720`. [Nine helpers](research/work-items/RE-002-i11364-unwind-sweep-foundation-read-helpers/)
+match 4,110 bytes after placing 150 operands. All nine unwind records match.
+
+The [line-count check](research/work-items/RE-002-i11364-unwind-sweep-foundation-tolerance/)
+now builds with its counter, tolerance-file reader and command reader.
+All four bodies and unwind records match, adding two new registry entries.
+The quoting helper and both caller-location records still differ.
+
+The [registration retry](research/work-items/RE-002-i11364-unwind-sweep-foundation-registration/)
+and its two name helpers match all three unwind records. The second insertion
+releases the mutex and frees the suffixed name on unwind.
+
+The [book user map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-user-rows/)
+at `0x5970100` and `0x597dba0` belong to Spot and Perp respectively.
+The market diagnostics and both decode paths distinguish the copies.
+Both unwind records match. Several called helpers still differ.
+
+[Map entry and cleanup checks](research/work-items/RE-002-i11364-unwind-sweep-foundation-entries/)
+trace 14 lookup and insertion pairs and verify 12 more unwind records.
+The oracle reference lookup and its consumer agree on which tag skips
+construction.
+
+[Four map insertions](research/work-items/RE-002-i11364-unwind-sweep-foundation-insert-rows/)
+now have exact unwind records. The validator-status callers use the same
+insertion function with state offsets that differ by `0xb70`.
+
+[Date, address and startup checks](research/work-items/RE-002-i11364-unwind-sweep-foundation-parse-grace/)
+verify three more unwind records and trace the result branches at 23 call
+sites. The date caller and the startup grace check share a date addition
+helper.
+
+[Checkpoint file handling](research/work-items/RE-002-i11364-unwind-sweep-foundation-checkpoint-files/)
+adds four exact unwind records. The node and ABCI readers match one compiler
+object at two addresses. Each calls its own JSON and MessagePack decoders.
+All four decoders check the eight-byte field name `exchange`.
+
+[Nine JSON map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-json-keys/)
+add nine exact unwind records. Four readers share one 462-byte loop, but
+each calls a different value decoder. Two growth slots resolve to the same
+helper for 24-byte rows.
+
+The [logger configuration](research/work-items/RE-002-i11364-unwind-sweep-foundation-log-config/)
+covers all 13 crate names. An explicit filename bypasses the custom
+directory and triggers an assertion in live mode. The 382-byte path
+helper matches in code and unwind. The larger builder remains open.
+
+[Logger state and stream writers](research/work-items/RE-002-i11364-unwind-sweep-foundation-log-writers/)
+add six exact unwind records. If releasing the old writer fails, the
+rotating byte writer installs its 80-byte replacement before resuming
+the unwind. A failure during preparation leaves the old writer in place.
+
+Across the full list, 5,058 unwind records match exactly and 189 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
@@ -184,7 +307,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [851 of 886 counted functions match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [12 call targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [869 of 898 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [2 of 2,377 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |
@@ -193,7 +316,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
 | [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates. [Local block replay](research/work-items/RE-004-i3913-node-fees/) applies a supplied schedule, combines spot and perpetual volume and settles fee trials |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [262 functions match after placement (386,587 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). The [operand audit](research/work-items/RE-001-node115-vaults-operand-content/#the-current-list-262-functions) verified 4,666 of 7,306 references by content. [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). [Seven library functions](research/work-items/RE-001-i3925-vaults-library-boundaries/) moved to Foundation. The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). [Equity queries value cross and isolated positions](research/work-items/RE-010-i3925-vaults-position-equity/). Nested vaults remain unsupported. |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [262 functions match after placement (386,587 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). The [operand audit](research/work-items/RE-001-node115-vaults-operand-content/#the-current-list-262-functions) verified 4,672 of 7,306 references by content, including all six in the [subaccount lookups](research/work-items/RE-001-node115-vaults-operand-content/records/tracker/). [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). [Seven library functions](research/work-items/RE-001-i3925-vaults-library-boundaries/) moved to Foundation. The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). [Equity queries value cross and isolated positions](research/work-items/RE-010-i3925-vaults-position-equity/). [Parent equity includes direct child accounts in key order](research/work-items/RE-010-i3925-vaults-parent-equity/). Local loan accounting and child netting remain open. |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |

@@ -1,0 +1,16 @@
+RE-012 #3927 freeze writer. Linux x86-64, node #115, static only. Base 73a80c379a04b3facde68482359ea625e48d5e38
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/../RE-012-node115-node-runtime-call-target-closure/verify.py
+functions decoded 898, call/jump/lea sites 8673, targets 2377, disagreements 0, class drift since written 0
+control drop caller of 0x14994f0: detected
+control move 0x141c980 by 1: detected
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 694166, different bytes in fields 0, filled rows 2778, rebuild equal to the target 869, recorded addresses 4270, rows 17226, rows without a type 1206, windows 869, windows without a finding 869
+types: 2 4911, 22 18, 23 8, 4 5764, 41 442, 42 3, 9 4874, None 1206
+reached: .bss 14, .data 325, .data.rel.ro 1765, .plt 692, .rodata 2476, .text 11557, import 371, thread-local 26
+global symbols: 126, at two addresses: none
+functions reached: 2061, without a window at the snapshot: 6 (55336 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 517, .data.rel.ro without a data window 3, .rodata with a data window 966
+rebuilt with another size: 0
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed
