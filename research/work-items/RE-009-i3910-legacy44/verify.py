@@ -25,12 +25,12 @@ def source_pins():
         expected,path=line.split('  ',1)
         require(digest(Path(path).read_bytes())==expected,'input '+path)
     require(digest((HERE/'placements.tsv').read_bytes())==PLACEMENTS,'locations')
-    audit=(WORK/'RE-009-i3910-option-audit/native.log').read_text()
+    audit=(WORK/'RE-009-i3910-option-audit/native.log').read_text(encoding="utf-8")
     for family in ('Exchange','Rpc','EvmState'):
         require(f'persisted {family} only=default mode=snappy bottom=inherit per-level=omitted'
                 in audit,'default '+family)
-    lock=Path('src/node115-db/Cargo.lock').read_text()
-    checkpoint=Path('src/node115-db/rocksdb-checkpoint/Cargo.lock').read_text()
+    lock=Path('src/node115-db/Cargo.lock').read_text(encoding="utf-8")
+    checkpoint=Path('src/node115-db/rocksdb-checkpoint/Cargo.lock').read_text(encoding="utf-8")
     require('zstd' not in lock.lower() and 'name = "zstd-sys"\nversion = "2.2.0+zstd.1.6.0"'
             in checkpoint,'dependency boundary')
 
@@ -41,7 +41,7 @@ def native_logs(admitted,work):
     lines=data.decode().splitlines()
     for name in ('native.sh','fixtures.py','reference.cc','blocks.cc','ffi.rs','cases.txt'):
         require(digest((HERE/name).read_bytes())+'  '+name in lines,'native input '+name)
-    archives=[s for s in (WORK/'RE-009-i3910-blocks41/native.log').read_text().splitlines()
+    archives=[s for s in (WORK/'RE-009-i3910-blocks41/native.log').read_text(encoding="utf-8").splitlines()
               if s.endswith('.a')]
     require(len(archives)==6 and all(s in lines for s in archives),'common archives')
     for version in range(1,8):
@@ -73,7 +73,7 @@ def native_logs(admitted,work):
         require(digest(encode(capture(work)))==MODEL,'recompiled sections')
         # Replay semantic lines. A different build location can affect
         # full-object hashes outside the assessed sections.
-        new=(work/'native.log').read_text().splitlines()
+        new=(work/'native.log').read_text(encoding="utf-8").splitlines()
         keys=('static v','size v','PASS ','direct legacy','synthetic cases','writer ','zstd ',
               'Dict writer','CDict writer')
         require([s for s in lines if s.startswith(keys)]==[s for s in new if s.startswith(keys)],
