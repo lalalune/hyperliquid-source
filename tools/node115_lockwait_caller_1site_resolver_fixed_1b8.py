@@ -480,7 +480,7 @@ def _priors_fingerprint(root, cand):
             fp.append([os.path.relpath(d, os.path.dirname(root)),
                        hashlib.sha256(raw).hexdigest()])
         except Exception:
-            pass
+            raise
     return fp
 
 def main():
@@ -1493,7 +1493,7 @@ def main():
                 with open(d) as f:
                     collect_ranges(json.load(f), priors, pskipped)
             except Exception:
-                pass
+                raise
         if cache_path:
             try:
                 with open(cache_path, "w") as f:
@@ -1531,7 +1531,7 @@ def main():
         if SLUG in out.stdout.split():
             slug_hit = True
     except Exception:
-        pass
+        raise
     if not slug_hit:
         for d in prior_corpus.paths(ROOT, SLUG):
             dnorm = os.path.normpath(d)
@@ -1546,7 +1546,7 @@ def main():
                 if (START, END) in ranges2:
                     same_window = True
             except Exception:
-                pass
+                raise
             if not same_window:
                 slug_hit = True
     check("slug unique", not slug_hit)
