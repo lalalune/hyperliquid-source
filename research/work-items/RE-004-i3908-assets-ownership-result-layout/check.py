@@ -131,10 +131,10 @@ def main():
     result['numerical_projection']={'cases':256*7*4*4,'words_per_case':5,'sha256':sha(expected),'opt_levels':[0,3]}
     result=json.loads(json.dumps(result))
     if args.record:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'selected.asm').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(HERE/'selected.asm').write_text(raw, encoding="utf-8")
     else:
-        assert json.loads((HERE/'observations.json').read_text())==result
-        assert (HERE/'selected.asm').read_text()==raw
+        assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==result
+        assert (HERE/'selected.asm').read_text(encoding="utf-8")==raw
     print('PASS: FDE, complete decode, 13 stores, 3 local table references, 6 corruption controls')
     print(json.dumps(result['numerical_projection'],sort_keys=True))
 if __name__=='__main__':main()
