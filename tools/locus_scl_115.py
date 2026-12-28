@@ -38,6 +38,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -146,7 +171,7 @@ def pin_check(data):
 def jump(data, site, op, length, target):
     if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
-    return hex(target)
+    return _hex_strict(target)
 
 
 def lea(data, site, target=None):
@@ -185,7 +210,7 @@ def key_reader(data):
     target = relocation(data, KEY_SLOT)
     if target != KEY_READER:
         raise ValueError(f'slot {KEY_SLOT:#x} is relocated to {target:#x}, not {KEY_READER:#x}')
-    return {'site': hex(KEY_CALL), 'slot': hex(KEY_SLOT), 'relocated_to': hex(target),
+    return {'site': _hex_strict(KEY_CALL), 'slot': _hex_strict(KEY_SLOT), 'relocated_to': _hex_strict(target),
             'integer_key': 'min(k, 14)'}
 
 
@@ -196,8 +221,8 @@ def struct_name(data):
     if length != len(NAME_TEXT):
         raise ValueError(f'expected-text record {NAME_RECORD:#x} has length {length}')
     text(data, target, NAME_TEXT)
-    return {'record': hex(NAME_RECORD), 'text_at': hex(target), 'text': NAME_TEXT.decode(),
-            'loaded_at': hex(NAME_RECORD_LEA)}
+    return {'record': _hex_strict(NAME_RECORD), 'text_at': _hex_strict(target), 'text': NAME_TEXT.decode(),
+            'loaded_at': _hex_strict(NAME_RECORD_LEA)}
 
 
 def table_entry(data, index):
@@ -220,11 +245,11 @@ def fields(data):
             raise ValueError(f'duplicate block {block:#x} does not store length {len(name)}')
         lea(data, dtpl, DUP_TEMPLATE)
         jump(data, csite, 'e8', 5, decoder)
-        out[str(index)] = {'key': name, 'arm': hex(arm), 'duplicate_block': hex(block),
-                           'decoder': hex(decoder), 'required': name in MISSING}
+        out[str(index)] = {'key': name, 'arm': _hex_strict(arm), 'duplicate_block': _hex_strict(block),
+                           'decoder': _hex_strict(decoder), 'required': name in MISSING}
     if table_entry(data, 14) != SKIP_ARM:
         raise ValueError(f'field table entry 14 is not {SKIP_ARM:#x}')
-    out['14'] = {'key': '(any other key)', 'arm': hex(SKIP_ARM), 'decoder': hex(SKIP)}
+    out['14'] = {'key': '(any other key)', 'arm': _hex_strict(SKIP_ARM), 'decoder': _hex_strict(SKIP)}
     return out
 
 
@@ -238,7 +263,7 @@ def missing(data):
             raise ValueError(f'{name} is not a field')
         text(data, lea(data, nsite), name.encode())
         lea(data, tsite, MISSING_TEMPLATE)
-        out[name] = {'name_at': hex(nsite), 'template_at': hex(tsite)}
+        out[name] = {'name_at': _hex_strict(nsite), 'template_at': _hex_strict(tsite)}
     return out
 
 
@@ -265,15 +290,15 @@ def bind(data):
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     pin_check(data)
-    jumps = {hex(s): jump(data, s, *v) for s, v in JUMPS.items()}
+    jumps = {_hex_strict(s): jump(data, s, *v) for s, v in JUMPS.items()}
     result = {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'locus': {'index': 2, 'key': 'scl', 'visitor': hex(LOCUS), 'call': hex(LOCUS_CALL)},
-        'decoder': hex(SCL),
-        'paths': {'fixmap': hex(MAP_PATH), 'fixarray': hex(SEQ_PATH)},
+        'locus': {'index': 2, 'key': 'scl', 'visitor': _hex_strict(LOCUS), 'call': _hex_strict(LOCUS_CALL)},
+        'decoder': _hex_strict(SCL),
+        'paths': {'fixmap': _hex_strict(MAP_PATH), 'fixarray': _hex_strict(SEQ_PATH)},
         'struct_name': struct_name(data),
         'key_reader': key_reader(data),
-        'field_table': hex(FIELD_TABLE),
+        'field_table': _hex_strict(FIELD_TABLE),
         'fields': fields(data),
         'missing_field_errors': missing(data),
         'branches': jumps,
