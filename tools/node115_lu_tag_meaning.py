@@ -45,6 +45,17 @@ test) is checked exactly.  Importing this module mutates
 nothing and reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1472,12 +1483,10 @@ def _check_packet(packet):
              and records["callsite_excerpt"]["sha256"]
              == BODIES["callsite"][2],
              "records callsite identity is not exact")
-    _require({int(slot, 16): int(target, 16)
-              for slot, target in records["got_relocations"].items()}
+    _require(strict_dict_comp(((int(slot, 16)), (int(target, 16))) for slot, target in (records["got_relocations"].items()))
              == GOT_EXPECTED,
              "records GOT resolutions are not exact")
-    _require({int(addr, 16): size for addr, size
-              in records["callee_fde_bytes"].items()}
+    _require(strict_dict_comp(((int(addr, 16)), (size)) for addr, size in (records["callee_fde_bytes"].items()))
              == CALLEE_FDE_BYTES,
              "records callee FDE table is not exact")
     _require([(int(row["address"], 16), row["file"], row["line"],
