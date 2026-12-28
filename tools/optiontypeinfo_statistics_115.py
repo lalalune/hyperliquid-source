@@ -159,8 +159,12 @@ class CountedBase:
         # Construction is a field write: counts exact-read here.
         self.use = _exact(use, "use count")
         self.weak = _exact(weak, "weak count")
-        self.dispose = dispose or (lambda cb: None)
-        self.destroy = destroy or (lambda cb: None)
+        if dispose is not None and not callable(dispose):
+            raise ValueError('dispose must be callable or None')
+        if destroy is not None and not callable(destroy):
+            raise ValueError('destroy must be callable or None')
+        self.dispose = dispose if dispose is not None else (lambda cb: None)
+        self.destroy = destroy if destroy is not None else (lambda cb: None)
         self.disposed = False
         self.destroyed = False
 
