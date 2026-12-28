@@ -156,9 +156,9 @@ def compile_probe(change=None, tests=False):
         if change:
             old, new = CONTROLS[change]
             path = crate / "src/main.rs"
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             require(text.count(old) == 1, "source control anchor")
-            path.write_text(text.replace(old, new))
+            path.write_text(text.replace(old, new), encoding="utf-8")
         env = dict(os.environ, CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str(base / "target"),
                    RUSTFLAGS=FLAGS, RUST_TEST_THREADS="1", CARGO_NET_OFFLINE="true", RAYON_NUM_THREADS="1")
         args = ["--locked", "--offline", "--release", "--target", TARGET, "-j1", "--quiet"]
@@ -327,7 +327,7 @@ def archive_controls(generated):
 def check_controls(node, blob, rows):
     pos = 0
     require(list(rows) == list(CONTROLS), "control set")
-    source = (HERE / "probe/src/main.rs").read_text()
+    source = (HERE / "probe/src/main.rs").read_text(encoding="utf-8")
     for key, cases in rows.items():
         old, new = CONTROLS[key]
         require(source.count(old) == 1, "control anchor")
