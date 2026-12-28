@@ -7,6 +7,26 @@ import mmap
 from pathlib import Path
 import shutil
 import struct
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-ring-spans'
@@ -58,7 +78,7 @@ def decode(body):
     need(len(body) == SIZE, 'body extent changed')
     rows, pos, branches = [], 0, []
     for raw, text in OPS:
-        expected = bytes.fromhex(raw)
+        expected = _fromhex_strict(raw)
         actual = body[pos:pos+len(expected)]
         need(actual == expected, 'unsupported or changed instruction at %#x' % (START+pos))
         if actual[0] in (0x74, 0x77, 0xeb):
@@ -157,7 +177,7 @@ def collect(m):
             p+=1
     candidates.sort(key=lambda row:row['site'])
     need(len(candidates)==1 and candidates[0]['site']==0x3c15671, 'rel32 census changed')
-    decode_call(bytes.fromhex(candidates[0]['bytes']),0x3c15671,START)
+    decode_call(_fromhex_strict(candidates[0]['bytes']),0x3c15671,START)
     # Independently bind the selected parent FDE and the local call setup.
     parent=0x3c154d0
     l,r=0,n
