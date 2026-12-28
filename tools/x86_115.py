@@ -636,6 +636,14 @@ def decode(read, va):
         if two == 0x2A and rep and not (opsize or repne):
             reg, rm = modrm()
             return finish("cvtsi2ss", ("x", reg), rm, 8)
+        if two == 0x2B and not (rep or repne):
+            # MOVNTPS (0F 2B) / MOVNTPD (66 0F 2B) m128, xmm: a
+            # non-temporal store hint only; the stored value and flags
+            # are exactly MOVAPS/MOVAPD's. Memory-only, like MOVNTI.
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("movntps register operand at %#x" % va)
+            return finish("movntps", rm, ("x", reg), 16)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -1788,6 +1796,8 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "movntps":
+            self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
