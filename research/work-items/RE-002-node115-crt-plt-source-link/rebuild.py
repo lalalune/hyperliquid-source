@@ -82,7 +82,7 @@ def inputs(args, tmp):
 
 def main_anchor(tmp, frames, text, base):
     # Resolve the entry's main argument by a standalone Rust shim independent of the entry instruction.
-    (tmp / "stub.rs").write_text("fn main() {}\n")
+    (tmp / "stub.rs").write_text("fn main() {}\n", encoding="utf-8")
     subprocess.run(["rustc", "+1.95.0", "--crate-name", "probe", "--emit=obj", "--edition=2021",
                     "-Copt-level=3", "-Cpanic=abort", "stub.rs", "-o", "stub.o"], cwd=tmp, check=True)
     obj = db.Object((tmp / "stub.o").read_bytes())
