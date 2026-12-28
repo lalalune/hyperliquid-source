@@ -120,6 +120,16 @@ class GroupVector:
                 type(existing) is not OptionGroup
                 for existing in self.groups):
             raise ValueError("groups must be a list of OptionGroup")
+        # A stored record mutated after registration (a
+        # surrogate name, a non-integer base) was still counted
+        # by size and accepted by the next register, even
+        # though the record itself could no longer be rendered
+        # or disposed of. Revalidate every stored field.
+        for existing in self.groups:
+            _name(existing.name)
+            _exact(existing.base_offset, 64, "base_offset")
+            _exact(existing.map_addr, 64, "map_addr")
+            _entries(existing.map_entries)
         return self.groups
 
     @property
