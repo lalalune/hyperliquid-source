@@ -130,6 +130,8 @@ def frame_of(fdes):
            or any(type(k) is not str for k in f) for f in fdes):
         raise ValueError(
             'frame_of requires exact dict FDE entries with int start/end')
+    if len({f['start'] for f in fdes}) != len(fdes):
+        raise ValueError('frame_of requires unique FDE starts')
     o = sorted(fdes, key=lambda f: f['start'])
     st = [f['start'] for f in o]
 
