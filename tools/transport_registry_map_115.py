@@ -774,7 +774,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -823,6 +823,17 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction (CF/OF/SF/AF/PF after bsr); a
+        # condition reading it must halt instead of consuming a
+        # stale value left by an earlier instruction.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that "
+                           "leaves it undefined" % flag.upper())
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
@@ -906,6 +917,9 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("adc", "sbb", "rcl", "rcr", "cmc") and self.cf is None:
+            raise Halt("CF flag read after an instruction that "
+                       "leaves it undefined")
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
             self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
@@ -939,6 +953,9 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
+            if None in (self.cf, self.pf, self.sf, self.of):
+                raise Halt("status flag read by pushf after an "
+                           "instruction that leaves it undefined")
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
@@ -1175,8 +1192,18 @@ class Machine:
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0
+            # BSR defines only ZF; CF, OF, SF, AF and PF are
+            # undefined (Intel SDM), and the destination is
+            # undefined when the source is zero. Poison them
+            # instead of leaving the previous instruction's flags
+            # and the old destination value to be read as defined.
+            self.cf = self.of = self.sf = self.af = self.pf = None
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
+            elif row.a[0] == "r":
+                self.regs[row.a[1]] = POISON
+            else:
+                self.put(row.a, width, POISON)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             bits = 8 * width
