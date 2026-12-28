@@ -63,7 +63,7 @@ def _registry(rev, path, value, windows_required=False, allow_shards=False):
             _fail(rev, path, f"{member} is not a list")
     if windows_required and "windows" not in value:
         _fail(rev, path, "shard has no windows list")
-    shards = value.get("shards", [])
+    shards = (value)["shards"]
     if shards and not allow_shards:
         # Only the index lists shards; a nested list was silently ignored,
         # leaving every window it named outside the loss guard.
@@ -140,7 +140,7 @@ def windows(rev):
     for index in (top, companion):
         if index is None:
             continue
-        for shard in index.get("shards", []):
+        for shard in (index)["shards"]:
             normalized = PurePosixPath(shard).as_posix()
             if normalized.casefold() in seen_shards:
                 continue
