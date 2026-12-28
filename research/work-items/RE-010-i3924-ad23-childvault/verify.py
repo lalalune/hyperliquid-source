@@ -327,7 +327,7 @@ def registered(i, row):
 
 def recorded():
     archive = loads_evidence((HERE / 'records.json').read_bytes())
-    raw = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
+    raw = bytes.fromhex((HERE / 'rebuilt.hex').read_text(encoding="utf-8"))
     rows = []
     offset = 0
     for row in archive['records']:
