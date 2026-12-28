@@ -2220,6 +2220,18 @@ def build_tree(mem, keys):
 
 def two_slices(cap, head, length):
     """Front and back slice (start, end) element indexes of the ring, as the body hands them to the fold."""
+    # A ring descriptor holds length <= cap elements starting at a
+    # head slot inside the ring. Past that domain the two slices
+    # stop partitioning the ring: length > cap hands the fold
+    # more elements than the buffer holds (the back slice repeats
+    # slots), and head >= cap yields a front slice starting past
+    # its end. Refuse instead of spelling slices no ring has.
+    if any(type(v) is not int for v in (cap, head, length)) \
+            or not 0 <= length <= cap \
+            or not (0 <= head < cap if cap else head == 0):
+        raise ValueError('two_slices requires exact int ring '
+                         'geometry with length <= cap and head '
+                         'inside the ring')
     if length == 0:
         return (head, 0, 0, 0)
     if head + length <= cap:
