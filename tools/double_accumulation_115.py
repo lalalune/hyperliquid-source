@@ -83,7 +83,10 @@ def _group_sum(values):
     # A group is the list of its elements' +0x10 values: bytes
     # would sum as byte values, a dict as its keys, and a list
     # subclass can spell different elements through iteration.
-    if type(values) not in (list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(values) is not list and type(values) is not tuple:
         raise ValueError("group must be an exact list/tuple")
     total = 0
     for v in values:
@@ -125,7 +128,7 @@ def index_leaf(obj, level):
     index = _require(obj, "index")
     # The index array is a list of qwords: bytes would read as
     # byte values and a dict by integer key.
-    if type(index) not in (list, tuple):
+    if type(index) is not list and type(index) is not tuple:
         raise ValueError("index must be an exact list/tuple")
     level = _s32(level, "level")
     if level < 0 or level >= len(index):
@@ -136,7 +139,7 @@ def index_leaf(obj, level):
 def group_sum(obj, level):
     """Wrapping sum of one group's element +0x10 fields."""
     groups = _require(obj, "groups")
-    if type(groups) not in (list, tuple):
+    if type(groups) is not list and type(groups) is not tuple:
         raise ValueError("groups must be an exact list/tuple")
     level = _s32(level, "level")
     if level < 0 or level >= len(groups):
@@ -162,7 +165,7 @@ def double_to_unsigned_bits(x):
     # isnan, and a numeric subclass compares/subtracts through
     # its own dunders below, spelling a different operand than
     # its face value.
-    if type(x) not in (int, float):
+    if type(x) is not int and type(x) is not float:
         raise ValueError("value must be a number")
     if type(x) is int:
         # Exact integer spelling: routing it through float below
@@ -224,7 +227,7 @@ def run(obj, arg2):
         obj["cache"] = 0
         return None
     groups = _require(obj, "groups")
-    if type(groups) not in (list, tuple):
+    if type(groups) is not list and type(groups) is not tuple:
         raise ValueError("groups must be an exact list/tuple")
     count = _s32(_require(obj, "count"), "count")
     level0 = _s32(_require(obj, "level0"), "level0")
