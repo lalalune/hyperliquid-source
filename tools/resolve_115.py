@@ -123,6 +123,13 @@ def resolve(obj, obj_id, value_lookup):
     # refusal precedes either slot write, so a malformed result
     # leaves the cached slots untouched.
     result &= MASK64
+    # The lookup is a callback: it can swap (or delete) obj['sub']
+    # while it runs. Caching the value resolved from the old
+    # subobject would leave it stored as the new subobject's
+    # resolution, so refuse before either slot is written.
+    if _field(obj, "sub", "object +0x08 subobject") is not subobject:
+        raise ValueError("subobject changed during lookup; "
+                         "refusing to cache its value")
     _check_slot_keys(obj)
     obj["slot_0x10"] = result
     obj["slot_0x38"] = result
