@@ -229,7 +229,7 @@ def readelf_frames(snapshot):
     ranges = []
     lines = {}
     for line in native.splitlines():
-        m = re.match(
+        m = re.fullmatch(
             r"^[0-9a-f]+ [0-9a-f]+ [0-9a-f]+ FDE cie=[0-9a-f]+ "
             r"pc=([0-9a-f]+)\.\.([0-9a-f]+)\s*$", line)
         if m:
@@ -320,7 +320,7 @@ def disassemble(snapshot, lo, hi):
     insns = []
     current = None
     for line in native.splitlines():
-        m = INSN_LINE.match(line)
+        m = INSN_LINE.fullmatch(line)
         if not m:
             continue
         va = int(m.group(1), 16)
@@ -361,7 +361,7 @@ def split_operands(text):
 
 
 def parse_memory(operand):
-    m = re.match(r"^(?:(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR )?\[([^]]*)\]$",
+    m = re.fullmatch(r"^(?:(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR )?\[([^]]*)\]$",
                  operand)
     if not m:
         return None
