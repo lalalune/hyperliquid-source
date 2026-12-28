@@ -8,6 +8,31 @@ from pathlib import Path
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_MEM
 from fde_extents import eh_frame_records
 from merge_delegate_static import _relocations, _dynsym_name, descriptor_template, read
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -46,11 +71,11 @@ def trace_cold_path(target):
                 raise ValueError('Unexpected call operand')
             slot = address + instruction.size + operand.mem.disp
             relocation = relocs[slot]
-            row['slot'] = hex(slot)
+            row['slot'] = _hex_strict(slot)
             row['relocation'] = relocation
             if relocation['type'] == 6:
                 row['symbol'] = _dynsym_name(target, relocation['symbol'])
-        rows[hex(address)] = row
+        rows[_hex_strict(address)] = row
     fill = rows['0x4743b22']
     if fill.get('symbol') != 'memset':
         raise ValueError(f'Unexpected fill binding {fill}')
@@ -58,7 +83,7 @@ def trace_cold_path(target):
     if gate['slot'] != '0x64eaf88' or gate['relocation'] != dict(type=8, symbol=0, addend=0x4743990):
         raise ValueError(f'Unexpected initializer binding {gate}')
     template = descriptor_template(target)
-    initial = [int(template[hex(addr)]['file_qword'], 16) for addr in (0x6495100, 0x6495108, 0x6495110)]
+    initial = [int(template[_hex_strict(addr)]['file_qword'], 16) for addr in (0x6495100, 0x6495108, 0x6495110)]
     if initial != [0, 0, 0]:
         raise ValueError(f'Unexpected cold fields {initial}')
     request = int(rows['0x474bc81']['operands'].split(', ')[1], 0)
@@ -97,7 +122,7 @@ def extract(target):
         instructions = list(decoder.disasm(code, start))
         if hashlib.sha256(code).hexdigest() != digest or sum(i.size for i in instructions) != len(code):
             raise ValueError(f'Unexpected decoded body at {start:#x}')
-        owners[hex(start)] = dict(end=hex(end), sha256=digest, instructions=len(instructions))
+        owners[_hex_strict(start)] = dict(end=_hex_strict(end), sha256=digest, instructions=len(instructions))
     return dict(target_sha256=TARGET, owners=owners, **trace_cold_path(target))
 
 
