@@ -234,6 +234,13 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
             # exception type, not only Exception subclasses.
             _unwind(False, events)
             raise
+    # The allocate hook ran after the null check and key copy: if it
+    # published a record into the slot (re-entrant ensure), building
+    # and publishing ours would overwrite and leak that record and
+    # notify for a second one. Refuse before build/publish/notify.
+    if not _is_null_pointer(_field(slot, "record")):
+        _unwind(False, events)
+        raise ValueError("cache slot was published during allocate")
     try:
         record = build_record(g, x, y, events)
     except BaseException:
