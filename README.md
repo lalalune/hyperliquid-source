@@ -230,7 +230,12 @@ at `0x5970100` and `0x597dba0` belong to Spot and Perp respectively.
 The market diagnostics and both decode paths distinguish the copies.
 Both unwind records match. Several called helpers still differ.
 
-Across the full list, 5,019 unwind records match exactly and 228 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Map entry and cleanup checks](research/work-items/RE-002-i11364-unwind-sweep-foundation-entries/)
+trace 14 lookup and insertion pairs and verify 12 more unwind records.
+The oracle reference lookup and its consumer agree on which tag skips
+construction.
+
+Across the full list, 5,031 unwind records match exactly and 216 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
