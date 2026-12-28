@@ -1370,8 +1370,8 @@ def _check_packet(packet_dir=None):
         if len(jumps) != 24 or not all(start <= t < end for t in jumps):
             raise ValueError("%s jumps are not contained" % name)
         txt = "\n".join(lines)
-        if txt.count("mov    $0x16") != 1 \
-                or txt.count("cmp    $0x8") != 3 \
+        if len(re.findall(r"(?<![A-Za-z0-9_])mov\ \ \ \ \$0x16(?![0-9a-fA-F])", txt)) != 1 \
+                or len(re.findall(r"(?<![A-Za-z0-9_])cmp\ \ \ \ \$0x8(?![0-9a-fA-F])", txt)) != 3 \
                 or "# 64ffac0 " not in txt:
             raise ValueError("%s contract markers are not exact" % name)
         exhibits[name] = (raw, lines)
@@ -1467,10 +1467,10 @@ def main():
         txt = "\n".join(lines)
         entry = [l for l in lines if INSN_RE.match(l) and
                  int(INSN_RE.match(l).group(1), 16) == s]
-        check(len(entry) == 1 and "endbr64" in entry[0],
+        check(len(entry) == 1 and (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", entry[0]) is not None),
               "%s: no endbr64 at entry" % name)
-        check("mov    $0x16" in txt, "%s: no 0x16 short-read return" % name)
-        check("cmp    $0x8" in txt, "%s: no size-8 compare" % name)
+        check((re.search(r"(?<![A-Za-z0-9_])mov\ \ \ \ \$0x16(?![0-9a-fA-F])", txt) is not None), "%s: no 0x16 short-read return" % name)
+        check((re.search(r"(?<![A-Za-z0-9_])cmp\ \ \ \ \$0x8(?![0-9a-fA-F])", txt) is not None), "%s: no size-8 compare" % name)
         mnems = [INSN_RE.match(l).group(2) for l in lines
                  if INSN_RE.match(l)]
         check(mnems.count("ret") == 1,
