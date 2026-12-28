@@ -427,7 +427,12 @@ def site_config(call_site):
 def bbtopen_gate(name_present, transform_present):
     """BlockBasedTable::Open constructs only when a stored prefix-extractor
     name exists and no transform is instantiated yet."""
-    return bool(name_present) and not bool(transform_present)
+    if type(name_present) is not bool or type(transform_present) is not bool:
+        # Presence is an exact bool observation: bool("false")
+        # is True, so truthiness opened the gate on a spelling
+        # that says the opposite.
+        raise ValueError("presence flags must be exact bools")
+    return name_present and not transform_present
 
 
 def persist_scalar30(db_options_220):
