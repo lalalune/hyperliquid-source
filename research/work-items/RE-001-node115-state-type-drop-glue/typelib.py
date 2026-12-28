@@ -43,7 +43,7 @@ def body(s, i):
 
 class Lib:
     def __init__(self, path):
-        src = {m: clean((path / (m + ".rs")).read_text()) for m in MODS if m != "staking"}
+        src = {m: clean((path / (m + ".rs")).read_text(encoding="utf-8")) for m in MODS if m != "staking"}
         i = src["lib"].index("pub mod staking {"); st = body(src["lib"], src["lib"].index("{", i))
         src["staking"] = st; src["lib"] = src["lib"].replace(st, "")
         self.src = src; self.defs = {}; self.alias = {}; self.uses = {}; self.macro = {}
