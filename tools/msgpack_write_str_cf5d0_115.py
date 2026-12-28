@@ -272,17 +272,28 @@ def write_str(buf, payload, grow):
         put(buf.length, chunk)
         buf.length = (buf.length + len(chunk)) & MASK64
 
-    # Header: the first byte is stored alone; the length bytes
-    # of the str 8 / str 16 / str 32 forms follow as one store
-    # of 1, 2 or 4 bytes, matching the body's store boundaries
-    # (and therefore its growth-request boundaries).
-    store(header[:1])
-    if len(header) > 1:
-        store(header[1:])
-    # Payload: one capacity decision for the whole string, then
-    # a single memcpy; a zero-length payload skips both.
-    if full_length:
-        ensure(full_length)
-        put(buf.length, payload)
-        buf.length = (buf.length + full_length) & MASK64
+    # Snapshot for rollback: a growth failure after the header
+    # store must not leave a partial record in the buffer, or a
+    # retry would append a second header over the orphan one.
+    saved = (bytes(buf.data), buf.capacity, buf.length,
+             list(buf.grow_requests))
+    try:
+        # Header: the first byte is stored alone; the length bytes
+        # of the str 8 / str 16 / str 32 forms follow as one store
+        # of 1, 2 or 4 bytes, matching the body's store boundaries
+        # (and therefore its growth-request boundaries).
+        store(header[:1])
+        if len(header) > 1:
+            store(header[1:])
+        # Payload: one capacity decision for the whole string, then
+        # a single memcpy; a zero-length payload skips both.
+        if full_length:
+            ensure(full_length)
+            put(buf.length, payload)
+            buf.length = (buf.length + full_length) & MASK64
+    except BaseException:
+        buf.data = bytearray(saved[0])
+        buf.capacity, buf.length = saved[1], saved[2]
+        buf.grow_requests = saved[3]
+        raise
     return RETURN_PAIR
