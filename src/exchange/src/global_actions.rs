@@ -10,8 +10,9 @@ use crate::{
 };
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
 use action_wire::user::nested::global::{
-    FKey, FValue, GlobalVote, UpperBb, UpperUu, VoteF, VoteFff, VoteQqq,
+    FKey, FValue, GlobalVote, UpperBb, UpperUu, VoteF, VoteFff, VoteKkk, VoteQqq,
 };
+use dex_registry::sweep::{Outcome, Sweep, SweepState};
 use node115_assets::PerpAsset;
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
@@ -134,6 +135,8 @@ impl OutcomeConstants {
 /// Outcome conversions and end-block fields have their own stores.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
+    /// TWAP (kkk, pool) and trailing stop (mmm, items) controls.
+    pub order_settings: SweepState,
     pub usdc: UsdcContractState,
     pub outcome_constants: OutcomeConstants,
     /// ww updates the extra set of quote tokens at owner +0x3b8.
@@ -462,6 +465,46 @@ impl Exchange {
             .map_err(|_| GlobalActionError::MissingMain)
     }
 
+    /// #3912. Apply a selected kkk or mmm vote. The t variant requires
+    /// the caller's DEX sweep, even if the flag was already clear.
+    /// Without a sweep handler this variant leaves the state untouched.
+    pub fn apply_order_setting(
+        &mut self,
+        action: &GlobalVote<'_>,
+        sweep: Option<&mut dyn FnMut(&mut Self, Sweep)>,
+    ) -> Result<(), GlobalActionError> {
+        let (tag, mode) = match action {
+            GlobalVote::kkk(mode) => (124, mode),
+            GlobalVote::mmm(mode) => (126, mode),
+            _ => return Err(GlobalActionError::Unsupported),
+        };
+        let (selector, value) = match mode {
+            VoteKkk::E => (0, 0),
+            VoteKkk::N => (1, 0),
+            VoteKkk::T if sweep.is_some() => (2, 0),
+            VoteKkk::T => return Err(GlobalActionError::Unsupported),
+            VoteKkk::M(value) => (3, *value),
+        };
+        // End the borrow of the controls before handing over the full state.
+        let mut requested = None;
+        let result = self.global_settings.order_settings.dispatch(
+            tag, selector, value, |kind, _| requested = Some(kind),
+        );
+        match result {
+            Some(Outcome::Rejected(word)) => Err(GlobalActionError::Rejected {
+                status: 0x154,
+                detail: Some(word),
+            }),
+            Some(Outcome::Applied) => {
+                if let Some(kind) = requested {
+                    sweep.expect("sweep checked before dispatch")(self, kind);
+                }
+                Ok(())
+            }
+            None => Err(GlobalActionError::Unsupported),
+        }
+    }
+
     /// Apply an already selected action at 0x28cd7a0. The spot metadata
     /// projection stores decimals only. Supply the name from the same row
     /// (+0x38/+0x40) on demand. ggg scans names from row zero for each
@@ -593,6 +636,7 @@ impl Exchange {
             V::UU(ref change) => settings.outcome_constants.apply(change)?,
             V::VV(v) => settings.upper_vv = v,
             V::jjj(v) => settings.tde = v,
+            V::kkk(_) | V::mmm(_) => return self.apply_order_setting(action, None),
             V::rrr(v) => settings.rrr = v,
             V::sss(v) => self.end_state.wrap_sends = v,
             V::A((who, present)) => membership(&mut self.outcome.affected, who, present),
