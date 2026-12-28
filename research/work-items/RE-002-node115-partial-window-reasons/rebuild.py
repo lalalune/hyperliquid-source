@@ -50,9 +50,9 @@ def main():
     rows, blob = extract(Path(a.out))
     if a.write:
         (PACKET / "probes.bin").write_bytes(blob)
-        (PACKET / "probes.json").write_text(json.dumps({"bodies": "probes.bin", "functions": rows}, indent=1) + "\n")
+        (PACKET / "probes.json").write_text(json.dumps({"bodies": "probes.bin", "functions": rows}, indent=1) + "\n", encoding="utf-8")
     else:
-        old = json.loads((PACKET / "probes.json").read_text())["functions"]
+        old = json.loads((PACKET / "probes.json").read_text(encoding="utf-8"))["functions"]
         if (PACKET / "probes.bin").read_bytes() != blob or [r["sha256"] for r in old] != [r["sha256"] for r in rows]:
             raise SystemExit("FAIL: rebuilt bodies differ from probes.bin")
         if [r["relocations"] for r in old] != [r["relocations"] for r in rows]:
