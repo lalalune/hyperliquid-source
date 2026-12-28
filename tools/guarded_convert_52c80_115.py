@@ -79,6 +79,18 @@ def _exact_memory(memory):
                                        for key in memory):
         raise ValueError("memory must be an exact dict with exact "
                          "int address keys")
+    # Addresses are qwords: two keys that mask to one
+    # address (0x1000 and 0x1000 + 2**64, say) spell one
+    # memory qword twice with two values, and the masked
+    # reads silently took whichever spelling they looked
+    # up. Refuse the duplicate record.
+    seen = set()
+    for key in memory:
+        address = key & MASK64
+        if address in seen:
+            raise ValueError("two memory keys spell one "
+                             "address")
+        seen.add(address)
     return memory
 
 
