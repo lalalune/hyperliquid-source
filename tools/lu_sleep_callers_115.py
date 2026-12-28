@@ -24,6 +24,17 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -258,8 +269,8 @@ def bind(data, fdes):
         raise ValueError('conversion constants changed')
 
     frame = frame_starts(fdes)
-    outer = {va: frame(va)[0] for va in rel32_calls(data, OUTER)}
-    inner = {va: frame(va)[0] for va in rel32_calls(data, INNER)}
+    outer = strict_dict_comp(((va), (frame(va)[0])) for va in (rel32_calls(data, OUTER)))
+    inner = strict_dict_comp(((va), (frame(va)[0])) for va in (rel32_calls(data, INNER)))
     if outer != EXPECTED_OUTER_CALLS or inner != EXPECTED_INNER_CALLS:
         raise ValueError('sleep call census changed')
     seconds = struct.unpack('<d', struct.pack('<Q', SECONDS))[0]
