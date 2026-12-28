@@ -128,8 +128,8 @@ def _render_tree(children, seen, depth):
             if type(entry) is not tuple or len(entry) != 2:
                 raise ValueError('tree child requires an exact (index, child) tuple')
             index, child = entry
-            if type(index) is not int or not 0 <= index < 1 << 64 or type(child) not in (bytes, list):
-                raise ValueError('tree child requires an exact u64 index and bytes/list child')
+            if type(index) is not int or not 0 <= index < 1 << 64 or type(child) not in (bytes, list) or (type(child) is bytes and len(child) not in (0, 32)):
+                raise ValueError('tree child requires an exact u64 index and a 0/32-byte leaf or list child')
             value = _render_tree(child, seen, depth + 1) if type(child) is list else '"0x' + child.hex() + '"'
             parts.append('[' + str(index) + ',' + value + ']')
         return '[' + ','.join(parts) + ']'
