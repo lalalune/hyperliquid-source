@@ -301,6 +301,10 @@ def json_str(buf, pos):
             return ('err', 'eof', n)
         c = buf[i]
         if c == 0x22:
+            try:
+                bytes(out).decode('utf-8')
+            except UnicodeDecodeError:
+                return ('err', 'unicode', i)
             return ('ok', bytes(out), i + 1, owned)
         if c < 0x20:
             return ('err', 'ctrl', i)
