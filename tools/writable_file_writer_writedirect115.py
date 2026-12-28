@@ -587,8 +587,10 @@ class AlignedBuffer:
     wrong. data is always capacity bytes long."""
 
     def __init__(self, alignment, capacity=0, cursize=0, data=b""):
-        assert alignment > 0 and (alignment & (alignment - 1)) == 0
-        assert cursize <= capacity
+        if not (alignment > 0 and (alignment & (alignment - 1)) == 0):
+            raise AssertionError
+        if not (cursize <= capacity):
+            raise AssertionError
         self.alignment = alignment
         self.capacity = capacity
         self.cursize = cursize
@@ -641,7 +643,8 @@ class AlignedBuffer:
 
     def write_zeros(self, n):
         """Pad's memset(bufstart_ + cursize_, 0, n); cursize_ += n."""
-        assert 0 <= n <= self.remaining()
+        if not (0 <= n <= self.remaining()):
+            raise AssertionError
         if n > 0:
             self.data[self.cursize:self.cursize + n] = b"\x00" * n
             self.cursize += n
@@ -669,7 +672,8 @@ class AlignedBuffer:
         total = roundup(self.cursize, self.alignment)
         pad = total - self.cursize
         if pad > 0:
-            assert self.cursize + pad <= self.capacity
+            if not (self.cursize + pad <= self.capacity):
+                raise AssertionError
             self.data[self.cursize:total] = bytes([padding]) * pad
             self.cursize = total
         return pad
@@ -1882,7 +1886,8 @@ def _fde_body_hashes():
     bindings group pins them; the packet's gen_records.py is the
     authority, this is a cross-check)."""
     data = open(_bin_path(), "rb").read()
-    assert hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256
+    if not (hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256):
+        raise AssertionError
     out = {}
     for start, end, key in ((WD_ADDR, WD_FDE_END, "write_direct"),
                             (WD_COLD_ADDR, WD_COLD_FDE_END,
@@ -2265,7 +2270,8 @@ def generate_cases(seed=115):
     cases.extend(_gen_write_loop(rng))
     cases.extend(_gen_verification(rng))
     cases.extend(_gen_bindings(rng))
-    assert len(cases) == 2400, len(cases)
+    if not (len(cases) == 2400):
+        raise AssertionError(len(cases))
     return cases
 
 
@@ -2297,7 +2303,8 @@ def _binding_outcome(case):
             if rel.get("relaxation") == "gotpcrelx-mov-lea":
                 # GOTPCRELX relaxation: restore the source MOV (0x8B)
                 # over the linker's relaxed LEA (0x8D).
-                assert zeroed[o - 2] == 0x8D
+                if not (zeroed[o - 2] == 0x8D):
+                    raise AssertionError
                 zeroed[o - 2] = 0x8B
         return {"ok": True,
                 "body_sha256": hashlib.sha256(body).hexdigest(),
@@ -2453,7 +2460,8 @@ def verify_cases(path=None):
     total = 0
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t")
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError
         for line in fh:
             total += 1
             group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
@@ -2518,8 +2526,8 @@ def live_engine_check():
         def _check_real(self):
             os.lseek(self.fd, 0, os.SEEK_SET)
             real = os.read(self.fd, self.real_len + 4096)
-            assert real == bytes(self.image), (
-                "real file diverged from model image: %d vs %d bytes"
+            if not (real == bytes(self.image)):
+                raise AssertionError("real file diverged from model image: %d vs %d bytes"
                 % (len(real), len(self.image)))
 
         def close(self):
@@ -2534,24 +2542,36 @@ def live_engine_check():
         # 0 and 4096; flushed_size_ == 8192; next_write_offset_
         # == 4096; buf_ refit to the 904-byte tail.
         data = bytes(range(256)) * 19 + bytes(range(136))
-        assert len(data) == 5000
+        if not (len(data) == 5000):
+            raise AssertionError
         f = RealFile(io_priority=IO_TOTAL, direct_io=True)
         state = WriterState(
             file=f, buf=AlignedBuffer(4096, 8192, 5000, data=data),
             max_buffer_size=65536, filesize=0,
             rate_limiter=FakeRateLimiter([4096, 4096]))
         s = write_direct(state, IO_LOW)
-        assert s.is_ok(), s
-        assert state.wd_grants == [4096, 4096], state.wd_grants
-        assert state.wd_positioned_appends == 2
-        assert state.wd_pad == 3192
-        assert state.wd_file_advance == 4096
-        assert state.wd_leftover_tail == 904
-        assert state.flushed_size == 8192
-        assert state.next_write_offset == 4096
-        assert state.buf.cursize == 904
-        assert bytes(state.buf.data[:904]) == data[4096:5000]
-        assert bytes(f.image) == data + b"\x00" * 3192
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.wd_grants == [4096, 4096]):
+            raise AssertionError(state.wd_grants)
+        if not (state.wd_positioned_appends == 2):
+            raise AssertionError
+        if not (state.wd_pad == 3192):
+            raise AssertionError
+        if not (state.wd_file_advance == 4096):
+            raise AssertionError
+        if not (state.wd_leftover_tail == 904):
+            raise AssertionError
+        if not (state.flushed_size == 8192):
+            raise AssertionError
+        if not (state.next_write_offset == 4096):
+            raise AssertionError
+        if not (state.buf.cursize == 904):
+            raise AssertionError
+        if not (bytes(state.buf.data[:904]) == data[4096:5000]):
+            raise AssertionError
+        if not (bytes(f.image) == data + b"\x00" * 3192):
+            raise AssertionError
         f._check_real()
         report["legs"].append({"leg": "pad_positional_real_file",
                                "bytes": 8192, "ok": True})
@@ -2572,22 +2592,34 @@ def live_engine_check():
             buffered_data_crc32c_checksum=0x12345678,
             rate_limiter=FakeRateLimiter([5, 6]))
         s = write_direct(state, IO_LOW)
-        assert s.is_ok(), s
-        assert state.wd_grants == [5, 6, 501], state.wd_grants
-        assert state.wd_positioned_appends == 3
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.wd_grants == [5, 6, 501]):
+            raise AssertionError(state.wd_grants)
+        if not (state.wd_positioned_appends == 3):
+            raise AssertionError
         appends = [e for e in f.events
                    if e["op"] == "positioned_append"]
-        assert len(appends) == 3, appends
-        assert appends[0]["checksum"] == crc32c_value(b"hello")
-        assert appends[1]["checksum"] == crc32c_value(b" world")
-        assert appends[2]["checksum"] == crc32c_value(b"\x00" * 501)
-        assert appends[0]["checksum"] != 0x12345678
-        assert bytes(f.image) == b"hello world" + b"\x00" * 501
+        if not (len(appends) == 3):
+            raise AssertionError(appends)
+        if not (appends[0]["checksum"] == crc32c_value(b"hello")):
+            raise AssertionError
+        if not (appends[1]["checksum"] == crc32c_value(b" world")):
+            raise AssertionError
+        if not (appends[2]["checksum"] == crc32c_value(b"\x00" * 501)):
+            raise AssertionError
+        if not (appends[0]["checksum"] != 0x12345678):
+            raise AssertionError
+        if not (bytes(f.image) == b"hello world" + b"\x00" * 501):
+            raise AssertionError
         # file_advance 0 (11 < 512): the whole buffer is the
         # tail; next_write_offset_ does not move.
-        assert state.next_write_offset == 0
-        assert state.buf.cursize == 11
-        assert bytes(state.buf.data[:11]) == b"hello world"
+        if not (state.next_write_offset == 0):
+            raise AssertionError
+        if not (state.buf.cursize == 11):
+            raise AssertionError
+        if not (bytes(state.buf.data[:11]) == b"hello world"):
+            raise AssertionError
         report["legs"].append(
             {"leg": "verification_per_chunk_checksum",
              "checksums": [a["checksum"] for a in appends],
@@ -2600,10 +2632,14 @@ def live_engine_check():
                                                       data=b"hello"),
                             max_buffer_size=65536, seen_error=True)
         s = write_direct(state, IO_LOW)
-        assert not s.is_ok() and s.code == 5, s
-        assert s.summary()["state"] == 1
-        assert len(f.image) == 0 and state.filesize == 0
-        assert state.wd_positioned_appends == 0
+        if not (not s.is_ok() and s.code == 5):
+            raise AssertionError(s)
+        if not (s.summary()["state"] == 1):
+            raise AssertionError
+        if not (len(f.image) == 0 and state.filesize == 0):
+            raise AssertionError
+        if not (state.wd_positioned_appends == 0):
+            raise AssertionError
         report["legs"].append({"leg": "seen_error_gate", "ok": True})
         f.close()
         # Leg 4: empty buffer -- OK, no PositionedAppend, file
@@ -2616,12 +2652,18 @@ def live_engine_check():
             perform_data_verification=True,
             buffered_data_crc32c_checksum=0xDEADBEEF)
         s = write_direct(state, IO_TOTAL)
-        assert s.is_ok(), s
-        assert state.wd_positioned_appends == 0
-        assert state.buf.cursize == 0
-        assert state.flushed_size == 4096
-        assert state.next_write_offset == 4096
-        assert len(f.image) == 0
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (state.wd_positioned_appends == 0):
+            raise AssertionError
+        if not (state.buf.cursize == 0):
+            raise AssertionError
+        if not (state.flushed_size == 4096):
+            raise AssertionError
+        if not (state.next_write_offset == 4096):
+            raise AssertionError
+        if not (len(f.image) == 0):
+            raise AssertionError
         report["legs"].append({"leg": "empty_buffer_no_write",
                               "ok": True})
         f.close()
@@ -2639,14 +2681,22 @@ def live_engine_check():
             {"code": 0, "subcode": 0, "b2": 0, "b3": 0, "b4": 0,
              "b5": 0, "b67": 0, "state": 0}, dict(ERR_IO)]}
         s = write_direct(state, IO_LOW)
-        assert not s.is_ok() and s.code == 5, s
-        assert state.seen_error
-        assert state.wd_grants == [4096, 4096], state.wd_grants
-        assert state.wd_positioned_appends == 2
-        assert state.flushed_size == 4096
-        assert state.buf.cursize == 5000
-        assert state.next_write_offset == 0
-        assert bytes(f.image) == data[:4096]
+        if not (not s.is_ok() and s.code == 5):
+            raise AssertionError(s)
+        if not (state.seen_error):
+            raise AssertionError
+        if not (state.wd_grants == [4096, 4096]):
+            raise AssertionError(state.wd_grants)
+        if not (state.wd_positioned_appends == 2):
+            raise AssertionError
+        if not (state.flushed_size == 4096):
+            raise AssertionError
+        if not (state.buf.cursize == 5000):
+            raise AssertionError
+        if not (state.next_write_offset == 0):
+            raise AssertionError
+        if not (bytes(f.image) == data[:4096]):
+            raise AssertionError
         f._check_real()
         report["legs"].append({"leg": "failure_second_chunk",
                               "ok": True})
@@ -2668,25 +2718,37 @@ def live_engine_check():
             listeners=["L1"], perf_level=5,
             clock=FakeClock(pairs))
         s = write_direct(state, IO_TOTAL)
-        assert s.is_ok(), s
+        if not (s.is_ok()):
+            raise AssertionError(s)
         # Clock reads: nanos start (pair 0), listener pair
         # (pair 1), finish steady (pair 2), nanos stop (pair 3).
-        assert state.wd_nanos == 2100, state.wd_nanos
-        assert state.wd_cpu_nanos == 0, state.wd_cpu_nanos
-        assert state.iostats_bytes_written == 4096
+        if not (state.wd_nanos == 2100):
+            raise AssertionError(state.wd_nanos)
+        if not (state.wd_cpu_nanos == 0):
+            raise AssertionError(state.wd_cpu_nanos)
+        if not (state.iostats_bytes_written == 4096):
+            raise AssertionError
         finishes = [e for e in state.events
                     if e["op"] == "notify_finish"]
-        assert len(finishes) == 1, finishes
-        assert finishes[0]["type"] == 1
-        assert finishes[0]["offset"] == 4096
-        assert finishes[0]["nbytes"] == 4096
-        assert finishes[0]["elapsed_nanos"] == 700, finishes[0]
+        if not (len(finishes) == 1):
+            raise AssertionError(finishes)
+        if not (finishes[0]["type"] == 1):
+            raise AssertionError
+        if not (finishes[0]["offset"] == 4096):
+            raise AssertionError
+        if not (finishes[0]["nbytes"] == 4096):
+            raise AssertionError
+        if not (finishes[0]["elapsed_nanos"] == 700):
+            raise AssertionError(finishes[0])
         # Positional write at offset 4096 into an empty file:
         # the image is 4096 zero bytes, then the padded chunk.
-        assert bytes(f.image) == (b"\x00" * 4096 + b"0123456789"
-                                  + b"\x00" * 4086)
-        assert state.next_write_offset == 4096
-        assert state.buf.cursize == 10
+        if not (bytes(f.image) == (b"\x00" * 4096 + b"0123456789"
+                                  + b"\x00" * 4086)):
+            raise AssertionError
+        if not (state.next_write_offset == 4096):
+            raise AssertionError
+        if not (state.buf.cursize == 10):
+            raise AssertionError
         report["legs"].append({"leg": "listeners_and_guards",
                               "ok": True})
         f.close()
@@ -2700,11 +2762,16 @@ def live_engine_check():
             max_buffer_size=65536, filesize=0,
             rate_limiter=limiter)
         s = write_direct(state, IO_TOTAL)
-        assert s.is_ok(), s
-        assert limiter.calls == [], limiter.calls
-        assert state.wd_grants == []
-        assert state.wd_positioned_appends == 1
-        assert bytes(f.image) == b"0123456789" + b"\x00" * 4086
+        if not (s.is_ok()):
+            raise AssertionError(s)
+        if not (limiter.calls == []):
+            raise AssertionError(limiter.calls)
+        if not (state.wd_grants == []):
+            raise AssertionError
+        if not (state.wd_positioned_appends == 1):
+            raise AssertionError
+        if not (bytes(f.image) == b"0123456789" + b"\x00" * 4086):
+            raise AssertionError
         report["legs"].append({"leg": "io_total_skips_limiter",
                               "ok": True})
         f.close()
@@ -2721,16 +2788,24 @@ def live_engine_check():
             rate_limiter=FakeRateLimiter([4]))
         state.script = {"positioned_append_statuses": [dict(ERR_IO)]}
         s = write_direct(state, IO_LOW)
-        assert not s.is_ok() and s.code == 5, s
-        assert state.seen_error
+        if not (not s.is_ok() and s.code == 5):
+            raise AssertionError(s)
+        if not (state.seen_error):
+            raise AssertionError
         failures = [e for e in state.events
                     if e["op"] == "notify_failure"]
-        assert len(failures) == 2, failures  # one per listener
-        assert failures[0]["type"] == 9
-        assert failures[0]["size"] == 4
-        assert failures[0]["write_offset"] == 777
-        assert state.flushed_size == 0
-        assert state.buf.cursize == 10
+        if not (len(failures) == 2):
+            raise AssertionError(failures)  # one per listener
+        if not (failures[0]["type"] == 9):
+            raise AssertionError
+        if not (failures[0]["size"] == 4):
+            raise AssertionError
+        if not (failures[0]["write_offset"] == 777):
+            raise AssertionError
+        if not (state.flushed_size == 0):
+            raise AssertionError
+        if not (state.buf.cursize == 10):
+            raise AssertionError
         report["legs"].append({"leg": "failure_event_type_9",
                               "ok": True})
         f.close()
