@@ -158,7 +158,7 @@ class Singleton:
         _validate_events(events)
         self._validate()
         if self.guard:
-            return self.cached
+            return dict(self.cached)
         self.builds += 1
         record_a = {"table": 0x64CED00, "packed": PACKED_SENTINEL,
                     "slot_10": 0x64CE930}
@@ -166,7 +166,7 @@ class Singleton:
         self.cached = record_b
         self.guard = True
         events.append(("singleton_build",))
-        return self.cached
+        return dict(self.cached)
 
 
 def init_subobject(sub, dest, events):
