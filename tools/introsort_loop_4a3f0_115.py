@@ -285,6 +285,13 @@ def median_to_first(pairs, lo, hi):
 def partition(pairs, lo, hi):
     """Validated partition: see _partition (pivot at lo)."""
     lo, hi = _check_mutable_range(pairs, lo, hi, min_count=1)
+    if hi - lo > 1 and all(pairs[i] < pairs[lo]
+                           for i in range(lo + 1, hi)):
+        # The left scan is unguarded: with the pivot the strict
+        # maximum it runs past hi and swaps an element outside
+        # the named range (or off the list) into the partition.
+        raise ValueError(
+            "partition range has no element >= pivot sentinel")
     return _partition(pairs, lo, hi)
 
 
