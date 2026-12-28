@@ -71,11 +71,11 @@ def prepare(archive, root, profile):
         subprocess.run(["patch", "-s", "-p1", "--fuzz=0", "-i", str(patch)], cwd=src, check=True)
     path = src / "src/client/connect/http.rs"
     if profile in ("late", "late_only"):
-        data = path.read_text()
+        data = path.read_text(encoding="utf-8")
         line = "        let dst_url = dst.to_string();\n"
         marker = "        let c = ConnectingTcp::new(dst_url"
         require(data.count(line) == data.count(marker) == 1, "fork layout")
-        path.write_text(data.replace(line, "").replace(marker, line + marker))
+        path.write_text(data.replace(line, "").replace(marker, line + marker), encoding="utf-8")
     return src, digest(path.read_bytes())
 
 
