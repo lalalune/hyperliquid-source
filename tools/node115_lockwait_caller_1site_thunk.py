@@ -167,7 +167,7 @@ def canon(reg):
     r = reg.lstrip("%").lower()
     if r in _REG_CANON:
         return _REG_CANON[r]
-    m = re.match(r"^(r\d+)[dwb]?$", r)
+    m = re.fullmatch(r"^(r\d+)[dwb]?$", r)
     if m:
         return m.group(1)
     return r
@@ -193,7 +193,7 @@ def dst_reg(line):
     if not parts:
         return None
     last = parts[-1]
-    m = re.match(r"^%([A-Za-z0-9]+)$", last)
+    m = re.fullmatch(r"^%([A-Za-z0-9]+)$", last)
     if m:
         return "%" + m.group(1)
     return None
