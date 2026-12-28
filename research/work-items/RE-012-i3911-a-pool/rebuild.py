@@ -19,7 +19,7 @@ def replace_once(text, old, new):
 def source(control):
     # The ordinary crate uses edition 2024. The comparison needs the external
     # observer call boundary and an edition 2021 spelling of the demotion test.
-    text = replace_once(IP.with_suffix(".rs").read_text(),
+    text = replace_once(IP.with_suffix(".rs").read_text(encoding="utf-8"),
                         '#[path = "ip_semaphore/observer.rs"]\nmod observer;',
                         'extern crate observer;\n')
     text = replace_once(text, """if let L1Map::Large(m) = map
@@ -62,7 +62,7 @@ def build(work):
     for variant in ("named", "temporary"):
         out = work / variant
         (out / "ip_semaphore").mkdir(parents=True)
-        (out / "ip_semaphore.rs").write_text(source(variant == "temporary"))
+        (out / "ip_semaphore.rs").write_text(source(variant == "temporary"), encoding="utf-8")
         shutil.copyfile(IP / "profile.rs", out / "ip_semaphore/profile.rs")
         shutil.copyfile(HERE / "main.rs", out / "main.rs")
         subprocess.run(args + ["--remap-path-prefix=" + str(out) + "=net_utils/src",
