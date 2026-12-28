@@ -14,7 +14,7 @@ class Packet(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target = check.Target()
-        cls.doc = json.loads((HERE / 'windows.json').read_text())
+        cls.doc = json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
         cls.bodies = (HERE / 'bodies.bin').read_bytes()
 
     def test_bodies_and_destinations(self):
@@ -37,7 +37,7 @@ class Packet(unittest.TestCase):
             check.verify(self.target, doc, self.bodies)
 
     def test_no_registry_dependency(self):
-        self.assertNotIn('registry+', (HERE / 'harness/Cargo.lock').read_text())
+        self.assertNotIn('registry+', (HERE / 'harness/Cargo.lock').read_text(encoding="utf-8"))
 
 
 if __name__ == '__main__':
