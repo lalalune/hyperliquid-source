@@ -85,6 +85,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -525,7 +550,7 @@ def read(data, va, size):
         if start <= va < start + section['size']:
             off = section['offset'] + va - start
             return data[off:off + size]
-    raise KeyError(hex(va))
+    raise KeyError(_hex_strict(va))
 
 
 def fde_extents():
@@ -552,14 +577,14 @@ def body_record(data, extents, extent, expect):
                             ).hexdigest()
     if digest != expect:
         raise AssertionError(f'body digest drift at {start:#x}')
-    return {'start': hex(start), 'end': hex(end),
+    return {'start': _hex_strict(start), 'end': _hex_strict(end),
             'bytes': end - start, 'sha256': digest}
 
 
 def disasm_rows(data, start, end):
     text = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)], check=True,
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)], check=True,
         capture_output=True, text=True).stdout
     rows = {}
     pattern = re.compile(
@@ -630,8 +655,8 @@ def rel32_census(data, extents, target):
                     found[kind].add(base + idx)
     calls = _verified_sites(data, extents, found['call'], 1)
     jmps = _verified_sites(data, extents, found['jmp'], 2)
-    return {'calls': [hex(v) for v in sorted(calls)],
-            'jmps': [hex(v) for v in sorted(jmps)]}
+    return {'calls': [_hex_strict(v) for v in sorted(calls)],
+            'jmps': [_hex_strict(v) for v in sorted(jmps)]}
 
 
 # Byte-lock census: raw byte-pattern candidates for
@@ -693,9 +718,9 @@ def byte_lock_census(data, extents):
             if '0x50(%r' not in text:
                 continue
             if kind == 'cmpxchg' and 'lock cmpxchg' in text:
-                out[kind].append(hex(va))
+                out[kind].append(_hex_strict(va))
             elif kind == 'xchg' and text.startswith('xchg'):
-                out[kind].append(hex(va))
+                out[kind].append(_hex_strict(va))
     return out
 
 
@@ -719,8 +744,8 @@ def chain_rela_hits(data):
     hits = []
     for off, typ, add in parse_rela(data):
         if typ == 8 and add in starts:
-            hits.append({'offset': hex(off),
-                         'addend': hex(add)})
+            hits.append({'offset': _hex_strict(off),
+                         'addend': _hex_strict(add)})
     return hits
 
 
@@ -736,17 +761,17 @@ def location_record(data, static_va, path_addend, flen,
     if fields != (flen, line, col):
         raise AssertionError(
             f'Location drift at {static_va:#x}: {fields}')
-    return {'location_static': hex(static_va), 'file': path,
+    return {'location_static': _hex_strict(static_va), 'file': path,
             'file_len_via_rela_addend': flen, 'line': line,
             'col': col,
-            'path_rela_offsets': [hex(o) for o in addends]}
+            'path_rela_offsets': [_hex_strict(o) for o in addends]}
 
 
 def message_record(data, text_va, expect):
     blob = read(data, text_va, len(expect)).decode()
     if blob != expect:
         raise AssertionError(f'message drift at {text_va:#x}')
-    return {'text_va': hex(text_va), 'len': len(expect),
+    return {'text_va': _hex_strict(text_va), 'len': len(expect),
             'text': expect}
 
 
@@ -794,13 +819,13 @@ def analyze(data):
         'call_census': census,
         'byte_lock_census': locks,
         'rela_refs': {
-            'chain_bodies': [hex(s) for s in sorted(
+            'chain_bodies': [_hex_strict(s) for s in sorted(
                 start for start, _ in ALL_BODIES.values())],
             'relative_addend_hits': hits,
         },
         'locations': locations,
         'messages': messages,
-        'pins': {hex(va): expect for va, expect in
+        'pins': {_hex_strict(va): expect for va, expect in
                  sorted(PINS.items())},
         'findings': FINDINGS,
         'open_edges': OPEN_EDGES,
@@ -810,8 +835,8 @@ def analyze(data):
 def exports(data, start, end):
     return subprocess.run(
         ['objdump', '-d', '-M', 'intel',
-         '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+         '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
 
 
