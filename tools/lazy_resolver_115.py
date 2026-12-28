@@ -57,9 +57,9 @@ def _is_null_qword(value):
 
 
 def _qword(value, name):
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & SENTINEL
+    if type(value) is not int or not 0 <= value <= SENTINEL:
+        raise ValueError("%s must be an exact qword" % name)
+    return value
 
 
 def _flag_byte(value, name):
