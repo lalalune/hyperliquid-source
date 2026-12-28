@@ -16,6 +16,26 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
@@ -327,7 +347,7 @@ def _analyze(data):
             continue
         visited.add(pc)
         ins = by_pc[pc]
-        successors = [] if ins['mnemonic'] == 'ret' else [pc + len(bytes.fromhex(ins['bytes']))]
+        successors = [] if ins['mnemonic'] == 'ret' else [pc + len(_fromhex_strict(ins['bytes']))]
         if 'target' in ins:
             successors = ([ins['target']] if ins['mnemonic'] == 'jmp' else successors + [ins['target']])
         for nxt in successors:
@@ -405,7 +425,7 @@ def _analyze(data):
         'metrics': {'body_bytes': len(body), 'instructions': len(instructions),
                     'ret_sites': sum(r['mnemonic'] == 'ret' for r in instructions),
                     'branch_sites': sum('target' in r for r in instructions),
-                    'internal_padding_bytes': sum(len(bytes.fromhex(r['bytes'])) for r in instructions if r['mnemonic'] == 'nop'),
+                    'internal_padding_bytes': sum(len(_fromhex_strict(r['bytes'])) for r in instructions if r['mnemonic'] == 'nop'),
                     'external_padding_bytes': len(padding), 'callees': 0, 'caller_sites': len(hits),
                     'caller_functions': len({r['owner_start'] for r in hits}),
                     'e8_sites': sum(r['kind'] == 'call' for r in hits),
