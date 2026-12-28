@@ -2526,7 +2526,9 @@ def make_item(stream, i, c):
     struct.pack_into("<Q", raw, 0xA0, t2)
     struct.pack_into("<Q", raw, 0xA8, b)
     struct.pack_into("<Q", raw, 0xE8, rounds[2])
+    if len(addr) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     raw[0x11C:0x130] = addr
+    if len(block['sig']) != 65: raise ValueError('strict-slice-assign: value must be exactly 65 bytes')
     raw[0x130:0x171] = block["sig"]
     block["bytes"] = bytes(raw)
     ccap = CCAPS[stream.next(len(CCAPS))]
