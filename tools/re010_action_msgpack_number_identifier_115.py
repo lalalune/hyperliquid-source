@@ -1134,7 +1134,7 @@ def generate(out_dir, data=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.splitlines()[0])
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(BINARY))
     a = ap.parse_args()
