@@ -142,7 +142,7 @@ def functions(path):
 
 
 # Source forms that must NOT reproduce the target: (description, old text, new text).
-_SCAN = (PACKET / "harness/l1/src/scan.rs").read_text()
+_SCAN = (PACKET / "harness/l1/src/scan.rs").read_text(encoding="utf-8")
 _BODY = _SCAN[_SCAN.index("    dexes\n        .iter()"):_SCAN.index("        .collect()\n}") + 19]
 FORMS = [
     ("closure as a call of the free function holding_2a91740", _BODY,
@@ -193,12 +193,12 @@ def build(rustflags=RUSTFLAGS, form=None):
             work = Path(out) / "harness"
             shutil.copytree(harness, work)
             manifest = work / "Cargo.toml"
-            manifest.write_text(manifest.read_text().replace("../../../../src/", str(ROOT / "src") + "/"))
+            manifest.write_text(manifest.read_text(encoding="utf-8").replace("../../../../src/", str(ROOT / "src") + "/"), encoding="utf-8")
             scan = work / "l1/src/scan.rs"
-            text = scan.read_text()
+            text = scan.read_text(encoding="utf-8")
             if text.count(form[1]) != 1:
                 raise RuntimeError("form text not found: " + form[0])
-            scan.write_text(text.replace(form[1], form[2]))
+            scan.write_text(text.replace(form[1], form[2]), encoding="utf-8")
             harness = work
         run = subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--offline", "--locked", "--release",
                               "--target", "x86_64-unknown-linux-gnu", "--target-dir", str(Path(out) / "t"),
@@ -273,7 +273,7 @@ def check_operands(records):
 def generate():
     target, built = Target(), build()
     blob, offsets, records = bytearray(), {}, []
-    for spec in json.loads((PACKET / "specs.json").read_text()):
+    for spec in json.loads((PACKET / "specs.json").read_text(encoding="utf-8")):
         hits = [n for n in sorted(built) if all(p in n for p in spec["symbol"])]
         for text in spec["starts"]:
             va, why = int(text, 16), None
@@ -310,7 +310,7 @@ def generate():
     check_operands(records)
     doc = {"target_sha256": TARGET_SHA, "bodies_sha256": hashlib.sha256(blob).hexdigest(), "records": records}
     (PACKET / "bodies.bin").write_bytes(blob)
-    (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
 
 
 def verify(target, doc, blob):
@@ -393,7 +393,7 @@ def main():
     if args.generate:
         generate()
     target = Target()
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     blob = (PACKET / "bodies.bin").read_bytes()
     verify(target, doc, blob)
     recs = doc["records"]
