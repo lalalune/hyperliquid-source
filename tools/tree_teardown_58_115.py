@@ -125,6 +125,12 @@ def _destroy_chain(head, events, seen):
         kind, node = stack.pop()
         if kind == "finish":
             name, nested = node
+            if type(nested) is int and nested & _MASK64 != 0:
+                # A nonzero exact int is the +0x38 pointer with no
+                # tree behind it: the same dangling spelling the
+                # head/child/next slots already refuse, not a
+                # nested teardown to report.
+                raise ValueError("dangling node pointer")
             if not _is_null_pointer(nested, "nested"):
                 events.append(("nested", name))
             events.append(("delete", name, _NODE_SIZE))
