@@ -85,6 +85,61 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -346,7 +401,7 @@ def disasm_rows(data, start, end):
         m = pat.match(line)
         if m:
             rows.append((int(m.group(1), 16),
-                         m.group(3).strip()))
+                         _strip_strict(m.group(3))))
     return rows
 
 
@@ -598,7 +653,7 @@ def covering_stores(data, start, end, base_reg, byte_off):
     `byte_off`, from the body's disassembly."""
     found = []
     for va, ins in disasm_rows(data, start, end):
-        text = ins.split('#')[0].strip()
+        text = _strip_strict(ins.split('#')[0])
         if not text:
             continue
         parts = text.split(None, 1)
@@ -610,7 +665,7 @@ def covering_stores(data, start, end, base_reg, byte_off):
             rest = sub[1] if len(sub) > 1 else ''
         if mnem not in STORE_MNEMS or not rest:
             continue
-        operands = [o.strip() for o in rest.split(',')]
+        operands = [_strip_strict(o) for o in rest.split(',')]
         dst = operands[-1]
         m = re.match(r'^([+-]?0x[0-9a-f]+|[+-]?\d+)?\(%'
                      + base_reg + r'\)$', dst)
@@ -640,7 +695,7 @@ def dispatcher_loop(data):
     spans = []
     tail = None
     for va, ins in rows:
-        text = ins.split('#')[0].strip()
+        text = _strip_strict(ins.split('#')[0])
         m = re.match(r'^(j[a-z]+)\s+([0-9a-f]+)(?:\s*<.*>)?$',
                      text)
         if m:
