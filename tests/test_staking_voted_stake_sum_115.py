@@ -73,6 +73,8 @@ class StakingVotedStakeSumTest(unittest.TestCase):
 
     def test_manifest_hashes_match(self):
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-017-node115-voted-stake-sum/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.py', 'controls.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/probe.rs', 'offline.log', 'windows.json'])
         self.assertGreaterEqual(len(manifest), 7)
         for line in manifest:
             want, rel = line.split('  ', 1)
