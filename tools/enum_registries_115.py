@@ -83,6 +83,14 @@ HASH_SEED = 0xC70F6907
 # Field widths (bytes) of the stored enum value per OptionType.
 FIELD_BYTES = {t: w for t, (_, _, w) in TYPES.items()}
 
+# Pinned .bss registries are read-only: no importer may insert a
+# duplicate name/value that parse/serialize would then answer from.
+from types import MappingProxyType as _MappingProxyType
+TYPES = _MappingProxyType(TYPES)
+UNORDERED = _MappingProxyType({k: _MappingProxyType(v) for k, v in UNORDERED.items()})
+ORDERED = _MappingProxyType({k: _MappingProxyType(v) for k, v in ORDERED.items()})
+FIELD_BYTES = _MappingProxyType(FIELD_BYTES)
+
 
 def _registry_for_type(option_type):
     # The OptionType is an exact integer key: True/13.0 must not
