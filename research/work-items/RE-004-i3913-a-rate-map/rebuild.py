@@ -16,13 +16,13 @@ def build(work):
     tree.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(BASE, tree, dirs_exist_ok=True)
     src = tree / 'l/src/exch.rs'
-    code = src.read_text()
+    code = src.read_text(encoding="utf-8")
     i = code.index('#[derive(De)] #[serde(from = "FeeRateMapSerde")]')
     j = code.index('/// Dynamic exchange limits', i)
-    implementation = SOURCE.read_text().replace('//!', '//')
+    implementation = SOURCE.read_text(encoding="utf-8").replace('//!', '//')
     implementation = implementation.replace('pub struct FeeRateMap',
         '#[derive(De)] #[serde(from = "FeeRateMapSerde")] pub struct FeeRateMap')
-    src.write_text(code[:i] + implementation + (HERE / 'reader.rs').read_text() + code[j:])
+    src.write_text(code[:i] + implementation + (HERE / 'reader.rs').read_text(encoding="utf-8") + code[j:], encoding="utf-8")
     target = work / 'target'
     env = dict(os.environ, CARGO_TARGET_DIR=str(target), RUSTFLAGS='-C save-temps')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked',
