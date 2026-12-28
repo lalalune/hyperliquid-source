@@ -67,14 +67,36 @@ class EnterLoopXchgPopmTests(unittest.TestCase):
         self.assertEqual(machine.regs[RBP], 0x1111)
         self.assertEqual(machine.regs[RSP], top)
 
-    def test_enter_nesting_level_halts_before_touching_stack(self):
+    def test_enter_nesting_levels_copy_display_pointers(self):
         top = x86_115.STACK_TOP - 0x100
-        machine, row = self.machine([0xC8, 0x20, 0x00, 0x01],
-                                    {RSP: top, RBP: 0x1111})
-        with self.assertRaises(x86_115.Halt):
-            machine.step(row)
-        self.assertEqual(machine.regs[RSP], top)
-        self.assertEqual(machine.regs[RBP], 0x1111)
+        # Level 1: push RBP, push the new frame pointer, allocate.
+        machine, _ = self.step([0xC8, 0x10, 0x00, 0x01],
+                               {RSP: top, RBP: 0x1111})
+        self.assertEqual(machine.memory.read(top - 8, 8), 0x1111)
+        self.assertEqual(machine.memory.read(top - 16, 8), top - 8)
+        self.assertEqual(machine.regs[RBP], top - 8)
+        self.assertEqual(machine.regs[RSP], top - 16 - 0x10)
+        # Level 2: one display pointer is copied from [old RBP - 8]
+        # between the saved RBP and the pushed frame pointer.
+        machine, row = self.machine([0xC8, 0x20, 0x00, 0x02],
+                                    {RSP: top, RBP: top + 0x40})
+        machine.memory.write(top + 0x38, 8, 0xAAAA)
+        machine.step(row)
+        self.assertEqual(machine.memory.read(top - 8, 8), top + 0x40)
+        self.assertEqual(machine.memory.read(top - 16, 8), 0xAAAA)
+        self.assertEqual(machine.memory.read(top - 24, 8), top - 8)
+        self.assertEqual(machine.regs[RBP], top - 8)
+        self.assertEqual(machine.regs[RSP], top - 24 - 0x20)
+        # Level 3 copies two display pointers, [RBP-8] then [RBP-16].
+        machine, row = self.machine([0xC8, 0x00, 0x00, 0x03],
+                                    {RSP: top, RBP: top + 0x40})
+        machine.memory.write(top + 0x38, 8, 0xAAAA)
+        machine.memory.write(top + 0x30, 8, 0xBBBB)
+        machine.step(row)
+        self.assertEqual(machine.memory.read(top - 16, 8), 0xAAAA)
+        self.assertEqual(machine.memory.read(top - 24, 8), 0xBBBB)
+        self.assertEqual(machine.memory.read(top - 32, 8), top - 8)
+        self.assertEqual(machine.regs[RSP], top - 32)
 
     def test_loop_decrements_rcx_and_wraps(self):
         machine, nxt = self.step([0xE2, 0xFE], {RCX: 2})
