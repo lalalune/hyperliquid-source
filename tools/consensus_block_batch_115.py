@@ -357,6 +357,48 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos] & 0x70 == 0x70 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] == 0x38:
+        # AVX512DQ/VL VPMOVM2D, the
+        # EVEX.128 form (EVEX.128.F3
+        # .0F38.W0 38 /r, pp=F3, m-mmmm=
+        # 0F38; P0 low nibble 0010 fixes
+        # the reserved bits and m-mmmm,
+        # P0 bits 6:4 = 111 fix EVEX.X,
+        # EVEX.B and EVEX.R' (destination
+        # xmm0-15 via EVEX.R), P1 = 0x7E
+        # fixes EVEX.W=0, EVEX.vvvv=1111,
+        # EVEX.U=1 and pp=F3, P2 = 0x08
+        # fixes z=0, L'L=00, EVEX.b=0,
+        # EVEX.V'=1 and aaa=0: there is
+        # no writemask or zeroing form):
+        # the destination xmm is the
+        # ModRM reg field and the source
+        # k register k0-k7 the ModRM r/m
+        # field with mod=11 only; the
+        # source k index also packs into
+        # cc. Wider EVEX.256/512 forms,
+        # EVEX.W=1 vpmovm2q, opcode 39
+        # vpmovd2m, pp=66 (vpminsb) and
+        # xmm16-31 destinations execute
+        # natively as separate variants,
+        # as do EVEX.B/X extension bits
+        # (ignored natively for the k
+        # source); aaa or z set, EVEX.vvvv
+        # other than 1111, EVEX.V'=0,
+        # EVEX.b=1, L'L=11, pp none or F2,
+        # EVEX.U=0, m-mmmm 00, 0F or 0F3A,
+        # opcode 37, a memory r/m (mod
+        # other than 11), the reserved
+        # EVEX P0 bit, and a legacy prefix
+        # or REX before the EVEX prefix
+        # are native #UD.
+        dest = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8)
+        mod_rm = window[pos + 4]
+        pos += 5
+        if mod_rm >> 6 != 3:
+            raise EvidenceError("vpmovm2d register at %#x" % va)
+        return finish("vpmovm2d", ("x", dest), ("k", mod_rm & 7), 16,
+                      cc=mod_rm & 7)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -776,6 +818,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1473,6 +1516,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovm2d":
+            # AVX512DQ/VL VPMOVM2D
+            # (EVEX.128.F3.0F38.W0 38 /r):
+            # dword lane i of the xmm
+            # destination (row.a) is
+            # 0xFFFFFFFF when bit i of the
+            # source k register (row.b,
+            # also packed in row.cc) is
+            # set, else 0, for lanes 0-3.
+            # Source k bits above lane 3
+            # are ignored and the old
+            # destination is overwritten.
+            # There is no writemask form
+            # (aaa/z set is #UD, decode
+            # rejects it). Native-verified.
+            mask = self.k[row.b[1]]
+            result = 0
+            for lane in range(4):
+                if (mask >> lane) & 1:
+                    result |= 0xFFFFFFFF << (32 * lane)
+            self.xmm[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
