@@ -10,8 +10,8 @@ from extract import ELFFile,require,section,word,sha
 
 
 def source(extra):
-    driver=(ITEM/"RE-009-node115-abci-root-node-drop/probe.rs").read_text()
-    enums=(ITEM/"RE-002-node115-elf-root-enums/enums.rs").read_text()
+    driver=(ITEM/"RE-009-node115-abci-root-node-drop/probe.rs").read_text(encoding="utf-8")
+    enums=(ITEM/"RE-002-node115-elf-root-enums/enums.rs").read_text(encoding="utf-8")
     # Preserve the writer payload and the original slot types. Resolve the
     # two Error/Status spelling differences in the existing fields definition.
     fields=enums[enums.index("pub fn fields<"):enums.index('unsafe extern "Rust"')]
@@ -56,7 +56,7 @@ def build(out):
             root=out/name
             root.mkdir()
             p=root/"probe.rs"
-            p.write_text(source(extra))
+            p.write_text(source(extra), encoding="utf-8")
             args=["rustc","+1.95.0","--edition=2024","-Copt-level=3","-Coverflow-checks=true",
                   "-Clto=thin",f"-Ccodegen-units={n}","--emit=obj","--out-dir",str(root),str(p)]
             subprocess.run(args,check=True)
@@ -68,7 +68,7 @@ def build(out):
             print(name,[(len(u["items"]),len(u["tables"])) for u in obs])
             for u in obs:
                 print("sequence",[(r["kind"],len(r["body"])//2,len(r["lsda"])//2) for r in u["items"]])
-    (out/"profiles.json").write_text(json.dumps(profiles,indent=2,sort_keys=True)+"\n")
+    (out/"profiles.json").write_text(json.dumps(profiles,indent=2,sort_keys=True)+"\n", encoding="utf-8")
 
 
 if __name__=="__main__":
