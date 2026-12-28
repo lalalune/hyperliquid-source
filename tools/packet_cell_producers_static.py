@@ -639,6 +639,9 @@ def lea_census(data):
         tgt = va + (m.end() - m.start()) + 4 + disp
         if tgt in targets:
             i = bisect.bisect_right(starts, va) - 1
+            if i < 0:
+                raise ValueError(
+                    "bisect_right owner index is negative: site is before the first FDE start")
             out.setdefault(hex(tgt), []).append(
                 {'site': hex(va), 'body': hex(starts[i])})
     return out
@@ -662,6 +665,9 @@ def call_census(data):
         for name, t in targets.items():
             if tgt == t:
                 i = bisect.bisect_right(starts, va) - 1
+                if i < 0:
+                    raise ValueError(
+                        "bisect_right owner index is negative: site is before the first FDE start")
                 out[name].append({'site': hex(va),
                                   'body': hex(starts[i])})
     return out
