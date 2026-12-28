@@ -17,6 +17,8 @@ import byte_progress  # noqa: E402
 
 class RiskPositionFindMap54400d0Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3916-risk-position-find-map-54400d0/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'placed.bin', 'records.json', 'src/main.rs', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 9)
         for line in lines:
