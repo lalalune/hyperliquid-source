@@ -247,7 +247,7 @@ def run(out):
         relocation=rels[0], time=time, records=records)
     (out / "unlinked.bin").write_bytes(before)
     (out / "linked.bin").write_bytes(after)
-    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
