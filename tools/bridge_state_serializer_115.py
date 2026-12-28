@@ -25,6 +25,17 @@ bytes and out-of-range inputs must all be caught.
 Only the standard library and the repository's shared ELF/unwind parsers and
 interpreter are used.  The capture is never executed; no external program runs.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -681,7 +692,7 @@ INLINE_GUESS = {0x291e600: (False, False), 0x44d2370: (True, True), 0x5afb950: (
 
 
 def inline_map(bodies):
-    return {va: bodies[va][3] for va in bodies}
+    return strict_dict_comp(((va), (bodies[va][3])) for va in (bodies))
 
 
 def check_sha(data):
@@ -905,7 +916,7 @@ def build(data):
     check_sha(data)
     image = B.Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     bodies = load_bodies(image, by_start)
 
     functions, instructions, role_rows, state_rows, literal_rows = [], [], [], [], []
@@ -958,7 +969,7 @@ def build(data):
     # main comparison
     total = ok = 0
     steps_total = 0
-    per_copy = {va: [0, 0] for va in COPIES}
+    per_copy = strict_dict_comp(((va), ([0, 0])) for va in (COPIES))
     path_counts = {}
     role_fail = {}
     sampled = []
@@ -997,7 +1008,7 @@ def build(data):
     summary = dict(
         target='node115', sha256=SHA115, component='bridge', task='none',
         copies=['0x%x' % v for v in COPIES], cases=total, matches=ok, steps_total=steps_total,
-        per_copy={'0x%x' % va: {'cases': per_copy[va][0], 'matches': per_copy[va][1]} for va in COPIES},
+        per_copy=strict_dict_comp((('0x%x' % va), ({'cases': per_copy[va][0], 'matches': per_copy[va][1]})) for va in (COPIES)),
         member_count=0xf, flag_offset=0xb, ok_marker='0x%x' % OK_MARK, error_niche='0x%x' % ERR_NICHE,
         ring_element_size=ELEM, key_names=[k.decode() for k in KEYS],
         tail_names=[k.decode() for k in NAMED_TAIL], failures_by_role=dict(sorted(role_fail.items())),
