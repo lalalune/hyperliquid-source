@@ -17,6 +17,38 @@ import subprocess
 from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
@@ -72,7 +104,7 @@ def objdump_version(objdump):
     proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace')
     banner = validated_banner('objdump', proc.stdout) if proc.returncode == 0 else None
     if banner is None:
-        lines = [line for line in (proc.stdout or '').splitlines() if line.strip()]
+        lines = [line for line in _splitlines_strict(proc.stdout or '') if line.strip()]
         raise ValueError(f'objdump is not GNU binutils (got {lines[0] if lines else "(empty --version)"!r})')
     return banner
 
@@ -147,7 +179,7 @@ def parse_instructions(text):
     """Parse `objdump -d -z --insn-width=15` lines into address, raw bytes and decoded text."""
     reader = _ObjdumpReader()
     rows = []
-    for line in text.splitlines():
+    for line in _splitlines_strict(text):
         kind, match = reader.feed(line)
         if kind != 'insn':
             continue
