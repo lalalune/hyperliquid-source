@@ -410,6 +410,12 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0x0F and rep and not repne and not opsize
+            and window[pos] == 0xc2):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("cmpss", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1210,6 +1216,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "cmpss":
+            dst = self.xmm[row.a[1]]
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 4))
+            left = struct.unpack("<f", struct.pack("<I", dst & MASK[4]))[0]
+            right = struct.unpack("<f", struct.pack("<I", src & MASK[4]))[0]
+            unordered = left != left or right != right
+            hit = (left == right, left < right, left <= right, unordered,
+                   left != right, not left < right, not left <= right,
+                   not unordered)[row.target & 7]
+            lane = MASK[4] if hit else 0
+            self.xmm[row.a[1]] = (dst & ~MASK[4]) | lane
         else:
             self.step_vector(row, op)
         return row.next
