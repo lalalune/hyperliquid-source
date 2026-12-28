@@ -56,6 +56,8 @@ def read_va(data, secs, va, size):
 
 
 def reg(index, width):
+    if type(index) is not int or not 0 <= index <= 15 or width not in (8, 32, 64, 128):
+        raise ValueError('register index/width out of range')
     names = {
         64: ['rax', 'rcx', 'rdx', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi'],
         32: ['eax', 'ecx', 'edx', 'ebx', 'esp', 'ebp', 'esi', 'edi'],
