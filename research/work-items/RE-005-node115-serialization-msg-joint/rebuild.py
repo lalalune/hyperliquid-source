@@ -20,11 +20,11 @@ edges = [(kind, keys.get(dest, key), dest) for kind, key, dest in msg['EDGES']]
 
 
 def build(rooted=True):
-    src = (HERE / 'joint.rs').read_text()
+    src = (HERE / 'joint.rs').read_text(encoding="utf-8")
     if not rooted:
         src = '\n'.join(line for line in src.splitlines()
                         if 'black_box(pair::' not in line and 'black_box(message::' not in line)
-    fork = msg['library']() + '\n' + (beat['HERE'] / 'signed.rs').read_text()
+    fork = msg['library']() + '\n' + (beat['HERE'] / 'signed.rs').read_text(encoding="utf-8")
     return msg['build'](source=src, fork=fork)
 
 
@@ -105,8 +105,8 @@ def main():
     text = json.dumps(record, indent=2) + '\n'
     path = HERE / 'records.json'
     if args.write:
-        path.write_text(text)
-    check(path.read_text() == text, 'joint record drift')
+        path.write_text(text, encoding="utf-8")
+    check(path.read_text(encoding="utf-8") == text, 'joint record drift')
 
 
 if __name__ == '__main__':
