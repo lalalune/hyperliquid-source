@@ -85,10 +85,11 @@ def checked_sum(values):
     """Independent unsigned sum specification for checked-add boundary controls."""
     if type(values) not in (list,tuple):
         raise ValueError('checked sum requires an exact list/tuple of words')
-    total=0
     for value in values:
         if type(value) is not int or not 0<=value<=U64:
             raise ValueError('outside unsigned weight domain')
+    total=0
+    for value in values:
         if total+value>U64:
             return None
         total+=value
