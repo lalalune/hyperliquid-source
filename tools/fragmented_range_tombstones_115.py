@@ -151,8 +151,22 @@ def insertion_sort(entries):
 
 def adjust_heap(entries, hole, length, value):
     """Faithful __adjust_heap over 16-byte entries (in place)."""
-    _require_fields('_less')
-    entries = list(entries)
+    _require_fields('_less', '_entry')
+    # hole/length are element offsets into entries: a negative
+    # hole wrote the value over an entry counted from the end, a
+    # zero/negative length still stored it at the hole, a length
+    # past the list crashed raw mid-sift, and a str entries was
+    # sifted as its characters. Refuse geometry no heap range
+    # spells before anything is stored; entries past length and
+    # the old hole slot stay unread, as in the binary.
+    if type(entries) not in (list, tuple) or type(hole) is not int \
+            or type(length) is not int \
+            or not 0 <= hole < length <= len(entries):
+        raise ValueError("heap range must be exact int offsets "
+                         "with 0 <= hole < length inside entries")
+    value = _entry(value)
+    entries = [_entry(entry) if index < length and index != hole
+               else entry for index, entry in enumerate(entries)]
     top = hole
     child = hole
     # Sift down while the hole has two children: (len-1)/2 bound.
