@@ -363,7 +363,10 @@ def parse_objdump(text):
         m = re.match(r'\s+([0-9a-f]+):\t([0-9a-f ]+?)\s*\t(.*)', line)
         if m:
             site = int(m.group(1), 16)
-            raw = bytes(int(x, 16) for x in m.group(2).split())
+            tokens = m.group(2).split()
+            if site in out or any(len(x) != 2 for x in tokens):
+                raise ValueError('duplicate or malformed objdump instruction line')
+            raw = bytes(int(x, 16) for x in tokens)
             out[site] = (raw, m.group(3).strip())
     return out
 
