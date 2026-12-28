@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: node115 nonce-associated strict ring ordering, static only."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -127,7 +138,7 @@ def analyze(data):
     path=b'l1/src/nonce_set.rs'
     if read(data,0x4424eb,len(path))[1]!=path or read(data,0x6484000,16)[1]!=struct.pack('<QII',len(path),141,13):raise ValueError('nonce source Location changed')
     if read(data,0x7c958c,15)[1]!=b'nonce invariant':raise ValueError('nonce diagnostic anchor changed')
-    _,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs};owners=[]
+    _,fs,_=fde_extents(data);frames=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs));owners=[]
     for o in spec['owners']:
         a,b=o['start'],o['end']
         if (a,b) not in frames:raise ValueError('nonce FDE changed')
@@ -139,7 +150,7 @@ def analyze(data):
             raw[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
         owners.append({'start':hex(a),'end':hex(b),'bytes':b-a,'instructions':o['instructions'],'file_offset':hex(off),'sha256':o['sha256'],'frames':raw})
     return {'target_sha256':SHA,'spec_sha256':SPEC_SHA,'owners':owners,'parameters':params,
-            'branch_sites':{hex(a):[hex(x) for x in sites] for a,sites in BRANCHES.items()},
+            'branch_sites':strict_dict_comp(((hex(a)), ([hex(x) for x in sites])) for a,sites in (BRANCHES.items())),
             'theorem':'Conditional on normal input-provider success and valid ring metadata/buffer, both observed spans plus their boundary require every logical neighboring u64 pair to be strictly increasing. Empty/singleton contents require no pair comparisons.',
             'assumptions':'0<=count<=capacity, 0<=head<capacity (or head=0 if capacity=0), 8*capacity<=ISIZE_MAX, valid nonwrapping buffer memory; concrete decoder/collection ABI not fully recovered',
             'captured_code_executed':False,
