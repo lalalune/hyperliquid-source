@@ -42,6 +42,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -128,7 +147,7 @@ class Image:
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
-            off, info, add = struct.unpack_from('<QQq', data, rd['offset'] + i * 24)
+            off, info, add = _unpack_from_strict('<QQq', data, rd['offset'] + i * 24)
             if info & 0xffffffff == 8:
                 self.relative[off] = add
 
@@ -154,7 +173,7 @@ class Image:
         slot = va + 6 + struct.unpack('<i', stub[2:])[0]
         rp = self.by_name['.rela.plt']
         for i in range(rp['size'] // 24):
-            off, info, _ = struct.unpack_from('<QQq', self.data, rp['offset'] + i * 24)
+            off, info, _ = _unpack_from_strict('<QQq', self.data, rp['offset'] + i * 24)
             if off == slot and info & 0xffffffff == 7:
                 all_secs = sections(self.data)
                 ds_idx = next((idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
@@ -166,11 +185,11 @@ class Image:
                     raise ValueError(f'dynsym index {sym_idx} out of range')
                 shoff = struct.unpack_from('<Q', self.data, 40)[0]
                 entsize = struct.unpack_from('<H', self.data, 58)[0]
-                sh_link = struct.unpack_from('<I', self.data, shoff + ds_idx * entsize + 40)[0]
+                sh_link = _unpack_from_strict('<I', self.data, shoff + ds_idx * entsize + 40)[0]
                 if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
                     raise ValueError(f'invalid .dynsym sh_link {sh_link}')
                 st = all_secs[sh_link]
-                name = struct.unpack_from('<I', self.data, dynsym['offset'] + 24 * sym_idx)[0]
+                name = _unpack_from_strict('<I', self.data, dynsym['offset'] + 24 * sym_idx)[0]
                 if name >= st['size']:
                     raise ValueError(f'dynsym name offset {name} outside string table')
                 start = st['offset'] + name
@@ -266,13 +285,13 @@ def decode(img, va):
             base = rm | B << 3
         if rip:
             ins.rel = p
-            disp = struct.unpack_from('<i', b, p)[0]
+            disp = _unpack_from_strict('<i', b, p)[0]
             p += 4
         elif mod == 1:
             disp = sx(b[p], 8)
             p += 1
         elif mod == 2:
-            disp = struct.unpack_from('<i', b, p)[0]
+            disp = _unpack_from_strict('<i', b, p)[0]
             p += 4
         else:
             disp = 0
@@ -463,7 +482,7 @@ def reloc_name(img, slot):
     """('glob_dat', symbol) or ('relative', target) for a GOT slot, from .rela.dyn bytes."""
     rd = img.by_name['.rela.dyn']
     for i in range(rd['size'] // 24):
-        off, info, add = struct.unpack_from('<QQq', img.data, rd['offset'] + i * 24)
+        off, info, add = _unpack_from_strict('<QQq', img.data, rd['offset'] + i * 24)
         if off != slot:
             continue
         if info & 0xffffffff == 8:
@@ -479,11 +498,11 @@ def reloc_name(img, slot):
                 raise ValueError(f'dynsym index {sym_idx} out of range')
             shoff = struct.unpack_from('<Q', img.data, 40)[0]
             entsize = struct.unpack_from('<H', img.data, 58)[0]
-            sh_link = struct.unpack_from('<I', img.data, shoff + ds_idx * entsize + 40)[0]
+            sh_link = _unpack_from_strict('<I', img.data, shoff + ds_idx * entsize + 40)[0]
             if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
                 raise ValueError(f'invalid .dynsym sh_link {sh_link}')
             st = all_secs[sh_link]
-            name = struct.unpack_from('<I', img.data, dynsym['offset'] + 24 * sym_idx)[0]
+            name = _unpack_from_strict('<I', img.data, dynsym['offset'] + 24 * sym_idx)[0]
             if name >= st['size']:
                 raise ValueError(f'dynsym name offset {name} outside string table')
             start = st['offset'] + name
