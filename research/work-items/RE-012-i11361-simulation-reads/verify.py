@@ -255,7 +255,7 @@ def main():
         require(not same, f"control {label}")
         lines.append(f"control {label}: vectors differ")
     head = "\t".join(("state", "precompile", "input", "gas", "result", "output", "gas_used"))
-    (HERE / "vectors.tsv").write_text("\n".join([head] + ["\t".join(map(str, r)) for r in rows]) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join([head] + ["\t".join(map(str, r)) for r in rows]) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
