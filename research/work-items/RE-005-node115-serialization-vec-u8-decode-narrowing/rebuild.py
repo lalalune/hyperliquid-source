@@ -120,10 +120,10 @@ def main():
             print('   ', l)
     path = HERE / 'records.json'
     if a.write:
-        path.write_text(json.dumps(rep, indent=1) + '\n')
+        path.write_text(json.dumps(rep, indent=1) + '\n', encoding="utf-8")
         print('WROTE records.json')
     else:
-        assert json.loads(path.read_text()) == rep, 'rebuild differs from records.json'
+        assert json.loads(path.read_text(encoding="utf-8")) == rep, 'rebuild differs from records.json'
         print('REBUILD OK: matches records.json')
 
 
