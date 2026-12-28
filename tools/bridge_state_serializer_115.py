@@ -174,6 +174,10 @@ def decode(image, va):
 class Machine(B.Machine):
     """Same interpreter; run() adds imul, cmovae/b, setcc and movsd."""
 
+    def setflags(self, result, size, cf=False, of=False):
+        super().setflags(result, size, cf, of)
+        self.pf = bin(result & 0xff).count('1') % 2 == 0
+
     def run(self, entry, limit=2000):
         self.regs[4] = B.STACK_TOP - 8
         self.store(self.regs[4], B.RETURN_SENTINEL, 8)
@@ -213,6 +217,7 @@ class Machine(B.Machine):
                 # IMUL CF=OF=1 iff the full product does not fit the
                 # truncated sign-extended result; cmovb/setb read CF.
                 self.cf = self.of = full != sx(r, 8 * size)
+                self.sf = self.zf = self.pf = None  # undefined after imul
                 self.put(('reg', ins.reg), r, size)
             elif op in ('cmovae', 'cmovb'):
                 take = (not self.cf) if op == 'cmovae' else self.cf
@@ -221,6 +226,8 @@ class Machine(B.Machine):
                 elif size == 4:
                     self.put(('reg', ins.reg), self.regs[ins.reg], 4)
             elif op in ('setne', 'setb', 'setbe', 'seta'):
+                if op != 'setb' and self.zf is None:
+                    raise Reject('%s reads undefined ZF after imul' % op)
                 v = {'setne': not self.zf, 'setb': self.cf, 'setbe': self.cf or self.zf,
                      'seta': not (self.cf or self.zf)}[op]
                 self.put(ins.rm, 1 if v else 0, 1)
@@ -285,10 +292,15 @@ class Machine(B.Machine):
                 r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                self.pf = bin(r & 0xff).count('1') % 2 == 0
                 top = 1 << (8 * size - 1)
                 self.of = a == (top - 1 if op == 'inc' else top)
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
+                if op in ('je', 'jne', 'jbe', 'ja', 'jle', 'jg') and self.zf is None:
+                    raise Reject('%s reads undefined ZF after imul' % op)
+                if op in ('jle', 'jg') and self.sf is None:
+                    raise Reject('%s reads undefined SF after imul' % op)
                 le = self.zf or (self.sf != self.of)
                 take = {'je': self.zf, 'jne': not self.zf, 'jb': self.cf, 'jae': not self.cf,
                         'jbe': self.cf or self.zf, 'ja': not (self.cf or self.zf),

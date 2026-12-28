@@ -615,6 +615,17 @@ class Machine:
         self.pf = bin(res & 0xff).count('1') % 2 == 0
 
     def cond(self, name):
+        # SF/ZF/PF are undefined after mul/imul (poisoned to None);
+        # a condition that reads one must not consume a stale value.
+        need = {'e': 'zf', 'ne': 'zf', 'be': 'zf', 'a': 'zf',
+                's': 'sf', 'ns': 'sf', 'p': 'pf', 'np': 'pf',
+                'l': 'sf', 'ge': 'sf', 'le': 'sf', 'g': 'sf'}
+        if name in need and getattr(self, need[name]) is None:
+            raise Unmodelled(f'condition {name} reads undefined '
+                             f'{need[name].upper()} after mul/imul')
+        if name in ('le', 'g') and self.zf is None:
+            raise Unmodelled(f'condition {name} reads undefined ZF '
+                             'after mul/imul')
         t = {'o': self.of, 'b': self.cf, 'e': self.zf, 'be': self.cf or self.zf, 's': self.sf, 'p': self.pf,
              'l': self.sf != self.of, 'le': self.zf or self.sf != self.of}
         if name in t:
@@ -882,10 +893,12 @@ class Machine:
                     self.regs[0] = self.regs[0] & ~0xffff | lo
                     self.regs[2] = self.regs[2] & ~0xffff | hi
                 self.cf = self.of = hi != 0
+                self.sf = self.zf = self.pf = None  # undefined after mul/imul
             elif op == 'imul':
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
                 self.cf = self.of = v != signed(v & ((1 << ins.width) - 1), ins.width)
+                self.sf = self.zf = self.pf = None  # undefined after mul/imul
             elif op == 'imul1':
                 bits = ins.width
                 full = signed(self.rd(ops[0]), bits) * signed(
@@ -898,6 +911,7 @@ class Machine:
                 else:
                     self.regs[0], self.regs[2] = lo, hi
                 self.cf = self.of = full != signed(lo, bits)
+                self.sf = self.zf = self.pf = None  # undefined after mul/imul
             elif op == 'not':
                 self.wr(ops[0], ~self.rd(ops[0]))
             elif op == 'cbw':
