@@ -63,6 +63,17 @@ Usage: python3 tools/node115_lu_descbuild.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import math
@@ -112,8 +123,7 @@ NEIGHBOURS = {
     "second body caller": (0x6349BE0, 0x634EB7C),
 }
 EXCERPTS = [('db_thunk', 0x63DA080, 0x63DA089, 2), ('db_entry', 0x63D9BA0, 0x63D9C08, 23), ('db_first', 0x63D9C08, 0x63D9C78, 28), ('db_main', 0x63D9D10, 0x63D9D53, 15), ('db_final', 0x63D9E3F, 0x63D9EC8, 30)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63DA080, 'f30f1efa'), (0x63D9BA0, 'f30f1efa'), (0x63D9BB4, '41ba02000000'), (0x63D9C83, '41bb05000000'), (0x63D9C89, 'be06000000'), (0x63D9CBB, '83fe3e'), (0x63D9DEF, '4183fc3f'), (0x63D9ED2, 'c3')]
 KEY_CALLS = [(0x63DA084, 233, 0x63D9BA0, 'thunk jmp to body')]
 RIP_LOADS = [(0x63D9BA6, 7, '488b05', 0x4595A0, 'rax base constant load'), (0x63D9BCB, 8, '660f6f05', 0x452980, 'xmm0 constant load'), (0x63D9BD5, 8, '660f6f0d', 0x451510, 'xmm1 constant load'), (0x63D9BE2, 7, '0fb71d', 0x96DC38, 'bx constant load')]
@@ -783,7 +793,7 @@ def _validate_tables():
     spans=sorted((start,stop) for _n,start,stop,_s in EXCERPTS)
     for (a0,a1),(b0,_b1) in zip(spans, spans[1:]):
         if a1 > b0: raise ValueError("exhibits overlap")
-    if EXHIBITS != {name:(start,stop,stop-start,strict) for name,start,stop,strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start,stop,stop-start,strict))) for name,start,stop,strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 8 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
