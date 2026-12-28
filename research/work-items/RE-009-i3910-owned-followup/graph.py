@@ -6,7 +6,7 @@ opt = set(sys.argv[3:])
 if 'graph' not in opt:
     sys.exit()
 probe = out / 'probe.rs'
-source = probe.read_text()
+source = probe.read_text(encoding="utf-8")
 defs = """
 use node115_db::owned_db_home::{OpenProfile, OwnedDbOpenConfig};
 use node115_db::rocks_db::EVM_BLOCK_SIZE;
@@ -67,10 +67,10 @@ source = source.replace('fn main() {','''fn main() {
     black_box(OwnedHome::<Evm>::new as *const ());
     black_box(OwnedHome::<Evm>::open as *const ());
 ''')
-probe.write_text(source)
+probe.write_text(source, encoding="utf-8")
 for path in (out/'db/src').glob('*.rs'):
-    body=path.read_text().replace('impl OwnedHome {', 'impl<H: Profile> OwnedHome<H> {')
+    body=path.read_text(encoding="utf-8").replace('impl OwnedHome {', 'impl<H: Profile> OwnedHome<H> {')
     body=body.replace('for shard in [RocksDbShard::Exchange, RocksDbShard::Rpc]', 'for &shard in H::MEMBERS')
     body=body.replace('core_cache::cache(gib)', 'H::cache(gib)').replace('CORE_BLOCK_SIZE as usize','H::BLOCK')
     body=body.replace('DB::open(&options, dir.path())','H::create(&options,dir.path())')
-    path.write_text(body)
+    path.write_text(body, encoding="utf-8")
