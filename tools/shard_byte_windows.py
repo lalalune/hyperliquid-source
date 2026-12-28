@@ -68,7 +68,11 @@ def _contained_dir(root, relative):
     candidate = (root / relative).resolve()
     _require(candidate != root and candidate.is_relative_to(root),
              f'byte shard directory outside the repository: {relative}')
-    return candidate, Path(relative).as_posix()
+    # Record the canonical spelling, not the caller's: './research/byte-windows',
+    # 'research//byte-windows' and a trailing slash all resolve to the same
+    # directory, but the index used to list shards under that respelling,
+    # which byte_window_overlaps refuses as a non-canonical shard path.
+    return candidate, candidate.relative_to(root).as_posix()
 
 
 def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
