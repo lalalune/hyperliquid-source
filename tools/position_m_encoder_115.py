@@ -34,6 +34,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -113,7 +138,7 @@ def jumps(data):
     for site, (op, length, target) in JUMPS.items():
         if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'call at {site:#x} is not to {target:#x}')
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -125,7 +150,7 @@ def key(data):
         raise ValueError(f'key at {addr:#x} is not {text!r}')
     if read_va(data, 0x448b00b, 5) != b'\xba\x01\x00\x00\x00':
         raise ValueError('key length is not 1')
-    return {'site': hex(site), 'address': hex(addr), 'text': text.decode(), 'length': 1}
+    return {'site': _hex_strict(site), 'address': _hex_strict(addr), 'text': text.decode(), 'length': 1}
 
 
 def separators(data):
@@ -146,7 +171,7 @@ def digit_table(data):
     for site in DIGIT_LOADS:
         if read_va(data, site + 1, 1) != b'\x8d' or rel_target(data, site, 7) != DIGITS:
             raise ValueError(f'lea at {site:#x} is not the digit table')
-    return {'address': hex(DIGITS), 'entries': 100, 'loads': [hex(s) for s in DIGIT_LOADS]}
+    return {'address': _hex_strict(DIGITS), 'entries': 100, 'loads': [_hex_strict(s) for s in DIGIT_LOADS]}
 
 
 def formatter(data):
@@ -160,7 +185,7 @@ def formatter(data):
         raise ValueError('formatter single digit is not ASCII')
     if read_va(data, 0x4648d76, 2) != b'\x8b\x3b':
         raise ValueError('encoder does not pass a 4-byte value')
-    return {'function': hex(FORMATTER), 'input': 'u32 (edi)', 'buffer': 10, 'output': 'decimal ASCII digits',
+    return {'function': _hex_strict(FORMATTER), 'input': 'u32 (edi)', 'buffer': 10, 'output': 'decimal ASCII digits',
             'max_digits': 10, 'digit_table': digit_table(data)}
 
 
@@ -183,7 +208,7 @@ def memcpy_slot(data):
             name = data[start:data.index(b'\0', start)].decode()
             if name != 'memcpy':
                 raise ValueError(f'slot 0x64df508 is bound to {name}, not memcpy')
-            return {'slot': hex(MEMCPY_SLOT), 'symbol': name}
+            return {'slot': _hex_strict(MEMCPY_SLOT), 'symbol': name}
     raise ValueError('no relocation for slot 0x64df508')
 
 
@@ -193,8 +218,8 @@ def bind(data):
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'writer_m_site': {'site': hex(WRITER_SITE), 'value': '+0x38', 'key': key(data)},
-        'encoder': {'function': hex(ENCODER), 'entry_start': hex(ENTRY_START),
+        'writer_m_site': {'site': _hex_strict(WRITER_SITE), 'value': '+0x38', 'key': key(data)},
+        'encoder': {'function': _hex_strict(ENCODER), 'entry_start': _hex_strict(ENTRY_START),
                     'separators': separators(data), 'copy': memcpy_slot(data)},
         'formatter': formatter(data),
         'calls': jumps(data),
