@@ -35,7 +35,7 @@ def target():
 
 def main():
     want = target()
-    rec = json.loads((PACKET / "records.json").read_text())["records"][0]
+    rec = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))["records"][0]
     masked = set()
     for row in rec["relocations"]:
         masked.update(range(row["offset"], row["offset"] + row["width"]))
@@ -46,9 +46,9 @@ def main():
             shutil.copytree(PACKET / "probe", work)
             if edit:
                 path, (old, new) = work / edit[0], edit[1]
-                text = path.read_text()
+                text = path.read_text(encoding="utf-8")
                 assert old in text, name
-                path.write_text(text.replace(old, new))
+                path.write_text(text.replace(old, new), encoding="utf-8")
             env = dict(os.environ, CARGO_TARGET_DIR=str(Path(tmp) / "t"), CARGO_INCREMENTAL="0",
                        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=cgu)
             subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--quiet",
