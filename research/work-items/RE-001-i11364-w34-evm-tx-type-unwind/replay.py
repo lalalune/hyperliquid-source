@@ -54,7 +54,7 @@ def main():
             sym = obj.syms[r[3]]
             raw[sym[2]] = (pos, eh[pos:end], r)
         pos = end
-    registry = json.loads((ROOT / 'research/byte-windows/fp-evm.json').read_text())['windows']
+    registry = json.loads((ROOT / 'research/byte-windows/fp-evm.json').read_text(encoding="utf-8"))['windows']
     rows = []
     for kind, starts in [('rmp', [0x22dc290, 0x44458a0, 0x5ae3fc0]),
                          ('json', [0x22dde20, 0x4445960])]:
@@ -132,9 +132,9 @@ def main():
                   records=rows)
     path = HERE/'measurements.json'
     if '--write' in sys.argv:
-        path.write_text(json.dumps(result,indent=2)+'\n')
+        path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     else:
-        assert json.loads(path.read_text()) == result, 'measurement drift'
+        assert json.loads(path.read_text(encoding="utf-8")) == result, 'measurement drift'
     print(json.dumps(result['summary'],sort_keys=True))
     print('PASS: two fresh builds, digest/body/FDE/CIE/header bindings, 20 corruption controls')
 
