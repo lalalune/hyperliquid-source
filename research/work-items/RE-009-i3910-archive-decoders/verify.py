@@ -373,7 +373,7 @@ class Prediction:
         # independently compiled, outlined Option discriminant and follow its
         # repeated conversion down to a string, distinguishing it from Text.
         packet = ITEMS / 'RE-002-node115-ser-encode-wave14-census'
-        row = one((w for w in json.loads((packet / 'census.json').read_text())['windows']
+        row = one((w for w in json.loads((packet / 'census.json').read_text(encoding="utf-8"))['windows']
                    if w['source_body_sha256'] ==
                    'bcc6b1c1faf4486197e0fe12e14a60bb27ec86ea1b6a46a08c0a8521399d4571'
                    and w['start'] == 0x2009f00), 'option source')
@@ -535,7 +535,7 @@ class Prediction:
         # destructor unnamed. Require all six releases in one FDE.
         packet = ITEMS / 'RE-002-node115-harness-rematch-06'
         digest = 'd956fc505476cabb119ec7b70b13c66de5bc955174fccc0b638f7cededf8c7d6'
-        rec = one((w for w in json.loads((packet / 'census.json').read_text())['records']
+        rec = one((w for w in json.loads((packet / 'census.json').read_text(encoding="utf-8"))['records']
                    if w['source_body_sha256'] == digest and w['start'] == 0x18a49a0), 'drop template')
         raw = (packet / 'bodies.bin').read_bytes()[rec['source_offset']:rec['source_offset']+696]
         require(sha(raw) == digest, 'archive destructor source')
