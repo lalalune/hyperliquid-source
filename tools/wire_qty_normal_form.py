@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-wire-qty-normal-form'
@@ -126,7 +151,7 @@ def reciprocal(c,shift,d,maximum):
     worst=max(bounds)
     if worst>=scale:
         raise ValueError('reciprocal fails declared domain')
-    return {'multiplier':hex(c),'shift':shift,'divisor':d,'maximum_input':maximum,
+    return {'multiplier':_hex_strict(c),'shift':shift,'divisor':d,'maximum_input':maximum,
             'error':error,'extreme_fractional_numerators':bounds,'scale':scale,
             'complete_integer_domain':True}
 
@@ -316,14 +341,14 @@ def analyze(data):
     for kind in ['fde','cie']:
         va=f[kind];n=struct.unpack('<I',_read(secs,data,va,4)[1])[0]+4
         _require(n>=8 and n%4==0,'unwind frame length is not a whole record')
-        rawframes[kind]={'va':hex(va),'bytes_hex':_read(secs,data,va,n)[1].hex()}
-    return {'target_sha256':SHA,'start':hex(START),'end':hex(END),'bytes':END-START,'instructions':237,
-            'file_offset':hex(off),'body_sha256':BODY_SHA,'frames':rawframes,
+        rawframes[kind]={'va':_hex_strict(va),'bytes_hex':_read(secs,data,va,n)[1].hex()}
+    return {'target_sha256':SHA,'start':_hex_strict(START),'end':_hex_strict(END),'bytes':END-START,'instructions':237,
+            'file_offset':_hex_strict(off),'body_sha256':BODY_SHA,'frames':rawframes,
             'parameters':p,'reciprocal_certificates':proofs,
             'modular_divisibility_proof':'Odd x rotates a set bit into bit63, exceeding bound. Even x=2z gives y=(z*inv5) mod2^63; y<=floor((2^63-1)/5) iff z=5y, since 5y cannot wrap. Therefore predicate iff x is divisible by10.',
             'preparation_theorem':'For raw RSI N in[0,2^63-1], coefficient/scale abstract tuple removes at most8 trailing decimal zeros, with N=coefficient*10^(8-scale); zero maps to(0,0).',
             'prepared_words':'RSP+0x20=(scale<<16); +0x24=0; +0x28=coefficient low32; +0x2c=coefficient high32',
-            'relative_bindings':{hex(a):hex(v) for a,v in BINDINGS.items()},
+            'relative_bindings':{_hex_strict(a):_hex_strict(v) for a,v in BINDINGS.items()},
             'captured_code_executed':False,
             'limits':'Static scalar preparation before opaque formatter only. Original Rust input/niche representation, Decimal ABI, wire quantity units, rendered string, caller reachability, formatter/error/unwind closure and reconstruction gates are unproved. Sign-bit-set path reaches an unwrap diagnostic, not a proven negative-quantity policy.'}
 
