@@ -118,6 +118,11 @@ at `0x2cf8f20` matches all 3,328 bytes after placement. Both merge
 instances now have exact unwind records. The tree promotion and ring
 insertion helpers in this build are each one byte shorter than #115.
 
+The [alert retry loop](research/work-items/RE-001-i3906-alert-retry/)
+tries immediately and waits 1, 2, 4 and 8 seconds after failures.
+Cancelling a repeated request drops it before releasing the previous
+error. Both full alert poll functions still differ from #115.
+
 The [critical-message counter](research/work-items/RE-002-i11364-unwind-sweep-foundation-critical-count/)
 matches all 1,377 code bytes after placement and its full unwind record.
 Changing rustc-hash from 2.1.0 to 2.1.1 changes a single byte in this

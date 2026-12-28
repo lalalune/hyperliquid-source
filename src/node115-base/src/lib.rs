@@ -8,6 +8,8 @@
 pub mod accumulator;
 pub mod address_lookup;
 pub mod address_text;
+#[cfg(feature = "tokio-supervision")]
+pub mod alert_retry;
 #[cfg(all(feature = "global-allocator", target_os = "linux"))]
 mod allocator;
 pub mod api_url;
