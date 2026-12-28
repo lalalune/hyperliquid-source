@@ -621,7 +621,7 @@ def counter_model(length, old_batch, old_success, successful, limit, success):
 
 def emit_tsv(path, header, rows):
     with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(header)
         writer.writerows(rows)
 
