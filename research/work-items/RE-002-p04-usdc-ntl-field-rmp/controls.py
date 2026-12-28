@@ -49,8 +49,8 @@ def build(name, edit):
 
 
 def no_filler(work):
-    (work / "src/lib.rs").write_text((work / "src/lib.rs").read_text().replace("pub mod filler;\n", ""))
-    (work / "src/main.rs").write_text((work / "src/main.rs").read_text().replace("    hl_p04_usdc_ntl_field::filler::run();\n", ""))
+    (work / "src/lib.rs").write_text((work / "src/lib.rs").read_text(encoding="utf-8").replace("pub mod filler;\n", ""), encoding="utf-8")
+    (work / "src/main.rs").write_text((work / "src/main.rs").read_text(encoding="utf-8").replace("    hl_p04_usdc_ntl_field::filler::run();\n", ""), encoding="utf-8")
     (work / "src/filler.rs").unlink()
 
 
