@@ -155,7 +155,14 @@ def keyed_group_sum(key_text, count, groups):
                 # The +0x10 value is read only for a matching
                 # element, so refuse a malformed one only there;
                 # a non-matching element's value stays unread.
-                total = (total + _exact_int(value, "value")) & U64_MAX
+                # It is a signed 64-bit field: a wider spelling
+                # would mask onto an honest value (2**64 onto 0)
+                # instead of naming a state the field cannot hold.
+                value = _exact_int(value, "value")
+                if value < -(1 << 63) or value > (1 << 63) - 1:
+                    raise ValueError(
+                        "value must be a signed 64-bit field value")
+                total = (total + value) & U64_MAX
     return True, total
 
 
