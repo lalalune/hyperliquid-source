@@ -262,8 +262,8 @@ def _check_words(words, extended):
     if type(words) not in (tuple, list):
         raise TypeError("words must be a tuple or list")
     needed = 3 if extended else 2
-    if len(words) < needed:
-        raise ValueError("words must hold %d qwords" % needed)
+    if len(words) != needed:
+        raise ValueError("words must hold exactly %d qwords" % needed)
     for word in words[:needed]:
         if type(word) is not int:
             raise TypeError("word must be an int")
