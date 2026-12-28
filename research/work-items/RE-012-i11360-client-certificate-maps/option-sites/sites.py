@@ -63,9 +63,9 @@ def run():
         path = HERE / file
         output = '\n'.join(lines)+'\n'
         if sys.argv[1:] == ['--record']:
-            path.write_text(output)
+            path.write_text(output, encoding="utf-8")
         else:
-            require(path.read_text() == output, file)
+            require(path.read_text(encoding="utf-8") == output, file)
     print(base.DIGEST, 'interpreted replies', len(rows)-1)
 
 
