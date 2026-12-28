@@ -379,6 +379,51 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x2C:
+        # AVX512F VSCALEFPD, EVEX.NDS.128.66.0F38.W1
+        # 2C /r register form: pp=66, m-mmmm=0F38,
+        # EVEX.W=1, L'L=00.  Dest xmm is ModRM reg
+        # (EVEX.R inverted for xmm8-15; EVEX.R' must
+        # be 1, checked by the 0x12 mask, which also
+        # forces the reserved P0 bits to zero and
+        # m-mmmm=0F38, so dest stays in xmm0-15),
+        # src1 xmm is EVEX.vvvv inverted (EVEX.V'=1
+        # in P2, so src1 stays in xmm0-15), src2 xmm
+        # is ModRM r/m (EVEX.B inverted for xmm8-15;
+        # EVEX.X=0 with mod=3 would make src2
+        # xmm16-31).  cc packs src1.  Only the plain
+        # unmasked EVEX.128 register form is
+        # accepted (P2 exactly 08: z=0, L'L=00, b=0,
+        # V'=1, aaa=0): L'L=01/10 (ymm/zmm forms,
+        # native-valid), L'L=11 (native #UD), a
+        # memory src2 (m128, disp8 scaled by 16;
+        # native-valid), EVEX.b=1 (SAE with a
+        # register src2 and m64 broadcast with a
+        # memory src2, both native-valid), aaa != 0
+        # with or without z (masked form,
+        # native-valid), z=1 with aaa=0 (native
+        # #UD), EVEX.V'=0 (src1 xmm16-31), EVEX.R'=0
+        # (dest xmm16-31), src2 xmm16-31, EVEX.W=0
+        # (the packed float32 sibling, native-valid),
+        # pp other than 66 (native #UD), m-mmmm
+        # other than 0F38 (native #UD), opcode 2D
+        # (scalar float64 sibling, native-valid) or
+        # 2B (native #UD), reserved EVEX bits incl.
+        # EVEX.U=0, and a legacy prefix or REX before
+        # EVEX are rejected.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vscalefpd memory src2 at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vscalefpd src2 xmm16-31 at %#x" % va)
+        return finish("vscalefpd", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1434,6 +1479,100 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vscalefpd":
+            # AVX512F VSCALEFPD, EVEX.NDS.128.66.0F38.W1
+            # 2C /r, register form: each of the two
+            # packed float64 lanes of the dest xmm
+            # (row.a, ModRM reg) is src1 (EVEX.vvvv,
+            # packed in cc) scaled by 2 raised to
+            # floor(src2 lane) (row.b, ModRM r/m),
+            # rounding toward negative infinity, with exact
+            # integer scaling and round-to-nearest-even
+            # into denormals; overflow gives infinity
+            # with the src1 sign and underflow a signed
+            # zero.  Specials per lane, native-verified:
+            # a NaN src1 is quieted with payload kept
+            # (and wins over a NaN src2), else a NaN
+            # src2 is quieted with payload kept; src2
+            # +inf gives infinity with the src1 sign,
+            # or the indefinite QNaN
+            # 0xFFF8000000000000 for a zero src1; src2
+            # -inf gives a signed zero, or the
+            # indefinite QNaN for an infinite src1; an
+            # infinite or zero src1 otherwise passes
+            # through; a huge finite src2 saturates to
+            # overflow/underflow.  No MXCSR is modelled,
+            # so DAZ/FTZ are off and denormals scale as
+            # ordinary values.  All operands are read
+            # before the dest is written, so dest may
+            # alias src1 or src2.  EFLAGS unaffected.
+            src1_value = self.xmm[row.cc & 15]
+            src2_value = self.xmm[row.b[1]]
+            result = 0
+            for lane in range(2):
+                a = (src1_value >> (64 * lane)) & MASK[8]
+                b = (src2_value >> (64 * lane)) & MASK[8]
+                sign = a & 0x8000000000000000
+                a_exp = (a >> 52) & 0x7FF
+                a_frac = a & 0x000FFFFFFFFFFFFF
+                b_exp = (b >> 52) & 0x7FF
+                b_frac = b & 0x000FFFFFFFFFFFFF
+                if a_exp == 0x7FF and a_frac:
+                    lane_bits = a | 0x0008000000000000
+                elif b_exp == 0x7FF and b_frac:
+                    lane_bits = b | 0x0008000000000000
+                elif b == 0x7FF0000000000000:
+                    if not (a & 0x7FFFFFFFFFFFFFFF):
+                        lane_bits = 0xFFF8000000000000
+                    else:
+                        lane_bits = sign | 0x7FF0000000000000
+                elif b == 0xFFF0000000000000:
+                    if a_exp == 0x7FF:
+                        lane_bits = 0xFFF8000000000000
+                    else:
+                        lane_bits = sign
+                elif a_exp == 0x7FF or not (a & 0x7FFFFFFFFFFFFFFF):
+                    lane_bits = a
+                else:
+                    scale = struct.unpack("<d", struct.pack("<Q", b))[0]
+                    if scale >= 4096:
+                        k = 4096
+                    elif scale <= -4096:
+                        k = -4096
+                    else:
+                        k = int(scale)
+                        if scale < k:
+                            k -= 1
+                    if a_exp:
+                        mant = a_frac | 0x0010000000000000
+                        shift = a_exp - 1075 + k
+                    else:
+                        mant = a_frac
+                        shift = -1074 + k
+                    # value = mant * 2**shift, mant > 0
+                    top = shift + mant.bit_length() - 1
+                    if top > 1023:
+                        lane_bits = sign | 0x7FF0000000000000
+                    elif top >= -1022:
+                        sig = mant << (53 - mant.bit_length())
+                        lane_bits = sign | ((top + 1023) << 52) | (sig & 0x000FFFFFFFFFFFFF)
+                    else:
+                        # round value / 2**-1074 to an
+                        # integer, nearest even
+                        drop = -(shift + 1074)
+                        if drop <= 0:
+                            rounded = mant << (-drop)
+                        elif drop > mant.bit_length() + 1:
+                            rounded = 0
+                        else:
+                            rounded = mant >> drop
+                            rem = mant & ((1 << drop) - 1)
+                            half = 1 << (drop - 1)
+                            if rem > half or (rem == half and rounded & 1):
+                                rounded += 1
+                        lane_bits = sign | rounded
+                result |= lane_bits << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
