@@ -24,7 +24,8 @@ def main():
  sequential=raw[seqstart:seqend];precharged=sequential[:sequential.index('{')+1]+'\n    reader.read_four()\n}\n'
  badstart=raw.index('found => Outcome {');badend=raw.index('\n        },',badstart)+len('\n        },')
  invalid=raw[badstart:badend]
- assert invalid.count('remaining: rest')==1,'invalid-marker mutation binding'
+ if not (invalid.count('remaining: rest')==1):
+     raise AssertionError('invalid-marker mutation binding')
  mutations={
   'precharged-four':(sequential,precharged),
   'swap-first-two':('    Ok(fields)\n}','    Ok([fields[1], fields[0], fields[2], fields[3]])\n}'),
@@ -74,27 +75,31 @@ def main():
    mismatch=[{'row':i,'input':rows[i][:4],'expected':e,'actual':v} for i,(e,v) in enumerate(zip(wanted,actual)) if e!=v]
    (a.output/'mismatches.json').write_bytes((json.dumps(mismatch[:20],indent=2)+'\n').encode())
    raise AssertionError('frozen corpus mismatch')
-  assert run([exe],f'probe-repeat-opt{opt}',inputs).stdout==output
+  if not (run([exe],f'probe-repeat-opt{opt}',inputs).stdout==output):
+      raise AssertionError
   test=folder/'tests.exe'
   run([a.rustc,C/'lib.rs','--test',*flags,*link,*ext,'-o',test],f'test-build-opt{opt}')
   run([test,'--test-threads=1'],f'unit-tests-opt{opt}')
   repeatdir=folder/'repeat';repeatdir.mkdir();repeat=repeatdir/'libnode115_gossip_response_record.rlib'
   run([a.rustc,C/'lib.rs','--crate-name','node115_gossip_response_record','--crate-type=rlib',*flags,*ext,'-o',repeat],f'lib-repeat-opt{opt}')
-  assert lib.read_bytes()==repeat.read_bytes(),'nonreproducible library'
+  if not (lib.read_bytes()==repeat.read_bytes()):
+      raise AssertionError('nonreproducible library')
   results.append({'optLevel':opt,'caseCount':len(rows),'matching':True,'repeatEqual':True,'libraryRepeatBytesEqual':True,'unitTests':7,'outputSHA256':digest(output),'librarySHA256':digest(lib.read_bytes())})
  # Compile mutations only in ignored output storage. Never alter licensed input.
  mutants=[];folder=a.output/'opt0'
  dep=folder/'libnode115_u64_reader_state.rlib'
  ext=['--extern','node115_u64_reader_state='+str(dep),'-L','dependency='+str(folder)]
  for label,(old,new) in mutations.items():
-  assert raw.count(old)==1
+  if not (raw.count(old)==1):
+      raise AssertionError
   f=a.output/(label+'.rs');f.write_bytes(raw.replace(old,new).encode());lib=a.output/('lib'+label.replace('-','_')+'.rlib')
   run([a.rustc,f,'--crate-name','node115_gossip_response_record','--crate-type=rlib',*common,*ext,'-o',lib],'mutant-lib-'+label)
   exe=a.output/(label+'.exe')
   run([a.rustc,C/'probe.rs',*common,*link,*ext,'--extern','node115_gossip_response_record='+str(lib),'-o',exe],'mutant-probe-'+label)
   actual=run([exe],'mutant-run-'+label,inputs).stdout.decode().splitlines();wanted=expected.decode().splitlines()
   differences=[i for i,(x,y) in enumerate(zip(actual,wanted)) if x!=y]
-  assert differences,label+' not killed'
+  if not (differences):
+      raise AssertionError(label+' not killed')
   i=differences[0];mutants.append({'mutation':label,'differingRows':len(differences),'firstInput':rows[i][:4],'expected':wanted[i],'mutated':actual[i]})
  # Native-byte controls are below authentication only for corruption testing.
  # No modified image is executed, emulated, or admitted by production validation.
@@ -104,14 +109,16 @@ def main():
   try: oracle.analyze(changed)
   except ValueError: rejected=True
   else: rejected=False
-  assert rejected
+  if not (rejected):
+      raise AssertionError
   params=oracle.parameters(changed);baseparams=oracle.parameters(target)
   witnesses=[]
   for mode,count,limit,source in oracle.cases():
    x=oracle.relation(source,mode,count,limit,baseparams);y=oracle.relation(source,mode,count,limit,params)
    if x!=y:
     witnesses.append({'mode':mode,'charged':count,'limit':limit,'inputHex':source.hex(),'original':x,'corrupted':y});break
-  assert witnesses
+  if not (witnesses):
+      raise AssertionError
   controls.append({'label':label,'imageVA':hex(va),'productionAuthenticationRejected':rejected,'witness':witnesses[0]})
  linux=[]
  if 'x86_64-unknown-linux-gnu' in run([a.rustc,'--print','target-list'],'target-list').stdout.decode():
