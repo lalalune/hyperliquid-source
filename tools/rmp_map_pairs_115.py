@@ -1920,7 +1920,7 @@ def generate(out, n=CASES, controls=True):
         digest.update(row.encode() + b"\n")
         if c["k"] % SAMPLE_EVERY == 0:
             lines.append(row)
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     summary = {"binary_sha256": SHA256, "cases": len(cases), "mismatches": 0, "all_case_rows_sha256": digest.hexdigest(),
                "sample_every": SAMPLE_EVERY, "modes": {m: sum(1 for c in cases if c["mode"] == m) for m in sorted(set(MODES))},
                "panics": {}, "faults_injected": sum(1 for c in cases if c["fault"] >= 0),
@@ -1947,7 +1947,7 @@ def generate(out, n=CASES, controls=True):
             "byte_reached": [sum(1 for k, _, h in crow if k == "byte" and h not in (None, "unreached")),
                              sum(1 for k, _, h in crow if k == "byte" and h != "unreached")],
             "byte_unreached": sum(1 for k, _, h in crow if k == "byte" and h == "unreached")}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return summary
 
 
