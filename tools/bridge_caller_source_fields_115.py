@@ -11,6 +11,31 @@ import sys
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_MEM, __version__ as CAPSTONE_VERSION
 from capstone.x86_const import X86_REG_RSP
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -205,16 +230,16 @@ def collect(binary: Path) -> dict:
         "analysis": {"decoder": "Capstone", "version": CAPSTONE_VERSION,
                      "coordinates": "ELF virtual address and file offset",
                      "execution": "static decode only; captured executable was not run"},
-        "outer_helper": {"slot": hex(OUTER_SLOT), "relocation_type": 8,
-                         "symbol_index": 0, "target": hex(OUTER_HELPER)},
+        "outer_helper": {"slot": _hex_strict(OUTER_SLOT), "relocation_type": 8,
+                         "symbol_index": 0, "target": _hex_strict(OUTER_HELPER)},
         "tag4_preparer": {"slot": hex(0x64E8CB8), "relocation_type": 8,
                            "symbol_index": 0, "target": hex(0x364CC80),
                            "call_site": hex(0x44D6ADE)},
         "tag4_followup_helper": {"target": hex(0x46E1CB0),
                                  "call_site": hex(0x44D6D2E),
                                  "arguments": ["rsp+0x10", "rsp+0x170"]},
-        "tagged_constructor": {"slot": hex(CONSTRUCTOR_SLOT), "relocation_type": 8,
-                               "symbol_index": 0, "target": hex(CONSTRUCTOR)},
+        "tagged_constructor": {"slot": _hex_strict(CONSTRUCTOR_SLOT), "relocation_type": 8,
+                               "symbol_index": 0, "target": _hex_strict(CONSTRUCTOR)},
         "functions": functions,
         "instructions": instructions,
         "source_spans": span_facts,
