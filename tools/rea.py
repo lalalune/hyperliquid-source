@@ -235,6 +235,10 @@ def environment(node):
     env = os.environ.copy()
     env['PATH'] = str(node.parent) + os.pathsep + env.get('PATH', '')
     # Explicit user configuration wins over automatic workstation discovery.
+    # A relative spelling is anchored to the caller's cwd here, before
+    # main() chdirs to the repository root for the child process.
+    if env.get('GHIDRA_INSTALL_DIR'):
+        env['GHIDRA_INSTALL_DIR'] = str(Path(env['GHIDRA_INSTALL_DIR']).absolute())
     if not env.get('GHIDRA_INSTALL_DIR'):
         ghidra = locate_ghidra()
         if ghidra:
