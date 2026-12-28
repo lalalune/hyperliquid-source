@@ -23,6 +23,17 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; FDE ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import collections
 import json
@@ -504,7 +515,7 @@ def bind(data, fdes):
         'getters': getters,
         'key_search': {'site': '0x2bdf7e9', 'keys': '0x1a28', 'key_stride': '0x18', 'length_u16': '0x1b32',
                        'edges': '0x1b38', 'compare': 'memcmp'},
-        'calls': {hex(g): len(census[g]) for g in sorted(GETTER_CALLS)},
+        'calls': strict_dict_comp(((hex(g)), (len(census[g]))) for g in (sorted(GETTER_CALLS))),
         'by_kind': dict(sorted(collections.Counter(r['kind'] for r in sites).items())),
         'names': dict(sorted(names.items())),
         'distinct_names': len(names),
