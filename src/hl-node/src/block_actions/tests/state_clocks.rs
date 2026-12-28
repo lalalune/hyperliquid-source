@@ -149,10 +149,16 @@ fn only_the_canonical_classes_decode() {
     ledger.vaults = Vaults::decode(&mut input).unwrap();
     assert!(input.is_empty());
     let classes = ledger.encode();
-    assert!(classes.ends_with(&state_start::Started::encode_classes(ledger.started.as_ref())));
+    let section = state_start::Started::encode_classes(ledger.started.as_ref());
+    assert!(classes.ends_with(&section));
     ledger.started.as_mut().unwrap().classes = None;
     let before = ledger.encode();
 
+    assert_eq!(&classes[before.len()..], section.as_slice());
+    // Builders and spot trades have empty rows between classes and relationships.
+    let tail = &full[classes.len()..];
+    let empty = tail.strip_suffix(relationships.as_slice()).unwrap();
+    assert!(empty.iter().all(|&byte| byte == 0));
     let decode = |bytes: &[u8]| Ledgers::decode(ChainName::Testnet, bytes);
     assert_eq!(decode(&before).unwrap().encode(), before);
     for (prefix, bytes) in [(&before, &classes), (&classes, &full)] {
@@ -163,4 +169,10 @@ fn only_the_canonical_classes_decode() {
         }
         assert!(decode(&[&bytes[..], &[0]].concat()).is_err());
     }
+
+    // A second complete, valid section must not be consumed as an optional tail.
+    assert!(decode(&[&classes[..], &section].concat()).is_err());
+    assert!(decode(&[&classes[..], &section, tail].concat()).is_err());
+    assert!(decode(&[&full[..], &relationships].concat()).is_err());
+    assert!(decode(&[&full[..], &section, tail].concat()).is_err());
 }
