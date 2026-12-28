@@ -201,6 +201,28 @@ def render(result):
     # rendered as a packet no bind ever produced.
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    def check(value, active=()):
+        # Only the top-level dict was exact-checked, so nested
+        # NaN/tuple/bytes/subclass values were emitted (NaN as
+        # invalid JSON) as if they were bind's exact evidence.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
