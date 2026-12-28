@@ -36,6 +36,8 @@ class StorageResidualRebuilds115Tests(unittest.TestCase):
 
     def test_verify_and_manifest(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-residual-rebuilds/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'check.sh', 'controls.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/btmap/Cargo.toml', 'harness/btmap/src/lib.rs', 'harness/src/main.rs', 'licenses.json', 'offline.log'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 9)
         for digest, rel in entries:
