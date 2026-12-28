@@ -752,7 +752,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -797,6 +797,16 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction (OF/SF/AF/ZF/PF after bt); a condition
+        # reading it must halt instead of consuming a stale value.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that "
+                           "leaves it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1150,6 +1160,9 @@ class Machine:
         elif op == "lahf":
             # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
             # copy and reads as 0, like the other unmodelled flag bits.
+            if None in (self.sf, self.zf, self.pf):
+                raise Halt("flag read by lahf after an instruction "
+                           "that leaves it undefined")
             ah = (int(self.sf) << 7 | int(self.zf) << 6
                   | int(self.pf) << 2 | 1 << 1 | int(self.cf))
             self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
@@ -1227,6 +1240,11 @@ class Machine:
                              value & ~(1 << bit) if op == "btr" else
                              value ^ 1 << bit)
                     self.put(row.a, width, value)
+            # BT/BTS/BTR/BTC define only CF; OF, SF, AF, ZF and PF
+            # are undefined (Intel SDM). Poison them instead of
+            # leaving the previous instruction's flags to be read
+            # as defined.
+            self.of = self.sf = self.af = self.zf = self.pf = None
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
