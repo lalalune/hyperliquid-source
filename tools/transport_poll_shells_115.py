@@ -5,6 +5,17 @@ New independently authored tooling.  It never runs the target: the function
 bytes are decoded and interpreted by a small x86-64 subset interpreter, and the
 result is compared with a plain Python reconstruction on generated inputs.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1190,23 +1201,23 @@ def run(target=TARGET):
     data = Path(target).read_bytes()
     authenticate(data)
     image = Image(data)
-    fdes = {f['start']: f for f in fde_extents.fde_extents(data)[1] if f['start'] in FUNCTIONS}
+    fdes = strict_dict_comp(((f['start']), (f)) for f in (fde_extents.fde_extents(data)[1]) if (f['start'] in FUNCTIONS))
     require(set(fdes) == set(FUNCTIONS), 'both functions have FDEs')
     extents = {}
     for start, f in fdes.items():
         pad = image.read(f['end'], f['next_index_upper_bound'] - f['end'])
         require(set(pad) <= {0xcc}, 'int3 padding after FDE end')
         extents[start] = f['end'] - start
-    insns = {s: disassemble(image, s, extents[s]) for s in FUNCTIONS}
+    insns = strict_dict_comp(((s), (disassemble(image, s, extents[s]))) for s in (FUNCTIONS))
     tables = {}
     for s in FUNCTIONS:
         lea = next(i for i in insns[s] if i.op == 'lea' and i.b[1] == 'rip')
         table_va = (lea.va + lea.length + lea.b[4]) & M64
         tables[s] = (table_va, jump_table(image, table_va, s, s + extents[s]))
         require(len(tables[s][1]) == 4, 'four jump-table states')
-    counts = {s: {} for s in FUNCTIONS}
-    classes = {s: {} for s in FUNCTIONS}
-    samples = {s: [] for s in FUNCTIONS}
+    counts = strict_dict_comp(((s), ({})) for s in (FUNCTIONS))
+    classes = strict_dict_comp(((s), ({})) for s in (FUNCTIONS))
+    samples = strict_dict_comp(((s), ([])) for s in (FUNCTIONS))
     cache = {}
     total = mismatches = 0
     for function in FUNCTIONS:
@@ -1347,15 +1358,14 @@ def emit(out, result):
             enumerate(result['controls'])]
     write('controls.tsv', 'id\tcontrol\tkind\tresult\tfirst_difference_case', rows)
     controls = result['controls']
-    covered = {name[s]: [sum(1 for i in insns[s] if result['counts'][s].get(i.va, 0)),
-                         len(insns[s])] for s in FUNCTIONS}
+    covered = strict_dict_comp(((name[s]), ([sum(1 for i in insns[s] if result['counts'][s].get(i.va, 0)),
+                         len(insns[s])])) for s in (FUNCTIONS))
     summary = dict(
         binary_sha256=DIGEST, binary_size=SIZE,
-        functions={name[s]: dict(start=hexa(s), bytes=extents[s],
+        functions=strict_dict_comp(((name[s]), (dict(start=hexa(s), bytes=extents[s],
                                  instructions=len(insns[s]),
                                  jump_table=hexa(tables[s][0]),
-                                 state_targets=[hexa(t) for t in tables[s][1]])
-                   for s in FUNCTIONS},
+                                 state_targets=[hexa(t) for t in tables[s][1]]))) for s in (FUNCTIONS)),
         cases_per_function=CASES_PER_FUNCTION, pad_cases=PAD_CASES * len(PADS), cases=result['total'],
         mismatches=result['mismatches'], instructions_executed=covered,
         callee_models=dict(cursor_write=hexa(CALLEE_WRITE), convert_error=hexa(CALLEE_ERR),
