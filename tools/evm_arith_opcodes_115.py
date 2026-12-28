@@ -18,6 +18,17 @@ small concrete x86-64 evaluator (no external programs, the binary is never execu
 case with one pure-Python EVM reconstruction.  Negative controls show that wrong reconstructions,
 corrupted handler bytes and bad inputs are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -611,13 +622,13 @@ def detects(image, entry, cases, mut=frozenset(), override=None):
 
 # ---------------------------------------------------------------- static evidence
 def handler_table(image):
-    return {(fam, op): handler_of(image, fam, op) for fam, op in groups()}
+    return strict_dict_comp((((fam, op)), (handler_of(image, fam, op))) for fam, op in (groups()))
 
 
 def static_rows(image, handlers):
     starts = sorted(set(handlers.values()))
     extents = base.fde_rows(image, starts)
-    decoded = {h: base.sweep_padded(image, *extents[h]) for h in starts}
+    decoded = strict_dict_comp(((h), (base.sweep_padded(image, *extents[h]))) for h in (starts))
     info = {}
     for h in starts:
         lo, hi = extents[h]
