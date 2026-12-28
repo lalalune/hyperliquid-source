@@ -20,13 +20,13 @@ def main():
         shutil.copy(CRATE / 'Cargo.lock', out)
         old = subprocess.check_output(['git', 'show', BASE+':src/node115-orderbook/src/matching.rs'], cwd=ROOT)
         (out / 'src/matching.rs').write_bytes(old)
-        toml = (CRATE / 'Cargo.toml').read_text().replace('path = "../', f'path = "{ROOT}/src/')
-        (out / 'Cargo.toml').write_text(toml)
+        toml = (CRATE / 'Cargo.toml').read_text(encoding="utf-8").replace('path = "../', f'path = "{ROOT}/src/')
+        (out / 'Cargo.toml').write_text(toml, encoding="utf-8")
         (out / 'tests').mkdir()
         # The old trait and enums lack the reservation hook, the two resting
         # limit variants and the incompatible amendment variant. Omit their
         # arms from the test, and omit just the reservation input records.
-        src = (CRATE / 'tests/lifecycle_115.rs').read_text().split('#[test]')[0]
+        src = (CRATE / 'tests/lifecycle_115.rs').read_text(encoding="utf-8").split('#[test]')[0]
         src = re.sub(r'    fn reserve_resting.*?(?=    fn on_fill)', '', src, flags=re.S)
         src = re.sub(r'        OrderStatus::RestingLimit .*?\n        }', '', src, flags=re.S)
         src = re.sub(r' +(?:InsertError::RestingLimit|Err\(ModifyError::NotAllowed\)) => .*?\n', '\n', src)
@@ -57,7 +57,7 @@ fn first_divergence() {
     println!("first divergence in {found} scenarios");
 }
 '''
-        (out / 'tests/lifecycle.rs').write_text(src)
+        (out / 'tests/lifecycle.rs').write_text(src, encoding="utf-8")
         subprocess.run(['cargo', 'test', '--quiet', '--offline', '--locked', '--target-dir', str(out/'target'),
                         '--test', 'lifecycle',
                         '--', '--nocapture'], cwd=out, check=True)
