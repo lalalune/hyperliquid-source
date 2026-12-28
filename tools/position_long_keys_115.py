@@ -23,6 +23,17 @@ The tool only compares fixed bytes at fixed addresses, jump-table entries,
 call targets and strings. The captured binary is not executed. objdump and
 readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -183,7 +194,7 @@ def calls(data):
     for site, target in CALLS.items():
         if read_va(data, site, 1) != b'\xe8' or rel32(data, site, 5) != target:
             raise ValueError(f'call at {site:#x} is not to {target:#x}')
-    return {hex(k): hex(v) for k, v in CALLS.items()}
+    return strict_dict_comp(((hex(k)), (hex(v))) for k, v in (CALLS.items()))
 
 
 def strings(data):
