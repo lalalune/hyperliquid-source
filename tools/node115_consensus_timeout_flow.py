@@ -370,6 +370,98 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] & 0x87 == 0x06 and window[pos + 2] & 0x70 == 0x00 and window[pos + 2] & 0x07 and window[pos + 3] == 0x51:
+        # AVX512F/VL VSQRTSS, the masked
+        # EVEX scalar form (EVEX.NDS.LIG.
+        # F3.0F.W0 51 /r with writemask
+        # aaa=k1-k7, merging or zeroing
+        # (z), pp=F3, m-mmmm=0F; P0 low
+        # nibble 0001 fixes the reserved
+        # bits and m-mmmm=0F with EVEX.R,
+        # EVEX.X, EVEX.B and EVEX.R'
+        # extending the destination and
+        # the second source, P1 mask 0x87
+        # == 0x07 fixes W=0, EVEX.U=1 and
+        # pp=F3 with EVEX.vvvv the first
+        # source, P2 mask 0x70 == 0 fixes
+        # L'L=00 and EVEX.b=0, z selects
+        # zeroing, V' extends the first
+        # source, aaa=1-7): destination
+        # is the ModRM reg field (xmm),
+        # first source EVEX.vvvv (xmm),
+        # second source the r/m field, an
+        # xmm register or mem32 (disp8
+        # scaled by 4). z, aaa and the
+        # first source pack into cc as
+        # z << 15 | aaa << 12 | src1 << 5.
+        # Registers above xmm15 are
+        # rejected, as only xmm0-15 are
+        # modelled. The unmasked form
+        # (aaa=0), L'L=01/10 (length is
+        # ignored natively), EVEX.b=1 with
+        # a register source, and xmm16-31
+        # forms execute natively as
+        # separate variants; z without a
+        # mask, L'L=11, EVEX.b with a
+        # memory source, pp other than
+        # F3, W=1, EVEX.U=0, m-mmmm 00,
+        # 0F38 or 0F3A, another opcode,
+        # the reserved EVEX P0 bits, and
+        # a legacy prefix or REX before
+        # the EVEX prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rp = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        if src1 > 15:
+            raise EvidenceError("vsqrtss register at %#x" % va)
+        aaa = window[pos + 2] & 7
+        zeroing = 1 if window[pos + 2] & 0x80 else 0
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rp
+        if dest > 15:
+            raise EvidenceError("vsqrtss register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vsqrtss register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vsqrtss", ("x", dest), operand, 16,
+                      cc=zeroing << 15 | aaa << 12 | src1 << 5)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -803,6 +895,7 @@ class Machine:
         self.intercepts = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1447,6 +1540,62 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vsqrtss":
+            # AVX512F/VL VSQRTSS
+            # (EVEX.NDS.LIG.F3.0F.W0 51 /r,
+            # masked EVEX scalar single-
+            # precision square root): bits
+            # 127:32 of the destination copy
+            # the first source (EVEX.vvvv,
+            # packed in row.cc bits 8:5)
+            # unconditionally; the low dword
+            # is the float32 square root of
+            # the low dword of the second
+            # source (row.b) when writemask
+            # bit 0 (aaa in row.cc bits
+            # 14:12) is set, the old
+            # destination low dword under
+            # merging, or zero when z (row.cc
+            # bit 15) is set; mask bits above
+            # bit 0 are ignored. The root is
+            # the native correctly rounded
+            # float32 root (via the double
+            # root of the exact float32
+            # value): -0.0 roots to -0.0,
+            # +inf to +inf, a negative value
+            # (including -inf) gives the
+            # canonical QNaN 0xFFC00000, and
+            # a NaN keeps its sign and
+            # payload with the quiet bit set.
+            # Old destination, writemask and
+            # both sources are read before
+            # the write, so the destination
+            # may alias either source.
+            # Native-verified.
+            src1 = self.xmm[(row.cc >> 5) & 15]
+            lane_in = self.vector(row.b) & 0xFFFFFFFF
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            if writemask & 1:
+                if (lane_in & 0x7F800000) == 0x7F800000 \
+                        and lane_in & 0x007FFFFF:
+                    low = lane_in | 0x00400000
+                elif lane_in & 0x80000000 \
+                        and lane_in & 0x7FFFFFFF:
+                    low = 0xFFC00000
+                elif lane_in == 0x80000000:
+                    low = lane_in
+                else:
+                    value = struct.unpack(
+                        "<f", struct.pack("<I", lane_in))[0]
+                    low = struct.unpack(
+                        "<I", struct.pack(
+                            "<f", math.sqrt(value)))[0]
+            elif row.cc & 0x8000:
+                low = 0
+            else:
+                low = old & 0xFFFFFFFF
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFF) | low
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
