@@ -91,7 +91,16 @@ def teardown(head, nodes):
         if node not in nodes:
             raise ValueError("unknown node")
         seen.add(node)
-        child_raw, next_raw = _entry_slots(nodes[node], node)
+        # Inline the entry-slot read: resolving it through the
+        # module-level _entry_slots helper let a rebound helper
+        # report (None, None) for every node, so teardown deleted
+        # only the head and silently skipped its child chain and
+        # siblings.
+        _entry = nodes[node]
+        if type(_entry) is not dict or set(_entry) != {"next", "child"} or any(
+                type(key) is not str for key in _entry):
+            raise ValueError("node is not an exact map")
+        child_raw, next_raw = _entry["child"], _entry["next"]
         child = _ptr(child_raw, "child pointer")
         nxt = _ptr(next_raw, "next pointer")
         # Child and next are read before the delete, as in the binary.
