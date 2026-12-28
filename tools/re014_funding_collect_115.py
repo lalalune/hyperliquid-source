@@ -89,7 +89,18 @@ def sentinel_word(k):
 # --- model (written from the instruction reading, no decoding) ---------------------------------------------------------------------------
 
 def grown_cap(cap):
-    return max(2 * cap, 4)
+    # cap is the vector's u64 capacity word and the grown
+    # buffer is 24 * new_cap bytes: an unchecked doubling
+    # returns 1 << 64 for cap == 1 << 63 (truncating to 0 in
+    # the capacity word) and overflows the byte size far
+    # earlier, while a negative/float cap was silently
+    # floored to 4 or doubled as a float.
+    if type(cap) is not int or cap < 0:
+        raise ValueError('grown_cap requires an exact non-negative int cap')
+    new_cap = max(2 * cap, 4)
+    if new_cap >= 1 << 64 or 24 * new_cap >= 1 << 64:
+        raise ValueError('grown_cap capacity overflows u64')
+    return new_cap
 
 
 class Case:
