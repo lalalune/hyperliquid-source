@@ -48,6 +48,22 @@ MASK32 = (1 << 32) - 1
 DEFAULT_SLOT = "default-0x5f04d50"
 DEFAULT_SLOT_ADDR = 0x5F04D50
 
+def _require_constants():
+    # MASK64/MASK32/DEFAULT_SLOT/DEFAULT_SLOT_ADDR are the routine's
+    # pinned widths and .got sentinel: rebound, the counter wraps at
+    # a foreign width or a foreign slot value reads as the default
+    # and dispatch is silently skipped; deleted, they crashed raw.
+    pinned = (("MASK64", (1 << 64) - 1), ("MASK32", (1 << 32) - 1),
+              ("DEFAULT_SLOT_ADDR", 0x5F04D50))
+    for name, expected in pinned:
+        if type(globals().get(name)) is not int or \
+                globals().get(name) != expected:
+            raise ValueError("%s constant is not the pinned value" % name)
+    if type(globals().get("DEFAULT_SLOT")) is not str or \
+            globals().get("DEFAULT_SLOT") != "default-0x5f04d50":
+        raise ValueError("DEFAULT_SLOT constant is not the pinned value")
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -129,6 +145,7 @@ def pre_call(inner, collection, aggregate, hook):
     into the sum pointed to by [inner + 0x48]. Returns the node.
     The exception-path cold block is not modelled.
     """
+    _require_constants()
     _exact_dict(inner, "inner")
     _callable(aggregate, "aggregate")
     _callable(hook, "hook")
@@ -167,6 +184,7 @@ def lazy_init(arg, callback):
     or its +0x20 qword is nonzero, then sets the flag to 1 whether
     or not the callback ran.
     """
+    _require_constants()
     _exact_dict(arg, "lazy arg")
     inner = _field(arg, "inner")
     if _is_null_qword(inner):
@@ -195,6 +213,7 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     incremented counter equals 1; refresh; conditional clear of the
     byte at outer + 0x01 iff it is exactly 1.
     """
+    _require_constants()
     _exact_dict(outer, "outer")
     _exact_dict(collection, "collection")
     _callable(prepare, "prepare")
