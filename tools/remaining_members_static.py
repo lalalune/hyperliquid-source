@@ -380,7 +380,7 @@ def analyze(data):
             pos_slot = f"{base + RECORD_LAYOUT['position']:#x}(%rsp)"
             if not (pos_text.startswith('mov') and pos_slot in pos_text):
                 raise AssertionError(f'site {site:#x} position load differs')
-            current = pos_text.split(',')[-1].strip().lstrip('%')
+            current = pos_text.split(',')[-1].strip().removeprefix("%")
             stride = 1
             for scale_addr in cons['scale']:
                 factor, current = _scale_factor(rows[scale_addr][1], current)
