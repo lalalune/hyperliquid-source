@@ -12,6 +12,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -270,11 +291,11 @@ class Chain:
             require(width != 2 or op in [0x81, 0x09], 'unsupported 16-bit instruction form')
             if 0xb8 <= op <= 0xbf:
                 size = 8 if width == 8 else 4
-                value = int.from_bytes(raw[p:p+size], 'little'); p += size
+                value = _int_from_bytes_strict(raw[p:p+size], 'little', _expected_width=(size)); p += size
                 self.setreg(op-0xb8+(8 if rex & 1 else 0), constant(value,width),width)
                 self.record(pc,p,'mov-immediate'); pc += p; continue
             if op in [0x05,0x35]:
-                v = int.from_bytes(raw[p:p+4],'little',signed=width==8); p += 4
+                v = _int_from_bytes_strict(raw[p:p+4],'little',signed=width==8, _expected_width=(4)); p += 4
                 if op == 0x05:
                     self.setreg(0,constant((numeric(self.reg(0,width))+v) % (1 << (width*8)),width),width)
                 else:
@@ -302,7 +323,7 @@ class Chain:
                 self.record(pc,p,'lea-constant');pc+=p;continue
             if op in [0x81,0x83]:
                 size=1 if op==0x83 else 2 if width==2 else 4
-                v=int.from_bytes(raw[p:p+size],'little',signed=(op==0x83 or width==8));p+=size
+                v=_int_from_bytes_strict(raw[p:p+size],'little',signed=(op==0x83 or width==8), _expected_width=(size));p+=size
                 if mod==3:
                     require(width != 2, 'unsupported partial-register arithmetic')
                     require(reg in [0,6], 'unsupported immediate register operation')
@@ -888,9 +909,9 @@ def read_only_open_case(index):
     options[12:14] = index[0x5ca496f]['immediate'].to_bytes(2, 'little')
     options[8] = index[0x5ca4975]['immediate']
     require(options[8:] == bytes.fromhex('010000000000'), 'open-option branch premises changed')
-    supplied_flags = int.from_bytes(options[:4], 'little')
+    supplied_flags = _int_from_bytes_strict(options[:4], 'little', _expected_width=(4))
     require(supplied_flags == 0, 'open-option input flags changed')
-    mode = int.from_bytes(options[4:8], 'little')
+    mode = _int_from_bytes_strict(options[4:8], 'little', _expected_width=(4))
     mask = index[0x5c9711a]['immediate']
     additional = index[0x5c97127]['immediate']
     flags = (supplied_flags & mask) | additional
