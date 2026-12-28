@@ -123,6 +123,11 @@ def mem_mapping_release(mem, pair, env):
     if ptr == 0:
         return 0
     length = _rd64(mem, pair + 0x08)
+    if length == 0:
+        # A non-null mapping of zero length cannot be live and
+        # munmap always rejects it (EINVAL); refuse instead of
+        # reporting a failed unmap as a normal release.
+        raise ValueError("non-null mapping has zero length")
     munmap = getattr(env, "munmap", None)
     if not callable(munmap):
         raise ValueError("env must supply a callable munmap")
