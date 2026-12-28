@@ -23,6 +23,10 @@ class TestConsensusStakingLogicByteMatches115(unittest.TestCase):
 
         entries = verify_packets.parse_manifest(MANIFEST)
         self.assertEqual(len(entries), 5)
+        self.assertEqual(
+            sorted(rel_name for _expected, rel_name in entries),
+            ['README.md', 'fmt_pic.rs', 'logic.rs', 'records.json', 'verify.py'],
+        )
         for expected_sha, rel_name in entries:
             target = PACKET / rel_name
             self.assertTrue(target.is_file(), f"Missing manifest file: {rel_name}")
