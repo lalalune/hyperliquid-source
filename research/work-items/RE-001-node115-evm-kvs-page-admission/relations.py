@@ -37,6 +37,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--write',action='store_true');args=p.parse_args()
     data=verify.TARGET.read_bytes();verify.require(verify.sha(data)==verify.DIGEST,'wrong target')
     result=verify.encoded(evaluate(data))
-    if args.write:(verify.PACKET/'relations.json').write_text(result)
-    else:verify.require((verify.PACKET/'relations.json').read_text()==result,'relations drift')
+    if args.write:(verify.PACKET/'relations.json').write_text(result, encoding="utf-8")
+    else:verify.require((verify.PACKET/'relations.json').read_text(encoding="utf-8")==result,'relations drift')
     print('PASS: native operand relations and counterfactuals')
