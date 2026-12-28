@@ -9,6 +9,17 @@ Two leaf shapes: "value" leaves (the #261 contract skeleton: write -> 1,
 exact-length read stores value -> 0, short read -> 0x16) and "stub" leaves
 (endbr64; mov $0x2,%eax; ret — return 2 unconditionally, touch nothing).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import os
@@ -255,12 +266,12 @@ def main():
     total_bytes = 0
     total_strict = 0
     fdes = parse_eh_frame(data)
-    fde_starts = {a: b for a, b in fdes}
+    fde_starts = strict_dict_comp(((a), (b)) for a, b in (fdes))
     rel, rela_total = parse_rela(data)
     ok(rela_total == 60723, "rela total %d != 60723" % rela_total)
     ok(len(rel) == 59534, "RELATIVE count %d != 59534" % len(rel))
 
-    leaf_by_name = {l["leaf"]: l for l in rec["leaves"]}
+    leaf_by_name = strict_dict_comp(((l["leaf"]), (l)) for l in (rec["leaves"]))
     for e in exhibits:
         name = e["name"]
         s, en = e["range"].split("..")
@@ -333,7 +344,7 @@ def main():
     # whole-.text raw E8 census: 0 direct entries per handler
     text_off, text_size, text_va = 0x1418300, 0x4FD7700, 0x1419300
     handlers = {int(e["range"].split("..")[0], 16) for e in exhibits}
-    hits = {h: 0 for h in handlers}
+    hits = strict_dict_comp(((h), (0)) for h in (handlers))
     for i in range(text_size - 5):
         if data[text_off + i] == 0xE8:
             rel32 = struct.unpack_from("<i", data, text_off + i + 1)[0]
