@@ -80,7 +80,7 @@ fn main() {
         }
     }
 }
-""".replace("AMOUNTS", str(amounts)))
+""".replace("AMOUNTS", str(amounts)), encoding="utf-8")
     subprocess.run(["rustc", "--edition=2024", "-Awarnings", "-O", src, "-o", binary], check=True)
     output = subprocess.check_output([binary])
     compiled = binary.read_bytes()
