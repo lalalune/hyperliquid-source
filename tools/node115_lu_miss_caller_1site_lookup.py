@@ -868,11 +868,11 @@ def main(argv=()):
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 314", END - START == 314)
-    prev = fdes[i - 1]
+    prev = fdes[i - 1] if 0 < i < len(fdes) else (0x1000, 0x1000)
     check("prev FDE 0x63d3eee..0x63d3f0e",
           prev == (0x63D3EEE, 0x63D3F0E), str(prev))
     check("prev gap 0", START - prev[1] == 0)
-    nxt = fdes[i + 1]
+    nxt = fdes[i + 1] if 0 <= i < len(fdes) - 1 else (0x1000, 0x1000)
     check("next FDE 0x63d4048..0x63d4171",
           nxt == (0x63D4048, 0x63D4171), str(nxt))
     check("next gap 0", nxt[0] - END == 0)
