@@ -659,7 +659,7 @@ def format_cell(value):
 
 def write_tsv(path, header, rows):
     with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(header)
         for row in rows:
             writer.writerow([format_cell(x) for x in row])
