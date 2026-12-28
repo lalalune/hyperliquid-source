@@ -12,6 +12,31 @@ import mmap
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 # Existing ELF/FDE modules use sibling imports when run as scripts.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -110,7 +135,7 @@ def decode(code, start):
             delta = signed(4 if op in (0xe8, 0xe9) else 1)
             target = start + pos + delta
             mnemonic = {0x74: 'je', 0x77: 'ja', 0xeb: 'jmp', 0xe8: 'call', 0xe9: 'jmp'}[op]
-            operands = [hex(target)]
+            operands = [_hex_strict(target)]
             extra = {'target': target, 'displacement': delta}
         elif op == 0xc3:
             require(not rex, 'Unexpected return prefix')
