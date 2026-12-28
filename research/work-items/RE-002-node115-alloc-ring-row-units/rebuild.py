@@ -47,10 +47,10 @@ def build(directory, layouts):
     def one(layout):
         out = directory/layout['name']
         out.mkdir(parents=True, exist_ok=True)
-        source = (HERE/layout.get('probe', 'probe.rs')).read_text().replace('= KEY;', f"= {layout['key']};")
+        source = (HERE/layout.get('probe', 'probe.rs')).read_text(encoding="utf-8").replace('= KEY;', f"= {layout['key']};")
         source = source.replace('= VAL;', f"= {layout['value']};")
         source = source.replace('L1_MAP', str(ROOT/'src/node115-base/src/l1_map.rs'))
-        (out/'p.rs').write_text(source)
+        (out/'p.rs').write_text(source, encoding="utf-8")
         subprocess.run(['rustc', '+1.95.0', *FLAGS, f"-Ccodegen-units={layout['units']}", '--out-dir', out, out/'p.rs'],
                        check=True)
     with ThreadPoolExecutor(int(os.environ.get('CARGO_BUILD_JOBS', 2))) as pool:
@@ -92,12 +92,12 @@ def compare(target, start, code, links, table):
 
 def run(directory=None):
     target = insert.Target()
-    layouts = json.loads((HERE/'layouts.json').read_text())
+    layouts = json.loads((HERE/'layouts.json').read_text(encoding="utf-8"))
     if directory:
         build(directory, layouts)
         sources = {x['name']: converted(directory/x['name'], x.get('pattern', 'ring')) for x in layouts}
     else:
-        stored, old = (HERE/'bodies.bin').read_bytes(), json.loads((HERE/'records.json').read_text())
+        stored, old = (HERE/'bodies.bin').read_bytes(), json.loads((HERE/'records.json').read_text(encoding="utf-8"))
         sources = {}
         for f in old['functions']:
             code = stored[f['source_offset']:f['source_offset']+f['length']]
@@ -134,7 +134,7 @@ def run(directory=None):
 
 def controls(directory):
     """The same source with other unit counts. Reported, not asserted: only the listed count is claimed."""
-    target, layouts = insert.Target(), json.loads((HERE/'layouts.json').read_text())
+    target, layouts = insert.Target(), json.loads((HERE/'layouts.json').read_text(encoding="utf-8"))
     first = layouts[0]
     held = next(x for x in layouts if '0x3db2f90' in x['windows'])
     trials = [dict(first, name=f'units{n}', units=n) for n in (1, 2, 3, 4, 6, 8, 16)]
@@ -162,9 +162,9 @@ def main():
     report, blob = run(directory)
     text = json.dumps(report, indent=1)+'\n'
     if '--write' in sys.argv and directory:
-        (HERE/'records.json').write_text(text)
+        (HERE/'records.json').write_text(text, encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    elif text != (HERE/'records.json').read_text() or blob != (HERE/'bodies.bin').read_bytes():
+    elif text != (HERE/'records.json').read_text(encoding="utf-8") or blob != (HERE/'bodies.bin').read_bytes():
         raise ValueError('The packet is stale')
     print(json.dumps(report['totals']))
 
