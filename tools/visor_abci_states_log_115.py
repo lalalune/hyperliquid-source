@@ -24,6 +24,17 @@ relocation at 0x64b8b30, builds a `visor_abci_states` line writer and writes
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -191,7 +202,7 @@ def census(data, calls, leas):
         raise ValueError('census requires exact bytes data and tuples of int targets')
     """One pass over .text: direct calls to `calls` and RIP-relative lea to `leas`."""
     base, code = text(data)
-    found = {t: [] for t in list(calls) + list(leas)}
+    found = strict_dict_comp(((t), ([])) for t in (list(calls) + list(leas)))
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
