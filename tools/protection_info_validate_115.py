@@ -137,7 +137,10 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     key_len, key_start = parsed
     if type(key_capacity) is not int or key_capacity < 0:
         raise ValueError("key_capacity must be an exact unsigned integer")
-    if key_len < ((key_capacity + 8) & MASK64):
+    # key_capacity is the +0x28 field and the rule is key_len >=
+    # key_capacity + 8: masking the sum let a capacity near
+    # 2**64 wrap the minimum to a small value a short key met.
+    if key_capacity > MASK64 - 8 or key_len < key_capacity + 8:
         return (False, MSG_KEY_SHORT)
     if len(buffer) - key_start < key_len:
         return (False, MSG_KEY_LONG)
