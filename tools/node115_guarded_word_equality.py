@@ -6,6 +6,17 @@ leaf and its two caller excerpts. Unknown forms fail closed. No native code,
 disassembler, subprocess, network or target execution is used by this tool.
 New implementation: MIT, independently authored from the instruction evidence.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -78,7 +89,7 @@ FIXED = {
     '0f94c0': ('sete', 'al'),
     'c3': ('ret', ''),
 }
-FIXED = {bytes.fromhex(k): v for k, v in FIXED.items()}
+FIXED = strict_dict_comp(((bytes.fromhex(k)), (v)) for k, v in (FIXED.items()))
 MEMORY = {
     bytes.fromhex('488b47'): ('mov', 'rax', 'rdi', 64, False),
     bytes.fromhex('4c8b46'): ('mov', 'r8', 'rsi', 64, False),
@@ -179,7 +190,7 @@ def bind_body(body):
             require(row['target'] in boundaries, 'Leaf branch misses instruction boundary')
     # Follow both sides of each conditional: all instruction bytes belong to
     # the entry-reachable CFG, with RET as the only terminal instruction.
-    by_va = {r['va']: r for r in rows}
+    by_va = strict_dict_comp(((r['va']), (r)) for r in (rows))
     pending, seen = [START], set()
     while pending:
         va = pending.pop()
@@ -220,7 +231,7 @@ def bind_caller(context):
 
 def extract_rule(rows):
     """Extract the constants/offsets used by the manual dataflow theorem."""
-    by_va = {row['va']: row for row in rows}
+    by_va = strict_dict_comp(((row['va']), (row)) for row in (rows))
     full = [by_va[va] for va in (0x542f293, 0x542f29d)]
     low = [by_va[va] for va in (0x542f2ad, 0x542f2b4)]
     require(full[0]['immediate'] == full[1]['immediate'], 'Unequal full-width sentinels')
