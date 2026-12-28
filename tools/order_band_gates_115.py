@@ -1514,6 +1514,10 @@ SECONDS = ("none", "single_hit", "single_miss", "multi_hit", "multi_miss", "mult
 # ---- specification, written from the claim and not from the walker ----
 
 def band_ratio(a, b):
+    # a/b are u64 prices: float() alone admits str/bool spellings and
+    # crashes raw on over-wide ints instead of refusing out-of-domain input.
+    if type(a) is not int or type(b) is not int or not 0 <= a <= MASK[8] or not 0 <= b <= MASK[8]:
+        raise ValueError('band prices must be exact u64 ints')
     left, right = float(a), float(b)
     if right == 0.0:
         return math.nan if left == 0.0 else math.inf
@@ -1521,6 +1525,10 @@ def band_ratio(a, b):
 
 
 def band_admits(a, b, p):
+    # p is a finite non-negative distance; NaN/inf/negative/str spellings
+    # silently decided admission instead of refusing.
+    if type(p) not in (int, float) or not math.isfinite(p) or p < 0:
+        raise ValueError('band distance must be a finite non-negative number')
     ratio = band_ratio(a, b)
     if abs(ratio) < p:
         return True
