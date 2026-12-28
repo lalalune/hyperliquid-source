@@ -416,6 +416,14 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 1 and window[pos + 1] & 0xFF == 253
+            and window[pos + 2] == 0x99
+            and window[pos + 3] >> 6 == 3):
+        vex_v = (~(window[pos + 1] >> 3)) & 7
+        pos += 3
+        reg, rm = modrm()
+        return finish("ktestd", ("k", reg & 7), ("k", rm[1] & 7), w=16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1256,6 +1264,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "ktestd":
+            masks = getattr(self, "k", None)
+            if masks is None:
+                masks = self.k = [0] * 8
+            first = masks[row.a[1] & 7] & 4294967295
+            second = masks[row.b[1] & 7] & 4294967295
+            self.zf = not (first & second)
+            self.cf = not (~first & second & 4294967295)
+            self.of = self.sf = self.pf = self.af = False
         else:
             self.step_vector(row, op)
         return row.next
