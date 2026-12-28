@@ -158,6 +158,11 @@ DATA_COVERAGE_DIR = 'research/catalogue/data-coverage'
 
 
 def published_data_shards(data_rows, shard_rows=DATA_COVERAGE_SHARD_ROWS):
+    if type(shard_rows) is not int or shard_rows <= 0:
+        # A non-positive step makes range() yield no shards
+        # (or crash), silently dropping every data row while
+        # the index still claims the coverage is published.
+        raise ValueError('shard_rows must be a positive int')
     shards = []
     files = {}
     for idx in range(0, len(data_rows), shard_rows):
