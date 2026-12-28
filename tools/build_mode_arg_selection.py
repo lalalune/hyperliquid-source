@@ -385,6 +385,9 @@ def decode_packed_format(data, secs, va):
     argn = 0
     i = 0
     while True:
+        if i >= len(raw):
+            raise ValueError(
+                f'truncated packed-format string at {va:#x}+{i}')
         b = raw[i]
         if b == 0:
             return ''.join(out)
@@ -393,10 +396,19 @@ def decode_packed_format(data, secs, va):
             argn += 1
             i += 1  # decoded placeholders are numbered in order
         elif 1 <= b < 0x80:
+            if i + 1 + b > len(raw):
+                raise ValueError(
+                    f'truncated packed-format chunk at {va:#x}+{i}')
             out.append(raw[i + 1:i + 1 + b].decode('utf-8'))
             i += 1 + b
         elif b == 0x80:
+            if i + 3 > len(raw):
+                raise ValueError(
+                    f'truncated packed-format chunk at {va:#x}+{i}')
             ln = raw[i + 1] | (raw[i + 2] << 8)
+            if i + 3 + ln > len(raw):
+                raise ValueError(
+                    f'truncated packed-format chunk at {va:#x}+{i}')
             out.append(raw[i + 3:i + 3 + ln].decode('utf-8'))
             i += 3 + ln
         else:
