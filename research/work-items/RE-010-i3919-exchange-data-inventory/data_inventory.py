@@ -48,7 +48,7 @@ def field_links_arms(data):
     Each placed table row holds the table VA (found in #115) and the arm
     offsets of the rebuilt function (from the compiled object). A cell equals
     the build when table VA + cell = window start + arm offset."""
-    doc = json.loads(FIELD_LINKS.read_text())
+    doc = json.loads(FIELD_LINKS.read_text(encoding="utf-8"))
     tables = {}
     for record in doc['records']:
         for row in record['placed']:
@@ -66,7 +66,7 @@ def field_links_arms(data):
 def link_checks():
     """Node address -> [(covered length, equal?)] from link-data.json (link_data.py)."""
     out = collections.defaultdict(list)
-    for r in json.loads(LINK_DATA.read_text())['fields']:
+    for r in json.loads(LINK_DATA.read_text(encoding="utf-8"))['fields']:
         if r['kind'] == 'literal':
             n = int(r['note'].split()[0])
             out[r['address']].append((n, True))
@@ -103,7 +103,7 @@ def owners_of_functions(funcs):
                   for w in registry if w.get('target') == 'node115')
     starts = [w[0] for w in wins]
     owned = {}
-    for line in INVENTORY.read_text().splitlines()[1:]:
+    for line in INVENTORY.read_text(encoding="utf-8").splitlines()[1:]:
         cols = line.split('\t')
         if cols[3].startswith('owned'):
             owned[int(cols[0], 16)] = cols[3]
@@ -220,11 +220,11 @@ def main():
     text = render(rows)
     summary = json.dumps(summarize(rows, arms), indent=1, sort_keys=True) + '\n'
     if '--check' in sys.argv:
-        ok = text == (HERE / 'data-inventory.tsv').read_text() and summary == (HERE / 'summary.json').read_text()
+        ok = text == (HERE / 'data-inventory.tsv').read_text(encoding="utf-8") and summary == (HERE / 'summary.json').read_text(encoding="utf-8")
         print('check', 'equal' if ok else 'DIFFERS')
         return 0 if ok else 1
-    (HERE / 'data-inventory.tsv').write_text(text)
-    (HERE / 'summary.json').write_text(summary)
+    (HERE / 'data-inventory.tsv').write_text(text, encoding="utf-8")
+    (HERE / 'summary.json').write_text(summary, encoding="utf-8")
     print(summary)
     return 0
 
