@@ -216,6 +216,20 @@ class ShardByteWindows(unittest.TestCase):
             with self.subTest(cap=cap):
                 self.assert_refused_unchanged(max_shard_bytes=cap)
 
+    def test_respelled_shard_dir_records_canonical_shard_paths(self):
+        for label, spelling in [("dot", "./research/byte-windows"),
+                                ("double-slash", "research//byte-windows"),
+                                ("trailing-slash", "research/byte-windows/")]:
+            with self.subTest(label=label):
+                root = self.base / label
+                self.write_registry([window("a")], root=root)
+                summary = sbw.shard_registry(root, shard_dir_rel=spelling)
+                self.assertEqual(summary["shards"],
+                                 ["research/byte-windows/fp-core.json"])
+                index = json.loads(
+                    (root / "research/byte-windows.json").read_text())
+                self.assertEqual(index["shards"], summary["shards"])
+
     def test_empty_registry_shards_to_empty_index(self):
         self.write_registry([], scope="node115")
         shard_dir = self.root / "research/byte-windows"
