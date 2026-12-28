@@ -235,7 +235,11 @@ trace 14 lookup and insertion pairs and verify 12 more unwind records.
 The oracle reference lookup and its consumer agree on which tag skips
 construction.
 
-Across the full list, 5,031 unwind records match exactly and 216 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Four map insertions](research/work-items/RE-002-i11364-unwind-sweep-foundation-insert-rows/)
+now have exact unwind records. The validator-status callers use the same
+insertion function with state offsets that differ by `0xb70`.
+
+Across the full list, 5,035 unwind records match exactly and 212 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
