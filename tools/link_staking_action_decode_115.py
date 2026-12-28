@@ -45,7 +45,7 @@ def _relative_relocations(data, secs):
             for s in secs):
         raise ValueError('unsupported .rela.dyn')
     rela = [s for s in secs if s['name'] == '.rela.dyn']
-    if len(rela) != 1:
+    if len(rela) != 1 or rela[0].get('type') != 4:
         raise ValueError('unsupported .rela.dyn')
     rela = rela[0]
     offset, size = rela.get('offset'), rela.get('size')
