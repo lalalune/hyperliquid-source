@@ -1,6 +1,44 @@
 """RE-010 #3912. Join the BB(l) reader to the three setters and Exchange field 47."""
 import hashlib
 from pathlib import Path
+
+MANIFEST_EXTERNAL = frozenset({'../../../src/hl-node/src/block_actions/tests/usdc_votes/contract.rs', '../RE-010-i3912-exchange-receivers-115/contract.tsv', '../RE-010-i3912-usdc-vote-checkpoint-115/verify.py', '../RE-010-i3912-exchange-receivers-115/contract.py'})
+
+
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith('#'):
+            continue
+        digest, sep, name = line.partition('  ')
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f'malformed MANIFEST line: {line!r}')
+        if (name.startswith('/') or '..' in name.split('/')) and name not in external:
+            raise ValueError(f'MANIFEST name escapes the packet: {name!r}')
+        if name in entries:
+            raise ValueError(f'duplicate MANIFEST entry: {name!r}')
+        entries[name] = digest
+    return entries
+
+
+def check_manifest():
+    from hashlib import sha256
+    here = Path(__file__).resolve().parent
+    entries = manifest_entries((here / 'MANIFEST.sha256').read_text(),
+                               MANIFEST_EXTERNAL)
+    files = {p.relative_to(here).as_posix() for p in here.rglob('*')
+             if p.is_file() and p.name != 'MANIFEST.sha256'
+             and '__pycache__' not in p.parts}
+    if set(entries) - MANIFEST_EXTERNAL != files:
+        raise ValueError('manifest packet files')
+    if set(entries) & MANIFEST_EXTERNAL != MANIFEST_EXTERNAL:
+        raise ValueError('manifest external files')
+    for name, digest in entries.items():
+        if sha256((here / name).resolve().read_bytes()).hexdigest() != digest:
+            raise ValueError(f'manifest hash {name}')
 import runpy
 
 PACKETS = Path(__file__).resolve().parents[1]
@@ -44,6 +82,7 @@ def checkpoint(reader, rig):
 
 
 def main():
+    check_manifest()
     img = x.load_image(expected=SHA)
     print(SHA)
     reader = wire['checkpoint']['make_reader'](img)
