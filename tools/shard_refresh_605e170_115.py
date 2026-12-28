@@ -132,7 +132,11 @@ def refresh(array_base, shift_dword, selector, seed):
     else:
         seed_after = park_miller_step(_exact(seed, "seed") & U32)
         value = seed_after
-    index = value & index_mask(shift)
+    # Inline the index mask: resolving it through the
+    # module-level index_mask helper let a rebound helper widen
+    # the mask past the shift's shard count, selecting a shard
+    # entry the routine never returns.
+    index = value & (((1 << (shift & 31)) - 1) & U32)
     tls_value = index | (1 << (shift & 63))
     entry = (base + index * 64) & U64
     return entry, tls_value, seed_after
