@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert bad != target
     assert built[:-1] != target and built+b'\0' != target
     print("changed-byte controls",len(built),"length controls 2")
-    (packet/'compiler.hex').write_text(built.hex()+'\n')
+    (packet/'compiler.hex').write_text(built.hex()+'\n', encoding="utf-8")
     info = dict(target_sha256=SHA, component='action-dispatch',label=label,
                 va=hex(start), end=hex(end), file_offset=hex(image.offset(start)),
                 size=len(target), target_body_sha256=digest(target),
@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 source_offset=0, source_length=len(built), raw_equal=built==target,
                 raw_equal_bytes=len(built), masks=[], text_relocations=[],
                 dependency='rust-core slice partition_point with action-specific clock key')
-    (packet/'comparison.json').write_text(json.dumps(info,indent=2)+'\n')
+    (packet/'comparison.json').write_text(json.dumps(info,indent=2)+'\n', encoding="utf-8")
 
 def partition(keys, cutoff):
     rig.reset()
@@ -112,7 +112,7 @@ for count in range(len(keys)+1):
         assert cut==sum(v<key for v in keys[:count])
         lines.append(" ".join(map(str,(count,*key,cut))))
 print(len(lines),"static cutoff cases")
-(packet/'cases.txt').write_text("\n".join(lines)+"\n")
+(packet/'cases.txt').write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 def step_until(pc, stops):
     for _ in range(20):
