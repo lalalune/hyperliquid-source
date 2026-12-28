@@ -1,19 +1,19 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "counted_functions": 900,
- "distinct_targets": 2385,
+ "counted_functions": 901,
+ "distinct_targets": 2392,
  "by_class": {
   "counted": {
    "targets": 434,
    "bytes": 490540
   },
   "registered": {
-   "targets": 1949,
-   "bytes": 912171
+   "targets": 1955,
+   "bytes": 914947
   },
   "unregistered": {
-   "targets": 2,
-   "bytes": 49274
+   "targets": 3,
+   "bytes": 50268
   }
  },
  "registered_by_component": {
@@ -48,6 +48,10 @@
   "action-wire/vendored-crates": {
    "targets": 5,
    "bytes": 2833
+  },
+  "bridge/rust-alloc": {
+   "targets": 2,
+   "bytes": 830
   },
   "bridge/rust-core": {
    "targets": 1,
@@ -106,12 +110,12 @@
    "bytes": 156310
   },
   "foundation/rust-alloc": {
-   "targets": 169,
-   "bytes": 104664
+   "targets": 170,
+   "bytes": 105632
   },
   "foundation/rust-core": {
-   "targets": 417,
-   "bytes": 136408
+   "targets": 418,
+   "bytes": 136579
   },
   "foundation/rust-std": {
    "targets": 24,
@@ -130,12 +134,12 @@
    "bytes": 2284
   },
   "node-runtime/rust-alloc": {
-   "targets": 23,
-   "bytes": 11223
+   "targets": 24,
+   "bytes": 11643
   },
   "node-runtime/rust-core": {
-   "targets": 91,
-   "bytes": 27923
+   "targets": 92,
+   "bytes": 28310
   },
   "node-runtime/vendored-crates": {
    "targets": 29,
@@ -200,8 +204,8 @@
  },
  "unregistered_by_owner": {
   "sysroot:alloc (lead)": {
-   "targets": 1,
-   "bytes": 40220
+   "targets": 2,
+   "bytes": 41214
   },
   "component:consensus (proved)": {
    "targets": 1,
@@ -210,8 +214,8 @@
  },
  "unregistered_by_inventory_set": {
   "not listed": {
-   "targets": 1,
-   "bytes": 9054
+   "targets": 2,
+   "bytes": 10048
   },
   "open": {
    "targets": 1,
@@ -219,8 +223,8 @@
   }
  },
  "unregistered_called_from_a_compared_window": {
-  "targets": 1,
-  "bytes": 40220
+  "targets": 2,
+  "bytes": 41214
  },
  "unregistered_largest": [
   [
@@ -232,6 +236,11 @@
    "0x2e1b6b0",
    9054,
    "component:consensus"
+  ],
+  [
+   "0x5347470",
+   994,
+   "sysroot:alloc"
   ]
  ]
 }

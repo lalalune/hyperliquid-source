@@ -95,7 +95,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,687 of 1,743 | 2,691 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,202 of 1,342 | 3,401 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **56%** | 871 of 933 | 1,236 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **57%** | 872 of 933 | 1,236 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -281,7 +281,13 @@ add four exact unwind records covering 3,419 bytes. The plain and
 instrumented task launches enter cleanup at different addresses and then
 share the same release path.
 
-Across the full list, 5,062 unwind records match exactly and 185 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [MessagePack row reader](research/work-items/RE-002-i11364-unwind-sweep-foundation-row-decoding/)
+caps the initial reservation at 1 MiB and checks for duplicates after
+decoding the last row. Two text-key readers add exact unwind records
+covering 1,652 bytes. If a value fails to decode, the reader releases
+the pending key before dropping the completed rows.
+
+Across the full list, 5,064 unwind records match exactly and 183 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
@@ -316,7 +322,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [871 of 900 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [2 of 2,385 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [872 of 901 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [3 of 2,392 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |

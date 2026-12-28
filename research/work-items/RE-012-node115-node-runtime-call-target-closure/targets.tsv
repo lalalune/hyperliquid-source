@@ -1257,7 +1257,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x451a730	451	registered	foundation/vendored-crates	alt-trading-json-451a730	call	1	1		crate:serde_core	proved	registered-symbol
 0x451c850	409	registered	foundation/vendored-crates	node115-alt-action-deserialize-451c850	call	1	1		crate:serde_core	proved	registered-symbol
 0x451d490	425	counted	inventory A	node115-i3917-bridge-selection-set-451d490	call	1	1	A	component:node-runtime	lead	registered-claim
-0x451d7f0	425	registered	l1-shared	node115-i3917-bridge-selection-set-451d7f0	call	3	1		component:l1-shared	lead	registered-claim
+0x451d7f0	425	registered	l1-shared	node115-i3917-bridge-selection-set-451d7f0	call	4	2		component:l1-shared	lead	registered-claim
 0x452aab0	1033	registered	abci	node115-i3923-checkpoint-blocking-452aab0	call	3	0		component:foundation	lead	inlined-location
 0x452db50	192	registered	foundation/rust-core	node115-w20-unattributed-b-452db50	call	2	0		sysroot:core	proved	registered-symbol
 0x4554cb0	455	registered	foundation/rust-alloc	node115-foundation-map-search-4554cb0	call	1	1		sysroot:alloc	proved	registered-symbol
@@ -1358,7 +1358,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x4da86a0	443	registered	foundation	node115-fp-foundation-map-removal-4da86a0	call	1	1		component:foundation	lead	registered-claim
 0x4dab700	327	registered	foundation/vendored-crates	node115-inline-value-map-4dab700	call	1	1			unknown	none
 0x4dab910	1732	registered	foundation	node115-fp-small-map-json-w4-4dab910	call	1	1		component:foundation	proved	registered-component
-0x4dbfa80	294	registered	consensus	node115-fp-consensus-4dbfa80	call	1	1		component:consensus	lead	registered-claim
+0x4dbfa80	294	registered	consensus	node115-fp-consensus-4dbfa80	call	2	2		component:consensus	lead	registered-claim
 0x4dbfe90	294	counted	inventory A	node115-dcopy-4dbfe90	call	1	1	A	component:node-runtime	lead	callers-first-party
 0x4dc0950	368	registered	foundation	node115-fp-client-cache-4dc0950	call	1	1		component:foundation	proved	registered-component
 0x4dc2420	1448	registered	foundation	node115-l1map-entry-internal-4dc2420	call	1	1		component:foundation	proved	registered-component
@@ -1676,7 +1676,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x51c8640	194	registered	node-runtime/rust-core	node115-p08-small-drops-51c8640	call	1	1		component:node-runtime	lead	callers-first-party
 0x51ca7d0	821	counted	inventory A	node115-i3917-block-event-drain-51ca7d0	call	1	1	A	component:node-runtime	lead	callers-first-party
 0x51db960	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-51db960	call	3	3		sysroot:alloc	proved	registered-symbol
-0x51dc470	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-51dc470	call	10	10		sysroot:alloc	proved	registered-symbol
+0x51dc470	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-51dc470	call	11	11		sysroot:alloc	proved	registered-symbol
 0x51dcbd0	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-51dcbd0	call	5	5		sysroot:alloc	proved	registered-symbol
 0x51dcf80	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-51dcf80	call	4	4		sysroot:alloc	proved	registered-symbol
 0x51dd330	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-51dd330	call	1	1		sysroot:alloc	proved	registered-symbol
@@ -1707,10 +1707,11 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x521cde0	982	registered	foundation/rust-alloc	node115-rsc-521cde0	call	2	2		sysroot:alloc	proved	registered-symbol
 0x521f010	982	registered	foundation/rust-alloc	node115-rsc-521f010	call	2	2		sysroot:alloc	proved	registered-symbol
 0x522c0f0	1100	registered	foundation/rust-alloc	node115-w4-thinlto-rust-alloc-522c0f0	call	2	2		sysroot:core	proved	registered-symbol
+0x522d980	968	registered	foundation/rust-alloc	node115-coll-w12-522d980	call	1	1		sysroot:core	proved	registered-symbol
 0x522e650	978	registered	foundation/rust-alloc	node115-coll-w12-522e650	call	1	1		sysroot:core	proved	registered-symbol
 0x523d610	69	registered	foundation/rust-alloc	node115-coll-w12-523d610	call	1	0		sysroot:core	proved	registered-symbol
 0x5242320	139	registered	foundation/rust-alloc	node115-coll-w12-5242320	call	1	1		sysroot:core	proved	registered-symbol
-0x5242510	139	registered	foundation/rust-alloc	node115-coll-w12-5242510	call	5	5		sysroot:core	proved	registered-symbol
+0x5242510	139	registered	foundation/rust-alloc	node115-coll-w12-5242510	call	6	6		sysroot:core	proved	registered-symbol
 0x5242730	845	registered	foundation/rust-core	node115-rsc-5242730	jmp	3	3		sysroot:core	proved	registered-symbol
 0x5242a80	849	registered	foundation/rust-core	node115-rsc-5242a80	call,jmp	1	1		sysroot:core	proved	registered-symbol
 0x5242f10	730	registered	foundation/rust-core	node115-rsc-5242f10	call,jmp	3	3		sysroot:core	proved	registered-symbol
@@ -1775,8 +1776,11 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x5307510	337	registered	dex-registry/vendored-crates	node115-i3920-hip3-serde5-5307510	call	2	2		crate:serde_core	proved	registered-symbol
 0x531bff0	616	registered	foundation/vendored-crates	node115-node115-content-compact-json-531bff0	call	1	1			unknown	none
 0x5345ca0	247	registered	node-runtime/rust-alloc	node115-i3917-bridge-selection-set-5345ca0	call	1	1		component:node-runtime	lead	callers-first-party
+0x5345da0	415	registered	bridge/rust-alloc	node115-dcopy-5345da0	call	1	1		component:bridge	lead	registered-claim
 0x5346790	427	registered	node-runtime/rust-alloc	node115-i3917-bridge-selection-set-5346790	call	1	1		component:node-runtime	lead	callers-first-party
 0x5346a40	403	registered	node-runtime/rust-alloc	node115-i3917-bridge-selection-set-5346a40	call	1	1		component:node-runtime	lead	callers-first-party
+0x5347470	994	unregistered			call	1	1		sysroot:alloc	lead	library-location
+0x5347fe0	415	registered	bridge/rust-alloc	node115-dcopy-5347fe0	call	1	1		component:bridge	lead	registered-claim
 0x5349480	403	registered	node-runtime/rust-alloc	node115-i3917-bridge-selection-set-5349480	call	1	1		component:node-runtime	lead	callers-first-party
 0x53d4fc0	296	registered	l1-shared	node115-fp-w4-53d4fc0	call	2	2		component:l1-shared	proved	registered-component
 0x53d55c0	296	registered	abci	node115-fp-w4-53d55c0	lea	1	1		component:abci	lead	registered-claim
@@ -1784,6 +1788,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x53eed40	286	registered	foundation/rust-core	node115-coll-w12-53eed40	call	1	1		sysroot:core	proved	registered-symbol
 0x5428670	1685	registered	foundation/rust-alloc	node115-harness-rematch-05-5428670	call	1	1		sysroot:alloc	proved	registered-symbol
 0x543c610	20	registered	foundation/rust-alloc	node115-upper-twin-543c610	lea	1	1		sysroot:alloc	lead	registered-claim
+0x543d120	387	registered	node-runtime/rust-core	node115-runtime-signer-fold-543d120	call	1	1		component:node-runtime	lead	callers-first-party
 0x5454770	125	registered	foundation/vendored-crates	node115-serde-core-vis2-5454770	call	1	1		crate:serde_core	proved	registered-symbol
 0x54552c0	126	registered	foundation/vendored-crates	node115-serde-core-vis2-54552c0	call	1	1		crate:serde_core	proved	registered-symbol
 0x54553d0	126	registered	foundation/vendored-crates	node115-serde-core-vis2-54553d0	call	1	1		crate:serde_core	proved	registered-symbol
@@ -2305,6 +2310,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x5acfd40	969	counted	inventory A	node115-nv-history-jail-5acfd40	call	2	2	A	component:foundation	lead	inlined-location
 0x5ad0110	1302	counted	inventory A	node115-nv-history-stake-5ad0110	call	2	2	A	component:foundation	lead	inlined-location
 0x5b0a0e0	39	registered	foundation/rust-core	node115-upper-l1mapdrop-5b0a0e0	call	1	1		component:foundation	proved	copy
+0x5b0d780	171	registered	foundation/rust-core	node115-w20-unattributed-b-5b0d780	call	1	1		sysroot:core	proved	registered-symbol
 0x5b0d830	362	registered	foundation/rust-core	node115-l1pair-variant-5b0d830	call	6	4		sysroot:alloc	lead	registered-claim
 0x5b0dd90	256	registered	foundation/rust-core	node115-w20-unattributed-b-5b0dd90	call,jmp	1	1		sysroot:core	proved	registered-symbol
 0x5b0e060	155	registered	foundation/rust-core	node115-w20-unattributed-b-5b0e060	call	1	1		sysroot:core	proved	registered-symbol
@@ -2351,6 +2357,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x5b70cf0	690	registered	abci/rust-alloc	node115-xcopy-5b70cf0	call	1	1		component:node-runtime	lead	callers-first-party
 0x5b74af0	410	registered	node-runtime/rust-alloc	node115-nr-dec24-w8-5b74af0	call	2	0		component:node-runtime	lead	callers-first-party
 0x5b926e0	690	registered	abci/rust-alloc	node115-sampler-map-keys-5b926e0	call	1	1		component:node-runtime	lead	callers-first-party
+0x5b95f50	420	registered	node-runtime/rust-alloc	node115-node-runtime-computed-ips-collect-5b95f50	call	1	1		component:node-runtime	lead	callers-first-party
 0x5b968e0	995	registered	node-runtime/rust-alloc	node115-nr-dec24-w14-5b968e0	call	1	1		component:node-runtime	lead	callers-first-party
 0x5b9e0c0	883	registered	foundation/rust-alloc	node115-map-field-collect-5b9e0c0	call	1	1		component:foundation	lead	callers-first-party
 0x5ba1c90	305	registered	foundation/rust-alloc	node115-alloc-copied-collect-4b-5ba1c90	call	1	0		component:node-runtime	lead	callers-first-party

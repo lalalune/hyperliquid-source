@@ -10,6 +10,15 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Computed peer IP view at 0x5b2aa70
+
+The [placement](../RE-012-i3927-computed-ips-placement/README.md)
+adds 15 sites. Of seven new direct destinations, six have windows.
+The 994-byte exclusion collector at 0x5347470 has no comparison.
+[Both decoders](computed-ips.log) agree on 8,703 sites in 901 functions.
+Of 2,392 destinations, 434 are counted, 1,955 have other windows and
+three lack comparisons.
+
 ## Synchronous reply at 0x5a5dbc0
 
 The [placement](../RE-012-i3927-rpc-reply-placement/README.md) adds

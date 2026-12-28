@@ -1,0 +1,12 @@
+RE-012 #3927 computed peer IP builder. Linux x86-64, node #115, static only. Base 08d51b0eb828fcfe5b11944b4762eb86bf812556
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 699035, different bytes in fields 0, filled rows 2842, rebuild equal to the target 872, recorded addresses 4334, rows 17290, rows without a type 1206, windows 872, windows without a finding 872
+types: 2 4921, 22 18, 23 8, 4 5797, 41 442, 42 3, 9 4895, None 1206
+reached: .bss 14, .data 328, .data.rel.ro 1768, .plt 695, .rodata 2480, .text 11607, import 372, thread-local 26
+global symbols: 126, at two addresses: none
+functions reached: 2077, without a window at the snapshot: 4 (51461 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 517, .data.rel.ro without a data window 3, .rodata with a data window 966
+rebuilt with another size: 0
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed
