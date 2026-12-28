@@ -2342,6 +2342,12 @@ def generate(out_dir):
     (out_dir / "measure.json").write_text(json.dumps({"cases": count, "negative_controls": len(controls),
                                                       "negative_detected": detected, "equivalent": len(equiv)},
                                                      sort_keys=True) + "\n")
+    _expected_manifest = {'README.md', 'arms.tsv', 'cases.tsv', 'controls.tsv', 'coverage.tsv', 'equivalent-mutants.tsv', 'measure.json', 'shapes.tsv', 'summary.json'}
+    _unexpected_manifest = sorted(p.name for p in out_dir.iterdir()
+                                  if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                  or p.is_symlink() or not p.is_file())
+    if _unexpected_manifest:
+        raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
     names = sorted(p.name for p in out_dir.iterdir() if p.name not in ("README.md", "MANIFEST.sha256"))
     lines = ["%s  %s\n" % (hashlib.sha256((out_dir / n).read_bytes()).hexdigest(), n) for n in names]
     return summary, lines
@@ -2363,6 +2369,12 @@ def main(argv=None):
     out = pathlib.Path(args.out)
     summary, _ = generate(out)
     if args.manifest:
+        _expected_manifest = {'README.md', 'arms.tsv', 'cases.tsv', 'controls.tsv', 'coverage.tsv', 'equivalent-mutants.tsv', 'measure.json', 'shapes.tsv', 'summary.json'}
+        _unexpected_manifest = sorted(p.name for p in out.iterdir()
+                                      if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                      or p.is_symlink() or not p.is_file())
+        if _unexpected_manifest:
+            raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
         names = sorted(p.name for p in out.iterdir() if p.name != "MANIFEST.sha256")
         (out / "MANIFEST.sha256").write_text("".join("%s  %s\n" % (hashlib.sha256((out / n).read_bytes()).hexdigest(), n)
                                                     for n in names))
