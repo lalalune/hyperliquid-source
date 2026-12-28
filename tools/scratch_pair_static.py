@@ -11,6 +11,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-scratch-name-pair'
@@ -146,7 +171,7 @@ def consumer_flag_trace(data):
     for site,jne in [(0x15a3f80,0x15a3f85),(0x15a4276,0x15a427b)]:
         _pin(body,start,site,'807c241600','branch cmp')
         _pin(body,start,jne,'0f85','branch jne opcode')
-        branches.append({'site':hex(site),'target':hex(rip_target(jne,6,jne+2))})
+        branches.append({'site':_hex_strict(site),'target':_hex_strict(rip_target(jne,6,jne+2))})
     if [b['target'] for b in branches]!=['0x15a5afb','0x15a5b17']:
         raise ValueError('consumer flag branch target changed')
     # Emit block: lea rdi,string / mov esi,26 / call [emit slot].
@@ -161,8 +186,8 @@ def consumer_flag_trace(data):
         raise ValueError('consumer flag assertion string changed')
     return {'consumer':'consumer_large','flag_load':{'cmp':'0x15a3bc5','setne':'0x15a3bcc','and':'0x15a3bcf'},
             'flag_stack_offset':'0x16','derived_stack_offset':'0x15','branches':branches,
-            'emit':{'string_va':hex(FLAG_STRING_VA),'string':FLAG_STRING.decode('ascii'),
-                    'call_site':'0x15a5b35','call_slot':hex(FLAG_EMIT_SLOT)}}
+            'emit':{'string_va':_hex_strict(FLAG_STRING_VA),'string':FLAG_STRING.decode('ascii'),
+                    'call_site':'0x15a5b35','call_slot':_hex_strict(FLAG_EMIT_SLOT)}}
 
 
 def pair_for_tag(tag):
@@ -231,23 +256,23 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),'bytes':b-a,'sha256':sha,'frames':records})
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,'frames':records})
     table=[]
     for entry in entries:
         first,flag=pair_for_tag(entry['tag'])
         table.append({'tag':entry['tag'],'name':entry['name'],'first':first,'flag':flag})
     flag_trace=consumer_flag_trace(data)
     return {'target_sha256':SHA,'owners':owners,'consumer_flag':flag_trace,
-            'accessor':{'fde':'0x1568d80..0x1568dd6','config_slot':hex(CONFIG_SLOT),
-                        'config_object':hex(CONFIG_OBJECT),'guard_offset':hex(constants['guard_offset']),
-                        'tag_offset':hex(constants['tag_offset']),'mask':hex(constants['mask']),
+            'accessor':{'fde':'0x1568d80..0x1568dd6','config_slot':_hex_strict(CONFIG_SLOT),
+                        'config_object':_hex_strict(CONFIG_OBJECT),'guard_offset':_hex_strict(constants['guard_offset']),
+                        'tag_offset':_hex_strict(constants['tag_offset']),'mask':_hex_strict(constants['mask']),
                         'compare':constants['compare'],'first':constants['first'],
                         'slow_path_helper_slot':'0x64df9f0'},
-            'descriptor_array':{'va':hex(DESCRIPTOR_ARRAY),'count':DESCRIPTOR_COUNT,
+            'descriptor_array':{'va':_hex_strict(DESCRIPTOR_ARRAY),'count':DESCRIPTOR_COUNT,
                                 'anchors':{str(tag):name for tag,name in ANCHORS.items()}},
             'result_table':table,
-            'relocation_cell':hex(ACCESSOR_CELL),'direct_callers':0,
+            'relocation_cell':_hex_strict(ACCESSOR_CELL),'direct_callers':0,
             'captured_code_executed':False,'limits':LIMITS}
 
 
