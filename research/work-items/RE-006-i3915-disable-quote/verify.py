@@ -65,17 +65,17 @@ def compile_pair():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td)
         # Give group failure its own source span outside the macro expansion.
-        src = SRC.read_text().replace("self.groups.get(group).unwrap()", "group_at(&self.groups, group)")
+        src = SRC.read_text(encoding="utf-8").replace("self.groups.get(group).unwrap()", "group_at(&self.groups, group)")
         src = src.replace("macro_rules! group_cancel {", """
 #[inline]
 fn group_at(groups: &[Group], id: usize) -> &Group { groups.get(id).unwrap() }
 macro_rules! group_cancel {""")
-        (p/"lib_jem.rs").write_text(src)
+        (p/"lib_jem.rs").write_text(src, encoding="utf-8")
         flags = ["rustc","+1.95.0","--edition=2021","-Copt-level=3",
                  "-Coverflow-checks=yes","-Cembed-bitcode=yes"]
         subprocess.run(flags+["--crate-name","ob_jem","--crate-type=rlib","-Crelocation-model=pie",
                               "-Ccodegen-units=1","lib_jem.rs"], cwd=p, check=True)
-        (p/"main.rs").write_text("fn main() {\n    std::hint::black_box(ob_jem::KEEP);\n}\n")
+        (p/"main.rs").write_text("fn main() {\n    std::hint::black_box(ob_jem::KEEP);\n}\n", encoding="utf-8")
         subprocess.run(flags+["--crate-type=bin","--extern","ob_jem=libob_jem.rlib",
                               "-Clto=thin","-Csave-temps","--emit=obj,link",
                               "-Clink-arg=-Wl,--unresolved-symbols=ignore-all","main.rs"], cwd=p, check=True)
