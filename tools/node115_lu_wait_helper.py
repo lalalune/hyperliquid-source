@@ -56,6 +56,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-wait-helper")
@@ -1423,7 +1448,7 @@ def _check_packet(packet):
              and census["rela_dyn_entries"] == EXPECT_RELA
              and census["rela_dyn_addend_hits"] == 0,
              "records census is not exact")
-    _require(records["fde"] == [hex(LO), hex(HI)]
+    _require(records["fde"] == [_hex_strict(LO), _hex_strict(HI)]
              and records["fde_bytes"] == HI - LO,
              "records FDE is not exact")
     _require(records["function"]["ret_sites"] == ["0x63bf71d"]
@@ -1441,7 +1466,7 @@ def _check_packet(packet):
     for name in EXHIBIT_NAMES:
         start, end, strict, sha = EXHIBITS[name]
         rec_ex = records["exhibits"][name]
-        _require(rec_ex["range"] == [hex(start), hex(end)]
+        _require(rec_ex["range"] == [_hex_strict(start), _hex_strict(end)]
                  and rec_ex["bytes"] == end - start
                  and rec_ex["strict"] == strict,
                  "%s records exhibit is not exact" % name)
@@ -1471,7 +1496,7 @@ def _check_packet(packet):
         _require(all(LO <= tgt < HI for _site, tgt in jumps),
                  "%s jump targets are not internal" % name)
         _require(rets == list(RET_SITES[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         _require(sum(1 for row in rows if row[2].startswith("nop"))
                  == NOP_COUNTS[name],
                  "%s nop count is not exact" % name)
@@ -1602,7 +1627,7 @@ def main():
         for name in EXHIBIT_NAMES:
             for site, tgt in DIRECT_CALLS[name]:
                 shown = _txt(site, 5, raw)
-                check("call %s -> %s" % (hex(site), hex(tgt)),
+                check("call %s -> %s" % (_hex_strict(site), _hex_strict(tgt)),
                       shown[0] == 0xE8 and site + 5 + struct.unpack(
                           "<i", shown[1:5])[0] == tgt)
         check("jump targets internal",
@@ -1636,11 +1661,11 @@ def main():
         overlaps = []
         for a, b in claimed:
             if a < HI and LO < b:
-                overlaps.append((hex(a), hex(b)))
+                overlaps.append((_hex_strict(a), _hex_strict(b)))
             for name in EXHIBIT_NAMES:
                 elo, ehi = EXHIBITS[name][0], EXHIBITS[name][1]
                 if a < ehi and elo < b:
-                    overlaps.append((hex(a), hex(b)))
+                    overlaps.append((_hex_strict(a), _hex_strict(b)))
         print("note: disjointness unique ranges checked %d"
               % len(claimed))
         check("no neighbour overlap", overlaps == [], overlaps[:3])
