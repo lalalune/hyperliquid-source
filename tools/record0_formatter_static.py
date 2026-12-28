@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 record-0 formatter 0x16035e0 of the flag-group chain."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -254,7 +265,7 @@ def analyze(data):
     if census['direct'] or census['via_formatter_slot'] or \
        census['formatter_slot_refs']!=EXPECTED_SLOT_REFS or census['address_as_data']!=0:
         raise ValueError('reference census changed')
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     if NEXT_FDE not in fdes:
         raise ValueError('next formatter FDE changed')
     owners=[]
