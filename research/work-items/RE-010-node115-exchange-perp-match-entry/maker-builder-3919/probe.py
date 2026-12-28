@@ -48,7 +48,7 @@ windows = {
         3c165f8-3c16608""",
 }
 ends = {}
-for row in Path("work/index/node-115-fde.tsv").read_text().splitlines():
+for row in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines():
     start, end, *_ = row.split()
     if start in windows:
         ends[start] = end
