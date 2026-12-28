@@ -694,7 +694,7 @@ def decode_dispatch(raw, base, first_byte, expected_hash):
 
 def tsv(header, rows):
     stream = io.StringIO(newline='')
-    writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(stream, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return stream.getvalue()
