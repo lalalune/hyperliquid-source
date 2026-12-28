@@ -238,13 +238,15 @@ def analyze(data=None):
     for call, caller, lea, target in LEVEL0:
         rows = rows_of(caller)
         lea_row = rows[lea][1]
-        assert "lea" in lea_row and "0x90(" in lea_row and ",%rcx" in lea_row, lea_row
+        if not ("lea" in lea_row and "0x90(" in lea_row and ",%rcx" in lea_row):
+            raise AssertionError(lea_row)
         if caller in SMALL_CALLERS:
             form = "ctx is the caller body's own rdi (arg0)"
         else:
             reload_re = re.compile(r"mov\s+0x18\(%rsp\),%rbx")
             reloads = [(a, t) for a, (_r, t) in rows.items() if reload_re.search(t)]
-            assert reloads, caller
+            if not (reloads):
+                raise AssertionError(caller)
             form = ("ctx is [arg0], saved to the frame slot " + LARGE_FRAME_SLOT
                     + " at entry and reloaded into rbx before the lea")
         level0.append({
@@ -272,13 +274,15 @@ def analyze(data=None):
             else:
                 level1.append(rec)
                 frontier_seen.add(caller)
-    assert frontier_seen == set(FRONTIER), (
-        f"frontier mismatch: {sorted(frontier_seen ^ set(FRONTIER))}")
-    assert len(intra) == 3, intra
+    if not (frontier_seen == set(FRONTIER)):
+        raise AssertionError(f"frontier mismatch: {sorted(frontier_seen ^ set(FRONTIER))}")
+    if not (len(intra) == 3):
+        raise AssertionError(intra)
     for body, (form, frag) in FRONTIER.items():
         rows = rows_of(body)
         hits = [a for a in sorted(rows) if a < body + 0x40 and frag in rows[a][1]]
-        assert hits, (body, frag)
+        if not (hits):
+            raise AssertionError((body, frag))
         note_body(body)
 
     # --- level 2 -------------------------------------------------------
@@ -299,12 +303,15 @@ def analyze(data=None):
     pq = {"p_body_callers": {}, "once_callers": {}, "p_installs": []}
     for body in sorted(P_BODIES):
         sites = census_p[body]
-        assert len(sites) == 1, (body, sites)
+        if not (len(sites) == 1):
+            raise AssertionError((body, sites))
         site, caller = sites[0]
-        assert caller in ONCE_GETTERS, (body, caller)
+        if not (caller in ONCE_GETTERS):
+            raise AssertionError((body, caller))
         rows = rows_of(caller)
-        assert any("0x20(%rsi),%rsi" in t and a < site
-                   for a, (_r, t) in rows.items()), caller
+        if not (any("0x20(%rsi),%rsi" in t and a < site
+                   for a, (_r, t) in rows.items())):
+            raise AssertionError(caller)
         pq["p_body_callers"][f"{body:#x}"] = {
             "site": site, "caller": caller,
             "bindings": _bindings(rows, site),
@@ -323,7 +330,8 @@ def analyze(data=None):
         pq["once_callers"][f"{body:#x}"] = lst
     for fde, addr, frag, note in P_INSTALLS:
         rows = rows_of(fde)
-        assert frag in rows[addr][1], (fde, addr, rows[addr][1])
+        if not (frag in rows[addr][1]):
+            raise AssertionError((fde, addr, rows[addr][1]))
         pq["p_installs"].append({"fde": fde, "store": addr,
                                  "text": rows[addr][1], "note": note})
 
@@ -370,7 +378,8 @@ def analyze(data=None):
                 offenders.append(rec)
             elif mnem in ("movups", "movaps", "movdqu", "movdqa"):
                 bulk_touches.append(rec)
-    assert not offenders, offenders
+    if not (not offenders):
+        raise AssertionError(offenders)
 
     payload = {
         "question": (
