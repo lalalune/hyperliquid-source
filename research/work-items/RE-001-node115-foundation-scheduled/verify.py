@@ -251,9 +251,9 @@ if __name__ == '__main__':
                          ('rebuilt.hex', source.hex()+'\n')]:
         path = HERE / fn
         if args.save:
-            path.write_text(contents)
+            path.write_text(contents, encoding="utf-8")
         else:
-            require(path.read_text() == contents, f'changed {fn}')
+            require(path.read_text(encoding="utf-8") == contents, f'changed {fn}')
     print(len(result['incoming']), 'caller sites, five payload layouts, two observers.')
     for dep in (False, True):
         print('Dependencies' if dep else 'Foundation', summarize(
