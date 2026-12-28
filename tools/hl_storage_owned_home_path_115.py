@@ -14,6 +14,26 @@ import math
 import pathlib
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2066,7 +2086,7 @@ def pipeline_cases(rig, ctor_list):
         if kind == "miss" and len(hay) % 5 == 0 and not fail:
             got, _ = run_ctor(rig, hay, cap, False, FILLS[0])
             if got[0] == "row":
-                yield "row", list(struct.unpack("<11Q", bytes.fromhex(got[2]))), len(hay) % 3
+                yield "row", list(struct.unpack("<11Q", _fromhex_strict(got[2]))), len(hay) % 3
 
 
 # ---- comparisons --------------------------------------------------------------------------------------------------------------------
