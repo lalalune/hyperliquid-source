@@ -24,6 +24,17 @@ bpl != 0 at 0x2e3fd51. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -324,7 +335,7 @@ def bind(data, fdes):
     span_writes = [hex(va) for va, op in rsp10 if op in STORE_OPCODES and any(s <= va < e for s, e in SPANS)]
     if span_writes:
         raise ValueError('a [rsp+0x10] store sits inside a flag span')
-    tables = {hex(base): [hex(t) for t in jump_table(data, base, n)] for base, n in HANDLER_TABLES.items()}
+    tables = strict_dict_comp(((hex(base)), ([hex(t) for t in jump_table(data, base, n)])) for base, n in (HANDLER_TABLES.items()))
     into_spans = [t for ts in tables.values() for t in ts if any(s <= int(t, 16) <= e for s, e in SPANS)]
     if into_spans:
         raise ValueError('a handler jump table entry lands inside a flag span')
