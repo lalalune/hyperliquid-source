@@ -107,8 +107,8 @@ def main():
     require(hashlib.sha256(image.blob).hexdigest()=="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301","node #115")
     lines=[line(c,run(image,c)) for c in cases()]
     text="\n".join(lines)+"\n"
-    if "--save" in sys.argv: VECTORS.write_text(text)
-    elif "--check" in sys.argv: require(VECTORS.read_text()==text,"two-dex vectors drift")
+    if "--save" in sys.argv: VECTORS.write_text(text, encoding="utf-8")
+    elif "--check" in sys.argv: require(VECTORS.read_text(encoding="utf-8")==text,"two-dex vectors drift")
     unequal=sum(1 for c in cases() if c[0]!=len(c[1]))
     print(f"two cases {len(lines)} unequal row counts {unequal} settle calls {sum(len(l.split(' => ')[1].split()[2].split(',')) for l in lines if l.split(' => ')[1].split()[2]!='-')}")
     print("two vectors sha256",hashlib.sha256(text.encode()).hexdigest())
