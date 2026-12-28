@@ -135,6 +135,15 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
             or not all(type(path) is str and type(digest) is str
                        for path, digest in evidence_sha256.items())):
         raise ValueError("evidence_sha256 must map paths to digests")
+    if evidence_sha256 is not None:
+        for path, digest in evidence_sha256.items():
+            parts = path.split("/")
+            if (not path or path.startswith("/") or ".." in parts
+                    or len(digest) != 64
+                    or any(c not in "0123456789abcdef" for c in digest)):
+                raise ValueError(
+                    "evidence_sha256 entry is not a repo path/digest: %r"
+                    % (path,))
     root = Path(root).resolve()
     index_path, index, index_rows = _load_registry_file(
         root, registry_rel, "byte registry index", windows_required=False,
