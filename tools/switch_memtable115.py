@@ -121,6 +121,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
@@ -1487,9 +1512,9 @@ def run_case(inputs):
             except BadAlloc as err:
                 return {"error": "BadAlloc",
                         "site": None if err.site is None else
-                        hex(err.site),
+                        _hex_strict(err.site),
                         "pad": None if err.pad is None else
-                        hex(err.pad),
+                        _hex_strict(err.pad),
                         "cleanup": err.cleanup,
                         "partial": None if err.partial is None else
                         _status_dict(err.partial),
@@ -1516,8 +1541,8 @@ def run_case(inputs):
         except BadAlloc as err:
             return {"error": "BadAlloc",
                     "site": None if err.site is None else
-                    hex(err.site),
-                    "pad": None if err.pad is None else hex(err.pad),
+                    _hex_strict(err.site),
+                    "pad": None if err.pad is None else _hex_strict(err.pad),
                     "cleanup": err.cleanup,
                     "partial": None if err.partial is None else
                     _status_dict(err.partial),
@@ -1527,15 +1552,15 @@ def run_case(inputs):
             return {"error": "StackCheckFailed",
                     "message": str(err),
                     "site": None if err.site is None else
-                    hex(err.site),
-                    "pad": None if err.pad is None else hex(err.pad),
+                    _hex_strict(err.site),
+                    "pad": None if err.pad is None else _hex_strict(err.pad),
                     "cleanup": err.cleanup,
                     "canary_checked": True}
         except Throw as err:
             return {"error": err.kind,
                     "site": None if err.site is None else
-                    hex(err.site),
-                    "pad": None if err.pad is None else hex(err.pad),
+                    _hex_strict(err.site),
+                    "pad": None if err.pad is None else _hex_strict(err.pad),
                     "cleanup": err.cleanup,
                     "canary_checked": err.pad is not None and
                     not inputs.get("canary_ok", True)}
@@ -1570,7 +1595,7 @@ def run_case(inputs):
             "relocations": RELOCATIONS,
             "cold_relocations": COLD_RELOCATIONS,
             "engine_calls": ENGINE_CALLS,
-            "pad_to_cold": {hex(k): hex(v) for k, v in
+            "pad_to_cold": {_hex_strict(k): _hex_strict(v) for k, v in
                             PAD_TO_COLD.items()},
             "caller_sites": sorted(CALLER_SITES),
         }
@@ -2101,7 +2126,7 @@ def _va2off(secs, va):
     for v, (o, f) in secs.items():
         if v <= va < v + f:
             return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def _read_va(data, secs, va, size):
@@ -2394,16 +2419,16 @@ def _lsda_legs(data, secs):
         off, length, rng, aug_len, lsda = _eh_frame_record(data, target)
         legs.append(("%s FDE record section offset 0x%x"
                      % (label, sec_off),
-                     off == sec_off, hex(off)))
+                     off == sec_off, _hex_strict(off)))
         legs.append(("%s FDE record length 0x%x" % (label, rec_len),
-                     length == rec_len, hex(length)))
+                     length == rec_len, _hex_strict(length)))
         legs.append(("%s FDE range 0x%x" % (label, rec_rng),
-                     rng == rec_rng, hex(rng)))
+                     rng == rec_rng, _hex_strict(rng)))
         legs.append(("%s FDE aug_len 4 (LSDA pointer)"
                      % label, aug_len == 4, aug_len))
         legs.append(("%s LSDA at 0x%x" % (label, lsda_va),
                      lsda == lsda_va,
-                     None if lsda is None else hex(lsda)))
+                     None if lsda is None else _hex_strict(lsda)))
         entries = _parse_lsda(data, secs, lsda_va)
         legs.append(("%s LSDA has %d call-site entries"
                      % (label, expect_entries),
@@ -2412,7 +2437,7 @@ def _lsda_legs(data, secs):
                      % label,
                      all(a == 0 for _s, _l, _p, a in entries), None))
         legs.append(("%s LSDA entry [0] has no landing pad" % label,
-                     entries[0][2] == 0, hex(entries[0][2])))
+                     entries[0][2] == 0, _hex_strict(entries[0][2])))
         if label == "main":
             pads = sorted({START + p for _s, _l, p, _a in entries
                            if p})
@@ -2438,7 +2463,7 @@ def _pad_mapping(data, secs):
         legs.append(("pad stub 0x%x -> cold 0x%x" % (stub, cold),
                      ok and target == cold and
                      COLD_START <= cold < COLD_END,
-                     hex(target)))
+                     _hex_strict(target)))
     return legs
 
 
