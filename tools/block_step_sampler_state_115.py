@@ -35,6 +35,26 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -138,7 +158,7 @@ def fixed(data, va, expect):
     if type(expect) is not str or not expect or len(expect) % 2 \
             or re.fullmatch(r'[0-9a-f]+', expect) is None:
         raise ValueError('pinned instruction must be exact lowercase hex')
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if read_va(data, va, len(expect) // 2) != _fromhex_strict(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
@@ -238,7 +258,7 @@ def bind(data, fdes):
     length, line, column = struct.unpack('<QII', read_va(data, LOCATION + 8, 16))
     if (length, line, column) != (len(SOURCE[1]), 169, 10):
         raise ValueError('Location changed')
-    if struct.unpack('<d', bytes.fromhex(FIXED[0x51d0874])[2:])[0] != 15.0:
+    if struct.unpack('<d', _fromhex_strict(FIXED[0x51d0874])[2:])[0] != 15.0:
         raise ValueError('interval constant changed')
 
     frame = frame_starts(fdes)
