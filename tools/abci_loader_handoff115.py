@@ -865,6 +865,8 @@ def expanded_projection_table(fields, copies):
             raise ValueError('expanded projection outside output')
         rows.append([label, fields[src][1], hex(source), fields[dst][1],
                      hex(destination), hex(relative), str(length)])
+    if int(rows[0][5], 16) != 0 or int(rows[-1][5], 16) + int(rows[-1][6]) != total:
+        raise ValueError('expanded projection does not cover output')
     for one, two in zip(rows, rows[1:]):
         if int(one[2], 16) + int(one[6]) != int(two[2], 16):
             raise ValueError('expanded source ranges are not contiguous')
