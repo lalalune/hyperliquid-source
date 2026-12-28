@@ -9,7 +9,7 @@ import gossip_rpc_request as oracle
 
 def digest(raw): return hashlib.sha256(raw).hexdigest()
 def main():
- p=argparse.ArgumentParser(description=__doc__)
+ p=argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
  p.add_argument('--rustc',required=True,type=Path);p.add_argument('--linker',type=Path)
  p.add_argument('--output',required=True,type=Path);p.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node')
  a=p.parse_args()
