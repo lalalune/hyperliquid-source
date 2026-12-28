@@ -1014,6 +1014,7 @@ class Model:
 
     def err(self, payload):
         self.out[0:8] = struct.pack('<Q', 1)
+        if len(payload) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         self.out[8:0x28] = payload
 
     def run(self):
@@ -1120,6 +1121,7 @@ class Model:
         self.out[0:8] = bytes(8)
         tag = self.k['ok_tag'] ^ (1 if v == 'ok_tag_swapped' else 0)
         self.out[8] = tag
+        if len(pad_bytes) != 7: raise ValueError('strict-slice-assign: value must be exactly 7 bytes')
         self.out[9:16] = pad_bytes
         ptr = HEAP_BASE + self.blk * 0x1000_0000 if self.blk is not None else (0 if v == 'empty_ptr_null' else DANGLING)
         self.out[16:40] = struct.pack('<QQQ', self.cap, ptr, len(self.items))
