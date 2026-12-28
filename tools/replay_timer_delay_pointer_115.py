@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Verify the selected node #115 replay timer f64 input pointer flow; never run the target."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -39,7 +50,7 @@ def decode_window(body, start, end):
     insns = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in insns) != end - start:
         raise ValueError(f'incomplete instruction decode for {start:#x}..{end:#x}')
-    return {i.address: i for i in insns}
+    return strict_dict_comp(((i.address), (i)) for i in (insns))
 
 
 def verify(data, authenticate=True):
@@ -139,7 +150,7 @@ def verify(data, authenticate=True):
             raise ValueError(f'expected one R_X86_64_RELATIVE relocation at {slot:#x}')
         return matches[0]
 
-    slots = {hex(slot): relocation_at(slot) for slot in (0x64e0f70, 0x64e0f78)}
+    slots = strict_dict_comp(((hex(slot)), (relocation_at(slot))) for slot in ((0x64e0f70, 0x64e0f78)))
     if slots['0x64e0f70']['addend'] != 0x15ed960:
         raise ValueError('f64-to-time conversion slot target changed')
     if slots['0x64e0f78']['addend'] != 0x162a9a0:
