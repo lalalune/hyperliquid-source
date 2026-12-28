@@ -18,6 +18,17 @@ Environment overrides (used by the unit tests):
     the default prior roots (merged tree + hl-wt-calls* worktrees).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import glob
 import hashlib
 import json
@@ -128,7 +139,7 @@ def main():
     rec = json.load(open(os.path.join(packet_dir, "records.json")))
     check(rec["packet"] == SLUG, "records packet slug")
     check(rec["base"] == "05bc2de303c05525b71e7e257426e741bc66a390", "records base hash")
-    exhibits = {e["name"]: e for e in rec["exhibits"]}
+    exhibits = strict_dict_comp(((e["name"]), (e)) for e in (rec["exhibits"]))
     check(len(exhibits) == 4, "4 exhibits in records")
 
     # 3. .rela.dyn node-slot resolution
