@@ -55,7 +55,7 @@ def committed_prior(target):
     mine = str(HERE.relative_to(ROOT))
     recorded = {}
     if (HERE / 'results.tsv').exists():
-        for line in (HERE / 'results.tsv').read_text().splitlines()[1:]:
+        for line in (HERE / 'results.tsv').read_text(encoding="utf-8").splitlines()[1:]:
             p = line.split('	')
             recorded[int(p[0], 16)] = p[2]
     out = {}
@@ -75,7 +75,7 @@ def upstream_owners(owners):
     """
     out = dict(owners)
     wave4 = ROOT / 'research/work-items/RE-009-i3910-storage-relocations-wave4/inputs.json'
-    for t in json.loads(wave4.read_text())['targets']:
+    for t in json.loads(wave4.read_text(encoding="utf-8"))['targets']:
         path = t.get('source_path', '')
         if path.startswith('research/work-items/'):
             out[t['start']] = path.split('/')[2]
@@ -185,7 +185,7 @@ def run_jem_shim(ledger, prior, owners):
             script = d / 'rebuild.py'
             if pkt == '-' or not (d / 'jem_shim.rs').is_file() or not script.is_file():
                 continue
-            text = script.read_text()
+            text = script.read_text(encoding="utf-8")
             names = [n for n in re.findall(r'--crate-name=([A-Za-z0-9_]+)', text) if n != 'jem_shim']
             cgu = re.findall(r'"codegen-units=([0-9]+)"', text)
             if len(set(names)) != 1 or len(set(cgu)) != 1 or not (d / f'{names[0]}.rs').is_file():
@@ -241,17 +241,17 @@ def report(ledger, target, prior, owners, storage):
         if result != 'equal':
             records.append(dict(start=f'{start:x}', result=result, record=ident, harness=names[harness],
                                 symbol=symbol, **base.compiled_record(ledger, start, ident)))
-    (HERE / 'results.tsv').write_text('\n'.join(rows) + '\n')
-    (HERE / 'records.jsonl').write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in records))
+    (HERE / 'results.tsv').write_text('\n'.join(rows) + '\n', encoding="utf-8")
+    (HERE / 'records.jsonl').write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in records), encoding="utf-8")
     hkeys = ('name', 'functions', 'bound', 'new_windows', 'new_equal', 'note')
     clean = lambda v: str(v).replace('\t', ' ').replace('\n', ' ')
     (HERE / 'harnesses.tsv').write_text('id\t' + '\t'.join(hkeys) + '\n' + ''.join(
-        f'{i}\t' + '\t'.join(clean(h[k]) for k in hkeys) + '\n' for i, h in enumerate(ledger.harnesses)))
+        f'{i}\t' + '\t'.join(clean(h[k]) for k in hkeys) + '\n' for i, h in enumerate(ledger.harnesses)), encoding="utf-8")
     out = {'target_sha256': unwind.SHA256, 'rustc': '1.95.0 (59807616e 2026-04-14)',
            'harnesses_attempted': len(ledger.harnesses),
            'harnesses_with_functions': sum(1 for h in ledger.harnesses if h['functions'] > 0),
            'totals': {k: dict(v) for k, v in sorted(totals.items())}}
-    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     return out
 
 
@@ -259,9 +259,9 @@ def check(target, rows=None, records=None):
     """Recheck every row against #115 without a compiler."""
     storage = storage_starts()
     if rows is None:
-        rows = [line.split('\t') for line in (HERE / 'results.tsv').read_text().splitlines()[1:]]
+        rows = [line.split('\t') for line in (HERE / 'results.tsv').read_text(encoding="utf-8").splitlines()[1:]]
     if records is None:
-        records = [json.loads(l) for l in (HERE / 'records.jsonl').read_text().splitlines() if l.strip()]
+        records = [json.loads(l) for l in (HERE / 'records.jsonl').read_text(encoding="utf-8").splitlines() if l.strip()]
     kept = {r['start']: r for r in records}
     totals, dropped, seen = defaultdict(Counter), 0, set()
     for start, packet, before, result, ident, nseen, literal, build, symbol in rows:
@@ -285,14 +285,14 @@ def check(target, rows=None, records=None):
         group = 'open' if before == '-' else 'improved'
         totals[f'{group}.{result}'].update(windows=1, fde_bytes=fde, lsda_bytes=lsda,
                                            under_8_literal_bytes=int(int(literal) < compare.WEAK))
-    saved = json.loads((HERE / 'summary.json').read_text())
+    saved = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))
     unwind.require({k: dict(v) for k, v in sorted(totals.items())} == saved['totals'], 'totals mismatch')
     return len(rows), dropped, saved['totals']
 
 
 def controls(target):
-    rows = [line.split('\t') for line in (HERE / 'results.tsv').read_text().splitlines()[1:]]
-    records = [json.loads(l) for l in (HERE / 'records.jsonl').read_text().splitlines() if l.strip()]
+    rows = [line.split('\t') for line in (HERE / 'results.tsv').read_text(encoding="utf-8").splitlines()[1:]]
+    records = [json.loads(l) for l in (HERE / 'records.jsonl').read_text(encoding="utf-8").splitlines() if l.strip()]
     equal = next(i for i, r in enumerate(rows) if r[3] == 'equal')
     cases = []
     bad = [list(r) for r in rows]
