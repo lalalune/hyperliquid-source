@@ -125,7 +125,7 @@ def build(mode):
     fn_panic, g_panic = got_slot(lambda x: x == PANIC)
     fn_add, g_add = got_slot(lambda x: x == ADD)
     registered = set(w["start"] for w in regw if RESERVE in w["label"])
-    reserve = sorted(int(x, 16) for x in json.loads((PACKET_DIR / "reserve_candidates.json").read_text()))
+    reserve = sorted(int(x, 16) for x in json.loads((PACKET_DIR / "reserve_candidates.json").read_text(encoding="utf-8")))
     assert set(reserve) <= registered, "frozen do_reserve_and_handle candidate is no longer registered"
     eh = secs[".eh_frame_hdr"]
     hb = tb[eh["offset"]:eh["offset"] + eh["size"]]
@@ -142,7 +142,7 @@ def build(mode):
                 locations.append(s)
     cand = {"fde": fdes, "reserve": reserve, "unreachable": unreachable, "location": locations,
             "got_syntax": g_syntax, "got_panic": g_panic, "got_add": g_add}
-    recs_all = json.loads((ROOT / CENSUS / "records.json").read_text())["records"]
+    recs_all = json.loads((ROOT / CENSUS / "records.json").read_text(encoding="utf-8"))["records"]
     bodies = (ROOT / CENSUS / "bodies.bin").read_bytes()
     records, placed, previous, delta, alt_fail = [], bytearray(), [], [], 0
     for ri in RECORDS:
@@ -239,13 +239,13 @@ def main(mode):
            "summary": summary, "records": records}
     if mode == "check":
         assert (PACKET_DIR / "placed.bin").read_bytes() == bytes(placed), "placed.bin drift"
-        assert json.loads((PACKET_DIR / "comparison.json").read_text()) == json.loads(json.dumps(doc)), "comparison drift"
-        assert json.loads((PACKET_DIR / "previous.json").read_text()) == previous, "previous drift"
+        assert json.loads((PACKET_DIR / "comparison.json").read_text(encoding="utf-8")) == json.loads(json.dumps(doc)), "comparison drift"
+        assert json.loads((PACKET_DIR / "previous.json").read_text(encoding="utf-8")) == previous, "previous drift"
         print(json.dumps({"status": "CHECK_PASS", "summary": summary}, indent=2))
         return
     (PACKET_DIR / "placed.bin").write_bytes(bytes(placed))
-    (PACKET_DIR / "comparison.json").write_text(json.dumps(doc, indent=2) + "\n")
-    (PACKET_DIR / "previous.json").write_text(json.dumps(previous, indent=2) + "\n")
+    (PACKET_DIR / "comparison.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (PACKET_DIR / "previous.json").write_text(json.dumps(previous, indent=2) + "\n", encoding="utf-8")
     if mode == "apply":
         reg["evidence_sha256"][PACKET_REL + "/placed.bin"] = sha(bytes(placed))
         reg["evidence_sha256"][PACKET_REL + "/comparison.json"] = sha((PACKET_DIR / "comparison.json").read_bytes())
