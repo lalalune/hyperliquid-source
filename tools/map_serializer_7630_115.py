@@ -90,8 +90,14 @@ def emit_entry(prefix, name, value, delimiter):
     # only the value itself is checked on that arm.
     if _text(value, "value") == "":
         return ""
-    return (_text(prefix, "prefix") + _text(name, "name") + "="
-            + value + _text(delimiter, "delimiter"))
+    name = _text(name, "name")
+    delimiter = _text(delimiter, "delimiter")
+    if "=" in name or (delimiter and delimiter in name) \
+            or (delimiter and delimiter in value):
+        raise ValueError(
+            "name/value would corrupt the serialized entry")
+    return (_text(prefix, "prefix") + name + "="
+            + value + delimiter)
 
 
 def serialize_map(entries, prefix="", delimiter="; ",
