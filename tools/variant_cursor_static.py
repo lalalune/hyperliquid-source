@@ -30,6 +30,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1010,7 +1030,7 @@ def decode_body(data, secs, start, end):
 
 def check_pins(name, pins, rows):
     for addr, want in pins.items():
-        require(rows.get(addr) == bytes.fromhex(want),
+        require(rows.get(addr) == _fromhex_strict(want),
                 f'{name} pin bytes changed at {addr:#x}')
 
 
@@ -1270,8 +1290,8 @@ def analyze(data, binary):
                 f"{member['name']} FDE range changed")
         for addr, want in member['pins'].items():
             raw = section_bytes(data, secs, addr,
-                                addr + len(bytes.fromhex(want)))
-            require(raw == bytes.fromhex(want),
+                                addr + len(_fromhex_strict(want)))
+            require(raw == _fromhex_strict(want),
                     f"{member['name']} signature pin bytes changed "
                     f'at {addr:#x}')
         body = section_bytes(data, secs, start, end)
