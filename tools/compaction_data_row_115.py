@@ -57,6 +57,17 @@ via 0x5fcebc0 (0x5ef72dd).  The caller appends the buffer to its output
 string after each call.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import math
 import re
 import struct
@@ -330,7 +341,7 @@ def format_row_bytes(label, metrics):
 
     # 0x5eed719..0x5eedb61 (main.txt): all 21 map::at / inlined lower_bound
     # lookups run in descending key order (21, 20, ..., 2, 1) before snprintf.
-    looked_up = {key: at(key) for key in reversed(COLUMN_KEYS)}
+    looked_up = strict_dict_comp(((key), (at(key))) for key in (reversed(COLUMN_KEYS)))
 
     # Values in format order: label, ints 1-2, size string 3,
     # doubles 4..15, int 16, double 17, int strings 18-19, doubles 20-21.
