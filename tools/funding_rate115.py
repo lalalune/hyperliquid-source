@@ -1623,19 +1623,25 @@ def constant_bits(image):
 def is_nan(bits):
     if type(bits) is not int:
         raise ValueError("is_nan requires exact int bits")
+    # Raw f64 bits are one qword, as to_float already reads them:
+    # unmasked, -1 classified finite in is_finite below and a
+    # bit above 63 changed the exponent/mantissa split here.
+    bits &= MASK[8]
     return (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1) != 0
 
 
 def is_finite(bits):
     if type(bits) is not int:
         raise ValueError("is_finite requires exact int bits")
-    return bits & ~SIGN64 <= MAX_FINITE_ABS
+    return (bits & MASK[8]) & ~SIGN64 <= MAX_FINITE_ABS
 
 
 def arith(op, a, b):
     """x86 scalar double arithmetic on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     if type(op) is not str or op not in ("add", "sub", "mul", "div") or type(a) is not int or type(b) is not int:
         raise ValueError("arith requires an exact op name and exact int bit operands")
+    a &= MASK[8]
+    b &= MASK[8]
     if is_nan(a):
         return a | QUIET
     if is_nan(b):
@@ -1658,12 +1664,16 @@ def smin(a, b):
     """minsd a, b: a when a < b, otherwise b (NaN and equal zeros give b)."""
     if type(a) is not int or type(b) is not int:
         raise ValueError("smin requires exact int bit operands")
+    a &= MASK[8]
+    b &= MASK[8]
     return a if to_float(a) < to_float(b) else b
 
 
 def smax(a, b):
     if type(a) is not int or type(b) is not int:
         raise ValueError("smax requires exact int bit operands")
+    a &= MASK[8]
+    b &= MASK[8]
     return a if to_float(a) > to_float(b) else b
 
 
