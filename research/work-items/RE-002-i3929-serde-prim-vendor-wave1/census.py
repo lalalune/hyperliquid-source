@@ -213,7 +213,7 @@ def load_occupied_intervals(include_work_items: bool = True):
             if p.parent.name == HERE.name or p.name == "licenses.json":
                 continue
             try:
-                d = json.loads(p.read_text())
+                d = json.loads(p.read_text(encoding="utf-8"))
             except Exception:
                 continue
             rows = None
@@ -530,7 +530,7 @@ def generate(build_root: Path):
 def verify(rebuild: bool = False):
     data = (ROOT / TARGET).read_bytes()
     require(sha(data) == TARGET_SHA256, "Target binary SHA-256 mismatch")
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     require(doc["target_sha256"] == TARGET_SHA256, "census.json target_sha256 mismatch")
     require(sha(bodies) == doc["bodies_sha256"], "bodies.bin SHA-256 mismatch")
