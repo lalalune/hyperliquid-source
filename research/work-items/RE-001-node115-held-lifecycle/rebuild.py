@@ -222,7 +222,7 @@ def run(out):
                   ROOT/"src/node115-base/src/lock_id/held.rs", ROOT/"src/node115-base/src/lock_id/snapshot.rs"]},
                   lookup_aliases=aliases,windows=records)
     (out/"bodies.bin").write_bytes(data)
-    (out/"comparison.json").write_text(json.dumps(result,indent=2)+"\n")
+    (out/"comparison.json").write_text(json.dumps(result,indent=2)+"\n", encoding="utf-8")
     for r in records:
         print(f'{r["role"]:10} {r["start"]:#x} {r["raw_equal"]}/{r["end"]-r["start"]} raw; {r["comparable"]}/{r["comparable"]} outside source relocations')
 
