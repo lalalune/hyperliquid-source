@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-002: digest-bound node115 XCR0 probe leaf 0x5cae3e0 and its refresh-helper branch."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -160,7 +171,7 @@ def call_census(data):
 def analyze(data):
     if type(data) not in (bytes,bytearray):
         raise ValueError('analyze requires exact image bytes')
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     owners=[]
     for role,(a,b,sha) in OWNERS.items():
         if (a,b) not in fdes:
