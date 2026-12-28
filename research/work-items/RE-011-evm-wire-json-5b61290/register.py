@@ -21,6 +21,6 @@ if __name__ == "__main__":
         shard = ROOT / path
         obj = json.loads(shard.read_bytes())
         obj["windows"].extend(w for w in rows if ("dependency" in w) == dep)
-        shard.write_text(json.dumps(obj, **(compact if dep else dict(indent=2))) + "\n")
+        shard.write_text(json.dumps(obj, **(compact if dep else dict(indent=2))) + "\n", encoding="utf-8")
     doc["windows"] = [w for w in doc["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
-    index.write_text(json.dumps(doc, ensure_ascii=False, **compact) + "\n")
+    index.write_text(json.dumps(doc, ensure_ascii=False, **compact) + "\n", encoding="utf-8")
