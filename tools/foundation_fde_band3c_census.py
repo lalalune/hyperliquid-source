@@ -1,5 +1,46 @@
 #!/usr/bin/env python3
 """Re-derive the node #115 FDE census for .text starts in band 3c."""
+
+
+def strict_max(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key > best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_max() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_max() extremal key is tied: {best_key!r}")
+    return best
+
+
+def strict_min(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key < best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_min() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_min() extremal key is tied: {best_key!r}")
+    return best
+
 import argparse
 import hashlib
 import json
@@ -305,7 +346,7 @@ def derive(target):
         raw_frame_lines.append('fde=%s cie=%s range=%s..%s bytes=%d fde_raw=%s' %
                                (hex(fde['fde']), hex(fde['cie']), hex(start), hex(end),
                                 len(fde_raw), fde_raw.hex()))
-    smallest = min(evidence_rows, key=lambda row: (row['body_size'], int(row['start'], 16)))
+    smallest = strict_min((evidence_rows), key=(lambda row: (row['body_size'], int(row['start'], 16))))
     start, end = int(smallest['start'], 16), int(smallest['end'], 16)
     window_bytes = min(16, end - start)
     offset = text['offset'] + start - text['address']
