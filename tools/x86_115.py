@@ -579,6 +579,15 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and not (opsize or rep or repne) \
+                and window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 in (2, 3):
+            # LDMXCSR m32 (0F AE /2) / STMXCSR m32 (/3): memory-only
+            # group-15 forms; the mod=3 encodings are other instructions
+            # and stay undecodable, like the other group-15 forms here.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("mxcsr register operand at %#x" % va)
+            return finish("ldmxcsr" if reg & 7 == 2 else "stmxcsr", rm, w=4)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -847,6 +856,7 @@ class Machine:
         self.keep_rdx = False
         self.step_limit = STEP_LIMIT
         self.xmm_result = None
+        self.mxcsr = 0x1F80  # power-on MXCSR: all SSE exceptions masked
 
     def read_code(self, va, count):
         offset = self.image.offset(va)
@@ -1392,6 +1402,13 @@ class Machine:
                         break
                     if row.target == 2 and self.zf:
                         break
+        elif op == "ldmxcsr":
+            value = self.get(row.a, 4)
+            if value >> 16:
+                raise Halt("reserved MXCSR bits set at %#x" % row.va)
+            self.mxcsr = value
+        elif op == "stmxcsr":
+            self.put(row.a, 4, self.mxcsr)
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
