@@ -139,7 +139,7 @@ def record_bytes(data, section, address):
 
 
 def _read_row(line):
-    match = _ROW.match(line)
+    match = _ROW.fullmatch(line)
     if not match or len(match.group(1)) > 8:
         raise AssertionError('malformed objdump row: %r' % line)
     address_text = match.group(2)
@@ -156,7 +156,7 @@ def _read_row(line):
     if mnemonic in _PREFIXES and len(fields) == 2:
         fields = re.split(r'\t| +', fields[1], maxsplit=1)
         mnemonic = fields[0]
-    if not _MNEMONIC.match(mnemonic):
+    if not _MNEMONIC.fullmatch(mnemonic):
         raise AssertionError('malformed objdump mnemonic: %r' % line)
     if len(fields) == 2 and (not fields[1] or fields[1] != fields[1].strip()
                              or '\t' in fields[1]):
@@ -190,7 +190,7 @@ def objdump_rows(text):
     rows = []
     for line in text.splitlines():
         if (not line or line.startswith('Disassembly of section ')
-                or _LABEL.match(line) or 'file format elf64-x86-64' in line):
+                or _LABEL.fullmatch(line) or 'file format elf64-x86-64' in line):
             continue
         rows.append(_read_row(line))
     yield from _checked_rows(rows)
@@ -221,7 +221,7 @@ def _read_objdump_output(text, start, end, display_path=None, text_address=None)
     if index < len(lines) and lines[index] == '':
         index += 1
     if index >= len(lines) or (banners and lines[index] not in banners) or (
-            not banners and not re.match(r'^\S+:(?:\t|     )file format elf64-x86-64$',
+            not banners and not re.fullmatch(r'^\S+:(?:\t|     )file format elf64-x86-64$',
                                          lines[index])):
         raise AssertionError('objdump banner does not name the target')
     index += 1
@@ -232,7 +232,7 @@ def _read_objdump_output(text, start, end, display_path=None, text_address=None)
     index += 1
     while index < len(lines) and lines[index] == '':
         index += 1
-    label = _LABEL.match(lines[index]) if index < len(lines) else None
+    label = _LABEL.fullmatch(lines[index]) if index < len(lines) else None
     if not label:
         raise AssertionError('objdump output has no section label')
     label_address, symbol = int(label.group(1), 16), label.group(2)
@@ -312,7 +312,7 @@ def derive(target):
     prologue = data[offset:offset + window_bytes]
     window_output, _, _ = disassemble(target, start, min(end, start + 64))
     version_line = run([shutil.which('objdump') or 'objdump', '--version']).splitlines()[0]
-    if not _OBJDUMP_VERSION.match(version_line):
+    if not _OBJDUMP_VERSION.fullmatch(version_line):
         raise AssertionError('unrecognised objdump version banner: %r' % version_line)
     evidence = {
         'packet': PACKET_NAME, 'target': 'node115', 'target_size': TARGET_SIZE,
@@ -417,10 +417,10 @@ def _read_tools(text):
     if not isinstance(tools, dict) or set(tools) != {
             'python', 'objdump_version', 'objdump_invocation', 'parser'}:
         raise AssertionError('missing or invalid analysis tool identity')
-    if not isinstance(tools['python'], str) or not _PYTHON_VERSION.match(tools['python']):
+    if not isinstance(tools['python'], str) or not _PYTHON_VERSION.fullmatch(tools['python']):
         raise AssertionError('invalid recorded Python version: %r' % (tools['python'],))
     if (not isinstance(tools['objdump_version'], str)
-            or not _OBJDUMP_VERSION.match(tools['objdump_version'])):
+            or not _OBJDUMP_VERSION.fullmatch(tools['objdump_version'])):
         raise AssertionError('invalid recorded objdump version: %r' % (tools['objdump_version'],))
     if tools['objdump_invocation'] != _TOOLS_INVOCATION or tools['parser'] != _TOOLS_PARSER:
         raise AssertionError('missing or invalid analysis tool identity')
@@ -431,7 +431,7 @@ def verify_window(packet, evidence):
     text = (Path(packet) / 'window.txt').read_text(encoding='utf-8')
     smallest = evidence['smallest']
     for key in ('start', 'end'):
-        if not isinstance(smallest[key], str) or not _HEX_ID.match(smallest[key]):
+        if not isinstance(smallest[key], str) or not _HEX_ID.fullmatch(smallest[key]):
             raise AssertionError('window smallest %s is not canonical hex' % key)
     prologue = smallest['prologue_hex']
     if (not isinstance(prologue, str) or len(prologue) % 2
@@ -447,7 +447,7 @@ def verify_window(packet, evidence):
     start, end = int(smallest['start'], 16), int(smallest['end'], 16)
     window_end = min(end, start + 64)
     text_address = None
-    if isinstance(evidence.get('text'), dict) and _HEX_ID.match(
+    if isinstance(evidence.get('text'), dict) and _HEX_ID.fullmatch(
             str(evidence['text'].get('address', ''))):
         text_address = int(evidence['text']['address'], 16)
     rows = _read_objdump_output(text[len(header):], start, window_end,
