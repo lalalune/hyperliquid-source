@@ -1,10 +1,21 @@
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from exchange_freeze_115 import *
 import capstone,struct
 b=TARGET.read_bytes();assert len(b)==105896032 and hashlib.sha256(b).hexdigest()==SHA;i=cpu.Image(b);cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True
 owners=[];starts={}
 for which,c in enumerate(CASES):
  a,end=c['start'],c['end'];assert i.fde_of(c['entry'])==(a,end);body=b[i.file_offset(a):i.file_offset(end)];decoded=list(cs.disasm(body,a));assert sum(x.size for x in decoded)==end-a
- starts.update({x.address:x for x in decoded});assert b[i.file_offset(c['entry']-4):i.file_offset(c['entry'])]==bytes.fromhex('4c8b7e28')
+ starts.update(strict_dict_comp(((x.address), (x)) for x in (decoded)));assert b[i.file_offset(c['entry']-4):i.file_offset(c['entry'])]==bytes.fromhex('4c8b7e28')
  cold=[]
  for va in c['cold']:
   rows=list(cs.disasm(b[i.file_offset(va):i.file_offset(va)+25],va));lea=rows[1];assert lea.mnemonic=='lea' and lea.operands[0].reg==capstone.x86.X86_REG_RDX
