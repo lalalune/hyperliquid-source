@@ -47,7 +47,7 @@ the modelled domain. What f0/f2/f3 denote in the caller's
 terms is not modelled; only the arithmetic above is.
 """
 
-MASK = (1 << 64) - 1
+MASK = (1 << 64) - 1  # informational; arithmetic pins the literal mask
 
 
 def _word(name, value):
@@ -57,7 +57,7 @@ def _word(name, value):
     # (e.g. an f3 of 8 reading as the empty descriptor 0).
     if type(value) is not int:
         raise ValueError("%s is not a u64 word: %r" % (name, value))
-    return value & MASK
+    return value & ((1 << 64) - 1)
 
 
 class _LazyKeys:
@@ -83,7 +83,7 @@ def _search_from_zero(keys, length, key):
         while True:
             saved = lo
             half = size >> 1
-            lo = (lo + half) & MASK
+            lo = (lo + half) & ((1 << 64) - 1)
             if keys[lo] > key:
                 lo = saved
             size -= half
@@ -93,7 +93,7 @@ def _search_from_zero(keys, length, key):
     if elem == key:
         return (0, lo)
     if elem < key:
-        lo = (lo + 1) & MASK
+        lo = (lo + 1) & ((1 << 64) - 1)
     return (1, lo)
 
 
@@ -106,7 +106,7 @@ def _search_from_base(keys, base, length, key):
         while True:
             saved = lo
             half = size >> 1
-            lo = (lo + half) & MASK
+            lo = (lo + half) & ((1 << 64) - 1)
             if keys[base + lo] > key:
                 lo = saved
             size -= half
@@ -116,7 +116,7 @@ def _search_from_base(keys, base, length, key):
     if elem == key:
         return (0, lo)
     if elem < key:
-        lo = (lo + 1) & MASK
+        lo = (lo + 1) & ((1 << 64) - 1)
     return (1, lo)
 
 
@@ -141,7 +141,7 @@ def two_run_search(f0, f2, f3, keys, key):
     if type(keys) is not list and type(keys) is not tuple:
         raise ValueError("keys must be an exact list/tuple: %r" % (keys,))
     keys = _LazyKeys(keys)
-    start = (f2 - f0) & MASK if f2 >= f0 else f2
+    start = (f2 - f0) & ((1 << 64) - 1) if f2 >= f0 else f2
     # Run A is [start, start + skip) with skip = f0 - start, so it
     # ends at f0. A head word past 2*f0 spells start > f0: run A
     # would run backwards from past the ring end, and the wrapped
@@ -154,7 +154,7 @@ def two_run_search(f0, f2, f3, keys, key):
     if start > f0:
         raise ValueError(
             "descriptor start %d past ring end %d" % (start, f0))
-    skip = (f0 - start) & MASK
+    skip = (f0 - start) & ((1 << 64) - 1)
     if f3 <= skip:
         return _search_from_base(keys, start, f3, key)
     len1 = f3 - skip
@@ -166,4 +166,4 @@ def two_run_search(f0, f2, f3, keys, key):
             return (1, 0)
         return _search_from_base(keys, start, skip, key)
     flag, index = _search_from_zero(keys, len1, key)
-    return (flag, (skip + index) & MASK)
+    return (flag, (skip + index) & ((1 << 64) - 1))
