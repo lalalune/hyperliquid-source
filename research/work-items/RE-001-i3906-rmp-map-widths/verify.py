@@ -110,7 +110,7 @@ check(relative[slot] == 0x635de30, "allocator")
 def build(source, mode):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=4", "-Cllvm-args=-inline-threshold=225", "-Csave-temps", *(["--cfg",mode] if mode else []),"probe.rs"], check=True, cwd=tmp)
@@ -156,7 +156,7 @@ cases = [
     (0x3022ec0, 112, 0x658d1c, 0x392e1f0, 0x3055b50, [0x3056801, 0x3056810, 0x3056822]),
     (0x3023290, 96, 0x658d8c, 0x392d320, 0x30c11b0, [0x30c1e61, 0x30c1e70, 0x30c1e82]),
 ]
-source = (here/"probe.rs").read_text()
+source = (here/"probe.rs").read_text(encoding="utf-8")
 io = 0x3025e80
 compiled = {}
 for s,width,table,tree,caller,sites in cases:
