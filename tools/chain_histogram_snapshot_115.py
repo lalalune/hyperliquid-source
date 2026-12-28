@@ -253,6 +253,8 @@ class Histogram:
         return self.percentile(50.0)
 
     def percentile(self, p):
+        if type(p) not in (int, float) or p != p or p in (float("inf"), float("-inf")) or not 0 <= p <= 100:
+            raise ValueError("percentile must be a finite number in [0, 100]")
         if not self.count:
             return 0.0
         # 0x606b260: walk all 109 buckets (empty included) wrapping
