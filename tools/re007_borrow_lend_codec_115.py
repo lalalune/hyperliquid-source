@@ -144,9 +144,11 @@ class Image:
     def relative_addends(self, wanted):
         if type(wanted) not in (set, frozenset) or any(type(w) is not int or not 0 <= w <= MASK for w in wanted):
             raise Reject('relocation lookup requires a set of u64 offsets')
-        out = {}
         base, size = self.rela['offset'], self.rela['size']
-        for pos in range(base, base + size - size % 24, 24):
+        if type(base) is not int or type(size) is not int or base < 0 or size < 0 or size % 24 or base + size > len(self.data):
+            raise Reject('truncated .rela.dyn section')
+        out = {}
+        for pos in range(base, base + size, 24):
             r_off, r_info, r_add = struct.unpack_from('<QQq', self.data, pos)
             if r_off in wanted and (r_info & 0xffffffff) == 8:
                 if r_off in out:
