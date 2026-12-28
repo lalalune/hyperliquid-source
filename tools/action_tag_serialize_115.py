@@ -15,6 +15,17 @@ a payload pointer and one per-variant serializer call.  This tool:
 
 Only Python and the shared ELF/FDE parsers are used.  The node binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -145,7 +156,7 @@ class Image:
             raise ValueError('image requires exact bytes data, list secs and dict fdes')
         self.data = data
         self.secs = secs if secs is not None else [s for s in sections(data) if s['type'] != 8 and s['address']]
-        self.fdes = fdes if fdes is not None else {r['start']: r for r in fde_extents(data)[1]}
+        self.fdes = fdes if fdes is not None else strict_dict_comp(((r['start']), (r)) for r in (fde_extents(data)[1]))
 
     def patched(self, va, new):
         _require_fields(self, "data", "secs", "fdes")
