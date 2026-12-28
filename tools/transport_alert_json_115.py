@@ -105,6 +105,8 @@ def spec_grow_target(vec, length, add):
 
 
 def spec_decimal(value, flags=frozenset()):
+    if type(value) is not int or not 0 <= value <= U64:
+        raise ValueError('decimal value must be an exact u64 integer')
     text = str(value).encode()
     return text.rjust(20, b"0") if "zero_pad" in flags else text
 
