@@ -146,17 +146,17 @@ def _is_null_qword(value):
 
 
 def _u64(value):
-    if type(value) is not int:
-        raise ValueError("key must be an exact integer")
-    return value & MASK64
+    if type(value) is not int or not 0 <= value <= MASK64:
+        raise ValueError("key must be an exact integer in native width")
+    return value
 
 
 def _exact_count(value, name):
     # Bucket/element counts are qwords: bool/float spellings
     # never alias, wide values wrap.
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & MASK64
+    if type(value) is not int or not 0 <= value <= MASK64:
+        raise ValueError("%s must be an exact integer in native width" % name)
+    return value
 
 
 def _exact_factor(value):
