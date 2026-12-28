@@ -356,6 +356,49 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x03 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] in (0x08, 0x28, 0x48) and window[pos + 3] == 0x51:
+        # AVX512DQ VRANGESS, the unmasked EVEX
+        # scalar register-source form
+        # (EVEX.LIG.66.0F3A.W0 51 /r ib, pp=66,
+        # m-mmmm=0F3A; P1 masked with 0x87 equals
+        # 0x05 fixes W=0, EVEX.U=1 and pp=66 while
+        # EVEX.vvvv carries src1 inverted, P2 in
+        # (0x08, 0x28, 0x48) fixes z=0, EVEX.b=0,
+        # EVEX.V'=1 (src1 in xmm0-15), aaa=0 and
+        # L'L=00/01/10, L'L being ignored (LIG)):
+        # dest is the ModRM reg field, src2 the
+        # r/m field, an xmm register, followed by
+        # imm8; cc packs imm8 in the low byte and
+        # the src1 xmm index above it. Registers
+        # above xmm15 (EVEX.R/R' or B/X extension,
+        # or EVEX.V'=0 for src1) are rejected, as
+        # only xmm0-15 are modelled. Masked,
+        # memory-source (m32), EVEX.b SAE, W=1
+        # (vrangesd), opcode 50 (vrangeps) and
+        # xmm16-31 forms execute natively as
+        # separate variants; pp other than 66,
+        # m-mmmm 00/0F, L'L=11, z without a mask,
+        # EVEX.U=0, and a legacy prefix or REX
+        # before EVEX are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or mod != 3:
+            raise EvidenceError("vrangess register at %#x" % va)
+        src2 = rm | evex_b | (evex_x << 1)
+        if src2 > 15:
+            raise EvidenceError("vrangess register at %#x" % va)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vrangess", ("x", dest), ("x", src2), 16,
+                      cc=imm8 | (src1 << 8))
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1486,74 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrangess":
+            # AVX512DQ VRANGESS (EVEX.LIG.66.0F3A.W0
+            # 51 /r ib, unmasked scalar): on the low
+            # f32 lane, imm8[1:0] selects signed
+            # min, signed max, min magnitude, or
+            # max magnitude of src1 (xmm in cc >> 8,
+            # EVEX.vvvv) and src2 (row.b); ties go
+            # to the negative operand for min and
+            # min-magnitude, the positive for max
+            # and max-magnitude (native-verified).
+            # imm8[3:2] then sets the result sign:
+            # 0 = sign of src1, 1 = keep selected
+            # sign, 2 = positive, 3 = negative;
+            # imm8[7:4] is ignored. An SNaN in
+            # either source (src1 first) is quieted
+            # with sign preserved and sign control
+            # not applied; a lone QNaN yields the
+            # other operand, two QNaNs yield src1,
+            # both then sign-controlled. Dest
+            # bits 127:32 are copied from src1.
+            # Sources are read before dest is
+            # written.
+            imm8 = row.cc & 0xFF
+            src1 = self.xmm[(row.cc >> 8) & 15]
+            a = src1 & 0xFFFFFFFF
+            b = self.xmm[row.b[1]] & 0xFFFFFFFF
+            a_nan = a & 0x7F800000 == 0x7F800000 and a & 0x7FFFFF
+            b_nan = b & 0x7F800000 == 0x7F800000 and b & 0x7FFFFF
+            a_snan = a_nan and not a & 0x400000
+            b_snan = b_nan and not b & 0x400000
+            if a_snan or b_snan:
+                lane_bits = (a if a_snan else b) | 0x400000
+            else:
+                if a_nan and b_nan:
+                    chosen = a
+                elif a_nan:
+                    chosen = b
+                elif b_nan:
+                    chosen = a
+                else:
+                    av = struct.unpack("<f", struct.pack("<I", a))[0]
+                    bv = struct.unpack("<f", struct.pack("<I", b))[0]
+                    mode = imm8 & 3
+                    if mode == 0:
+                        take_a = av < bv or (av == bv and a >= b)
+                    elif mode == 1:
+                        take_a = av > bv or (av == bv and a <= b)
+                    elif mode == 2:
+                        take_a = (abs(av) < abs(bv) or
+                                  (abs(av) == abs(bv) and
+                                   (av < bv or (av == bv and a >> 31))))
+                    else:
+                        take_a = (abs(av) > abs(bv) or
+                                  (abs(av) == abs(bv) and
+                                   (av > bv or (av == bv and not a >> 31))))
+                    chosen = a if take_a else b
+                sign_ctrl = (imm8 >> 2) & 3
+                if sign_ctrl == 0:
+                    sign = a & 0x80000000
+                elif sign_ctrl == 1:
+                    sign = chosen & 0x80000000
+                elif sign_ctrl == 2:
+                    sign = 0
+                else:
+                    sign = 0x80000000
+                lane_bits = (chosen & 0x7FFFFFFF) | sign
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFF) | lane_bits
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
