@@ -305,8 +305,23 @@ def json_str(buf, pos):
         if c < 0x20:
             return ('err', 'ctrl', i)
         if c != 0x5c:
-            out.append(c)
-            i += 1
+            if c < 0x80:
+                out.append(c)
+                i += 1
+                continue
+            # Raw bytes >= 0x80 were appended unchecked, so a
+            # lone 0xff spelled JSON string text that is not
+            # UTF-8 at all. Validate the whole sequence.
+            width = 2 if 0xC2 <= c <= 0xDF else 3 if c <= 0xEF else 4 if c <= 0xF4 else 0
+            seq = buf[i:i + width] if width else b""
+            try:
+                seq.decode("utf-8")
+            except UnicodeDecodeError:
+                return ('err', 'unicode', i)
+            if not width or len(seq) < width:
+                return ('err', 'unicode', i)
+            out += seq
+            i += width
             continue
         owned = True
         if i + 1 >= n:
