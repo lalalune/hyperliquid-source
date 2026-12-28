@@ -162,10 +162,14 @@ def _range_num(x):
 def parse_range_value(v):
     """Return (start, end) ints from a range value, or None."""
     if isinstance(v, str) and ".." in v:
-        a, b = v.split("..")
-        return (int(a, 16), int(b, 16))
+        parts = v.split("..")
+        if len(parts) != 2:
+            return None
+        a, b = int(parts[0], 16), int(parts[1], 16)
+        return (a, b) if a <= b else None
     if isinstance(v, list) and len(v) == 2:
-        return (_range_num(v[0]), _range_num(v[1]))
+        a, b = _range_num(v[0]), _range_num(v[1])
+        return (a, b) if a <= b else None
     return None
 
 
