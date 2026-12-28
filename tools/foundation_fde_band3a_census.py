@@ -23,6 +23,26 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -398,7 +418,7 @@ def parse_objdump(output, start, end=None):
                            for char in mnemonic)):
                 raise AssertionError('malformed objdump output')
             instructions += 1
-        raw = bytes.fromhex(''.join(fields))
+        raw = _fromhex_strict(''.join(fields))
         decoded.extend(raw)
         cursor += len(raw)
         seen_row = True
@@ -566,7 +586,7 @@ def prologue_bytes(target, offset, address, start, count):
 def validate_window(saved, smallest):
     start, _end = _validate_record(smallest)
     address, offset, _size = text_section(TARGET)
-    expected = bytes.fromhex(''.join(
+    expected = _fromhex_strict(''.join(
         prologue_bytes(TARGET, offset, address, start, 6)))
     try:
         _count, decoded = parse_objdump(saved, start)
