@@ -200,8 +200,8 @@ def main():
     text = render(rows)
     path = HERE / "records.tsv"
     if "--write" in sys.argv:
-        path.write_text(text)
-    elif path.read_text() != text:
+        path.write_text(text, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != text:
         raise SystemExit("records.tsv differs from the derived rows")
     by = {}
     for row in rows:
