@@ -21,6 +21,31 @@ import pathlib
 import re
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2778,14 +2803,14 @@ def scan_callers(image):
             continue
         target = base + at + 5 + struct.unpack_from("<i", text, at + 1)[0]
         if target in direct:
-            rows.append(("direct", base + at, "call" if text[at] == 0xE8 else "jmp", hex(target)))
+            rows.append(("direct", base + at, "call" if text[at] == 0xE8 else "jmp", _hex_strict(target)))
     for match in re.finditer(rb"\xff\x15", text):
         at = match.start()
         if at + 6 > len(text):
             continue
         slot = base + at + 6 + struct.unpack_from("<i", text, at + 2)[0]
         if slot in slots:
-            rows.append(("slot", base + at, slots[slot], hex(slot)))
+            rows.append(("slot", base + at, slots[slot], _hex_strict(slot)))
     out = []
     for kind, site, what, target in sorted(rows):
         try:
@@ -2793,7 +2818,7 @@ def scan_callers(image):
             home = "%#x..%#x" % (low, high)
         except EvidenceError:
             home = "none"
-        out.append((kind, hex(site), what, target, home))
+        out.append((kind, _hex_strict(site), what, target, home))
     return out
 
 
@@ -2807,11 +2832,11 @@ def render(result, image):
     rows = []
     for target in sorted(SCOPE):
         low, high, all_rows, hit = result["functions"][target]
-        rows.append((hex(target), hex(high), high - low, len(all_rows), len(hit), SCOPE[target][0], SCOPE[target][2]))
+        rows.append((_hex_strict(target), _hex_strict(high), high - low, len(all_rows), len(hit), SCOPE[target][0], SCOPE[target][2]))
     files["functions.tsv"] = tsv(("function", "end", "bytes", "instructions", "reached_instructions", "name", "role"), rows)
-    files["stubs.tsv"] = tsv(("target", "kind", "contract"), [(hex(a), b, c) for a, b, c in CONTRACTS])
+    files["stubs.tsv"] = tsv(("target", "kind", "contract"), [(_hex_strict(a), b, c) for a, b, c in CONTRACTS])
     files["gates.tsv"] = tsv(("function", "site", "kind", "expected", "rule"),
-                             [(hex(r[0]), hex(r[1]), r[2], hex(r[3]) if isinstance(r[3], int) else r[3], r[4]) for r, _ in result["pins"]])
+                             [(_hex_strict(r[0]), _hex_strict(r[1]), r[2], _hex_strict(r[3]) if isinstance(r[3], int) else r[3], r[4]) for r, _ in result["pins"]])
     rows = []
     for target in sorted(SCOPE):
         counts = collections.Counter()
@@ -2820,17 +2845,17 @@ def render(result, image):
                 if operand and operand[0] == "m" and operand[1] not in (None, RSP) and operand[4] < 0x400:
                     counts[operand[4]] += 1
         for disp in sorted(counts):
-            rows.append((hex(target), hex(disp), counts[disp], FIELD_NAMES.get(target, {}).get(disp, "")))
+            rows.append((_hex_strict(target), _hex_strict(disp), counts[disp], FIELD_NAMES.get(target, {}).get(disp, "")))
     files["layouts.tsv"] = tsv(("function", "displacement", "rows", "name"), rows)
     files["callers.tsv"] = tsv(("kind", "site", "what", "target", "containing_fde"), scan_callers(image))
     relative = image.relative()
     slot_rows = []
     for slot in (SLOT_STAKES, SLOT_SIGNER, SLOT_VERIFY):
         low, high = image.fde(relative[slot])
-        slot_rows.append((hex(slot), "R_X86_64_RELATIVE", hex(relative[slot]), "%#x..%#x" % (low, high), high - low))
+        slot_rows.append((_hex_strict(slot), "R_X86_64_RELATIVE", _hex_strict(relative[slot]), "%#x..%#x" % (low, high), high - low))
     files["slots.tsv"] = tsv(("slot", "relocation", "target", "fde", "bytes"), slot_rows)
     files["cases.tsv"] = tsv(("entry", "index", "class", "set", "size", "order", "return", "out_sha256_12", "events"), result["sample"])
-    files["mutations.tsv"] = tsv(("function", "row", "kind", "result", "witness"), [(hex(f), hex(v), k, r, w) for f, v, k, r, w in result["mutants"]])
+    files["mutations.tsv"] = tsv(("function", "row", "kind", "result", "witness"), [(_hex_strict(f), _hex_strict(v), k, r, w) for f, v, k, r, w in result["mutants"]])
     files["flaws.tsv"] = tsv(("flaw", "detected", "first_case"), [(f, "yes" if d else "NO", w) for f, d, w in result["flaws"]])
     controls = [(name, "yes" if ok else "NO") for name, ok in result["ranges"]]
     controls += [("%s: %s, case %d" % (entry, label, index), "yes" if ok else "NO") for entry, label, index, ok in result["corrupt"]]
