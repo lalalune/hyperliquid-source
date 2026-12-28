@@ -176,7 +176,7 @@ def parse_key_length(buf, pos):
     u32 varint at pos (limit pos + 5). Returns None on a
     decode failure.
     """
-    if pos >= len(buf):
+    if pos < 0 or pos >= len(buf):
         return None
     first = buf[pos]
     if first < 0x80:
@@ -366,7 +366,7 @@ def parse_length_prefix(buffer, pos):
     """The validate window's length parse: one byte < 0x80,
     else the varint32 decoder (0x61bd4f0). Returns
     (length, payload_start) or None."""
-    if pos >= len(buffer):
+    if pos < 0 or pos >= len(buffer):
         return None
     first = buffer[pos]
     if first < 0x80:
