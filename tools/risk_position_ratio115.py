@@ -375,6 +375,14 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not rex and window[pos] in (0x7C, 0x7D, 0xD0)
+            and ((repne and not rep and not opsize)
+                 or (opsize and not rep and not repne))):
+        suffix = "pd" if opsize else "ps"
+        stem = {0x7C: "hadd", 0x7D: "hsub", 0xD0: "addsub"}[window[pos]]
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish(stem + suffix, ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1165,6 +1173,36 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("haddps", "haddpd", "hsubps", "hsubpd",
+                    "addsubps", "addsubpd"):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            dst = self.xmm[row.a[1]]
+            if op.endswith("ps"):
+                fmt, size = "<f", 4
+                unpack = lambda v, i: struct.unpack(
+                    fmt, struct.pack("<I", (v >> (32 * i)) & 0xFFFFFFFF))[0]
+                pack_lane = lambda x: struct.unpack(
+                    "<I", struct.pack(fmt, x))[0]
+            else:
+                fmt, size = "<d", 8
+                unpack = lambda v, i: struct.unpack(
+                    fmt, struct.pack("<Q", (v >> (64 * i)) & 0xFFFFFFFFFFFFFFFF))[0]
+                pack_lane = lambda x: struct.unpack(
+                    "<Q", struct.pack(fmt, x))[0]
+            a = [unpack(dst, i) for i in range(16 // size)]
+            b = [unpack(src, i) for i in range(16 // size)]
+            if op.startswith("hadd"):
+                out = [a[0] + a[1], b[0] + b[1]] if size == 8 else [
+                    a[0] + a[1], a[2] + a[3], b[0] + b[1], b[2] + b[3]]
+            elif op.startswith("hsub"):
+                out = [a[0] - a[1], b[0] - b[1]] if size == 8 else [
+                    a[0] - a[1], a[2] - a[3], b[0] - b[1], b[2] - b[3]]
+            else:
+                out = [a[i] - b[i] if i % 2 == 0 else a[i] + b[i]
+                       for i in range(len(a))]
+            self.xmm[row.a[1]] = sum(
+                pack_lane(x) << (8 * size * i) for i, x in enumerate(out))
         else:
             self.step_vector(row, op)
         return row.next
