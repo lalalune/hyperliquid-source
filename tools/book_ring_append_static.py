@@ -225,6 +225,10 @@ def append_index(head, length, capacity):
     """The pinned slot rule: (head + length) reduced by one conditional
     subtraction of capacity.  Valid because the grow step guarantees
     length < capacity and head < capacity at the store."""
+    if (type(head) is not int or type(length) is not int
+            or type(capacity) is not int or capacity <= 0
+            or not 0 <= head < capacity or not 0 <= length < capacity):
+        raise ValueError('append_index requires 0 <= head,length < capacity')
     total = head + length
     return total - capacity if total >= capacity else total
 
