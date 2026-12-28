@@ -59,6 +59,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 SLUG = 'RE-001-node115-lu-timeout-handler'
 TOOL = Path(__file__).resolve()
@@ -1219,7 +1239,7 @@ def _hex_exhibit(raw, what="handler.hex"):
     if not re.fullmatch(r"[0-9a-f]+\n", text):
         raise ValueError(
             "%s is not one line of lowercase unspaced hex" % what)
-    claimed = bytes.fromhex(text[:-1])
+    claimed = _fromhex_strict(text[:-1])
     if len(claimed) != BODY_HI - BODY_LO:
         raise ValueError("%s length is not exact" % what)
     return claimed
@@ -1400,7 +1420,7 @@ def _check_packet(packet, hex_path=None, records_path=None):
     for va, needle, name in NEEDLES:
         off = va - BODY_LO
         _require(claimed[off:off + len(needle) // 2]
-                 == bytes.fromhex(needle),
+                 == _fromhex_strict(needle),
                  "handler.hex missing %s at body offset %s"
                  % (name, hex(off)))
     _require(hashlib.sha256(claimed).hexdigest() == BODY_SHA,
