@@ -2337,6 +2337,8 @@ def round_plus_one(block, flaws=()):
     _pinned('M64', 18446744073709551615)
     first, second = (block["t2"], block["t1"]) if "selector_swapped" in flaws else (block["t1"], block["t2"])
     value = first if block["a"] == SENT else second
+    if type(value) is not int or not 0 <= value <= M64:
+        raise ValueError("round must be an exact u64")
     if "no_increment" in flaws:
         return value
     value = (value + 1) & M64
