@@ -17,7 +17,7 @@ try:
     for name, old, new in MUTATIONS:
         text = keep.decode()
         assert text.count(old) == 1, name
-        SRC.write_text(text.replace(old, new))
+        SRC.write_text(text.replace(old, new), encoding="utf-8")
         r = subprocess.run(["cargo", "+1.95.0", "test", "--offline", "--locked", "--manifest-path",
                             "src/evm/Cargo.toml", "--test", "executor_log_scan_115"],
                            capture_output=True, text=True)
