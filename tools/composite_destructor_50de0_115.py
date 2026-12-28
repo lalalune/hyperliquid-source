@@ -292,6 +292,7 @@ def destroy_composite(obj):
             if _qword("slot", slot) != SENTINEL_SLOT:
                 calls.append(("virtual_call", name, entry_obj))
     phase2 = []
+    seen_string_pointers = set()
     for index in range(elem_first_count - 1, -1, -1):
         element = elem_first[index]
         if type(element) is not Element:
@@ -301,6 +302,9 @@ def destroy_composite(obj):
         _check_string(string, name)
         kind, pointer, capacity = string
         if kind == "heap":
+            if pointer in seen_string_pointers:
+                raise DestructorError("aliased heap string pointer")
+            seen_string_pointers.add(pointer)
             phase2.append(("delete_string", pointer,
                            (_qword("capacity", capacity) + 1) & MASK64))
     phase3 = []
@@ -312,15 +316,26 @@ def destroy_composite(obj):
         _check_string(string, name)
         kind, pointer, capacity = string
         if kind == "heap":
+            if pointer in seen_string_pointers:
+                raise DestructorError("aliased heap string pointer")
+            seen_string_pointers.add(pointer)
             phase3.append(("delete_string", pointer,
                            (_qword("capacity", capacity) + 1) & MASK64))
     phase4 = []
+    seen_pointers = set()
     for pointer in ptr_walk:
         if _is_null_qword(pointer):
             continue
         if type(pointer) is not str or not pointer:
             raise DestructorError(
                 "pointer token must be a string or None")
+        # Each slot owns its pointee: the same token twice
+        # destroyed and sized-deleted the one object twice, a
+        # double delete no destructor run produces (the sibling
+        # destructor models already refuse aliased heap fields).
+        if pointer in seen_pointers:
+            raise DestructorError("aliased pointer token")
+        seen_pointers.add(pointer)
         phase4.append(("destroy", pointer))
         phase4.append(("delete_pointer", pointer,
                        POINTER_DELETE_SIZE))
