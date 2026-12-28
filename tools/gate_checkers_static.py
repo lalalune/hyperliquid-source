@@ -40,6 +40,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -633,7 +653,7 @@ def pins_census(data):
         records['calls'][site] = want
     for site, want in BYTE_PINS.items():
         va = int(site, 16)
-        _, raw = read(va, data, len(bytes.fromhex(want)))
+        _, raw = read(va, data, len(_fromhex_strict(want)))
         check(raw.hex() == want, f'byte pin {site} mismatch')
         records['bytes'][site] = want
     bits = struct.unpack('<Q', read(0x2CB9903 + 2, data, 8)[1])[0]
