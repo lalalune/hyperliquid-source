@@ -81,9 +81,9 @@ MASK64 = (1 << 64) - 1
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias,
     # wide values wrap to the field width.
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & mask
+    if type(value) is not int or not 0 <= value <= mask:
+        raise ValueError("%s must be an exact integer in native width" % name)
+    return value
 
 
 def round_up8(size):
