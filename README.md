@@ -159,8 +159,9 @@ from the [earlier map builds](research/work-items/RE-002-i11364-unwind-sweep-fou
 resolve the other six padding differences and add 22 comparisons.
 The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
 add five exact comparisons. [JSON report writers and their callers](research/work-items/RE-002-i11364-unwind-sweep-foundation-reports/)
-add 40 more, including all 40 exception tables. Across the full list,
-4,904 unwind records match exactly and 343 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+add 40 more, including all 40 exception tables. The [parallel map collectors](research/work-items/RE-002-i11364-unwind-sweep-foundation-parallel/)
+add eight exact records and identify the cleanup paths for 97 calls.
+Across the full list, 4,912 unwind records match exactly and 335 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
