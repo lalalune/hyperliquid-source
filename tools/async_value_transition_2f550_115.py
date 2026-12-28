@@ -91,6 +91,26 @@ def _read(value, name, mask):
     return value & mask
 
 
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the field name (and a class attribute
+    # spelling a deleted slot), so the model read a value nobody
+    # stored under the documented name. A respelled or deleted
+    # field refuses like every other malformed spelling; fields
+    # on arms that never read them stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %r" % (name,))
+
+
 class Env:
     """The environment object the routine transitions."""
 
@@ -126,20 +146,20 @@ def _cleanup(events, site, operation):
 
 def _drop_slot(env, events, on_drop, *, unwinding):
     # 0x5a2f5b1 inline, or 0x5a55e74 with slot = env + 0x10.
-    if _read(env.tag, "tag", 0xFF) != 3:
+    if _read(_field(env, "tag"), "tag", 0xFF) != 3:
         return
-    dtor = (ARC_DTOR_FLAG_SET if _read(env.flag, "flag", 0xFF)
+    dtor = (ARC_DTOR_FLAG_SET if _read(_field(env, "flag"), "flag", 0xFF)
             else ARC_DTOR_FLAG_CLEAR)
-    env.arc_count = (_read(env.arc_count, "arc_count",
+    env.arc_count = (_read(_field(env, "arc_count"), "arc_count",
                            (1 << 64) - 1) - 1) & ((1 << 64) - 1)
-    events.append("arc counter at +0x20 decremented to %d" % env.arc_count)
+    events.append("arc counter at +0x20 decremented to %d" % _field(env, "arc_count"))
 
     def release():
         events.append("release field +0x28 via %#x" % RELEASE)
         if on_drop is not None:
             on_drop(RELEASE)
 
-    if env.arc_count == 0:
+    if _field(env, "arc_count") == 0:
         events.append("arc destructor %#x called" % dtor)
         if on_drop is not None:
             try:
@@ -199,7 +219,7 @@ def transition(env, helper, arg, events, *, on_drop=None):
     """Run one transition of the routine at 0x5a2f550.
 
     helper is the verdict callable for 0x5a2f760: it receives
-    (env, arg, events), may rewrite env.tag, and returns AL.
+    (env, arg, events), may rewrite _field(env, "tag"), and returns AL.
     Optional on_drop(target) models the selected destructor or
     shared release. Exceptions from either callable unwind.
     CleanupPanic represents a terminal call to 0x1680cab.
@@ -216,22 +236,22 @@ def transition(env, helper, arg, events, *, on_drop=None):
         raise ValueError("env must be an exact Env")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
-    state = _read(env.state, "state", 0xFF)
+    state = _read(_field(env, "state"), "state", 0xFF)
     if state == 0:
         # The +0x0 field is a binary64: an int/bool spelling
         # compares equal to 0.0 and would take the completion
         # arm, and a str/None would be copied to +0x8/+0x10 as
         # the slot value. Refuse before any write; arms that
         # never read the value leave it unread.
-        if type(env.value) is not float:
+        if type(_field(env, "value")) is not float:
             raise ValueError("value must be an exact binary64 float")
-        env.copy = env.value
+        env.copy = _field(env, "value")
         events.append("copy +0x0 -> +0x8")
-        if env.value == 0.0:
+        if _field(env, "value") == 0.0:
             env.state = 1
             events.append("state := 1")
             return ("returned", 0)
-        env.slot = env.value
+        env.slot = _field(env, "value")
         env.tag = 0
         events.append("store +0x0 -> +0x10; tag := 0")
         return _helper_arm(env, helper, arg, events, on_drop)
