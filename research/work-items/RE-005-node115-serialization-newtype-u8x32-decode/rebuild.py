@@ -181,7 +181,7 @@ def main():
     a = ap.parse_args()
     data, secs, rows = load_target()
     rec_path, blob_path = HERE / 'records.json', HERE / 'bodies.bin'
-    saved = json.loads(rec_path.read_text()) if rec_path.exists() else None
+    saved = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
     blob = blob_path.read_bytes() if blob_path.exists() else None
     if a.check:
         check(saved is not None and blob is not None, 'committed outputs present')
@@ -203,7 +203,7 @@ def main():
     print('callee copies in target:', rep['callee_target_copies'])
     print('unlinked raw difference offsets:', rep['unlinked_difference_offsets'])
     if a.write:
-        rec_path.write_text(json.dumps(rep, indent=1) + '\n')
+        rec_path.write_text(json.dumps(rep, indent=1) + '\n', encoding="utf-8")
         blob_path.write_bytes(new_blob)
         print('WROTE records.json bodies.bin')
     else:
