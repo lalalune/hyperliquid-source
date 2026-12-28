@@ -98,7 +98,7 @@ def relaxed_match(src: bytes, tgt: bytes, rel, mask: set):
 
 
 def lock_versions(lock: Path) -> dict[str, list[dict]]:
-    text = Path(lock).read_text()
+    text = Path(lock).read_text(encoding="utf-8")
     out: dict[str, list[dict]] = {}
     for block in text.split("[[package]]")[1:]:
         name = re.search(r'^name = "([^"]+)"', block, re.M).group(1)
@@ -269,7 +269,7 @@ def collect_existing_intervals(
 def lookup_cargo_license(crate: str, version: str) -> str:
     cargo_home = Path(os.environ.get("CARGO_HOME", str(Path.home() / ".cargo")))
     for manifest in sorted(cargo_home.glob(f"registry/src/*/{crate}-{version}/Cargo.toml")):
-        text = manifest.read_text(errors="replace")
+        text = manifest.read_text(errors="replace", encoding="utf-8")
         m = re.search(r'^license\s*=\s*"([^"]+)"', text, re.M)
         if m:
             return m.group(1)
@@ -461,7 +461,7 @@ def generate(deps_dir: Path) -> None:
         r["source_offset"] = len(blob)
         blob += body
     (HERE / "bodies.bin").write_bytes(blob)
-    (HERE / "licenses.json").write_text(json.dumps(dict(sorted(licenses.items())), indent=2) + "\n")
+    (HERE / "licenses.json").write_text(json.dumps(dict(sorted(licenses.items())), indent=2) + "\n", encoding="utf-8")
 
     by_dep: dict[str, dict] = {}
     by_crate: dict[str, dict] = {}
@@ -506,7 +506,7 @@ def generate(deps_dir: Path) -> None:
         },
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out["summary"]["by_dependency"], indent=1))
     print(json.dumps(out["summary"]["by_crate"], indent=1))
     print(
@@ -516,7 +516,7 @@ def generate(deps_dir: Path) -> None:
 
 
 def verify_committed() -> dict:
-    census = json.loads((HERE / "records.json").read_text())
+    census = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     data = (ROOT / TARGET).read_bytes()
     if sha(data) != TARGET_SHA256 or sha(data) != census["target"]["sha256"]:
@@ -528,7 +528,7 @@ def verify_committed() -> dict:
     _, fdes, _ = fde_extents(data)
     fde_map = {(f["start"], f["end"]) for f in fdes if f["section"] == ".text"}
 
-    licenses = json.loads((HERE / "licenses.json").read_text())
+    licenses = json.loads((HERE / "licenses.json").read_text(encoding="utf-8"))
     missing_lic = set(census["lock_packages"]) - set(licenses)
     if missing_lic:
         raise AssertionError(f"missing license entries: {sorted(missing_lic)}")
@@ -545,7 +545,7 @@ def verify_committed() -> dict:
     # Later packets may re-measure a window this census still solely owns in
     # the registry; such an exact-extent row repeats it and claims nothing.
     repeats = owned_repeat_extents(
-        ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()), WINDOW_PREFIX)
+        ROOT, json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8")), WINDOW_PREFIX)
 
     seen: list[tuple[int, int]] = []
     total_bytes = 0
