@@ -27,7 +27,7 @@ BASIS = ('Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codege
 
 
 def windows(root=Path('.')):
-    report = json.loads((root/ITEM/'records.json').read_text())
+    report = json.loads((root/ITEM/'records.json').read_text(encoding="utf-8"))
     blob = (root/ITEM/'bodies.bin').read_bytes()
     out = []
     for i, r in enumerate(report['records']):
@@ -47,7 +47,7 @@ def windows(root=Path('.')):
 
 def foreign():
     """Rows other packets keep in this shard."""
-    rows = json.loads(Path(SHARD).read_text())['windows'] if Path(SHARD).exists() else []
+    rows = json.loads(Path(SHARD).read_text(encoding="utf-8"))['windows'] if Path(SHARD).exists() else []
     return [w for w in rows if not w['evidence'].startswith(ITEM+'/') and not w['source']['path'].startswith(ITEM+'/')]
 
 
@@ -56,15 +56,15 @@ def main():
     digests = {ITEM+'/records.json': hashlib.sha256(Path(ITEM, 'records.json').read_bytes()).hexdigest(),
                ITEM+'/bodies.bin': hashlib.sha256(Path(ITEM, 'bodies.bin').read_bytes()).hexdigest()}
     if '--write' in sys.argv:
-        Path(SHARD).write_text(shard)
-        text = Path('research/byte-windows.json').read_text()
+        Path(SHARD).write_text(shard, encoding="utf-8")
+        text = Path('research/byte-windows.json').read_text(encoding="utf-8")
         reg = json.loads(text)
         if SHARD not in reg['shards']:
             reg['shards'].append(SHARD)
         reg['evidence_sha256'].update(digests)
         style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
-        Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
-    reg = json.loads(Path('research/byte-windows.json').read_text())
+        Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n', encoding="utf-8")
+    reg = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     assert unchanged(SHARD, shard.encode()), 'shard is stale'
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
     print('windows', len(windows()), 'shard ok')
