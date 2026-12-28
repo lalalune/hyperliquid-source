@@ -640,7 +640,7 @@ def reserve_decision(capacity, length, requested, produced=None, *,
     for n in (capacity, length, requested):
         check_word(n)
     remaining_wrapped = (capacity - length) & MASK64
-    if requested > remaining_wrapped:
+    if requested > remaining_wrapped or (capacity < length and not (grown_capacity is None and grown_length is None)):
         if grown_capacity is None and grown_length is None:
             return 'grow_required'
         check_word(grown_capacity)
