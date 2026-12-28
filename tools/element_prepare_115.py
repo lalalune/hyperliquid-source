@@ -158,6 +158,14 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             # documented field name, and the walk still reports
             # success.
             _check_store_key(element, "zeroed_0xa88")
+            # The recheck above only validates the key spelling:
+            # prepare deleting zeroed_0xa88 (or clearing it)
+            # still reported success and set ready with no zero
+            # mark on the element. Require the mark itself.
+            if not any(type(key) is str and key == "zeroed_0xa88"
+                       for key in element) or \
+                    element["zeroed_0xa88"] is not True:
+                raise ValueError("prepare removed the zeroed mark")
             # The counter is a dword store: re-validate it
             # after the callback, so a callback mutating it
             # to a bool/float refuses instead of aliasing 1.
