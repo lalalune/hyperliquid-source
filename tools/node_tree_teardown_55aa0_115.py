@@ -147,5 +147,16 @@ def destroy(root, emit):
             stack.append((node, payload, True))
             if down is not None:
                 stack.append((down, None, False))
+    # A raising emit (release/free sink) must not skip the rest of
+    # the teardown: the remaining payloads/nodes would leak, and a
+    # retry would re-release/re-free the prefix already emitted.
+    # Emit every remaining event, then re-raise the first error.
+    first_error = None
     for event in events:
-        emit(event)
+        try:
+            emit(event)
+        except Exception as exc:
+            if first_error is None:
+                first_error = exc
+    if first_error is not None:
+        raise first_error
