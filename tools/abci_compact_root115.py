@@ -495,7 +495,7 @@ def map_copy(position, source, destination, size, width):
 def tsv(header, rows):
     _exact_tsv(header, rows)
     result = io.StringIO(newline='')
-    writer = csv.writer(result, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(result, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return result.getvalue().encode('ascii')
