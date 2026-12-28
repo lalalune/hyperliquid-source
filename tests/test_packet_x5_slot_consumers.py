@@ -136,5 +136,22 @@ class PairAddBeforeBoundaryTests(unittest.TestCase):
             0x1009)
 
 
+class VaBytesExtentTests(unittest.TestCase):
+    def test_read_must_be_exactly_the_requested_extent(self):
+        data = bytes(range(16))
+        segs = [(0x1000, 0, 16)]
+        self.assertEqual(packet.va_bytes(data, segs, 0x1008, 4),
+                         bytes(range(8, 12)))
+        # A negative size used to return a truncated slice, and a
+        # segment claiming file bytes past EOF a short read: both
+        # attested as the requested extent.
+        for args in ((data, segs, 0x1000, -1),
+                     (data, [(0x1000, 0, 32)], 0x1000, 32),
+                     (data, segs, 0x1008, 16)):
+            with self.assertRaisesRegex(
+                    ValueError, 'size >= 0|overruns|unmapped'):
+                packet.va_bytes(*args)
+
+
 if __name__ == '__main__':
     unittest.main()
