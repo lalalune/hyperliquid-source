@@ -44,6 +44,11 @@ SAMPLE_MAGIC_1024 = 0x133
 SAMPLE_MASK_1024 = 0x3FF
 SAMPLE_MASK_256 = 0xFF
 
+# Private snapshots: rebinding the public LCG multiplier/modulus
+# names must not change the pinned mersenne advance below.
+_LCG_MULTIPLIER = LCG_MULTIPLIER
+_MERSENNE_MODULUS = MERSENNE_MODULUS
+
 # The Rust source-path pointer stored at LevelIterator record +0xb8
 # and +0x100 (see records.json literals): the byte at the pointer is
 # 0x00 and the path string begins one byte later, at 0x4376fe.
@@ -131,13 +136,13 @@ def mersenne_step(seed):
     input is a single 31-bit value and never arises from the seed
     getter's range in practice, but the model follows the instructions.
     """
-    t = (_exact(seed, "seed", 0xFFFFFFFF) * LCG_MULTIPLIER) \
+    t = (_exact(seed, "seed", 0xFFFFFFFF) * _LCG_MULTIPLIER) \
         & ((1 << 64) - 1)
-    low = t & MERSENNE_MODULUS
+    low = t & _MERSENNE_MODULUS
     high = t >> 31
     s = (low + high) & 0xFFFFFFFF
     if s & 0x80000000:
-        s = (s - MERSENNE_MODULUS) & 0xFFFFFFFF
+        s = (s - _MERSENNE_MODULUS) & 0xFFFFFFFF
     return s
 
 
@@ -152,7 +157,7 @@ def seed_init(pthread_self_bytes):
     pthread_self_bytes = _bytes(pthread_self_bytes, "pthread_self bytes")
     if len(pthread_self_bytes) != 8:
         raise ValueError("pthread_self is one qword (8 bytes)")
-    return _hash_bytes(pthread_self_bytes, 0xC70F6907) & MERSENNE_MODULUS or 1
+    return _hash_bytes(pthread_self_bytes, 0xC70F6907) & _MERSENNE_MODULUS or 1
 
 
 _MURMUR_M = 0xC6A4A7935BD1E995
