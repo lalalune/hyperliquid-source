@@ -39,6 +39,33 @@ from elf_index import sections  # noqa: E402
 
 
 from fde_extents import eh_frame_records  # noqa: E402
+def _bin_strict(value):
+    """bin() for register/flag values, refusing negative and bool values.
+
+    Built-in bin() happily formats a negative int as '-0b...' and a
+    bool as '0b1'. The unmasked values formatted in this tool feed
+    popcount/parity flag computation from register values read out of
+    parsed input, so a value that underflows or sign-extends below
+    zero (or a bool leaking in from a parsed flag) silently yields a
+    plausible-looking wrong popcount/parity instead of failing --
+    bin(-5).count("1") counts the bits of the magnitude. Reject bool
+    and negative values; every non-negative int (including __index__
+    types) formats exactly as bin().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("bin value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "bin value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("bin value must be non-negative, got %d" % ivalue)
+    return bin(ivalue)
+
+
 
 
 RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI = range(8)
@@ -1100,7 +1127,7 @@ class Machine:
             source = self.get(row.b, width)
             self.cf = self.of = self.sf = self.pf = False
             self.zf = source == 0
-            self.put(row.a, width, bin(source).count("1"))
+            self.put(row.a, width, _bin_strict(source).count("1"))
         elif op == "xadd":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, self.add_sub(first, second, 0, width, False))
