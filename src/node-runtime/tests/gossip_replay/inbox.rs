@@ -105,6 +105,7 @@ fn worker_exits_on_disconnect_or_parent_failure_and_releases_later_items() {
         };
         let mut driver = Driver {
             relay: &mut relay,
+            responses: Weak::new(),
             height: 0,
             index: 0,
             expected: &expected,

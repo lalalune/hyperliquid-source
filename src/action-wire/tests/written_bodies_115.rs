@@ -56,3 +56,94 @@ fn written_bodies_match_the_target() {
     assert!(wrong.is_empty());
     println!("{counts:?}");
 }
+
+#[test]
+fn validator_and_signer_variant_keys_follow_the_native_reader() {
+    use action_wire::user::NamedAction;
+    let vectors = include_str!(
+        "../../../research/work-items/RE-010-i3912-validator-signer-selectors-115/forms.tsv"
+    );
+    let mut counts = [0; 2];
+    for line in vectors.lines().skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [kind, name, _, spelling, status, named, written] = fields[..] else {
+            panic!("{line}")
+        };
+        let key = hex(spelling);
+        let named = hex(named);
+        let written = hex(written);
+        let start = 7 + kind.len();
+        let end = start + 1 + name.len();
+        let accepted = status == "0x1a2";
+        for source in [&named[..], &written[1..]] {
+            assert_eq!(&source[start + 1..end], name.as_bytes());
+            let action = [&source[..start], &key, &source[end..]].concat();
+            let result = SignedBody::decode_form(0, &action, true)
+                .ok()
+                .and_then(|body| body.named());
+            assert_eq!(result.as_ref(), accepted.then_some(&named), "{line}");
+            assert_eq!(
+                SignedBody::write(&action).as_ref(),
+                accepted.then_some(&written),
+                "{line}"
+            );
+            if action != named {
+                assert!(NamedAction::parse(&action).is_none(), "{line}");
+            }
+            counts[usize::from(accepted)] += 1;
+        }
+    }
+    assert_eq!(counts, [168, 120]);
+}
+
+#[test]
+fn spot_variants_and_profile_fields_match_both_native_writers() {
+    let vectors =
+        include_str!("../../../research/work-items/RE-010-i3912-spot-profile-keys-115/forms.tsv");
+    assert_eq!(compare_forms(vectors), [698, 647]);
+}
+
+#[test]
+fn evm_user_modify_matches_both_native_writers() {
+    let vectors =
+        include_str!("../../../research/work-items/RE-010-i3912-evm-switch-115/forms.tsv");
+    assert_eq!(compare_forms(vectors), [76, 34]);
+}
+
+#[test]
+fn deposit_dusting_and_validator_rebalance_match_both_native_writers() {
+    let vectors = include_str!(
+        "../../../research/work-items/RE-010-i3912-deposit-dusting-rebalance-115/forms.tsv"
+    );
+    assert_eq!(compare_forms(vectors), [219, 285]);
+}
+
+#[test]
+fn perp_registration_matches_both_native_writers() {
+    let vectors =
+        include_str!("../../../research/work-items/RE-010-i3912-perp-registration-115/forms.tsv");
+    assert_eq!(compare_forms(vectors), [639, 805]);
+}
+
+fn compare_forms(vectors: &str) -> [usize; 2] {
+    let mut counts = [0; 2];
+    for line in vectors.lines().skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [input, status, written, named] = fields[..] else {
+            panic!("{line}")
+        };
+        let action = hex(input);
+        let ok = status == "0x1a2";
+        let result = SignedBody::decode_form(0, &action, true)
+            .ok()
+            .and_then(|body| body.named());
+        assert_eq!(result, ok.then(|| hex(named)), "{line}");
+        assert_eq!(
+            SignedBody::write(&action),
+            ok.then(|| hex(written)),
+            "{line}"
+        );
+        counts[usize::from(ok)] += 1;
+    }
+    counts
+}

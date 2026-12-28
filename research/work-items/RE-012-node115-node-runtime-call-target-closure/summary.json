@@ -1,25 +1,25 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "counted_functions": 886,
- "distinct_targets": 2362,
+ "counted_functions": 898,
+ "distinct_targets": 2377,
  "by_class": {
   "counted": {
-   "targets": 425,
-   "bytes": 480560
+   "targets": 433,
+   "bytes": 490178
   },
   "registered": {
-   "targets": 1925,
-   "bytes": 894786
+   "targets": 1942,
+   "bytes": 907978
   },
   "unregistered": {
-   "targets": 12,
-   "bytes": 60700
+   "targets": 2,
+   "bytes": 49274
   }
  },
  "registered_by_component": {
   "abci": {
-   "targets": 36,
-   "bytes": 25262
+   "targets": 37,
+   "bytes": 26295
   },
   "abci/rust-alloc": {
    "targets": 5,
@@ -38,8 +38,8 @@
    "bytes": 1127
   },
   "action-wire": {
-   "targets": 6,
-   "bytes": 19090
+   "targets": 8,
+   "bytes": 23238
   },
   "action-wire/rust-core": {
    "targets": 2,
@@ -54,8 +54,8 @@
    "bytes": 296
   },
   "consensus": {
-   "targets": 113,
-   "bytes": 42100
+   "targets": 115,
+   "bytes": 43189
   },
   "consensus/rust-alloc": {
    "targets": 9,
@@ -102,16 +102,16 @@
    "bytes": 750
   },
   "foundation": {
-   "targets": 211,
-   "bytes": 153229
+   "targets": 215,
+   "bytes": 155958
   },
   "foundation/rust-alloc": {
-   "targets": 161,
-   "bytes": 99688
+   "targets": 168,
+   "bytes": 103726
   },
   "foundation/rust-core": {
-   "targets": 414,
-   "bytes": 135911
+   "targets": 415,
+   "bytes": 136066
   },
   "foundation/rust-std": {
    "targets": 24,
@@ -200,35 +200,27 @@
  },
  "unregistered_by_owner": {
   "sysroot:alloc (lead)": {
-   "targets": 2,
-   "bytes": 41567
+   "targets": 1,
+   "bytes": 40220
   },
   "component:consensus (proved)": {
    "targets": 1,
    "bytes": 9054
-  },
-  " (unknown)": {
-   "targets": 6,
-   "bytes": 6775
-  },
-  "component:foundation (lead)": {
-   "targets": 3,
-   "bytes": 3304
   }
  },
  "unregistered_by_inventory_set": {
   "not listed": {
-   "targets": 10,
-   "bytes": 19133
+   "targets": 1,
+   "bytes": 9054
   },
   "open": {
-   "targets": 2,
-   "bytes": 41567
+   "targets": 1,
+   "bytes": 40220
   }
  },
  "unregistered_called_from_a_compared_window": {
-  "targets": 9,
-  "bytes": 49266
+  "targets": 1,
+  "bytes": 40220
  },
  "unregistered_largest": [
   [
@@ -240,56 +232,6 @@
    "0x2e1b6b0",
    9054,
    "component:consensus"
-  ],
-  [
-   "0x2c85400",
-   1504,
-   ""
-  ],
-  [
-   "0x25034f0",
-   1347,
-   "sysroot:alloc"
-  ],
-  [
-   "0x5ad0110",
-   1302,
-   "component:foundation"
-  ],
-  [
-   "0x2aa59f0",
-   1206,
-   ""
-  ],
-  [
-   "0x2aa7750",
-   1206,
-   ""
-  ],
-  [
-   "0x2aa1170",
-   1042,
-   ""
-  ],
-  [
-   "0x2c8d400",
-   1042,
-   ""
-  ],
-  [
-   "0x452aab0",
-   1033,
-   "component:foundation"
-  ],
-  [
-   "0x5acfd40",
-   969,
-   "component:foundation"
-  ],
-  [
-   "0x230bc90",
-   775,
-   ""
   ]
  ]
 }

@@ -1,0 +1,97 @@
+RE-001 #3906 / RE-002 #11364 on 16e919f1b91f168f4de2637e95c80469f90ff87c plus this packet
+bash build.sh $out/full
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.192
+   Compiling bytes v1.11.1
+   Compiling row_template v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/template)
+   Compiling cc v1.15.0
+   Compiling row_precompile v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/precompile)
+   Compiling row_item_entry v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/item_entry)
+   Compiling row_flag36 v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/flag36)
+   Compiling row_address_string v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/address_string)
+   Compiling row_proposal v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/proposal)
+   Compiling row_words3 v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/words3)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115_l1map_insert_rows v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness)
+    Finished `release` profile [optimized] target(s) in 22.11s
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.192
+   Compiling bytes v1.11.1
+   Compiling row_template v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/template)
+   Compiling cc v1.15.0
+   Compiling row_item_entry v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/item_entry)
+   Compiling row_address_string v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/address_string)
+   Compiling row_precompile v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/precompile)
+   Compiling row_words3 v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/words3)
+   Compiling row_proposal v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/proposal)
+   Compiling row_flag36 v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness/flag36)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115_l1map_insert_rows v0.1.0 (research/work-items/RE-001-node115-l1map-insert-rows/harness)
+    Finished `release` profile [optimized] target(s) in 21.30s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+Capstone 5.0.7
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Fresh builds
+0x2dbff30 address_string 1954 bytes, unwind equal, original CFA +4
+0x3cda570 precompile 2075 bytes, unwind equal, original CFA +4
+0x3ce1b50 template 2175 bytes, unwind equal, original CFA +4
+0x4dd8960 flag36 1361 bytes, unwind equal, original CFA +4
+7565 bytes, 86 operands
+0x553a870 0x554ea60 22 state offsets, 17 references
+0x58c1690 0x58c1540 3 state offsets, 2 references
+0x5551920 0x5551540 2 state offsets, 14 references
+0x3f41380 0x44e3b70 0 state offsets, 10 references
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records
+0x2dbff30 address_string 1954 bytes, unwind equal, original CFA +4
+0x3cda570 precompile 2075 bytes, unwind equal, original CFA +4
+0x3ce1b50 template 2175 bytes, unwind equal, original CFA +4
+0x4dd8960 flag36 1361 bytes, unwind equal, original CFA +4
+7565 bytes, 86 operands
+0x553a870 0x554ea60 22 state offsets, 17 references
+0x58c1690 0x58c1540 3 state offsets, 2 references
+0x5551920 0x5551540 2 state offsets, 14 references
+0x3f41380 0x44e3b70 0 state offsets, 10 references
+test_cleanup_branch (tests.test_foundation_insert_rows_115.InsertRows.test_cleanup_branch) ... ok
+test_control_code (tests.test_foundation_insert_rows_115.InsertRows.test_control_code) ... ok
+test_each_table_entry (tests.test_foundation_insert_rows_115.InsertRows.test_each_table_entry) ... ok
+test_field_offset (tests.test_foundation_insert_rows_115.InsertRows.test_field_offset) ... ok
+test_four_insertions (tests.test_foundation_insert_rows_115.InsertRows.test_four_insertions) ... ok
+test_original_frames (tests.test_foundation_insert_rows_115.InsertRows.test_original_frames) ... ok
+test_other_helper (tests.test_foundation_insert_rows_115.InsertRows.test_other_helper) ... ok
+test_precompile_tag (tests.test_foundation_insert_rows_115.InsertRows.test_precompile_tag) ... ok
+test_wrong_addend (tests.test_foundation_insert_rows_115.InsertRows.test_wrong_addend) ... ok
+test_bad_field_addend (tests.test_foundation_entry_frames_115.EntryFrames.test_bad_field_addend) ... ok
+test_constructor_argument (tests.test_foundation_entry_frames_115.EntryFrames.test_constructor_argument) ... ok
+test_entry_buffer (tests.test_foundation_entry_frames_115.EntryFrames.test_entry_buffer) ... ok
+test_fixed_byte (tests.test_foundation_entry_frames_115.EntryFrames.test_fixed_byte) ... ok
+test_masked_padding_control (tests.test_foundation_entry_frames_115.EntryFrames.test_masked_padding_control) ... ok
+test_occupied_and_vacant_tags (tests.test_foundation_entry_frames_115.EntryFrames.test_occupied_and_vacant_tags) ... ok
+test_other_flag_cleanup (tests.test_foundation_entry_frames_115.EntryFrames.test_other_flag_cleanup) ... ok
+test_packet (tests.test_foundation_entry_frames_115.EntryFrames.test_packet) ... ok
+test_padded_frame_not_admitted (tests.test_foundation_entry_frames_115.EntryFrames.test_padded_frame_not_admitted) ... ok
+test_restore_high_half (tests.test_foundation_entry_frames_115.EntryFrames.test_restore_high_half) ... ok
+test_wrong_consumer (tests.test_foundation_entry_frames_115.EntryFrames.test_wrong_consumer) ... ok
+test_wrong_digest (tests.test_foundation_entry_frames_115.EntryFrames.test_wrong_digest) ... ok
+test_compiled_record_ledgers_are_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_compiled_record_ledgers_are_imported) ... ok
+test_exclude_respellings_still_exclude_the_sweep (tests.test_unwind_registry_115.TestUnwindRegistry115.test_exclude_respellings_still_exclude_the_sweep) ... ok
+test_import_and_summary (tests.test_unwind_registry_115.TestUnwindRegistry115.test_import_and_summary) ... ok
+test_negative_controls (tests.test_unwind_registry_115.TestUnwindRegistry115.test_negative_controls) ... ok
+test_sweep_cfa_and_table_verdict_is_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_sweep_cfa_and_table_verdict_is_imported) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 7.065s
+
+OK

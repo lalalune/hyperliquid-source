@@ -151,6 +151,7 @@ fn command_fields_and_first_failure_follow_the_extractor() {
                 }
                 "invalid" => match key {
                     "node-ip" => assert_eq!(message, "NodeIpParseError"),
+                    "validator" => assert_eq!(message, "Parse CValidator"),
                     "replica-cmds-style" => assert!(message.starts_with("Matching variant not found for --replica-cmds-style:")),
                     _ => assert!(message.contains(&format!("--{key}")), "{message} {line}"),
                 },

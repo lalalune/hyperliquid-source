@@ -247,3 +247,68 @@ nor the full semantics of nested methods have been proved.
 [order.log](order.log) records the replay and negative controls. Changing
 one word in each of the four tables separately or changing a comparison
 symbol breaks the check.
+
+## Exchange caller with the reconstructed tracker
+
+RE-001 #3914, l1-shared. Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Base 8da7e389f2c. The 6,201 versus 6,137 byte difference above remains.
+
+[selector.py](selector.py) checks the earlier call, location and cleanup
+reports before binding the 66 compiler fields of the ordered Rust build to
+measured destinations. The probe occupies a separate interpreter range
+at 0x10000000. The two runs differ only in where the direct call at
+0x2699767 goes. One enters 0x28b02b0 and the other enters the probe.
+Both use the [exchange trace](../RE-010-node115-exchange-global-vote/)
+from 0x2bf00f0 with the same helper boundaries. The interpreter reads
+instructions as data. No node or linked probe executable runs.
+
+* The 2,963 submissions in 1,711 sequences reproduce the published input
+  and output digests. The result, application, candidate and support
+  projections agree. The ordered list of tracker call sites also agrees
+  at each submission, including all 33,682 visits in this set.
+* Eight large-tree inputs compare both signer roles at the limit. Existing
+  keys bypass counting. With one foreign candidate among 2,200, another
+  candidate is still admitted for a voter supporting the other 2,199.
+  A probe mutation to the immediate at +0x1065 blocks the 2,200th.
+* The [JSON action reader](../RE-001-i3914-tracker-modes-115/) supplies
+  the active words of ten settings, five per action. These runs also
+  interpret the node's clone and drop at 0x2936420 and 0x29329b0. The
+  target keeps distinct entries for m(0) and m(u64::MAX) under each
+  action. Each of the ten wins once per combination of chain 0 or 3 and
+  order of the final two voters. A duplicate first voter leaves support
+  unchanged. Inverting the post-insertion quorum branch at probe +0x1275
+  incorrectly selects on the first submission.
+* In 120 separate trials the harness supplies an already decided row.
+  The comparison at +0x480 of the node rejects a competing key without
+  changing support. The same key receives the new support. Even when
+  its entry was deliberately omitted, the tracker creates it. The test
+  at +0x11d2 suppresses both quorum calls in these cases. These fixtures
+  test internal state, including inconsistent rows. They do not show
+  that a live exchange leaves a decided row in place.
+
+[settings.txt](settings.txt) records the 520 normal steps. Columns give
+chain, step within the round, voter (1 and 2 validator keys, 3 listed),
+action index, dispatched index or -1, and ten digits. Each digit combines
+support bits 1, 2 and 4 for those voters. Indices 0–4 are kkk, 5–9 mmm,
+each in order e, n, t, m(0), m(u64::MAX). The integrated Rust exchange
+[test](../../../src/exchange/tests/l1_tracker_settings_115.rs) compares
+each step and checks that the round has been removed before dispatch.
+
+The [offline log](selector.log) counts 77,286 visits to 39 of 65 sites per
+side, excluding setup for the pre-decided trials and the controls. The
+call digest covers the original stream and the eight limit cases. The
+settings digest covers the additional rounds and decisions. No conclusion
+about unvisited branches, panic handling, independent linkage or helper
+identity follows. Allocation, epoch weights, selected clones, drops,
+collections and the action handler retain the exchange probe's models.
+
+Run from the repository root with pinned inputs and offline dependencies.
+
+```sh
+python3 -B research/work-items/RE-001-i3914-exchange-vote-115/selector.py
+python3 -B -m unittest discover -s tests -p test_l1_shared_global_vote_28b02b0_115.py
+CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --locked --offline \
+  --manifest-path src/exchange/Cargo.toml --target-dir work/selector-test -j3 \
+  --test global_vote --test l1_tracker_settings_115
+```

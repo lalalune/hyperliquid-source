@@ -1,0 +1,163 @@
+RE-012 #3927 Linux x86-64 #115 slow ABCI driver, static comparison
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rebuild and checks on 2c8b830a38326a5041ee81a401121a0a9045efdf with this change
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+}
+$ git show 2c8b830a38326a5041ee81a401121a0a9045efdf:research/work-items/RE-008-slow-abci-driver-recv-115/evidence.json | grep '"wait"'
+    "wait": "park on [r14+0x18] with 1e9 ns timeout via slot 0x64e73b8 -> 0x5bb4670"
+$ python3 -B tools/slow_abci_driver_recv_115.py
+scan {'imm_5000': [], 'lock_inc_dec_plus_0x10': ['0x5a34558', '0x5a34cbd']}
+$ grep '"wait"' research/work-items/RE-008-slow-abci-driver-recv-115/evidence.json
+    "wait": "park on [r14+0x18] via slot 0x64e73b8 -> 0x5bb4670, 1e9 selects no deadline (null futex timeout)"
+$ python3 -B research/work-items/RE-012-i3927-slow-driver-receive/verify.py --rebuild
+Both offline Rust objects reproduced
+Driver #115 {'end': '0x5a3539f', 'instructions': 755, 'sha256': '952651cce89c2baa3b942d15e05a0a044a67370ab9db4d940b874ea8c074b4b7'} {'base': {'size': 4666, 'instructions': 858, 'fields': 108, 'sha256': '62acd364d38ef5a6ca78af63a390254d54d01aa61c7680b3de1854129de79303', 'raw_equal_positions': 334, 'first_difference': 13}, 'tuned': {'size': 3996, 'instructions': 762, 'fields': 105, 'sha256': '84b439786e5398ea5dab63b2af6f2a356fe935b5151f789ba15e9f6414542bee', 'raw_equal_positions': 578, 'first_difference': 13}}
+Checked on both sides {'closed': 34, 'park': 14, 'abort': 32, 'block': 96, 'invalid': 6, 'preposted': 3, 'arm_race': 3, 'wait': 18, 'unwind': 28}
+Untimed futex waits confirmed. Full driver remains unmatched.
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_node_runtime_slow_driver_receive_115.py test_slow_abci_driver_recv_115.py test_slow_abci_driver_start_115.py test_slow_abci_block_sender_115.py test_node_runtime_vtable_closure_115.py
+
+[1/5] test_node_runtime_slow_driver_receive_115.py
+test_compiled_calls (test_node_runtime_slow_driver_receive_115.SlowDriver.test_compiled_calls) ... ok
+test_missing_guard_release_on_unwind (test_node_runtime_slow_driver_receive_115.SlowDriver.test_missing_guard_release_on_unwind) ... ok
+test_mutated_wait_paths (test_node_runtime_slow_driver_receive_115.SlowDriver.test_mutated_wait_paths) ... ok
+test_queue_and_notification (test_node_runtime_slow_driver_receive_115.SlowDriver.test_queue_and_notification) ... ok
+test_results (test_node_runtime_slow_driver_receive_115.SlowDriver.test_results) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.653s
+
+OK
+
+[2/5] test_node_runtime_vtable_closure_115.py
+tests/test_node_runtime_vtable_closure_115.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temp>/slots.tsv' mode='r' encoding='UTF-8'>
+  cls.slots = list(csv.DictReader((cls.out / "slots.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_every_listed_vtable_rederives_from_the_elf (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_every_listed_vtable_rederives_from_the_elf) ... tests/test_node_runtime_vtable_closure_115.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-vtable-closure/vtables.tsv' mode='r' encoding='UTF-8'>
+  listed = list(csv.DictReader((PACKET / "vtables.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_formatter_slots_are_methods (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_formatter_slots_are_methods) ... ok
+test_inventory_functions_in_data_are_in_vtables_or_task_tables (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_inventory_functions_in_data_are_in_vtables_or_task_tables) ... ok
+test_negative_control_shifted_vtable_is_rejected (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_negative_control_shifted_vtable_is_rejected) ... tests/test_node_runtime_vtable_closure_115.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-vtable-closure/vtables.tsv' mode='r' encoding='UTF-8'>
+  rows = list(csv.DictReader((PACKET / "vtables.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_slot_targets_match_committed_list (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_slot_targets_match_committed_list) ... tests/test_node_runtime_vtable_closure_115.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-vtable-closure/slots.tsv' mode='r' encoding='UTF-8'>
+  for r in csv.DictReader((PACKET / "slots.tsv").open(), delimiter="\t")]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_slot_targets_registered_except_open (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_slot_targets_registered_except_open) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.157s
+
+OK
+
+[3/5] test_slow_abci_block_sender_115.py
+test_exact_operand_types (test_slow_abci_block_sender_115.ExactTypeControls.test_exact_operand_types) ... ok
+test_respelled_fde_fields_refuse (test_slow_abci_block_sender_115.ExactTypeControls.test_respelled_fde_fields_refuse) ... ok
+test_render_refuses_surrogate_text_1715 (test_slow_abci_block_sender_115.SlowAbciBlockSenderSurrogateRender1715Test.test_render_refuses_surrogate_text_1715) ... ok
+test_capacity_read_rejected (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_capacity_read_rejected) ... ok
+test_capacity_rejected (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_capacity_rejected) ... ok
+test_closed_bit_rejected (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_closed_bit_rejected) ... ok
+test_committed_packet_matches (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_committed_packet_matches) ... ok
+test_fast_threshold_rejected (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_fast_threshold_rejected) ... ok
+test_handle_and_send (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_handle_and_send) ... ok
+test_handle_offset_rejected (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_handle_offset_rejected) ... ok
+test_permit_step_rejected (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_permit_step_rejected) ... ok
+test_push_target_rejected (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_push_target_rejected) ... ok
+test_task_name_rejected (test_slow_abci_block_sender_115.SlowAbciBlockSenderTests.test_task_name_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.211s
+
+OK
+slow abci block: one send site 0x5a6fd83, push 0x581a2d0 x1
+
+[4/5] test_slow_abci_driver_recv_115.py
+test_exact_operand_types (test_slow_abci_driver_recv_115.ExactTypeControls.test_exact_operand_types) ... ok
+test_render_refuses_surrogate_text_1715 (test_slow_abci_driver_recv_115.SlowAbciDriverRecvSurrogateRender1715Test.test_render_refuses_surrogate_text_1715) ... ok
+test_apply_name_rejected (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_apply_name_rejected) ... ok
+test_committed_packet_matches (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_committed_packet_matches) ... ok
+test_counter_decrement_rejected (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_counter_decrement_rejected) ... ok
+test_counter_field_rejected (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_counter_field_rejected) ... ok
+test_gap_cap_rejected (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_gap_cap_rejected) ... ok
+test_gap_model (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_gap_model) ... ok
+test_location_line_rejected (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_location_line_rejected) ... ok
+test_minsd_rejected (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_minsd_rejected) ... ok
+test_park_timeout_rejected (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_park_timeout_rejected) ... ok
+test_receive_and_counter (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_receive_and_counter) ... ok
+test_take_amount_rejected (test_slow_abci_driver_recv_115.SlowAbciDriverRecvTests.test_take_amount_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.134s
+
+OK
+scan {'imm_5000': [], 'lock_inc_dec_plus_0x10': ['0x5a34558', '0x5a34cbd']}
+
+[5/5] test_slow_abci_driver_start_115.py
+test_replay_and_corruption_controls (test_slow_abci_driver_start_115.SlowAbciDriverStartTests.test_replay_and_corruption_controls) ... ok
+test_shard_describes_the_records (test_slow_abci_driver_start_115.SlowAbciDriverStartTests.test_shard_describes_the_records) ... ok
+test_sources_are_the_recorded_ones (test_slow_abci_driver_start_115.SlowAbciDriverStartTests.test_sources_are_the_recorded_ones) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.393s
+
+OK
+
+Isolated unittest discovery: 5 files attempted; 0 failed.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+Replay on 3fcd4bf4814a123608fa390358b6e01852cceec3 with this change
+$ python3 -B tools/slow_abci_driver_recv_115.py --check
+scan {'imm_5000': [], 'lock_inc_dec_plus_0x10': ['0x5a34558', '0x5a34cbd']}
+$ python3 -B research/work-items/RE-012-i3927-slow-driver-receive/verify.py
+Driver #115 {'end': '0x5a3539f', 'instructions': 755, 'sha256': '952651cce89c2baa3b942d15e05a0a044a67370ab9db4d940b874ea8c074b4b7'} {'base': {'size': 4666, 'instructions': 858, 'fields': 108, 'sha256': '62acd364d38ef5a6ca78af63a390254d54d01aa61c7680b3de1854129de79303', 'raw_equal_positions': 334, 'first_difference': 13}, 'tuned': {'size': 3996, 'instructions': 762, 'fields': 105, 'sha256': '84b439786e5398ea5dab63b2af6f2a356fe935b5151f789ba15e9f6414542bee', 'raw_equal_positions': 578, 'first_difference': 13}}
+Checked on both sides {'closed': 34, 'park': 14, 'abort': 32, 'block': 96, 'invalid': 6, 'preposted': 3, 'arm_race': 3, 'wait': 18, 'unwind': 28}
+Untimed futex waits confirmed. Full driver remains unmatched.

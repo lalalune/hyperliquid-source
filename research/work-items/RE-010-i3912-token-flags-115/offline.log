@@ -1,0 +1,72 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+next 0x2707850 fixed 208/208 raw differences [118, 119, 120, 121, 171, 172, 173, 216, 217, 218, 219] calls 0x24441a0 0x29ec3c0 0x63f0a50
+next 0x4fea5c0 fixed 208/208 raw differences [118, 119, 120, 171, 172, 173, 216, 217, 218, 219] calls 0x51db260 0x5630000 0x63f0a50
+0x28cd7a0 ww 0x28cdbcd validator 0x28faf90 setter 0x2bedcb0
+0x28cd7a0 xx 0x28ce35d validator 0x28faf90 setter 0x44da4f0
+collection 0x2784600 0x2cfda80 0x235adf0 0x2707850
+0x538cd30 ww 0x538d159 validator 0x53c3c00 setter 0x54c8980
+0x538cd30 xx 0x538d8ed validator 0x53c3c00 setter 0x44da4f0
+collection 0x50faf90 0x5b9e440 0x4fea5c0
+0x5397b50 ww 0x5397f79 validator 0x53c3830 setter 0x54c8710
+0x5397b50 xx 0x539870d validator 0x53c3830 setter 0x44da4f0
+collection 0x50f9f80 0x5b9f8a0 0x4fea5c0
+6 arms, 3 validators, 24 changes rejected, no new window credit
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.400s
+
+OK
+0x4fea5c0 {'bytes': 220, 'raw_equal_bytes': 210, 'relocation_bytes': 12, 'non_relocation_bytes': 208, 'equal_non_relocation_bytes': 208, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [118, 119, 120, 171, 172, 173, 216, 217, 218, 219], 'non_relocation_difference_offsets': []}
+test votes_for_the_same_set_count_together ... ok
+test a_vote_replaces_the_set_as_115_does ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test clocks_and_unsigned_bucket_boundaries ... ok
+test only_normally_returning_rows_reset ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test dependent_settings_require_their_prior_writes ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test first_error_and_no_partial_writes ... ok
+test duration_cap_bucket_floor_and_restart ... ok
+test keys_permute_slots_and_disable_ignores_token ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test leverage_guard_exhausts_the_input_byte ... ok
+test shortfall_lookup_then_numeric_bound_then_chain_cap ... ok
+test rejection_precedes_lookup_and_preserves_state ... ok
+test selector_and_independent_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test uu_skips_missing_fields_and_distinguishes_zero_and_false ... ok
+test uu_stops_at_first_bad_number_after_writing_the_valid_prefix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test xx_zero_is_out_of_range_when_the_token_table_is_empty ... ok
+test xx_merges_instead_of_replacing_and_checks_the_last_valid_index ... ok
+test xx_validates_length_then_range_then_reserved_keys_before_any_update ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gg_selects_one_period_and_leaves_bb_alone ... ok
+test n_skips_absent_fields_and_keeps_first_write_on_second_error ... ok
+test selector_words ... ok
+test qqq_validates_n_first_and_commits_both_or_neither ... ok
+test pp_preserves_active_sets_across_the_unrolled_loop_and_mode_changes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test every_interpreted_step_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 28s
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result

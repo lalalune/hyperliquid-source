@@ -1,0 +1,12 @@
+Linux x86-64 node #115, base a8acb0a934 plus #3927 outcome metadata cache lock. Static only.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 669776, different bytes in fields 0, filled rows 2039, rebuild equal to the target 855, recorded addresses 3533, rows 16487, rows without a type 1206, windows 855, windows without a finding 855
+types: 2 4767, 22 16, 23 8, 4 5499, 41 442, 42 3, 9 4546, None 1206
+reached: .bss 14, .data 310, .data.rel.ro 1710, .plt 674, .rodata 2411, .text 11002, import 342, thread-local 24
+global symbols: 107, at two addresses: none
+functions reached: 1992, without a window at the snapshot: 14 (64243 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 500, .data.rel.ro without a data window 3, .rodata with a data window 942
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo +1.95.0 rustc --locked --offline --release --manifest-path "$t/Cargo.toml" -- --emit=obj
+python3 -B "$p/records/capture.py" --tracker "$CARGO_TARGET_DIR"/release/deps/tracker-*.o work/tracker-graph
+0000000000000000 0000000000000471 t tracker::feed
+0000000000000000 0000000000000213 t tracker::master
+0000000000000000 0000000000000134 t tracker::member
+0000000000000000 0000000000000363 t indexmap::map::IndexMap<K,V,S>::hash
+0000000000000000 0000000000000290 t indexmap::map::core::IndexMapCore<K,V>::get_index_of
+cap tracker: 1 objects, 2 windows of 272, 80 functions kept
+2 windows, 2 with a build, 17 functions, 3 names
+0x1680cbf 61 True _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+0x1689420 266 True _RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt
+0x1680e80 44 True _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+0x3ed25b0 290 True _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h7e7fe491
+0x1681da0 25 True _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overf
+0x4717440 363 True _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hfe1923c51a98d156E
+0x45927a0 471 True _ZN7tracker4feed17hba25b714a1d870c6E
+{'byte of a callee': {'tried': 4, 'still equal': 0}, 'line of a Location': {'tried': 1, 'still equal': 0}}
+0d04d139808f460319c238e74b4f721a35cd997e1f2aead0d7f2343cbf183d07  work/tracker-graph-1/compiled.json
+0d04d139808f460319c238e74b4f721a35cd997e1f2aead0d7f2343cbf183d07  work/tracker-graph-2/compiled.json
+cargo +1.95.0 test --locked --offline --release --manifest-path "$t/Cargo.toml"
+running 1 test
+test tests::only_exact_reverse_keys_resolve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B "$p/current.py"
+ "equal_by_content": 4672,
+ "equal_by_name_only": 237,
+ "not_shown_equal": 2397,
+ "functions_with_every_operand_equal": 98,
+current.json recomputes

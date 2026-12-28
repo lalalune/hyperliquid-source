@@ -1,0 +1,31 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x2c25160..0x2c26590 sha256=d0d2f8cdc66ea1ba285e3c6d61440d1d7a2658626052477c7ff31a7c0e2d7e06
+  rdi -> rdi at 0x2c25d30 call 0x2c219d0
+  rdi -> rdi at 0x2c2637e call 0x2c219d0
+  detected lost copy at 0x2c25174 mov qword ptr [rsp + 8], rdi
+0x2c219d0..0x2c21eb3 sha256=b2499077b98da0cf6d1502f6bcd46fb87d0e42de1ad5c5b83135c0cc61973a95
+  rdi -> rsi at 0x2c21ca7 call 0x2bfd360
+  detected lost copy at 0x2c21a04 mov r14, rdi
+0x2bfd360..0x2c0045a sha256=896175f4c46e32e0e65b92a6fdd22c15c973db48a814310c1c7015b52b1a8d5d
+  rsi -> rdx at 0x2bfdb2d cmp rcx, qword ptr [rdx + 0x4268]
+  detected lost copy at 0x2bfd528 mov qword ptr [rsp + 0x10], rsi
+0x555ad20..0x555bedd sha256=8590d20c62622e00e2068a15731b62a31a8593c4c04e730c1d34c407acdc5f00
+  rdi -> rdi at 0x555b640 call 0x5553c80
+  rdi -> rdi at 0x555bc9e call 0x5553c80
+  detected lost copy at 0x555ae1b mov qword ptr [rsp + 8], rdi
+0x5553c80..0x5554163 sha256=dd9a82b0c031f69ae972224a315f925fd34456ecfe1fda2ad6cb49cd372cbcaf
+  rdi -> rsi at 0x5553f57 call 0x54e9610
+  detected lost copy at 0x5553cb4 mov r14, rdi
+0x54e9610..0x54ec707 sha256=e8991eb0f110450987cf0ccc30fffdbc24b9be3aa35148e636ae10596a1e245a
+  rsi -> rdx at 0x54e9ddd cmp rcx, qword ptr [rdx + 0x4268]
+  detected lost copy at 0x54e97d8 mov qword ptr [rsp + 0x10], rsi
+0x555bee0..0x555d09d sha256=6905a22b3460d95b62a49c225d16195803a0a362927fbc71899f7e059aa1298d
+  rdi -> rdi at 0x555c800 call 0x5554170
+  rdi -> rdi at 0x555ce5e call 0x5554170
+  detected lost copy at 0x555bfdb mov qword ptr [rsp + 8], rdi
+0x5554170..0x5554653 sha256=c8797a1a09840e8442c5be3a651d12695afc38c9cab32e13e5f9abb4c13c0e25
+  rdi -> rsi at 0x5554447 call 0x54e6510
+  detected lost copy at 0x55541a4 mov r14, rdi
+0x54e6510..0x54e9607 sha256=c80839cb926bce8590ebc0c54c3d39617086a00c57037ca050f100ca2709ae84
+  rsi -> rdx at 0x54e6cdd cmp rcx, qword ptr [rdx + 0x4dd8]
+  detected lost copy at 0x54e66d8 mov qword ptr [rsp + 0x10], rsi

@@ -12,6 +12,12 @@ impl<A: WriteValue, B: WriteValue> WriteValue for (A, B) {
 impl<'a, A: Decode<'a>, B: Decode<'a>> Decode<'a> for (A, B) {
     fn read(r: &mut Reader<'a>) -> Option<Self> {
         r.expect(0x92)?;
+        Self::map_entry(r)
+    }
+
+    const PAIR: bool = true;
+
+    fn map_entry(r: &mut Reader<'a>) -> Option<Self> {
         Some((A::read(r)?, B::read(r)?))
     }
 }

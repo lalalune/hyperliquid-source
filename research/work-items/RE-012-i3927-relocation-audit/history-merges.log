@@ -1,0 +1,12 @@
+RE-012 #3927 NV history merges. Linux x86-64, node #115, static only. Base f8074b42a8b43cd96b195c0a25d15393f9deb451
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 691282, different bytes in fields 0, filled rows 2696, rebuild equal to the target 867, recorded addresses 4188, rows 17144, rows without a type 1206, windows 867, windows without a finding 867
+types: 2 4888, 22 18, 23 8, 4 5739, 41 442, 42 3, 9 4840, None 1206
+reached: .bss 14, .data 318, .data.rel.ro 1758, .plt 690, .rodata 2466, .text 11504, import 368, thread-local 26
+global symbols: 124, at two addresses: none
+functions reached: 2051, without a window at the snapshot: 7 (55972 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 516, .data.rel.ro without a data window 3, .rodata with a data window 965
+rebuilt with another size: 1
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

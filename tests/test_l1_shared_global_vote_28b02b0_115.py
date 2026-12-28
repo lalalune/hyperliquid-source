@@ -4,6 +4,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+import subprocess
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,3 +83,8 @@ class GlobalVote(unittest.TestCase):
         obj["sites"] = obj["frame"]["sites"]
         with self.assertRaisesRegex(ValueError, "cleanup call sequences"):
             self.v["report"](self.image, obj)
+
+    def test_exchange_caller(self):
+        log = subprocess.check_output([sys.executable, "-B", str(PACKET / "selector.py")],
+                                      cwd=ROOT, text=True)
+        self.assertEqual(log, (PACKET / "selector.log").read_text())

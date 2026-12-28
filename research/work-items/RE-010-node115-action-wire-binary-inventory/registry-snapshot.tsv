@@ -261,6 +261,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x1db40e0	ValidatorL1VoteAction		
 0x1db4870	UnvalidatedTemplateInstance		
 0x1db5080	RegisterTokensAndQuestionArgs		
+0x1dc62c0	VoteGlobalAction		
+0x1decec0	CValidatorAction		
 0x1df1cf0	ValidatorL1VoteAction		
 0x1df2100	VoteGlobalAction		
 0x1df2540	VoteGlobalAction		
@@ -315,6 +317,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x1e1b670	OutcomeDeployOperation		
 0x1e1c830	VoteGlobalAction		
 0x1e1e5a0	VoteGlobalAction		
+0x1e21310	CValidatorAction		
 0x1e23ec0	Action		
 0x1e2cc80	Action		
 0x1e2d460	Action		
@@ -330,22 +333,31 @@ start	label_type	label_generic	registered_callee_without_row
 0x1ecafc0	UnvalidatedReferenceOracleConfigChange		
 0x1ef6530	GasAuctionChangeParams		
 0x1f354b0	RegisterTokensAndOutcomeArgs		
+0x1f38bd0	VoteGlobalAction		
 0x1f469c0	UnvalidatedTemplateInstance		
 0x1f5ab90	DelayedAction		
 0x1f7c3b0	RegisterTemplateArgs		
 0x1f93ba0	SettleOutcomeArgs		
 0x1f9c150	RegisterTemplateGroupArgs		
+0x1fa4d70	CSignerAction		
+0x1fa72a0	CValidatorAction		
+0x1fa9470	CSignerAction		
+0x1fade30	CValidatorAction		
 0x1ffc310	Action		
 0x2004440	Action		
 0x2006550	Action		
 0x2015360	TwapOrderAction		
 0x2026bb0	OrderAction		
 0x2033b60	ModifyAction		
+0x203a710	VoteGlobalVaultModification		
 0x204eb20	UnvalidatedTemplateInstance		
 0x2050220	UnvalidatedTemplateInstance		
 0x20560d0	RegisterTemplateArgs		
+0x2061ab0	SetSubDeployerInput		
+0x2065000	SetSubDeployerInput		
 0x2080ee0	CreateVaultAction		
 0x2097210	NewPriorityRateDelayParams		
+0x20998d0	SetSubDeployerInput		
 0x20affa0	GasAuctionChangeParams		
 0x20c8420	OrderAction		
 0x20c9910	ModifyAction		
@@ -354,6 +366,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x20f3110	RegisterTemplateArgs		
 0x20f4fe0	GasAuctionChangeParams		
 0x20f9610	CreateVaultAction		
+0x2100580	SetSubDeployerInput		
+0x2113660	VoteGlobalVaultModification		
 0x2115190	NewPriorityRateDelayParams		
 0x2120f20	Action		
 0x2123e30	Action		
@@ -628,6 +642,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x22f8a80	Action		
 0x2302450		L1Map	
 0x2305d80	UnvalidatedReferenceOracleConfigChange	L1Map	
+0x2308ef0		L1Map	
 0x2309b80	Action		
 0x230d620	VoteGlobalAction		
 0x230dfa0	Hip3StarOperation		
@@ -638,6 +653,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2329410		L1Map	
 0x2337c00	ValidatorL1VoteAction		
 0x233bca0	UnvalidatedTemplateInstance		
+0x235adf0		L1Map	
 0x23a6670		L1Map	
 0x23aa000		L1Map	
 0x23b2b40		L1Map	
@@ -1231,6 +1247,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2794d60		L1Map	
 0x2795040		L1Map	
 0x27996e0		L1Map	
+0x2799d90		L1Map	
 0x279af40		L1Map	
 0x279b4e0		L1Map	
 0x279b9d0		L1Map	
@@ -1288,11 +1305,13 @@ start	label_type	label_generic	registered_callee_without_row
 0x27c9b50		L1Map	
 0x27cba90		L1Map	
 0x27cc060		L1Map	
+0x27cc670	VoteGlobalAction	L1Map	
 0x27cea50		L1Map	
 0x27d1260		L1Map	
 0x27d2970		L1Map	
 0x27d2b50		L1Map	
 0x27d4750		L1Map	
+0x27d57d0	VoteGlobalAction	L1Map	
 0x27d5a40		L1Map	
 0x27d5c00		L1Map	
 0x27d62f0		L1Map	
@@ -1439,7 +1458,11 @@ start	label_type	label_generic	registered_callee_without_row
 0x2877e50	SetUsdcEvmContract		
 0x2877fc0	UserOutcomeAction		
 0x28780f0	UserOutcomeAction		
+0x28791b0	CValidatorAction		
+0x2879370	CValidatorAction		
 0x2879540	CValidatorAction		
+0x287b3f0	SpotDeployAction		
+0x287bf10	SpotDeployAction		
 0x287ca20	SpotDeployAction		
 0x287cd60	SpotDeployAction		
 0x287d0c0	Hip3DeployAction		
@@ -1502,8 +1525,12 @@ start	label_type	label_generic	registered_callee_without_row
 0x288e970	VoteEthFinalizedWithdrawalAction		
 0x288ea50	VoteEthFinalizedWithdrawalAction		
 0x288fb30	L1ValidatorVoteBridgeDepositAction		
+0x28905f0	CValidatorAction		
+0x2890740	CValidatorAction		
 0x2890870	VoteGlobalAction		
 0x2890960	VoteGlobalAction		
+0x28916b0	ValidatorL1VoteAction		
+0x28917d0	ValidatorL1VoteAction		
 0x2891ac0	FinalizeEvmContractInput		
 0x28bbf10	VoteGlobalAction		
 0x28bc5f0	VoteGlobalAction		
@@ -1832,6 +1859,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2931e00	Action		
 0x29330f0	OutcomeDeployOperation		
 0x29338e0	UnvalidatedTemplateInstance		
+0x29339b0		L1Map	
 0x2934390	SetBole		
 0x2934c40	SetBole		
 0x2937650	CValidatorAction		
@@ -1852,10 +1880,13 @@ start	label_type	label_generic	registered_callee_without_row
 0x29404c0	Action		
 0x29407b0	Action		
 0x2941180	UnvalidatedTemplateInstance		
+0x2943460	VoteGlobalAction		
 0x2944ea0	ValidatorL1VoteAction		
 0x2945630	Action		
 0x2945e90	Action		
 0x294af20	CSignerAction		
+0x299d750	CDepositAction2		
+0x299d7f0	CDepositAction2		
 0x299d8a0	CDepositAction2		
 0x299e7e0	Action		
 0x299e8e0	Action		
@@ -1892,11 +1923,15 @@ start	label_type	label_generic	registered_callee_without_row
 0x29b06d0	CDepositAction2		
 0x29b06f0	VoteEthFinalizedValidatorSetUpdateAction		
 0x29b0750	AuthorizeAqav2RoleAction		
+0x29e1270		L1Map	
 0x2a6cf60	CSignerAction		
 0x2a6d0b0	CSignerAction		
+0x2a6d260	CSignerAction		
+0x2a6d3f0	CSignerAction		
 0x2a825c0	CSignerAction		
 0x2a82800	CSignerAction		
 0x2a82c70	CSignerAction		
+0x2a983c0		L1Map	
 0x2aa8bc0	Action		
 0x2ab23d0	Action		
 0x2abb030	Hip3StarOperation		
@@ -1910,6 +1945,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x2ba2eb0	Action		
 0x2ba4330	Hip3DeployAction		
 0x2ba5fe0	Hip3DeployAction		
+0x2ba6750	SpotUserAction		
+0x2ba6860	SpotUserAction		
 0x2bc58d0	Action		
 0x2bc7610	Hip3DeployAction		
 0x2bc8160	Hip3DeployAction		
@@ -1936,9 +1973,12 @@ start	label_type	label_generic	registered_callee_without_row
 0x2c506f0		L1Map	
 0x2c69220	Action		
 0x2c7d470	ValidatorL1StatusAction		
+0x2c82c70		L1Map	
+0x2c859e0		L1Map	
 0x2c91d10	Action		
 0x2c92300	UnvalidatedReferenceOracleConfigChange	L1Map	
 0x2c932a0		L1Map	
+0x2c935a0		L1Map	
 0x2c97a00	Action		
 0x2c9de10	VoteGlobalAction		
 0x2c9e7f0	Hip3StarOperation		
@@ -1946,6 +1986,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2ce2ce0	OutcomeDeployOperation		
 0x2cead30	UnvalidatedTemplateInstance		
 0x2cf1210	Action		
+0x2cfda80		L1Map	
 0x2d13000	CUserModifyAction		
 0x2d132f0	CUserModifyAction		
 0x2d135d0	CUserModifyAction		
@@ -2045,6 +2086,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2d7fbd0		L1Map	
 0x2d81850		L1Map	
 0x2d81f70		L1Map	
+0x2d83530		L1Map	
 0x2d83c40		L1Map	
 0x2d84360		L1Map	
 0x2d858a0		L1Map	
@@ -2064,6 +2106,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2d95320		L1Map	
 0x2d96150		L1Map	
 0x2d96820		L1Map	
+0x2d97000		L1Map	
 0x2d984f0		L1Map	
 0x2d98c00		L1Map	
 0x2d99320		L1Map	
@@ -2088,6 +2131,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2dacee0		L1Map	
 0x2dad6e0		L1Map	
 0x2dae450		L1Map	
+0x2dc3ef0		L1Map	
 0x2dde2b0		L1Map	
 0x2dde810		L1Map	
 0x2ddf5d0		L1Map	
@@ -2461,6 +2505,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x3737820		L1Map	
 0x3737b00		L1Map	
 0x37388c0		L1Map	
+0x3739a70	VoteGlobalAction	L1Map	
 0x373a820		L1Map	
 0x373ae60		L1Map	
 0x373b610		L1Map	
@@ -2523,6 +2568,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x376a470		L1Map	
 0x376e230		L1Map	
 0x376e4b0		L1Map	
+0x376f630	VoteGlobalAction	L1Map	
 0x3770e30		L1Map	
 0x3771c10		L1Map	
 0x3771e30		L1Map	
@@ -2574,6 +2620,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x37a9700		L1Map	
 0x37a9bd0		L1Map	
 0x37aa9a0		L1Map	
+0x37aabf0		L1Map	
 0x37ab1a0		L1Map	
 0x37abba0		L1Map	
 0x37ac170		L1Map	
@@ -2594,6 +2641,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x37bcec0	Action		
 0x3887c30		L1Map	
 0x389ccd0		L1Map	
+0x38a0bb0	SetSubDeployerInput		
 0x38a35f0	DelayedAction		
 0x38a75c0	DelayedAction		
 0x38a9790		L1Map	
@@ -2604,14 +2652,20 @@ start	label_type	label_generic	registered_callee_without_row
 0x38b1570		L1Map	
 0x38d91b0	Action		
 0x38d96c0	Action		
+0x38f10c0		L1Map	
 0x38f6320	Action		
 0x38f74f0	Action		
 0x38fb0b0	SetUsdcEvmContract		
+0x3942f90	CValidatorAction		
+0x39432f0	CValidatorAction		
+0x3946e90	CSignerAction		
+0x3948b00	CSignerAction		
 0x3953c80	Action		
 0x3956860	Action		
 0x395bbd0	Action		
 0x395e460	Action		
 0x399b640	EvmRawTxAction		
+0x39a25e0	VoteGlobalVaultModification		
 0x39aa2a0	UnvalidatedTemplateInstance		
 0x39aef60	GasAuctionChangeParams		
 0x39b8f20	MultiSigPayload		
@@ -2626,13 +2680,17 @@ start	label_type	label_generic	registered_callee_without_row
 0x3a1c680	RegisterTemplateArgs		
 0x3a1f060	MultiSigPayload		
 0x3a200c0	GasAuctionChangeParams		
+0x3a247a0	SetSubDeployerInput		
 0x3a2a3c0	NewPriorityRateDelayParams		
 0x3a2e0c0	TwapOrderAction		
 0x3a33170	ApproveBuilderFeeAction		
 0x3a3e650	NetChildVaultPositionsAction		
+0x3a46e10	SetSubDeployerInput		
 0x3a49750	TwapOrderAction		
 0x3a4a5a0	NewPriorityRateDelayParams		
+0x3a4e150	SetSubDeployerInput		
 0x3a54680	UnvalidatedHip3DeployerFee		
+0x3a60040	SetSubDeployerInput		
 0x3a63240	ModifyAction		
 0x3a651e0	SetGlobalAction		
 0x3a691f0	RegisterTemplateArgs		
@@ -2874,6 +2932,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x3c72d30		L1Map	
 0x3c75080		L1Map	
 0x3c76520		L1Map	
+0x3c76c30		L1Map	
+0x3c7b1d0		L1Map	
 0x3c7b8e0		L1Map	
 0x3c7bff0		L1Map	
 0x3c7d450		L1Map	
@@ -2926,6 +2986,11 @@ start	label_type	label_generic	registered_callee_without_row
 0x3cbfb50		L1Map	
 0x3cc03c0		L1Map	
 0x3cc3040		L1Map	
+0x3cd95b0		L1Map	
+0x3cdc4e0		L1Map	
+0x3cde300		L1Map	
+0x3cdfaa0		L1Map	
+0x3cedc70		L1Map	
 0x3cf2770		L1Map	
 0x3cf3c20		L1Map	
 0x3cf61a0		L1Map	
@@ -2998,6 +3063,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x3d92be0	SetUsdcEvmContract		
 0x3d94000	OutcomeDeployOperation		
 0x3da03c0	SetGlobalAction		
+0x3dbd170		L1Map	
 0x3ddb940	OutcomeDeployOperation	L1Map	
 0x3ec1e70	SetBole		
 0x3ec29f0	CValidatorAction		
@@ -3035,10 +3101,12 @@ start	label_type	label_generic	registered_callee_without_row
 0x3f418a0	ValidatorL1VoteAction		
 0x3f429c0	RegisterTokensAndQuestionArgs		
 0x3f4eca0	VoteGlobalAction	L1Map	
+0x3f7ef90	CValidatorAction		
 0x3f8e530	VoteGlobalAction		
 0x3f8f070	VoteGlobalAction		
 0x3f90bd0	VoteGlobalAction		
 0x3f94980	VoteGlobalAction		
+0x3f95240	GossipPriorityGasAuctionChange		
 0x3f98550	VoteGlobalAction		
 0x3f99e90	VoteGlobalAction		
 0x3f9ad70	VoteGlobalAction		
@@ -3060,9 +3128,11 @@ start	label_type	label_generic	registered_callee_without_row
 0x3fb3cc0	VoteGlobalAction		
 0x3fb45e0	OutcomeDeployOperation		
 0x3fb58f0	VoteGlobalAction		
+0x3fb7e90	CValidatorAction		
 0x3fd7b40	DelayedAction		
 0x3fd9320	GasAuctionChangeParams		
 0x3fe8df0	NewPriorityRateDelayParams		
+0x404a470	SetSubDeployerInput		
 0x40b3d90	RegisterTemplateArgs		
 0x40f74a0	UnvalidatedTemplateInstance		
 0x4108680	UnvalidatedReferenceOracleConfigChange		
@@ -3226,6 +3296,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x4452e80	CDepositAction		
 0x4453530	SpotSendAction		
 0x4453630	SpotSendAction		
+0x4453740	SpotUserAction		
+0x4453850	SpotUserAction		
 0x4453940	CValidatorAction		
 0x4453a80	CValidatorAction		
 0x4453bc0	CValidatorAction		
@@ -3234,6 +3306,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x4454bc0	SetReferrerAction		
 0x4454be0	VaultModifyAction		
 0x4454c00	CUserModifyAction		
+0x4454c20	CValidatorAction		
+0x4454de0	CValidatorAction		
 0x4454fb0	CValidatorAction		
 0x4455050	GovProposeAction		
 0x4455370	GovProposeAction		
@@ -3331,6 +3405,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x4466f30	StakingLinkDisableTradingUserAction		
 0x4467000	StakingLinkDisableTradingUserAction		
 0x44670c0	DeployerSendToEvmForFrozenUserAction		
+0x4467ae0	CValidatorAction		
+0x4467c30	CValidatorAction		
 0x4468000	VoteEthFinalizedValidatorSetUpdateAction		
 0x44a2240	Action		
 0x44a3da0	Hip3DeployAction		
@@ -3496,6 +3572,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x44e35c0	OutcomeDeployOperation		
 0x44e4040	RegisterTemplateGroupArgs		
 0x44e4540	RegisterTokensAndQuestionArgs		
+0x44e48c0		L1Map	
 0x44f3ee0	SendToEvmWithDataAction		
 0x44f5650	Action		
 0x44f5790	Action		
@@ -3639,6 +3716,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x46818c0	SetBole		
 0x4681c00	SetBole		
 0x4682760	LiquidateAction		
+0x4682780	CSignerAction		
+0x4682910	CSignerAction		
 0x4683380	SetBole		
 0x4683480	VoteGlobalAction		
 0x4683770	VoteGlobalAction		
@@ -3658,7 +3737,10 @@ start	label_type	label_generic	registered_callee_without_row
 0x4689590	VoteGlobalAction		
 0x468b770	SetGossipPriority		
 0x468b8e0	SetGossipPriority		
+0x468bc30	CDepositAction2		
+0x468bce0	CDepositAction2		
 0x468bd80	CDepositAction2		
+0x468bdb0	CDepositAction2		
 0x468be70	SetUsdcEvmContract		
 0x468c7e0	SetUsdcEvmContract		
 0x468cdf0	CreateVaultAction		
@@ -3712,6 +3794,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x46980f0	SubAccountSpotTransferAction		
 0x4699250	VoteGlobalAction		
 0x4699340	VoteGlobalAction		
+0x4699e80	ValidatorL1VoteAction		
+0x4699fc0	ValidatorL1VoteAction		
 0x469a250	FinalizeEvmContractInput		
 0x469a360	Action	L1Map	
 0x469a460	Action	L1Map	
@@ -3749,9 +3833,11 @@ start	label_type	label_generic	registered_callee_without_row
 0x46b3250	UnvalidatedReferenceOracleConfigChange		
 0x46b3870	Action		
 0x46b3cb0	UnvalidatedReferenceOracleConfigChange		
+0x46b4230	UnvalidatedReferenceOracleConfigChange		
 0x46b45c0	Action		
 0x46b4ac0	SetBole		
 0x46b5700	SetBole		
+0x46b68e0	SetBole		
 0x46b7360	SetBole		
 0x46b7cf0	Action		
 0x46b7e70	VoteGlobalAction		
@@ -3766,6 +3852,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x46c67d0	Action		
 0x46c6960	Action		
 0x46c6c90	SetGossipPriority		
+0x46c73f0	VoteGlobalAction		
 0x46c8ad0	CreateVaultAction		
 0x46c8cb0	CreateVaultAction		
 0x46c9110	CreateVaultAction		
@@ -3909,6 +3996,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x46e7b10	Action		
 0x46e91d0	ValidatorL1VoteAction		
 0x46eb970		L1Map	
+0x46ec090		L1Map	
 0x46ed210	LiquidateRequest		
 0x46edac0	SetUsdcEvmContract		
 0x46ee610	ValidatorL1VoteAction		
@@ -3941,6 +4029,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x472d5c0	VoteGlobalAction		
 0x472e180	Action		
 0x4730180	ValidatorL1VoteAction		
+0x4730610	VoteGlobalAction		
 0x4789f70	Action		
 0x478c9e0	Action		
 0x478d8a0	CValidatorAction		
@@ -4241,6 +4330,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x4dba430		L1Map	
 0x4dba7b0		L1Map	
 0x4dbada0		L1Map	
+0x4dbfbb0		L1Map	
+0x4dd5560		L1Map	
 0x4ded0d0		L1Map	
 0x4df4e50	Action		
 0x4dfaa10	ValidatorL1VoteAction		
@@ -4463,6 +4554,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x50b9580	ValidatorL1VoteAction		
 0x50b9730	ValidatorL1VoteAction		
 0x50b9d30	FinalizeEvmContractInput		
+0x50ba750	ValidatorL1VoteAction		
 0x50ba9f0		L1Map	
 0x50baaf0	Action	L1Map	
 0x50babf0	Action	L1Map	
@@ -4904,6 +4996,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x5350ba0	VoteGlobalAction		
 0x5352b70	VoteGlobalAction		
 0x5353f10	SetGossipPriority		
+0x53541d0	CDepositAction2		
+0x5354280	CDepositAction2		
 0x5354340	CWithdrawAction		
 0x5354570	CWithdrawAction		
 0x5354620	SetGlobalAction		
@@ -4911,7 +5005,9 @@ start	label_type	label_generic	registered_callee_without_row
 0x53549e0	SetUsdcEvmContract		
 0x5354ea0	SetUsdcEvmContract		
 0x5355250	SetUsdcEvmContract		
+0x5356340	CValidatorAction		
 0x5356510	CValidatorAction		
+0x53565b0	SpotDeployAction		
 0x53570d0	SpotDeployAction		
 0x5357410	Hip3DeployAction		
 0x53586e0	VoteGlobalAction		
@@ -4931,6 +5027,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x535cd40	SubAccountSpotTransferAction		
 0x535d140	VoteEthFinalizedWithdrawalAction		
 0x535d330	VoteEthFinalizedWithdrawalAction		
+0x535e200	CValidatorAction		
 0x535e3c0	VoteGlobalAction		
 0x535fa30		L1Map	
 0x5360380	Action		
@@ -5215,6 +5312,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x53db290	Action		
 0x53dbda0	VoteGlobalAction		
 0x53dccf0	ValidatorL1VoteAction		
+0x53dcf80		L1Map	
 0x53f0ed0	UnvalidatedReferenceOracleConfigChange		
 0x5429590	SetBole		
 0x5429dc0	SetBole		
@@ -5267,10 +5365,14 @@ start	label_type	label_generic	registered_callee_without_row
 0x55f99b0	Action		
 0x55faa80	Action		
 0x5616830	DelayedActionBroadcaster		
+0x56211d0		L1Map	
+0x5622820		L1Map	
+0x56231e0		L1Map	
 0x5627d90		L1Map	
 0x56292e0		L1Map	
 0x562cd80	UnvalidatedReferenceOracleConfigChange	L1Map	
 0x562df90		L1Map	
+0x562e190		L1Map	
 0x5632f20	Action		
 0x5636640	OrderAction		
 0x5639630	VoteGlobalAction		
@@ -5281,15 +5383,20 @@ start	label_type	label_generic	registered_callee_without_row
 0x566e8e0	OutcomeDeployOperation		
 0x5679d10	UnvalidatedTemplateInstance		
 0x567a040	SendToEvmWithDataAction		
+0x567fee0	CSignerAction		
+0x5682300	CValidatorAction		
 0x56a9750	TwapOrderAction		
 0x56aa8a0	CreateVaultAction		
 0x56b72a0	RegisterTemplateArgs		
 0x56c1dd0	ModifyAction		
 0x56df2e0	GasAuctionChangeParams		
+0x56e96b0	SetSubDeployerInput		
 0x56fcb60	UnvalidatedTemplateInstance		
 0x5707dd0	MultiSigPayload		
 0x570e760	NewPriorityRateDelayParams		
+0x57188f0	SetSubDeployerInput		
 0x571e250	OrderAction		
+0x573a440	VoteGlobalVaultModification		
 0x5749530	Hip3StarProxyOperation		
 0x574b570	Hip3DeployAction		
 0x574e2f0	Hip3DeployAction		
@@ -5409,6 +5516,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x58d77e0	CDepositAction		
 0x58d7a10	CDepositAction		
 0x58d7dc0	SpotSendAction		
+0x58d7ec0	SpotUserAction		
 0x58d8800	GovProposeAction		
 0x58d8b20	GovProposeAction		
 0x58d8d80	CUserModifyAction		
@@ -5711,6 +5819,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x59fc0b0	Action		
 0x59fc4e0	Action		
 0x59febd0	CSignerAction		
+0x59fee30	CSignerAction		
 0x59ff560	ActivateOutcomeDeployerAction		
 0x5a24f30	ActivateOutcomeDeployerAction		
 0x5a25110	ActivateOutcomeDeployerAction		
@@ -5728,6 +5837,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x5ae1fb0	SetUsdcRouting		
 0x5b0a110	ValidatorL1VoteAction		
 0x5b13560		L1Map	
+0x5b1ba50		L1Map	
 0x5b1d0f0	Action		
 0x5b24a50	OutcomeDeployOperation		
 0x5b3ea20	Action		
@@ -5835,7 +5945,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x18a3b40			foundation/rust-core
 0x18a48b0			foundation/rust-core
 0x18a5100			foundation/rust-core
-0x18a51f0			foundation/rust-core
 0x18a5660			foundation/rust-core
 0x18a5fa0			foundation/rust-core
 0x18a6010			foundation/rust-core
@@ -5902,6 +6011,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x1d76380			foundation/vendored-crates
 0x1d76fd0			foundation/vendored-crates
 0x1d772e0			foundation/vendored-crates
+0x1d77470			foundation/vendored-crates
 0x1d77620			foundation/vendored-crates
 0x1d77b20			foundation/vendored-crates
 0x1d77b70			foundation/vendored-crates
@@ -5947,8 +6057,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x1df03f0			foundation/vendored-crates
 0x1df0580			foundation/vendored-crates
 0x1df1480			foundation/vendored-crates
-0x1e200c0			foundation/vendored-crates
-0x1e20760			foundation/vendored-crates
 0x1e21480			foundation/vendored-crates
 0x1e22220			foundation/vendored-crates
 0x1e23620			foundation/vendored-crates
@@ -6093,6 +6201,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x2441910			foundation/rust-alloc
 0x24427d0			foundation/rust-alloc
 0x24432e0			foundation/rust-alloc
+0x24441a0			foundation/rust-alloc
 0x24444f0			foundation/rust-alloc
 0x2445350			foundation/rust-alloc
 0x2447f90			foundation/rust-alloc
@@ -6110,6 +6219,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x246e3a0			foundation/rust-alloc
 0x246e9c0			foundation/rust-alloc
 0x246ec30			foundation/rust-alloc
+0x246f370			foundation/rust-core
 0x24719a0			foundation/rust-alloc
 0x2471a30			foundation/rust-core
 0x2471fd0			foundation/rust-alloc
@@ -6180,8 +6290,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x25a4a60			foundation/vendored-crates
 0x25a7e80			foundation/vendored-crates
 0x25b0d90			foundation/vendored-crates
-0x25b4c00			foundation/vendored-crates
-0x25b5660			foundation/vendored-crates
 0x25b6060			foundation/vendored-crates
 0x25b7c40			foundation/vendored-crates
 0x25b8210			foundation/vendored-crates
@@ -6192,8 +6300,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x25bf330			foundation/vendored-crates
 0x25d5180			foundation/vendored-crates
 0x25d53e0			foundation/vendored-crates
-0x25d56d0			foundation
-0x25d5710			foundation/vendored-crates
 0x25d5790			foundation
 0x25d5850			foundation/vendored-crates
 0x25d58d0			foundation/vendored-crates
@@ -6309,7 +6415,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x2836c50			foundation/vendored-crates
 0x2837000			foundation/vendored-crates
 0x2837360			foundation/vendored-crates
-0x2837b30			foundation/vendored-crates
 0x2837e90			foundation/vendored-crates
 0x28382f0			foundation/vendored-crates
 0x2838af0			foundation/vendored-crates
@@ -6349,7 +6454,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x2932490			foundation/rust-core
 0x29326a0			foundation/rust-core
 0x2932920			foundation/rust-core
-0x29329b0			abci
 0x2932cc0			foundation/rust-core
 0x2932db0			foundation
 0x2932e30			foundation/rust-core
@@ -6512,7 +6616,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x2db7db0			foundation
 0x2dbe480			foundation
 0x2dc06e0			foundation
-0x2dc3ef0			foundation
 0x2dc6100			foundation
 0x2dcabb0			foundation
 0x2dcd2b0			foundation
@@ -6621,7 +6724,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x302bb00			foundation/rust-core
 0x302c0e0			foundation/rust-core
 0x302d780			foundation/rust-core
-0x302d870			foundation/rust-core
 0x302dc10			foundation/rust-core
 0x302e3f0			foundation/rust-core
 0x302e460			foundation/rust-core
@@ -6667,6 +6769,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x33e3dc0			foundation/vendored-crates
 0x347c600			foundation/vendored-crates
 0x3482410			foundation/vendored-crates
+0x34861d0			foundation/vendored-crates
 0x348e980			foundation/vendored-crates
 0x34a3440			foundation/vendored-crates
 0x34a3b50			foundation
@@ -6740,9 +6843,11 @@ start	label_type	label_generic	registered_callee_without_row
 0x3904b80			foundation/rust-alloc
 0x3905690			foundation/rust-alloc
 0x3905df0			foundation/rust-alloc
+0x3908620			foundation/rust-alloc
 0x39094e0			foundation/rust-alloc
 0x3909890			foundation/rust-alloc
 0x390b5b0			foundation/rust-alloc
+0x390c0c0			foundation/rust-alloc
 0x3913c00			foundation/rust-alloc
 0x3917280			foundation/vendored-crates
 0x391bb30			foundation/rust-alloc
@@ -6762,6 +6867,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x392be20			foundation/rust-alloc
 0x392cc20			foundation/rust-core
 0x392d6d0			foundation/rust-alloc
+0x392d7d0			foundation/rust-core
 0x392f5c0			foundation/rust-alloc
 0x392fe20			foundation/rust-alloc
 0x3930340			foundation/rust-alloc
@@ -6871,6 +6977,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x3d2d7f0			foundation/vendored-crates
 0x3d2dd80			foundation/vendored-crates
 0x3d34470			foundation/vendored-crates
+0x3d39490			foundation/vendored-crates
 0x3d39850			foundation/rust-core
 0x3d398f0			foundation/rust-core
 0x3d39990			foundation/rust-core
@@ -6985,11 +7092,13 @@ start	label_type	label_generic	registered_callee_without_row
 0x3ef2ab0			foundation/vendored-crates
 0x3ef2dc0			foundation/vendored-crates
 0x3ef3110			foundation/vendored-crates
+0x3ef32a0			foundation/vendored-crates
 0x3ef3450			foundation/vendored-crates
 0x3ef34a0			foundation/vendored-crates
 0x3ef3560			foundation/vendored-crates
 0x3f1aa60			foundation/rust-core
 0x3f1ab60			foundation/rust-core
+0x3f1b6d0			foundation/rust-core
 0x3f1efd0			foundation/rust-core
 0x3f23ed0			foundation/rust-core
 0x3f24fd0			foundation/rust-core
@@ -7016,9 +7125,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x3f7df40			foundation/vendored-crates
 0x3f7fd00			foundation/vendored-crates
 0x3f86140			foundation/vendored-crates
-0x3fb6d20			foundation/vendored-crates
-0x3fb6f90			foundation/vendored-crates
-0x3fb7840			foundation/vendored-crates
 0x3fb8000			foundation/vendored-crates
 0x3fd1e90			foundation/vendored-crates
 0x3fd2240			foundation/vendored-crates
@@ -7205,6 +7311,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x458e610			foundation/rust-alloc
 0x458f2f0			foundation/rust-alloc
 0x4590670			foundation/rust-alloc
+0x4590750			foundation/rust-alloc
 0x45913c0			foundation/rust-alloc
 0x45930a0			foundation/vendored-crates
 0x4593400			foundation/vendored-crates
@@ -7214,7 +7321,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x45942c0			foundation/vendored-crates
 0x45946e0			foundation/vendored-crates
 0x4594ab0			foundation/vendored-crates
-0x4594e20			foundation/vendored-crates
 0x4595190			foundation/vendored-crates
 0x45958c0			foundation/vendored-crates
 0x4595d00			foundation/vendored-crates
@@ -7223,13 +7329,10 @@ start	label_type	label_generic	registered_callee_without_row
 0x4597620			foundation/vendored-crates
 0x4597a40			foundation/vendored-crates
 0x4597e80			foundation/vendored-crates
-0x4598300			foundation/vendored-crates
 0x4598760			foundation/vendored-crates
-0x4598b80			foundation/vendored-crates
 0x4598f60			foundation/vendored-crates
 0x4599300			foundation/vendored-crates
 0x45996e0			foundation/vendored-crates
-0x459a1a0			foundation/vendored-crates
 0x459a910			foundation/vendored-crates
 0x459ac80			foundation/vendored-crates
 0x459aff0			foundation/vendored-crates
@@ -7248,7 +7351,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4648c20			foundation/vendored-crates
 0x4649740			foundation/vendored-crates
 0x4649840			foundation/vendored-crates
-0x4651d20			foundation/vendored-crates
 0x4652360			foundation/vendored-crates
 0x46532a0			foundation/vendored-crates
 0x4653d90			foundation/vendored-crates
@@ -7268,11 +7370,9 @@ start	label_type	label_generic	registered_callee_without_row
 0x4671240			foundation/vendored-crates
 0x469a8b0			foundation/vendored-crates
 0x469aa10			foundation/vendored-crates
-0x469aa90			foundation
 0x469ab70			foundation/vendored-crates
 0x469ae40			foundation
 0x469ae60			foundation/vendored-crates
-0x469af00			foundation/vendored-crates
 0x469b7e0			foundation
 0x46aa250			l1-shared
 0x46aac00			assets
@@ -7285,12 +7385,12 @@ start	label_type	label_generic	registered_callee_without_row
 0x46ef430			foundation/vendored-crates
 0x46ef580			foundation/vendored-crates
 0x46f31b0			foundation/rust-core
+0x46f3240			foundation/vendored-crates
 0x46f32c0			foundation/vendored-crates
 0x4713ba0			foundation/vendored-crates
 0x4714200			foundation/vendored-crates
 0x47172c0			foundation/vendored-crates
 0x4717440			action-dispatch/rust-std
-0x4719120			foundation/vendored-crates
 0x472e750			foundation/vendored-crates
 0x472e8c0			foundation/vendored-crates
 0x472ee00			foundation/vendored-crates
@@ -7304,7 +7404,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4732250			foundation/vendored-crates
 0x4732280			foundation/vendored-crates
 0x47323c0			foundation/vendored-crates
-0x47324f0			foundation/vendored-crates
 0x4732740			foundation/vendored-crates
 0x4732810			foundation/vendored-crates
 0x4732a80			foundation/vendored-crates
@@ -7321,10 +7420,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x4733800			foundation/vendored-crates
 0x4733ea0			foundation/vendored-crates
 0x4734000			foundation/vendored-crates
-0x47340e0			foundation/vendored-crates
 0x4734230			foundation/vendored-crates
-0x4734380			foundation/vendored-crates
-0x4734530			foundation/vendored-crates
 0x4734660			foundation/vendored-crates
 0x4734750			foundation/vendored-crates
 0x478ae50			foundation/vendored-crates
@@ -7365,7 +7461,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4877f00			foundation/rust-core
 0x4878c70			foundation/rust-core
 0x4879140			foundation/rust-core
-0x4879230			foundation/rust-core
 0x4879810			foundation/rust-core
 0x4879f80			foundation/rust-core
 0x4879ff0			foundation/rust-core
@@ -7443,7 +7538,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x4dc7110			foundation
 0x4dd0520			foundation
 0x4dd3180			foundation
-0x4dd5560			foundation
 0x4dd8450			foundation
 0x4ddc220			foundation
 0x4ddda90			foundation
@@ -7526,7 +7620,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x506d150			foundation/vendored-crates
 0x5072220			foundation/vendored-crates
 0x50755e0			foundation/vendored-crates
-0x50768e0			foundation/vendored-crates
 0x5077ea0			foundation/vendored-crates
 0x50783d0			foundation/vendored-crates
 0x5079cc0			foundation/vendored-crates
@@ -7535,11 +7628,9 @@ start	label_type	label_generic	registered_callee_without_row
 0x507d670			foundation/vendored-crates
 0x507f8c0			foundation/vendored-crates
 0x5081a70			foundation/vendored-crates
-0x5086250			foundation/vendored-crates
 0x50877d0			foundation/vendored-crates
 0x508ba60			foundation/vendored-crates
 0x5091070			foundation/vendored-crates
-0x5091bf0			foundation/vendored-crates
 0x50979c0			foundation/vendored-crates
 0x5098b20			foundation/vendored-crates
 0x509a2b0			foundation/vendored-crates
@@ -7553,10 +7644,8 @@ start	label_type	label_generic	registered_callee_without_row
 0x50a3510			foundation/vendored-crates
 0x50baf20			foundation
 0x50bafe0			foundation/vendored-crates
-0x50bb060			foundation
 0x50bb080			foundation/vendored-crates
 0x50bb340			foundation/vendored-crates
-0x50bb3c0			foundation/vendored-crates
 0x50bb480			foundation/vendored-crates
 0x50bb630			dex-registry
 0x50bc7c0			foundation/vendored-crates
@@ -7641,6 +7730,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x51d96a0			foundation/rust-alloc
 0x51d97f0			foundation/rust-alloc
 0x51daeb0			foundation/rust-alloc
+0x51db260			foundation/rust-alloc
 0x51dc470			foundation/rust-alloc
 0x51dcbd0			foundation/rust-alloc
 0x51dcf80			foundation/rust-alloc
@@ -7695,6 +7785,7 @@ start	label_type	label_generic	registered_callee_without_row
 0x524a160			foundation/rust-core
 0x524ae00			foundation/rust-alloc
 0x524b840			foundation/rust-alloc
+0x524d1a0			foundation/rust-core
 0x524e320			foundation/rust-alloc
 0x5251150			foundation/rust-alloc
 0x5255000			foundation/rust-alloc
@@ -7796,7 +7887,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x532abf0			foundation/vendored-crates
 0x532af80			foundation/vendored-crates
 0x532b360			foundation/vendored-crates
-0x532b6c0			foundation/vendored-crates
 0x532ba20			foundation/vendored-crates
 0x532be00			foundation/vendored-crates
 0x532c1e0			foundation/vendored-crates
@@ -8101,7 +8191,6 @@ start	label_type	label_generic	registered_callee_without_row
 0x59d56b0			foundation/rust-alloc
 0x59d7540			foundation/vendored-crates
 0x59d7890			foundation/vendored-crates
-0x5a274e0			risk
 0x5a27570			risk
 0x5a300b0			foundation/vendored-crates
 0x5ab7e60			exchange

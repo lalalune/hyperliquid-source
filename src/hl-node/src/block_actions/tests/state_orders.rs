@@ -74,7 +74,7 @@ pub(super) fn step_of(kind: &str, args: &[&str]) -> Step {
         "long" => Step::Cancel(vec![(args[0].parse().unwrap(), OrderId::Numeric(1)); MAX_CANCELS + 1]),
         "noop" | "old" => Step::Noop,
         "name" => Step::DisplayName(args[0].into()),
-        "big" => Step::BigBlocks(args[0] == "true"),
+        "big" => Step::BigBlocks(Some(args[0] == "true")),
         kind => panic!("step {kind}"),
     }
 }

@@ -1,0 +1,24 @@
+Linux x86-64, offline namespace, compiler probes not run.
+The first Linux audit command replaced PYTHONPATH and failed to import Capstone.
+Restoring the offline package path and building in fresh directories gave:
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3 5.0.7
+build original
+build iterator
+build scalar
+build byte
+original 0x26707f0 same parent, 26 fixed differences, matched call sites 6
+original 0x364fda0 same parent, 26 fixed differences, matched call sites 6
+iterator 0x26707f0 switches 137 matched call sites 19 distinct direct 18 6573 bytes iterator bodies 11 19673 bytes iterator fields [('bcmp', 10), ('location', 44), ('unwrap', 44)] TT fixed differences 161
+iterator 0x364fda0 switches 137 matched call sites 19 distinct direct 18 6573 bytes iterator bodies 11 19673 bytes iterator fields [('bcmp', 10), ('location', 44), ('unwrap', 44)] TT fixed differences 161
+scalar 0x26707f0 switches 137 matched call sites 19 distinct direct 18 6573 bytes iterator bodies 11 19673 bytes iterator fields [('bcmp', 10), ('location', 44), ('unwrap', 44)] TT fixed differences 0
+0x26707f0 137 bad switch addends rejected, crossed TT edge rejected
+scalar 0x364fda0 switches 137 matched call sites 19 distinct direct 18 6573 bytes iterator bodies 11 19673 bytes iterator fields [('bcmp', 10), ('location', 44), ('unwrap', 44)] TT fixed differences 0
+0x364fda0 137 bad switch addends rejected, crossed TT edge rejected
+byte 0x26707f0 switches 137 matched call sites 19 distinct direct 18 6573 bytes iterator bodies 11 19673 bytes iterator fields [('bcmp', 10), ('location', 44), ('unwrap', 44)] TT fixed differences 0
+byte 0x364fda0 switches 137 matched call sites 19 distinct direct 18 6573 bytes iterator bodies 11 19673 bytes iterator fields [('bcmp', 10), ('location', 44), ('unwrap', 44)] TT fixed differences 0
+2841 cc4f67cedc4fc087aaa876193748156c491f6a03f380cfc588693b4030922683
+
+Windows cross-check of Linux objects, raw counts before masking
+0x26707f0 raw parent/direct/inner (6804, 6451, 19281)
+0x364fda0 raw parent/direct/inner (6805, 6464, 19281)

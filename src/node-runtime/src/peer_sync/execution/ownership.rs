@@ -61,8 +61,8 @@ fn history_clone_and_release_order() {
             let s: Vec<_> = s.into_iter().map(track).collect();
             // Exclude the preceding update's channel-owned inputs.
             events.borrow_mut().clear();
-            merge(&mut jailed, &j);
-            merge(&mut stakes, &s);
+            merge(&mut jailed, &j, Clone::clone);
+            merge(&mut stakes, &s, Clone::clone);
             observed.append(&mut events.borrow_mut());
         }
         assert_eq!(observed, expected, "execution schedule {i}");

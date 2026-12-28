@@ -21,28 +21,32 @@ fields of `RE-010-i3919-exchange-data-inventory` when one covers the whole objec
 That is a **source presence** check, not build equality: it says the string is already written down, so a build that
 places it is possible, not that one was done.
 
-## Result (at the commit in offline.log)
+## #3927 measurement for the 888-function inventory
+
+[The new scan](refresh-3927.log) on `1975fae88d4f` with the
+[shared message registration](../RE-012-i3927-shared-message-drop/README.md)
+found 955,404 references across 135,440 ranges, including 127 ranges
+outside FDEs. Four bytes did not decode. Compared with the
+[866-function snapshot](offline.log), 67 objects entered the inventory
+and 11 left. All 2,358 common addresses retain their section, kind,
+size and number of equal bytes. The sets of users changed, including
+23 objects that switched between exclusive and shared.
 
 | Scope | Objects | Bytes | Equal to a build | Open | Open, every user compared | Open, some user uncompared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,816 | 83,724 | 38,105 | 45,619 | 18,042 | 27,577 |
-| shared | 553 | 12,115 | 5,095 | 7,020 | 1,409 | 5,611 |
+| exclusive | 1,882 | 86,248 | 38,072 | 48,176 | 26,060 | 22,116 |
+| shared | 543 | 11,699 | 5,151 | 6,548 | 1,868 | 4,680 |
 
-Open exclusive bytes by kind (largest first): text, referenced 13,061; panic location 10,560; jump table 9,896; binary data, referenced 6,047; Rust vtable 3,504; string slices 1,264; constant loaded by code 1,024. Against the 857 inventory open jump tables were 6,368 B: the 12 functions added to the inventory carry their own tables.
+The underlying build comparisons used by this inventory leave 11,408
+of 48,616 exclusive jump-table bytes and 10,800 exclusive panic-location
+bytes open. These figures reflect the inputs above. Later standalone
+data proofs outside those inputs need separate reconciliation.
 
-Open exclusive text objects: 385 (6,402 B) occur verbatim in `src/`; 207 (6,726 B) do not. This refresh follows the 866-function inventory (one exclusive object and 84 B fewer than the 890 refresh).
-
-## Observations, inferences, unknowns
-
-- Observation: jump tables (47,104 B exclusive, 37,208 B equal) and panic locations (10,560 B exclusive, none equal)
-  are the largest open kinds besides text.
-- Inference: a jump table whose user is a raw-equal window is fixed by that window's layout and the compiled table
-  relocations; RE-012-node115-node-runtime-jump-tables does this for the RE-008 decoders and, in
-  its window mode, for eleven windows of four other packets. Other node-runtime harnesses need the same object-side read.
-- Inference: panic locations need the file &str and line/column from the build; no node-runtime packet records
-  `Location` contents yet.
-- Unknown: whether the exclusive strings absent from `src/` belong to code not yet written or to wording that
-  differs (escapes, or format pieces split differently).
+Of the open exclusive text objects, 404 (6,696 bytes) occur in Rust
+sources and 208 (6,726 bytes) do not. Fourteen common objects changed
+source-presence flags. For example, the 35 bytes at `0x4337e8` now
+occur in `src/hl-node/tests/time_lock_alerter.rs`. The fixture satisfies
+the literal search. The object remains open with zero compared bytes.
 
 ## Reproduce
 

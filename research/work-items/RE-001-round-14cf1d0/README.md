@@ -83,3 +83,63 @@ opt-level 3, checked overflow, two codegen units, ThinLTO and
 use --write on the census command, then `python3 -B "$D/register.py"`
 and `make catalogue`. No gate change. Next compare the calling
 0x5373ab0 against a build retaining this rule in another crate.
+
+## Both callers with the #115 stake projection
+
+RE-001 #3914, baseline 71a2b909fa2, same target digest as above.
+Does the descriptor's second word after the set participate in the decision?
+The two builders 0x14c4570 and 0x14c4020 produce lists of two and five
+addresses. Both trailing words start at 1, so a test using just the
+original values cannot distinguish them.
+
+`both.py` uses the [exchange trace](../RE-010-node115-exchange-global-vote/)
+to build these two lists, then removes the direct-call models. For each
+caller above it interprets the actual 32-byte and 20-byte collectors,
+the 0x36c7f70 stake check and 0x14cf1d0. At entry to each check it walks
+the collected tree and compares every key. At 0x422e0f0 it compares
+each 40-byte projected row. The path through 0x3bcb550, 0x3dd9480 and
+0x4351de0 reduces contributions at +24 in 32-byte rows to one saturating
+u64 per 104-byte validator. The aggregate across validators rejects
+overflow. Selected weight must strictly exceed two thirds. Only then
+does the list check count distinct matching addresses and accept equality
+at the minimum. The comparison at 0x14cf4de and setae read that minimum
+from +24. The observed descriptor reads covered bytes 0..15 and 24..31,
+with no reads on the stake rejection path.
+
+`rules.rs` uses the reconstructed staking crate on pre-aggregated weights
+and the existing probe on the address set. Each of 227 synthetic inputs
+runs through both callers four ways. Starting flat with +32 zero, change
++32 to u64::MAX, move nonempty queues' heads to the final slot, then
+change the argument forwarded in RDI from a scratch address to 1.
+All four agree. This includes every subset of each list, zero and extreme
+minima, exact two thirds, zero weights, saturation, overflowing totals,
+tree splits up to 19 keys and malformed duplicate controls. The duplicate
+rows only test collection. They do not establish valid upstream inputs.
+Of 1,816 trials, 128 stopped at stake, 720 failed at the list and 968
+passed. The two paths released the same temporary blocks in order.
+`decisions.json` records the SHA-256 of each input line without newline,
+Rust stake and final bits, observed match count or null, and release
+offsets from the first temporary allocation paired with requested sizes.
+Changing the displacement to +32 or setae to seta rejects a one-of-one
+witness. The unit test inverts cmovb at 0x4351e47 to catch a corrupted
+projection before comparing the result.
+
+The harness models successful allocation, in-place shrink, release,
+byte copies and byte comparisons. Only the synthetic Rust driver runs
+natively. These cases do not identify the incoming argument's nominal
+type, define uses of +32 by other code, cover allocator failure, or
+resolve the original owner. No registration or gate change.
+
+Replayed with Python 3.14.10 and Rust 1.95.0 on Linux x86-64.
+
+```sh
+p=research/work-items/RE-001-round-14cf1d0
+d=$(mktemp -d work/quorum-both.XXXXXXXX)
+CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 cargo +1.95.0 build \
+  --manifest-path src/node115-staking/Cargo.toml --offline --locked --target-dir "$d" -j3
+rustc +1.95.0 --edition=2024 -C overflow-checks=yes -O "$p/rules.rs" \
+  --extern node115_staking="$d/debug/libnode115_staking.rlib" -L dependency="$d/debug/deps" -o "$d/rules"
+python3 -B "$p/both.py" "$d/rules" >"$d/report"
+cmp "$d/report" "$p/both.log"
+python3 -B -m unittest discover -s tests -p test_l1_shared_vote_threshold_115.py
+```

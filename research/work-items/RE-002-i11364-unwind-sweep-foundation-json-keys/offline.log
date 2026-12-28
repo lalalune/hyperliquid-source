@@ -1,0 +1,43 @@
+RE-001 #3906, RE-002 #11364. Initial build on f8074b42a8b43cd96b195c0a25d15393f9deb451, replay and repeat build on 7b90a4c6ac7ccc8c83cf6917b0149b03ec6b9279 with this packet
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b86603dcf6e548c4eca0d83c44078e1c567d5d43cd5d595790c64a5f67889951  tests/test_foundation_json_keys_115.py
+make doctor (excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make verify (excerpt)
+Valid signature: artifacts/node/115/hl-node
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+make reproduce (excerpt)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-json-keys/build.sh "$out/repeat" (excerpt)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 1m 00s
+    Finished `release` profile [optimized] target(s) in 1m 20s
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-json-keys/replay.py --objects "$out/repeat"
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 9 bytes 5208
+placed fields 108 checked instructions 120
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-json-keys/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 9 bytes 5208
+placed fields 108 checked instructions 120
+python3 -B -m unittest -v tests/test_foundation_json_keys_115.py
+test_adjacent_accessors_and_values (tests.test_foundation_json_keys_115.JsonKeys.test_adjacent_accessors_and_values) ... ok
+test_all (tests.test_foundation_json_keys_115.JsonKeys.test_all) ... ok
+test_cfa_corruption (tests.test_foundation_json_keys_115.JsonKeys.test_cfa_corruption) ... ok
+test_crossed_growth_slots (tests.test_foundation_json_keys_115.JsonKeys.test_crossed_growth_slots) ... ok
+test_resume_calls (tests.test_foundation_json_keys_115.JsonKeys.test_resume_calls) ... ok
+test_tags_and_stride (tests.test_foundation_json_keys_115.JsonKeys.test_tags_and_stride) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.885s
+
+OK

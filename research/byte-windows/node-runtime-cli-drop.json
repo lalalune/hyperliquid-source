@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-cli-drop-glue-2a9ae10",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 44674576,
+      "end": 44676286,
+      "label": "CLI future cancellation at 0x2a9ae10",
+      "source_kind": "Rust 1.95.0, 48 relocation placements in the CLI future destructor",
+      "boundary_basis": "Complete node #115 FDE, nine incoming calls, matching CIE, CFA, personality and LSDA",
+      "target_body_sha256": "a76af1297bf5855bc7d36d49889c456fa87433e83de48ad17a40df0b7782d43d",
+      "evidence": "research/work-items/RE-012-i3927-cli-drop-glue/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-cli-drop-glue/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1710,
+        "body_sha256": "a76af1297bf5855bc7d36d49889c456fa87433e83de48ad17a40df0b7782d43d"
+      }
+    }
+  ]
+}

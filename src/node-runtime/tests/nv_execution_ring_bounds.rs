@@ -81,3 +81,68 @@ fn apply_update_handles_malformed_ring_without_panicking() {
         assert_eq!(exec.proposers.jailed.len(), 1);
     }
 }
+
+#[test]
+fn stake_history_copies_only_live_rows_on_first_insert() {
+    use node115_stake_predicate::Row;
+
+    fn key(first: u8) -> [u8; 20] {
+        std::array::from_fn(|i| first + i as u8)
+    }
+
+    type Case = (usize, usize, usize, usize, usize, usize, Vec<(u8, u64)>);
+    let cases =
+        include_str!("../../../research/work-items/RE-012-i3927-stake-history-clone/cases.jsonl");
+    for line in cases.lines() {
+        let (cap, head, len, count, size, start, copied): Case =
+            serde_json::from_str(line).unwrap();
+        let mut rows = vec![
+            Row {
+                key: [255; 20],
+                weight: u64::MAX
+            };
+            cap
+        ];
+        for i in 0..len {
+            rows[(head + i) % cap] = Row {
+                key: key(i as u8 + 1),
+                weight: 0u64.wrapping_sub(i as u64),
+            };
+        }
+        let first = StakeSet {
+            stakes: StakeMap::ring(rows, head, len).unwrap(),
+            validators: (1..=count).map(|i| key(i as u8)).collect(),
+            validator_count: count as u64,
+        };
+        let empty = StakeSet {
+            stakes: StakeMap::ring(Vec::new(), 0, 0).unwrap(),
+            validators: BTreeSet::new(),
+            validator_count: 0,
+        };
+        let update = NvExecutionUpdate {
+            stakes: vec![(11, first), (11, empty)],
+            ..Default::default()
+        };
+        let mut state = make_exec(Rounds::tree([]));
+        state.apply_update(&update);
+        let Rounds::Tree(history) = &state.history.rounds else {
+            unreachable!()
+        };
+        let snapshot = &history[&11];
+        let StakeMap::Ring {
+            rows,
+            head: offset,
+            len: live,
+        } = &snapshot.stakes
+        else {
+            panic!("stake ring changed representation");
+        };
+        assert_eq!((rows.len(), *offset, *live), (size, start, len), "{line}");
+        assert_eq!(rows.len(), copied.len());
+        for (row, (byte, weight)) in rows.iter().zip(copied) {
+            assert_eq!((row.key, row.weight), (key(byte), weight));
+        }
+        assert_eq!(snapshot.validators, update.stakes[0].1.validators);
+        assert_eq!(snapshot.validator_count, count as u64);
+    }
+}

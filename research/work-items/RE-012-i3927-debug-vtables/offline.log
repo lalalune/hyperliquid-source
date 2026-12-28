@@ -1,0 +1,90 @@
+Linux x86-64 node #115 | RE-012 #3927 | 041840c8b72 plus this packet
+Negative comparisons, original RE-005 objects, columns are table-relative slot, symbol, target, compiled size, FDE size, unequal outside fields and first differences
+0x5656a20 94 0x64ab570 32 0
+24 _ZN61_$LT$transport_runtime..Chain$u20$as$u20$core..fmt..Debug$GT$3fmt17h325cb99f76a84aedE 0x564d360 44 44 17 [3, 4, 5, 10, 11, 12]
+0x564a710 139 0x64ab190 32 0
+24 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8ebc9fc67aafd088E 0x53d55c0 296 296 1 [43]
+0x564a710 157 0x64ab170 32 0
+24 _ZN53_$LT$dep_types..H256B$u20$as$u20$core..fmt..Debug$GT$3fmt17h9a0f2be4ea71b0efE 0x56599b0 293 293 1 [40]
+0x564a710 772 0x64ab150 32 0
+24 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h9430fe459ec3d0f7E 0x57d1030 296 330 259 [0, 1, 2, 3, 4, 5]
+0x564a710 790 0x64ab130 32 0
+24 _ZN53_$LT$dep_types..H256A$u20$as$u20$core..fmt..Debug$GT$3fmt17h723417f875cde6feE 0x564b200 293 293 1 [40]
+0x564a710 1233 0x64ab1b0 32 0
+0 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17hf26f2253ce417e14E 0x5631720 17 21 12 [1, 2, 3, 4, 5, 6]
+24 _RNvXsr_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt 0x543c630 20 20 0 []
+HexInner for both wrappers, native allocator
+0x5656a20 94 0x64ab570 32 0
+24 _ZN61_$LT$transport_runtime..Chain$u20$as$u20$core..fmt..Debug$GT$3fmt17h325cb99f76a84aedE 0x564d360 44 44 17 [3, 4, 5, 10, 11, 12]
+0x564a710 139 0x64ab190 32 0
+24 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h7ba41df1de22995eE 0x53d55c0 330 296 244 [0, 1, 2, 3, 4, 5]
+0x564a710 157 0x64ab170 32 0
+24 _ZN58_$LT$dep_types..AbciDigest$u20$as$u20$core..fmt..Debug$GT$3fmt17h5f669ab1c3202017E 0x56599b0 293 293 0 []
+0x564a710 772 0x64ab150 32 0
+24 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hf4fd67faf5becd71E 0x57d1030 330 330 0 []
+0x564a710 790 0x64ab130 32 0
+24 _ZN54_$LT$dep_types..L1Hash$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e6b88833ca184f0E 0x564b200 293 293 0 []
+0x564a710 1233 0x64ab1b0 32 0
+0 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17hf26f2253ce417e14E 0x5631720 17 21 12 [1, 2, 3, 4, 5, 6]
+24 _RNvXsr_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt 0x543c630 20 20 0 []
+python3 -B research/work-items/RE-012-i3927-debug-vtables/verify.py --write
+RE-012 #3927 offline Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+0x564a710 790 0x64ab130 L1Hash [(24, '0x564b200')]
+0x564a710 772 0x64ab150 &L1Hash [(24, '0x57d1030')]
+0x564a710 157 0x64ab170 AbciDigest [(24, '0x56599b0')]
+0x564a710 139 0x64ab190 &AbciDigest [(24, '0x53d55c0')]
+0x564a710 1233 0x64ab1b0 String [(0, '0x5631720'), (24, '0x543c630')]
+0x5656a20 94 0x64ab570 Chain [(24, '0x564d360')]
+0x5a8a880 772 0x64b8418 &L1Hash [(24, '0x57d1030')]
+0x5a8a880 790 0x64b93c8 L1Hash [(24, '0x5a8aed0')]
+0x5a8a880 157 0x64b93e8 AbciDigest [(24, '0x5aaa250')]
+0x5a8a880 139 0x64b9408 &AbciDigest [(24, '0x53d55c0')]
+0x53d55c0 296 raw 266 outside fields 264 / 264
+0x56599b0 293 raw 264 outside fields 261 / 261
+0x57d1030 330 raw 284 outside fields 278 / 278
+0x564b200 293 raw 264 outside fields 261 / 261
+0x5631720 21 raw 18 outside fields 17 / 17
+0x543c630 20 raw 16 outside fields 16 / 16
+0x5aaa250 293 raw 262 outside fields 261 / 261
+0x5a8aed0 293 raw 262 outside fields 261 / 261
+0x564d360 44 raw 19 outside fields 19 / 36
+Separate chain comparison {'bytes': 44, 'raw_equal_bytes': 37, 'relocation_bytes': 8, 'non_relocation_bytes': 36, 'equal_non_relocation_bytes': 36, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [9, 10, 11, 12, 20, 21, 22], 'non_relocation_difference_offsets': []} ['Local', 'Sandbox', 'Testnet', 'Mainnet']
+10 tables 320 raw-equal bytes 545580c720c04ebeb92dfdfcee99be6ce97ea0dee0df47ef7ce49170196fb458
+Controls rejected {'byte': 320, 'moved': 11, 'omitted': 11, 'substituted': 11}
+python3 -B research/work-items/RE-012-i3927-debug-vtables/verify.py
+RE-012 #3927 offline Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+0x564a710 790 0x64ab130 L1Hash [(24, '0x564b200')]
+0x564a710 772 0x64ab150 &L1Hash [(24, '0x57d1030')]
+0x564a710 157 0x64ab170 AbciDigest [(24, '0x56599b0')]
+0x564a710 139 0x64ab190 &AbciDigest [(24, '0x53d55c0')]
+0x564a710 1233 0x64ab1b0 String [(0, '0x5631720'), (24, '0x543c630')]
+0x5656a20 94 0x64ab570 Chain [(24, '0x564d360')]
+0x5a8a880 772 0x64b8418 &L1Hash [(24, '0x57d1030')]
+0x5a8a880 790 0x64b93c8 L1Hash [(24, '0x5a8aed0')]
+0x5a8a880 157 0x64b93e8 AbciDigest [(24, '0x5aaa250')]
+0x5a8a880 139 0x64b9408 &AbciDigest [(24, '0x53d55c0')]
+0x53d55c0 296 raw 266 outside fields 264 / 264
+0x56599b0 293 raw 264 outside fields 261 / 261
+0x57d1030 330 raw 284 outside fields 278 / 278
+0x564b200 293 raw 264 outside fields 261 / 261
+0x5631720 21 raw 18 outside fields 17 / 17
+0x543c630 20 raw 16 outside fields 16 / 16
+0x5aaa250 293 raw 262 outside fields 261 / 261
+0x5a8aed0 293 raw 262 outside fields 261 / 261
+0x564d360 44 raw 19 outside fields 19 / 36
+Separate chain comparison {'bytes': 44, 'raw_equal_bytes': 37, 'relocation_bytes': 8, 'non_relocation_bytes': 36, 'equal_non_relocation_bytes': 36, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [9, 10, 11, 12, 20, 21, 22], 'non_relocation_difference_offsets': []} ['Local', 'Sandbox', 'Testnet', 'Mainnet']
+10 tables 320 raw-equal bytes 545580c720c04ebeb92dfdfcee99be6ce97ea0dee0df47ef7ce49170196fb458
+Controls rejected {'byte': 320, 'moved': 11, 'omitted': 11, 'substituted': 11}
+Checked disjoint from 218493 registered windows
+python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 667769, different bytes in fields 0, filled rows 1993, rebuild equal to the target 853, recorded addresses 3487, rows 16441, rows without a type 1206, windows 853, windows without a finding 853
+types: 2 4763, 22 16, 23 8, 4 5485, 41 442, 42 3, 9 4518, None 1206
+reached: .bss 14, .data 308, .data.rel.ro 1708, .plt 672, .rodata 2409, .text 10967, import 339, thread-local 24
+global symbols: 103, at two addresses: none
+functions reached: 1992, without a window at the snapshot: 15 (64903 B)
+data reached: .data with a data window 12, .data without a data window 5, .data.rel.ro with a data window 479, .data.rel.ro without a data window 24, .rodata with a data window 940
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

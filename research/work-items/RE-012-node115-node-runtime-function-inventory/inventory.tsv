@@ -83,7 +83,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2502780	0x2502b4c	972	A	registered	node115-nr-dec24-w18-2502780	component:node-runtime	lead	callers-first-party
 0x2502b50	0x2502f3a	1002	A	registered	node115-nr-dec24-w18-2502b50	component:node-runtime	lead	callers-first-party
 0x2502f40	0x25033fb	1211	A	registered	node115-nr-dec24-w18-2502f40	component:node-runtime	lead	callers-first-party
-0x25034f0	0x2503a33	1347	open	only-node-runtime-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
+0x25034f0	0x2503a33	1347	A	registered	node115-outcome-lock-25034f0	sysroot:alloc	lead	library-location
 0x2503a40	0x250400e	1486	A	registered	node115-nr-dec24-w19-2503a40	sysroot:alloc	lead	library-location
 0x2504010	0x250458a	1402	A	registered	node115-nr-dec24-w19-2504010	sysroot:alloc	lead	library-location
 0x2504590	0x2504aee	1374	A	registered	node115-nr-dec24-w19-2504590	sysroot:alloc	lead	library-location
@@ -130,7 +130,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2a97d80	0x2a98035	693	A	registered	node115-p04-drop-2a97d80		unknown	none
 0x2a991a0	0x2a9921c	124	A	registered	node115-nr-w10-2a991a0	component:node-runtime	lead	registered-claim
 0x2a99580	0x2a99679	249	A	registered	node115-nr-w10-2a99580	component:node-runtime	lead	registered-claim
-0x2a9ae10	0x2a9b4be	1710	C	private-callee;call	2ae1690	component:node-runtime	lead	callers-first-party
+0x2a9ae10	0x2a9b4be	1710	A	registered	node115-cli-drop-glue-2a9ae10	component:node-runtime	lead	callers-first-party
 0x2a9c230	0x2a9c2fe	206	A	registered	node115-nr-w12-2a9c230	component:node-runtime	lead	registered-claim
 0x2a9c440	0x2a9c4d9	153	A	registered	node115-nr-w10-2a9c440	component:node-runtime	lead	registered-claim
 0x2a9e050	0x2a9e0e9	153	A	registered	node115-nr-w10-2a9e050	component:node-runtime	lead	registered-claim
@@ -138,6 +138,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2a9f350	0x2a9f497	327	A	registered	node115-nr-w11-2a9f350	component:node-runtime	lead	registered-claim
 0x2a9fca0	0x2a9feda	570	A	registered	node115-p04-drop-2a9fca0	sysroot:core	proved	drop-slot
 0x2a9fee0	0x2a9ff5a	122	A	registered	node115-small-body-2a9fee0	component:node-runtime	lead	callers-first-party
+0x2aa1170	0x2aa1582	1042	A	registered	node115-suspended-startup-2aa1170		unknown	none
 0x2aa1c40	0x2aa1d7c	316	A	registered	node115-p04-drop-2aa1c40		unknown	none
 0x2aa2510	0x2aa2685	373	A	registered	node115-p04-drop-2aa2510	component:node-runtime	lead	callers-first-party
 0x2aa2d70	0x2aa2e38	200	A	registered	node115-nr-w9-2aa2d70	component:node-runtime	lead	registered-claim
@@ -147,8 +148,10 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2aa4010	0x2aa40d7	199	A	registered	node115-nr-w12-2aa4010	component:node-runtime	lead	registered-claim
 0x2aa4640	0x2aa470b	203	A	registered	node115-nr-w9-2aa4640	component:node-runtime	lead	registered-claim
 0x2aa56f0	0x2aa57ab	187	A	registered	node115-nr-w12-2aa56f0	component:node-runtime	lead	registered-claim
+0x2aa59f0	0x2aa5ea6	1206	A	registered	node115-connection-work-drop-2aa59f0		unknown	none
 0x2aa5eb0	0x2aa6009	345	A	registered	node115-p04-drop-2aa5eb0	component:node-runtime	lead	callers-first-party
 0x2aa7210	0x2aa728c	124	A	registered	node115-nr-w9-2aa7210	component:node-runtime	lead	registered-claim
+0x2aa7750	0x2aa7c06	1206	A	registered	node115-connection-work-drop-2aa7750		unknown	none
 0x2aa7c10	0x2aa7cb9	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-2aa7c10	component:node-runtime	lead	registered-claim
 0x2aa8300	0x2aa83c1	193	A	registered	node115-p01-glue-2aa8300	component:node-runtime	lead	registered-claim
 0x2aa8d90	0x2aa8e39	169	A	registered	node115-fp-i3927-w8-drop-tag0-box-2aa8d90	component:node-runtime	lead	registered-claim
@@ -217,8 +220,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2ad0db0	0x2ad4db7	16391	B	own-location		component:node-runtime	proved	own-location
 0x2ad4dc0	0x2ad501f	607	A	registered	node115-fp-node-runtime-w14-2ad4dc0	component:node-runtime	lead	registered-claim
 0x2ad5020	0x2ad527f	607	A	registered	node115-fp-node-runtime-w14-2ad5020	component:node-runtime	lead	registered-claim
-0x2ad5980	0x2ad655e	3038	B	own-location		component:node-runtime	proved	own-location
-0x2ad6560	0x2ad713e	3038	B	own-location		component:node-runtime	proved	own-location
+0x2ad5980	0x2ad655e	3038	A	registered	node115-connection-poll-2ad5980	component:node-runtime	proved	own-location
+0x2ad6560	0x2ad713e	3038	A	registered	node115-connection-poll-2ad6560	component:node-runtime	proved	own-location
 0x2ad7140	0x2adce3a	23802	B	own-location-majority	foundation:4 node-runtime:12 transport:1	component:node-runtime	lead	inlined-location
 0x2adce40	0x2ae00f8	12984	B	own-location-majority	exchange:1 node-runtime:5 transport:3	component:node-runtime	lead	inlined-location
 0x2ae0100	0x2ae0917	2071	A	registered	node115-fp-transport-exchange-2ae0100	component:node-runtime	lead	inlined-location
@@ -260,6 +263,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c845c0	0x2c848f4	820	A	registered	node115-nr-dec24-w29-2c845c0		unknown	none
 0x2c84be0	0x2c84ca1	193	A	registered	node115-nr-w12-2c84be0	component:node-runtime	lead	registered-claim
 0x2c84ed0	0x2c853f8	1320	A	registered	node115-nr-dec24-w33-2c84ed0	component:node-runtime	lead	callers-first-party
+0x2c85400	0x2c859e0	1504	A	registered	node115-nested-startup-drop-2c85400		unknown	none
 0x2c85af0	0x2c85d38	584	A	registered	node115-nr-w11-2c85af0	component:node-runtime	lead	registered-claim
 0x2c86020	0x2c862d5	693	A	registered	node115-p04-drop-2c86020		unknown	none
 0x2c864a0	0x2c869a2	1282	A	registered	node115-nr-w12-2c864a0	component:node-runtime	lead	registered-claim
@@ -276,6 +280,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c8cee0	0x2c8cfae	206	A	registered	node115-nr-w12-2c8cee0	component:node-runtime	lead	registered-claim
 0x2c8cfb0	0x2c8d161	433	A	registered	node115-nr-w12-2c8cfb0	component:node-runtime	lead	registered-claim
 0x2c8d1c0	0x2c8d28a	202	A	registered	node115-nr-w9-2c8d1c0	component:node-runtime	lead	registered-claim
+0x2c8d400	0x2c8d812	1042	A	registered	node115-suspended-startup-2c8d400		unknown	none
 0x2c8e280	0x2c8e3f5	373	A	registered	node115-p04-drop-2c8e280	component:node-runtime	lead	callers-first-party
 0x2c8ec80	0x2c8ed48	200	A	registered	node115-nr-w9-2c8ec80	component:node-runtime	lead	registered-claim
 0x2c8f290	0x2c8f3e2	338	A	registered	node115-p01-probe-2c8f290		unknown	none
@@ -375,6 +380,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3101700	0x3102b90	5264	A	registered	node115-alt-decode5-3101700	component:node-runtime	proved	own-type
 0x31594f0	0x315a856	4966	A	registered	node115-fp-elf-rmp-struct-reader-31594f0	component:orderbook	lead	type-unsettled
 0x33210f0	0x33228dd	6125	A	registered	node115-fp-elf-rmp-struct-reader-33210f0	component:exchange	lead	type-unsettled
+0x38d9c60	0x38d9edc	636	A	registered	node115-runtime-request-builder-38d9c60		unknown	none
 0x38dbb20	0x38dbb39	25	A	registered	node115-fp-w4-38dbb20	component:node-runtime	lead	registered-claim
 0x38dc5a0	0x38dc7c8	552	A	registered	node115-fp-ser2-node-runtime-38dc5a0	component:node-runtime	lead	registered-claim
 0x38ecfe0	0x38ed079	153	A	registered	node115-dcopy-38ecfe0	component:node-runtime	lead	registered-claim
@@ -444,6 +450,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4dec290	0x4dec3d7	327	A	registered	node115-xcopy-4dec290	component:node-runtime	lead	registered-claim
 0x4df9730	0x4df975b	43	A	registered	node115-upper-twin-4df9730	component:node-runtime	lead	registered-claim
 0x4df9760	0x4df978b	43	A	registered	node115-upper-twin-4df9760	component:node-runtime	lead	registered-claim
+0x4dfe550	0x4dfe6c6	374	A	registered	s1226-node-runtime-01-4dfe550	component:node-runtime	lead	inventory
 0x4e00690	0x4e00853	451	A	registered	node115-fp-node-runtime-w13-4e00690	component:node-runtime	lead	registered-claim
 0x4e00860	0x4e00a23	451	A	registered	node115-fp-node-runtime-w13-4e00860	component:node-runtime	lead	registered-claim
 0x4e00a30	0x4e00be6	438	A	registered	node115-fp-node-runtime-w14-4e00a30	component:node-runtime	lead	registered-claim
@@ -621,6 +628,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5616910	0x5616929	25	A	registered	node115-fp-dbg-w1-node-runtime-5616910	component:node-runtime	proved	own-type
 0x5616b50	0x5616b69	25	A	registered	node115-fp-w3-exp-084-struct-nodeartifact-5616b50	component:foundation	lead	type-unsettled
 0x5616bf0	0x5616c09	25	A	registered	node115-fp-w4-5616bf0	component:node-runtime	proved	own-type
+0x561b550	0x561b84f	767	A	registered	s1226-node-runtime-01-561b550	component:node-runtime	lead	inventory
 0x561fb30	0x561fbdb	171	A	registered	node115-cli-structopt-561fb30	component:node-runtime	lead	registered-claim
 0x561fc30	0x561fc35	5	A	registered	node115-fp-i3927-validator-shim-561fc30	component:node-runtime	lead	vtable-sibling
 0x561fca0	0x561fca5	5	A	registered	node115-fp-i3927-validator-shim-561fca0	component:node-runtime	lead	vtable-sibling
@@ -859,6 +867,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5a81650	0x5a81ec8	2168	A	registered	node115-nr-dec24-w40-5a81650	component:node-runtime	proved	own-location
 0x5a820d0	0x5a82666	1430	A	registered	node115-nr-dec24-w39-5a820d0	component:node-runtime	proved	own-location
 0x5a82670	0x5a89535	28357	B	own-location		component:node-runtime	proved	own-location
+0x5a89540	0x5a897d4	660	A	registered	node115-nv-stream-admission-5a89540	component:node-runtime	lead	inventory
 0x5a897e0	0x5a8a1cc	2540	A	registered	node115-nr-dec24-w41-5a897e0	component:node-runtime	proved	own-location
 0x5a8a350	0x5a8a5dc	652	A	registered	node115-fp-node-runtime-w13-5a8a350	component:node-runtime	lead	registered-claim
 0x5a8a880	0x5a8aeca	1610	A	registered	node115-fp-w7-node-runtime-5a8a880	component:node-runtime	lead	registered-claim
@@ -874,6 +883,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5aab090	0x5aab0c2	50	A	registered	node115-fp-dbg-w2-node-runtime-5aab090	component:node-runtime	lead	registered-claim
 0x5aabaf0	0x5aabb18	40	A	registered	node115-peer-reject-display-5aabaf0	component:node-runtime	lead	registered-claim
 0x5ab1510	0x5ab175d	589	A	registered	node115-fp-i3927-priority-json-5ab1510	component:abci	lead	inventory
+0x5acfd40	0x5ad0109	969	A	registered	node115-nv-history-jail-5acfd40	component:foundation	lead	inlined-location
+0x5ad0110	0x5ad0626	1302	A	registered	node115-nv-history-stake-5ad0110	component:foundation	lead	inlined-location
 0x5b09ce0	0x5b09d8f	175	A	registered	node115-i3919-node-runtime-private-ip-table-5b09ce0		unknown	none
 0x5b0c100	0x5b0c348	584	A	registered	node115-dcopy-5b0c100	component:node-runtime	lead	registered-claim
 0x5b118c0	0x5b11979	185	A	registered	node115-xcopy-5b118c0	component:node-runtime	lead	registered-claim

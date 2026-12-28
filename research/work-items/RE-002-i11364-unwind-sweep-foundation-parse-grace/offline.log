@@ -1,0 +1,360 @@
+RE-001 #3906 / RE-002 #11364 build on 9b9f00cfa07d8cc63db023684e2d9c3d14bb5d35 plus this packet
+python3 -B build.py $out/fresh
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo +1.95.0 rustc --offline --locked -j4 --quiet --release --target x86_64-unknown-linux-gnu --target-dir $out/fresh/date -- -Csave-temps -Clinker=true -Ccodegen-units=16
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+cargo +1.95.0 rustc --offline --locked -j4 --quiet --release --lib --target-dir $out/fresh/address -- -Csave-temps -Clinker=true -Cllvm-args=-import-instr-limit=100
+rustc +1.95.0 --target x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Clto=thin -Ccodegen-units=16 --edition=2024 --crate-name=parsed -Cllvm-args=-import-instr-limit=100 -L dependency=$out/fresh/date/x86_64-unknown-linux-gnu/release/deps -L dependency=$out/fresh/address/release/deps --extern anyhow=$out/fresh/date/x86_64-unknown-linux-gnu/release/deps/libanyhow-a36ba3a7e3e4002a.rlib --extern chrono=$out/fresh/date/x86_64-unknown-linux-gnu/release/deps/libchrono-95222b77a324d3a1.rlib --extern pdate=$out/fresh/date/x86_64-unknown-linux-gnu/release/deps/libpdate-855f93215c37ce0c.rlib --extern primitive_types=$out/fresh/address/release/deps/libprimitive_types-459edc2ac19328f9.rlib --test tests.rs -o tests
+./tests --test-threads=1
+
+running 6 tests
+test calendar_edges ... ok
+test date::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test date::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test date::tests::padding_prefix_and_case_are_accepted ... ok
+test date::tests::refusals_have_the_texts_of_the_target_in_its_order ... ok
+test decimal_errors_precede_calendar_errors ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --target x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Clto=thin -Ccodegen-units=16 --edition=2024 --crate-name=parsed -Cllvm-args=-import-instr-limit=100 -L dependency=$out/fresh/date/x86_64-unknown-linux-gnu/release/deps -L dependency=$out/fresh/address/release/deps --extern anyhow=$out/fresh/date/x86_64-unknown-linux-gnu/release/deps/libanyhow-a36ba3a7e3e4002a.rlib --extern chrono=$out/fresh/date/x86_64-unknown-linux-gnu/release/deps/libchrono-95222b77a324d3a1.rlib --extern pdate=$out/fresh/date/x86_64-unknown-linux-gnu/release/deps/libpdate-855f93215c37ce0c.rlib --extern primitive_types=$out/fresh/address/release/deps/libprimitive_types-459edc2ac19328f9.rlib -Csave-temps -Clinker=true main.rs
+cargo +1.95.0 build --offline --locked -j4 --quiet --release --target x86_64-unknown-linux-gnu --target-dir $out/fresh/grace
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+Replay on b60e533502b477f602f0e08ae4f29b38036f51e9 plus this packet
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+Capstone 5.0.7
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Fresh builds
+0x150d330 14parse_yyyymmdd 491 bytes, unwind equal, 2 operands
+0x150d640 17address_from_text 769 bytes, unwind equal, 14 operands
+0x1547310 14in_start_grace 433 bytes, unwind equal, 16 operands
+21 address tag branches, date success adds one day, startup early return
+Two separate parser controls differ by four trailing zero CFA bytes
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records
+0x150d330 14parse_yyyymmdd 491 bytes, unwind equal, 2 operands
+0x150d640 17address_from_text 769 bytes, unwind equal, 14 operands
+0x1547310 14in_start_grace 433 bytes, unwind equal, 16 operands
+21 address tag branches, date success adds one day, startup early return
+Two separate parser controls differ by four trailing zero CFA bytes
+test_address_error_tag (tests.test_foundation_parse_grace_115.ParseGrace.test_address_error_tag) ... ok
+test_adjacent_slots (tests.test_foundation_parse_grace_115.ParseGrace.test_adjacent_slots) ... ok
+test_complete (tests.test_foundation_parse_grace_115.ParseGrace.test_complete) ... ok
+test_date_error_branch (tests.test_foundation_parse_grace_115.ParseGrace.test_date_error_branch) ... ok
+test_grace_return_and_order (tests.test_foundation_parse_grace_115.ParseGrace.test_grace_return_and_order) ... ok
+test_separate_builds (tests.test_foundation_parse_grace_115.ParseGrace.test_separate_builds) ... ok
+test_static_offsets (tests.test_foundation_parse_grace_115.ParseGrace.test_static_offsets) ... ok
+test_word_displacement (tests.test_foundation_parse_grace_115.ParseGrace.test_word_displacement) ... ok
+test_cleanup_branch (tests.test_foundation_insert_rows_115.InsertRows.test_cleanup_branch) ... ok
+test_control_code (tests.test_foundation_insert_rows_115.InsertRows.test_control_code) ... ok
+test_each_table_entry (tests.test_foundation_insert_rows_115.InsertRows.test_each_table_entry) ... ok
+test_field_offset (tests.test_foundation_insert_rows_115.InsertRows.test_field_offset) ... ok
+test_four_insertions (tests.test_foundation_insert_rows_115.InsertRows.test_four_insertions) ... ok
+test_original_frames (tests.test_foundation_insert_rows_115.InsertRows.test_original_frames) ... ok
+test_other_helper (tests.test_foundation_insert_rows_115.InsertRows.test_other_helper) ... ok
+test_precompile_tag (tests.test_foundation_insert_rows_115.InsertRows.test_precompile_tag) ... ok
+test_wrong_addend (tests.test_foundation_insert_rows_115.InsertRows.test_wrong_addend) ... ok
+test_bad_field_addend (tests.test_foundation_entry_frames_115.EntryFrames.test_bad_field_addend) ... ok
+test_constructor_argument (tests.test_foundation_entry_frames_115.EntryFrames.test_constructor_argument) ... ok
+test_entry_buffer (tests.test_foundation_entry_frames_115.EntryFrames.test_entry_buffer) ... ok
+test_fixed_byte (tests.test_foundation_entry_frames_115.EntryFrames.test_fixed_byte) ... ok
+test_masked_padding_control (tests.test_foundation_entry_frames_115.EntryFrames.test_masked_padding_control) ... ok
+test_occupied_and_vacant_tags (tests.test_foundation_entry_frames_115.EntryFrames.test_occupied_and_vacant_tags) ... ok
+test_other_flag_cleanup (tests.test_foundation_entry_frames_115.EntryFrames.test_other_flag_cleanup) ... ok
+test_packet (tests.test_foundation_entry_frames_115.EntryFrames.test_packet) ... ok
+test_padded_frame_not_admitted (tests.test_foundation_entry_frames_115.EntryFrames.test_padded_frame_not_admitted) ... ok
+test_restore_high_half (tests.test_foundation_entry_frames_115.EntryFrames.test_restore_high_half) ... ok
+test_wrong_consumer (tests.test_foundation_entry_frames_115.EntryFrames.test_wrong_consumer) ... ok
+test_wrong_digest (tests.test_foundation_entry_frames_115.EntryFrames.test_wrong_digest) ... ok
+test_compiled_record_ledgers_are_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_compiled_record_ledgers_are_imported) ... ok
+test_exclude_respellings_still_exclude_the_sweep (tests.test_unwind_registry_115.TestUnwindRegistry115.test_exclude_respellings_still_exclude_the_sweep) ... ok
+test_import_and_summary (tests.test_unwind_registry_115.TestUnwindRegistry115.test_import_and_summary) ... ok
+test_negative_controls (tests.test_unwind_registry_115.TestUnwindRegistry115.test_negative_controls) ... ok
+test_sweep_cfa_and_table_verdict_is_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_sweep_cfa_and_table_verdict_is_imported) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 10.198s
+
+OK

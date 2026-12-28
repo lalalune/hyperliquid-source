@@ -3,6 +3,61 @@
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The node is read as data and never run.
 
+## Four additional compiled frames for #3912
+
+At d59056ee92d the binary inventory counted 5,909 functions. Ten lacked
+an exact unwind comparison in the merged ledgers and data windows.
+Four already had matching code. [buffered.py](buffered.py) locates each
+unplaced body in a fresh Rust object, requires every byte to agree with
+the archived unlinked body, then checks all fixed code bytes against #115.
+It extracts the associated CIE, FDE, exception table and relocations into
+[unwind.jsonl](unwind.jsonl). The earlier rows and snapshot are unchanged.
+
+| Body | VA | Code bytes | Fixed | FDE | Exception table |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [MultiSigPayload](../RE-010-node115-action-wire-open-readers/README.md) | 0x20f00b0 | 4,570 | 4,166 | 84 | 213 |
+| [DelayedAction](../RE-010-i3912-delayed-action-3bee640-115/README.md) | 0x3bee640 | 1,255 | 1,151 | 80 | absent |
+| [JSON OidOrCloid](../RE-010-i3912-oid-or-cloid-json-115/README.md) | 0x421ad40 | 527 | 463 | 68 | 53 |
+| [MessagePack OidOrCloid](../RE-008-i3912-oid-or-cloid-rmp-421af50-115/README.md) | 0x421af50 | 498 | 446 | 60 | 37 |
+
+All four ranges, call frame programs including padding, CIEs, personality
+names, exception tables and type references agree. The existing verifier
+also reconstructs link fields with the #115 layout. [The replay](buffered.log)
+rejects 15 changes to ranges, programs, CIEs and table bytes. The merged
+comparison now has 5,903 exact unwind records. The six remaining addresses
+are the three vote executors and their three token validators. Neither
+code coverage nor a gate changes here.
+
+The JSON reader uses the projected variant build and MessagePack uses
+the derive build. The MultiSigPayload reader came from the four-unit
+wrapped-user build at `work/ms4/directfresh`, with 20 of 21 direct helpers
+matching outside relocations. Its drop at 0x2c97a00 still differs. Two
+fresh attempts gave no 4,570-byte candidate, the three-unit build at
+`work/oid3912/ms` and the four-unit build at `work/oid3912/ms4`. Retain
+the documented paths when replaying. Build directories affect the observed
+output and the original build layout is unknown.
+
+Run the stored comparison from the repository root. To repeat extraction,
+use fresh directories and Rust 1.95.0 on Linux x86-64. No executable
+built by the probes or captured node code runs.
+
+```sh
+base=research/work-items
+p=$base/RE-010-i3912-action-wire-unwind-records
+python3 -B "$p/buffered.py"
+mkdir -p work/oid3912 work/ms4
+m=$base/RE-010-node115-action-wire-open-readers/multisig
+WRAPPED_USER=1 MATCH_READER=1 bash "$m/build.sh" work/ms4/directfresh
+python3 -B "$m/matched.py" --objects work/ms4/directfresh/objects
+HLM_TARGET="$PWD/work/oid3912/delayed" JEMALLOC_OVERRIDE=/usr/lib/libjemalloc.so \
+  CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 python3 -B \
+  "$base/RE-010-i3912-delayed-action-3bee640-115/compare.py" --rebuild --controls
+bash "$base/RE-010-i3912-oid-or-cloid-json-115/build.sh" work/oid3912/fresh
+python3 -B "$p/buffered.py" --objects work
+```
+
+## Original snapshot
+
 **Question.** Point 6 of #3912 for action-wire: 169 functions of the list of 5,885 had no compared unwind record
 ([RE-010-i3912-action-wire-closing-table](../RE-010-i3912-action-wire-closing-table)). Which of them have one when their packets are built
 again, and is it the record of #115?

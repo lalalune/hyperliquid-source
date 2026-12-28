@@ -183,10 +183,33 @@ fn restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed() {
         format_hex_20(&leader_a)
     );
 
-    // 4a. Parent vault (`mode == 2`) even on unrelated leader_b must fail the whole query.
+    // A parent includes its own cash and adds each direct child, even a
+    // closed one. Check the sorted wire relationship through a fresh cache.
     engine.write().unwrap().ledgers.vaults.set_mode_for_test(&[0x20; 20], 2);
+    let parent_query = format!(r#"{{"type":"vaultSummaries","leader":"{}"}}"#, format_hex_20(&leader_b));
+    let empty = fresh(&parent_query);
+    assert_eq!(empty.status_code, 200);
+    assert!(empty.body.contains(r#""tvl":"-2.5""#));
+    assert!(empty.body.contains(r#""type":"parent","data":{"childAddresses":[]}"#));
+    {
+        let mut eng = engine.write().unwrap();
+        let row = eng.ledgers.vaults.rows.get_mut(&[0x20; 20]).unwrap();
+        row.children = [[0x30; 20], [0x10; 20]].into();
+    }
+    let reply = fresh(&parent_query);
+    assert_eq!(reply.status_code, 200, "{}", reply.body);
+    assert!(reply.body.contains(r#""tvl":"6.265443""#));
+    let keys = [0x10, 0x30].map(|id| format_hex_20(&[id; 20]));
+    assert!(reply.body.contains(&format!(r#""childAddresses":["{}","{}"]"#, keys[0], keys[1])));
+    // A missing child amount must fail even when the leader filter would remove the parent.
+    engine.write().unwrap().ledgers.vaults.rows.get_mut(&[0x20; 20]).unwrap().children.insert([0x88; 20]);
     assert_eq!(fresh(&query_a).status_code, 500);
-    engine.write().unwrap().ledgers.vaults.set_mode_for_test(&[0x20; 20], 0);
+    {
+        let mut eng = engine.write().unwrap();
+        let row = eng.ledgers.vaults.rows.get_mut(&[0x20; 20]).unwrap();
+        row.mode = 0;
+        row.children.clear();
+    }
 
     // 4b. Lending-enabled vault fails closed.
     engine.write().unwrap().ledgers.vaults.set_borrow_lend_for_test(&[0x20; 20], true);

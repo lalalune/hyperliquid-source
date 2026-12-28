@@ -1,11 +1,15 @@
 //! Rows interpreted from the node #115 instructions by
 //! research/work-items/RE-010-node115-reserve-vote-text/verify.py.
 
+#[path = "support/bole_wire.rs"]
+mod bole_wire;
+use action_wire::user::nested::global::{DdR, GlobalVote, Rates};
 use std::collections::{BTreeMap, BTreeSet};
 
 use exchange::assets::{SpotMeta, SpotPairMeta, SpotTokenMeta, Token};
 use exchange::reserve_config::{Change, ReservePatch};
 use exchange::reserve_vote::{ReserveVote, ReserveVoteError, SpotView};
+use exchange::set_bole::BoleVote;
 
 const NOW: [u32; 3] = [265658659, 40271, 987654321];
 
@@ -117,18 +121,24 @@ fn votes_match_the_target() {
             .map(|cap| (cap != "-").then(|| number(cap)))
             .collect();
         let (ltv, curve, low, high) = (string(f[5]), strings(f[6]), string(f[7]), string(f[8]));
-        let vote = ReserveVote {
-            borrow_mint_cap: caps[0],
-            supply_mint_cap: caps[1],
-            borrow_user_mint_cap: caps[2],
-            supply_user_mint_cap: caps[3],
-            ltv: ltv.as_deref(),
-            rate_curve: curve
-                .as_ref()
-                .map(|c| std::array::from_fn(|i| c[i].as_str())),
-            min_oracle_px: low.as_deref(),
-            max_oracle_px: high.as_deref(),
-            token: number(f[0]),
+        let wire = GlobalVote::DD_r(DdR {
+            t: number(f[0]),
+            b: caps[0],
+            s: caps[1],
+            ub: caps[2],
+            us: caps[3],
+            l: ltv.as_deref(),
+            y: curve.as_ref().map(|c| Rates {
+                min_rate: &c[0],
+                max_rate: &c[1],
+                kink_rate: &c[2],
+                kink_utilization: &c[3],
+            }),
+            upper_mp: low.as_deref(),
+            mp: high.as_deref(),
+        });
+        let BoleVote::Reserve(vote) = bole_wire::project(&wire) else {
+            panic!("unexpected route")
         };
         let found = match vote.patch(&spot, NOW) {
             Ok(patch) => {

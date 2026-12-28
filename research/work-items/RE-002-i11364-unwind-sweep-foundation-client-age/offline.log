@@ -1,0 +1,77 @@
+RE-001 #3906 / RE-002 #11364. Node #115 Foundation monitor reads.
+Reference 1dce6513e558f9a334ff1b7217bcbc1f2462a3c6 plus this change
+Linux x86_64
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-002-i11364-unwind-sweep-foundation-client-age/build.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiled objects
+start	packet	result	record	symbol
+1567c10	RE-002-i11364-unwind-sweep-foundation-client-age	equal	6932ee81f6a4e690	_ZN4base7fodname3Fod3age17he5f4a165ab8b6ad6E
+15880c0	RE-002-i11364-unwind-sweep-foundation-client-age	equal	bee91efdc159a2fd	_ZN5probe19latest_remote_index17h5e373cdc18e71db9E
+0x1567c10 1543 bytes placed, 17 operands, caller 0x1566de0 control has four extra zero CFI bytes
+0x15880c0 1146 bytes placed, 28 operands, caller 0x5a35fe1 control has four extra zero CFI bytes
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-client-age/replay.py --objects <first independent build directory>
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiled objects
+start	packet	result	record	symbol
+1567c10	RE-002-i11364-unwind-sweep-foundation-client-age	equal	6932ee81f6a4e690	_ZN4base7fodname3Fod3age17he5f4a165ab8b6ad6E
+15880c0	RE-002-i11364-unwind-sweep-foundation-client-age	equal	bee91efdc159a2fd	_ZN5probe19latest_remote_index17h5e373cdc18e71db9E
+0x1567c10 1543 bytes placed, 17 operands, caller 0x1566de0 control has four extra zero CFI bytes
+0x15880c0 1146 bytes placed, 28 operands, caller 0x5a35fe1 control has four extra zero CFI bytes
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-client-age/replay.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 saved records
+start	packet	result	record	symbol
+1567c10	RE-002-i11364-unwind-sweep-foundation-client-age	equal	6932ee81f6a4e690	_ZN4base7fodname3Fod3age17he5f4a165ab8b6ad6E
+15880c0	RE-002-i11364-unwind-sweep-foundation-client-age	equal	bee91efdc159a2fd	_ZN5probe19latest_remote_index17h5e373cdc18e71db9E
+0x1567c10 1543 bytes placed, 17 operands, caller 0x1566de0 control has four extra zero CFI bytes
+0x15880c0 1146 bytes placed, 28 operands, caller 0x5a35fe1 control has four extra zero CFI bytes
+$ python3 -B -m unittest -v tests/test_foundation_client_age_frames_115.py tests/test_foundation_client_monitor_115.py tests/test_foundation_monitor_frames_115.py tests/test_foundation_i3906_dec24_wave{12,21}_115.py tests/test_unwind_registry_115.py
+test_addend (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_addend) ... ok
+test_extra_cfi_bytes (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_extra_cfi_bytes) ... ok
+test_missing_frame (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_missing_frame) ... ok
+test_padded_record_cannot_pass_as_exact (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_padded_record_cannot_pass_as_exact) ... ok
+test_redirected_read (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_redirected_read) ... ok
+test_replay (tests.test_foundation_client_age_frames_115.ClientAgeFrames.test_replay) ... ok
+test_bad_object (tests.test_foundation_client_monitor_115.ClientMonitor.test_bad_object) ... ok
+test_compiler_control (tests.test_foundation_client_monitor_115.ClientMonitor.test_compiler_control) ... ok
+test_dispatch (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch) ... ok
+test_dispatch_controls (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch_controls) ... ok
+test_combined (tests.test_foundation_monitor_frames_115.MonitorFrames.test_combined) ... ok
+test_earlier_padding (tests.test_foundation_monitor_frames_115.MonitorFrames.test_earlier_padding) ... ok
+test_endpoints (tests.test_foundation_monitor_frames_115.MonitorFrames.test_endpoints) ... ok
+test_missing_twin (tests.test_foundation_monitor_frames_115.MonitorFrames.test_missing_twin) ... ok
+test_redirect_startup (tests.test_foundation_monitor_frames_115.MonitorFrames.test_redirect_startup) ... ok
+test_redirect_usage (tests.test_foundation_monitor_frames_115.MonitorFrames.test_redirect_usage) ... ok
+test_state_offsets (tests.test_foundation_monitor_frames_115.MonitorFrames.test_state_offsets) ... ok
+test_wrong_drop_glue (tests.test_foundation_monitor_frames_115.MonitorFrames.test_wrong_drop_glue) ... ok
+test_bodies_match_and_corruption_is_rejected (tests.test_foundation_i3906_dec24_wave12_115.Wave12.test_bodies_match_and_corruption_is_rejected) ... ok
+test_shard_lists_exactly_the_recorded_functions (tests.test_foundation_i3906_dec24_wave12_115.Wave12.test_shard_lists_exactly_the_recorded_functions) ... ok
+test_bodies_match_and_corruption_is_rejected (tests.test_foundation_i3906_dec24_wave21_115.Wave21.test_bodies_match_and_corruption_is_rejected) ... ok
+test_shard_lists_exactly_the_recorded_functions (tests.test_foundation_i3906_dec24_wave21_115.Wave21.test_shard_lists_exactly_the_recorded_functions) ... ok
+test_the_text_table_check_rejects_another_table (tests.test_foundation_i3906_dec24_wave21_115.Wave21.test_the_text_table_check_rejects_another_table) ... ok
+test_compiled_record_ledgers_are_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_compiled_record_ledgers_are_imported) ... ok
+test_exclude_respellings_still_exclude_the_sweep (tests.test_unwind_registry_115.TestUnwindRegistry115.test_exclude_respellings_still_exclude_the_sweep) ... ok
+test_import_and_summary (tests.test_unwind_registry_115.TestUnwindRegistry115.test_import_and_summary) ... ok
+test_negative_controls (tests.test_unwind_registry_115.TestUnwindRegistry115.test_negative_controls) ... ok
+test_sweep_cfa_and_table_verdict_is_imported (tests.test_unwind_registry_115.TestUnwindRegistry115.test_sweep_cfa_and_table_verdict_is_imported) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 12.870s
+
+OK
+$ make verify test catalogue-check
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+Stopped on the existing EVM packet failure before the test and catalogue targets.

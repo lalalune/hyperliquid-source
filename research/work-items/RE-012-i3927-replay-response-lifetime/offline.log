@@ -1,0 +1,107 @@
+RE-012 #3927 | Linux x86-64 node #115 | offline
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+10e90da1121fe4d29fe0c11305d130233f7ff1bd1e3bf7a2f41b7edf9c919aaf  src/node-runtime/src/peer_sync/replay.rs
+d5b0fce6d1e395036b2986fddeab039d4eaebac7668fd3aa2f20bb42485cd1e4  src/node-runtime/tests/gossip_replay.rs
+66707035e26a7ceba941c7d2a03084a8e6fc801393259c601b8ffcca31f07670  src/node-runtime/tests/gossip_replay/inbox.rs
+6ce95bf1cb85823d4fe70dd63fa8d3f6c6bc5193ed359308fd537535d192b025  tests/test_node_runtime_replay_response_lifetime_115.py
+fe549fe6b248ec413365c0818c1de559328d07f331814d7172f2106538c14b88  research/work-items/RE-012-i3927-replay-response-lifetime/verify.py
+3a55208d89b0761e06820ff0f3ace80e1fd9c702c90c3d6752bf6a34c9a312cc  research/work-items/RE-012-node115-gossip-replay-worker/replay.py
+Test output excerpts omit build warnings, the thread ID and local paths.
+export CARGO_TARGET_DIR="$PWD/work/polls/target"
+export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=4
+export RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)"
+export OPENSSL_INCLUDE_DIR=/usr/include/openssl-3 OPENSSL_LIB_DIR=/usr/lib/openssl-3
+export CXXFLAGS='-include cstdint'
+Before | bf0ad62d2f425b14d2b3184cdf09aa05d4c1e2a5 plus the lifetime assertions
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test gossip_replay fast_worker_drives_both_relays
+running 1 test
+test fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips ... FAILED
+
+failures:
+
+---- fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips stdout ----
+
+thread 'fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips' panicked at tests/gossip_replay.rs:251:9:
+assertion `left == right` failed: responses retained during slow send
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test gossip_replay`
+After | 7b14c9361d4da4ecbc3acf4462fbe41c904d7a17 plus the assertions and replay fix
+export CARGO_HOME="$PWD/work/live3927/cargo"
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test gossip_replay fast_worker_drives_both_relays
+running 1 test
+test fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --test gossip_replay --test gossip_relay --test replay_worker_timestamp_atomicity
+     Running unittests src/lib.rs (work/polls/target/debug/deps/node_runtime-646c9bf2803063df)
+running 20 tests
+test cli::tests::serve_eth_rpc_flag_sets_serve_evm_rpc_on_run_non_validator ... ok
+test cli::tests::parses_node115_subcommands ... ok
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test gossip_rpc::tests::both_counters_exempt_only_private_ipv4 ... ok
+test gossip_rpc::tests::reserved_parent_has_a_separate_pool_but_still_needs_peer_admission ... ok
+test connections::evm_kvs::tests::send_failure_stops_before_another_scan_or_done ... ok
+test cli::tests::rejects_serve_eth_rpc_as_a_subcommand ... ok
+test gossip_rpc::child::tests::wrapped_rows_and_tree_compare_by_contents ... ok
+test connections::evm_kvs::tests::receive_total_includes_both_lengths_and_descriptors_before_submission ... ok
+test gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override ... ok
+test gossip_rpc::tests::listener_charges_before_acquisition_and_refunds_permits_on_decode_error ... ok
+test node_port::tests::wildcard_listeners_follow_both_node115_port_tables ... ok
+test gossip_rpc::tests::listener_and_handler_use_independent_saturating_minute_totals ... ok
+test stream_msg::visor::read::tests::saturated_count_only_resets_after_the_bucket_advances ... ok
+test connections::evm_kvs::tests::initial_iterator_result_can_be_eof_error_or_mismatch ... ok
+test gossip_config::file::tests::tilde_expansion_retains_the_full_raw_suffix ... ok
+test connections::evm_kvs::tests::size_saturates_and_diagnostics_precede_both_rejections ... ok
+test connections::evm_kvs::tests::iterator_and_oversize_errors_discard_prefix_even_at_full_budget ... ok
+test connections::evm_kvs::tests::cumulative_miss_rescans_inclusively_and_empty_key_is_a_real_cursor ... ok
+test peer_sync::execution::ownership::history_clone_and_release_order ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_relay.rs (work/polls/target/debug/deps/gossip_relay-334a837d82bfa082)
+running 3 tests
+test invalid_timestamp_never_reaches_a_sender ... ok
+test subscribers::one_buffer_across_subscribers_and_deferred_closed_removal ... ok
+test native_order_and_due_times_survive_wire_encoding_and_per_peer_cache_updates ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/gossip_replay.rs (work/polls/target/debug/deps/gossip_replay-7e5d026a3c6a4969)
+running 5 tests
+test inbox::receiver_waits_for_an_item_or_the_last_sender ... ok
+test inbox::worker_exits_on_disconnect_or_parent_failure_and_releases_later_items ... ok
+test inbox::mixed_inputs_drain_before_closure_and_unread_owners_are_released ... ok
+test fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips ... ok
+test bundles::original_keys_recovered_broadcasters_and_named_replica_records ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/replay_worker_timestamp_atomicity.rs (work/polls/target/debug/deps/replay_worker_timestamp_atomicity-6def883a68d161b4)
+running 1 test
+test invalid_block_timestamp_is_rejected_before_relaying ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B tools/run_tests.py --only test_node_runtime_replay_response_lifetime_115.py
+
+[1/1] test_node_runtime_replay_response_lifetime_115.py
+test_both_release_sites_before_handoff (test_node_runtime_replay_response_lifetime_115.ReplayResponses.test_both_release_sites_before_handoff) ... ok
+test_capacity_multiplier_on_each_owner (test_node_runtime_replay_response_lifetime_115.ReplayResponses.test_capacity_multiplier_on_each_owner) ... ok
+test_nested_stride (test_node_runtime_replay_response_lifetime_115.ReplayResponses.test_nested_stride) ... ok
+test_writer_and_worker_fields (test_node_runtime_replay_response_lifetime_115.ReplayResponses.test_writer_and_worker_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.804s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+python3 -B research/work-items/RE-012-i3927-replay-response-lifetime/verify.py
+RE-012 #3927 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Cases 64 release sites {'local': 32, 'archive': 32}
+Outcome releases 96

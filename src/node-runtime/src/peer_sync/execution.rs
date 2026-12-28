@@ -8,7 +8,7 @@ use node115_nested_certificate_decision::{
     Context as CertificateContext,
     history::{Rounds, StakeHistory},
     sigmap::Address,
-    stake::StakeSet,
+    stake::{StakeMap, StakeSet},
 };
 use std::{
     collections::{BTreeMap, BTreeSet, btree_map::Entry},
@@ -174,16 +174,39 @@ impl NvExecutionPublisher {
     }
 }
 
+// Both stake history arms (0x5ad02bb, 0x5ad0329) call 0x582e850.
+// Its VecDeque clone starts at zero and copies only the live rows.
+fn copy_stake(snapshot: &StakeSet) -> StakeSet {
+    let StakeMap::Ring { rows, head, len } = &snapshot.stakes else {
+        return snapshot.clone();
+    };
+    if !valid_ring(rows, *head, *len) {
+        // Preserve the previous behavior for malformed host views.
+        return snapshot.clone();
+    }
+    let (front, tail) = rows.split_at(*head);
+    let live = tail.iter().chain(front).take(*len).copied().collect();
+    StakeSet {
+        stakes: StakeMap::Ring {
+            rows: live,
+            head: 0,
+            len: *len,
+        },
+        validators: snapshot.validators.clone(),
+        validator_count: snapshot.validator_count,
+    }
+}
+
 // 0x5acfd40 and 0x5ad0110 both leave an occupied slot unchanged.
 // Evict the smallest rounds after traversing the entire input slice.
-fn merge<T: Clone>(history: &mut BTreeMap<u64, T>, updates: &[(u64, T)]) {
+fn merge<T>(history: &mut BTreeMap<u64, T>, updates: &[(u64, T)], copy: impl Fn(&T) -> T) {
     for (round, value) in updates {
         match history.entry(*round) {
             // Both occupied arms clone the stored snapshot and immediately release
             // that copy (0x5acfe48 -> 0x5acff46 and 0x5ad0329 -> 0x5ad01db).
-            Entry::Occupied(stored) => drop(stored.get().clone()),
+            Entry::Occupied(stored) => drop(copy(stored.get())),
             Entry::Vacant(slot) => {
-                slot.insert(value.clone());
+                slot.insert(copy(value));
             }
         }
     }
@@ -200,18 +223,21 @@ impl NvExecution<NvProposers> {
         // before mutating proposer history; never include stale rows outside the live range.
         if let Rounds::Ring { rows, head, len } = &mut self.history.rounds {
             let normalized = if valid_ring(rows, *head, *len) {
-                let (front, tail) = rows.split_at(*head);
-                Rounds::tree(tail.iter().chain(front).take(*len).cloned())
+                // The #115 merge at 0x5ad0110 transfers existing stake buffers
+                // through promotion and pruning. Only incoming or duplicate
+                // snapshots take the clone paths.
+                rows.rotate_left(*head);
+                Rounds::tree(std::mem::take(rows).into_iter().take(*len))
             } else {
                 Rounds::tree([])
             };
             self.history.rounds = normalized;
         }
-        merge(&mut self.proposers.jailed, &update.jailed);
+        merge(&mut self.proposers.jailed, &update.jailed, Clone::clone);
         let Rounds::Tree(stakes) = &mut self.history.rounds else {
             unreachable!()
         };
-        merge(stakes, &update.stakes);
+        merge(stakes, &update.stakes, copy_stake);
         self.history.execution = self.history.execution.max(update.execution);
     }
 

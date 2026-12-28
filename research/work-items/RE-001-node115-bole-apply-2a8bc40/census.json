@@ -1,0 +1,123 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=bole_apply -Copt-level=3 -Coverflow-checks=true -Ccodegen-units=1 -Csymbol-mangling-version=v0 --emit=obj harness/src/main.rs",
+ "tests": "test result: ok. 4 passed",
+ "records": [
+  {
+   "role": "bole-apply",
+   "start": 44612672,
+   "end": 44613105,
+   "frame": {
+    "start": 44612672,
+    "end": 44613105,
+    "fde": 14136840,
+    "cie": 13266648,
+    "lsda": null
+   },
+   "symbol": "_RNvCsk5I0lhADhjy_10bole_apply18bole_apply_2a8bc40",
+   "source_offset": 0,
+   "source_body_sha256": "54f8c6319b8ad5244f8197ce6e01e0879f5109c5159778fdc899e23c24e10ea6",
+   "target_body_sha256": "b45e239ca04d7a57848bc12ba89762bcd836ffc909e7c5996d066673e9ffebe8",
+   "lsda_bytes": 0,
+   "unwind_instructions": "410e10420e18420e20420e28420e30410e38470ef00783078c068d058e048f0386020395010e38410e30420e28420e20420e18420e10410e08",
+   "callers": [
+    {
+     "call_site": "0x2a84af6",
+     "caller_fde": "0x2a84990..0x2a84e5a",
+     "call_hex": "e845710000",
+     "callee": "0x2a8bc40"
+    },
+    {
+     "call_site": "0x2a84be7",
+     "caller_fde": "0x2a84990..0x2a84e5a",
+     "call_hex": "e854700000",
+     "callee": "0x2a8bc40"
+    },
+    {
+     "call_site": "0x2a84c70",
+     "caller_fde": "0x2a84990..0x2a84e5a",
+     "call_hex": "e8cb6f0000",
+     "callee": "0x2a8bc40"
+    },
+    {
+     "call_site": "0x2a84d2d",
+     "caller_fde": "0x2a84990..0x2a84e5a",
+     "call_hex": "e80e6f0000",
+     "callee": "0x2a8bc40"
+    },
+    {
+     "call_site": "0x2a884e1",
+     "caller_fde": "0x2a88380..0x2a88641",
+     "call_hex": "e85a370000",
+     "callee": "0x2a8bc40"
+    },
+    {
+     "call_site": "0x2a885b9",
+     "caller_fde": "0x2a88380..0x2a88641",
+     "call_hex": "e882360000",
+     "callee": "0x2a8bc40"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 70,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvCsk5I0lhADhjy_10bole_apply14spot_available",
+     "target_destination": 40481088,
+     "check": "direct call -> FDE 0x269b140 (spot_available (node115-i3908-spot-available-by-mode-269b140))"
+    },
+    {
+     "offset": 213,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvCsk5I0lhADhjy_10bole_apply13plain_attempt",
+     "target_destination": 41295840,
+     "check": "direct call -> FDE 0x2761fe0 (plain_attempt (s1226-exchange-03-2761fe0))"
+    },
+    {
+     "offset": 268,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "target_destination": 105772296,
+     "check": "GOT 0x64df508 -> R_X86_64_GLOB_DAT memcpy (271-B 0x10f payload copy)"
+    },
+    {
+     "offset": 327,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "target_destination": 105772296,
+     "check": "GOT 0x64df508 -> R_X86_64_GLOB_DAT memcpy (271-B 0x10f payload copy)"
+    },
+    {
+     "offset": 387,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._RNvCsk5I0lhADhjy_10bole_apply20apply_health_checked",
+     "target_destination": 44602096,
+     "check": "direct call -> FDE 0x2a892f0 (apply_health_checked (node115-node115-exchange-health-check-2a892f0))"
+    }
+   ],
+   "comparison": {
+    "bytes": 433,
+    "raw_equal_bytes": 413,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 413,
+    "equal_non_relocation_bytes": 413,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "src/main.rs": "a478abdf1ca6bfa21a9493058bad24bd0e4c95a6e5faab7221176be86351401d"
+ }
+}

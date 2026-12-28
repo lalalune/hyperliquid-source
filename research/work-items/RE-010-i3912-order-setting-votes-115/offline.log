@@ -1,0 +1,204 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+124 kkk calls 0x2bf8ae0 0x54db480 0x54db710
+126 mmm calls 0x2bf9660 0x54dcd30 0x54dca80
+18 MessagePack reads, 72 settings, 216 executor returns
+A 124 inverted guard in 0x28d339d changes status at limit
+B 124 inverted guard in 0x5392468 changes status at limit
+C 124 inverted guard in 0x539d288 changes status at limit
+A 126 inverted guard in 0x28d239f changes status at limit
+B 126 inverted guard in 0x539180c changes status at limit
+C 126 inverted guard in 0x539c62c changes status at limit
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+104 kkk 0x46b79c0 TwapSettings 0x7db5f1 10 slots
+106 mmm 0x46af290 TrailingStopSettings 0x7db54d 10 slots
+0x3ef3110 389 389 12 fields first fixed delta - frame differences []
+0x3f7b020 414 414 8 fields first fixed delta - frame differences []
+0x3fb6e50 320 320 10 fields first fixed delta - frame differences []
+0x3fb87b0 320 320 10 fields first fixed delta - frame differences []
+0x3fd2750 298 298 7 fields first fixed delta - frame differences []
+parent FDE has four extra DW_CFA_nop bytes
+0x4730610 6707 6707 179 fields first fixed delta - frame differences ['cfa']
+0x46b79c0 744 805 22 fields first fixed delta 0x7b frame differences ['cfa', 'lsda', 'range', 'sites']
+0x46af290 744 805 22 fields first fixed delta 0x7b frame differences ['cfa', 'lsda', 'range', 'sites']
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+660 trials Counter({('kkk', 'error'): 195, ('mmm', 'error'): 195, ('kkk', 'ok'): 135, ('mmm', 'ok'): 135})
+detected both swapped action arms and four e-to-n changes
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 4.095s
+
+OK
+cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --locked --offline --test tt_state_replay_115 --test global_hl_only_perps_115 --test global_reference_oracle_115 --test global_quote_flags_115 --test global_token_flags_115 --test global_outcome_constants_115 --test global_vote_fields_115 --test global_auction_115 --test global_main_dex_115 --test global_actions --test funding --test risk_step_whole_115 --test cap_markets_vote_115 --test global_oracle_maps_115 -j2 --test global_usdc_contract_115 --test end_block --test l1_tracker_settings_115 --test global_order_settings_115
+     Running tests/cap_markets_vote_115.rs (work/vote3912/target/debug/deps/cap_markets_vote_115-62364742b2822f25)
+
+running 2 tests
+test votes_for_the_same_set_count_together ... ok
+test a_vote_replaces_the_set_as_115_does ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/end_block.rs (work/vote3912/target/debug/deps/end_block-6c5fb41d6fb37fa3)
+
+running 3 tests
+test token_suffix_is_big_endian_and_wrapper_reloads_the_sequence ... ok
+test held_amounts_and_increments_saturate_before_dispatch_and_latch_persists ... ok
+test unsigned_high_water_comparison_propagates_borrow_across_four_words ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/funding.rs (work/vote3912/target/debug/deps/funding-f469ee454e932892)
+
+running 6 tests
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test only_normally_returning_rows_reset ... ok
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_actions.rs (work/vote3912/target/debug/deps/global_actions-fc02afffa52e4451)
+
+running 5 tests
+test dependent_settings_require_their_prior_writes ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_auction_115.rs (work/vote3912/target/debug/deps/global_auction_115-7ca67c0a04f1c907)
+
+running 3 tests
+test duration_cap_bucket_floor_and_restart ... ok
+test keys_permute_slots_and_disable_ignores_token ... ok
+test first_error_and_no_partial_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_hl_only_perps_115.rs (work/vote3912/target/debug/deps/global_hl_only_perps_115-9a12671a36dc85b9)
+
+running 1 test
+test named_market_votes_match_all_three_executors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/global_main_dex_115.rs (work/vote3912/target/debug/deps/global_main_dex_115-bd17464ddd348ad9)
+
+running 4 tests
+test selector_and_independent_writes ... ok
+test shortfall_lookup_then_numeric_bound_then_chain_cap ... ok
+test rejection_precedes_lookup_and_preserves_state ... ok
+test leverage_guard_exhausts_the_input_byte ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/global_oracle_maps_115.rs (work/vote3912/target/debug/deps/global_oracle_maps_115-b79e6fca42768bad)
+
+running 2 tests
+test ggg_uses_the_first_direct_pair_in_token_order_and_stages_all_changes ... ok
+test both_votes_preserve_the_other_map_and_commit_only_after_validation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/global_order_settings_115.rs (work/vote3912/target/debug/deps/global_order_settings_115-68e1129649cbde4e)
+
+running 2 tests
+test unrelated_vote_cannot_request_a_sweep ... ok
+test messagepack_settings_apply_in_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_outcome_constants_115.rs (work/vote3912/target/debug/deps/global_outcome_constants_115-64902ced618c1c55)
+
+running 2 tests
+test uu_skips_missing_fields_and_distinguishes_zero_and_false ... ok
+test uu_stops_at_first_bad_number_after_writing_the_valid_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_quote_flags_115.rs (work/vote3912/target/debug/deps/global_quote_flags_115-81dd5434f97d5f0f)
+
+running 4 tests
+test unavailable_outcome_state_or_bad_index_cannot_commit_a_partial_vote ... ok
+test ww_checks_all_keys_then_only_enabled_markets_before_writing ... ok
+test empty_ww_still_refreshes_and_a_missing_direct_price_does_not_fall_back ... ok
+test ww_refreshes_active_and_extra_quotes_then_scales_collateral ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_reference_oracle_115.rs (work/vote3912/target/debug/deps/global_reference_oracle_115-a51165fff97a8209)
+
+running 4 tests
+test interval_before_text_and_ordered_fraction_bounds ... ok
+test lookup_precedes_row_conversion_and_late_errors_leave_state_unchanged ... ok
+test common_fields_merge_and_empty_changes_remove_only_supplied_keys ... ok
+test map_limits_are_checked_as_each_map_is_reached ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_token_flags_115.rs (work/vote3912/target/debug/deps/global_token_flags_115-250d839f0accb7a1)
+
+running 3 tests
+test xx_validates_length_then_range_then_reserved_keys_before_any_update ... ok
+test xx_merges_instead_of_replacing_and_checks_the_last_valid_index ... ok
+test xx_zero_is_out_of_range_when_the_token_table_is_empty ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_usdc_contract_115.rs (work/vote3912/target/debug/deps/global_usdc_contract_115-011867d52d0d3497)
+
+running 4 tests
+test reset_only_the_four_high_water_words ... ok
+test release_drains_before_the_first_transfer_and_ignores_refusals ... ok
+test replay_contract_sequences_in_both_container_modes ... ok
+test held_changes_are_checked_before_any_balance_moves ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/global_vote_fields_115.rs (work/vote3912/target/debug/deps/global_vote_fields_115-6eed10d476c8903b)
+
+running 5 tests
+test selector_words ... ok
+test n_skips_absent_fields_and_keeps_first_write_on_second_error ... ok
+test gg_selects_one_period_and_leaves_bb_alone ... ok
+test qqq_validates_n_first_and_commits_both_or_neither ... ok
+test pp_preserves_active_sets_across_the_unrolled_loop_and_mode_changes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/l1_tracker_settings_115.rs (work/vote3912/target/debug/deps/l1_tracker_settings_115-8a9a463ca068a095)
+
+running 1 test
+test competing_settings_preserve_support_and_select_the_exact_payload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/risk_step_whole_115.rs (work/vote3912/target/debug/deps/risk_step_whole_115-95ee232228750241)
+
+running 1 test
+test every_interpreted_step_is_reproduced ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/tt_state_replay_115.rs (work/vote3912/target/debug/deps/tt_state_replay_115-f9b189e6cbdba8e8)
+
+running 1 test
+test tt_in_both_container_modes_matches_native_state_and_status ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (work/vote3912/target/debug/deps/dex_registry-18c5c78c1ad7160f)
+
+running 2 tests
+test sweep::tests::only_selector_two_runs_and_observes_clear_even_on_repeat ... ok
+test sweep::tests::unsigned_guard_preserves_both_controls_on_error ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.00s
+
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result

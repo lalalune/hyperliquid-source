@@ -695,6 +695,10 @@ impl Ledgers {
             sections.push(classes);
             sections.push(order_builders);
             sections.push(spot_trades);
+            sections.push(self.vaults.encode_relationships());
+            if let Some(state) = self.l1_to_evm.as_ref().filter(|s| !s.failed.is_empty()) {
+                sections.push(state.encode_failed());
+            }
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -975,6 +979,12 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.spot_trades = SpotTrades::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.vaults.decode_relationships(input)?;
+        }
+        if !input.is_empty() {
+            out.l1_to_evm.as_mut().ok_or("failed transfers without EVM state")?.decode_failed(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1535,6 +1545,49 @@ mod tests {
         let back = decode(&bytes).unwrap();
         assert_eq!(back.books.get(&0).unwrap().cloid_entries().get(&(user, [7; 16])), Some(&101));
         assert_eq!(back.encode(), bytes);
+    }
+
+    #[test]
+    fn vault_relationship_tail_is_optional_and_canonical() {
+        let mut ledger = Ledgers::new(CHAIN);
+        ledger.vaults = Vaults::sample();
+        let legacy = ledger.encode();
+        let parent = [155; 20];
+        let stored = [133; 20];
+        let a = [3; 20];
+        let b = [9; 20];
+        let restored = decode(&legacy).unwrap();
+        assert_eq!(restored.vaults.get(&parent).unwrap().mode, 0);
+        assert_eq!(restored.encode(), legacy);
+        let row = ledger.vaults.rows.get_mut(&parent).unwrap();
+        row.address = stored;
+        row.mode = 2;
+        row.children = [a, b].into();
+        row.borrow_lend_enabled = true;
+        let mut packed = ledger.encode();
+        let tail = ledger.vaults.encode_relationships();
+        assert!(packed.ends_with(&tail));
+        assert_eq!(decode(&packed).unwrap().vaults, ledger.vaults);
+        packed.truncate(packed.len() - tail.len());
+        let record = |key: Address, mode: u32, children: Vec<Address>| (key, (stored, (mode, (children, true))));
+        let valid = record(parent, 2, vec![a, b]);
+        for bad in [
+            vec![record([99; 20], 2, vec![])],
+            vec![record(parent, 3, vec![])],
+            vec![record(parent, 1, vec![a])],
+            vec![record(parent, 2, vec![b, a])],
+            vec![record(parent, 2, vec![a, a])],
+            vec![valid.clone(), valid],
+        ] {
+            let mut invalid = packed.clone();
+            put(&mut invalid, bad);
+            assert!(decode(&invalid).is_err());
+        }
+        for size in 1..tail.len() {
+            let mut truncated = packed.clone();
+            truncated.extend(&tail[..size]);
+            assert!(decode(&truncated).is_err(), "truncation at {size}");
+        }
     }
 
     #[test]

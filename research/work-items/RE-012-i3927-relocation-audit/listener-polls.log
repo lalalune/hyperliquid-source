@@ -1,0 +1,12 @@
+Linux x86-64 node #115, #3927 both listener polls. Base 30e89abcf93918841aed61aed08a9ab330c1c76c. Static only.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 682935, different bytes in fields 0, filled rows 2499, rebuild equal to the target 863, recorded addresses 3993, rows 16947, rows without a type 1206, windows 863, windows without a finding 863
+types: 2 4862, 22 16, 23 8, 4 5672, 41 442, 42 3, 9 4738, None 1206
+reached: .bss 14, .data 316, .data.rel.ro 1744, .plt 687, .rodata 2458, .text 11358, import 346, thread-local 24
+global symbols: 110, at two addresses: none
+functions reached: 2030, without a window at the snapshot: 9 (58243 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 512, .data.rel.ro without a data window 3, .rodata with a data window 964
+rebuilt with another size: 1
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

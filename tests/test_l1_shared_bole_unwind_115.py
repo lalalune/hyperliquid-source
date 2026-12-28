@@ -37,3 +37,31 @@ class BoleUnwind(unittest.TestCase):
         row["source"]["fde_relocations"][0][1] = 1
         with self.assertRaisesRegex(ValueError, "unexpected FDE relocations"):
             self.v["render"](row, self.layout)
+
+    def test_simulation_without_padding_adjustment(self):
+        import lzma
+
+        packet = PACKET.parent / "RE-002-i11364-unwind-sweep-l1-bole-3914"
+        replay = runpy.run_path(str(packet / "replay.py"))
+        obj = json.loads(lzma.decompress(replay["ARCHIVE"].read_bytes()))
+        target = self.layout.target
+        src = obj["source"]
+        self.assertEqual(len(bytes.fromhex(src["fde"])), 84)
+        self.assertEqual(len(bytes.fromhex(self.rows[-1]["source"]["fde"])), 88)
+        result = replay["check_frames"](target, src)
+        self.assertEqual(result, (packet / "results.tsv").read_text())
+        wrong = deepcopy(src)
+        wrong["fde"] = self.rows[-1]["source"]["fde"]
+        with self.assertRaisesRegex(ValueError, "record hash"):
+            replay["check_frames"](target, wrong)
+        nd = replay["R"]["N"].Node(replay["R"]["E"].Image())
+        fields = replay["check_fields"](obj, nd, target)
+        self.assertEqual(fields, (packet / "simulation.tsv").read_text())
+        for off in (1481, 3674, 3711, 3758, 4574):
+            bad = deepcopy(obj)
+            loc, = [desc for pos, _, _, desc in bad["fields"] if pos == off]
+            location = bytearray.fromhex(loc[1])
+            location[16] ^= 1
+            loc[1] = location.hex()
+            with self.subTest(offset=off), self.assertRaisesRegex(ValueError, "data content"):
+                replay["check_fields"](bad, nd, target)

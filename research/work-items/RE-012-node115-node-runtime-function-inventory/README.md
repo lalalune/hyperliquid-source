@@ -34,15 +34,81 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 854 | 674,325 | 851 (851 raw-equal), 666,628 B |
-| B own-location | 14 | 137,934 | 0 |
+| A registered | 869 | 694,166 | 869 (869 raw-equal), 694,166 B |
+| B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
-| C private callee | 1 | 1,710 | 0 |
+| C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **886** | **1,061,462** | **851** |
+| **Counted** | **898** | **1,073,517** | **869** |
 | library, only node-runtime callers | 0 | 0 | not counted |
-| open | 2 | 41,567 | not counted |
+| open | 1 | 40,220 | not counted |
+
+The [freeze writer](../RE-012-i3927-freeze-writer-placement/README.md)
+at 0x4fcb590 resolves the last size mismatch in A. The
+[recount](freeze-writer.log) leaves all 29 B rows without windows
+and preserves the 15 ownership disputes.
+
+The [request builder](../RE-012-i3927-request-builder/README.md) adds
+one A row at 0x38d9c60. Three runtime builders use its slot. The runtime
+CLI implements its expiry policy and consensus shares the function.
+The [recount](request-builder.log) leaves 30 unmatched and 15 disputed.
+
+The [NV history merges](../RE-012-i3927-history-merge-placement/README.md)
+at 0x5acfd40 and 0x5ad0110 add two A rows. Each has two runtime callers
+and one consensus caller. The foundation lead comes from inlined L1Map
+operations. The [recount](history-merges.log) retains the 15 disputed
+registrations and 30 unmatched bodies.
+
+The [boxed gossip polls](../RE-012-i3927-connection-polls/README.md)
+at 0x2ad5980 and 0x2ad6560 move from B to A. The [recount](connection-polls.log)
+adds 6,076 bytes after placement. The 15 ownership disputes remain.
+
+[Both listener polls](../RE-012-i3927-listener-bind-polls/README.md) at
+0x2a64130 and 0x2b905a0 now match all 5,449 bytes after placement.
+[The recount](listener-polls.log) keeps the same 895 functions, 15 ownership
+disputes and four unregistered direct targets.
+
+The [CLI future destructor](../RE-012-i3927-cli-drop-glue/README.md)
+at 0x2a9ae10 moves the last C row into A. The [recount](cli-drop.log)
+adds 1,710 compared bytes without changing the denominator or resolving
+the 15 ownership disputes. With no C rows, verification stopped at
+`next()` while selecting a B caller for the negative control. The verifier
+now replays the former C classification in a temporary copy for those
+controls. It checks that the original caller rule holds before dropping
+the B caller or shifting the start. The measured rows stay unchanged.
+
+The [connection work cleanups](../RE-012-i3927-connection-work-drop/README.md)
+at 0x2aa59f0 and 0x2aa7750 add 2,412 bytes to A. The two connection
+polls each reach one specialization twice. The [checks](connection-work.log)
+leave both polls among 35 unmatched functions and retain 15 disputed
+registrations.
+
+The [suspended startup cleanups](../RE-012-i3927-suspended-startup/README.md)
+at 0x2aa1170 and 0x2c8d400 add 2,084 bytes to A. Each has two counted
+startup callers and a separate wrapper. The [inventory checks](suspended-startup.log)
+still leave 35 unmatched functions and 15 disputed registrations.
+
+The [boxed startup cleanup](../RE-012-i3927-nested-startup-drop/README.md)
+at 0x2c85400 adds 1,504 bytes to A. It has two counted callers and a third
+wrapper registered under consensus. The [new comparison](nested-startup.log)
+leaves 35 unmatched functions and all 15 disputed registrations open.
+
+The [outcome metadata lock](../RE-012-i3927-outcome-lock-placement/README.md)
+at 0x25034f0 moves from open to A. [Recounting](outcome-lock.log) adds
+1,347 bytes to both the inventory and the compared bytes. The 35 unmatched
+functions, 15 ownership disputes and open row at 0x55ea030 remain.
+
+The [NV stream admission helper](../RE-012-i3927-nv-stream-admission/README.md)
+at 0x5a89540 adds one 660-byte function to A. Its caller uses a GOT slot.
+The [new checks](admission.log) leave 35 unmatched functions and all 15
+ownership disputes open.
+
+The [#3927 rerun](refresh-3927.log) on `f7ff93846f2` adds two registered
+windows at `0x4dfe550` (374 bytes) and `0x561b550` (767 bytes).
+Both have raw-equal comparisons. Neither was previously counted. The
+remaining 35 counted functions still span 394,834 bytes. The two open
+rows and the 15 disputed registrations remain separate ownership questions.
 
 The [artifact startup](../RE-012-i3927-artifact-start/README.md)
 at 0x4ec71b0 moves from B to A. Its 2,119 bytes agree after one synthetic
@@ -67,9 +133,7 @@ listener](../RE-012-i3927-consensus-port-accept/README.md) at 0x2cc02d0 moves
 from B to A. These add 4,391 bytes of placed comparisons. No helper or
 independent link equivalence follows from those placements.
 
-Three registered functions have different rebuilt extents. The 31 B rows
-and the one private callee have no window. Together these 35 functions span
-394,834 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
+The 29 B rows without windows span 379,351 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
 remain in B. See [the replay](refresh.log) for binary and ownership checks.
 
 ## Earlier inventories
@@ -179,7 +243,7 @@ The earlier review is recorded in [offline.log](offline.log).
 - Not searched: node-runtime code inlined completely into another component's function, and node-runtime
   functions without a Location that are called from outside the set (shared helpers). Both would raise the count.
 - C admits generic instantiations over other components' types when only node-runtime calls them and they carry
-  no Location. The one current C row, `0x2a9ae10`, has a node-runtime lead in the owner table
+  no Location. The former C row, `0x2a9ae10`, has a node-runtime lead in the owner table
   because its only caller is `0x2ae1690`. This inference is provisional.
 - The registered set follows the registry at the revision in [refresh.log](refresh.log).
   Rerun `inventory.py --write` after owner moves.

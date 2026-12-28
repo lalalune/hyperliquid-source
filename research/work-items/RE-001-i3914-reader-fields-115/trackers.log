@@ -1,0 +1,14 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+33 FDEs 19 objects 0579eee5f5477e38fb3c3d03ef774ca0f9f7f0695743a04c53f63f9b065c874f
+{'bytes': 293, 'call': 1694, 'fixed': 134930, 'hoisted': 2, 'methods': 99, 'obj': 440, 'raw': 135443, 'sites': 899, 'size': 144914, 'slices': 680, 'table': 48, 'table_entries': 3139, 'tls': 12}
+{'equal': 98, 'not recorded in the evidence': 674, 'outside audit': 9}
+TLS instruction, thread offset and agent field mutations rejected
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+132 helpers 19 distinct edge lists across records
+{'address': 105, 'direct': 1027, 'indirect': 549, 'load': 10, 'tail': 3} {'allocator': 210, 'body': 16, 'extent': 177, 'import': 131, 'match': 1160}
+295 destinations 157162 bytes 143938 fixed 3303 fields 860 sites
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+134 helpers 19 distinct edge lists across records
+{'address': 105, 'direct': 1027, 'indirect': 549, 'load': 10, 'tail': 3} {'allocator': 210, 'body': 24, 'extent': 180, 'import': 131, 'match': 1149}
+291 destinations 156099 bytes 142995 fixed 3273 fields 846 sites
+baseline to pointer build [(('allocator', 'allocator'), 210), (('body', 'match'), 16), (('extent', 'extent'), 174), (('extent', 'match'), 3), (('import', 'import'), 131), (('match', 'body'), 24), (('match', 'extent'), 6), (('match', 'match'), 1130)]

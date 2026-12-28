@@ -1,0 +1,74 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+Offline release builds and clean compiler object comparison
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 24.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 34.30s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 2.09s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x2dbda10 address 269 bytes, unwind equal, 4 fields, 1 caller sites
+0x2dd0650 tracker6 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x2dd0b50 search 1582 bytes, unwind equal, 19 fields, 2 caller sites
+0x2dd1180 tracker4 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x2dd1680 tracker4 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x2dd1b80 outlined 1333 bytes, unwind equal, 20 fields, 2 caller sites
+0x2dd20c0 paired 1318 bytes, unwind equal, 20 fields, 1 caller sites
+0x4dce210 address 269 bytes, unwind equal, 4 fields, 2 caller sites
+0x4dce320 history 352 bytes, unwind equal, 6 fields, 1 caller sites
+0x4dce480 history 247 bytes, unwind equal, 4 fields, 1 caller sites
+0x4dce7b0 history-v0 247 bytes, unwind equal, 4 fields, 1 caller sites
+0x4de4560 tracker4 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x4de4a60 keep 1594 bytes, unwind equal, 19 fields, 3 caller sites
+0x4de50a0 paired 1318 bytes, unwind equal, 20 fields, 2 caller sites
+0x4de55d0 tracker4 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x4de5ad0 outlined 1390 bytes, unwind equal, 20 fields, 3 caller sites
+16 whole symbols, 16299 placed bytes, 24 caller sites and 240 fields. Nine controls have four extra CFA bytes.
+Saved compiler record replay
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records match this packet.
+0x2dbda10 address 269 bytes, unwind equal, 4 fields, 1 caller sites
+0x2dd0650 tracker6 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x2dd0b50 search 1582 bytes, unwind equal, 19 fields, 2 caller sites
+0x2dd1180 tracker4 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x2dd1680 tracker4 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x2dd1b80 outlined 1333 bytes, unwind equal, 20 fields, 2 caller sites
+0x2dd20c0 paired 1318 bytes, unwind equal, 20 fields, 1 caller sites
+0x4dce210 address 269 bytes, unwind equal, 4 fields, 2 caller sites
+0x4dce320 history 352 bytes, unwind equal, 6 fields, 1 caller sites
+0x4dce480 history 247 bytes, unwind equal, 4 fields, 1 caller sites
+0x4dce7b0 history-v0 247 bytes, unwind equal, 4 fields, 1 caller sites
+0x4de4560 tracker4 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x4de4a60 keep 1594 bytes, unwind equal, 19 fields, 3 caller sites
+0x4de50a0 paired 1318 bytes, unwind equal, 20 fields, 2 caller sites
+0x4de55d0 tracker4 1276 bytes, unwind equal, 20 fields, 1 caller sites
+0x4de5ad0 outlined 1390 bytes, unwind equal, 20 fields, 3 caller sites
+16 whole symbols, 16299 placed bytes, 24 caller sites and 240 fields. Nine controls have four extra CFA bytes.
+Caller, body, frame and data controls
+test_complete_ledger (tests.test_foundation_range_frames_115.RangeFrames.test_complete_ledger) ... ok
+test_digest_and_extent (tests.test_foundation_range_frames_115.RangeFrames.test_digest_and_extent) ... ok
+test_distinct_history_rows (tests.test_foundation_range_frames_115.RangeFrames.test_distinct_history_rows) ... ok
+test_excess_padding_with_valid_digest (tests.test_foundation_range_frames_115.RangeFrames.test_excess_padding_with_valid_digest) ... ok
+test_location_and_path (tests.test_foundation_range_frames_115.RangeFrames.test_location_and_path) ... ok
+test_negative_control_cannot_be_replaced (tests.test_foundation_range_frames_115.RangeFrames.test_negative_control_cannot_be_replaced) ... ok
+test_reference_corruption (tests.test_foundation_range_frames_115.RangeFrames.test_reference_corruption) ... ok
+test_reused_symbols_have_distinct_placements (tests.test_foundation_range_frames_115.RangeFrames.test_reused_symbols_have_distinct_placements) ... ok
+test_shifted_caller (tests.test_foundation_range_frames_115.RangeFrames.test_shifted_caller) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.429s
+
+OK

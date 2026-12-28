@@ -1,0 +1,12 @@
+--- a/src/freezes.rs
++++ b/src/freezes.rs
+@@ -78,8 +78,5 @@
+ #[inline(always)]
+ fn finish(req: Req, g: &mut Engine) -> Outcome {
+-    let events = {
+-        let a = apply((req, &mut *g));
+-        a.events
+-    };
++    let events = apply((req, &mut *g)).events;
+     let height = g.record.locus.context.height();
+     let freezing = match g.record.scheduled_freeze_height {
