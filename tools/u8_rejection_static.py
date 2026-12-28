@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-u8-rejection'
@@ -172,7 +197,7 @@ def analyze(data):
         text = f'struct {name} with 5 elements'.encode()
         if read(data, slot + 8, 8)[1] != struct.pack('<Q', len(text)) or read(data, RELATIVE[slot], len(text))[1] != text:
             raise ValueError('named owner diagnostic changed')
-        diagnostics.append({'slot': hex(slot), 'string_va': hex(RELATIVE[slot]), 'text': text.decode()})
+        diagnostics.append({'slot': _hex_strict(slot), 'string_va': _hex_strict(RELATIVE[slot]), 'text': text.decode()})
     ranges = {}
     for name, (start, end) in RANGES.items():
         off, body = read(data, start, end - start)
@@ -180,16 +205,16 @@ def analyze(data):
         for key in ['fde', 'cie']:
             va = f[key]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            frame_raw[key] = {'va': hex(va), 'bytes_hex': read(data, va, n)[1].hex()}
-        ranges[name] = {'start': hex(start), 'end': hex(end), 'file_offset': hex(off),
+            frame_raw[key] = {'va': _hex_strict(va), 'bytes_hex': read(data, va, n)[1].hex()}
+        ranges[name] = {'start': _hex_strict(start), 'end': _hex_strict(end), 'file_offset': _hex_strict(off),
                         'bytes': len(body), 'sha256': hashlib.sha256(body).hexdigest(), 'frame_records': frame_raw}
     return {'target_sha256': SHA, 'ranges': ranges, 'diagnostics': diagnostics,
             'constructor_normal_return_tag': tag, 'caller_continuation_comparisons': comparisons,
-            'constructor_graph': {hex(k): [hex(v) for v in values] for k, values in graph.items()},
+            'constructor_graph': {_hex_strict(k): [_hex_strict(v) for v in values] for k, values in graph.items()},
             'carrier_store_dominates_observed_return': True,
-            'relative_bindings': {hex(a): hex(v) for a, v in RELATIVE.items()},
-            'instruction_controls': {hex(a): v for a, v in CONTROLS.items()},
-            'direct_calls': {hex(a): hex(v) for a, v in CALLS.items()},
+            'relative_bindings': {_hex_strict(a): _hex_strict(v) for a, v in RELATIVE.items()},
+            'instruction_controls': {_hex_strict(a): v for a, v in CONTROLS.items()},
+            'direct_calls': {_hex_strict(a): _hex_strict(v) for a, v in CALLS.items()},
             'config_failure_output_byte0': 6, 'change_failure_output_word0': 2,
             'change_failure_inner_byte8': 6, 'captured_binary_executed': False,
             'limits': 'Only these two byte-fed entrypoints under valid input/output buffers and ABI-preserving normal helper returns. No general config decoder, oracle policy, all caller reachability, formatted error text, allocation/unwind/indirect closure, Rust type ABI or positive codec equivalence. No gates.'}
