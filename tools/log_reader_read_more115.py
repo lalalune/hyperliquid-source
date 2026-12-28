@@ -281,12 +281,17 @@ def read_more(reader, drop_size, error, read_fn, report_drop):
             reader.clear_buffer()
             events.append(["buffer_clear", {"data": hex(EMPTY_SLICE_ADDR),
                                             "size": 0}])
+            # Record the terminal error state before the reporter
+            # callback: if ReportDrop throws, the reader must stay
+            # in read_error (drain path next call) and the caller's
+            # error out-param must already hold K_EOF, not a stale
+            # value from a previous call.
+            reader.read_error = True
+            error[0] = K_EOF
             report_drop(K_BLOCK_SIZE, state)
             events.append(["report_drop", {"bytes": K_BLOCK_SIZE,
                                            "state_present":
                                                state is not None}])
-            reader.read_error = True
-            error[0] = K_EOF
             events.append(["set_read_error", True])
             if state is not None:
                 # The local Status destructor: delete[] state_.
