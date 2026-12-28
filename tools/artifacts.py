@@ -274,8 +274,13 @@ def verify_signatures(root, manifest):
         # This workflow imports only a public verification key. It must not
         # require starting a secret-key agent or other helper in a sandbox.
         base = ['gpg', '--batch', '--no-options', '--no-autostart', '--homedir', gpg_path(home)]
-        subprocess.run(base + ['--import', gpg_path(_contained_path(root, KEY))],
-                       check=True, capture_output=True)
+        try:
+            subprocess.run(base + ['--import', gpg_path(_contained_path(root, KEY))],
+                           check=True, capture_output=True, text=True, encoding='utf-8')
+        except subprocess.CalledProcessError as error:
+            lines = [line for line in (error.stderr or '').strip().splitlines() if line.strip()]
+            detail = lines[0] if lines else f'gpg exited {error.returncode}'
+            raise ValueError(f'GPG key import failed: {detail}') from None
         for relative, signature in pairs:
             binary = _contained_path(root, relative)
             try:
