@@ -3,6 +3,61 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -206,7 +261,7 @@ def native_record(data,listing=None):
             if start==oracle.START and any(i.mnemonic=='call' for i in ins):raise ValueError('Unclosed checksum helper')
             lines.append(f"\n{start:#x}..{end:#x}; {end-start} bytes/{len(ins)} instructions; SHA-256 "+row['sha256'])
             for kind,raw in row['frames'].items():lines.append(kind+' '+raw['va']+' '+raw['bytes_hex'])
-            lines.extend(f'{i.address:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)
+            lines.extend(_strip_strict(f'{i.address:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}', "right") for i in ins)
         Path(listing).write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
     parameters=dict(initial=oracle.initial,initial_lanes=oracle.initial_lanes,
                     lane_p2=oracle.p2,lane_p1=oracle.p1,lane_rotations=oracle.rotations,
@@ -325,7 +380,7 @@ def verify(rustc,output):
                 checker_source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 dependencies_sha256={Path(m.__file__).name:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
                                      for m in (engine,fde_extents,elf_index)},
-                compiler_version=version.strip().splitlines(),compiler_flags=flags,
+                compiler_version=_strip_strict(version).splitlines(),compiler_flags=flags,
                 compiler_executable_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),
                 own_code_sha256=hashlib.sha256(body).hexdigest(),own_object_sha256=hashlib.sha256(first.read_bytes()).hexdigest(),
                 own_bytes=len(body),own_instructions=len(instructions),own_object_reproducible=True,
@@ -335,7 +390,7 @@ def verify(rustc,output):
                 scope='Only newly compiled own Rust is interpreted. Original leaf and selected dispatcher2 forwarding; finite valid-buffer/null comparisons. No streaming API, other selectors, source/compiler provenance or whole-node equivalence claimed.')
     (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
     lines=['Own compiled Rust checksum, function-relative offsets; not original target code.']
-    lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
+    lines.extend(_strip_strict(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}', "right") for i in instructions)
     (output/'own-rust.capstone.txt').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
     return record
 
