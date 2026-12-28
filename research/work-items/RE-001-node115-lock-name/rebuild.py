@@ -218,7 +218,7 @@ def run(out):
     output = dict(target_sha256=sha(image), compiler=subprocess.check_output(["rustc","+1.95.0","-vV"], text=True).strip(),
                   lockfile_sha256=sha((HERE/"Cargo.lock").read_bytes()), fields=fields, windows=[packet,*others],
                   rotation_control=changed["non_relocation_difference_offsets"])
-    (out/"comparison.json").write_text(json.dumps(output,indent=2)+"\n")
+    (out/"comparison.json").write_text(json.dumps(output,indent=2)+"\n", encoding="utf-8")
     (out/"formatter.bin").write_bytes(raw)
     print(f"{len(raw)} formatter bytes, {len(edges)} bound operands, {len(fields)} field references, {len(others)} companion FDEs")
 
@@ -265,10 +265,10 @@ def check_other_release(out):
     manifest_dir = out / "version-control"
     manifest_dir.mkdir(parents=True, exist_ok=True)
     manifest = manifest_dir / "Cargo.toml"
-    config = (HERE / "Cargo.toml").read_text().replace('=2.1.0', '=2.1.1')
+    config = (HERE / "Cargo.toml").read_text(encoding="utf-8").replace('=2.1.0', '=2.1.1')
     config = config.replace('path = "harness.rs"', f'path = "{HERE}/harness.rs"')
     config = config.replace('../../../src/node115-base', str(ROOT / 'src/node115-base'))
-    manifest.write_text(config)
+    manifest.write_text(config, encoding="utf-8")
     (manifest_dir / "Cargo.lock").write_bytes((HERE / "Cargo.lock").read_bytes())
     subprocess.run(["cargo", "+1.95.0", "update", "--offline", "--manifest-path", manifest,
                     "-p", "rustc-hash", "--precise", "2.1.1"], check=True)
