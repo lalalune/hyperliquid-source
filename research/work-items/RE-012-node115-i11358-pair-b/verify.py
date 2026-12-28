@@ -182,4 +182,4 @@ for va, data in [(0x96ce90,b"N7rocksdb6DBImplE"),(0x969678,b"Sync writes has to 
     assert elf[va:va+len(data)+1] == data+b"\0"
     raw.append(f"{va:#x} {data.hex()}00 {data.decode()}")
 assert rip(ins[0x5e92499]) == 0x969678
-(out/"raw.txt").write_text("\n".join(raw)+"\n")
+(out/"raw.txt").write_text("\n".join(raw)+"\n", encoding="utf-8")
