@@ -194,19 +194,22 @@ def generate_boundaries():
 
 
 BOUNDARIES = generate_boundaries()
+# BOUNDARIES is a mutable list: editing it in place would move
+# every bucket edge, so the model reads this pinned snapshot.
+_PINNED_BOUNDARIES = tuple(BOUNDARIES)
 
 
 def bucket_index(value):
-    """First index j with BOUNDARIES[j] >= value; values at or above
+    """First index j with _PINNED_BOUNDARIES[j] >= value; values at or above
     the ceiling return count - 1 (std::lower_bound rule, #3371)."""
-    lo, hi = 0, len(BOUNDARIES)
+    lo, hi = 0, len(_PINNED_BOUNDARIES)
     while lo < hi:
         mid = (lo + hi) // 2
-        if BOUNDARIES[mid] < value:
+        if _PINNED_BOUNDARIES[mid] < value:
             lo = mid + 1
         else:
             hi = mid
-    return min(lo, len(BOUNDARIES) - 1)
+    return min(lo, len(_PINNED_BOUNDARIES) - 1)
 
 
 class Histogram:
@@ -214,9 +217,9 @@ class Histogram:
     renderer (0x606b6f0) as documented by #3371."""
 
     def __init__(self):
-        self.buckets = [0] * len(BOUNDARIES)
-        # 0x606b020: min initialized to ceiling (BOUNDARIES[-1]), max to 0.
-        self.min = BOUNDARIES[-1]
+        self.buckets = [0] * len(_PINNED_BOUNDARIES)
+        # 0x606b020: min initialized to ceiling (_PINNED_BOUNDARIES[-1]), max to 0.
+        self.min = _PINNED_BOUNDARIES[-1]
         self.max = 0
         self.count = 0
         self.sum = 0
@@ -268,8 +271,8 @@ class Histogram:
             # comisd compares (double)cumulative against threshold, not
             # exact integer seen against float rank.
             if float(seen) >= rank:
-                lo = 0 if i == 0 else BOUNDARIES[i - 1]
-                hi = BOUNDARIES[i]
+                lo = 0 if i == 0 else _PINNED_BOUNDARIES[i - 1]
+                hi = _PINNED_BOUNDARIES[i]
                 if c == 0:
                     value = float(lo)
                 else:
@@ -307,13 +310,13 @@ class Histogram:
             # 0x606b977: add %rax, %r15 wraps cumulative sum mod 2**64.
             cum = (cum + c) & _MASK64
             cum_pct = cum * scale
-            lo = 0 if i == 0 else BOUNDARIES[i - 1]
+            lo = 0 if i == 0 else _PINNED_BOUNDARIES[i - 1]
             # The renderer (0x606b6f0) rounds the bar half up --
             # int(pct / 5 + 0.5), with the 0.5 constant at .rodata
             # 0x459490 -- not Python's banker's rounding, which
             # gives 2 hashes for a 12.5% bucket instead of 3.
             lines.append("%c %7d, %7d ] %8d %7.3f%% %7.3f%% %s\n"
-                         % ("[" if i == 0 else "(", lo, BOUNDARIES[i], c,
+                         % ("[" if i == 0 else "(", lo, _PINNED_BOUNDARIES[i], c,
                             pct, cum_pct, "#" * int(pct / 5 + 0.5)))
         return "".join(lines)
 
