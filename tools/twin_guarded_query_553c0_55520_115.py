@@ -131,7 +131,7 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         if not callable(inner):
             raise ValueError("inner query is not callable")
         temp = inner(flag, key_struct, caller_arg, key16, pair16)
-        if type(holder.ops) is not list or holder.locked is not True:
+        if type(holder.ops) is not list or getattr(holder, "locked", None) is not True:
             raise ValueError("inner query broke the holder state")
         holder.ops.append("inner")  # step 5
         # The temp is the stack record the move reads: a fake
@@ -158,9 +158,9 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
     finally:
         # Normal path releases here; the exception path releases via the
         # cleanup fragment and rethrows (the output stays zeroed).
-        if holder.locked is True:
+        if getattr(holder, "locked", None) is not False:
             holder.locked = False
-            if type(holder.ops) is list:
+            if type(getattr(holder, "ops", None)) is list:
                 holder.ops.append("release")
 
 
