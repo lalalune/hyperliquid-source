@@ -12,6 +12,38 @@ import sys
 import tempfile
 import unicodedata
 import urllib.request
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,7 +60,7 @@ def is_lfs_pointer(path, item):
     """True when path is the Git LFS v1 pointer for exactly this item."""
     if path.stat().st_size > 1024:
         return False
-    lines = path.read_bytes().decode('ascii', 'replace').splitlines()
+    lines = _splitlines_strict(path.read_bytes().decode('ascii', 'replace'))
     return (lines[:1] == ['version https://git-lfs.github.com/spec/v1']
             and f"oid sha256:{item['sha256']}" in lines and f"size {item['size']}" in lines)
 
@@ -282,15 +314,15 @@ def verify_signatures(root, manifest):
                 result = subprocess.run(base + ['--status-fd', '1', '--verify', gpg_path(_contained_path(root, signature)), gpg_path(binary)],
                                         check=True, capture_output=True, text=True, encoding='utf-8')
             except subprocess.CalledProcessError as error:
-                lines = [line for line in (error.stderr or '').strip().splitlines() if line.strip()]
+                lines = [line for line in _splitlines_strict((error.stderr or '').strip()) if line.strip()]
                 detail = next((line for line in lines if 'BADSIG' in line or 'BAD signature' in line),
                               lines[0] if lines else f'gpg exited {error.returncode}')
                 raise ValueError(f'GPG verification failed: {relative}: {detail}') from None
-            valid = [line.split() for line in result.stdout.splitlines()
+            valid = [line.split() for line in _splitlines_strict(result.stdout)
                      if line.startswith('[GNUPG:] VALIDSIG ')]
             if not any(row[2] == fingerprint or row[-1] == fingerprint for row in valid):
                 raise ValueError(f'Expected signing fingerprint not found: {relative}')
-            for line in result.stdout.splitlines():
+            for line in _splitlines_strict(result.stdout):
                 fields = line.split()
                 if len(fields) > 1 and fields[0] == '[GNUPG:]' and fields[1] in {
                         'REVKEYSIG', 'EXPKEYSIG', 'KEYEXPIRED', 'SIGEXPIRED'}:
