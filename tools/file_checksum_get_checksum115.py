@@ -163,6 +163,8 @@ def copy_string(source):
     (_M_create + memcpy) path. Every path yields exactly the source
     bytes, with the length stored and a NUL terminator after them.
     """
+    if type(source) is not bytes:
+        raise ValueError('source must be exact bytes')
     length = len(source)
     if length == 0:
         return b''
