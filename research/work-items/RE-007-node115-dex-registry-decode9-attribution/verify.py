@@ -18,7 +18,7 @@ import byte_progress
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 NODE = (ROOT / "artifacts/node/115/hl-node").read_bytes()
 ITEMS = ROOT / "research/work-items"
-BATCH9 = json.loads((ITEMS / "RE-007-node115-dex-registry-identity-batch-9/census.json").read_text())["windows"]
+BATCH9 = json.loads((ITEMS / "RE-007-node115-dex-registry-identity-batch-9/census.json").read_text(encoding="utf-8"))["windows"]
 RECORDS = {
     "Hip3State": ["last_settlement_time", "deploy_time", "n_reserve_deployments_used", "disabled_state"],
     "Hip3Limits": ["total_oi_cap2", "oi_sz_cap_per_perp", "max_transfer_ntl2", "max_under_initial_margin_transfer_ntl2",
@@ -101,7 +101,7 @@ def element_symbols():
     out = {}
     for name in ("RE-008-alt-exchange-book-rmp", "RE-008-alt-oracle-hip3-template", "RE-008-alt-spot-evm-outcome",
                  "RE-008-alt-state-decoders"):
-        for w in json.loads((ITEMS / name / "census.json").read_text())["windows"]:
+        for w in json.loads((ITEMS / name / "census.json").read_text(encoding="utf-8"))["windows"]:
             out[name, w["start"]] = w["symbol"]
     return out
 
@@ -165,7 +165,7 @@ def apply(doc):
     want = expected(doc)
     for name in ("fp-dex-registry", "fp-foundation"):
         path = ROOT / "research/byte-windows" / (name + ".json")
-        raw = path.read_text()
+        raw = path.read_text(encoding="utf-8")
         tail = raw[len(raw.rstrip()):]
         shard = json.loads(raw)
         form = [a for a in (True, False)
@@ -176,7 +176,7 @@ def apply(doc):
                 w["component"], w["label"] = want.pop(w["start"])
                 if w.pop("dependency", None):
                     w["source_kind"] = KIND
-        path.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=form[0]) + tail)
+        path.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=form[0]) + tail, encoding="utf-8")
     assert not want, want
 
 
@@ -196,9 +196,9 @@ if __name__ in ("__main__",):
     doc = derive()
     saved = HERE / "attribution.json"
     if "--apply" in sys.argv:
-        saved.write_text(json.dumps(doc, indent=1) + chr(10))
+        saved.write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
         apply(doc)
-    assert json.loads(saved.read_text()) == doc
+    assert json.loads(saved.read_text(encoding="utf-8")) == doc
     reg = registry()
     for start, want in expected(doc).items():
         w = reg[start]
