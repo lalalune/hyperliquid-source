@@ -275,7 +275,7 @@ def main():
     head = "request\tstate\tflag_7b8\tflag_7b9\tresult\tstatus\tbody"
     rows = ["\t".join(str(c) for c in v) for v in vec]
     lines += rows
-    (HERE / "vectors.tsv").write_text("\n".join([head, *rows]) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join([head, *rows]) + "\n", encoding="utf-8")
     lines.append("# controls")
     for label, patches in CONTROLS:
         try:
