@@ -591,10 +591,10 @@ def parse_text(asm):
         if not m:
             continue
         addr=int(m[1],16);rest=m[3].strip()
-        if addr in out and not rest:
-            continue
         if not rest:
             continue
+        if addr in out:
+            raise ValueError('parse_text: duplicate instruction address %#x' % addr)
         parts=rest.split(None,1)
         out[addr]=(parts[0],parts[1] if len(parts)>1 else '')
     return out
