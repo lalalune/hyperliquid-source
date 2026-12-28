@@ -19,6 +19,17 @@ machine code with a small concrete x86-64 evaluator (no external programs, the b
 never executed) and compares every case with one pure-Python reconstruction.  Negative
 controls show that wrong reconstructions and corrupted code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1464,7 +1475,7 @@ def setup(m, c):
 def run_case(m, c):
     m.reset()
     events = setup(m, c)
-    keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (FRAME_AT, ARG_AT, WMAP_AT, DBREF_AT, BOX_AT, VTABLE_AT)}
+    keep = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in (FRAME_AT, ARG_AT, WMAP_AT, DBREF_AT, BOX_AT, VTABLE_AT)))
     acct_before = bytes(next(buf for lo, hi, buf in m.regions if lo == ACCT_AT))
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
@@ -1490,7 +1501,7 @@ def run_case(m, c):
     got["journal"] = tuple(bytes(m.load(jptr + ENTRY * j + k, 1) for k in range(ENTRY)) for j in range(jlen))
     got["jcap"] = m.load(JVEC_AT, 8)
     got["storage"] = read_storage(m, ACCT_AT)
-    now = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in keep}
+    now = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in keep))
     acct_now = bytearray(next(buf for lo, hi, buf in m.regions if lo == ACCT_AT))
     acct_now[0:0x28] = acct_before[0:0x28]
     got["rest_ok"] = now == keep and bytes(acct_now) == acct_before
