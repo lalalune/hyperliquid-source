@@ -541,7 +541,7 @@ def owner_counter_step(numerator, denominator, bucket, count):
 
 def write_tsv(path, headers, rows):
     with path.open('w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w = csv.writer(f, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         w.writerow(headers)
         w.writerows(rows)
 
