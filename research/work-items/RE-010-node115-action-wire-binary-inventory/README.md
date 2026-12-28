@@ -9,6 +9,18 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## HIP-3 and transfer receivers for #3912
+
+The [annotation and transfer traces](../RE-010-i3912-exchange-receivers-115/)
+resolve the six remaining candidates from the Exchange review. Three
+HIP-3 dispatchers write through PerpDexs in the layout used by the
+corresponding Exchange writer. Three other bodies pass the same pointer
+through two direct calls to the initial USDC balance comparison. Apply
+R4 probable to these 85,545 bytes. No registry moves or gate changes.
+The inventory now leaves 298 undecided (316,988 bytes), including 47
+without a window (171,818 bytes). The 5,911 counted, 5,904 equal after
+placement and seven unmatched remain unchanged.
+
 ## Exchange fields behind four global vote calls for #3912
 
 [Receiver data flow and replay](../RE-010-i3912-exchange-receivers-115/)

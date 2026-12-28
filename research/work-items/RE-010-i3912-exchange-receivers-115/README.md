@@ -136,6 +136,61 @@ transfer settlement, network operation or full-node integration is
 claimed. All state inputs are synthetic. The table covers ring inputs,
 including the transition to tree storage during application.
 
+## Six remaining receivers, rechecked from 7737b783735
+
+The first test above still reports six negative results. Two different
+checks resolve them with probable confidence, using the same #115 digest.
+Neither the placement of the functions nor the owner of a caller decides.
+
+### HIP-3 deployment
+
+[Annotation replay](annotation.log) starts at each of the three entries,
+following [selector 15](../RE-010-node115-exchange-annotation/) through
+the [deployment switches](../RE-001-i11362-w12-deploy-dispatch-owner/).
+The name at 0x459810 is PerpDexs. The two Exchange writers pair it with
++0x3ac0 at 0x5480d89 and +0x4630 at 0x5481d39. The corresponding
+Clearinghouses offset is +0x7c0 or +0x1330.
+
+| Entry | Table | Call through 0x64e6b10 | PerpDexs |
+| --- | --- | --- | --- |
+| 0x2c47660 | 0x60a7a8 | 0x2c4b6e6 | +0x3ac0 |
+| 0x55aca20 | 0x926c08 | 0x55b0a83 | +0x4630 |
+| 0x55b2720 | 0x92729c | 0x55b6783 | +0x3ac0 |
+
+Each success passes the registry to 0x446aef0 and the PerpDexs address
+with index 1 to [0x42017d0](../RE-007-node115-dex-registry-logic-byte-matches/).
+The synthetic DEX lists abc:B, abc:A and abc:C in that order. The only
+changed ring is in its second DEX record at +0x1e0. Its new 120-byte
+entry holds key 10000, 10001 or 10002, both text values and the time.
+BTC and abc:D never enter the mutable accessor. The two vectors coexist
+in each test. Replacing just the add immediate in the interpreter redirects
+the write to the other vector in all three cases. This checks a single
+arm, with the existing replay allocator, comparison and runtime hooks.
+It does not establish all arms or native execution.
+
+### Transfer through a helper
+
+[Pointer copies](forward.log) connect the three other entries to the
+transfer methods above. Each passes rdi at two direct calls, the helper
+passes that same value in rsi, and the transfer compares the balance via
+rdx. These are the downward chains of R4. The spot_meta.rs lines travel.
+The earlier [order bracket](../RE-001-node115-open-lead-rulings/rulings.tsv)
+does not establish the receiver.
+
+| Entry | Helper | Transfer | Balance comparison |
+| --- | --- | --- | --- |
+| 0x2c25160 | 0x2c219d0 | 0x2bfd360 | 0x2bfdb2d |
+| 0x555ad20 | 0x5553c80 | 0x54e9610 | 0x54e9ddd |
+| 0x555bee0 | 0x5554170 | 0x54e6510 | 0x54e6cdd |
+
+[forward.py](forward.py) intersects full register and fixed stack-slot
+copies at ordinary control-flow joins. It assumes SysV register preservation
+and private spill slots, excluding unwinding and indirect alias writes.
+It rejects indirect jumps and checks for taken addresses in the scan.
+Removing one recorded copy per body breaks the corresponding data flow
+nine times. This is a static argument about the receiver, without a claim
+that all paths are feasible or that the source symbols are known.
+
 ## Reproduction
 
 Run from the repository root. The assets scan caches its digest-bound
@@ -144,6 +199,8 @@ decode in work/. The Rust integration test decodes both container modes.
 ```sh
 p=research/work-items/RE-010-i3912-exchange-receivers-115
 python3 -B "$p/receivers.py" | diff - "$p/receivers.log"
+python3 -B "$p/annotation.py" | diff - "$p/annotation.log"
+python3 -B "$p/forward.py" | diff - "$p/forward.log"
 python3 -B "$p/contract.py" | diff - "$p/contract.log"
 python3 -B "$p/reset.py" | diff - "$p/reset.log"
 python3 -B "$p/held.py" | diff - "$p/held.log"
