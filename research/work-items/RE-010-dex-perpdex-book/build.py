@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 items = Path('research/work-items')
-script = (items/'RE-010-dex-perpdex-json/build.sh').read_text()
+script = (items/'RE-010-dex-perpdex-json/build.sh').read_text(encoding="utf-8")
 anchor = '\nPY\nabi='
 assert script.count(anchor) == 1
 overlay = """
