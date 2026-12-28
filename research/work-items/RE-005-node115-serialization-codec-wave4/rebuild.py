@@ -195,7 +195,7 @@ def report(data, secs, rows, built_map):
 
 
 def committed():
-    return json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    return json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
 
 
 def check_committed(data, secs, rows, rec, blob):
@@ -249,7 +249,7 @@ def main():
             built[k] = build(*k)
     rec, blob = report(data, secs, rows, built)
     if a.write:
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
         (HERE / 'bodies.bin').write_bytes(blob)
     old, old_blob = committed()
     key = lambda d: [{k: v for k, v in r.items() if k not in ('calls', 'data_operands')} for r in d['records']]
