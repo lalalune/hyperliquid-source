@@ -43,6 +43,17 @@ writes, does not prove the segment gating, and does not compose the
 values with the formatter's selection table.  Those four facts are
 this packet's claim.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -256,8 +267,7 @@ def group_store_census(insns):
         for g in group:
             if disp<=g<disp+size:
                 group[g].append((va,source))
-    return {'group':{hex(g):[[hex(va),src] for va,src in sorted(v)]
-                     for g,v in group.items()},
+    return {'group':strict_dict_comp(((hex(g)), ([[hex(va),src] for va,src in sorted(v)])) for g,v in (group.items())),
             'rsp_store_count':rsp_stores,
             'indirect_store_sites':[hex(v) for v in sorted(indirect_stores)]}
 
@@ -519,7 +529,7 @@ def analyze(data):
     trace=consumer_trace(data)
     insns,rows=decoded_consumer(data)
     census,scans=validate_scans(insns,rows)
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     owners=[]
     for role,(a,b,sha) in list(OWNERS.items())+list(BOUNDARIES.items()):
         if (a,b) not in fdes:
