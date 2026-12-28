@@ -27,6 +27,17 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -174,7 +185,7 @@ def bind(data, fdes):
     }
     if census['0x4e45a30 direct'] != ['0x548604b'] or census['0x4e363c0 direct'] != ['0x4e45ac9', '0x4e45b69']:
         raise ValueError('wrapper call census changed')
-    extents = {hex(a): hex(frame(fdes, a)) for a in (STEP, PATHS, RMP_PATH, STATE_PATH, WRAPPER, INNER)}
+    extents = strict_dict_comp(((hex(a)), (hex(frame(fdes, a)))) for a in ((STEP, PATHS, RMP_PATH, STATE_PATH, WRAPPER, INNER)))
     for a, start in extents.items():
         if a != start:
             raise ValueError(f'{a} is not an FDE start')
