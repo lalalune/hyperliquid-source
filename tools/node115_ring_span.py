@@ -14,6 +14,31 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -63,9 +88,9 @@ def operand_text(operand):
     if 'reg' in operand:
         return operand['reg']
     if 'target' in operand:
-        return hex(operand['target'])
+        return _hex_strict(operand['target'])
     if 'imm' in operand:
-        return hex(operand['imm'])
+        return _hex_strict(operand['imm'])
     parts = []
     if operand['base']:
         parts.append(operand['base'])
@@ -727,7 +752,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     record = generate(args.binary, args.out)
-    print(json.dumps({'target_sha256': SHA, 'start': hex(START), 'counts': record['counts']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, 'start': _hex_strict(START), 'counts': record['counts']}, sort_keys=True))
 
 
 if __name__ == '__main__':
