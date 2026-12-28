@@ -477,13 +477,11 @@ def fde_for(va, frames):
         else:
             high = middle
     index = low - 1
-    steps = 0
-    while index >= 0 and steps < 32:
+    while index >= 0:
         frame = frames[index]
         if frame['start'] <= va < frame['end']:
             return frame
         index -= 1
-        steps += 1
     return None
 
 
