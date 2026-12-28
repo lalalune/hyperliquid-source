@@ -141,6 +141,10 @@ def pre_call(inner, collection, aggregate, hook):
     hook(node, _field(inner, "position"))
     _check_store_key(inner, "counter")
     _check_store_key(inner, "sum")
+    # Re-read after the hook: it may have updated counter/sum
+    # reentrantly, and storing the pre-hook snapshot would lose it.
+    counter = _exact(_field(inner, "counter"), "inner counter") & MASK64
+    total = _exact(_field(inner, "sum"), "inner sum") & MASK64
     inner["counter"] = (counter + 1) & MASK64
     inner["sum"] = (total + added) & MASK64
     return node
