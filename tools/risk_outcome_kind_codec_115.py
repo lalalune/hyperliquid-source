@@ -643,10 +643,15 @@ def unknown_fill_stub(machine, args):
 
 def recon_classify(text, names=NAMES):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    if type(text) is not bytes or type(names) is not tuple or \
+            any(type(name) is not bytes for name in names):
+        raise ValueError('recon_classify requires exact bytes text and tuple of exact bytes names')
     return names.index(text) if text in names else None
 
 
 def lossy(text):
+    if type(text) is not bytes:
+        raise ValueError('lossy requires exact bytes text')
     try:
         text.decode('utf-8')
         return text, False
@@ -656,7 +661,13 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    if type(kind) is not str or type(form) is not str or type(text) is not bytes:
+        raise ValueError('recon_visitor requires exact str kind/form and bytes text')
+    if kind not in ('str', 'bytes') or form not in ('result', 'tagged') or not callable(classify):
+        raise ValueError('recon_visitor kind/form/classify outside the modelled domain')
     tag = classify(text, names)
+    if tag is not None and (type(tag) is not int or not 0 <= tag < len(names)):
+        raise ValueError('classifier result outside the modelled domain')
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
     if kind == 'str':
