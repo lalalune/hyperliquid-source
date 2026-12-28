@@ -94,6 +94,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -558,7 +577,7 @@ def rela_entries(data):
     dyn = next(s for s in secs if s['name'] == '.rela.dyn')
     out = {}
     for i in range(dyn['size'] // 24):
-        off, info, add = struct.unpack_from(
+        off, info, add = _unpack_from_strict(
             '<QQq', data, dyn['offset'] + i * 24)
         out.setdefault(off, []).append((info & 0xffffffff,
                                          info >> 32, add))
@@ -580,11 +599,11 @@ def dynsym_name(data, index):
         raise ValueError(f'dynsym index {index} out of range')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     st = secs[sh_link]
-    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, ds['offset'] + 24 * index)[0]
     if name_off >= st['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = st['offset'] + name_off
@@ -674,7 +693,7 @@ def panic_message(data):
     for i in range(len(body) - 7):
         if (body[i] in (0x48, 0x4c) and body[i + 1] == 0x8d
                 and (body[i + 2] & 0xc7) == 0x05):
-            disp = struct.unpack_from('<i', body, i + 3)[0]
+            disp = _unpack_from_strict('<i', body, i + 3)[0]
             targets.append(start + i + 7 + disp)
     check(PANIC_MESSAGE_VA in targets,
           'stub does not reference the panic message')
@@ -732,7 +751,7 @@ def spawn_census(data):
         stub_calls = []
         for k in range(len(body) - 5):
             if body[k] == 0xe8:
-                rel32 = struct.unpack_from('<i', body, k + 1)[0]
+                rel32 = _unpack_from_strict('<i', body, k + 1)[0]
                 if start + k + 5 + rel32 == STUB:
                     stub_calls.append(start + k)
         check(len(hits[start]) == 1,
@@ -836,7 +855,7 @@ def call_site_census(data):
     sites = []
     for i in range(len(text) - 5):
         if text[i] in (0xe8, 0xe9):
-            rel32 = struct.unpack_from('<i', text, i + 1)[0]
+            rel32 = _unpack_from_strict('<i', text, i + 1)[0]
             dst = base + i + 5 + rel32
             if dst in spawn_set:
                 sites.append((base + i, dst,
@@ -861,13 +880,13 @@ def indirect_reference_census(data):
     lea_refs = 0
     for i in range(len(text) - 7):
         if text[i] == 0xff and text[i + 1] == 0x15:
-            disp = struct.unpack_from('<i', text, i + 2)[0]
+            disp = _unpack_from_strict('<i', text, i + 2)[0]
             slot = base + i + 6 + disp
             if rel.get(slot) in spawn_set:
                 slot_calls += 1
         if (text[i] in (0x48, 0x4c) and text[i + 1] == 0x8d
                 and (text[i + 2] & 0xc7) == 0x05):
-            disp = struct.unpack_from('<i', text, i + 3)[0]
+            disp = _unpack_from_strict('<i', text, i + 3)[0]
             if base + i + 7 + disp in spawn_set:
                 lea_refs += 1
     data_ptrs = 0
@@ -896,11 +915,11 @@ def decrement_census(data):
     slot_sites = []
     for i in range(len(text) - 6):
         if text[i] == 0xe8:
-            rel32 = struct.unpack_from('<i', text, i + 1)[0]
+            rel32 = _unpack_from_strict('<i', text, i + 1)[0]
             if base + i + 5 + rel32 == OWNERS['scope_decrement'][0]:
                 direct.append(base + i)
         if text[i] == 0xff and text[i + 1] == 0x15:
-            disp = struct.unpack_from('<i', text, i + 2)[0]
+            disp = _unpack_from_strict('<i', text, i + 2)[0]
             if base + i + 6 + disp == SLOTS['scope_decrement']:
                 slot_sites.append(base + i)
     check(direct == [], f'direct decrement calls: {direct}')
@@ -922,7 +941,7 @@ def caller_locations(data):
         for i in range(len(body) - 7):
             if (body[i] in (0x48, 0x4c) and body[i + 1] == 0x8d
                     and (body[i + 2] & 0xc7) == 0x05):
-                disp = struct.unpack_from('<i', body, i + 3)[0]
+                disp = _unpack_from_strict('<i', body, i + 3)[0]
                 loc = location_at(data, rel, start + i + 7 + disp)
                 if loc:
                     found[loc['record']] = loc
