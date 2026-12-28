@@ -127,6 +127,13 @@ class DelegatedHash(Exception):
         if type(length) is not int or type(target) is not int:
             raise ValueError(
                 "delegated length and target must be exact integers")
+        # delegate_target reads the length at native qword width
+        # (2**64+200 dispatches as 200, -1 as the huge qword);
+        # this gate read it unmasked, so the pair disagreed on
+        # exactly the spellings delegate_target accepts. Mask
+        # length and target to the qword/address width first.
+        length &= MASK64
+        target &= MASK64
         expected = (DELEGATE_MID if 129 <= length <= 240
                     else DELEGATE_LONG if length > 240 else None)
         if expected is None or target != expected:
