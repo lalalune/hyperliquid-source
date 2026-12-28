@@ -61,7 +61,7 @@ class TestAlloc(unittest.TestCase):
     def test_worker_ret_and_fde(self):
         self.assertEqual(read_at(self.data, 0x636aa0b, 1), b"\xc3")
         frames = subprocess.run(["objdump", "--dwarf=frames", BIN],
-                                capture_output=True, text=True).stdout
+                                capture_output=True, text=True, check=True).stdout
         self.assertIn("pc=000000000636b370..000000000636b37c", frames)
         self.assertIn("pc=000000000636a680..000000000636aad8", frames)
 
