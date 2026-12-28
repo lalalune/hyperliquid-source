@@ -176,8 +176,9 @@ class RecordVector:
             _require_fields(existing, "key", "a", "b")
         # Capacity is the vector-triple qword, re-read exactly so a
         # mutated bool/float spelling refuses before anything appends.
-        self.capacity = _exact(self.capacity, "capacity")
+        capacity = _exact(self.capacity, "capacity")
         value = Record(key, a, b)
+        self.capacity = capacity
         if len(self.items) < self.capacity:
             self.items.append(value)
             return "fast"
