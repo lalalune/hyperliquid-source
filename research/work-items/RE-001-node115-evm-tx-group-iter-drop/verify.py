@@ -112,15 +112,15 @@ def main():
             byte_progress.require(first[SYMBOL] == second[SYMBOL], 'two builds differ')
             c, body = census(first, img)
         if a.write:
-            (HERE / 'census.json').write_text(json.dumps(c, indent=1) + '\n')
+            (HERE / 'census.json').write_text(json.dumps(c, indent=1) + '\n', encoding="utf-8")
             (HERE / 'bodies.bin').write_bytes(body)
-            SHARD.write_text(json.dumps(shard(c), separators=(',', ':')) + '\n')
-        byte_progress.require(json.loads((HERE / 'census.json').read_text()) == c, 'rebuild drift')
+            SHARD.write_text(json.dumps(shard(c), separators=(',', ':')) + '\n', encoding="utf-8")
+        byte_progress.require(json.loads((HERE / 'census.json').read_text(encoding="utf-8")) == c, 'rebuild drift')
         print('two builds equal')
-    c = json.loads((HERE / 'census.json').read_text())
+    c = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     pool = (HERE / 'bodies.bin').read_bytes()
     byte_progress.require(hashlib.sha256(pool).hexdigest() == c['bodies_sha256'], 'bodies drift')
-    byte_progress.require(json.loads(SHARD.read_text()) == shard(c), 'shard drift')
+    byte_progress.require(json.loads(SHARD.read_text(encoding="utf-8")) == shard(c), 'shard drift')
     for w in c['windows']:
         body = pool[w['offset']:w['offset'] + w['length']]
         tb = img.read(w['start'], w['length'])
