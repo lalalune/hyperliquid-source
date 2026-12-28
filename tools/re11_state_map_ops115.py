@@ -1011,6 +1011,12 @@ def generate(out_dir):
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": n_cases, "negative_controls": n_ctl, "negative_detected": n_det,
                                                   "mismatches": n_bad}, indent=1, sort_keys=True) + "\n")
+    _expected_manifest = {'README.md', 'callee-sites.tsv', 'cases.tsv', 'constants.json', 'decoded-instructions.tsv', 'functions.tsv', 'measure.json', 'negative-controls.tsv', 'outcome-classes.tsv', 'summary.json', 'survivors.tsv'}
+    _unexpected_manifest = sorted(p.name for p in out.iterdir()
+                                  if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                  or p.is_symlink() or not p.is_file())
+    if _unexpected_manifest:
+        raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
     names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
     if (out / "README.md").exists():
         names.append("README.md")
