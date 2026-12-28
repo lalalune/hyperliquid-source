@@ -49,6 +49,25 @@ import sys
 from pathlib import Path
 
 import numpy as np
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 WAKE_VTABLE = 0x64c54b8
 WAKE_CALL = 0x5cdcda0
@@ -119,7 +138,7 @@ class Elf:
         phentsize, phnum = struct.unpack_from('<HH', data, 0x36)
         self.segs = []
         for i in range(phnum):
-            t, _fl, off, va, _pa, fsz, _msz, _al = struct.unpack_from(
+            t, _fl, off, va, _pa, fsz, _msz, _al = _unpack_from_strict(
                 '<IIQQQQQQ', data, phoff + i * phentsize)
             if t == 1:
                 self.segs.append((va, off, fsz))
@@ -127,7 +146,7 @@ class Elf:
         shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
         secs = []
         for i in range(shnum):
-            secs.append(struct.unpack_from('<IIQQQQIIQQ', data,
+            secs.append(_unpack_from_strict('<IIQQQQIIQQ', data,
                                            shoff + i * shentsize))
         shstr = secs[shstrndx]
         shstr_off, shstr_sz = shstr[4], shstr[5]
@@ -152,7 +171,7 @@ class Elf:
                 continue
             _va, off, sz = self.sections[name]
             for j in range(sz // 24):
-                r_off, r_info, r_add = struct.unpack_from(
+                r_off, r_info, r_add = _unpack_from_strict(
                     '<QQq', data, off + j * 24)
                 self.rela[r_off] = (r_info & 0xffffffff, r_add, r_info >> 32)
         self.fdes = self._load_fdes()
@@ -182,16 +201,16 @@ class Elf:
             and hdr[3] == 0x3b
         i = 4
         i += 4  # eh_frame_ptr
-        count = struct.unpack_from('<I', hdr, i)[0]
+        count = _unpack_from_strict('<I', hdr, i)[0]
         i += 4
         fdes = []
         for _k in range(count):
-            init_loc = hva + struct.unpack_from('<i', hdr, i)[0]
+            init_loc = hva + _unpack_from_strict('<i', hdr, i)[0]
             i += 4
-            fde_rel = struct.unpack_from('<i', hdr, i)[0]
+            fde_rel = _unpack_from_strict('<i', hdr, i)[0]
             i += 4
             fo = self.va2off(hva + fde_rel)
-            addr_range = struct.unpack_from('<I', self.data, fo + 12)[0]
+            addr_range = _unpack_from_strict('<I', self.data, fo + 12)[0]
             fdes.append((init_loc, init_loc + addr_range))
         fdes.sort()
         return fdes
@@ -220,7 +239,7 @@ class Elf:
         off2, sz2 = st[4], st[5]
         if off2 + sz2 > len(self.data):
             raise ValueError('dynsym string table escapes ELF image')
-        st_name = struct.unpack_from('<I', self.data, off + idx * 24)[0]
+        st_name = _unpack_from_strict('<I', self.data, off + idx * 24)[0]
         if st_name >= sz2:
             raise ValueError(f'dynsym name offset {st_name} outside string table')
         end = self.data.find(b'\0', off2 + st_name, off2 + sz2)
