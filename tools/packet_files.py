@@ -25,8 +25,18 @@ _cache = {}
 
 
 def _read(path):
+    # Paths here are repo-relative evidence locations: an absolute
+    # spelling discards ROOT in the join and a ".." spelling walks
+    # out of it, so rows were judged against bytes outside the
+    # repository. Judge by resolved location, symlinks included.
+    if type(path) is not str or not path:
+        raise ValueError("evidence path is not a repo-relative path: %r" % (path,))
+    root = ROOT.resolve()
+    candidate = (root / path).resolve()
+    if candidate == root or not candidate.is_relative_to(root):
+        raise ValueError("evidence path outside the repository: %s" % path)
     if path not in _cache:
-        _cache[path] = (ROOT / path).read_bytes()
+        _cache[path] = candidate.read_bytes()
     return _cache[path]
 
 
