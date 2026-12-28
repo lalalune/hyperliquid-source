@@ -235,6 +235,29 @@ def _deref(marker, head):
     return marker.next
 
 
+def _validate_marker(table, marker):
+    # A bucket slot holds the before-node of the bucket's first
+    # node: that node must be in this table's list (or the slot
+    # holds HEAD/None). An orphan before-node spliced the new
+    # node after a node no chain reaches -- size incremented and
+    # the node returned as inserted, yet the head chain stayed
+    # empty and the key inserted again on the next lookup.
+    if _is_null_qword(marker) or marker is HEAD:
+        return
+    _node(marker)
+    seen = set()
+    cur = table.head
+    while not _is_null_qword(cur):
+        _node(cur)
+        if id(cur) in seen:
+            raise ValueError("node list does not terminate")
+        seen.add(id(cur))
+        if cur is marker:
+            return
+        cur = cur.next
+    raise ValueError("bucket slot before-node is not in the table list")
+
+
 def _set_next(marker, table, node):
     """Store ``node`` as the successor of a slot's before-node."""
     if marker is HEAD:
@@ -271,6 +294,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     count = len(table.buckets)
     bucket = hash_code % count  # no zero guard in-window
     marker = table.buckets[bucket]
+    _validate_marker(table, marker)
     if not _is_null_qword(marker):
         if marker is not HEAD:
             _node(marker)
@@ -333,6 +357,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     # 0x5f0e7a0..0x5f0e7af: reload table.buckets and table.buckets[bucket]
     # after _M_need_rehash returns even on the non-rehash path.
     marker = table.buckets[bucket]
+    _validate_marker(table, marker)
     if not _is_null_qword(marker) and marker is not HEAD:
         _node(marker)
     # 0x5f0e7c5: addq $0x1,0x18(%r12) increments the current element count
