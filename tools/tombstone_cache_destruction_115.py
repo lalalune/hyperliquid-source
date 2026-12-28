@@ -17,6 +17,17 @@ which flags are set, which callees run, in which order); it does not
 re-implement the binary.
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 CACHE_SIZE = 0xE8
 CACHE_LIST_OFFSET = 0x38
 CACHE_READY_FLAG_OFFSET = 0xB8
@@ -139,7 +150,7 @@ def depth_limit(n):
     n = _qword("n", n)
     if n <= 1:
         return -2 if n == 0 else 0
-    return 2 * (n.bit_length() - 1)
+    return 2 * (strict_bit_length((n)) - 1)
 
 
 def sort_index(entries):
