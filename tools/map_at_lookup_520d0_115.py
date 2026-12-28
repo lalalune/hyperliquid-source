@@ -28,7 +28,7 @@ def _exact(value, name):
     return value
 
 
-class OutOfRangeError(Exception):
+class OutOfRangeError(KeyError):
     """Stands for the std::out_of_range throw with literal "map::at"."""
 
 
