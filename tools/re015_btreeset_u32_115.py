@@ -13,6 +13,17 @@ its header writer, both unsigned-integer writers, its Compound::end and the fami
 B-trees, then compares written bytes, the result record, the iterator record, the ordered event list and the
 panic locations. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import itertools
 import argparse
 import hashlib
@@ -1204,7 +1215,7 @@ class Tree:
 
     def __init__(self, nodes, root, height):
         self.nodes, self.root, self.height = nodes, root, height
-        self.by = {addr(i): n for i, n in enumerate(nodes)}
+        self.by = strict_dict_comp(((addr(i)), (n)) for i, n in (enumerate(nodes)))
 
     def count(self):
         return sum(len(n["keys"]) for n in self.nodes)
@@ -1658,7 +1669,7 @@ def sort_keys(stream, tree):
         vals.add(rand_key(stream))
     for (i, j), v in zip(slots, sorted(vals)):
         tree.nodes[i]["keys"][j] = v
-    tree.by = {addr(i): n for i, n in enumerate(tree.nodes)}
+    tree.by = strict_dict_comp(((addr(i)), (n)) for i, n in (enumerate(tree.nodes)))
 
 
 def reference_bytes(sorted_keys):
@@ -1811,7 +1822,7 @@ def next_model_wild(c):
 # ---------------------------------------------------------------- static checks
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in list(BODIES) + list(NEXTS) + [r[k] for r in BODIES.values() for k in ("hdr", "wud", "wuc", "end")]:
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -1869,8 +1880,8 @@ def next_facts(image, ext, va):
 
 
 def static_rows(image, ext):
-    rows = {va: facts(image, ext, va) for va in sorted(BODIES)}
-    nrows = {va: next_facts(image, ext, va) for va in sorted(NEXTS)}
+    rows = strict_dict_comp(((va), (facts(image, ext, va))) for va in (sorted(BODIES)))
+    nrows = strict_dict_comp(((va), (next_facts(image, ext, va))) for va in (sorted(NEXTS)))
     # one next per family, shared by both layouts
     for va, r in BODIES.items():
         if NEXTS.get(r["nxt"]) != r["fam"]:
