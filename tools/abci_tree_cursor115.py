@@ -15,6 +15,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -387,8 +412,8 @@ def selected_relocations(data, secs, wanted):
         require(len(rows) == 1, 'missing or duplicate selected relocation')
         off, kind, sym, addend = rows[0]
         require(kind == 8 and sym == 0 and addend >= 0, 'unexpected relocation type')
-        out[target] = {'slot_va': hex(target), 'file_offset': hex(off),
-                       'type': kind, 'symbol_index': sym, 'addend': hex(addend)}
+        out[target] = {'slot_va': _hex_strict(target), 'file_offset': _hex_strict(off),
+                       'type': kind, 'symbol_index': sym, 'addend': _hex_strict(addend)}
     return out
 
 
@@ -441,7 +466,7 @@ def symbol_relocation(data, secs, target, expected_name):
     require(end >= begin, 'unterminated dynamic symbol')
     name = bytes(data[begin:end]).decode('ascii')
     require(name == expected_name, 'unexpected dynamic symbol')
-    return {'slot_va': hex(target), 'record_file_offset': hex(off), 'type': kind,
+    return {'slot_va': _hex_strict(target), 'record_file_offset': _hex_strict(off), 'type': kind,
             'symbol_index': index, 'symbol': name, 'addend': addend}
 
 
@@ -458,16 +483,16 @@ def location(data, secs, relocs, addr, suffix):
         target = int(entry['addend'], 16)
     except ValueError:
         raise ValueError('invalid Location addend')
-    if target < 0 or entry['addend'] != hex(target):
+    if target < 0 or entry['addend'] != _hex_strict(target):
         raise ValueError('invalid Location addend')
     path, pathoff, pathsec = read_va(data, secs, target, length)
     suffix_bytes = suffix.encode('ascii')
     require(path.endswith(suffix_bytes), 'unexpected Location suffix')
     # The original may include a build-root prefix: publish only the suffix and
     # a hash of the complete byte string so no local build path is disclosed.
-    return {'va': hex(addr), 'file_offset': hex(off), 'section': secname,
-            'raw_hex': raw.hex(), 'path_va': hex(target),
-            'path_file_offset': hex(pathoff), 'path_section': pathsec,
+    return {'va': _hex_strict(addr), 'file_offset': _hex_strict(off), 'section': secname,
+            'raw_hex': raw.hex(), 'path_va': _hex_strict(target),
+            'path_file_offset': _hex_strict(pathoff), 'path_section': pathsec,
             'path_length': length, 'path_suffix': suffix,
             'full_path_sha256': hashlib.sha256(path).hexdigest(),
             'line': line, 'column': column}
@@ -515,11 +540,11 @@ def selected_lsda(data, secs, fde):
         require(landing == 0 or landing < fde['end'] - fde['start'],
                 'invalid LSDA landing')
         previous_end = start + size
-        rows.append({'lsda_va': hex(addr), 'record_file_offset': hex(record_start),
+        rows.append({'lsda_va': _hex_strict(addr), 'record_file_offset': _hex_strict(record_start),
                      'raw_hex': data[record_start:pos].hex(),
-                     'start_va': hex(fde['start'] + start),
-                     'end_va_exclusive': hex(fde['start'] + start + size),
-                     'landing_va': hex(fde['start'] + landing) if landing else '-',
+                     'start_va': _hex_strict(fde['start'] + start),
+                     'end_va_exclusive': _hex_strict(fde['start'] + start + size),
+                     'landing_va': _hex_strict(fde['start'] + landing) if landing else '-',
                      'action': action})
     require(pos == end and bool(rows), 'empty or malformed LSDA call-site table')
     return rows
@@ -589,7 +614,7 @@ def search_layout(data, secs):
         require(name == '.text' and raw.startswith(pfx), 'unexpected search layout instruction')
         value = int.from_bytes(raw[len(pfx):], 'little') if width else 0
         require(value == expected, 'unexpected search layout operand')
-        out.append({'field': label, 'instruction_va': hex(va), 'file_offset': hex(off),
+        out.append({'field': label, 'instruction_va': _hex_strict(va), 'file_offset': _hex_strict(off),
                     'raw_hex': raw.hex(), 'value': value})
     return out
 
@@ -622,9 +647,9 @@ def analyse(data, expected_sha=SHA115):
         require(name == '.text' and hashlib.sha256(body).hexdigest() == expected_body_sha,
                 'selected body mismatch')
         bodies.append(body)
-        functions.append({'role': role, 'start_va': hex(start), 'end_va_exclusive': hex(fde['end']),
-                          'file_offset': hex(off), 'size': len(body), 'fde_va': hex(fde['fde']),
-                          'cie_va': hex(fde['cie']), 'lsda_va': hex(fde['lsda']),
+        functions.append({'role': role, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(fde['end']),
+                          'file_offset': _hex_strict(off), 'size': len(body), 'fde_va': _hex_strict(fde['fde']),
+                          'cie_va': _hex_strict(fde['cie']), 'lsda_va': _hex_strict(fde['lsda']),
                           'unwind_index': indexed[start]['index'],
                           'sha256': hashlib.sha256(body).hexdigest(), 'raw_hex': body.hex()})
         fields = parse_fields(body)
@@ -644,9 +669,9 @@ def analyse(data, expected_sha=SHA115):
                 child_offset = struct.unpack_from('<I', link, 4)[0]
                 require((len_offset, child_offset) == (fields['node_len_offset'], fields['child_base_offset']), 'inconsistent descent operands')
                 descent.append({'role': role, 'phase': phase, 'step': step,
-                                'length_load_va': hex(start + rel),
+                                'length_load_va': _hex_strict(start + rel),
                                 'length_load_hex': load.hex(), 'length_offset': len_offset,
-                                'child_load_va': hex(start + rel + prefix_len + 4),
+                                'child_load_va': _hex_strict(start + rel + prefix_len + 4),
                                 'child_load_hex': link.hex(), 'child_base_offset': child_offset})
         require(CHUNKS[0][1] == 0 and CHUNKS[-1][2] == len(body) and
                 all(a[2] == b[1] for a, b in zip(CHUNKS, CHUNKS[1:])),
@@ -654,8 +679,8 @@ def analyse(data, expected_sha=SHA115):
         for label, lo, hi in CHUNKS:
             raw = body[lo:hi]
             require(len(raw) == hi - lo and lo < hi, 'invalid selected chunk')
-            windows.append({'role': role, 'label': label, 'start_va': hex(start + lo),
-                            'end_va_exclusive': hex(start + hi), 'file_offset': hex(off + lo),
+            windows.append({'role': role, 'label': label, 'start_va': _hex_strict(start + lo),
+                            'end_va_exclusive': _hex_strict(start + hi), 'file_offset': _hex_strict(off + lo),
                             'size': len(raw), 'raw_hex': raw.hex()})
         for label, relative, opcode, expected_target in EDGES:
             n = 2 if opcode in ('74', '75') else 5 if opcode in ('e8', 'e9') else 6
@@ -663,9 +688,9 @@ def analyse(data, expected_sha=SHA115):
             target = displacement(start + relative, raw, opcode)
             expected = expected_target if opcode == 'ff15' else start + expected_target
             require(target == expected, 'unexpected selected transfer target')
-            transfers.append({'role': role, 'label': label, 'site_va': hex(start + relative),
-                              'file_offset': hex(off + relative), 'raw_hex': raw.hex(),
-                              'form': opcode, 'target_va_or_slot': hex(target)})
+            transfers.append({'role': role, 'label': label, 'site_va': _hex_strict(start + relative),
+                              'file_offset': _hex_strict(off + relative), 'raw_hex': raw.hex(),
+                              'form': opcode, 'target_va_or_slot': _hex_strict(target)})
         rows = selected_lsda(data, secs, fde)
         require(len(rows) == 2, 'unexpected cursor LSDA row count')
         for row in rows:
@@ -680,7 +705,7 @@ def analyse(data, expected_sha=SHA115):
             if landing != '-':
                 landing_raw, _, _ = read_va(data, secs, int(landing, 16), 2)
                 check_exact(landing_raw, '0f0b', 'selected LSDA landing')
-            unwind_calls.append({'role': role, 'call_va': hex(call),
+            unwind_calls.append({'role': role, 'call_va': _hex_strict(call),
                                  'range_start': match['start_va'], 'range_end': match['end_va_exclusive'],
                                  'landing_va': landing, 'landing_bytes': '0f0b' if landing != '-' else '-',
                                  'action': match['action']})
@@ -695,22 +720,22 @@ def analyse(data, expected_sha=SHA115):
         raw, off, section = read_va(data, secs, va, len(bytes.fromhex(expected)))
         require(section == '.text', 'context outside text')
         check_exact(raw, expected, label)
-        row = {'label': label, 'va': hex(va), 'file_offset': hex(off), 'raw_hex': raw.hex(), 'target': '-'}
+        row = {'label': label, 'va': _hex_strict(va), 'file_offset': _hex_strict(off), 'raw_hex': raw.hex(), 'target': '-'}
         if label in ('a_tree_call', 'b_tree_call'):
             target = displacement(va, raw, 'e8')
             require(target == (BODIES[0][1] if label.startswith('a_') else BODIES[1][1]),
                     'context call target mismatch')
-            row['target'] = hex(target)
+            row['target'] = _hex_strict(target)
         extra_calls = {'third_prepare': 0x4d55e30, 'third_collect': 0x5ba41c0,
                        'third_compact': 0x5b2d510, 'third_small_sort': 0x53ec830}
         if label in extra_calls:
             target = displacement(va, raw, 'e8')
             require(target == extra_calls[label], 'third-stage call target mismatch')
-            row['target'] = hex(target)
+            row['target'] = _hex_strict(target)
         if label == 'third_large_sort':
             target = displacement(va, raw, 'ff15')
             require(target == 0x64e8050, 'third-stage large-sort slot mismatch')
-            row['target'] = hex(target)
+            row['target'] = _hex_strict(target)
         if label == 'state_location_ref':
             require(va + len(raw) + struct.unpack_from('<i', raw, 3)[0] == 0x64767a8,
                     'state Location context does not join')
@@ -724,9 +749,9 @@ def analyse(data, expected_sha=SHA115):
         body, off, name = read_va(data, secs, start, end - start)
         require(name == '.text' and hashlib.sha256(body).hexdigest() == body_sha, 'extra body mismatch')
         extra_bodies[role] = body
-        extra_functions.append({'role': role, 'start_va': hex(start), 'end_va_exclusive': hex(end),
-                                'file_offset': hex(off), 'size': len(body), 'fde_va': hex(fde['fde']),
-                                'cie_va': hex(fde['cie']), 'lsda_va': hex(fde['lsda']) if fde['lsda'] is not None else '-',
+        extra_functions.append({'role': role, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(end),
+                                'file_offset': _hex_strict(off), 'size': len(body), 'fde_va': _hex_strict(fde['fde']),
+                                'cie_va': _hex_strict(fde['cie']), 'lsda_va': _hex_strict(fde['lsda']) if fde['lsda'] is not None else '-',
                                 'unwind_index': indexed[start]['index'], 'sha256': hashlib.sha256(body).hexdigest(),
                                 'raw_hex': body.hex()})
         if fde['lsda'] is not None:
@@ -749,9 +774,9 @@ def analyse(data, expected_sha=SHA115):
                 require(raw[:3] in (b'\x48\x8b\x2d', b'\x4c\x8b\x35') and len(raw) == 7, 'unexpected comparator load')
                 decoded = va + 7 + struct.unpack_from('<i', raw, 3)[0]
             require(decoded == expected_target, 'extra transfer target mismatch')
-            target = hex(decoded)
-        extra_points.append({'role': role, 'label': label, 'va': hex(va),
-                             'file_offset': hex(off), 'size': len(raw), 'raw_hex': raw.hex(),
+            target = _hex_strict(decoded)
+        extra_points.append({'role': role, 'label': label, 'va': _hex_strict(va),
+                             'file_offset': _hex_strict(off), 'size': len(raw), 'raw_hex': raw.hex(),
                              'target_va_or_slot': target})
     for role, (family, start) in FAMILY_EDGES.items():
         body = extra_bodies[role]
@@ -762,9 +787,9 @@ def analyse(data, expected_sha=SHA115):
             require(target == start + expected_target, 'unexpected family transfer target')
             _, off, section = read_va(data, secs, start + relative, size)
             require(section == '.text', 'family transfer outside text')
-            family_edges.append({'role': role, 'label': label, 'site_va': hex(start + relative),
-                                 'file_offset': hex(off), 'raw_hex': raw.hex(), 'form': opcode,
-                                 'target_va': hex(target)})
+            family_edges.append({'role': role, 'label': label, 'site_va': _hex_strict(start + relative),
+                                 'file_offset': _hex_strict(off), 'raw_hex': raw.hex(), 'form': opcode,
+                                 'target_va': _hex_strict(target)})
     require(extra_bodies['first_compact'] == extra_bodies['second_compact'], 'compactor bodies differ')
     a, b = bytearray(extra_bodies['first_short_sort']), bytearray(extra_bodies['second_short_sort'])
     for data_body in (a, b):
@@ -780,7 +805,7 @@ def analyse(data, expected_sha=SHA115):
         row = matches[0]
         raw, off, section = read_va(data, secs, call, 6 if call in (0x4d55f4f, 0x5ba496c, 0x5ba431f) else 5)
         require(section == '.text' and (raw[:1] == b'\xe8' or raw[:2] == b'\xff\x15'), 'unexpected LSDA call bytes')
-        extra_unwind_calls.append({'role': role, 'call_va': hex(call), 'call_hex': raw.hex(),
+        extra_unwind_calls.append({'role': role, 'call_va': _hex_strict(call), 'call_hex': raw.hex(),
                                    'range_start': row['start_va'], 'range_end': row['end_va_exclusive'],
                                    'landing_va': row['landing_va'], 'action': row['action']})
     search_fields = search_layout(data, secs)
@@ -815,7 +840,7 @@ def analyse(data, expected_sha=SHA115):
         begin = pos
         while pos < len(bodies[0]) and bodies[0][pos] != bodies[1][pos]:
             pos += 1
-        diffs.append({'relative_offset': hex(begin), 'length': pos - begin,
+        diffs.append({'relative_offset': _hex_strict(begin), 'length': pos - begin,
                       'cursor_a_hex': bodies[0][begin:pos].hex(),
                       'cursor_b_hex': bodies[1][begin:pos].hex()})
     summary = {'target_release': 115, 'binary_sha256': digest,
