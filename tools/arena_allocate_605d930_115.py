@@ -105,6 +105,11 @@ def arena_allocate(arena, size, slow):
         # cmp/jb): the slow tail-jump never reads it, so a
         # malformed end spelling stays unread there.
         end = _exact_qword(_field(arena, "end", "arena"), "end")
+        if end < size:
+            # remaining >= size but end < size means end <
+            # remaining: the described block cannot exist and
+            # the carve would wrap the returned pointer.
+            raise ValueError("arena end is below the allocation size")
         arena.remaining = (remaining - size) & MASK64
         arena.end = (end - size) & MASK64
         return arena.end
