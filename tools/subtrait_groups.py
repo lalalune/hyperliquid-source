@@ -23,6 +23,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -115,7 +134,7 @@ def relocations(data: bytes) -> dict:
     out = {}
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
     for i in range(0, len(raw), 24):
-        off, info, addend = struct.unpack_from("<QQq", raw, i)
+        off, info, addend = _unpack_from_strict("<QQq", raw, i)
         out[off] = {"type": info & 0xFFFFFFFF, "addend": addend}
     return out
 
@@ -274,14 +293,14 @@ def glue_record(data: bytes, fdes: dict, body: int) -> dict:
     sizes = []
     for i in range(len(raw) - 5):
         if raw[i] == 0xBE:
-            v = struct.unpack_from("<I", raw, i + 1)[0]
+            v = _unpack_from_strict("<I", raw, i + 1)[0]
             if 0 < v <= 0x100 and v % 8 == 0:
                 sizes.append(v)
     require(bool(sizes), f"glue at {hx(body)} has no size immediate")
     called = None
     for i in range(len(raw) - 5):
         if raw[i] == 0xE8:
-            disp = struct.unpack_from("<i", raw, i + 1)[0]
+            disp = _unpack_from_strict("<i", raw, i + 1)[0]
             called = body + i + 5 + disp
             break
     return {
