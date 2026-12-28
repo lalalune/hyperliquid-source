@@ -59,13 +59,13 @@ def build():
         root = Path(tmp)
         # Resolve the packet's path dependencies before copying to a temporary build.
         base = Path("research/work-items/RE-002-i11389-rayon-owned-jobs").resolve()
-        manifest = (HERE / "Cargo.toml").read_text()
+        manifest = (HERE / "Cargo.toml").read_text(encoding="utf-8")
         manifest = re.sub(r'path = "(\.\./[^"]+)"',
                           lambda m: 'path = "' + str((base / m[1]).resolve()) + '"', manifest)
-        (root / "Cargo.toml").write_text(manifest)
+        (root / "Cargo.toml").write_text(manifest, encoding="utf-8")
         (root / "Cargo.lock").write_bytes((HERE / "Cargo.lock").read_bytes())
-        source = (HERE / "job.rs").read_text()
-        (root / "job.rs").write_text(source)
+        source = (HERE / "job.rs").read_text(encoding="utf-8")
+        (root / "job.rs").write_text(source, encoding="utf-8")
         env = dict(os.environ, CARGO_HOME=str(root / "cargo"), CARGO_TARGET_DIR=str(root / "out"))
         subprocess.run(FLAGS, cwd=root, env=env, stdout=sys.stderr, check=True)
         return collect(root)
