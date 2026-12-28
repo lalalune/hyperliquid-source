@@ -21,6 +21,24 @@ import json
 import pathlib
 import struct
 import sys
+def _lower_strict(text):
+    """str.lower() refusing non-ASCII case folding.
+
+    Built-in str.lower() folds Unicode lookalikes into ASCII
+    (e.g. the Kelvin sign U+212A lowers to "k", U+0130 lowers to
+    a two-character sequence), so a non-ASCII lookalike token in
+    a disassembly/record field silently matches ASCII names
+    instead of being refused. Require ASCII text; ASCII input
+    behaves exactly as str.lower() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text must be str, got %r" % type(text).__name__)
+    bad=[ch for ch in text if ord(ch)>127]
+    if bad:
+        raise ValueError("text contains non-ASCII character %r; only ASCII text is accepted" % bad[0])
+    return text.lower()
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -614,7 +632,7 @@ def model_save(start, case, c, variant=None):
             if variant == "case_sensitive":
                 use_rmp = ext == RMP_EXT
             elif variant == "prefix_only":
-                use_rmp = ext[:3].lower() == RMP_EXT
+                use_rmp = _lower_strict(ext[:3]) == RMP_EXT
             else:
                 use_rmp = eq_ignore_ascii_case(ext, RMP_EXT)
     cap, ln, ptr = _qword(case, "cap"), _qword(case, "len"), BUF
@@ -869,7 +887,7 @@ def eq_cases():
             out.append((a, b))
     for n in range(0, 16):
         base = bytes((0x41 + i * 3) % 0x7F or 0x41 for i in range(n))
-        out.append((base, base.lower()))
+        out.append((base, _lower_strict(base)))
         out.append((base, base.upper()))
         for i in range(n):
             flipped = bytearray(base)
