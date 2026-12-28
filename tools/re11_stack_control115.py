@@ -26,6 +26,17 @@ machine code with a small concrete x86-64 evaluator (no external programs, the b
 .got target is a boundary).  Every case is compared with the pure-Python reconstruction of its family; negative
 controls show that wrong reconstructions, corrupted code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1486,7 +1497,7 @@ def ps_static_evidence(image):
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
     out = {"binary_sha256": SHA256, "functions": funcs, "opcode_table_slots": ps_opcode_slots(image),
-           "excluded": {f"{op:#x}": {"body": f"{b:#x}", "owner": w} for op, (b, w) in PS_EXCLUDED.items()},
+           "excluded": strict_dict_comp(((f"{op:#x}"), ({"body": f"{b:#x}", "owner": w})) for op, (b, w) in (PS_EXCLUDED.items())),
            "checked_bytes": checks,
            "interpreter_offsets": {"stack_ptr": f"{PS_I_STACK_PTR:#x}", "stack_len": f"{PS_I_STACK_LEN:#x}",
                                    "code_ptr": f"{PS_I_CODE_PTR:#x}", "spec_byte": f"{PS_I_SPEC:#x}"},
@@ -1972,7 +1983,7 @@ def cf_static_evidence(image):
         fail("panic .got slot is not a RELATIVE slot")
     rows = fde_rows(image, list(CF_CLAIMED))
     decoded, funcs = {}, {}
-    names = {b: (op, name) for op, (b, name) in CF_BODIES.items()}
+    names = strict_dict_comp(((b), ((op, name))) for op, (b, name) in (CF_BODIES.items()))
     for f in CF_CLAIMED:
         lo, hi = rows[f]
         decoded[f] = sweep_padded(image, lo, hi)
@@ -1992,13 +2003,13 @@ def cf_static_evidence(image):
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
     slots, undefined = cf_opcode_slots(image)
-    single = {f"{x:#04x}": cf_decode_single(x) for x in range(256) if cf_decode_single(x) is not None}
-    pair = {f"{x:#04x}": list(cf_decode_pair(x)) for x in range(256) if cf_decode_pair(x) is not None}
+    single = strict_dict_comp(((f"{x:#04x}"), (cf_decode_single(x))) for x in (range(256)) if (cf_decode_single(x) is not None))
+    pair = strict_dict_comp(((f"{x:#04x}"), (list(cf_decode_pair(x)))) for x in (range(256)) if (cf_decode_pair(x) is not None))
     out = {"binary_sha256": SHA256, "functions": funcs, "opcode_table_slots": slots,
            "undefined_opcodes": undefined, "undefined_opcode_count": len(undefined),
            "checked_bytes": checks, "panic_got_slot": f"{CF_PANIC_SLOT:#x}",
            "panic_got_target": f"{image.relative[CF_PANIC_SLOT]:#x}",
-           "panic_arms": {f"{k:#x}": f"{v:#x}" for k, v in sorted(CF_PANIC_ARMS.items())},
+           "panic_arms": strict_dict_comp(((f"{k:#x}"), (f"{v:#x}")) for k, v in (sorted(CF_PANIC_ARMS.items()))),
            "interpreter_offsets": {"memory_object": f"{CF_I_MEM:#x}", "memory_offset": f"{CF_I_MEM_OFF:#x}",
                                    "stack_ptr": f"{CF_I_STACK_PTR:#x}", "stack_len": f"{CF_I_STACK_LEN:#x}",
                                    "ip": f"{CF_I_IP:#x}", "code_object": f"{CF_I_CODE:#x}", "spec_byte": f"{CF_I_SPEC:#x}"},
@@ -2200,7 +2211,7 @@ def generate(out):
     image = Image(BINARY.read_bytes())
     out.mkdir(parents=True, exist_ok=True)
     layout = shared_layout()
-    cases = {fam.key: fam.cases() for fam in FAMILIES}
+    cases = strict_dict_comp(((fam.key), (fam.cases())) for fam in (FAMILIES))
     classes, summary_fams, executed, not_executed, consts_all = {}, {}, [], [], {}
     for fam in FAMILIES:
         rows, bad, m = evaluate(fam, image, cases=cases[fam.key])
