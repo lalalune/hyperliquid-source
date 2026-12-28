@@ -114,6 +114,25 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET_SIZE = 105896032
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -273,10 +292,10 @@ def pt_loads(data):
     loads = []
     for i in range(phnum):
         off = phoff + i * phentsize
-        p_type = struct.unpack_from('<I', data, off)[0]
+        p_type = _unpack_from_strict('<I', data, off)[0]
         if p_type != 1:
             continue
-        p_offset, p_vaddr, _paddr, p_filesz = struct.unpack_from(
+        p_offset, p_vaddr, _paddr, p_filesz = _unpack_from_strict(
             '<QQQQ', data, off + 8)
         loads.append((p_vaddr, p_offset, p_filesz))
     return loads
@@ -300,10 +319,10 @@ def rela_map(data):
     sections = []
     for i in range(shnum):
         off = shoff + i * shentsize
-        sh_type = struct.unpack_from('<I', data, off + 4)[0]
-        sh_offset, sh_size = struct.unpack_from('<QQ', data, off + 24)
-        sh_link = struct.unpack_from('<I', data, off + 40)[0]
-        sh_entsize = struct.unpack_from('<Q', data, off + 56)[0]
+        sh_type = _unpack_from_strict('<I', data, off + 4)[0]
+        sh_offset, sh_size = _unpack_from_strict('<QQ', data, off + 24)
+        sh_link = _unpack_from_strict('<I', data, off + 40)[0]
+        sh_entsize = _unpack_from_strict('<Q', data, off + 56)[0]
         sections.append((sh_type, sh_offset, sh_size, sh_link, sh_entsize))
     dynsym = None
     for sh_type, sh_offset, sh_size, sh_link, sh_entsize in sections:
@@ -319,7 +338,7 @@ def rela_map(data):
             raise ValueError('dynsym string table escapes ELF image')
         str_end = str_off + str_size
         for j in range(s_size // s_entsize):
-            st_name = struct.unpack_from(
+            st_name = _unpack_from_strict(
                 '<I', data, s_off + j * s_entsize)[0]
             if st_name >= str_size:
                 raise ValueError(f'dynsym name offset {st_name} outside string table')
@@ -333,7 +352,7 @@ def rela_map(data):
         if sh_type != 4:  # SHT_RELA
             continue
         for j in range(sh_size // sh_entsize):
-            r_offset, r_info, r_addend = struct.unpack_from(
+            r_offset, r_info, r_addend = _unpack_from_strict(
                 '<QqQ', data, sh_offset + j * sh_entsize)
             r_type = r_info & 0xffffffff
             r_sym = r_info >> 32
@@ -429,7 +448,7 @@ def analyze(data):
     for pat, ln in pats:
         for m in pat.finditer(text):
             i = m.start()
-            disp = struct.unpack_from('<i', text, i + ln - 4)[0]
+            disp = _unpack_from_strict('<i', text, i + ln - 4)[0]
             tgt = TEXT_VA + i + ln + disp
             if tgt in targets:
                 name = targets[tgt]
@@ -445,7 +464,7 @@ def analyze(data):
     call_sites = {k: [] for k in CALL_TARGETS}
     for m in re.finditer(rb'[\xe8\xe9]', text):
         i = m.start()
-        rel32 = struct.unpack_from('<i', text, i + 1)[0]
+        rel32 = _unpack_from_strict('<i', text, i + 1)[0]
         tgt = TEXT_VA + i + 5 + rel32
         if tgt in want:
             call_sites[want[tgt]].append({
@@ -475,7 +494,7 @@ def analyze(data):
             modrm = text[i + moff]
             if modrm >> 6 != 2:
                 continue
-            disp = struct.unpack_from('<i', text, i + moff + 1)[0]
+            disp = _unpack_from_strict('<i', text, i + moff + 1)[0]
             if disp in COUNT_DISPS:
                 rmw.append({
                     'site': hex(TEXT_VA + i),
