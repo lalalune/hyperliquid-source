@@ -55,10 +55,18 @@ def teardown(buf_a, buf_b, buf_c, ref48):
             continue
         end = _pointer("buffer %s end" % name, end)
         buffers.append((name, begin, end))
-    frees = [("sized_delete", name, begin, (end - begin) & MASK64)
-             for name, begin, end in buffers]
     if ref48 is not None:
         ref48 = _pointer("ref48", ref48)
+    # One allocation cannot be both a sized-deleted buffer and the
+    # released refcounted field, nor two buffers at once: that
+    # frees/releases the same pointer twice.
+    begins = [begin for _name, begin, _end in buffers]
+    if len(set(begins)) != len(begins):
+        raise ValueError("two buffers share one begin pointer")
+    if ref48 and ref48 in begins:
+        raise ValueError("ref48 aliases a buffer begin pointer")
+    frees = [("sized_delete", name, begin, (end - begin) & MASK64)
+             for name, begin, end in buffers]
     if ref48:
 
         frees.append(("release", ref48))
