@@ -5,7 +5,7 @@ from build import build
 root=Path(sys.argv[1])
 build(root,'required')
 app=root/'probe/app/src/main.rs'
-base=app.read_text()
+base=app.read_text(encoding="utf-8")
 for mode in ('fixed','dynamic','four'):
  def rename(m):
   idx=rename.count
@@ -16,7 +16,7 @@ for mode in ('fixed','dynamic','four'):
   text=base.replace('partial_liquidation_cooldown:', 'max_order_distance_from_anchor:').replace('settle_price:', 'max_hlp_withdraw_fraction_per_day:').replace('premium:', 'delay_scale:')
  else:
   text=re.sub(r'\w+: f64,',rename,base.replace('    #[serde(rename = "A")]\n',''))
- app.write_text(text)
+ app.write_text(text, encoding="utf-8")
  subprocess.run(['cargo','+1.95.0','build','--offline','--locked','--release','-j4','--manifest-path',root/'probe/Cargo.toml','--target-dir',root/'target'],env=dict(os.environ,RUSTFLAGS='-Csave-temps'),check=True)
  (root/mode).mkdir(exist_ok=True)
  shutil.copyfile(app,root/mode/'main.rs')
