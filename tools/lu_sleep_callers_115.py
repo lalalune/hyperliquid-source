@@ -34,6 +34,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -270,22 +295,22 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'info-api',
-        'helpers': {'outer': hex(OUTER), 'inner': hex(INNER),
+        'helpers': {'outer': _hex_strict(OUTER), 'inner': _hex_strict(INNER),
                     'relocations_naming_either': 0},
         'outer_calls': [
             {'call': hex(0x2cf09c7), 'fn': hex(0x2cf08b0), 'locations': ['unfold.rs:108:21', 'lu.rs:386:64'],
              'argument': 'f64 [rbx+0x10+8*(byte [rbx+0x8] ^ 1)] copied to +0x28 and +0x38',
              'other_path': 'byte [rbx+0x30] != 0 -> %s calls %s directly (no zero check)'
-                           % (hex(0x2cf0986), hex(INNER))},
+                           % (hex(0x2cf0986), _hex_strict(INNER))},
             {'call': hex(0x2e072c6), 'fn': hex(0x2e071c0), 'locations': ['channel.rs:16:9', 'channel.rs:20:33'],
              'argument': 'max(0, A - B) seconds; B from slot %s -> %s; difference slot %s -> %s; +inf -> 0'
-                         % (hex(WALL_CLOCK_SLOT), hex(WALL_CLOCK), hex(TIME_DIFF_SLOT), hex(TIME_DIFF))},
+                         % (_hex_strict(WALL_CLOCK_SLOT), _hex_strict(WALL_CLOCK), hex(TIME_DIFF_SLOT), hex(TIME_DIFF))},
             {'call': hex(0x2e076f0), 'fn': hex(0x2e075f0), 'locations': ['channel.rs:16:9', 'channel.rs:20:33'],
              'argument': 'same shape as 0x2e071c0'},
             {'call': hex(0x2e3fd8f), 'fn': hex(0x2e3ed10), 'locations': [],
              'argument': 'constant %r (0x%x); guarded by the flag the 25th stage found constant 0' % (seconds, SECONDS)},
         ],
-        'inner_calls': [[hex(k), hex(v)] for k, v in sorted(inner.items())],
+        'inner_calls': [[_hex_strict(k), _hex_strict(v)] for k, v in sorted(inner.items())],
         'seconds_model_samples': {k: seconds_model(*v) for k, v in samples.items()},
         'handler_records': {
             'option_byte': '1 when byte [rsp+0x160] bit 0 is set (%s), else 0 (%s); stored to [rsp] (%s)'
