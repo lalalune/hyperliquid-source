@@ -32,6 +32,8 @@ def has_rustc_195() -> bool:
 class TestEvmI3918L1ToEvmErc20Serializers115(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3918-evm-l1-to-evm-erc20-serializers-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'l1_to_evm_erc20.rs', 'placed.bin', 'unlinked.bin', 'verify.py'])
         rows = parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 6)
         for expected_digest, rel in rows:
