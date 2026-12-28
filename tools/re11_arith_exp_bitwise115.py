@@ -3056,7 +3056,7 @@ def generate(out, full=False):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--full", action="store_true", help="also write cases-full.tsv (every case row)")
     args = ap.parse_args(argv)
