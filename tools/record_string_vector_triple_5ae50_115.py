@@ -87,7 +87,7 @@ def _span(begin, cap):
     return (_qword("cap", cap) - begin) & MASK64
 
 
-def _snapshot_string_vector(vec, name):
+def _snapshot_string_vector(vec, name, seen=None):
     """Validate one vector and return its planned events.
 
     Nothing is emitted to the caller here, so a malformed later
@@ -98,11 +98,26 @@ def _snapshot_string_vector(vec, name):
     _exact_dict(vec, name)
     _exact_keys(vec, {"elems", "begin", "cap"}, name)
     begin = _begin(vec, name)
-    elems = _exact_list(_field(vec, "elems", name), name + " elems")
+    raw_elems = _field(vec, "elems", name)
+    elems = _exact_list(raw_elems, name + " elems")
     if not begin:
         if elems:
             raise ValueError("null vector begin with elements")
         return ()
+    # Each record slot and vector field is a distinct
+    # buffer: one live vector (or one non-empty elements
+    # list) spelled in two slots was walked and freed
+    # twice. Refuse the alias while planning, before any
+    # event reaches the caller; distinct equal vectors
+    # and shared empty/null spellings stay legitimate.
+    if seen is not None:
+        if id(vec) in seen["vectors"] or (
+                elems and id(raw_elems) in seen["elems"]):
+            raise ValueError(
+                "%s aliases another string vector" % name)
+        seen["vectors"].add(id(vec))
+        if elems:
+            seen["elems"].add(id(raw_elems))
     planned = []
     for elem in elems:
         if type(elem) is not tuple or len(elem) != 2:
@@ -117,12 +132,17 @@ def _snapshot_string_vector(vec, name):
     return tuple(planned)
 
 
-def _snapshot_record(rec):
+def _snapshot_record(rec, seen=None):
     _exact_dict(rec, "record")
     _exact_keys(rec, {"v50", "v38", "v08"}, "record")
     planned = []
     for key in ("v50", "v38", "v08"):
-        planned.extend(_snapshot_string_vector(_field(rec, key, "record"), key))
+        planned.extend(_snapshot_string_vector(
+            _field(rec, key, "record"), key, seen))
+    if seen is not None and planned:
+        if id(rec) in seen["records"]:
+            raise ValueError("record aliases another record slot")
+        seen["records"].add(id(rec))
     return planned
 
 
@@ -143,8 +163,9 @@ def destroy(holder, events=None):
     # Validate and plan the whole walk before touching the
     # caller's event list.
     planned = []
+    seen = {"records": set(), "vectors": set(), "elems": set()}
     for rec in records:
-        planned.extend(_snapshot_record(rec))
+        planned.extend(_snapshot_record(rec, seen))
     planned.append(("free_span", _span(begin, _field(holder, "cap", "holder"))))
     events.extend(planned)
     return events
