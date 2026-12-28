@@ -76,7 +76,7 @@ def fo(va):
 
 # 1. Digest against provenance.
 digest = hashlib.sha256(data).hexdigest()
-prov = json.loads((ROOT / "provenance/artifacts.json").read_text())
+prov = json.loads((ROOT / "provenance/artifacts.json").read_text(encoding="utf-8"))
 want = next(f["sha256"] for f in prov["files"]
             if f["path"] == "artifacts/node/115/hl-node")
 if digest != want:
@@ -84,7 +84,7 @@ if digest != want:
 print("1. binary digest matches provenance/artifacts.json")
 
 # 2. Manifest.
-manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
+manifest = (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
 for line in manifest:
     if not line.strip():
         continue
@@ -99,7 +99,7 @@ print(f"2. MANIFEST.sha256 matches ({len(manifest)} files)")
 # 3. Excerpts regenerate byte-for-byte.
 from export_excerpts import EXCERPTS, render
 for name, (start, stop) in EXCERPTS.items():
-    if render(start, stop) != (HERE / name).read_text():
+    if render(start, stop) != (HERE / name).read_text(encoding="utf-8"):
         fail(f"{name} does not regenerate")
 print("3. main.txt / twin.txt / glue.txt regenerate byte-for-byte")
 
@@ -107,7 +107,7 @@ print("3. main.txt / twin.txt / glue.txt regenerate byte-for-byte")
 pat = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+|[0-9a-f]+)\s*\t", re.M)
 count = 0
 for name in EXCERPTS:
-    for addr_s, bytes_s in pat.findall((HERE / name).read_text()):
+    for addr_s, bytes_s in pat.findall((HERE / name).read_text(encoding="utf-8")):
         bs = bytes_s.replace(" ", "")
         raw = bytes.fromhex(bs)
         addr = int(addr_s, 16)
@@ -126,7 +126,7 @@ for rng in ((MAIN, MAIN_END), (TWIN, TWIN_END), (GLUE, 0x5B0ADAC),
             DEALLOC_FDE, SHIM_FDE):
     if rng not in have:
         fail(f"FDE {rng[0]:#x}..{rng[1]:#x} missing")
-    if f"pc={rng[0]:016x}..{rng[1]:016x}" not in (HERE / "frames.txt").read_text():
+    if f"pc={rng[0]:016x}..{rng[1]:016x}" not in (HERE / "frames.txt").read_text(encoding="utf-8"):
         fail(f"FDE {rng[0]:#x} missing from frames.txt")
 print("5. the five FDE ranges are present in readelf's frames")
 
@@ -186,7 +186,7 @@ counts = json.loads(census)["main"]
 if (counts["direct_calls"], counts["tail_jumps"]) != (2555, 4):
     fail(f"census counts changed: {counts}")
 sites = set()
-for line in (HERE / "callers.tsv").read_text().splitlines()[1:]:
+for line in (HERE / "callers.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     site, kind, _, _ = line.split("\t")
     sites.add((int(site, 16), kind))
 fresh_sites = {(int(va, 16), kind) for va, kind in counts["sites"]}
