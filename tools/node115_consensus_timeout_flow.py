@@ -1725,7 +1725,7 @@ def timer_sum(seconds, nanos, delta_seconds, delta_nanos):
     for name, number, limit in (("seconds", seconds, MAX_U64), ("nanos", nanos, 0xffffffff),
                                 ("delta_seconds", delta_seconds, MAX_U64),
                                 ("delta_nanos", delta_nanos, 0xffffffff)):
-        if not 0 <= number <= limit:
+        if type(number) is not int or not 0 <= number <= limit:
             raise ValueError(name)
     raw = (seconds + delta_seconds) & MAX_U64
     over = bool((~(seconds ^ delta_seconds) & (seconds ^ raw)) & SENTINEL)
