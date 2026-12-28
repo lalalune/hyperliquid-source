@@ -251,16 +251,16 @@ def main() -> int:
         candidate, relocations, symbol, compiler = live
         if args.write:
             (HERE / "candidate.bin").write_bytes(candidate)
-            (HERE / "target.disasm").write_text(disassembly(target))
-            (HERE / "candidate.disasm").write_text(disassembly(candidate))
+            (HERE / "target.disasm").write_text(disassembly(target), encoding="utf-8")
+            (HERE / "candidate.disasm").write_text(disassembly(candidate), encoding="utf-8")
             doc = make_records(candidate, relocations, symbol, compiler, target)
-            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     candidate = (HERE / "candidate.bin").read_bytes()
     verify_records(doc, candidate, target, fdes)
-    require((HERE / "target.disasm").read_text() == disassembly(target), "target disassembly drift")
-    require((HERE / "candidate.disasm").read_text() == disassembly(candidate), "candidate disassembly drift")
+    require((HERE / "target.disasm").read_text(encoding="utf-8") == disassembly(target), "target disassembly drift")
+    require((HERE / "candidate.disasm").read_text(encoding="utf-8") == disassembly(candidate), "candidate disassembly drift")
     if live is not None:
         require(live[0] == candidate and live[1] == doc["candidate"]["relocations"], "live rebuild drift")
     controls = self_test(doc, candidate, target, fdes) if args.self_test else 0
