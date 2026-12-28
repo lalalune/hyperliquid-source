@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Validate and render the bounded #115 checkpoint/replay question pilot."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 from collections import deque
 from datetime import datetime, timezone
@@ -301,8 +312,8 @@ def find_binary_overlaps(questions):
 
 
 def find_affected_consumers(questions):
-    by_id = {row["question_id"]: row for row in questions}
-    dependents = {row["question_id"]: set() for row in questions}
+    by_id = strict_dict_comp(((row["question_id"]), (row)) for row in (questions))
+    dependents = strict_dict_comp(((row["question_id"]), (set())) for row in (questions))
     for row in questions:
         for dep in row["dependencies"]:
             dependents[dep["question_id"]].add(row["question_id"])
@@ -465,7 +476,7 @@ def load_questions(root=ROOT):
     if len(questions) != 5 or len(set(ids)) != len(ids):
         raise ValueError("the checkpoint/replay pilot must contain exactly five unique records")
     known = set(ids)
-    by_id = {row["question_id"]: row for row in questions}
+    by_id = strict_dict_comp(((row["question_id"]), (row)) for row in (questions))
     graph = {}
     for row in questions:
         graph[row["question_id"]] = []
@@ -614,7 +625,7 @@ def active_reservations(data, known_question_ids, now=None):
         for grant in data["grants"]
         if grant["supersedes"] is not None
     }
-    resolved = {qid: {"status": "unclaimed", "as_of": as_of} for qid in sorted(known_question_ids)}
+    resolved = strict_dict_comp(((qid), ({"status": "unclaimed", "as_of": as_of})) for qid in (sorted(known_question_ids)))
     for grant in data["grants"]:
         qid = grant["question_id"]
         if (qid, grant["reservation_revision"]) in superseded:
@@ -893,7 +904,7 @@ def _format_attempt(attempt, snapshot):
 def render_task_context(question_id, root=ROOT):
     """Generate a compact self-contained task brief for a contributor unfamiliar with the pilot."""
     questions = load_questions(root)
-    by_id = {row["question_id"]: row for row in questions}
+    by_id = strict_dict_comp(((row["question_id"]), (row)) for row in (questions))
     if question_id not in by_id:
         raise ValueError(f"unknown question {question_id!r}")
     row = by_id[question_id]
@@ -970,7 +981,7 @@ def render_task_context(question_id, root=ROOT):
 
 def render_question_catalogue(root=ROOT):
     questions = load_questions(root)
-    by_id = {row["question_id"]: row for row in questions}
+    by_id = strict_dict_comp(((row["question_id"]), (row)) for row in (questions))
     known_ids = set(by_id)
     snapshot = read_ownership_snapshot(root)
     ledger = read_reservations(root, known_ids)
