@@ -1,5 +1,6 @@
 """Delta windows must not overlap each other or survive in shards."""
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -61,6 +62,33 @@ class RegisterCensusDeltaTests(unittest.TestCase):
         sharded = json.loads((self.root / shard).read_text())
         ids = [w['id'] for w in registry['windows'] + sharded['windows']]
         self.assertEqual(sorted(ids), ['other', 'pkt-a'])
+
+    def test_hardlinked_shard_is_refused_before_any_write(self):
+        # A shard hardlinked to a file outside the registry passes
+        # the resolved-path checks, and rewriting the shard payload
+        # truncates the shared inode, rewriting the outside alias.
+        shard = 'research/byte-windows/s1.json'
+        (self.root / shard).write_text(json.dumps({'windows': [
+            {'id': 'pkt-a', 'target': 'node115', 'start': 100, 'end': 200},
+            {'id': 'other', 'target': 'node115',
+             'start': 1000, 'end': 1100}]}))
+        outside = self.root / 'outside.json'
+        try:
+            os.link(self.root / shard, outside)
+        except OSError:
+            self.skipTest('hardlinks unavailable')
+        self.write_registry([], [shard])
+        index_before = (self.root / 'research/byte-windows.json').read_text()
+        self.write_packet([
+            {'id': 'pkt-a', 'target': 'node115', 'start': 300, 'end': 400}])
+        with self.assertRaisesRegex(SystemExit, 'hardlinked'):
+            register_census_delta.register(self.packet)
+        self.assertEqual(
+            [w['id'] for w in json.loads(outside.read_text())['windows']],
+            ['pkt-a', 'other'])
+        self.assertEqual(
+            (self.root / 'research/byte-windows.json').read_text(),
+            index_before)
 
     def test_empty_prefix_refuses_instead_of_replacing_every_window(self):
         shard = 'research/byte-windows/s1.json'
