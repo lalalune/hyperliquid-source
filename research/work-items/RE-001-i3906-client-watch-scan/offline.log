@@ -1,0 +1,77 @@
+RE-001 #3906, Rust tests on 890fa24b3089f901fe722b8c99a943949aa7af10 plus changes, probes on b9e1f08c4c0b91467c2487109d899a3f7eaca6a3 plus changes.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+363cbadea7838078b54a3a35650800a973ce72df6a91a8511ed7699abbf01b84  src/node115-base/src/client_monitor.rs
+4151af08f72a718a59ca4f1d969599adfe1ac9628d972bfff63c74003cfb2cde  src/node115-base/tests/client_monitor.rs
+7e77b182d3e97ab939e75c069da86536665d8d42f76080348fafdfe39bade500  tests/test_foundation_client_watch_scan_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+make doctor (excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make reproduce (excerpt)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify test catalogue-check (excerpt)
+Valid signature: artifacts/node/115/hl-node
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+cargo +1.95.0 test --offline --locked -j4 --manifest-path src/node115-base/Cargo.toml (excerpt)
+test client_monitor::tests::count_saturates_and_resets_before_increment ... ok
+test client_monitor::tests::scaled_limit_matches_the_integer_filters ... ok
+
+running 9 tests
+test delay_expiry_precedes_minute_zero_and_is_strict ... ok
+test hook_uses_the_second_read_and_elapsed_is_per_watch ... ok
+test delay_uses_the_cap_on_large_clock_rollbacks ... ok
+test error_outlives_start_including_its_clock_reads_and_unwind ... ok
+test independent_hour_and_elapsed_reads ... ok
+test next_midnight_is_selected_independently_of_start ... ok
+test only_age_restarts_advance_the_same_day_count ... ok
+test unscaled_bypasses_the_whole_conversion ... ok
+test expired_skipped_and_empty_watch_lists ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+All groups: 328 passed, 0 failed
+cargo +1.95.0 test --offline --locked -j4 --manifest-path src/node115-base/Cargo.toml --features tokio-supervision (excerpt)
+test client_monitor::tests::count_saturates_and_resets_before_increment ... ok
+test client_monitor::tests::scaled_limit_matches_the_integer_filters ... ok
+
+running 9 tests
+test delay_expiry_precedes_minute_zero_and_is_strict ... ok
+test expired_skipped_and_empty_watch_lists ... ok
+test next_midnight_is_selected_independently_of_start ... ok
+test only_age_restarts_advance_the_same_day_count ... ok
+test unscaled_bypasses_the_whole_conversion ... ok
+test error_outlives_start_including_its_clock_reads_and_unwind ... ok
+test delay_uses_the_cap_on_large_clock_rollbacks ... ok
+test hook_uses_the_second_read_and_elapsed_is_per_watch ... ok
+test independent_hour_and_elapsed_reads ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+All groups: 345 passed, 0 failed
+python3 -B -m unittest -v tests/test_foundation_client_monitor_115.py tests/test_foundation_client_watch_scan_115.py
+test_bad_object (tests.test_foundation_client_monitor_115.ClientMonitor.test_bad_object) ... ok
+test_compiler_control (tests.test_foundation_client_monitor_115.ClientMonitor.test_compiler_control) ... ok
+test_dispatch (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch) ... ok
+test_dispatch_controls (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch_controls) ... ok
+test_probe_corruption (tests.test_foundation_client_watch_scan_115.WatchScan.test_probe_corruption) ... ok
+test_replay (tests.test_foundation_client_watch_scan_115.WatchScan.test_replay) ... ok
+test_threshold_and_iterator_mutations (tests.test_foundation_client_watch_scan_115.WatchScan.test_threshold_and_iterator_mutations) ... ok
+test_wrong_cleanup_for_error_restart (tests.test_foundation_client_watch_scan_115.WatchScan.test_wrong_cleanup_for_error_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.759s
+
+OK
+bash research/work-items/RE-001-i3906-client-watch-scan/build.sh <fresh output> (two builds, excerpts)
+    Finished `release` profile [optimized] target(s) in 3.09s
+    Finished `release` profile [optimized] target(s) in 3.41s
+    Finished `release` profile [optimized] target(s) in 3.12s
+    Finished `release` profile [optimized] target(s) in 3.09s
+    Finished `release` profile [optimized] target(s) in 3.11s
+    Finished `release` profile [optimized] target(s) in 3.02s
+python3 -B research/work-items/RE-001-i3906-client-watch-scan/replay.py --objects <second output>
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 205 instructions
+borrow {'size': 6447, 'fields': 185, 'first_difference': '0xd', 'unwind_diff': ['range', 'cfa', 'lsda'], 'calls': [('0x52', 0), ('0x102d', 3), ('0x10d5', 2), ('0x1163', 1)], 'cleanup_by_reason': {'0': '0x1898', '3': '0x17b2', '2': '0x179c', '1': '0x1797'}}
+destructure {'size': 6479, 'fields': 186, 'first_difference': '0x11', 'unwind_diff': ['range', 'lsda'], 'calls': [('0x52', 0), ('0x1047', 3), ('0x10ef', 2), ('0x117d', 1)], 'cleanup_by_reason': {'0': '0x18b2', '3': '0x17cc', '2': '0x17b6', '1': '0x17b1'}}
+scaled {'size': 6527, 'fields': 182, 'first_difference': '0x11', 'unwind_diff': ['range', 'lsda'], 'calls': [('0x52', 0), ('0x980', 3), ('0x10f7', 2), ('0x118a', 1)], 'cleanup_by_reason': {'0': '0x18e2', '3': '0x17f5', '2': '0x17df', '1': '0x17da'}}

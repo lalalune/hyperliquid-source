@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-runtime-signer-fold-543d120",
+      "target": "node115",
+      "component": "node-runtime",
+      "dependency": "rust-core",
+      "label": "Map::fold over two recent checkpoint projections",
+      "start": 88330528,
+      "end": 88330915,
+      "target_body_sha256": "e7e3f22ba0a393de5466bbd55e29ef2f48325f95c5d615dfd7c52745bddc1b63",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-signer-fold-placement/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 387,
+        "body_sha256": "e7e3f22ba0a393de5466bbd55e29ef2f48325f95c5d615dfd7c52745bddc1b63"
+      },
+      "source_kind": "Rust 1.95.0 Map::fold with three verified x86-64 relocation fields placed",
+      "boundary_basis": "Complete FDE, matching Rust object symbol and unwind instructions, no LSDA",
+      "evidence": "research/work-items/RE-012-i3927-signer-fold-placement/records.json"
+    }
+  ]
+}

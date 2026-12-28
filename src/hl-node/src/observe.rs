@@ -394,6 +394,7 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
         tracker,
         mode,
         &listeners,
+        discovery::Search::default(),
         checkpoint,
         release.as_ref(),
         &mut io::stdout().lock(),
@@ -648,6 +649,7 @@ fn observe(
     mut tracker: Option<GossipConfigReloader>,
     mode: Mode,
     listeners: &callbacks::Listeners,
+    mut discovery: discovery::Search,
     mut checkpoint: Option<Source>,
     release: Option<&Release>,
     out: &mut impl Write,
@@ -711,7 +713,6 @@ fn observe(
     };
     let mut config = initial.clone();
     let mut candidates = next_search(&mut config)?;
-    let mut discovery = discovery::Search::default();
     let mut budget = config.root_ips().len();
     let mut remaining = limit.map(NonZeroU64::get);
     loop {
@@ -731,7 +732,7 @@ fn observe(
                     if skip.get() {
                         Ok(Vec::new())
                     } else {
-                        discovery.from_root(&config, ip, bind)
+                        discovery.for_stream(&config, ip, bind)
                     }
                 },
             )

@@ -1,0 +1,22 @@
+RE-012 #3927 offline Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rejected starts ['0x642fc98', '0x64332f8', '0x64aad98', '0x64aaeb8', '0x64ab5a8', '0x64b8410'] readers 15
+0x63fbf50 indexed [('0x1500a40', 25)]
+0x63ff5d0 signed [('0x1585010', 25)]
+0x64332e0 status [('0x2c7c740', 156)]
+0x644efc0 hardfork [('0x2cd5190', 221)]
+0x64aad80 overflow [('0x56569c0', 86)]
+0x64aada0 hex_error [('0x5c4d9b0', 124)]
+0x64aaea0 node_error [('0x56309c0', 213), ('0x564a710', 1610)]
+0x64b83f8 node_error [('0x5a4b050', 213), ('0x5a8a880', 1610)]
+8 tables 256 raw-equal bytes 10 function comparisons
+Outside function fields 3687 of 3687
+Rejected mutations {'byte': 256, 'moved': 10, 'omitted': 10, 'substituted': 10}
+counts: bytes 667769, different bytes in fields 0, filled rows 1993, rebuild equal to the target 853, recorded addresses 3487, rows 16441, rows without a type 1206, windows 853, windows without a finding 853
+types: 2 4763, 22 16, 23 8, 4 5485, 41 442, 42 3, 9 4518, None 1206
+reached: .bss 14, .data 308, .data.rel.ro 1708, .plt 672, .rodata 2409, .text 10967, import 339, thread-local 24
+global symbols: 103, at two addresses: none
+functions reached: 1992, without a window at the snapshot: 15 (64903 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 490, .data.rel.ro without a data window 13, .rodata with a data window 940
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

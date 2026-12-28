@@ -1,0 +1,15 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+104 kkk 0x46b79c0 TwapSettings 0x7db5f1 10 slots
+106 mmm 0x46af290 TrailingStopSettings 0x7db54d 10 slots
+660 trials Counter({('kkk', 'error'): 195, ('mmm', 'error'): 195, ('kkk', 'ok'): 135, ('mmm', 'ok'): 135})
+detected both swapped action arms and four e-to-n changes
+0x46af290 +107 0x3ef1a90 helper lengths 207 102
+0x46af290 +139 0x3fb6e50 helper lengths 322 320
+0x46af290 +518 0x3ef3450 helper lengths 207 71
+0x46af290 +787 0x46ec8e0 helper lengths 229 103
+0x46af290 mmm TrailingStopSettings placed {'size': 805, 'fixed': 717, 'table_entries': 10, 'raw': 718, 'hoisted': 0, 'sites': 4, 'call': 15, 'table': 2, 'obj': 5, 'slices': 4, 'methods': 1} calls {'extent': 4, 'equal': 5} 22 controls, exact unwind
+0x46b79c0 +107 0x3ef1a90 helper lengths 207 102
+0x46b79c0 +139 0x3fb87b0 helper lengths 322 320
+0x46b79c0 +518 0x3ef3450 helper lengths 207 71
+0x46b79c0 +787 0x46ec8e0 helper lengths 229 103
+0x46b79c0 kkk TwapSettings placed {'size': 805, 'fixed': 717, 'table_entries': 10, 'raw': 718, 'hoisted': 0, 'sites': 4, 'call': 15, 'table': 2, 'obj': 5, 'slices': 4, 'methods': 1} calls {'extent': 4, 'equal': 5} 22 controls, exact unwind

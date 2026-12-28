@@ -1,0 +1,54 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+executor table word key arm lookup failure success field
+0x28cd7a0 0x5fc024 29 k 0x28ced89 0x28ced9a - 0x28d5e01 0x508
+0x28cd7a0 0x5fc024 31 m 0x28ceaf4 0x28ceb0d 0x28d0aee,0x28d4145 0x28d5e01 0x4b8
+0x28cd7a0 0x5fc024 35 q 0x28ceeb6 0x28ceed9 0x28d0aee 0x28d5e01 0x4c0
+0x28cd7a0 0x5fc024 78 jj 0x28ceab1 0x28ceacb 0x28d1229 0x28d5e01 0x509
+0x538cd30 0x92246c 29 k 0x538e326 0x538e337 - 0x5394e95 0x508
+0x538cd30 0x92246c 31 m 0x538e099 0x538e0b1 0x539006b,0x539320b 0x5394e95 0x4b8
+0x538cd30 0x92246c 35 q 0x538e452 0x538e475 0x539006b 0x5394e95 0x4c0
+0x538cd30 0x92246c 78 jj 0x538e057 0x538e071 0x53907a5 0x5394e95 0x509
+0x5397b50 0x9226b4 29 k 0x5399146 0x5399157 - 0x539fcb5 0x508
+0x5397b50 0x9226b4 31 m 0x5398eb9 0x5398ed1 0x539ae8b,0x539e02b 0x539fcb5 0x4b8
+0x5397b50 0x9226b4 35 q 0x5399272 0x5399295 0x539ae8b 0x539fcb5 0x4c0
+0x5397b50 0x9226b4 78 jj 0x5398e77 0x5398e91 0x539b5c5 0x539fcb5 0x509
+12 paths verified, 12 corruptions rejected. No complete executor comparison.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.16s
+     Running tests/cap_markets_vote_115.rs (work/vote3912/target/debug/deps/cap_markets_vote_115-f4795b4d5dee7589)
+
+running 2 tests
+test votes_for_the_same_set_count_together ... ok
+test a_vote_replaces_the_set_as_115_does ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/global_actions.rs (work/vote3912/target/debug/deps/global_actions-e6fd1c962486afa9)
+
+running 5 tests
+test dependent_settings_require_their_prior_writes ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_main_dex_115.rs (work/vote3912/target/debug/deps/global_main_dex_115-355300db72bb7765)
+
+running 4 tests
+test leverage_guard_exhausts_the_input_byte ... ok
+test rejection_precedes_lookup_and_preserves_state ... ok
+test selector_and_independent_writes ... ok
+test shortfall_lookup_then_numeric_bound_then_chain_cap ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.71s

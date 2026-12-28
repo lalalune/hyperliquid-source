@@ -1,0 +1,76 @@
+RE-001 #3906 / RE-002 #11364. Linux x86-64 node #115. Selected offline output.
+Dependency warnings and local paths omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap/build.sh <fresh directory>
+    Finished `release` profile [optimized] target(s) in 1m 50s
+    Finished `release` profile [optimized] target(s) in 41.05s
+running 6 tests
+test annotations ... ok
+test oracle_change ... ok
+test pending ... ok
+test ranges ... ok
+test raw_text_user ... ok
+test wrapped_text_user ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap/replay.py --objects <fresh directory>
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects
+0x2da0720 429 bytes, unwind equal, 5 caller sites
+0x2da2310 432 bytes, unwind equal, 9 caller sites
+0x2da7d40 462 bytes, unwind equal, 5 caller sites
+0x2daa670 543 bytes, unwind equal, 5 caller sites
+0x2dae0d0 428 bytes, unwind equal, 5 caller sites
+0x2dae7c0 429 bytes, unwind equal, 5 caller sites
+6 constructors 2723 placed bytes, 70 operands
+40 helpers 10020 placed bytes, 202 operands
+Excluded pending cleanup variant differs at +137..142. Collector 405 vs 380, first difference +357.
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap/replay.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved compiler records
+0x2da0720 429 bytes, unwind equal, 5 caller sites
+0x2da2310 432 bytes, unwind equal, 9 caller sites
+0x2da7d40 462 bytes, unwind equal, 5 caller sites
+0x2daa670 543 bytes, unwind equal, 5 caller sites
+0x2dae0d0 428 bytes, unwind equal, 5 caller sites
+0x2dae7c0 429 bytes, unwind equal, 5 caller sites
+6 constructors 2723 placed bytes, 70 operands
+40 helpers 10020 placed bytes, 202 operands
+Excluded pending cleanup variant differs at +137..142. Collector 405 vs 380, first difference +357.
+Separate first and fresh object trees compared against records.json, placements.json and results.tsv.
+8c0547a481f2ba09d51417aa8e299e78ec61734a44b6ea3a2903953815ef90b5  research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap/records.json
+6ec2db028e5a175673e2d8933a823e11363b5eb362c4aee6c9c0626cb63e3107  research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap/placements.json
+f8d51eabd56ae04cbdc5088481da1d2c0860f3982cda0288716c418cc2099830  research/work-items/RE-002-i11364-unwind-sweep-foundation-smallmap/results.tsv
+python3 -B -m unittest -v tests/test_foundation_smallmap_frames_115.py
+test_corrupt_helper (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_corrupt_helper) ... ok
+test_duplicate_range (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_duplicate_range) ... ok
+test_elf_addend (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_elf_addend) ... ok
+test_false_prefix (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_false_prefix) ... ok
+test_forged_short_drop (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_forged_short_drop) ... ok
+test_full_capture (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_full_capture) ... ok
+test_import_substitution (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_import_substitution) ... ok
+test_lost_row_pointer_difference (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_lost_row_pointer_difference) ... ok
+test_rehashed_unwind_change (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_rehashed_unwind_change) ... ok
+test_user_rows_with_swapped_helper_names (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_user_rows_with_swapped_helper_names) ... ok
+test_wrong_drop_copy (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_wrong_drop_copy) ... ok
+test_wrong_helper_profile (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_wrong_helper_profile) ... ok
+test_wrong_input (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_wrong_input) ... ok
+test_wrong_sort_threshold_and_storage_threshold (tests.test_foundation_smallmap_frames_115.SmallMapFrames.test_wrong_sort_threshold_and_storage_threshold) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.690s
+
+OK
+Inventory and imported ledgers
+5247 functions 4302998 bytes
+unwind Counter({'equal': 4986, 'unassessed': 261})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600
+5247 Counter({'equal': 4986, 'unassessed': 261})

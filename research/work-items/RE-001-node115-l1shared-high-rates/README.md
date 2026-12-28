@@ -70,3 +70,47 @@ The verifier also checks each exact node address.
 Caller-provided writers, transitive relocations inside helper functions,
 unwind actions and wider domain semantics remain open. No helper FDE
 receives additional comparison credit.
+
+## RE-001 #3914 follow-up on the two lower Decibps slots
+
+[dispatch.py](dispatch.py) checks the low pair and the four upper functions
+together against the same node #115 digest. It follows the references at
+`0x64526c0+24` and `0x6452ba8+24` from the
+[fmt vtable packet](../RE-001-i3914-l1-shared-fmt-vtables/README.md).
+The first reaches `0x2c7c7e0` and loads through the supplied pointer.
+The second reaches `0x2e21fb0` and takes the field address directly.
+Both pass the same seven bytes from separate locations, `0x60e186` and
+`0x617353`. Both call `0x24a6610`, a second copy of the u64 Debug body
+at `0x5615db0`. Supplying 2^32 yields 4294967296 on all four Decibps
+paths and zero on both PriorityRate controls.
+
+The [object comparison](dispatch.tsv) uses two unlinked ThinLTO objects
+from a fresh build of probe.rs with the original flags. It compares
+the six wrappers, three integer bodies, three PadAdapter methods and
+pad_integral. Across those 13 FDEs, 4,746 of 5,037 bytes agree raw and
+all 4,729 bytes outside the object relocation fields agree. The final
+column gives the offset and width of each excluded field. All 13
+unwind records compare equal. [The 66 operands](dispatch-fields.tsv)
+include the 24 PC32 fields marked unrecorded for Decibps in the earlier
+five-component audit. Section offsets for the two hex digit tables
+matter because they occupy slices of a larger object. Both indirect
+integer calls use `0x64dfa00`, which binds to pad_integral at `0x167e9d0`.
+The 11 relocations in the four core callees remain outside this check.
+
+[Static interpreter results](dispatch-writes.tsv) record every successful
+write boundary for 16 inputs in decimal, lower and upper hex with and
+without alternate formatting. Only the final caller-supplied write_str
+is modeled. The alternate path calls the target PadAdapter, adds four
+spaces and ends the field with a comma and newline. Both alternate hex
+modes emit a lowercase `0x` prefix. All 3,072 separate write failures
+stop immediately with AL equal to one and no later write. These are
+synthetic formatter states, with no requested field width or precision.
+The tests establish debug output and error propagation. They leave
+monetary units and the concrete original type definitions open.
+
+```sh
+python3 -B research/work-items/RE-001-node115-l1shared-high-rates/dispatch.py
+python3 -B -m unittest discover -s tests -v -p test_l1_shared_high_rates_115.py
+```
+
+[Offline log](dispatch.log). No window or acceptance gate changes.

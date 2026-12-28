@@ -1,0 +1,37 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x3bfaec0 0x3bfb644
+RELATIVE 0x6476690 0x444e61
+RELATIVE 0x6487478 0x43f393
+RELATIVE 0x64df830 0x1680c10
+RELATIVE 0x64e4ea8 0x4524e40
+0x6476690 b'l1/src/spot_clearinghouse/types.rs' 159 50
+0x6487478 b'l1/src/qtys/impl_wei.rs' 6 1
+FDE body SHA256 f9d57838ccfca7c1121544e8ab0ccd2553ffd604890496f1c4866b14528fae58
+0x3bfb25d 4989c6 mov r14, rax
+0x3bfb260 488b00 mov rax, qword ptr [rax]
+0x3bfb263 4829d8 sub rax, rbx
+0x3bfb266 0f8243030000 jb 0x3bfb5af
+0x3bfb26c 498906 mov qword ptr [r14], rax
+0x3bfb26f 498b4608 mov rax, qword ptr [r14 + 8]
+0x3bfb273 4829d8 sub rax, rbx
+0x3bfb276 7311 jae 0x3bfb289
+0x3bfb278 31ff xor edi, edi
+0x3bfb27a 488d35f7c18802 lea rsi, [rip + 0x288c1f7]
+0x3bfb281 ff15219c8e02 call qword ptr [rip + 0x28e9c21]
+0x3bfb287 31c0 xor eax, eax
+0x3bfb289 49894608 mov qword ptr [r14 + 8], rax
+0x3bfb5af 488d3ddab08702 lea rdi, [rip + 0x287b0da]
+0x3bfb5b6 ff1574428e02 call qword ptr [rip + 0x28e4274]
+0x3bfb5bc 0f0b ud2
+rejected decoded substitution jb 0x3bfb5af -> jae 0x3bfb5af
+rejected decoded substitution jae 0x3bfb289 -> ja 0x3bfb289
+rejected decoded substitution xor eax, eax -> xor edi, edi
+rustc 1.95.0 (59807616e 2026-04-14)
+running 1 test
+total failure, hold report, ordinary = [147, 56, 140]
+prior wrapping pair differences = 203/343
+test tests::branch_partition ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rejected premature hold write 101
+two equal Linux objects 1112 71e98d4adf6abfdd28c4bb32ae45736f2c3908009ba20ca05a64b9d389b7f7cd

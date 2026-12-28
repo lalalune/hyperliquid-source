@@ -1,0 +1,88 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtB8_4take4TakeINtNtB8_3rev3RevNtNtCsfc7Fqag0fJG_7signers5prior9LocalIterEENCNvB1z_22gossip_signer_set_fold0ENtNtNtBa_6traits8iterator8Iterator4folduNCB2f_s_0EB1z_",
+  "start": 88330528,
+  "end": 88330915,
+  "inputs": {
+    "research/work-items/RE-012-i3927-signer-fold-placement/main.rs": "0c1cc400974b89e7592a52261309854df34b6322d857a0661cd9069854567436",
+    "research/work-items/RE-012-i3927-signer-fold-placement/base.rs": "6516be5318fbb5e6c1b97ae24a70b5cb10a7dc75c15af78d2ea64f19d23a47a8",
+    "research/work-items/RE-012-i3927-gossip-signer-set-fold-543d120/harness/src/main.rs": "e641e0ba9a1eb9e938fd40d903bf2bfb1a93296175599cb8ee4e3f1188729d59",
+    "research/work-items/RE-012-i3927-gossip-signer-set-fold-543d120/harness/base/src/lib.rs": "387711ad42f21d9cc34b12119f18c65da14338f5338fc7671e3706b4e70e6517"
+  },
+  "unplaced": "07eac540a8585ec43cc3ac73409b9019cdf1b380be0f44455f46fcc3794d241e",
+  "before": {
+    "bytes": 387,
+    "raw_equal_bytes": 378,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 375,
+    "equal_non_relocation_bytes": 375,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      91,
+      92,
+      93,
+      94,
+      182,
+      276,
+      277,
+      278,
+      279
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "fields": [
+    {
+      "offset": 91,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvCs26GiaAPYswP_4base7weights",
+      "destination": 105811208,
+      "target": 69356336,
+      "window": "node115-staking-weight-boost-4224b30",
+      "target_sha256": "23fd87f8efa573be32a64eefcd3c7488eafe0729ef7d4775f8beb24061364f5d"
+    },
+    {
+      "offset": 182,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_RNvNtCsfc7Fqag0fJG_7signers5merge11insert_keys",
+      "destination": 88330928,
+      "target": 88330928,
+      "window": "s1226-node-runtime-01-543d2b0",
+      "target_sha256": "0b8ea8f23fd603e51c61c4de0ddf6cc03d1949eb541d4771155c1717b1b2b569"
+    },
+    {
+      "offset": 276,
+      "kind": 4,
+      "addend": -4,
+      "symbol": ".text._RNvNtNtCsfc7Fqag0fJG_7signers5prior10helpers_bt15bt_next_back_cp",
+      "destination": 85255808,
+      "target": 85255808,
+      "window": "node115-w20-sysroot-mono-514e680",
+      "target_sha256": "46027d848e70f964bec86de959587ac7df303ab1459ee2254b1a8fd728dc9df2"
+    }
+  ],
+  "placed": "e7e3f22ba0a393de5466bbd55e29ef2f48325f95c5d615dfd7c52745bddc1b63",
+  "unwind": "410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f0386020367010e38410e30420e28420e20420e18420e10410e08",
+  "handoff": {
+    "0x5b2abbe": "4c897c2470",
+    "0x5b2abf4": "48c744245802000000",
+    "0x5b2ac0c": "488d7c2410488d742470",
+    "0x543d168": "4889f3",
+    "0x543d1d2": "4889de",
+    "0x543d2ed": "488b1e",
+    "0x5b2ac16": "e8052591ff",
+    "0x543d1d5": "e8d6000000"
+  },
+  "tests": [
+    "test prior::tests::conv_owned_preserves_small_and_large_entries ... ok",
+    "test prior::tests::empty_and_single_row_bounds ... ok",
+    "test prior::tests::large_btree_rev_take_two_order ... ok",
+    "test prior::tests::small_ring_rev_take_two_order ... ok",
+    "test tests::empty_projection_still_consumes_a_row ... ok",
+    "test tests::short_histories_preserve_the_seed ... ok",
+    "test tests::tree_order_and_duplicate_signers ... ok",
+    "test tests::wrapped_history_merges_both_map_variants ... ok"
+  ]
+}

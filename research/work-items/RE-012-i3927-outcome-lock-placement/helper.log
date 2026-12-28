@@ -1,0 +1,19 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+After build.sh in RE-012-i3927-compiled-25034f0-115, from the build directory
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+mkdir -p all
+rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -Cembed-bitcode=yes -Awarnings -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --crate-name node_runtime_dec24_wave19 --extern foundation=libfoundation.rlib -Clto=thin -Csave-temps -Clinker=true --out-dir all -Cllvm-args=-memdep-block-scan-limit=8 main.rs
+nm -S --radix=d all/*foundation*.rcgu.o |grep '9drop_slow\|k_shared' |head -12
+nm -S --radix=d all/*node_runtime_dec24_wave19.node_runtime_dec24_wave19*.o |grep -E 'ProfiledRwLock.*3new|9drop_slow'|head -4
+0000000000000000 0000000000000487 T _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h936abfa1672e3456E
+0000000000000000 0000000000000022 T k_shared
+0000000000000000 0000000000000106 T k_shared2
+0000000000000000 0000000000001347 T _ZN25node_runtime_dec24_wave198profiled23ProfiledRwLock$LT$T$GT$3new17hb02c90e9808bdfb3E
+                 U _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h936abfa1672e3456E
+                 U _ZN25node_runtime_dec24_wave198profiled23ProfiledRwLock$LT$T$GT$3new17hb02c90e9808bdfb3E

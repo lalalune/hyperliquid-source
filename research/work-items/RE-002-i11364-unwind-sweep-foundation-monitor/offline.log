@@ -1,0 +1,53 @@
+RE-001 #3906 / RE-002 #11364. Selected offline output. Dependency warnings and local paths omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+    Finished `release` profile [optimized] target(s) in 6.45s
+    Finished `release` profile [optimized] target(s) in 2.83s
+    Finished `release` profile [optimized] target(s) in 25.66s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x1534ed0 production 283 bytes, unwind equal, 15 fields
+0x155fae0 disk 297 bytes, unwind equal, 18 fields
+0x15643a0 disk 630 bytes, unwind equal, 18 fields
+0x1565360 watch 255 bytes, unwind equal, 8 fields
+0x1568840 watch 255 bytes, unwind equal, 8 fields
+0x15d6230 production 224 bytes, unwind equal, 16 fields
+6 Foundation frames, 1944 placed bytes. Shared 143-byte cleanup also matches.
+85 operands. Client table +24, +32 and +40 dispatch to 0x1568840 0x1565360 0x1565360
+    Finished `release` profile [optimized] target(s) in 5.66s
+    Finished `release` profile [optimized] target(s) in 2.86s
+    Finished `release` profile [optimized] target(s) in 25.37s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x1534ed0 production 283 bytes, unwind equal, 15 fields
+0x155fae0 disk 297 bytes, unwind equal, 18 fields
+0x15643a0 disk 630 bytes, unwind equal, 18 fields
+0x1565360 watch 255 bytes, unwind equal, 8 fields
+0x1568840 watch 255 bytes, unwind equal, 8 fields
+0x15d6230 production 224 bytes, unwind equal, 16 fields
+6 Foundation frames, 1944 placed bytes. Shared 143-byte cleanup also matches.
+85 operands. Client table +24, +32 and +40 dispatch to 0x1568840 0x1565360 0x1565360
+test_combined (tests.test_foundation_monitor_frames_115.MonitorFrames.test_combined) ... ok
+test_earlier_padding (tests.test_foundation_monitor_frames_115.MonitorFrames.test_earlier_padding) ... ok
+test_endpoints (tests.test_foundation_monitor_frames_115.MonitorFrames.test_endpoints) ... ok
+test_missing_twin (tests.test_foundation_monitor_frames_115.MonitorFrames.test_missing_twin) ... ok
+test_redirect_startup (tests.test_foundation_monitor_frames_115.MonitorFrames.test_redirect_startup) ... ok
+test_redirect_usage (tests.test_foundation_monitor_frames_115.MonitorFrames.test_redirect_usage) ... ok
+test_state_offsets (tests.test_foundation_monitor_frames_115.MonitorFrames.test_state_offsets) ... ok
+test_wrong_drop_glue (tests.test_foundation_monitor_frames_115.MonitorFrames.test_wrong_drop_glue) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.363s
+
+OK
+5247 functions 4302998 bytes
+unwind Counter({'equal': 5001, 'unassessed': 246})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600

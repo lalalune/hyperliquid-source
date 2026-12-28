@@ -1,0 +1,31 @@
+cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --locked --offline --test set_bole --test set_bole_reset_index --test reserve_vote -j2
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.96s
+     Running tests/reserve_vote.rs (work/vote3912/target/debug/deps/reserve_vote-3423e2df7cde7df3)
+
+running 3 tests
+test a_vote_reaches_the_reserve_map ... ok
+test bounds_match_the_target ... ok
+test votes_match_the_target ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/set_bole.rs (work/vote3912/target/debug/deps/set_bole-40eac8b6cf148bb4)
+
+running 6 tests
+test unrelated_votes_have_no_bole_effect ... ok
+test backstop_order_sizes_match_the_target ... ok
+test time_constants_match_the_target ... ok
+test liquidator_tokens_match_the_target ... ok
+test votes_match_the_target ... ok
+test testnet_actions_match_the_target ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/set_bole_reset_index.rs (work/vote3912/target/debug/deps/set_bole_reset_index-24b861a167b3d510)
+
+running 2 tests
+test write_offs_match_the_target ... ok
+test resets_match_the_target ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

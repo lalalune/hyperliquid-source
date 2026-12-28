@@ -1,0 +1,17 @@
+RE-012 #3927 | Linux x86-64 node #115 | static call targets | base f7ff93846f2dffdb7a4e25db494eb6d73a38acd1 with the 888-function inventory
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6a5679530131ef199cfe34cf099cce9f5c00feac5680f80c159914e8f62a647b  research/work-items/RE-012-node115-node-runtime-function-inventory/inventory.tsv
+GNU objdump (GNU Binutils) 2.47
+Capstone 5.0.7
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py --out research/work-items/RE-012-node115-node-runtime-call-target-closure
+{"counted_functions": 888, "distinct_targets": 2363, "by_class": {"counted": {"targets": 425, "bytes": 480560}, "registered": {"targets": 1927, "bytes": 896311}, "unregistered": {"targets": 11, "bytes": 59667}}, "unregistered_by_inventory_set": {"not listed": {"targets": 9, "bytes": 18100}, "open": {"targets": 2, "bytes": 41567}}, "unregistered_called_from_a_compared_window": {"targets": 9, "bytes": 49266}}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
+functions decoded 888, call/jump/lea sites 8518, targets 2363, disagreements 0, class drift since written 0
+control drop caller of 0x14994f0: detected
+control move 0x141c980 by 1: detected
+$ objdump -d --start-address=0x4dfe550 --stop-address=0x4dfe6c6 artifacts/node/115/hl-node (selected direct calls)
+ 4dfe6b3:	e8 98 88 fe ff       	call   4de6f50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf614e0>
+$ objdump -d --start-address=0x561b550 --stop-address=0x561b84f artifacts/node/115/hl-node (selected direct calls)
+ 561b667:	e8 64 f4 1d 00       	call   57faad0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x54d960>
+ 561b778:	e8 a3 71 2b fe       	call   38d2920 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2475b10>
+ 561b81c:	e8 df 47 01 00       	call   5630000 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x718430>

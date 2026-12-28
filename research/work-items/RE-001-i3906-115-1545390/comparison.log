@@ -1,0 +1,63 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 VA 0x1545390
+prior records a48cfab44001692c574c924c3fac617027517a7bf12ae7f2972505ccdd23d2e9 source 1352 32709bb3fca49898845d4b1c4883262fa896aa7d2b4a3c0876cef09e5ffef592
+prior relocations [{'offset': 131, 'kind': 9, 'addend': -4}, {'offset': 688, 'kind': 9, 'addend': -4}, {'offset': 978, 'kind': 2, 'addend': -5}, {'offset': 1157, 'kind': 9, 'addend': -4}, {'offset': 1193, 'kind': 9, 'addend': -4}, {'offset': 1260, 'kind': 9, 'addend': -4}, {'offset': 1327, 'kind': 4, 'addend': -4}, {'offset': 1340, 'kind': 9, 'addend': -4}, {'offset': 1348, 'kind': 9, 'addend': -4}]
+prior +0x24 lock cmpxchg byte ptr [r15 + 0x48], cl
+prior +0x48 call qword ptr [r15]
+prior +0x81 call qword ptr [rip]
+prior +0x2ae call qword ptr [rip]
+prior +0x41e lock cmpxchg byte ptr [rdi], cl
+prior +0x483 call qword ptr [rip]
+prior +0x4a7 call qword ptr [rip]
+prior +0x4ea call qword ptr [rip]
+prior +0x525 lock cmpxchg byte ptr [rdx], cl
+prior +0x52e call 0x533
+prior +0x53a call qword ptr [rip]
+prior +0x542 call qword ptr [rip]
+CIE 0x103d604 FDE 0x104fbe8 LSDA 0x179544 ff9b21011b4434b70a007883090000fb0918b70a00930a3b0000ce0a0bdb0a017f000000
+target 1377 983ac35acf9ba0f5740fb7f08106d1ea4fb93c1ff2c2bda4d4880582b004e9a1 extent mismatch 25
+0x15453d4..0x1545408 pad=0x15458c7 action=0 ['0x15453dc', '0x1545402']
+0x1545408..0x154588b pad=0x0 action=0 ['0x1545648', '0x1545836', '0x154585a']
+0x154588b..0x15458a3 pad=0x15458c7 action=0 ['0x154589d']
+0x15458a3..0x15458de pad=0x0 action=0 ['0x15458d9']
+0x15458de..0x15458e9 pad=0x15458eb action=1 ['0x15458e3']
+0x15453b1 4d8d6c2448 lea r13, [r12 + 0x48]
+0x15453ba f0410fb04c2448 lock cmpxchg byte ptr [r12 + 0x48], cl
+0x15453dc 41ff1424 call qword ptr [r12]
+0x1545402 ff1550bbf904 call qword ptr [rip + 0x4f9bb50]
+0x15455b6 488b1d3ba4f904 mov rbx, qword ptr [rip + 0x4f9a43b]
+0x1545648 ffd3 call rbx
+0x15456c3 4c8b6c2468 mov r13, qword ptr [rsp + 0x68]
+0x15456f5 4c8d6d48 lea r13, [rbp + 0x48]
+0x15457cf f0410fb04d00 lock cmpxchg byte ptr [r13], cl
+0x15457d5 757b jne 0x1545852
+0x1545836 ff15bca9f904 call qword ptr [rip + 0x4f9a9bc]
+0x1545852 4c89ef mov rdi, r13
+0x1545855 31f6 xor esi, esi
+0x154585a ff15d8b6f904 call qword ptr [rip + 0x4f9b6d8]
+0x154589d ff15bdb6f904 call qword ptr [rip + 0x4f9b6bd]
+0x15458c7 4989c6 mov r14, rax
+0x15458ca 31c9 xor ecx, ecx
+0x15458cc b001 mov al, 1
+0x15458ce f0410fb04d00 lock cmpxchg byte ptr [r13], cl
+0x15458d4 7508 jne 0x15458de
+0x15458d6 4c89f7 mov rdi, r14
+0x15458d9 e872b1ea04 call 0x63f0a50
+0x15458de 4c89ef mov rdi, r13
+0x15458e1 31f6 xor esi, esi
+0x15458e3 ff154fb6f904 call qword ptr [rip + 0x4f9b64f]
+0x15458e9 ebeb jmp 0x15458d6
+0x15458eb ff15cf9bf904 call qword ptr [rip + 0x4f99bcf]
+0x1545402 0x64e0f58 0x1567ad0
+0x1545648 0x64df9f8 bcmp
+0x1545836 0x64e01f8 0x5bb59d0
+0x154585a 0x64e0f38 0x5bb5650
+0x154589d 0x64e0f60 0x15585c0
+0x15458d9 0x64ee178 _Unwind_Resume
+0x15458e3 0x64e0f38 0x5bb5650
+0x15458eb 0x64df4c0 0x1680cab
+catalogue helper 0x5bb5650 885 4eda0eff3310a0ba59b0a0fa1f208cf48e2ec5499b3ad5e48c99b8b93df628de
+catalogue helper 0x1680cab 20 7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7
+rejected extended hour range
+rejected changed growth pad
+rejected removed nested action
+rejected cleanup routed to acquire

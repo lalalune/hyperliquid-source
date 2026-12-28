@@ -7,6 +7,9 @@ use std::collections::{BTreeSet, VecDeque};
 
 use crate::Address;
 
+mod msgpack;
+pub use msgpack::NonceDecodeError;
+
 /// Default per-account nonce ring window (`100`).
 pub const DEFAULT_WINDOW: usize = 100;
 

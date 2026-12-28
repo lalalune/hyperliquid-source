@@ -1,0 +1,77 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+bash research/work-items/RE-010-i3912-token-validator-callees-115/build.sh work/cfg3912/rebuilt
+
+running 3 tests
+test tests::both_storage_forms_and_flags ... ok
+test tests::length_before_bounds ... ok
+test tests::representation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::both_storage_forms_and_flags ... ok
+test tests::length_before_bounds ... ok
+test tests::representation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-010-i3912-token-validator-callees-115/check.py work/cfg3912/rebuilt
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x28cd7a0 ww 0x28cdbcd validator 0x28faf90 setter 0x2bedcb0
+0x28cd7a0 xx 0x28ce35d validator 0x28faf90 setter 0x44da4f0
+collection 0x2784600 0x2cfda80 0x235adf0 0x2707850
+0x28faf90 validator 945/963 bytes, extent differs
+0x2784600 try_process raw 292/315 fixed 291 unwind equal
+  differs _ZN108_$LT$probe..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hd50d77b097e63c2aE 622 vs 0x2cfda80 517
+  differs _ZN4core3ptr85drop_in_place$LT$core..result..Result$LT$core..convert..Infallible$C$probe..E$GT$$GT$17h7af83ea8fdb351baE.llvm.11029643634010272659 366 vs 0x277e390 755
+0x24c9340 binary_search_by raw 289/289 fixed 289 unwind equal
+  0x642fba8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600:48
+0x246f370 BTreeMap raw 707/730 fixed 706 unwind equal
+  0x642fba8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600:48
+  0x642fc20 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 198:39
+0x24441a0 dying_next raw 802/834 fixed 802 unwind equal
+0x29339b0 drop_in_place$LT$probe..L1Map raw 31/39 fixed 31 unwind equal
+27 helper corruptions rejected
+0x538cd30 ww 0x538d159 validator 0x53c3c00 setter 0x54c8980
+0x538cd30 xx 0x538d8ed validator 0x53c3c00 setter 0x44da4f0
+collection 0x50faf90 0x5b9e440 0x4fea5c0
+0x53c3c00 validator 945/963 bytes, extent differs
+0x50faf90 try_process raw 298/324 fixed 296 unwind equal
+  differs _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h444f56b6f23c7cd7E 640 vs 0x5b9e440 607
+  differs _ZN5probe18L1Map$LT$K$C$V$GT$8from_vec17h1478d889d00b1cd5E 545 vs 0x4dbfbb0 439
+  differs _ZN4core3ptr85drop_in_place$LT$core..result..Result$LT$core..convert..Infallible$C$probe..E$GT$$GT$17h7af83ea8fdb351baE.llvm.13569136456313095541 366 vs 0x50f0280 755
+0x57f56b0 binary_search_by raw 289/289 fixed 289 unwind equal
+  0x64a36e8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600:48
+0x524d1a0 BTreeMap raw 706/730 fixed 706 unwind equal
+  0x64a36e8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600:48
+  0x64a37a8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 198:39
+0x51db260 dying_next raw 802/834 fixed 802 unwind equal
+0x53dcf80 drop_in_place$LT$probe..L1Map raw 31/39 fixed 31 unwind equal
+28 helper corruptions rejected
+0x5397b50 ww 0x5397f79 validator 0x53c3830 setter 0x54c8710
+0x5397b50 xx 0x539870d validator 0x53c3830 setter 0x44da4f0
+collection 0x50f9f80 0x5b9f8a0 0x4fea5c0
+0x53c3830 validator 945/963 bytes, extent differs
+0x50f9f80 try_process raw 298/324 fixed 296 unwind equal
+  differs _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h444f56b6f23c7cd7E 640 vs 0x5b9f8a0 607
+  differs _ZN5probe18L1Map$LT$K$C$V$GT$8from_vec17h1478d889d00b1cd5E 545 vs 0x4dbfbb0 439
+  differs _ZN4core3ptr85drop_in_place$LT$core..result..Result$LT$core..convert..Infallible$C$probe..E$GT$$GT$17h7af83ea8fdb351baE.llvm.13569136456313095541 366 vs 0x50f0280 755
+0x57f56b0 binary_search_by raw 289/289 fixed 289 unwind equal
+  0x64a36e8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600:48
+0x524d1a0 BTreeMap raw 706/730 fixed 706 unwind equal
+  0x64a36e8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600:48
+  0x64a37a8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 198:39
+0x51db260 dying_next raw 802/834 fixed 802 unwind equal
+0x53dcf80 drop_in_place$LT$probe..L1Map raw 31/39 fixed 31 unwind equal
+28 helper corruptions rejected
+python3 research/work-items/RE-010-i3912-token-validator-callees-115/check.py work/cfg3912/fresh2
+64c1c79efe8f664b846aa68e80cafe649c669d8dd0c73ddcc3ddb1490cdb7b3c  research/work-items/RE-010-i3912-token-validator-callees-115/records.json
+Identical records from both clean builds

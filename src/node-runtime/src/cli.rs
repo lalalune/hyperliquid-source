@@ -289,7 +289,9 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             action: require_val(&mut values, "action")?.into(),
         },
         "delegate" => Command::Delegate {
-            validator: parse_address(require_val(&mut values, "validator")?, "validator")?,
+            // #115 callback 0x5654920 maps every address error to tag 179.
+            validator: parse_address20(require_val(&mut values, "validator")?)
+                .map_err(|_| NodeError::Cli("Parse CValidator".into()))?,
             wei: parse_u64_validated(require_val(&mut values, "wei")?, "wei")?,
             undelegate: flags.remove("undelegate"),
         },
@@ -623,6 +625,29 @@ pub const fn replica_style_str(style: &ReplicaStyle) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn delegate_uses_validator_error_for_all_address_failures() {
+        let delegate = |value: &str| parse_args(&["--chain", "Mainnet", "delegate", value, "1"]);
+        let digits = "aB".repeat(20);
+        for invalid in [
+            "00".into(),
+            format!("1{digits}"),
+            format!("z{}", &digits[1..]),
+            format!("é{}", &digits[1..]),
+        ] {
+            assert!(matches!(delegate(&invalid), Err(NodeError::Cli(s)) if s == "Parse CValidator"));
+        }
+        for valid in [digits.clone(), format!("0x000{digits}")] {
+            assert!(matches!(
+                delegate(&valid).unwrap().command,
+                Command::Delegate { validator, .. } if validator == [0xab; 20]
+            ));
+        }
+        // The profile signer uses a different callback.
+        let profile = ["--chain", "Mainnet", "change-validator-profile", "state", "--signer", "00"];
+        assert!(matches!(parse_args(&profile), Err(NodeError::Cli(s)) if s == "invalid address for --signer"));
+    }
 
     /// The binary's CLI table (`.rodata 0x92aca7..0x92adc5`) registers exactly
     /// these subcommands; `serve-eth-rpc` is a hidden alias of the

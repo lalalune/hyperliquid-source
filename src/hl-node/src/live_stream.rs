@@ -320,6 +320,30 @@ impl NvForwardIo<Admission> for Dialer {
     }
 }
 
+// INFERRED #115 RE-012-peer-ingress. The live Peers call at 0x5a85a2c
+// reaches the same dial loop as ClientBlocks. A refused connection waits
+// two seconds (0x5a6aac5, 0x5a6b33a) before retrying at 0x5a6b16b.
+// The loopback guard is local policy and must still fail immediately.
+fn discover_until(
+    deadline: Instant,
+    mut connect: impl FnMut(Duration) -> io::Result<TcpStream>,
+) -> Result<Vec<PeerEntry>, NodeError> {
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(gossip_error(io::Error::from(ErrorKind::TimedOut)));
+        }
+        match connect(left) {
+            Ok(socket) => return discover_peers(socket, deadline),
+            Err(error) if error.kind() == ErrorKind::InvalidInput => return Err(gossip_error(error)),
+            Err(_) => {
+                let left = deadline.saturating_duration_since(Instant::now());
+                thread::sleep(left.min(Duration::from_secs(2)));
+            }
+        }
+    }
+}
+
 /// Ask one peer for its peers under one deadline for the whole exchange.
 /// A socket timeout alone applies per read/write syscall, so a peer that
 /// trickles its reply a byte at a time would reset it on every byte and
@@ -368,10 +392,9 @@ impl NvPeerIo<Admission> for Dialer {
         // #115 RE-012. Peers at 0x5a85a2c enters the same request as
         // bootstrap. It starts a ten-second timer at 0x5a6a6e5..0x5a6a7f4.
         // The five seconds at 0x5a86a00 are a separate wait after failure.
-        let limit = Duration::from_secs(10);
-        let deadline = Instant::now() + limit;
-        let stream = dial(self.address, ip, NodePort::GossipRpc, limit).map_err(gossip_error)?;
-        discover_peers(stream, deadline)
+        discover_until(Instant::now() + Duration::from_secs(10), |left| {
+            dial(self.address, ip, NodePort::GossipRpc, left)
+        })
     }
 
     fn start_reader(&mut self, ip: Ipv4Addr, peer: TcpStream, sender: NvSender) {
@@ -571,6 +594,51 @@ mod tests {
         };
         assert_eq!(text, "192.0.2.2 is not a loopback address");
         assert!(started.elapsed() < Duration::from_secs(1));
+    }
+
+    // INFERRED #115 RE-012-peer-ingress. A refused dial is retryable.
+    // A short reply after sending the request must never trigger a replay.
+    #[test]
+    fn discovery_retries_only_the_dial_and_keeps_the_original_deadline() {
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let address = listener.local_addr().unwrap();
+        let peer = thread::spawn(move || {
+            use std::io::Read;
+            let (mut socket, _) = listener.accept().unwrap();
+            socket.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+            let mut request = [0; 6];
+            socket.read_exact(&mut request).unwrap();
+            assert_eq!(request, [0, 0, 0, 1, 0, 1]);
+        });
+        let start = Instant::now();
+        let mut attempts = 0;
+        let result = discover_until(start + Duration::from_secs(10), |left| {
+            attempts += 1;
+            match attempts {
+                1 => Err(ErrorKind::ConnectionRefused.into()),
+                2 => {
+                    assert!(start.elapsed() >= Duration::from_secs(2));
+                    assert!(left <= Duration::from_secs(8));
+                    TcpStream::connect_timeout(&address, left)
+                }
+                _ => panic!("replayed Peers after EOF"),
+            }
+        });
+        peer.join().unwrap();
+        assert!(result.is_err());
+        assert_eq!(attempts, 2);
+        println!("Peers requests=1 attempts={attempts} elapsed={:?}", start.elapsed());
+
+        let start = Instant::now();
+        let mut attempts = 0;
+        let result = discover_until(start + Duration::from_millis(125), |_| {
+            attempts += 1;
+            Err(ErrorKind::ConnectionRefused.into())
+        });
+        assert!(result.is_err());
+        assert_eq!(attempts, 1);
+        assert!((Duration::from_millis(125)..Duration::from_secs(2)).contains(&start.elapsed()));
+        println!("Peers requests=0 attempts={attempts} elapsed={:?}", start.elapsed());
     }
 
     #[test]

@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+Clean compiler object comparison
+    Finished `release` profile [optimized] target(s) in 3.02s
+    Finished `release` profile [optimized] target(s) in 2.80s
+    Finished `release` profile [optimized] target(s) in 2.68s
+    Finished `release` profile [optimized] target(s) in 2.76s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x2d9b800 maps 9346 bytes, unwind equal, 71 fields, 137 switch entries
+0x2e46010 units 1241 bytes, unwind equal, 26 fields, 13 switch entries
+0x393e830 single 166 bytes, unwind equal, 9 fields, 0 switch entries
+0x3cc0bb0 maps 9346 bytes, unwind equal, 71 fields, 137 switch entries
+0x3cc87b0 entry 826 bytes, unwind equal, 18 fields, 0 switch entries
+0x3d2a730 names 1093 bytes, unwind equal, 27 fields, 13 switch entries
+0x452b0a0 entry 2603 bytes, unwind equal, 36 fields, 20 switch entries
+0x4555d80 entry 433 bytes, unwind equal, 5 fields, 0 switch entries
+0x46f31b0 names 93 bytes, unwind equal, 0 fields, 0 switch entries
+9 complete symbols, 25147 placed bytes, 263 fields, 320 switch entries.
+5 visitor pairs and 24 constructor helper pairs agree outside references.
+Saved compiler record replay
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records match this packet.
+0x2d9b800 maps 9346 bytes, unwind equal, 71 fields, 137 switch entries
+0x2e46010 units 1241 bytes, unwind equal, 26 fields, 13 switch entries
+0x393e830 single 166 bytes, unwind equal, 9 fields, 0 switch entries
+0x3cc0bb0 maps 9346 bytes, unwind equal, 71 fields, 137 switch entries
+0x3cc87b0 entry 826 bytes, unwind equal, 18 fields, 0 switch entries
+0x3d2a730 names 1093 bytes, unwind equal, 27 fields, 13 switch entries
+0x452b0a0 entry 2603 bytes, unwind equal, 36 fields, 20 switch entries
+0x4555d80 entry 433 bytes, unwind equal, 5 fields, 0 switch entries
+0x46f31b0 names 93 bytes, unwind equal, 0 fields, 0 switch entries
+9 complete symbols, 25147 placed bytes, 263 fields, 320 switch entries.
+5 visitor pairs and 24 constructor helper pairs agree outside references.
+Code, table, caller and frame controls
+test_changed_exception_table_with_new_digest (tests.test_foundation_vote_frames_115.VoteMapFrames.test_changed_exception_table_with_new_digest) ... ok
+test_constructor_call_cannot_be_redirected (tests.test_foundation_vote_frames_115.VoteMapFrames.test_constructor_call_cannot_be_redirected) ... ok
+test_constructor_exception_table_extent (tests.test_foundation_vote_frames_115.VoteMapFrames.test_constructor_exception_table_extent) ... ok
+test_copy_pairs (tests.test_foundation_vote_frames_115.VoteMapFrames.test_copy_pairs) ... ok
+test_different_section_placements_must_agree (tests.test_foundation_vote_frames_115.VoteMapFrames.test_different_section_placements_must_agree) ... ok
+test_full_ledger_and_prior_placements (tests.test_foundation_vote_frames_115.VoteMapFrames.test_full_ledger_and_prior_placements) ... ok
+test_jump_to_another_real_block (tests.test_foundation_vote_frames_115.VoteMapFrames.test_jump_to_another_real_block) ... ok
+test_loop_mismatch_and_retry_edges (tests.test_foundation_vote_frames_115.VoteMapFrames.test_loop_mismatch_and_retry_edges) ... ok
+test_original_padding_is_rejected (tests.test_foundation_vote_frames_115.VoteMapFrames.test_original_padding_is_rejected) ... ok
+test_subtable_base (tests.test_foundation_vote_frames_115.VoteMapFrames.test_subtable_base) ... ok
+test_tail_call_is_not_a_direct_call (tests.test_foundation_vote_frames_115.VoteMapFrames.test_tail_call_is_not_a_direct_call) ... ok
+test_wrong_search_closure (tests.test_foundation_vote_frames_115.VoteMapFrames.test_wrong_search_closure) ... ok
+test_wrong_target (tests.test_foundation_vote_frames_115.VoteMapFrames.test_wrong_target) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.672s
+
+OK

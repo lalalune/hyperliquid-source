@@ -97,7 +97,7 @@ fn order(price: u64, tif: TimeInForce) -> Order {
 }
 
 fn place(tif: TimeInForce) -> Step {
-    Step::Order(perp_ledger::batch(&[order(490_000_000, tif)], Grouping::Na, false).unwrap())
+    Step::Order(perp_ledger::batch(&[order(490_000_000, tif)], Grouping::Na, None).unwrap())
 }
 
 fn withdraw(time: u64) -> Step {

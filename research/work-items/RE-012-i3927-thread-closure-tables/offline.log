@@ -1,0 +1,89 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+Python 3.14.10
+
+running 1 test
+test ownership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+symbol _ZN4core3ptr64drop_in_place$LT$clients..boxed..$u7b$$u7b$closure$u7d$$u7d$$GT$17h782db9da9489dc09E
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+symbol _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h75eebfbf4cfb9714E
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+Fresh build matched, excluded artifact callback length 2630
+RE-012 #3927 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+8 launch sites 6 tables 192 raw-equal bytes
+0x64471a0 client
+  0x2a93c50 95 vs 95 equal outside fields
+  0x2a92960 137 vs 137 equal outside fields
+0x649dc38 artifact
+  0x4e52300 16 vs 16 equal outside fields
+  0x4e4cbb0 2506 vs 2795 unequal extent
+0x64b87e0 alerter
+  0x5a35f50 19 vs 14035 unequal extent
+0x64b8a00 driver
+  0x5a579d0 305 vs 276 unequal extent
+  0x5a34440 439 vs 3935 unequal extent
+0x64b8b18 saver
+  0x5a5a230 16 vs 16 equal outside fields
+  0x5a39630 524 vs 524 equal outside fields
+0x64b8df8 forward
+  0x5a5ba50 134 vs 123 unequal extent
+  0x5a35480 1796 vs 2760 unequal extent
+Rejected mutations {'byte': 192, 'moved': 11, 'omitted': 11, 'substituted': 11}
+
+[1/1] test_node_runtime_thread_closures_115.py
+test_rebuild_rejects_false_matches_and_altered_placements (test_node_runtime_thread_closures_115.RuntimeThreadClosures.test_rebuild_rejects_false_matches_and_altered_placements) ... ok
+test_replay (test_node_runtime_thread_closures_115.RuntimeThreadClosures.test_replay) ... ok
+test_shorter_and_longer_methods_are_not_counted (test_node_runtime_thread_closures_115.RuntimeThreadClosures.test_shorter_and_longer_methods_are_not_counted) ... ok
+test_two_callers_same_pair (test_node_runtime_thread_closures_115.RuntimeThreadClosures.test_two_callers_same_pair) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 22.303s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+counts: bytes 667769, different bytes in fields 0, filled rows 1993, rebuild equal to the target 853, recorded addresses 3487, rows 16441, rows without a type 1206, windows 853, windows without a finding 853
+types: 2 4763, 22 16, 23 8, 4 5485, 41 442, 42 3, 9 4518, None 1206
+reached: .bss 14, .data 308, .data.rel.ro 1708, .plt 672, .rodata 2409, .text 10967, import 339, thread-local 24
+global symbols: 103, at two addresses: none
+functions reached: 1992, without a window at the snapshot: 15 (64903 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 493, .data.rel.ro without a data window 10, .rodata with a data window 940
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed
+Exact data windows 114 of 125 bytes 4032 of 4384
+Missing data windows 0x6447230 0x64478b8 0x64478d8 0x6451ab8 0x6451ad8 0x64b8500 0x64b8580 0x64b8ac8 0x64b8c40 0x64b9188 0x64b91a8
+vtable	size	align	drop	drop_owner	method	method_window_or_owner
+0x64478b8	832	8	0x2a9fca0	node-runtime	0x2ad6560	component:node-runtime
+0x64478d8	832	8	0x2a9e0f0	node-runtime	0x2ad5980	component:node-runtime
+0x64b8500	2640	8	0x5a5c3f0	foundation/rust-core	0x5a5e290	component:node-runtime
+0x64b87e0	24	8	0		0x5a35f50	component:node-runtime
+0x64b8a00	184	8	0x5a579d0	node-runtime/rust-core	0x5a34440	component:node-runtime
+0x64b91a8	11648	8	0x5a5c610	foundation/rust-core	0x5a82670	component:node-runtime
+slot0	target	relocated_words_0_6	word7	word8	word9
+0x6449fb0	0x2b1df60	7	0x390	0x20	0x30	(word 7..9 relocated: [False, False, False])
+0x6449650	0x2b20040	7	0x88	0x20	0x30	(word 7..9 relocated: [False, False, False])

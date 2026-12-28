@@ -181,7 +181,7 @@ fn quorum<'a>(
 }
 
 pub(super) fn run(
-    mut config: GossipConfigInner,
+    config: GossipConfigInner,
     bind: Option<Ipv4Addr>,
     out: &Path,
     dry: bool,
@@ -253,7 +253,7 @@ pub(super) fn run(
         out,
         release.as_ref(),
         evm_limit,
-        |ip| search.from_root(&config, ip, bind),
+        |ip| search.for_state(&config, ip, bind),
         |mut req| {
             req.reply_limit = req.reply_limit.min(state_limit);
             exchange(req, &listeners)
@@ -261,14 +261,14 @@ pub(super) fn run(
         quorum(chain, curve, maps.as_ref()),
         std::thread::sleep,
     )?;
-    // The opt-in here covers state transfer. A follow-up live check
-    // starts with the original roots and no second referral allowance.
-    config.try_new_peers = false;
+    // INFERRED #115 RE-012-peer-ingress. Preserve the original roots
+    // for freshness and share one discovery budget across both searches.
     finish(
         snapshot,
         out,
         &config,
         &listeners,
+        search,
         next,
         &mut io::stdout().lock(),
     )
@@ -294,6 +294,7 @@ fn finish(
     out: &Path,
     config: &GossipConfigInner,
     listeners: &callbacks::Listeners,
+    search: super::discovery::Search,
     next: Option<(ChainName, u64, NonZeroU64)>,
     writer: &mut impl Write,
 ) -> io::Result<()> {
@@ -319,6 +320,7 @@ fn finish(
         None,
         super::Mode::Stream(Some(count)),
         listeners,
+        search,
         Some(super::Source::Native(Box::new(state))),
         None,
         writer,

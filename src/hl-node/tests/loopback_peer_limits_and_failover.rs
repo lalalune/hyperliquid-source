@@ -437,3 +437,66 @@ fn stalled_peer_does_not_delay_qc_follower_sync_from_healthy_peer() {
         "QC follower second poll stalled on in-flight silent peer: {second_elapsed:?}"
     );
 }
+
+#[test]
+fn gossip_records_the_remote_ip_before_receiving_any_greeting() {
+    use node115_staking::{
+        delegation::ActiveValidatorStake,
+        snapshot::{history::HistoryRows, membership::StakeRow},
+    };
+    use std::fs;
+
+    // A nonempty epoch selects the staked loopback listener. No block or
+    // validator signatures are needed for the pre-quorum reply.
+    let dir = Dir::new("gossip-accept");
+    let mut engine = dir.open();
+    let stake = ActiveValidatorStake {
+        epoch_min_stake: 7,
+        current_stake: 9,
+    };
+    let row = StakeRow {
+        limit: None,
+        active: [([1; 20], stake)].into(),
+    };
+    engine.epochs_mut().history.rows = HistoryRows::Ring([(0, row)].into());
+    let server = ip(77);
+    let client = ip(78);
+    let _relay = serve(server, &Arc::new(RwLock::new(engine))).unwrap();
+    let mut socket = framed(connect_from(client, server, 4001));
+
+    // The first write flushes even at the default hourly log cadence.
+    let hourly = dir.0.join("data/node_logs/gossip_connections/hourly");
+    let deadline = Instant::now() + Duration::from_secs(3);
+    let event = 'wait: loop {
+        for day in fs::read_dir(&hourly).unwrap() {
+            for path in fs::read_dir(day.unwrap().path()).unwrap() {
+                let data = fs::read_to_string(path.unwrap().path()).unwrap();
+                if let Some((line, _)) = data.split_once('\n') {
+                    let (_, event): (String, serde_json::Value) =
+                        serde_json::from_str(line).unwrap();
+                    break 'wait event;
+                }
+            }
+        }
+        assert!(
+            Instant::now() < deadline,
+            "no connection event before greeting"
+        );
+        thread::sleep(Duration::from_millis(10));
+    };
+    assert_eq!(
+        event,
+        serde_json::json!(["handle_stream_connection", client.to_string()])
+    );
+    socket
+        .send_bincode(TcpGreeting {
+            send_abci: true,
+            broadcast_group: BroadcastGroup::Default,
+            id: TcpId::Live,
+        })
+        .unwrap();
+    let reply = socket
+        .recv_limited_bincode::<AbciStreamGreeting>(4096)
+        .unwrap();
+    assert!(matches!(reply, AbciStreamGreeting::Kind2));
+}

@@ -66,9 +66,94 @@ Six controls must fail: a changed target digest, a changed opcode, a missing
 relocation, the 337-byte body in a 353-byte window, a wrong FDE end and the
 wrong provider. Output is in [validation.txt](validation.txt).
 
-## Limits
+## RE-010 #3914 follow-up on the five readers
 
-The providers are compared with each other, not with compiled Rust. `Holder` is
-a stand-in that gives the decoder several users. The crates that own the two
-copies are not identified. Unwind tables are not compared. The `l1-shared`
-identity gate stays false.
+The original two-window comparison above leaves unwind records, data and
+the compiled providers open. This follow-up adds the defining copy and two
+JSON wrappers at `0x2923da0` and `0x4227e90`. All addresses and results
+use the #115 digest at the top of this packet.
+
+### Compiler comparisons
+
+[providers.py](providers.py) checks the [control](provider-control.json.xz)
+and [second build](provider-typed.json.xz) against the ELF. Both reproduce
+1,553 fixed bytes in 1,685, with 1,557 raw equal. Each comparison accounts
+for 33 four-byte PC32, GOTPCREL or PLT32 fields, the five CIE/CFA records and
+15 LSDA sites using the existing reader comparator. The [13 data fields](provider-data.tsv)
+include three distinct addresses for the same ten-byte name, five panic
+literals and five location objects. The source path and line/column are
+explicit build inputs. Their agreement verifies placement, with no independent
+source-line inference. These references lacked compiler payloads in the
+component audit. No new function windows are counted.
+
+The [control](provider-control-calls.tsv) uses the original plain u64
+harness and the action-logic JSON harness. All five direct provider calls
+land on functions of different sizes from the compiled candidates. For
+the [second comparison](provider-typed-calls.tsv) the MessagePack build
+uses the [RE-008 newtype](../RE-008-node115-p02-nonce-set-provider/README.md),
+the downstream Holder users from this packet, 64 codegen units for the
+library and two for the binary. All three wrappers now reference matching
+3,627-byte provider bodies, including their compared unwind records.
+A 64-unit downstream probe had four extra trailing CFA padding bytes on
+the 353-byte wrapper. No padding bytes are masked here. The packages,
+versions and codegen partition are reproduction choices.
+
+The JSON build enables raw_value and unbounded_depth. Its provider candidates
+are 830, 994 and 1,041 bytes against the observed 829 and 868. The two
+calls stay unresolved. Each wrapper's panic helper matches at `0x1680e80`.
+Allocator and unwind import edges retain separate classifications. The
+142 relocation fields in the four matching helper destinations remain
+outside that fixed-byte comparison. Downstream ownership, full call/data
+closure and component identity remain open.
+
+### Static replay and independent source
+
+[decode.py](decode.py) interprets the wrappers and providers with the
+existing tracker harness and tools/x86_115.py. The runtime model supplies
+allocator, libc, Once and panic hooks, an initialized baseline CPU feature
+word at `0x6500098` and writable byte-search slots at `0x64fdc00/8`.
+MessagePack starts with an empty marker cache and depth 1,024. JSON
+starts at mode zero and depth 128. The harness compares the integer result
+tag or JSON niche, a contiguous head-zero ring and successful cursor.
+An ordering failure must reach the panic with the exact string, encoded
+length and location. It makes no error-payload, failure-cursor, allocation
+identity or unwinding claim.
+
+| Format | Copies | Inputs per copy per fill | Success | Error | Order failure |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MessagePack | 3 | 612 | 181 | 426 | 5 |
+| JSON | 2 | 37 | 16 | 18 | 3 |
+
+Both memory fills (5a and a5) give [identical observations](decode.tsv)
+within each format. The [3,820 traces](decode-paths.tsv) cover 102 distinct
+FDE starts. Five individual unsigned branch changes from JB to JBE admit
+a previously rejected duplicate. MessagePack probes include every isolated
+marker and every single byte following a one-element header, plus signed
+and unsigned integer boundaries, truncated payloads and the three binary
+length widths. Empty binary values yield an empty ring. Nonempty samples
+fail. Both formats finish parsing before checking strict order.
+
+The independent [MessagePack prefix reader](../../../src/l1-shared/src/nonce_set/msgpack.rs)
+returns an order error for the native panic. It bounds the count against
+the remaining bytes before growing its buffer. The [integration test](../../../src/l1-shared/tests/nonce_decode_115.rs)
+checks the existing node115-nonce-text reader against the same JSON results.
+The all-ones Array32 length and complete f32 rejection are additional
+source checks. Initial interpreter probes stopped at `0x3819a08` on f32
+conversion and `0x5d0e58b` on a JSON decimal diagnostic. Complete floats
+and JSON overflow diagnostics are excluded from the replay totals.
+
+### Reproduction from the repository root
+
+Use Bash, Python 3, rustc 1.95.0 and the locked offline dependencies. The
+build script preserves linker objects in the scratch directory. The two
+Python checks can also use the archived records alone. See the [offline log](provider-validation.log).
+
+```sh
+p=research/work-items/RE-010-node115-l1-shared-nonce-set-byte-matches
+d=$(mktemp -d "$PWD/work/nonce.XXXXXX")
+bash "$p/provider-build.sh" "$d"
+python3 -B "$p/providers.py"
+python3 -B "$p/decode.py"
+python3 -B -m unittest discover -v -s tests -p test_l1_shared_nonce_set_byte_matches_115.py
+cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml --target-dir "$d/rust"
+```

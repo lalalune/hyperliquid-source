@@ -1,0 +1,48 @@
+RE-001 #3906 and RE-002 #11364. Builds on 06c1fb2ac946d8b0bd1ce36119ba3d8274eb4d93, replay on 46c489db659161b0e0b488729d6d8f0694e11edc plus local changes.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0b1992762b427b444c7295ac60c7aa48bf55ab7767403535d2ae91510b65fbea  tests/test_foundation_log_writers_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+make doctor (excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make reproduce (excerpt)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify test catalogue-check (excerpt)
+Valid signature: artifacts/node/115/hl-node
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-log-writers/build.sh <scratch>/repeat (excerpt)
+    Finished `release` profile [optimized] target(s) in 31.80s
+    Finished `release` profile [optimized] target(s) in 2.11s
+    Finished `release` profile [optimized] target(s) in 23.85s
+    Finished `release` profile [optimized] target(s) in 2.59s
+    Finished `release` profile [optimized] target(s) in 0.38s
+    Finished `release` profile [optimized] target(s) in 31.42s
+test checks::compare_periods ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-log-writers/replay.py --objects <scratch>
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 6 bytes 5170
+placed fields 157 padding controls 2
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-log-writers/replay.py --objects <scratch>/repeat
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 6 bytes 5170
+placed fields 157 padding controls 2
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-log-writers/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matching bodies and unwind records 6 bytes 5170
+placed fields 157 padding controls 2
+python3 -B -m unittest -v tests/test_foundation_log_writers_115.py
+test_both_copies_and_logger_cleanup (tests.test_foundation_log_writers_115.LogWriters.test_both_copies_and_logger_cleanup) ... ok
+test_daily_return_buffer_and_slots (tests.test_foundation_log_writers_115.LogWriters.test_daily_return_buffer_and_slots) ... ok
+test_landing_ranges (tests.test_foundation_log_writers_115.LogWriters.test_landing_ranges) ... ok
+test_padding_cannot_be_dropped (tests.test_foundation_log_writers_115.LogWriters.test_padding_cannot_be_dropped) ... ok
+test_replay (tests.test_foundation_log_writers_115.LogWriters.test_replay) ... ok
+test_unplaced_fields (tests.test_foundation_log_writers_115.LogWriters.test_unplaced_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.921s
+
+OK

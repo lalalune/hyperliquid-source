@@ -1,0 +1,179 @@
+RE-012 #3927 Linux x86-64 node #115 request builder. Static checks only.
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Preflight and --write dbdb28e3b0ddecf39bb609691be512d055fe3d7a, recount and rebuild e25807286bc26e6847d7f6c81083dbe183493424, tests and final catalogue 06c1fb2ac946d8b0bd1ce36119ba3d8274eb4d93 with this change
+Linux 7.3.10-5-omarchy x86_64
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+GNU objdump (GNU Binutils) 2.47
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+  "captured_binaries_executed": false
+}
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B research/work-items/RE-012-i3927-request-builder/verify.py --write
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x38d9c60 plain 633 raw equal 590 fixed equal 588 placed equal 636 unwind equal, 12 references, 12 calls from seven FDEs
+$ python3 -B research/work-items/RE-012-i3927-request-builder/verify.py
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x38d9c60 plain 633 raw equal 590 fixed equal 588 placed equal 636 unwind equal, 12 references, 12 calls from seven FDEs
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_node_runtime_request_builder_115.py test_node_runtime_builders_wave23_115.py test_node_runtime_rpc_reply_115.py test_node_runtime_function_inventory_115.py test_node_runtime_call_target_closure_115.py test_node_runtime_relocation_audit_115.py
+
+[1/6] test_node_runtime_builders_wave23_115.py
+test_changed_bytes_rejected (test_node_runtime_builders_wave23_115.NodeRuntimeBuildersWave23.test_changed_bytes_rejected) ... ok
+test_manifest (test_node_runtime_builders_wave23_115.NodeRuntimeBuildersWave23.test_manifest) ... ok
+test_numbers (test_node_runtime_builders_wave23_115.NodeRuntimeBuildersWave23.test_numbers) ... ok
+test_rederive (test_node_runtime_builders_wave23_115.NodeRuntimeBuildersWave23.test_rederive) ... ok
+test_registered_windows (test_node_runtime_builders_wave23_115.NodeRuntimeBuildersWave23.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.344s
+
+OK
+
+[2/6] test_node_runtime_call_target_closure_115.py
+tests/test_node_runtime_call_target_closure_115.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='<tmp>/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.rows = list(csv.DictReader((cls.out / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_node_runtime_call_target_closure_115.py:25: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.committed = list(csv.DictReader((PACKET / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_binary_columns_reproduce (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_objdump_decode_agrees (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 47.441s
+
+OK
+
+[3/6] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.879s
+
+OK
+
+[4/6] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 10.405s
+
+OK
+
+[5/6] test_node_runtime_request_builder_115.py
+test_all_calls_and_placed_bytes (test_node_runtime_request_builder_115.RequestBuilder.test_all_calls_and_placed_bytes) ... ok
+test_every_field_and_call_identity (test_node_runtime_request_builder_115.RequestBuilder.test_every_field_and_call_identity) ... ok
+test_expiry_and_unwind (test_node_runtime_request_builder_115.RequestBuilder.test_expiry_and_unwind) ... ok
+test_plain_build_and_unknown_ir (test_node_runtime_request_builder_115.RequestBuilder.test_plain_build_and_unknown_ir) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.319s
+
+OK
+
+[6/6] test_node_runtime_rpc_reply_115.py
+test_all_schedules (test_node_runtime_rpc_reply_115.ReplyTests.test_all_schedules) ... ok
+test_boundaries_and_relocations (test_node_runtime_rpc_reply_115.ReplyTests.test_boundaries_and_relocations) ... ok
+test_missing_unwind_region (test_node_runtime_rpc_reply_115.ReplyTests.test_missing_unwind_region) ... ok
+test_target_boundaries_change_when_mutated (test_node_runtime_rpc_reply_115.ReplyTests.test_target_boundaries_change_when_mutated) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.945s
+
+OK
+
+Isolated unittest discovery: 6 files attempted; 0 failed.
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

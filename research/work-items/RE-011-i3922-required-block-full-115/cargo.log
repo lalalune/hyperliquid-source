@@ -1,0 +1,168 @@
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml --test block_full_required_115
+running 3 tests
+test invalid_selector_precedes_missing_or_malformed_full ... ok
+test second_argument_positions_use_the_raw_bytes_after_each_comma ... ok
+test positional_block_requests_replay_recorded_flags_and_whole_refusals ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml --no-fail-fast
+     Running unittests src/lib.rs ($CARGO_TARGET_DIR/debug/deps/evm_rpc-ba647a797a9cc8d8)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/account_address_array.rs ($CARGO_TARGET_DIR/debug/deps/account_address_array-718a3dd3c936ab9a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/account_read_missing_params.rs ($CARGO_TARGET_DIR/debug/deps/account_read_missing_params-47905e210dc73d86)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/account_read_null_block.rs ($CARGO_TARGET_DIR/debug/deps/account_read_null_block-e05300a9362db704)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/account_reads_named_params.rs ($CARGO_TARGET_DIR/debug/deps/account_reads_named_params-63810b7c910f6a44)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/base_fee_params_native.rs ($CARGO_TARGET_DIR/debug/deps/base_fee_params_native-8dc79428f7574823)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/basic_rpc_future_block.rs ($CARGO_TARGET_DIR/debug/deps/basic_rpc_future_block-99cd32215576fd23)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs ($CARGO_TARGET_DIR/debug/deps/behavior_emulation_115-aacfb872b0c39cb0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/block_argument_is_only_decoded.rs ($CARGO_TARGET_DIR/debug/deps/block_argument_is_only_decoded-7008d9b50becc906)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/block_array_commas.rs ($CARGO_TARGET_DIR/debug/deps/block_array_commas-99f8b8e9bf5df2b8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/block_by_hash_array_115.rs ($CARGO_TARGET_DIR/debug/deps/block_by_hash_array_115-16435df3c358c296)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/block_constant_header_fields.rs ($CARGO_TARGET_DIR/debug/deps/block_constant_header_fields-c41581dc3d5aa6c8)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_full_required_115.rs ($CARGO_TARGET_DIR/debug/deps/block_full_required_115-5a983ad66837ea32)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/block_hash_missing_115.rs ($CARGO_TARGET_DIR/debug/deps/block_hash_missing_115-41201fd07531295c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/block_id_object_array_hash.rs ($CARGO_TARGET_DIR/debug/deps/block_id_object_array_hash-ed7c334416ade604)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_id_text.rs ($CARGO_TARGET_DIR/debug/deps/block_id_text-e4748a5de9eb1b7f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_named_params.rs ($CARGO_TARGET_DIR/debug/deps/block_named_params-dd1f119e3ef5e710)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_number_missing_115.rs ($CARGO_TARGET_DIR/debug/deps/block_number_missing_115-4b1db979edd447ed)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_number_siblings_115.rs ($CARGO_TARGET_DIR/debug/deps/block_number_siblings_115-fa580a3643fc7ae2)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/block_query.rs ($CARGO_TARGET_DIR/debug/deps/block_query-120a09e76a758bce)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_read.rs ($CARGO_TARGET_DIR/debug/deps/block_read-4739bd19ea965213)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/block_receipts_block_id_object.rs ($CARGO_TARGET_DIR/debug/deps/block_receipts_block_id_object-076d82b57facde82)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/block_receipts_named_params.rs ($CARGO_TARGET_DIR/debug/deps/block_receipts_named_params-7f6a08d023bbc02c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_tx_locator.rs ($CARGO_TARGET_DIR/debug/deps/block_tx_locator-408a10e31bb4dfc1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/call_data_input_duplicate.rs ($CARGO_TARGET_DIR/debug/deps/call_data_input_duplicate-3b819ae83bca5fe6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/call_named_params.rs ($CARGO_TARGET_DIR/debug/deps/call_named_params-a178780acb67248e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/call_request_access_list_115.rs ($CARGO_TARGET_DIR/debug/deps/call_request_access_list_115-2131a810e0a00753)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/call_request_authorization_list.rs ($CARGO_TARGET_DIR/debug/deps/call_request_authorization_list-0db57533303b7409)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/call_request_duplicate_fields.rs ($CARGO_TARGET_DIR/debug/deps/call_request_duplicate_fields-26aecff624534694)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/call_request_tx_fields.rs ($CARGO_TARGET_DIR/debug/deps/call_request_tx_fields-aa4c9f057f8130b8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/call_request_typed_fields_115.rs ($CARGO_TARGET_DIR/debug/deps/call_request_typed_fields_115-079abc517d66f5a8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+     Running tests/estimate_gas_block_param.rs ($CARGO_TARGET_DIR/debug/deps/estimate_gas_block_param-26f9f9ec18ea2316)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/estimate_gas_intrinsic.rs ($CARGO_TARGET_DIR/debug/deps/estimate_gas_intrinsic-12f14132d2f36e96)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/eth_call_data_input_alias.rs ($CARGO_TARGET_DIR/debug/deps/eth_call_data_input_alias-2aa1db888e8adf1a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/eth_call_override_code_7702.rs ($CARGO_TARGET_DIR/debug/deps/eth_call_override_code_7702-81e0a8016358b363)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/eth_call_override_repeated_account.rs ($CARGO_TARGET_DIR/debug/deps/eth_call_override_repeated_account-218ceb63e4e22384)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/eth_call_override_state_diff.rs ($CARGO_TARGET_DIR/debug/deps/eth_call_override_state_diff-67c85e7f1d8f0dcb)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/eth_call_overrides_params.rs ($CARGO_TARGET_DIR/debug/deps/eth_call_overrides_params-3273e37529c4ddbc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/fee_history_block_native.rs ($CARGO_TARGET_DIR/debug/deps/fee_history_block_native-f62143cdec62be78)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.97s
+     Running tests/fee_history_future_native.rs ($CARGO_TARGET_DIR/debug/deps/fee_history_future_native-f76644443220e54c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/fee_history_handler.rs ($CARGO_TARGET_DIR/debug/deps/fee_history_handler-52bb4590541295a2)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/fee_history_native.rs ($CARGO_TARGET_DIR/debug/deps/fee_history_native-5d5732b76b773687)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/fee_history_result.rs ($CARGO_TARGET_DIR/debug/deps/fee_history_result-d30fbde436e17696)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_zero_count.rs ($CARGO_TARGET_DIR/debug/deps/fee_history_zero_count-fab62aa3de9301da)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/forward_params.rs ($CARGO_TARGET_DIR/debug/deps/forward_params-2019d0c59d179b26)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/forward_response.rs ($CARGO_TARGET_DIR/debug/deps/forward_response-8d99be08bbbfdfc3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/get_logs_block_hash_array.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_block_hash_array-48414e70b4c9df12)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/get_logs_duplicate_filter_field.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_duplicate_filter_field-14534653f5b3cc5b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/get_logs_filter_fixed_bytes_array.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_filter_fixed_bytes_array-92932eeab9fc82fd)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/get_logs_limits_115.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_limits_115-939f7fff669151d4)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+     Running tests/get_logs_named_params.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_named_params-d698bcec57a58392)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/get_logs_null_wildcard_entries.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_null_wildcard_entries-cae7a516a63ab783)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests/get_logs_receipt_locators.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_receipt_locators-fbf9720b685a1f5a)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/get_logs_scan_115.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_scan_115-a088efc590534f27)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+     Running tests/get_logs_topics_null.rs ($CARGO_TARGET_DIR/debug/deps/get_logs_topics_null-6262e8bd56c12b51)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handlers_and_routing.rs ($CARGO_TARGET_DIR/debug/deps/handlers_and_routing-6ac7163b54f05975)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/hex_u64_strict.rs ($CARGO_TARGET_DIR/debug/deps/hex_u64_strict-ef6646aa596aa66b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/integration.rs ($CARGO_TARGET_DIR/debug/deps/integration-6337d67d0a1ce1cc)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/json_string_rfc8259.rs ($CARGO_TARGET_DIR/debug/deps/json_string_rfc8259-d3ab9b99cea7daaa)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/log_json_115.rs ($CARGO_TARGET_DIR/debug/deps/log_json_115-36b92b8530cbd1ea)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/param_sequence_leading_whitespace.rs ($CARGO_TARGET_DIR/debug/deps/param_sequence_leading_whitespace-5ec0d1e365e83d7e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/permit_refresh.rs ($CARGO_TARGET_DIR/debug/deps/permit_refresh-b3ecdb4b0095313c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_block_read_115.rs ($CARGO_TARGET_DIR/debug/deps/receipt_block_read_115-d3a3a265fd9b242b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/receipt_effective_price_115.rs ($CARGO_TARGET_DIR/debug/deps/receipt_effective_price_115-59edda93b04aeb3b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/receipt_logs_115.rs ($CARGO_TARGET_DIR/debug/deps/receipt_logs_115-47fba0b299090f1c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/registration.rs ($CARGO_TARGET_DIR/debug/deps/registration-5c17ea556dafae14)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/request_admission_115.rs ($CARGO_TARGET_DIR/debug/deps/request_admission_115-89abe0337cfe833c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_future.rs ($CARGO_TARGET_DIR/debug/deps/request_future-9dd2301bd02277cc)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/request_poll.rs ($CARGO_TARGET_DIR/debug/deps/request_poll-9eb3cc410ab94d0c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/send_raw_null_params.rs ($CARGO_TARGET_DIR/debug/deps/send_raw_null_params-650ea5ffee3408bb)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/shared_tip_115.rs ($CARGO_TARGET_DIR/debug/deps/shared_tip_115-e8bd16e71587f63d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/storage_slot_empty_text.rs ($CARGO_TARGET_DIR/debug/deps/storage_slot_empty_text-b849ee4a6392fb99)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/system_tx_builder_115.rs ($CARGO_TARGET_DIR/debug/deps/system_tx_builder_115-66ac9b61398f2b12)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/transaction.rs ($CARGO_TARGET_DIR/debug/deps/transaction-ee8e84d0a19bafa7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/tx_by_block_hash_array_115.rs ($CARGO_TARGET_DIR/debug/deps/tx_by_block_hash_array_115-2155df7554050b42)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/tx_by_block_named_params.rs ($CARGO_TARGET_DIR/debug/deps/tx_by_block_named_params-93d19dbd054d80bc)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/tx_index_text_115.rs ($CARGO_TARGET_DIR/debug/deps/tx_index_text_115-17ffac42fd5dec29)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/using_big_blocks_named_params.rs ($CARGO_TARGET_DIR/debug/deps/using_big_blocks_named_params-7453586aeaf7ba8d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests evm_rpc
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

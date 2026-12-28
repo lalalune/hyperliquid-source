@@ -1,0 +1,428 @@
+{
+ "node115_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "witnesses": {
+  "timeout": {
+   "collector": "0x2351d60",
+   "iterator_drop": "0x2480500",
+   "timeout_drop": "0x2313be0",
+   "slice_drop": "0x24acd80",
+   "steps_examined": 209,
+   "leaf_candidates": {
+    "224": [
+     "0x244f590"
+    ],
+    "72": [
+     "0x2448aa0",
+     "0x51dda90"
+    ]
+   }
+  },
+  "fold": {
+   "owner": "0x2e098e0",
+   "clock_second_cleanup": [
+    [
+     "0x2e09bb5",
+     "0x2e09c09",
+     "0x2e10d82"
+    ],
+    [
+     "0x2e0a03b",
+     "0x2e0a08f",
+     "0x2e10d6a"
+    ]
+   ],
+   "inline_peer": [
+    "0x5a70c38",
+    "0x5a70c9e"
+   ],
+   "opaque_extent": 636
+  }
+ },
+ "placed_sha256": "c887b7b07fd08beb740e9fa9b50b0915411cd07d5bb4ca6921f64c44bc322014",
+ "bodies": [
+  {
+   "va": "0x294af20",
+   "source": "research/work-items/RE-008-node115-jail-actions-fold/bodies.bin",
+   "length": 519,
+   "source_sha256": "859d68daffe4b8573ed6b77596629dafa4f545f4ebfc5f57b1b7d9eea0b3548c",
+   "placed_sha256": "74b59319c55c3b1bca1cac4ad0f0756fd3ad1fe10db2e8cc92e8604a5cfad053",
+   "fields": [
+    {
+     "offset": 283,
+     "opcode": "ff15",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvCs5IoNXOujUw6_2up10next_nonce",
+     "original": "00000000",
+     "assigned": "295ab903",
+     "destination": "0x64e0a68",
+     "referent": "0x15064f0",
+     "derivation": "clock registry + three block producers",
+     "wrong_destination": "0x64e6c60",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       283,
+       284
+      ]
+     }
+    },
+    {
+     "offset": 388,
+     "opcode": "ff15",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvCs5IoNXOujUw6_2up4sign",
+     "original": "00000000",
+     "assigned": "b8bbb903",
+     "destination": "0x64e6c60",
+     "referent": "0x38d9c60",
+     "derivation": "second call of three block producers",
+     "wrong_destination": "0x64e0a68",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       388,
+       389
+      ]
+     }
+    },
+    {
+     "offset": 405,
+     "opcode": "ff15",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "original": "00000000",
+     "assigned": "4f44b903",
+     "destination": "0x64df508",
+     "referent": "memcpy",
+     "derivation": "memcpy GLOB_DAT",
+     "wrong_destination": "0x64dfb50",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       405,
+       406
+      ]
+     }
+    },
+    {
+     "offset": 480,
+     "opcode": "e8",
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs5IoNXOujUw6_2up6ActionECs6e69orirSf2_4fold.llvm.2794219880352629989",
+     "original": "00000000",
+     "assigned": "ecc3fa00",
+     "destination": "0x38f74f0",
+     "referent": "0x38f74f0",
+     "derivation": "Action drop + two LSDA cleanup calls",
+     "wrong_destination": "0x244f590",
+     "checks": {
+      "original_differences": 3,
+      "placed_differences": 0,
+      "wrong_differences": [
+       480,
+       481,
+       482,
+       483
+      ]
+     }
+    },
+    {
+     "offset": 488,
+     "opcode": "ff15",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "original": "00000000",
+     "assigned": "b443b903",
+     "destination": "0x64df4c0",
+     "referent": "0x1680cab",
+     "derivation": "core name + collector unwind",
+     "wrong_destination": "0x64e0a68",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       488,
+       489
+      ]
+     }
+    },
+    {
+     "offset": 515,
+     "opcode": "e8",
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "original": "00000000",
+     "assigned": "2959aa03",
+     "destination": "0x63f0a50",
+     "referent": "0x63f0a50",
+     "derivation": "JUMP_SLOT to PLT + collector unwind",
+     "wrong_destination": "0x38f74f0",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       515,
+       516,
+       517,
+       518
+      ]
+     }
+    }
+   ],
+   "target_sha256": "74b59319c55c3b1bca1cac4ad0f0756fd3ad1fe10db2e8cc92e8604a5cfad053",
+   "original_differences": [
+    283,
+    284,
+    285,
+    286,
+    388,
+    389,
+    390,
+    391,
+    405,
+    406,
+    407,
+    408,
+    480,
+    481,
+    482,
+    488,
+    489,
+    490,
+    491,
+    515,
+    516,
+    517,
+    518
+   ],
+   "placed_differences": [],
+   "placed_offset": 0
+  },
+  {
+   "va": "0x294bd80",
+   "source": "research/work-items/RE-008-node115-consensus-timeout-search/bodies.bin",
+   "length": 782,
+   "source_sha256": "cd281a5e74f305a1565ee8430e8654a4b4cf1e58d3017baac7cade28f8a4202b",
+   "placed_sha256": "d532b896cca74a049bfa3de76a01ecdcdd66a5514e475a7d4663a4689fcc0cf6",
+   "fields": [
+    {
+     "offset": 52,
+     "opcode": "488b2d",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "original": "00000000",
+     "assigned": "5037b903",
+     "destination": "0x64df508",
+     "referent": "memcpy",
+     "derivation": "memcpy GLOB_DAT",
+     "wrong_destination": "0x64dfb50",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       52,
+       53
+      ]
+     }
+    },
+    {
+     "offset": 188,
+     "opcode": "e8",
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtCsi96vJzp2MNY_3tmo8timeouts7TimeoutE10dying_nextB1h_.llvm.17787360784691690959",
+     "original": "00000000",
+     "assigned": "5037b0ff",
+     "destination": "0x244f590",
+     "referent": "0x244f590",
+     "derivation": "IntoIter drop x2 + 224-byte value",
+     "wrong_destination": "0x2448aa0",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       188,
+       189,
+       190
+      ]
+     }
+    },
+    {
+     "offset": 376,
+     "opcode": "ff15",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "original": "00000000",
+     "assigned": "543cb903",
+     "destination": "0x64dfb50",
+     "referent": "memcmp",
+     "derivation": "memcmp GLOB_DAT",
+     "wrong_destination": "0x64df508",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       376,
+       377
+      ]
+     }
+    },
+    {
+     "offset": 490,
+     "opcode": "488b2d",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "original": "00000000",
+     "assigned": "9a35b903",
+     "destination": "0x64df508",
+     "referent": "memcpy",
+     "derivation": "memcpy GLOB_DAT",
+     "wrong_destination": "0x64dfb50",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       490,
+       491
+      ]
+     }
+    },
+    {
+     "offset": 587,
+     "opcode": "488b2d",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "original": "00000000",
+     "assigned": "3935b903",
+     "destination": "0x64df508",
+     "referent": "memcpy",
+     "derivation": "memcpy GLOB_DAT",
+     "wrong_destination": "0x64dfb50",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       587,
+       588
+      ]
+     }
+    },
+    {
+     "offset": 613,
+     "opcode": "ff15",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "original": "00000000",
+     "assigned": "b734b903",
+     "destination": "0x64df4a0",
+     "referent": "0x635de30",
+     "derivation": "jemalloc name + Timeout release",
+     "wrong_destination": "0x64df508",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       613,
+       614
+      ]
+     }
+    },
+    {
+     "offset": 695,
+     "opcode": "e8",
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_Ayj9_E10dying_nextCsi96vJzp2MNY_3tmo.llvm.17787360784691690959",
+     "original": "00000000",
+     "assigned": "65caafff",
+     "destination": "0x2448aa0",
+     "referent": "0x2448aa0",
+     "derivation": "Timeout and pair-slice drops + 72-byte value",
+     "wrong_destination": "0x51dda90",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       695,
+       696,
+       697,
+       698
+      ]
+     }
+    },
+    {
+     "offset": 744,
+     "opcode": "ff15",
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "original": "00000000",
+     "assigned": "9c34b903",
+     "destination": "0x64df508",
+     "referent": "memcpy",
+     "derivation": "memcpy GLOB_DAT",
+     "wrong_destination": "0x64dfb50",
+     "checks": {
+      "original_differences": 4,
+      "placed_differences": 0,
+      "wrong_differences": [
+       744,
+       745
+      ]
+     }
+    }
+   ],
+   "target_sha256": "d532b896cca74a049bfa3de76a01ecdcdd66a5514e475a7d4663a4689fcc0cf6",
+   "original_differences": [
+    52,
+    53,
+    54,
+    55,
+    188,
+    189,
+    190,
+    191,
+    376,
+    377,
+    378,
+    379,
+    490,
+    491,
+    492,
+    493,
+    587,
+    588,
+    589,
+    590,
+    613,
+    614,
+    615,
+    616,
+    695,
+    696,
+    697,
+    698,
+    744,
+    745,
+    746,
+    747
+   ],
+   "placed_differences": [],
+   "placed_offset": 519
+  }
+ ]
+}

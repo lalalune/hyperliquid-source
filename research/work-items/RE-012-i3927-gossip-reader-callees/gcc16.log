@@ -1,0 +1,199 @@
+RE-012 #3927. Static comparison, Linux x86-64 node #115
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 6c277ee3654a794b49e8fb824c414be9207ea4d0 with this change. Selected offline output.
+Four linked probes and the captured node were parsed only. Rust formatter tests ran.
+Local vendor cfg and unused field warnings omitted.
+Linux 7.3.10-5-omarchy x86_64
+Python 3.12.11
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (GCC) 16.2.1 20260810
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+First replay of PR da82b4a0939a497eafa3525390084f3f62fb6a6b on b9e1f08c4c0 with the map quorum change with Python 3.14.10
+$ bash research/work-items/RE-012-i3927-gossip-reader-callees/replay.sh
+gossip-rpc 46 pairs 95 references 22 external allocator references
+gains 1293 bytes 1130 raw 1081 fixed
+nv-reader 44 pairs 68 references 6 external allocator references
+gains 416 bytes 383 raw 372 fixed
+ValueError: different direct.tsv
+Python 3.12.11 diagnostic on eebf825f710 logged both comparison tables before verification
+gains 1293 bytes 1130 raw 1081 fixed
+gains 416 bytes 383 raw 372 fixed
+ValueError: different direct.tsv
+Both complete local tables are saved in gcc16-direct.tsv and gcc16-nested.tsv.
+Python 3.12.11 final replay
+$ bash research/work-items/RE-012-i3927-gossip-reader-callees/replay.sh
+test all_seven_messages ... ok
+test error_from_writer_reaches_the_caller ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+two wrong Rust formatters rejected
+gossip-rpc 46 pairs 95 references 22 external allocator references
+31 -> 36 equal outside fields
+gains 1293 bytes 1130 raw 1081 fixed
+1081 fixed byte changes and exchanged task+2454 / task+3201 reference rejected
+seven switch permutations and 199 corrupted text bytes rejected
+18 nested pairs 36 references
+nv-reader 44 pairs 68 references 6 external allocator references
+35 -> 36 equal outside fields
+gains 416 bytes 383 raw 372 fixed
+372 fixed byte changes and exchanged reader+2298 / reader+457 reference rejected
+8 nested pairs 22 references
+direct.tsv 4487e5f760ad3342d95edab6506aff48a607f0549d4e839cd6a900aa28e17c1e
+nested.tsv 282e44c6ba9a97776a7c7ac2912e905cd5ff30086c7ee7dfddd4fb20383c0928
+Field comparison and pair controls run from the packet
+python3.12 -B - <<'PY'
+from pathlib import Path
+from verify import check_tables,manifest
+manifest()
+def pair(prefix):
+ return tuple(Path(prefix+f).read_bytes() for f in ("direct.tsv","nested.tsv"))
+a,b=pair(""),pair("gcc16-")
+check_tables(*a)
+check_tables(*b)
+for name,initial,second in zip(("direct","nested"),a,b,strict=True):
+ header=initial.splitlines()[0].split(b'\t')
+ changes=0
+ for x,y in zip(initial.splitlines(),second.splitlines(),strict=True):
+  for h,u,v in zip(header,x.split(b'\t'),y.split(b'\t'),strict=True):
+   if u!=v:
+    assert h in (b'raw',b'old_raw') and u.isdigit() and v.isdigit()
+    changes+=1
+ print(name,changes,"changed raw counts, all other cells identical")
+def reject(*pair):
+ try: check_tables(*pair)
+ except ValueError: return
+ raise AssertionError
+reject(a[0],b[1])
+reject(b[0],a[1])
+for direct,nested in (a,b):
+ for col in (b"raw",b"fixed_equal",b"unwind"):
+  lines=direct.splitlines(keepends=True)
+  at=lines[0].split(b"\t").index(col)
+  values=lines[1].split(b"\t")
+  values[at]=b"x"
+  lines[1]=b"\t".join(values)
+  reject(b"".join(lines),nested)
+ reject(direct,nested[:-1])
+print("2 complete pairs accepted, 2 mixed pairs and 8 altered pairs rejected")
+PY
+direct 30 changed raw counts, all other cells identical
+nested 1 changed raw counts, all other cells identical
+2 complete pairs accepted, 2 mixed pairs and 8 altered pairs rejected
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+}
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_storage_i3910_dec25_gossip_rpc_115.py test_storage_i3910_dec25_nv_reader_115.py test_node_runtime_rpc_reply_115.py test_node115_listen_bind_current.py test_node_runtime_listener_bind_polls_115.py test_node115_listen_bind_delay.py
+
+[1/6] test_node115_listen_bind_current.py
+test_each_saved_source_copy_is_bound_to_its_own_offset (test_node115_listen_bind_current.ListenBindCurrentTests.test_each_saved_source_copy_is_bound_to_its_own_offset) ... ok
+test_registry_retains_both_extent_mismatch_records (test_node115_listen_bind_current.ListenBindCurrentTests.test_registry_retains_both_extent_mismatch_records) ... ok
+test_saved_output_corruption_controls (test_node115_listen_bind_current.ListenBindCurrentTests.test_saved_output_corruption_controls) ... ok
+test_target_and_source_extents_remain_distinct (test_node115_listen_bind_current.ListenBindCurrentTests.test_target_and_source_extents_remain_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK
+
+[2/6] test_node115_listen_bind_delay.py
+test_complete_images (test_node115_listen_bind_delay.DelayPolls.test_complete_images) ... ok
+test_location_copies (test_node115_listen_bind_delay.DelayPolls.test_location_copies) ... ok
+test_measured_bodies_are_not_predictors (test_node115_listen_bind_delay.DelayPolls.test_measured_bodies_are_not_predictors) ... ok
+test_one_bit_changes_fail (test_node115_listen_bind_delay.DelayPolls.test_one_bit_changes_fail) ... ok
+test_other_compilation_units_fail (test_node115_listen_bind_delay.DelayPolls.test_other_compilation_units_fail) ... ok
+test_shifted_operands_fail (test_node115_listen_bind_delay.DelayPolls.test_shifted_operands_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.022s
+
+OK
+
+[3/6] test_node_runtime_listener_bind_polls_115.py
+test_capacity_predicates (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_capacity_predicates) ... ok
+test_mutated_compiler_records (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_mutated_compiler_records) ... ok
+test_placements_and_resume_cases (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_placements_and_resume_cases) ... ok
+test_redirected_slot_and_merged_symbols (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_redirected_slot_and_merged_symbols) ... ok
+test_reordering_preserves_uses_and_predecessors (test_node_runtime_listener_bind_polls_115.ListenerBindPolls.test_reordering_preserves_uses_and_predecessors) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.594s
+
+OK
+
+[4/6] test_node_runtime_rpc_reply_115.py
+test_all_schedules (test_node_runtime_rpc_reply_115.ReplyTests.test_all_schedules) ... ok
+test_boundaries_and_relocations (test_node_runtime_rpc_reply_115.ReplyTests.test_boundaries_and_relocations) ... ok
+test_missing_unwind_region (test_node_runtime_rpc_reply_115.ReplyTests.test_missing_unwind_region) ... ok
+test_target_boundaries_change_when_mutated (test_node_runtime_rpc_reply_115.ReplyTests.test_target_boundaries_change_when_mutated) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.860s
+
+OK
+
+[5/6] test_storage_i3910_dec25_gossip_rpc_115.py
+test_changed_body_is_rejected (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_changed_body_is_rejected) ... ok
+test_changed_literal_and_case_are_rejected (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_changed_literal_and_case_are_rejected) ... ok
+test_lockfile_has_no_registry_entry (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_lockfile_has_no_registry_entry) ... ok
+test_window_matches_and_controls_reject (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_window_matches_and_controls_reject) ... ok
+test_wrong_known_callee_is_rejected (test_storage_i3910_dec25_gossip_rpc_115.StorageDec25GossipRpc.test_wrong_known_callee_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.630s
+
+OK
+
+[6/6] test_storage_i3910_dec25_nv_reader_115.py
+test_changed_body_is_rejected (test_storage_i3910_dec25_nv_reader_115.StorageDec25NvReader.test_changed_body_is_rejected) ... ok
+test_changed_literal_and_case_are_rejected (test_storage_i3910_dec25_nv_reader_115.StorageDec25NvReader.test_changed_literal_and_case_are_rejected) ... ok
+test_lockfile_has_no_registry_entry (test_storage_i3910_dec25_nv_reader_115.StorageDec25NvReader.test_lockfile_has_no_registry_entry) ... ok
+test_window_matches_and_controls_reject (test_storage_i3910_dec25_nv_reader_115.StorageDec25NvReader.test_window_matches_and_controls_reject) ... ok
+test_wrong_known_callee_is_rejected (test_storage_i3910_dec25_nv_reader_115.StorageDec25NvReader.test_wrong_known_callee_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.069s
+
+OK
+
+Isolated unittest discovery: 6 files attempted; 0 failed.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Stale catalogue: docs/assets/research-progress.svg; run make catalogue
+make: *** [Makefile:39: catalogue-check] Error 1
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+After fast-forward to 1f12ddccd0c44c121fe2f5d9aca7d413fc0c5d9f including regenerated work item counts
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

@@ -12,7 +12,7 @@
 //! `RE-010-i3925-vaults-isolated-whole-calls`). The children of a cancelled order
 //! go with it (`RE-010-i3925-vaults-linked-whole-calls`), including stored
 //! trigger children. A surviving trigger peer loses its link.
-//! No vault is the parent of another one.
+//! The equity queries walk the direct children of a parent (RE-010-i3925-vaults-parent-equity).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -121,7 +121,8 @@ struct VaultBook<'a> {
 /// The checkpoint keeps the child IDs on the resting parent and peer IDs on
 /// triggers. Check both ends before releasing any margin. A peer outside
 /// the subtree survives without the link (RE-010-i3925-vaults-trigger-peer).
-/// The market for a client ID cannot be recovered from the trigger row.
+/// The parent belongs to this market. Its stored children use the same
+/// book's client-ID tracker (RE-010-i3925-vaults-trigger-client).
 fn stored_children(book: &Book, triggers: &TriggerBook, user: &Address, oid: u64) -> Option<BTreeSet<u64>> {
     let (mut pending, mut seen) = (vec![oid], BTreeSet::new());
     let mut stored = BTreeSet::new();
@@ -141,7 +142,7 @@ fn stored_children(book: &Book, triggers: &TriggerBook, user: &Address, oid: u64
             pending.extend(&order.child_oids);
         } else {
             let trigger = triggers.get(id)?;
-            if &trigger.user != user || trigger.cloid.is_some() {
+            if &trigger.user != user {
                 return None;
             }
             stored.insert(id);
@@ -178,6 +179,12 @@ impl VaultBook<'_> {
         if cancelled.is_some() {
             for &id in &stored {
                 let child = self.triggers.cancel(&self.vault, id).ok_or("missing trigger child")?;
+                if let Some(cloid) = child.cloid {
+                    // A later order can own this ID. Removing the newer
+                    // mapping never reinstates the older one.
+                    let book = self.venue.ex.perp_books.get_mut(&asset).ok_or("missing vault order book")?;
+                    book.untrack_cloid(self.vault, cloid, id);
+                }
                 if let Some(peer) = child.peer_oid.filter(|oid| !stored.contains(oid)) {
                     let mut survivor = self.triggers.get(peer).ok_or("missing trigger peer")?.clone();
                     survivor.peer_oid = None;
@@ -351,6 +358,8 @@ impl Vaults {
         let mut who = BTreeSet::from([user, vault]);
         if let Some(row) = self.rows.get(&vault) {
             who.insert(row.leader);
+            who.insert(row.address);
+            who.extend(row.children.iter().copied());
             who.extend(row.entries.keys());
         }
         if let Some(routes) = &venue.live.vaults().fee_routes {
@@ -472,6 +481,38 @@ fn at((days, (seconds, nanos)): Time) -> Result<Moment, String> {
 }
 
 impl Vaults {
+    /// The original local row implied a normal vault with its key as the
+    /// stored address. Preserve those bytes and append only exceptions at
+    /// the end of the ledger, after the existing sections.
+    pub(crate) fn encode_relationships(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        let rows: Vec<_> = self.rows.iter().filter_map(|(&key, row)| {
+            if key == row.address && row.mode == 0 && row.children.is_empty() && !row.borrow_lend_enabled {
+                return None;
+            }
+            let children: Vec<_> = row.children.iter().copied().collect();
+            Some((key, (row.address, (row.mode, (children, row.borrow_lend_enabled)))))
+        }).collect();
+        put(&mut out, rows);
+        out
+    }
+
+    pub(crate) fn decode_relationships(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        type Relationship = (Address, (Address, (u32, (Vec<Address>, bool))));
+        for (key, (address, (mode, (children, lending)))) in take::<Vec<Relationship>>(input)? {
+            if mode > 2 || (mode != 2 && !children.is_empty()) {
+                return Err("invalid vault relationship".into());
+            }
+            let row = self.rows.get_mut(&key).ok_or("relationship without a vault")?;
+            row.address = address;
+            row.mode = mode;
+            row.children = children.into_iter().collect();
+            row.borrow_lend_enabled = lending;
+        }
+        // The ledger re-encodes to reject repeated and unsorted keys.
+        Ok(())
+    }
+
     /// Only zeros if there is nothing to store.
     pub(crate) fn encode(&self) -> Vec<u8> {
         let entry = |row: &DepositorRecord| {
@@ -521,7 +562,7 @@ impl Vaults {
 /// Weights are floats, so the comparison is that of the stored form.
 impl PartialEq for Vaults {
     fn eq(&self, other: &Self) -> bool {
-        self.encode() == other.encode()
+        self.encode() == other.encode() && self.encode_relationships() == other.encode_relationships()
     }
 }
 

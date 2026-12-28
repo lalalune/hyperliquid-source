@@ -125,7 +125,43 @@ def extract(obj, sec, pos, size):
     return [raw.hex(), fields]
 
 
-def compile_case(root, order=True, outline=None):
+
+def data_records(driver, objects):
+    """Read the PC32 Location constants from the actual caller and its imports."""
+    obj, section, start, size = driver
+    records = {}
+    for pos, (kind, sym, addend) in obj.relocations(section).items():
+        if kind != 2 or not start <= pos < start+size:
+            continue
+        label, _, idx, at, _ = obj.syms[sym]
+        name = obj.text(label)
+        key = clean(name or obj.section_name(idx))
+        unit = obj
+        if not idx:
+            # Resolve with the full ThinLTO name before stripping any suffix.
+            (unit, idx, at), = [(o, sec, value) for o in objects
+                                for n, k, sec, value, length in o.syms
+                                if k == 1 and sec and length == 24 and o.text(n) == name]
+        if addend != -4 or not unit.section_name(idx).startswith(".data.rel.ro"):
+            raise ValueError("Location section")
+        data = unit.section(idx)[at:at+24]
+        if len(data) != 24 or data[:8] != bytes(8):
+            raise ValueError("Location length or pointer")
+        [(pointer, (rel, symbol, offset))] = [(p, r) for p, r in unit.relocations(idx).items()
+                                             if at <= p < at+24]
+        _, _, pool, base, _ = unit.syms[symbol]
+        begin = base + offset
+        end = begin + int.from_bytes(data[8:16], "little")
+        if (pointer != at or rel != 1 or not unit.section_name(pool).startswith(".rodata")
+                or not 0 <= begin < end <= len(unit.section(pool))):
+            raise ValueError("Location path relocation")
+        row = [data.hex(), unit.section(pool)[begin:end].decode()]
+        if records.setdefault(key, row) != row:
+            raise ValueError("ambiguous Location label")
+    return records
+
+
+def compile_case(root, order=True, outline=None, *, evidence=None):
     with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
         cwd, out = Path(tmp)/"harness", Path(tmp)/"out"
         specialize(root, cwd, order)
@@ -135,9 +171,10 @@ def compile_case(root, order=True, outline=None):
         env.pop("CARGO_ENCODED_RUSTFLAGS", None)
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-q"],
                        cwd=cwd, env=env, check=True)
-        functions = {}
+        functions, objects = {}, []
         for path in sorted((out / "release/deps").glob("signature_pair_probe*.o")):
             obj = uc.Object(path.read_bytes())
+            objects.append(obj)
             for names, sec, pos, size in obj.functions():
                 for name in names:
                     functions.setdefault(clean(name), []).append((obj, sec, pos, size))
@@ -149,6 +186,10 @@ def compile_case(root, order=True, outline=None):
         driver, = functions[symbol.removeprefix(".text.")]
         body, fields = extract(*driver)
         frame = driver[0].frame(driver[1], driver[2])
+        if evidence is not None:
+            evidence["locations"] = data_records(driver, objects)
+            evidence["frame"] = {k: v.hex() if isinstance(v, bytes) else v
+                                 for k, v in frame.items() if k in uc.FIELDS or k == "sites"}
         helpers = {}
         for _, k, _, name in fields:
             if k != 4 or name == "_Unwind_Resume":

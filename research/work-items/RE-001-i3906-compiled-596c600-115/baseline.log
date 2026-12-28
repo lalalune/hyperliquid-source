@@ -1,0 +1,176 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+4bffd45 e8b6c8d600 call 0x596c600
+4bffdf3 e8a8b0dc00 call 0x59caea0
+59caf72 e849df1fff call 0x4bc8ec0
+4bc93f2 e8c9a9daff call 0x4973dc0
+59cb076 e8a52b3fff call 0x4dbdc20
+596c7a8 e83305e3fe call 0x479cce0
+596c82f e88c7500ff call 0x4973dc0
+596c960 e8bb1245ff call 0x4dbdc20
+4974004 e807022500 call 0x4bc4210
+497405e e80d5ee2ff call 0x4799e70
+49740a3 e8c85de2ff call 0x4799e70
+49740e9 e8c207e2ff call 0x47948b0
+4aba025 e8f69ceb00 call 0x5973d20
+4aba0d3 e8e8e4ef00 call 0x59b85c0
+59b869b e8304af6fe call 0x491d0d0
+491d5b9 e822572800 call 0x4ba2ce0
+59b87c5 e8764540ff call 0x4dbcd40
+5973ebf e81c8ee2fe call 0x479cce0
+5973f61 e87aed22ff call 0x4ba2ce0
+59740ab e8908c44ff call 0x4dbcd40
+596c7a1 488d1544d9aefa lea rdx, [rip - 0x55126bc]
+b'User'
+4974057 488d151a5faefb lea rdx, [rip - 0x451a0e6]
+b'Time'
+497409c 488d15d55eaefb lea rdx, [rip - 0x451a12b]
+b'Time'
+49740e2 488d15af5faefb lea rdx, [rip - 0x451a051]
+b'Ntli'
+FDE 1391e2c VA 596c600..596caf5 1269 1be9b812192f39b23d5a492bea03d12c56766d8ccd7f890482edb36ec0fe3d76
+596c7a8 e83305e3fe call 0x479cce0
+596c7ad 807c244809 cmp byte ptr [rsp + 0x48], 9
+596c7b2 0fb6442454 movzx eax, byte ptr [rsp + 0x54]
+596c7b7 8844240f mov byte ptr [rsp + 0xf], al
+596c7bb 0f85e0010000 jne 0x596c9a1
+596c7c1 0fb644244f movzx eax, byte ptr [rsp + 0x4f]
+596c7c6 88442416 mov byte ptr [rsp + 0x16], al
+596c7ca 0fb644244e movzx eax, byte ptr [rsp + 0x4e]
+596c7cf 88442417 mov byte ptr [rsp + 0x17], al
+596c7d3 0fb644244d movzx eax, byte ptr [rsp + 0x4d]
+596c7d8 88442415 mov byte ptr [rsp + 0x15], al
+596c7dc 0fb644244c movzx eax, byte ptr [rsp + 0x4c]
+596c7e1 88442414 mov byte ptr [rsp + 0x14], al
+596c7e5 0fb644244b movzx eax, byte ptr [rsp + 0x4b]
+596c7ea 88442413 mov byte ptr [rsp + 0x13], al
+596c7ee 440fb67c244a movzx r15d, byte ptr [rsp + 0x4a]
+596c7f4 440fb6642449 movzx r12d, byte ptr [rsp + 0x49]
+596c7fa 0fb6442453 movzx eax, byte ptr [rsp + 0x53]
+596c7ff 88442410 mov byte ptr [rsp + 0x10], al
+596c803 0fb6442452 movzx eax, byte ptr [rsp + 0x52]
+596c808 88442411 mov byte ptr [rsp + 0x11], al
+596c80c 0fb6442451 movzx eax, byte ptr [rsp + 0x51]
+596c811 88442412 mov byte ptr [rsp + 0x12], al
+596c815 440fb66c2450 movzx r13d, byte ptr [rsp + 0x50]
+596c81b 4c8b742455 mov r14, qword ptr [rsp + 0x55]
+596c820 488d7c2448 lea rdi, [rsp + 0x48]
+596c825 488bb424b0000000 mov rsi, qword ptr [rsp + 0xb0]
+596c82d 31d2 xor edx, edx
+596c82f e88c7500ff call 0x4973dc0
+596c834 8b6c246c mov ebp, dword ptr [rsp + 0x6c]
+596c838 85ed test ebp, ebp
+596c83a 0f849f010000 je 0x596c9df
+596c61c 81fbe3380000 cmp ebx, 0x38e3
+hint, error offset, sentinel, scalar indices (14563, 36, 0, [11, 6, 5, 4, 3, 2, 1, 0, 10, 9, 8, 7])
+first ten fallthrough instructions 0x596c7c1 0fb644244f884424160fb644244e884424170fb644244d884424150fb644244c884424140fb644244b88442413
+FDE 1392954 VA 5973d20..5974265 1349 1cd83a1ae0e6ea80c28bdca43854ac9e6ab42c4110dab2555e0e46dc3016e073
+5973ebf e81c8ee2fe call 0x479cce0
+5973ec4 807c243809 cmp byte ptr [rsp + 0x38], 9
+5973ec9 0fb6442444 movzx eax, byte ptr [rsp + 0x44]
+5973ece 88442407 mov byte ptr [rsp + 7], al
+5973ed2 0f8514020000 jne 0x59740ec
+5973ed8 0fb6442439 movzx eax, byte ptr [rsp + 0x39]
+5973edd 8844240b mov byte ptr [rsp + 0xb], al
+5973ee1 f20f10442439 movsd xmm0, qword ptr [rsp + 0x39]
+5973ee7 0f298424c0000000 movaps xmmword ptr [rsp + 0xc0], xmm0
+5973eef 0fb644243f movzx eax, byte ptr [rsp + 0x3f]
+5973ef4 8844240f mov byte ptr [rsp + 0xf], al
+5973ef8 0fb644243e movzx eax, byte ptr [rsp + 0x3e]
+5973efd 8844240e mov byte ptr [rsp + 0xe], al
+5973f01 0fb644243d movzx eax, byte ptr [rsp + 0x3d]
+5973f06 8844240d mov byte ptr [rsp + 0xd], al
+5973f0a 0fb644243c movzx eax, byte ptr [rsp + 0x3c]
+5973f0f 8844240c mov byte ptr [rsp + 0xc], al
+5973f13 0fb644243b movzx eax, byte ptr [rsp + 0x3b]
+5973f18 8844240a mov byte ptr [rsp + 0xa], al
+5973f1c 0fb644243a movzx eax, byte ptr [rsp + 0x3a]
+5973f21 88442408 mov byte ptr [rsp + 8], al
+5973f25 0fb6442440 movzx eax, byte ptr [rsp + 0x40]
+5973f2a 88442409 mov byte ptr [rsp + 9], al
+5973f2e f30f10442441 movss xmm0, dword ptr [rsp + 0x41]
+5973f34 0f298424b0000000 movaps xmmword ptr [rsp + 0xb0], xmm0
+5973f3c 440fb67c2443 movzx r15d, byte ptr [rsp + 0x43]
+5973f42 0fb66c2442 movzx ebp, byte ptr [rsp + 0x42]
+5973f47 440fb6742441 movzx r14d, byte ptr [rsp + 0x41]
+5973f4d 488b5c2445 mov rbx, qword ptr [rsp + 0x45]
+5973f52 488d7c2438 lea rdi, [rsp + 0x38]
+5973f57 488bb424a8000000 mov rsi, qword ptr [rsp + 0xa8]
+5973f5f 31d2 xor edx, edx
+5973f61 e87aed22ff call 0x4ba2ce0
+5973f66 837c243801 cmp dword ptr [rsp + 0x38], 1
+5973f6b 0f84c9010000 je 0x597413a
+5973f71 488d4c2440 lea rcx, [rsp + 0x40]
+5973d3d 4181fc24490000 cmp r12d, 0x4924
+hint, error offset, sentinel, scalar indices (18724, 0, 1, [11, 0, 6, 5, 4, 3, 2, 1, 7, 10, 9, 8])
+first ten fallthrough instructions 0x5973ed8 0fb64424398844240bf20f104424390f298424c00000000fb644243f8844240f0fb644243e8844240e0fb644243d8844240d
+49740b6 448b6c2404 mov r13d, dword ptr [rsp + 4]
+49740bb 488b442408 mov rax, qword ptr [rsp + 8]
+49740c0 4889842408010000 mov qword ptr [rsp + 0x108], rax
+4974c95 48893b mov qword ptr [rbx], rdi
+4974c98 4c896308 mov qword ptr [rbx + 8], r12
+4974c9c 488b8424d8000000 mov rax, qword ptr [rsp + 0xd8]
+4974ca4 48894310 mov qword ptr [rbx + 0x10], rax
+4974ca8 48894b18 mov qword ptr [rbx + 0x18], rcx
+4974cac 895320 mov dword ptr [rbx + 0x20], edx
+4974caf 44896b24 mov dword ptr [rbx + 0x24], r13d
+4974cb3 4c894328 mov qword ptr [rbx + 0x28], r8
+596c750 896cc83c mov dword ptr [rax + rcx*8 + 0x3c], ebp
+596c754 488b9424b8000000 mov rdx, qword ptr [rsp + 0xb8]
+596c75c 488954c840 mov qword ptr [rax + rcx*8 + 0x40], rdx
+596c6ac 448824c8 mov byte ptr [rax + rcx*8], r12b
+596c6b0 44887cc801 mov byte ptr [rax + rcx*8 + 1], r15b
+596c6e2 44886cc807 mov byte ptr [rax + rcx*8 + 7], r13b
+5973e13 4488740808 mov byte ptr [rax + rcx + 8], r14b
+5973e18 40886c0809 mov byte ptr [rax + rcx + 9], bpl
+5973e1d 44887c080a mov byte ptr [rax + rcx + 0xa], r15b
+src/node115-db/vendor/rmp-0.8.14/src/marker.rs a68972acf08cc3295c7d6fe9abc33306fcdd0e953405a966efeb3743f8a03667
+src/node-runtime/vendor/rmp-serde-1.3.0/src/decode.rs a4a04859038fe8e2c7f227cf8226d97db74360e7a786dcb91077c50d5d25305b
+BASELINE
+rustc --target x86_64-unknown-linux-gnu --crate-type=lib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 reader.rs -o reader.o --cfg evm
+layout (56, 24, 32, 40, 32, 32) extent 1591 sha256 566773329cb1340d715a487ed19b38a12243a060c89e2c187358ddd747d96352
+1ed ff942400010000 call qword ptr [rsp + 0x100]
+1f4 807c244009 cmp byte ptr [rsp + 0x40], 9
+1f9 0fb644244c movzx eax, byte ptr [rsp + 0x4c]
+1fe 88442408 mov byte ptr [rsp + 8], al
+202 0f859e020000 jne 0x4a6
+208 0fb6442441 movzx eax, byte ptr [rsp + 0x41]
+20d 8844240e mov byte ptr [rsp + 0xe], al
+211 f20f10442441 movsd xmm0, qword ptr [rsp + 0x41]
+217 0f298424e0000000 movaps xmmword ptr [rsp + 0xe0], xmm0
+21f 0fb6442447 movzx eax, byte ptr [rsp + 0x47]
+224 88442413 mov byte ptr [rsp + 0x13], al
+228 0fb6442446 movzx eax, byte ptr [rsp + 0x46]
+22d 88442412 mov byte ptr [rsp + 0x12], al
+231 0fb6442445 movzx eax, byte ptr [rsp + 0x45]
+236 88442411 mov byte ptr [rsp + 0x11], al
+23a 0fb6442444 movzx eax, byte ptr [rsp + 0x44]
+23f 88442410 mov byte ptr [rsp + 0x10], al
+243 0fb6442443 movzx eax, byte ptr [rsp + 0x43]
+248 8844240d mov byte ptr [rsp + 0xd], al
+24c 0fb6442442 movzx eax, byte ptr [rsp + 0x42]
+251 8844240c mov byte ptr [rsp + 0xc], al
+255 0fb6442448 movzx eax, byte ptr [rsp + 0x48]
+25a 8844240f mov byte ptr [rsp + 0xf], al
+25e f30f10442449 movss xmm0, dword ptr [rsp + 0x49]
+264 0f298424d0000000 movaps xmmword ptr [rsp + 0xd0], xmm0
+26c 0fb644244b movzx eax, byte ptr [rsp + 0x4b]
+271 8844240b mov byte ptr [rsp + 0xb], al
+275 0fb644244a movzx eax, byte ptr [rsp + 0x4a]
+27a 8844240a mov byte ptr [rsp + 0xa], al
+27e 0fb6442449 movzx eax, byte ptr [rsp + 0x49]
+283 88442409 mov byte ptr [rsp + 9], al
+287 488b6c244d mov rbp, qword ptr [rsp + 0x4d]
+28c 488d7c2440 lea rdi, [rsp + 0x40]
+291 488bb42490000000 mov rsi, qword ptr [rsp + 0x90]
+299 4c89f2 mov rdx, r14
+29c 31c9 xor ecx, ecx
+29e ff9424f8000000 call qword ptr [rsp + 0xf8]
+2a5 837c244001 cmp dword ptr [rsp + 0x40], 1
+2aa 0f8444020000 je 0x4f4
+2b0 488d4c2448 lea rcx, [rsp + 0x48]
+24 81fb24490000 cmp ebx, 0x4924
+hint, error offset, sentinel, scalar indices (18724, 0, 1, [11, 0, 6, 5, 4, 3, 2, 1, 7, 10, 9, 8])
+first ten fallthrough instructions 0x208 0fb64424418844240ef20f104424410f298424e00000000fb6442447884424130fb6442446884424120fb644244588442411
+EVM vs focus signature False exact scalar instructions 0 /12 ten instructions identical False
+EVM vs sibling signature True exact scalar instructions 0 /12 ten instructions identical False

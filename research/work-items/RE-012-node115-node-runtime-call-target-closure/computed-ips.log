@@ -1,0 +1,8 @@
+RE-012 #3927 computed peer IP builder. Linux x86-64, node #115, static only. Base 08d51b0eb828fcfe5b11944b4762eb86bf812556
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
+{"counted_functions": 901, "distinct_targets": 2392, "by_class": {"counted": {"targets": 434, "bytes": 490540}, "registered": {"targets": 1955, "bytes": 914947}, "unregistered": {"targets": 3, "bytes": 50268}}, "unregistered_by_inventory_set": {"not listed": {"targets": 2, "bytes": 10048}, "open": {"targets": 1, "bytes": 40220}}, "unregistered_called_from_a_compared_window": {"targets": 2, "bytes": 41214}}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
+functions decoded 901, call/jump/lea sites 8703, targets 2392, disagreements 0, class drift since written 0
+control drop caller of 0x14994f0: detected
+control move 0x141c980 by 1: detected

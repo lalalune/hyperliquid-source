@@ -1,0 +1,104 @@
+RE-001 #3906. Linux x86-64 node #115. Offline test and compiler output excerpts.
+Source base at integration tests 729eb0f067d4caab0418fc9024c2ee0af91a9fa3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8c39da83c16251f721b5c2173ec4ee8eafa588c6359e61357e52094d00097ccc  src/node115-base/src/alert_retry.rs
+d45dfd511d2bfb25819abe66ee5b5cb0ca6f2beef0c4f96d38ecd15c27f3ee2e  src/node115-base/tests/alert_retry.rs
+b67c95492d233a345b4c2be11dafc6b121f0ebf20956f2f63577a3018883a791  tests/test_foundation_alert_retry_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+bash research/work-items/RE-001-i3906-alert-retry/build.sh
+    Finished `release` profile [optimized] target(s) in 24.03s
+    Finished `release` profile [optimized] target(s) in 24.32s
+running 2 tests
+test cancel_repeated_request_before_releasing_the_last_error ... ok
+test stop_at_each_success_or_consume_all_four_waits ... success index 1, attempts at [0] ms, result Ok(())
+success index 2, attempts at [0, 1000] ms, result Ok(())
+success index 3, attempts at [0, 1000, 3000] ms, result Ok(())
+success index 4, attempts at [0, 1000, 3000, 7000] ms, result Ok(())
+success index 5, attempts at [0, 1000, 3000, 7000, 15000] ms, result Ok(())
+success index 6, attempts at [0, 1000, 3000, 7000, 15000] ms, result Err(async_sleep_retry retried slack alert for sleep times [1.0, 2.0, 4.0, 8.0] last err failure 5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x158cdc0 request calls 0x158decf 0x158e38b resume 0x158d148 0x158ea93 0x158eaa5 0x158debf 0x158d18a 0x158e37b
+0x15a6680 request calls 0x15a7748 0x15a81ff resume 0x15a6bdd 0x15a7c3d 0x15a7c25 0x15a773d 0x15a6bf0 0x15a81f1
+Delays [1.0, 2.0, 4.0, 8.0] error template 1a6173796e635f736c6565705f7265747279207265747269656420c01120666f7220736c6565702074696d657320c00a206c6173742065727220c000
+Fresh objects 6 drop functions, 1864 bytes, 66 fields, six exact frames
+Object-only retry control is 311 bytes. Both full poll functions remain open.
+python3 -B research/work-items/RE-001-i3906-alert-retry/replay.py
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x158cdc0 request calls 0x158decf 0x158e38b resume 0x158d148 0x158ea93 0x158eaa5 0x158debf 0x158d18a 0x158e37b
+0x15a6680 request calls 0x15a7748 0x15a81ff resume 0x15a6bdd 0x15a7c3d 0x15a7c25 0x15a773d 0x15a6bf0 0x15a81f1
+Delays [1.0, 2.0, 4.0, 8.0] error template 1a6173796e635f736c6565705f7265747279207265747269656420c01120666f7220736c6565702074696d657320c00a206c6173742065727220c000
+Saved records 6 drop functions, 1864 bytes, 66 fields, six exact frames
+Object-only retry control is 311 bytes. Both full poll functions remain open.
+cargo +1.95.0 test --locked --offline -j4 --manifest-path src/node115-base/Cargo.toml
+331 passed, 0 failed, 0 ignored
+cargo +1.95.0 test --locked --offline -j4 --manifest-path src/node115-base/Cargo.toml --features tokio-supervision
+test an_immediate_success_never_constructs_a_timer ... ok
+test cancel_first_request_drops_only_the_active_attempt ... ok
+test cancel_timer_releases_the_last_error_without_retrying ... ok
+351 passed, 0 failed, 0 ignored
+python3 -B tools/run_tests.py --only tests/test_foundation_alert_retry_115.py tests/test_foundation_slack_alert_futures_115.py tests/test_foundation_slack_alert_request_115.py tests/test_foundation_alert_frames_115.py
+
+[1/4] test_foundation_alert_frames_115.py
+test_build_and_relocation_substitution (test_foundation_alert_frames_115.AlertFrames.test_build_and_relocation_substitution) ... ok
+test_extents_and_ledger (test_foundation_alert_frames_115.AlertFrames.test_extents_and_ledger) ... ok
+test_fresh_digest_does_not_hide_wrong_frame (test_foundation_alert_frames_115.AlertFrames.test_fresh_digest_does_not_hide_wrong_frame) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.614s
+
+OK
+
+[2/4] test_foundation_alert_retry_115.py
+test_bad_table_addend (test_foundation_alert_retry_115.AlertRetry.test_bad_table_addend) ... ok
+test_both_polls_and_all_six_destructors (test_foundation_alert_retry_115.AlertRetry.test_both_polls_and_all_six_destructors) ... ok
+test_corrupted_last_delay (test_foundation_alert_retry_115.AlertRetry.test_corrupted_last_delay) ... ok
+test_corrupted_repeat_resume (test_foundation_alert_retry_115.AlertRetry.test_corrupted_repeat_resume) ... ok
+test_corrupted_timer_drop_entry (test_foundation_alert_retry_115.AlertRetry.test_corrupted_timer_drop_entry) ... ok
+test_length_byte_is_not_a_newline (test_foundation_alert_retry_115.AlertRetry.test_length_byte_is_not_a_newline) ... ok
+test_replacing_the_previous_error_before_its_release (test_foundation_alert_retry_115.AlertRetry.test_replacing_the_previous_error_before_its_release) ... ok
+test_wrong_request_drop (test_foundation_alert_retry_115.AlertRetry.test_wrong_request_drop) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.393s
+
+OK
+
+[3/4] test_foundation_slack_alert_futures_115.py
+test_each_extent_has_one_window (test_foundation_slack_alert_futures_115.SlackAlertFutures.test_each_extent_has_one_window) ... ok
+test_manifest (test_foundation_slack_alert_futures_115.SlackAlertFutures.test_manifest) ... ok
+test_static_claims (test_foundation_slack_alert_futures_115.SlackAlertFutures.test_static_claims) ... ok
+test_stored_bodies_and_negative_controls (test_foundation_slack_alert_futures_115.SlackAlertFutures.test_stored_bodies_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 8.680s
+
+OK
+
+[4/4] test_foundation_slack_alert_request_115.py
+test_each_extent_has_one_window (test_foundation_slack_alert_request_115.SlackAlertRequest.test_each_extent_has_one_window) ... ok
+test_manifest (test_foundation_slack_alert_request_115.SlackAlertRequest.test_manifest) ... ok
+test_static_claims (test_foundation_slack_alert_request_115.SlackAlertRequest.test_static_claims) ... ok
+test_stored_bodies_and_negative_controls (test_foundation_slack_alert_request_115.SlackAlertRequest.test_stored_bodies_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 7.325s
+
+OK
+
+Isolated unittest discovery: 4 files attempted; 0 failed.
+make reproduce
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify test catalogue-check stopped in verify. Same failure before the change.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1

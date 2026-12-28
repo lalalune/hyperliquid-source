@@ -6,6 +6,9 @@
 //! - `research/work-items/exchange-hyperliquidity-ladder-115`
 //! - `research/work-items/exchange-hyperliquidity-seed-115`
 
+mod registry;
+pub use registry::{SeedMarket, SeedOrder, SeedRange, SeedRegistry};
+
 /// Maximum allowed Hyperliquidity order levels (`0x38bc000` step 1).
 pub const MAX_LEVELS: u64 = 4_000;
 

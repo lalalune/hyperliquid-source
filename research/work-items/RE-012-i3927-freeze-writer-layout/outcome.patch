@@ -1,0 +1,42 @@
+--- a/src/freezes.rs
++++ b/src/freezes.rs
+@@ -61,7 +61,8 @@
+ }
+ /// 0x50-byte value the writer returns.
++#[repr(C)]
+ pub struct Outcome {
+     pub events: Vec<Ev>,
+-    pub at: (bool, u64),
++    pub at: At,
+     pub status: Status,
+ }
+@@ -90,5 +91,5 @@
+     };
+     Outcome {
+-        at: (freezing, height),
++        at: At { pause: freezing, height },
+         status: Status {
+             x18: g.record.locus.context.x18,
+@@ -109,2 +110,22 @@
+ }
+ include!("owners.rs");
++
++#[repr(C)]
++pub struct At {
++    pub height: u64,
++    pub pause: bool,
++}
++
++const _: () = {
++    use std::mem::{offset_of, size_of};
++    assert!(size_of::<Outcome>() == 80);
++    assert!(offset_of!(Outcome, events) == 0);
++    assert!(offset_of!(Outcome, at.height) == 24);
++    assert!(offset_of!(Outcome, at.pause) == 32);
++    assert!(offset_of!(Outcome, status) == 40);
++    assert!(offset_of!(Outcome, status.x18) == 40);
++    assert!(offset_of!(Outcome, status.height) == 48);
++    assert!(offset_of!(Outcome, status.x39d8) == 56);
++    assert!(offset_of!(Outcome, status.time) == 64);
++    assert!(offset_of!(Outcome, status.frozen) == 76);
++};

@@ -60,3 +60,92 @@ The verifier builds twice, compares the function and requires `bodies.bin` and `
 - The panic locations, the vtable and the two lazy statics are recorded, not compared.
 - Names and padding fields are inferred. Equal code does not prove the original source text.
 - No gate changes. `identity` stays `false`.
+
+## RE-001 #3914 follow-up on the registry and both lazy cells
+
+The original comparison above leaves data payloads and behavior open.
+This follow-up uses the same Linux x86-64 #115 artifact. It preserves the
+original harness and stages the changes in [operands.py](operands.py).
+
+### The 20 data references
+
+[The compiler output](operand-bodies.json) retains the unrelocated bytes,
+relocation intervals and frame digests. All 69 relocation kinds, addends
+and destinations reproduce the original census, and the 2,705-byte object
+body remains unchanged. The new [data comparison](operands.tsv) follows
+the 20 fields whose payloads were missing in the five-component audit.
+It includes the addends for loads of the two Once state words.
+
+* At `0x64fd958` the 88-byte LazyLock contains an 80-byte value. The
+  initial callback `0x3d25c00` writes two empty small maps and two zero
+  words. Using the earlier large BTreeMap stand-in produced 48 bytes.
+  Using a two-word tail array changed store order. Separate scalars
+  produce all 50 bytes exactly. This agrees with the
+  [spot default packet](../RE-004-node115-defaults-and-chain-next/README.md).
+  Only the first map's balance use is established here.
+* The two methods at each of `0x63fe250` and `0x6476b20` match outside
+  their three relocation fields each. Those 12 nested targets remain
+  open. All six compared functions including the seed and default have
+  matching unwind records.
+* The 32-byte cell at `0x64f01c0` points to `0x1568de0`. The seed
+  harness produces a six-byte stand-in. The [foundation build](../RE-006-node115-transport-4of4-dec24-build-mode-initializer/README.md)
+  reproduces 2,364 bytes after independent placement. Its near-reference
+  assumptions still apply. These are separate compilations.
+* Source path, line and column constraints for spot_meta.rs and
+  hyperliquidity.rs come from the target. The staged split reproduces
+  the file-name slices and position words, including both bounds failures
+  and the first-price unwrap. The Once locations use the compiler's
+  own standard library source paths.
+
+### From request to insertion
+
+[registry.py](registry.py) interprets the complete seed entry point with
+the existing x86_115 machine. Neither the capture nor the built program
+is launched. Across 82 first calls the [paths](registry-paths.tsv) include
+23 distinct FDE starts and 1,506,030 interpreted instructions.
+The balance and supply lookups, small-map searches, Once path for the
+default user, decimal conversion, ceil, round, ladder, tick, both cap
+checks, cost and registry insert run from target bytes. The build-mode
+cell starts warm with an empty string. Only allocation and libc memory
+operations use tracker runtime hooks. Each case has a fresh registry
+with four preallocated ring slots. The default user cell stays warm
+after the first lookup, even when that lookup returns an existing user.
+
+The [results](registry.tsv) cover 39 successful calls including 11 empty
+seeds, and 43 refusals with unchanged context, registry and live buffers.
+The insert moves the head to slot 3. Empty seeds store the absent range
+marker 2^63 while still claiming the key. A populated range has 24 bytes
+per level, zero initial option tag and price at +16. It retains the order
+size. Success writes the requested starting price at context +0x108.
+Retrying all 39 successful calls with a different price rejects the
+existing spot before account lookup and leaves both writes unchanged.
+
+For 1,500 levels, base scale 1,000 and starting price 1,000,000, the
+non-exempt TEST row passes with supply 1,300,000,000,000 and fails with
+one more unit. At the end price the product overflows u64 and the helper
+divides supply before multiplying. The ten-level reference costs 506,804,150.
+Changing JA to JAE at `0x38bc94a` rejects that exact cap. Changing the store
+displacement at `0x38bc668` writes the correct value to the wrong word.
+
+[SeedRegistry](../../../src/l1-shared/src/hyperliquidity/registry.rs)
+takes resolved balance and metadata inputs with validated exponents.
+It represents the logical mapping by a BTreeMap and omits the initially
+empty per-level order slots. The [Rust test](../../../src/l1-shared/tests/seed_registry_115.rs)
+compares every price, cost, refusal, context word and retry. Concurrency,
+nonempty registry insertion, large-map conversion, subsequent order
+management, native allocation layout and whole-component identity remain
+outside this comparison. No new window or gate credit.
+
+### Reproduction
+
+[Offline results](registry.log) include the separate build-mode check.
+Run from the repository root with rustc 1.95.0 and offline dependencies.
+
+```sh
+p=research/work-items/RE-001-node115-hyperliquidity-seed-38bc000
+python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-initializer/verify.py --self-test --rebuild
+python3 -B "$p/operands.py"
+python3 -B "$p/registry.py"
+python3 -B -m unittest discover -v -s tests -p test_l1_shared_hyperliquidity_seed_38bc000_115.py
+cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml --target-dir "$PWD/work/seed-rust"
+```

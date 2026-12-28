@@ -189,10 +189,10 @@ impl World {
                 return None;
             }
             "order" | "exit" => {
-                let batch = perp_ledger::batch(&[self.order(fields)], Grouping::Na, false).unwrap();
+                let batch = perp_ledger::batch(&[self.order(fields)], Grouping::Na, None).unwrap();
                 let (user, now) = (self.who(fields[1]), self.now);
                 let place = |venue: &mut Venue, perps: &PerpLedger, _: &mut Books<u32>| {
-                    perp_ledger::place(venue, perps, user, now, &batch)
+                    perp_ledger::place(venue, perps, user, now, &batch, &perp_ledger::BuilderTerms::of(user))
                 };
                 let reply = self.perps.with_exchange(&mut self.books, place).unwrap().unwrap().remove(0);
                 return Some(if reply.is_ok() { "ok" } else { "refused" }.into());
@@ -457,6 +457,38 @@ fn vaults_that_trade_match_the_handlers_of_node_115() {
     }
 }
 
+/// Direct #115 calls to 0x44a9430 on the state of the isolated sequences.
+/// Read back the ledger before each projection, including after price changes.
+#[test]
+fn vault_equity_matches_node_115_with_cross_and_isolated_positions() {
+    let mut compared = 0;
+    for line in include_str!("../../tests/data/vault_position_equity_115.tsv").lines() {
+        let mut amounts = line.split('\t');
+        let name = amounts.next().unwrap();
+        let named = |text: &str| text.split('\t').next() == Some(name);
+        let (counts, differs) = replay_with(ISOLATED, THREE_MARKETS, named, |world, fields| {
+            let result = world.run(fields);
+            world.store();
+            let expected = amounts.next().unwrap();
+            let rows = world.vaults.summaries(&world.perps, &world.spot).unwrap();
+            if expected == "-" {
+                assert!(rows.is_empty());
+            } else {
+                let value = number::<i64>(expected);
+                assert_eq!(rows.len(), 1);
+                assert_eq!(rows[0].vault_address, world.who("v0"));
+                assert_eq!(rows[0].tvl, value as f64 / 1e6, "{name} {fields:?}");
+                compared += 1;
+            }
+            result
+        });
+        assert!(differs.is_empty(), "{}", differs.join("\n\n"));
+        assert_eq!(counts[0], 1);
+        assert!(amounts.next().is_none());
+    }
+    assert_eq!(compared, 95);
+}
+
 /// A missing child makes the cancellation unsafe. Refuse it before removing
 /// the parent or the remaining trigger.
 #[test]
@@ -532,4 +564,54 @@ fn vault_withdrawal_rejects_a_foreign_or_one_way_trigger_peer() {
         });
         assert!(checked.get());
     }
+}
+
+/// The #115 summary and follower walks both enter 0x44a9430 once for
+/// each child. The child keys are trading accounts, not rows to recurse into.
+#[test]
+fn parent_vault_equity_and_follower_use_direct_child_accounts() {
+    use crate::spot_state::decimal;
+    let mut compared = 0;
+    for line in include_str!("../../tests/data/vault_parent_equity_115.tsv").lines() {
+        let mut amounts = line.split('\t');
+        let name = amounts.next().unwrap();
+        let named = |text: &str| text.split('\t').next() == Some(name);
+        let (counts, differs) = replay_with(ISOLATED, THREE_MARKETS, named, |world, fields| {
+            let result = world.run(fields);
+            world.store();
+            let expected = amounts.next().unwrap();
+            if expected == "-" {
+                assert!(world.made.is_empty());
+                return result;
+            }
+            let (gross, share) = expected.split_once(':').unwrap();
+            let (gross, share) = (number::<i64>(gross), number::<i64>(share));
+            let key = world.who("v0");
+            let children = ["a1", "c1", "c2"].map(|id| world.who(id));
+            let parent = world.vaults.rows.get_mut(&key).unwrap();
+            parent.mode = 2;
+            parent.children = children.into();
+            let report = world.vaults.summaries(&world.perps, &world.spot).unwrap();
+            assert_eq!(report.len(), 1);
+            assert_eq!(report[0].tvl, gross as f64 / 1e6, "{name} {fields:?}");
+            let follower = world.who("b0");
+            let rows = world.vaults.equities(&follower, &world.perps, &world.spot).unwrap();
+            if share == 0 {
+                assert!(rows.is_empty());
+            } else {
+                assert_eq!(rows.len(), 1);
+                assert_eq!(rows[0].equity, decimal(share as f64 / 1e6), "{name} {fields:?}");
+            }
+            assert_eq!(world.vaults.web_data(&follower, &world.perps, &world.spot).unwrap().1, share as f64 / 1e6);
+            let parent = world.vaults.rows.get_mut(&key).unwrap();
+            parent.mode = 0;
+            parent.children.clear();
+            compared += 1;
+            result
+        });
+        assert!(differs.is_empty(), "{}", differs.join("\n\n"));
+        assert_eq!(counts[0], 1);
+        assert!(amounts.next().is_none());
+    }
+    assert_eq!(compared, 95);
 }

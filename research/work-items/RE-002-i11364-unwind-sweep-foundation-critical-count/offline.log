@@ -1,0 +1,53 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+Offline build 1
+
+running 2 tests
+test tests::count_matches_base_across_growth_and_date_changes ... ok
+test tests::layout_and_padding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+4cd5f8f282073f19ad28e9d0507c7d4df7002c082d3bc3bc63eb3f7068870b46  2.1.0.o
+c1877318c457d466c4a5cfe99e538b7139002dc5b8eb96769d574887146ff27b  2.1.1.o
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1545390..0x15458f1, 1,377 equal bytes after placement, 9 fields, exact unwind
+rustc-hash 2.1.1 differs only at +0x1f2, rotate left 26 instead of 20
+Placed SHA-256 983ac35acf9ba0f5740fb7f08106d1ea4fb93c1ff2c2bda4d4880582b004e9a1
+Offline build 2
+
+running 2 tests
+test tests::count_matches_base_across_growth_and_date_changes ... ok
+test tests::layout_and_padding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+4cd5f8f282073f19ad28e9d0507c7d4df7002c082d3bc3bc63eb3f7068870b46  2.1.0.o
+c1877318c457d466c4a5cfe99e538b7139002dc5b8eb96769d574887146ff27b  2.1.1.o
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1545390..0x15458f1, 1,377 equal bytes after placement, 9 fields, exact unwind
+rustc-hash 2.1.1 differs only at +0x1f2, rotate left 26 instead of 20
+Placed SHA-256 983ac35acf9ba0f5740fb7f08106d1ea4fb93c1ff2c2bda4d4880582b004e9a1
+_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17hce920f2a6389d521E object bytes 890 #115 frame range 1431
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1545390..0x15458f1, 1,377 equal bytes after placement, 9 fields, exact unwind
+rustc-hash 2.1.1 differs only at +0x1f2, rotate left 26 instead of 20
+Placed SHA-256 983ac35acf9ba0f5740fb7f08106d1ea4fb93c1ff2c2bda4d4880582b004e9a1
+test_all_relocation_identities (tests.test_foundation_critical_count_115.CriticalCount.test_all_relocation_identities) ... ok
+test_literal_and_trailing_selector (tests.test_foundation_critical_count_115.CriticalCount.test_literal_and_trailing_selector) ... ok
+test_lsda_tail_even_with_recomputed_digest (tests.test_foundation_critical_count_115.CriticalCount.test_lsda_tail_even_with_recomputed_digest) ... ok
+test_reserve_binding (tests.test_foundation_critical_count_115.CriticalCount.test_reserve_binding) ... ok
+test_rotation_control_must_differ (tests.test_foundation_critical_count_115.CriticalCount.test_rotation_control_must_differ) ... ok
+test_target_identity (tests.test_foundation_critical_count_115.CriticalCount.test_target_identity) ... ok
+test_whole_function_and_frame (tests.test_foundation_critical_count_115.CriticalCount.test_whole_function_and_frame) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.366s
+
+OK

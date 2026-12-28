@@ -3,22 +3,22 @@
   "windows": [
     {
       "id": "node115-p07-json2b-3fe4f20",
-      "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, ()> / VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, Signature> (0x3fe4f20)",
+      "label": "Rust Serde reader of harness record struct RawSignatureTracker with 3 elements (0x3fe4f20)",
       "component": "l1-shared",
       "target": "node115",
       "start": 66998048,
       "end": 67002258,
       "target_body_sha256": "4d1a87292ecfc25ae982a3bfa38016c0f11d7062b3eaf371870f3302ecd63221",
       "source": {
-        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-001-node115-five-record-names/placed.bin",
         "encoding": "binary",
-        "offset": 558736,
+        "offset": 242241,
         "length": 4210,
         "body_sha256": "4d1a87292ecfc25ae982a3bfa38016c0f11d7062b3eaf371870f3302ecd63221"
       },
       "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "boundary_basis": "Exact node #115 .text FDE and normalized unwind. Compiled data verified, four-byte displacements placed from #115.",
+      "evidence": "research/work-items/RE-001-i3914-reader-operands-115/comparison.json",
       "prior_candidate": {
         "id": "node115-p07-json2b-3fe4f20",
         "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, ()> / VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, Signature> (0x3fe4f20)",
@@ -28,23 +28,15 @@
         "end": 67002258,
         "target_body_sha256": "4d1a87292ecfc25ae982a3bfa38016c0f11d7062b3eaf371870f3302ecd63221",
         "source": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/placed.bin",
+          "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
           "encoding": "binary",
-          "offset": 124247,
+          "offset": 558736,
           "length": 4210,
-          "body_sha256": "5c68bafb3142b2ae308b5819cedd106c526efad643df10d9ea1cdec955abf2f9"
+          "body_sha256": "4d1a87292ecfc25ae982a3bfa38016c0f11d7062b3eaf371870f3302ecd63221"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
-          "pointer": [
-            "records",
-            57,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
         "prior_candidate": {
           "id": "node115-p07-json2b-3fe4f20",
           "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, ()> / VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, Signature> (0x3fe4f20)",
@@ -54,22 +46,49 @@
           "end": 67002258,
           "target_body_sha256": "4d1a87292ecfc25ae982a3bfa38016c0f11d7062b3eaf371870f3302ecd63221",
           "source": {
-            "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+            "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/placed.bin",
             "encoding": "binary",
-            "offset": 0,
+            "offset": 124247,
             "length": 4210,
-            "body_sha256": "1731362291bb23c34717601a2cde7376852f7c1132ccef19c2e7d7cbebe26b10"
+            "body_sha256": "5c68bafb3142b2ae308b5819cedd106c526efad643df10d9ea1cdec955abf2f9"
           },
           "source_kind": "sysroot and published-crate rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-          "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+          "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+            "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave3/comparison.json",
             "pointer": [
-              "windows",
-              0,
+              "records",
+              57,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-p07-json2b-3fe4f20",
+            "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, ()> / VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, Signature> (0x3fe4f20)",
+            "component": "l1-shared",
+            "target": "node115",
+            "start": 66998048,
+            "end": 67002258,
+            "target_body_sha256": "4d1a87292ecfc25ae982a3bfa38016c0f11d7062b3eaf371870f3302ecd63221",
+            "source": {
+              "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "length": 4210,
+              "body_sha256": "1731362291bb23c34717601a2cde7376852f7c1132ccef19c2e7d7cbebe26b10"
+            },
+            "source_kind": "sysroot and published-crate rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+            "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+              "pointer": [
+                "windows",
+                0,
+                "relocations"
+              ]
+            }
           }
         }
       }

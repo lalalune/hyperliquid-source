@@ -109,7 +109,7 @@ the Rust source with the tests that see them.
 - The signature checks of all actions come before the gate. A block with an action that hl-node
   cannot run is refused as a whole, also if #115 would refuse only its bundle.
 - `VoteGlobalAction` can change `broadcasters` (`0x28ce3d6`). hl-node refuses it on a state file.
-- Seen on the way, not changed: a `cancel` with a valid asset sets field `s` of the account's
-  row in `ust` to `v` if it is not set (`0x5551827`). hl-node leaves it, so its file differs
-  after the first cancel of an account whose row has no `s`. `steps.tsv` of the cancel packet
-  has no such account.
+- Seen on the way: a `cancel` sets field `s` of the account's row in `ust` (`0x5551827`). What
+  sets it and when is in
+  [RE-012-i11358-state-file-clocks](../RE-012-i11358-state-file-clocks/README.md), and hl-node
+  does it.

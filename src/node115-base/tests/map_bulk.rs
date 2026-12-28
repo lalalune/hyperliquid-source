@@ -55,3 +55,71 @@ fn wide_rows_use_a_tree_unless_empty() {
     assert_eq!(one.get(&[0; 22]), Some(&[9; 16]));
     assert!(Map::from_unique_rows(vec![([1; 22], [9; 16]), ([1; 22], [0; 16])]).is_none());
 }
+
+#[test]
+fn reading_stops_at_the_end_marker_independently_of_the_hint() {
+    for hint in [None, Some(0), Some(1), Some(usize::MAX)] {
+        for len in [0, 1, 64, 65] {
+            let mut source = (0..len).rev();
+            let mut calls = 0;
+            let map = L1Map::read_rows(
+                hint,
+                || {
+                    calls += 1;
+                    assert!(calls <= len + 1);
+                    Ok(source.next().map(|k| (k, k + 10)))
+                },
+                |message| message,
+            )
+            .unwrap();
+            assert_eq!(calls, len + 1);
+            assert_eq!(map.len(), len);
+            assert_eq!(map.is_large(), len > 64);
+            for k in 0..len {
+                assert_eq!(map.get(&k), Some(&(k + 10)));
+            }
+        }
+    }
+}
+
+#[test]
+fn only_completed_rows_can_report_a_duplicate() {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+
+    struct Value<'a>(&'a Cell<usize>);
+    impl Drop for Value<'_> {
+        fn drop(&mut self) {
+            self.0.set(self.0.get() + 1);
+        }
+    }
+
+    for end in ["duplicate key", "truncated value", "panic"] {
+        let drops = [const { Cell::new(0) }; 4];
+        let mut keys = [9, 3, 9, 4].into_iter().zip(&drops);
+        let mut calls = 0;
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            L1Map::read_rows(
+                Some(1),
+                || {
+                    calls += 1;
+                    if let Some((key, counter)) = keys.next() {
+                        return Ok(Some((key, Value(counter))));
+                    }
+                    match end {
+                        "panic" => panic!("decoder unwound"),
+                        "truncated value" => Err(end),
+                        _ => Ok(None),
+                    }
+                },
+                |message| message,
+            )
+        }));
+        assert_eq!(calls, 5);
+        assert!(drops.iter().all(|counter| counter.get() == 1));
+        if end == "panic" {
+            assert!(result.is_err());
+        } else {
+            assert_eq!(result.unwrap().err(), Some(end));
+        }
+    }
+}

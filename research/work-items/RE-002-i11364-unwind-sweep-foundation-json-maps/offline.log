@@ -1,0 +1,65 @@
+RE-001 #3906 / RE-002 #11364. Linux x86-64 #115 offline replay.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-json-maps/build.sh
+    Finished `release` profile [optimized] target(s) in 53.99s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x27969d0 margin-json 628 bytes, unwind equal, 16 fields
+0x279d230 delegations-json 1002 bytes, unwind equal, 23 fields
+0x27abfe0 spot-token-json 655 bytes, unwind equal, 14 fields
+0x372b480 deps152/jsonmodel 668 bytes, unwind equal, 10 fields
+0x3887f40 deps152/jsonmodel 403 bytes, unwind equal, 9 fields
+0x3f49400 deps152/jsonmodel 182 bytes, unwind equal, 4 fields
+0x421a240 deps152/jsonmodel 224 bytes, unwind equal, 4 fields
+0x436edb0 deps152/jsonmodel 345 bytes, unwind equal, 1 fields
+0x43bc2f0 margin-json 100 bytes, unwind equal, 2 fields
+0x456c970 deps152/jsonmodel 362 bytes, unwind equal, 8 fields
+0x515d960 deps152/jsonmodel 403 bytes, unwind equal, 9 fields
+0x53ecf30 deps152/jsonmodel 345 bytes, unwind equal, 1 fields
+0x58061c0 deps152/jsonmodel 362 bytes, unwind equal, 8 fields
+13 complete symbols, 5679 placed bytes, 109 fields, 4 Foundation readers.
+Vault MessagePack visitor excluded. Differences [[203, 22, 21], [221, 21, 22], [457, 21, 22], [475, 22, 21]]
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-json-maps/replay.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records match this packet.
+0x27969d0 margin-json 628 bytes, unwind equal, 16 fields
+0x279d230 delegations-json 1002 bytes, unwind equal, 23 fields
+0x27abfe0 spot-token-json 655 bytes, unwind equal, 14 fields
+0x372b480 deps152/jsonmodel 668 bytes, unwind equal, 10 fields
+0x3887f40 deps152/jsonmodel 403 bytes, unwind equal, 9 fields
+0x3f49400 deps152/jsonmodel 182 bytes, unwind equal, 4 fields
+0x421a240 deps152/jsonmodel 224 bytes, unwind equal, 4 fields
+0x436edb0 deps152/jsonmodel 345 bytes, unwind equal, 1 fields
+0x43bc2f0 margin-json 100 bytes, unwind equal, 2 fields
+0x456c970 deps152/jsonmodel 362 bytes, unwind equal, 8 fields
+0x515d960 deps152/jsonmodel 403 bytes, unwind equal, 9 fields
+0x53ecf30 deps152/jsonmodel 345 bytes, unwind equal, 1 fields
+0x58061c0 deps152/jsonmodel 362 bytes, unwind equal, 8 fields
+13 complete symbols, 5679 placed bytes, 109 fields, 4 Foundation readers.
+Vault MessagePack visitor excluded. Differences [[203, 22, 21], [221, 21, 22], [457, 21, 22], [475, 22, 21]]
+python3 -B -m unittest -v tests/test_foundation_json_map_frames_115.py
+test_full_placements_and_control (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_full_placements_and_control) ... ok
+test_long_constructor_changed_stride (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_long_constructor_changed_stride) ... ok
+test_long_constructor_uses_its_own_sort_alias (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_long_constructor_uses_its_own_sort_alias) ... ok
+test_missing_alias (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_missing_alias) ... ok
+test_missing_tree_copy (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_missing_tree_copy) ... ok
+test_old_reader_line (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_old_reader_line) ... ok
+test_rehashed_lsda (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_rehashed_lsda) ... ok
+test_wrong_addend (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_addend) ... ok
+test_wrong_caller_site (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_caller_site) ... ok
+test_wrong_decoder_symbol (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_decoder_symbol) ... ok
+test_wrong_growth_slot_with_same_target (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_growth_slot_with_same_target) ... ok
+test_wrong_literal (tests.test_foundation_json_map_frames_115.JsonMapFrames.test_wrong_literal) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.867s
+
+OK

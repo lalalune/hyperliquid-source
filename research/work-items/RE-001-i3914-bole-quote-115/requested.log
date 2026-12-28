@@ -1,0 +1,20 @@
+7b042cd8c2c82e8e6e9a1a60c0c22acfacc7e31363a20970776e45793bdfee07  src/l1-shared/src/bole_quote.rs
+33a0495b7d5b22620915df8a70a83715f259aa5b4e0516057659f1a6c7b512c6  src/l1-shared/tests/bole_quote_115.rs
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+5544 settlements {'0': 360, '1': 1774, 'N': 737, 'R1': 1560, 'R12': 183, 'R2': 144, 'R3': 488, 'R4': 168, 'R7': 130}
+op 0 missing reserve rejected maximum, zero and one
+op 3 missing reserve rejected maximum, zero and one
+0x2bb9558 0 1 R1 R2
+0x2bbfc56 47 500 R2 R3
+0x2bb94c6 65 500 R4 R1
+   Compiling l1-shared v0.1.0 (/home/shaw/Work/hl-3914-81ba/src/l1-shared)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 13s
+     Running tests/bole_quote_115.rs (src/l1-shared/target/debug/deps/bole_quote_115-1c0a0b9f1af3c383)
+
+running 2 tests
+test compare_deposit_quotes ... ok
+test single_token_outflows_match_quotes_and_in_place_simulation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+End of offline comparison

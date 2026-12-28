@@ -5,8 +5,8 @@ use crate::clock::ExchangeTime;
 
 /// The end of the post-only period that `0x54ae08f..0x54ae383` sets, or `None`
 /// where it leaves the two words as they are. It has no other condition, so
-/// each block during a pause moves the end. `chain` is the byte at `+0x170a`,
-/// and `last_hlp_cancel` the time at `+0x4df8`.
+/// each run of the begin step during a pause moves the end. `chain` is the byte
+/// at `+0x170a`, and `last_hlp_cancel` the time at `+0x4df8`.
 pub fn post_only_until(
     chain: u8,
     now: ExchangeTime,
