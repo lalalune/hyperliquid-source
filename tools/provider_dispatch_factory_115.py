@@ -144,9 +144,14 @@ class ControlBlock:
             # counts before _M_dispose and _M_destroy.
             self.use_count = 0
             self.weak_count = 0
-            if callable(dispose):
-                dispose()
-            self.destroyed = True
+            try:
+                if callable(dispose):
+                    dispose()
+            finally:
+                # A raising dispose must not leave a zero-count
+                # block marked undestroyed for a retry to
+                # release (and wrap) a second time.
+                self.destroyed = True
             return True
         self.use_count = (use - 1) & 0xFFFFFFFF
         self.weak_count = weak
@@ -154,8 +159,17 @@ class ControlBlock:
             # 0x5d350c0 -> 0x5d35070 slow last-use path: _M_dispose (*0x10)
             # runs first, then 0x5d3508a reloads and decrements weak_count (+0x0c);
             # _M_destroy runs iff post-dispose old weak_count == 1.
-            if callable(dispose):
-                dispose()
+            try:
+                if callable(dispose):
+                    dispose()
+            except BaseException:
+                # Same cleanup on the slow path: the weak
+                # decrement and destroy marking run before the
+                # dispose exception propagates.
+                self.weak_count = (weak - 1) & 0xFFFFFFFF
+                if weak == 1:
+                    self.destroyed = True
+                raise
             raw_post = _field(self, "weak_count")
             if type(raw_post) is not int:
                 raise ValueError("control refcounts must be exact integers")
