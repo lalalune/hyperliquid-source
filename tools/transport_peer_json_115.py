@@ -828,9 +828,13 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        # SF/ZF/PF are undefined after mul/imul (and div/idiv); a
-        # condition reading a poisoned flag must halt, not consume
-        # the stale value from before the multiply.
+        # SF/ZF/PF are undefined after mul/imul, and CF/OF/SF/ZF/PF
+        # after div/idiv; a condition reading a poisoned flag must
+        # halt, not consume the stale value from before it.
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
+        if code in (2, 3, 6, 7) and self.cf is None:
+            raise Halt("carry flag read after an instruction that leaves CF undefined")
         if code in (4, 5, 6, 7, 14, 15) and self.zf is None:
             raise Halt("zero flag read after an instruction that leaves ZF undefined")
         if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
@@ -920,6 +924,8 @@ class Machine:
         op = row.op
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
             self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul/div; conditions must not read stale values
+        if op in ("div", "idiv"):
+            self.cf = self.of = None  # CF/OF also undefined after div/idiv (defined for mul/imul)
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -932,6 +938,8 @@ class Machine:
         elif op == "pop":
             self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
+            if op in ("adc", "sbb") and self.cf is None:
+                raise Halt("carry flag read after an instruction that leaves CF undefined")
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
@@ -951,8 +959,9 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
-            if self.sf is None or self.zf is None or self.pf is None:
-                raise Halt("pushf after an instruction that leaves SF/ZF/PF undefined")
+            if (self.sf is None or self.zf is None or self.pf is None
+                    or self.cf is None or self.of is None):
+                raise Halt("pushf after an instruction that leaves CF/OF/SF/ZF/PF undefined")
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.

@@ -12,7 +12,8 @@ For MUL/IMUL only CF/OF are defined; SF/ZF/PF (and AF) are undefined
 (Intel SDM). Neither interpreter poisoned SF/ZF/PF, so they kept stale
 values from before the multiply and a later je/js/jl/setcc/cmov (or
 pushf in transport-peer-json) silently consumed an invented flag value
-as if it were defined.
+as if it were defined. DIV/IDIV leave CF/OF undefined too, so they are
+poisoned as well (mul/imul keep their defined CF/OF).
 """
 import sys
 import unittest
@@ -28,6 +29,7 @@ MODULES = (peer, oracle)
 def machine(mod):
     m = mod.Machine(None)
     m.sf = m.zf = m.pf = True  # stale values a multiply must not preserve
+    m.cf = m.of = True  # stale values a divide must not preserve
     return m
 
 
@@ -79,6 +81,49 @@ class MulImulUndefSfZfPf(unittest.TestCase):
             self.assertTrue(m.condition(1), mod.__name__)   # no
             self.assertFalse(m.condition(2), mod.__name__)  # b: CF only
             self.assertTrue(m.condition(3), mod.__name__)   # ae
+
+    def test_div_poisons_cf_of_too_both(self):
+        # DIV/IDIV leave CF/OF/SF/ZF/AF/PF all undefined (Intel SDM),
+        # unlike mul/imul where CF/OF are defined. idiv is not decoded
+        # by either tool; div exercises the shared div/idiv poison path.
+        for mod in MODULES:
+            m = machine(mod)
+            m.regs[0] = 100
+            m.regs[2] = 0
+            m.regs[1] = 7
+            m.step(mod.Insn(0x1000, 3, "div", ("r", 1), None, 8))
+            self.assertEqual(m.regs[0], 14, mod.__name__)
+            self.assertEqual(m.regs[2], 2, mod.__name__)
+            for flag in ("cf", "of", "sf", "zf", "pf"):
+                self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
+            for code in range(16):
+                with self.assertRaises(mod.Halt,
+                                       msg="%s cc=%d" % (mod.__name__, code)):
+                    m.condition(code)
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                m.step(mod.Insn(0x1004, 3, "adc", ("r", 1), ("r", 1), 8))
+        # pushf is modelled only in transport-peer-json.
+        m = machine(peer)
+        m.regs[0] = 100
+        m.regs[1] = 7
+        m.step(peer.Insn(0x1000, 3, "div", ("r", 1), None, 8))
+        with self.assertRaises(peer.Halt):
+            m.step(peer.Insn(0x1004, 1, "pushf", None, None, 8))
+
+    def test_mul_imul_cf_of_conditions_still_work_both(self):
+        for mod in MODULES:
+            m = machine(mod)
+            m.regs[0] = 10000
+            m.regs[1] = 3
+            m.step(mod.Insn(0x1000, 3, "mul", ("r", 1), None, 8))
+            self.assertFalse(m.condition(0), mod.__name__)  # o
+            self.assertFalse(m.condition(2), mod.__name__)  # b
+            m = machine(mod)
+            m.regs[2] = 7
+            m.step(mod.Insn(0x1000, 4, "imul3", ("r", 1), ("r", 2), 8,
+                            target=0x70))
+            self.assertFalse(m.condition(0), mod.__name__)
+            self.assertFalse(m.condition(2), mod.__name__)
 
     def test_cmp_restores_defined_flags_both(self):
         for mod in MODULES:
