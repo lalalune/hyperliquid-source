@@ -624,8 +624,8 @@ def main():
     results, steps = emulate(img, table)
     tsv = render(table, results)
     if args.write:
-        TSV.write_text(tsv)
-    need(TSV.read_text() == tsv, "vectors.tsv differs from the derived table")
+        TSV.write_text(tsv, encoding="utf-8")
+    need(TSV.read_text(encoding="utf-8") == tsv, "vectors.tsv differs from the derived table")
     log("rows: %d, entry %#x, %d interpreted instructions (vectors.tsv reproduced)" % (len(table), EXACT, steps))
 
     # 1. Texts against the oracles; the tie branch of every row.
