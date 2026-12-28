@@ -311,7 +311,13 @@ def select_fdes(table, fdes, selected):
     for row in fdes:
         by_start.setdefault(row['start'], []).append(row)
     out = []
+    # A repeated selected name/start would emit the same FDE twice,
+    # double-counting one owner in the approval evidence.
+    seen_names, seen_starts = set(), set()
     for name, start in selected:
+        if name in seen_names or start in seen_starts:
+            raise ValueError('duplicate selected FDE')
+        seen_names.add(name); seen_starts.add(start)
         if start not in index or len(by_start.get(start, ())) != 1:
             raise ValueError('selected entry lacks one indexed FDE')
         fde = by_start[start][0]
