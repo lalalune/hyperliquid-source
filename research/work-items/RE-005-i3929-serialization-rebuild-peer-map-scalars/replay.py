@@ -33,8 +33,8 @@ def run(args, cwd=ROOT, env=None):
 
 def save(name, data):
     if not isinstance(data,str): data=json.dumps(data,indent=2,sort_keys=True)+'\n'
-    if RECORD: (HERE/name).write_text(data)
-    else: assert (HERE/name).read_text()==data, name+' differs'
+    if RECORD: (HERE/name).write_text(data, encoding="utf-8")
+    else: assert (HERE/name).read_text(encoding="utf-8")==data, name+' differs'
 
 GENERATED_SCALARS = {}
 
@@ -42,8 +42,8 @@ def build(model=None):
     GENERATED_SCALARS.clear()
     with tempfile.TemporaryDirectory(prefix='build-',dir=WORK) as t:
         t=Path(t)
-        (t/'model.rs').write_text(model or (HERE/'model.rs').read_text())
-        (t/'probe.rs').write_text((HERE/'probe.rs').read_text())
+        (t/'model.rs').write_text(model or (HERE/'model.rs').read_text(encoding="utf-8"), encoding="utf-8")
+        (t/'probe.rs').write_text((HERE/'probe.rs').read_text(encoding="utf-8"), encoding="utf-8")
         run(['rustc','+1.95.0',*FLAGS,'--crate-type=rlib','--crate-name=size_model','-Cembed-bitcode=yes','-Ccodegen-units=1','-o','libsize_model.rlib','model.rs'],t)
         run(['rustc','+1.95.0',*FLAGS,'--crate-name=peers','-Clto=thin','-Ccodegen-units=7','-Csave-temps','--extern','size_model=libsize_model.rlib','-o','probe','probe.rs'],t)
         found=[]
@@ -78,7 +78,7 @@ def main():
     # Replay the unchanged former packet through its original root-relative context.
     import types
     old=types.ModuleType('former'); old.__file__=str(HERE/'replay.py')
-    exec(compile((HERE/'former/replay.py').read_text(),str(HERE/'former/replay.py'),'exec'),old.__dict__)
+    exec(compile((HERE/'former/replay.py').read_text(encoding="utf-8"),str(HERE/'former/replay.py'),'exec'),old.__dict__)
     old.HERE=HERE/'former';old.ROOT=ROOT;old.WORK=WORK;old.RECORD=False
     old.main()
     data,secs,rows=base.load_target(); ends={r['start']:r['end'] for r in rows}
@@ -114,10 +114,10 @@ def main():
             run(['rustc','+1.95.0','--edition=2021','-Awarnings','-Copt-level='+opt,'-Coverflow-checks=yes','--crate-type=rlib','--crate-name=size_model','model.rs','-o','libsize_model.rlib'],t)
             run(['rustc','+1.95.0','--edition=2021','-Awarnings','-Copt-level='+opt,'-Coverflow-checks=yes','--extern','size_model=libsize_model.rlib','codec_checks.rs','-o','checks'],t)
             print('integrated opt='+opt+': '+run([t/'checks'],t).strip())
-        original=(HERE/'probe.rs').read_text()
+        original=(HERE/'probe.rs').read_text(encoding="utf-8")
         for name,before,after in [('wrong scalar marker','w.write(&[251])?','w.write(&[252])?'),('wrong key tag','Word(0).encode(e)?','Word(1).encode(e)?'),('omit flag','(self.flag as u8).encode(e)?','(false as u8).encode(e)?'),('wrong map count','length(e, x.len())?','length(e, x.len()+1)?')]:
             assert before in original
-            (t/'probe.rs').write_text(original.replace(before,after))
+            (t/'probe.rs').write_text(original.replace(before,after), encoding="utf-8")
             run(['rustc','+1.95.0','--edition=2021','-Awarnings','-Copt-level=3','--extern','size_model=libsize_model.rlib','codec_checks.rs','-o','checks'],t)
             r=subprocess.run([t/'checks'],cwd=t,capture_output=True,text=True)
             assert r.returncode!=0 and 'panicked' in r.stderr,name
