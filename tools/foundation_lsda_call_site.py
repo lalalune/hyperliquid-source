@@ -107,7 +107,8 @@ def _leb(blob, pos, signed, what):
             break
     if signed and byte & 0x40:
         value -= 1 << shift
-    if not -_MASK64 - 1 <= value <= _MASK64:
+    lo, hi = (-(1 << 63), (1 << 63) - 1) if signed else (0, _MASK64)
+    if not lo <= value <= hi:
         raise ValueError(what + ' overflows 64 bits')
     canonical = _encode_sleb(value) if signed else _encode_uleb(value)
     if blob[pos:cursor] != canonical:
