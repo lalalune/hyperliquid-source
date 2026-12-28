@@ -1,5 +1,16 @@
 """Extract a selected node 115 compact context-read route from authenticated ELF bytes."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -194,7 +205,7 @@ def fde_rows(data, secs, functions=FUNCTIONS):
     by_start = {}
     for record in decoded:
         by_start.setdefault(record['start'], []).append(record)
-    indexed = {record['start']: record for record in header}
+    indexed = strict_dict_comp(((record['start']), (record)) for record in (header))
     rows = []
     ranges = []
     for label, start, end, expected_hash in functions:
