@@ -21,6 +21,17 @@ The fiftieth stage found that abci hash-tree leaves are written as d9 42
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import collections
@@ -164,7 +175,7 @@ def string_ties(data, fdes, functions):
         raise ValueError('image is not exact bytes')
     if type(functions) not in (set, frozenset, list, tuple):
         raise ValueError('functions is not a collection of addresses')
-    ends = {f['start']: f['end'] for f in _check_fdes(fdes)}
+    ends = strict_dict_comp(((f['start']), (f['end'])) for f in (_check_fdes(fdes)))
     for start in functions:
         _exact_va(start, 'function start')
         if start not in ends:
