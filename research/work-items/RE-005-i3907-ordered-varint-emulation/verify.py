@@ -284,11 +284,11 @@ def main():
     }
     blob = json.dumps(summary, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
-        OUT_TSV.write_text(text)
-        SUMMARY.write_text(blob)
+        OUT_TSV.write_text(text, encoding="utf-8")
+        SUMMARY.write_text(blob, encoding="utf-8")
         print("WROTE %d rows" % len(lines))
         return 0
-    if OUT_TSV.read_text() != text or SUMMARY.read_text() != blob:
+    if OUT_TSV.read_text(encoding="utf-8") != text or SUMMARY.read_text(encoding="utf-8") != blob:
         print("MISMATCH: vectors.tsv or verification.json differs from the target", file=sys.stderr)
         return 1
     print("OK: %d rows from #115 0x2935e30 0x2935c50 in both byte orders; %d target mutants detected"
