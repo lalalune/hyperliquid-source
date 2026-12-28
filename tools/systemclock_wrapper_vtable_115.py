@@ -521,6 +521,8 @@ class EmulatedSystemClock(SystemClockWrapper):
         lock add %rax, +0x40 (64-bit signed wrap). Then check +0x49
         again (0x6025b78): if +0x49 is nonzero, return without calling
         wrapped slot 23; otherwise tail-call wrapped slot 23."""
+        if type(micros) is not int or not -(1 << 31) <= micros < (1 << 31):
+            raise ValueError('sleep micros must be an exact signed 32-bit integer')
         self.sleep_count = (self.sleep_count + 1) & 0xFFFFFFFF
         advances = (int(self.sleep_advances) & 0xFF) != 0
         frozen = (int(self.frozen) & 0xFF) != 0
