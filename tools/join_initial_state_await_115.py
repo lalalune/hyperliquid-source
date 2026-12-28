@@ -245,7 +245,13 @@ def render(result):
         # malformed spelling. Track containers on the current
         # path only, so a shared acyclic sub-record still
         # renders in each place it appears.
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             if id(value) in active:
@@ -259,6 +265,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                check(key, active + (id(value),))
                 check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
