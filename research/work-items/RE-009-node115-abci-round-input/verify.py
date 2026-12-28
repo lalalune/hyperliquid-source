@@ -48,7 +48,7 @@ def locations(obj, rec):
 
 def build(src, count, control=False):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        (Path(tmp)/"probe.rs").write_text(src)
+        (Path(tmp)/"probe.rs").write_text(src, encoding="utf-8")
         subprocess.run(["rustc","+1.95.0",*FLAGS,*PROFILES[count],"probe.rs"],cwd=tmp,check=True)
         units = [d.Object(f.read_bytes()) for f in sorted(Path(tmp).glob("probe.probe.*.o"))]
     funcs = {f[0]:(obj,*f) for obj in units for f in obj.functions}
@@ -106,7 +106,7 @@ def verify(args):
     node = d.read_target(args.target.read_bytes())
     print("RE-009 #3923 Linux node #115",d.SHA)
     paths = [ret.PROBE/"alloc.rs", HERE/"rows.rs"]
-    src = "\n".join(path.read_text() for path in paths)
+    src = "\n".join(path.read_text(encoding="utf-8") for path in paths)
     rows, misses = [], {}
     for count,flags in PROFILES.items():
         print("rustc +1.95.0",*FLAGS,*flags,"probe.rs")
