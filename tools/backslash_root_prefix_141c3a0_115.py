@@ -92,6 +92,14 @@ def backslash_root_prefix(buf):
     # not elements.
     buf = bytes(buf)
     n = len(buf)
+    if n and (type(globals().get("BACKSLASH")) is not int
+              or globals().get("BACKSLASH") != 0x5C
+              or type(globals().get("COLON")) is not int
+              or globals().get("COLON") != 0x3A):
+        # The separator/colon bytes are the routine's own
+        # immediates: a rebound constant spells a root the
+        # routine never accepts.
+        raise ValueError("root prefix constants are not the routine's")
     if n == 0:                       # step 1
         return False
     if buf[0] == BACKSLASH:          # step 2
