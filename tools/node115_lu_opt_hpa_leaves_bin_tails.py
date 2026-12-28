@@ -345,7 +345,7 @@ def main():
         try:
             doc = json.load(open(path))
         except Exception:
-            continue
+            raise
         slug = doc.get("packet") if isinstance(doc, dict) else None
         if not isinstance(slug, str):
             slug = json.dumps(slug, sort_keys=True) if slug else None
