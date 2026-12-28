@@ -33,15 +33,15 @@ def build(constructor=False):
     net = out / "net/src"
 
     def replace(file, old, new):
-        data = file.read_text()
+        data = file.read_text(encoding="utf-8")
         if data.count(old) != 1:
             raise ValueError(f"expected one {old!r} in {file.name}")
-        file.write_text(data.replace(old, new))
+        file.write_text(data.replace(old, new), encoding="utf-8")
 
     replace(net / "lib.rs", "pub fn keep() {", "pub fn keep() {\n    black_box(table::broadcast as fn(_, _));")
     replace(net / "lib.rs", "    black_box(table::send_permit as fn(_, _));\n", "")
     replace(net / "link.rs", "pub struct Timed", "#[derive(Clone)]\npub struct Timed")
-    source = (HERE / "fanout.rs").read_text()
+    source = (HERE / "fanout.rs").read_text(encoding="utf-8")
     function = source.split("pub mod table {", 1)[1].split("\n}", 1)[0]
     helper, broadcast = function.split("    #[inline(never)]")
     helper = helper[helper.index("    #[inline(always)]"):]
