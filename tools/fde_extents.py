@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Decode captured ELF64-LE .eh_frame FDE extents without executing or disassembling code."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import collections
 import csv
@@ -213,7 +224,7 @@ def fde_extents(data):
     if len(except_tables) > 1:
         raise ValueError('Duplicate section: .gcc_except_table')
     except_table = except_tables[0] if except_tables else None
-    by_va = {f['fde']: f for f in fdes}
+    by_va = strict_dict_comp(((f['fde']), (f)) for f in (fdes))
     if len(by_va) != len(fdes):
         raise ValueError('Duplicate FDE record addresses')
     referenced, start_mismatch = set(), 0
@@ -280,10 +291,9 @@ def fde_extents(data):
                                   'end_equals_next_index_upper_bound', 'end_exceeds_next_index_upper_bound',
                                   'with_lsda', 'lsda_outside_gcc_except_table']},
         'same_section_gaps': {k: gap_counts[k] for k in ['int3_only_gaps', 'int3_only_bytes', 'other_bytes_gaps', 'other_bytes_bytes']},
-        'executable_sections': {s['name']: {'section_bytes': s['size'], 'fde_covered_bytes': covered[s['name']],
+        'executable_sections': strict_dict_comp(((s['name']), ({'section_bytes': s['size'], 'fde_covered_bytes': covered[s['name']],
                                             'bytes_before_first_fde': edges[s['name']][0],
-                                            'bytes_after_last_fde': edges[s['name']][1]}
-                                for s in executable},
+                                            'bytes_after_last_fde': edges[s['name']][1]})) for s in (executable)),
         'limitations': LIMITATIONS,
     }
     return summary, ordered, gaps
