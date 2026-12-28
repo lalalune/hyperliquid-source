@@ -11,6 +11,17 @@ The reconstruction is `write_uint_b`, `helper`, `reserve_model` and `finish_grow
 the real bytes on generated vector states and compares the result record, the final {cap, ptr, len}, the whole
 buffer and the ordered allocator calls. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import itertools
 import argparse
 import hashlib
@@ -1157,7 +1168,7 @@ def fn_list():
 
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for fam, role, va in fn_list():
         if va not in ext:
             fail(f"no FDE starts at {va:#x} ({fam} {role})")
