@@ -11,6 +11,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-table-method'
@@ -126,9 +151,9 @@ def table_binding(data):
             want=(spec['relocation']['type'],0,spec['relocation']['addend'])
             if entries!=[want]:
                 raise ValueError('table binding changed')
-            rel={'slot':hex(slot),'type':spec['relocation']['type'],
+            rel={'slot':_hex_strict(slot),'type':spec['relocation']['type'],
                  'type_name':'R_X86_64_RELATIVE',
-                 'addend':hex(spec['relocation']['addend'])}
+                 'addend':_hex_strict(spec['relocation']['addend'])}
         if file_value!=spec['file_value']:
             raise ValueError('table word changed')
         words.append({'offset':spec['offset'],'file_value':file_value,
@@ -141,9 +166,9 @@ def table_binding(data):
                  if s['type']!=8 and s['address']<=TABLE<s['address']+s['size'])
     if section!=TABLE_SECTION:
         raise ValueError('table binding changed')
-    return {'table':hex(TABLE),'section':section,'words':words,
-            'method_slot':hex(METHOD_SLOT),
-            'method_addend_slots':[hex(s) for s in slots]}
+    return {'table':_hex_strict(TABLE),'section':section,'words':words,
+            'method_slot':_hex_strict(METHOD_SLOT),
+            'method_addend_slots':[_hex_strict(s) for s in slots]}
 
 
 def memcpy_binding(data):
@@ -154,7 +179,7 @@ def memcpy_binding(data):
         raise ValueError('memcpy binding changed')
     if dynsym_name(data,MEMCPY_RELOCATION[1])!=MEMCPY_NAME:
         raise ValueError('memcpy binding changed')
-    return {'slot':hex(MEMCPY_SLOT),'section':'.got',
+    return {'slot':_hex_strict(MEMCPY_SLOT),'section':'.got',
             'relocation_type':MEMCPY_RELOCATION[0],
             'relocation_type_name':'R_X86_64_GLOB_DAT',
             'symbol_index':MEMCPY_RELOCATION[1],'symbol':MEMCPY_NAME}
@@ -333,7 +358,7 @@ def method_trace(data):
                     'count_move':'0x141e91c',
                     'call':'0x141e91f',
                     'form':'call qword ptr [rip + disp32] through the .got slot',
-                    'slot':hex(MEMCPY_SLOT),
+                    'slot':_hex_strict(MEMCPY_SLOT),
                     'arguments':{'rdi':'buffer pointer + current length',
                                  'rsi':'the string pointer argument, verbatim',
                                  'rdx':'the requested length'}},
@@ -346,7 +371,7 @@ def method_trace(data):
                          'string_save':'0x141e93a',
                          'string_restore':'0x141e948',
                          'grow_call':'0x141e943',
-                         'grow_target':hex(GROW),
+                         'grow_target':_hex_strict(GROW),
                          'grow_arguments':{'rdi':'out',
                                            'rsi':'current length',
                                            'rdx':'requested length'},
@@ -375,9 +400,9 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        return {'role':role,'start':hex(a),'end':hex(b),
-                'file_offset':hex(offset),'bytes':b-a,'sha256':sha,
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        return {'role':role,'start':_hex_strict(a),'end':_hex_strict(b),
+                'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,
                 'frames':records}
     owners=[frame_records(a,b,sha,role) for role,(a,b,sha) in OWNERS.items()]
     boundaries=[frame_records(a,b,sha,role) for role,(a,b,sha) in BOUNDARIES.items()]
@@ -388,7 +413,7 @@ def analyze(data):
             'reference_census':{'method_direct':0,
                                 'method_rip_relative_refs':[],
                                 'method_address_as_data':0,
-                                'table_rip_relative_refs':[hex(s) for s in census['table_rip_relative_refs']],
+                                'table_rip_relative_refs':[_hex_strict(s) for s in census['table_rip_relative_refs']],
                                 'table_lea_fdes':LEA_FDES,
                                 'method_slot_rip_relative_refs':[]},
             'boundaries':boundaries,
