@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Verify the node #115 0xaa signing-dispatch handoff without executing it."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -121,7 +132,7 @@ def verify(data, check_identity=True):
         "table_entry_va": hex(entry_va),
         "arm": hex(arm),
         "writer_call": {"site": "0x36b1f14", "target": "0x3c20f20"},
-        "literals": {hex(va): value.decode("ascii") for va, value in literals.items()},
+        "literals": strict_dict_comp(((hex(va)), (value.decode("ascii"))) for va, value in (literals.items())),
         "claim_limit": "selected static dispatch and handoff only; no full action preimage, hash, runtime value, or equivalence with other writer copies",
     }
 
