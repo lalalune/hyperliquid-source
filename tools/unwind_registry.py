@@ -97,15 +97,33 @@ def frame_digest(frame):
     return hashlib.sha256(key).hexdigest()[:16]
 
 
+def _relocation_names(relocations, what):
+    """{field offset: symbol name} for one compiled-record ledger row.
+
+    A field carries one relocation; the dict folds below resolved a
+    repeated offset last-wins, so a row listing the personality (or a
+    type) field twice under different names attested whichever name
+    came last -- an ambiguous row could still digest-match the node
+    as `equal`. Refuse the ambiguity instead of picking a winner.
+    """
+    names = {}
+    for at, _, name, _ in relocations:
+        require(at not in names,
+                f"duplicate {what} relocation offset {at!r}")
+        names[at] = name
+    return names
+
+
 def compiled_frame(row):
     """Unwind record of one COMPILED_RECORD_LEDGERS row, parsed from its bytes and not taken from its verdict."""
     fde, blob = bytes.fromhex(row["fde"]), bytes.fromhex(row["cie"])
     cie = uc.parse_cie(blob, 0, 8, len(blob), 0, 0)
     blank, field = uc.blank_personality(blob, cie["augmentation"])
-    names = {at: name for at, _, name, _ in row["cie_relocations"]}
+    names = _relocation_names(row["cie_relocations"], "CIE")
     lsda = None
     if row["lsda"] is not None:
-        types = {at: uc.plain(name) for at, _, name, _ in row["lsda_relocations"]}
+        types = {at: uc.plain(name) for at, name in
+                 _relocation_names(row["lsda_relocations"], "LSDA").items()}
         table = bytes.fromhex(row["lsda"])
         lsda = uc.parse_lsda(table, 0, len(table), lambda at, raw: types.get(at))
     return uc.record(None, int.from_bytes(fde[12:16], "little"), uc.strip_lsda(fde[16:], cie["lsda_encoding"]),
