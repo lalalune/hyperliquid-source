@@ -410,6 +410,9 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte in (0x9C, 0x9D) and not rep and not repne:
+        return finish("pushf" if byte == 0x9C else "popf",
+                      w=2 if opsize else 8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1229,6 +1232,24 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "pushf":
+            flags = (2 | int(self.cf) | int(self.pf) << 2
+                     | int(getattr(self, "af", False)) << 4
+                     | int(self.zf) << 6 | int(self.sf) << 7
+                     | int(getattr(self, "interrupt_flag", False)) << 9
+                     | int(getattr(self, "df", False)) << 10
+                     | int(self.of) << 11)
+            self.push(flags, width)
+        elif op == "popf":
+            flags = self.pop(width)
+            self.cf = bool(flags & 1)
+            self.pf = bool(flags >> 2 & 1)
+            self.af = bool(flags >> 4 & 1)
+            self.zf = bool(flags >> 6 & 1)
+            self.sf = bool(flags >> 7 & 1)
+            self.interrupt_flag = bool(flags >> 9 & 1)
+            self.df = bool(flags >> 10 & 1)
+            self.of = bool(flags >> 11 & 1)
         else:
             self.step_vector(row, op)
         return row.next
