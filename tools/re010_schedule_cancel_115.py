@@ -18,6 +18,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -268,7 +287,7 @@ def checked_relocations(data, sec, wanted):
         raise ValueError('invalid relocation section')
     out = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot not in wanted:
             continue
         if slot in out:
@@ -286,7 +305,7 @@ def symbol_name(data, secs, index):
     names = unique_section(secs, '.dynstr')
     if sym['size'] % 24 or index >= sym['size'] // 24:
         raise ValueError('dynamic symbol index outside section')
-    name_off = struct.unpack_from('<I', data, sym['offset'] + index * 24)[0]
+    name_off = _unpack_from_strict('<I', data, sym['offset'] + index * 24)[0]
     if name_off >= names['size']:
         raise ValueError('dynamic symbol name outside section')
     begin = names['offset'] + name_off
@@ -330,7 +349,7 @@ def decode_rip(site, raw, prefix):
         raise ValueError('decode_rip requires exact int site, exact bytes/bytearray raw and exact bytes prefix')
     if len(raw) != len(prefix) + 4 or not raw.startswith(prefix):
         raise ValueError('unexpected RIP-relative instruction')
-    return site + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    return site + len(raw) + _unpack_from_strict('<i', raw, len(prefix))[0]
 
 
 def check_direct_call(site, raw, expected):
@@ -345,7 +364,7 @@ def decode_immediate(data, secs, site, prefix, fmt):
     raw = read_va(data, secs, site, len(prefix) + width, executable=True)
     if not raw.startswith(prefix):
         raise ValueError('unexpected immediate instruction')
-    return struct.unpack_from(fmt, raw, len(prefix))[0], raw
+    return _unpack_from_strict(fmt, raw, len(prefix))[0], raw
 
 
 def check_body(data, secs, start, end, expected_hash):
