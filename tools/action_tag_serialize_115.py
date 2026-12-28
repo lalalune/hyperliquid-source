@@ -532,6 +532,9 @@ def effect_text(eff):
 def tsv(rows):
     if type(rows) is not list:
         raise ValueError('tsv requires an exact list of rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or any(type(c) not in (str, int) or (type(c) is str and any(ch in c for ch in '\t\r\n') or type(c) is str and any(0xD800 <= ord(ch) <= 0xDFFF for ch in c)) for c in row):
+            raise ValueError('tsv rows must be exact list/tuple of delimiter-free str/int cells')
     return ''.join('\t'.join(str(c) for c in row) + '\n' for row in rows)
 
 
