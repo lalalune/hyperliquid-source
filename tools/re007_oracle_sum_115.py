@@ -10,6 +10,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2181,7 +2202,7 @@ def terminal_after_call(state):
     """The second phase swaps its empty ring ranges on an exhausted call."""
     _check_state(state, 0x210, "nested iterator state must be 0x210 bytes")
     result = bytearray(state)
-    if int.from_bytes(state[0x108:0x110], "little") == 2:
+    if _int_from_bytes_strict(state[0x108:0x110], "little", _expected_width=(8)) == 2:
         first = bytes(result[0x110:0x120])
         second = bytes(result[0x120:0x130])
         result[0x110:0x120] = second
@@ -2746,7 +2767,7 @@ class FilteredCase:
 def filtered_terminal_after_call(state):
     _check_state(state, 0x120, "filtered iterator state must be 0x120 bytes")
     result = bytearray(state)
-    if int.from_bytes(state[:8], "little") == 2:
+    if _int_from_bytes_strict(state[:8], "little", _expected_width=(8)) == 2:
         first, second = bytes(result[8:24]), bytes(result[24:40])
         result[8:24], result[24:40] = second, first
     return bytes(result)
