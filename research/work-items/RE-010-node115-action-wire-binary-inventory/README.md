@@ -9,6 +9,38 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Spot deployment and profile updates, #3912
+
+[Eleven R1 probable readers](../RE-010-i3912-spot-profile-keys-115/)
+recognize the sixteen SpotDeployAction variants or the seven fields of
+CValidatorAction::changeProfile. The 12,550 bytes were already placed
+under assets and staking. These moves resolve eleven undecided entries.
+
+The inventory counts 5,979 functions with 5,970 placed. Nine bodies
+(140,206 bytes) remain unmatched. There are 268 undecided entries
+outside the count, including 43 without windows. No gate changes.
+
+## Validator and signer dispatch, #3912
+
+[Fourteen R1 probable dispatchers](../RE-010-i3912-validator-signer-parents-115/)
+use the validator and signer variant tables. All 10,844 bytes match after
+placement. Two windows already matched under Foundation, and twelve had
+open fields. Both JSON reader forms reproduce the same four bodies.
+The inventory counts 5,968 functions with 5,959 placed. Nine bodies
+(140,206 bytes) remain unmatched. The 279 undecided entries outside
+the count include 43 without windows. No gate changes.
+
+## Validator and signer selectors, #3912
+
+[Thirteen R1 probable readers](../RE-010-i3912-validator-signer-selectors-115/)
+use the complete variant tables for CValidatorAction and CSignerAction.
+Their 4,603 bytes were already placed under staking. The transfer resolves
+13 undecided entries and adds no matched bytes to the whole node.
+
+The inventory counts 5,954 functions, 5,945 placed. Nine bodies
+(140,206 bytes) remain unmatched. The 279 undecided entries outside the
+count include 43 without windows. The identity gate remains open.
+
 ## List, item and two vote readers, #3912
 
 [Four more readers](../RE-010-i3912-four-action-readers-115/) resolve the

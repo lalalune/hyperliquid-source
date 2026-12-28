@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-vtable-closure"
-OPEN = {"0x2ad5980", "0x2ad6560", "0x5a34440", "0x5a35f50", "0x5a5e290", "0x5a82670"}
+OPEN = {"0x5a34440", "0x5a35f50", "0x5a5e290", "0x5a82670"}
 FALSE_STARTS = ("0x642fc98", "0x64332f8", "0x64aad98", "0x64aaeb8", "0x64ab5a8", "0x64b8410")
 
 

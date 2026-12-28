@@ -196,3 +196,67 @@ class ReaderFields(unittest.TestCase):
         for r in failed:
             other = alternate[r['offset']]
             self.assertEqual((other['destination'], other['verdict']), (r['destination'], 'match'))
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_json_digest_paths(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'state.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'state.log').read_bytes())
+        with (PACKET/'state.tsv').open() as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len(rows), 8)
+        self.assertEqual([sum(int(r[k]) for r in rows) for k in ('bytes', 'fixed', 'data', 'methods', 'sites')],
+                         [26833, 24637, 142, 22, 222])
+        with (PACKET/'state-paths.tsv').open() as f:
+            paths = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len(paths), 44)
+        for label, shared, helper in [('AbciDigest', '0x2d9b640', '0x1d3c480'),
+                                      ('L1Hash', '0x2da32f0', '0x1cdc740')]:
+            group = [r['destination'] for r in paths if r['label'] == label]
+            self.assertEqual((group.count(shared), group.count(helper)), (2, 2))
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_json_digest_nested_names(self):
+        import json
+        import runpy
+        state = runpy.run_path(str(PACKET/'state.py'))
+        nd = state['R']['N'].Node(state['R']['E'].Image())
+        t = state['uc'].load_target()
+        doc = json.loads(lzma.decompress(state['ARCHIVE'].read_bytes()))
+        p = doc['parent']
+        for a in state['TRACKERS']:
+            f = p['functions'][p['matches'][hex(a)]['key']]
+            _, data = state['T']['compare'](nd, t, a, f)
+            method, = [d[2][0][1][5] for off, _, _, d in f['fields'] if off == 3314]
+            name = method['name']
+            method['name'] = 'struct XawSignatureTracker'
+            with self.assertRaisesRegex(ValueError, 'fmt literal'):
+                state['methods'](nd, t, a, f, data)
+            method['name'] = name
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_two_key_readers_and_visitors(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'keys.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'keys.log').read_bytes())
+        with (PACKET/'keys.tsv').open() as f:
+            keys = [r for r in csv.DictReader(f, delimiter='\t')
+                    if r['build'] == 'second' and r['start'] in ('0x1e69700', '0x1ec5fb0')]
+        self.assertEqual([sum(int(r[k]) for r in keys) for k in ('bytes', 'fixed', 'data', 'sites')],
+                         [7378, 6762, 38, 64])
+        with (PACKET/'key-visitors.tsv').open() as f:
+            edges = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len(edges), 120)
+        self.assertEqual(sum(r['verdict'] == 'mixed' for r in edges), 10)
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_crossed_key_visitors(self):
+        import json
+        import runpy
+        k = runpy.run_path(str(PACKET/'keys.py'))
+        nd = k['R']['N'].Node(k['R']['E'].Image())
+        t = k['uc'].load_target()
+        group = json.loads(lzma.decompress(k['ARCHIVE'].read_bytes()))['second']
+        for paths in group['paths'].values():
+            for path in paths:
+                path[1], path[2] = path[2], path[1]
+        with self.assertRaisesRegex(ValueError, 'visitor crosses'):
+            k['check_paths'](group, nd, t)

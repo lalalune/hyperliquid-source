@@ -10,6 +10,12 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Boxed gossip polls at 0x2ad5980 and 0x2ad6560
+
+The [two placements](../RE-012-i3927-connection-polls/README.md)
+add compared callers to 19 existing target rows. The [two decoders](connection-polls.log)
+agree on 8,648 sites in 895 functions. Four direct targets still lack windows.
+
 ## CLI future destructor at 0x2a9ae10
 
 The [compiler comparison](../RE-012-i3927-cli-drop-glue/README.md)

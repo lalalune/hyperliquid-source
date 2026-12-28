@@ -16,8 +16,8 @@ SOURCE = {'sig': 'RE-010-node115-signature-tracker-json/harness',
           'agent': 'RE-008-alt-state-type-decoders/harness/state'}
 
 
-def stage(folder, tag):
-    source = HERE.parent/SOURCE[tag]
+def stage(folder, tag, *, harness=None):
+    source = HERE.parent/(harness or SOURCE[tag])
     dest = folder/tag
     shutil.copytree(source, dest, ignore=shutil.ignore_patterns('target'))
     for file in dest.rglob('Cargo.toml'):
@@ -57,8 +57,8 @@ def stage(folder, tag):
     return dest
 
 
-def build(folder, tag, pointer=False):
-    dest = stage(folder, tag)
+def build(folder, tag, pointer=False, *, prepare=stage):
+    dest = prepare(folder, tag)
     if pointer:
         src = dest/'l/src/lib.rs'
         visitor = (BASE['HERE']/'keep_io.rs').read_text()

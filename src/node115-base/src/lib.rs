@@ -19,6 +19,7 @@ pub mod cid;
 pub mod client_monitor;
 pub mod comparison_entry;
 pub mod crit_msg;
+pub mod critical_handler;
 pub mod curl;
 pub mod daily_liner;
 pub mod data_cache;
