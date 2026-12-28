@@ -13,6 +13,17 @@ model are the negative controls.
     python3 tools/quantity_mark_pass_115.py --out <dir>
 """
 
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -154,7 +165,7 @@ def model(c, mut=()):
             v = d["src"][1].get(key)
         else:
             ev.append(("ring", key))
-            v = dict((k, val) for k, val in d["src"][3]).get(key)
+            v = strict_dict(((k, val) for k, val in d["src"][3])).get(key)
         if v is None:
             continue
         ev.append(("find", v, c.keys))
