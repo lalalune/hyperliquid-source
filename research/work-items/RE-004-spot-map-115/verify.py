@@ -80,7 +80,7 @@ def extract(folder):
                     src = obj.data[obj.sections[i]["name"]][start+plus:start+plus+size].decode()
                     assert Path(src).resolve() == HERE / ("map.rs" if dest == LOCATION else "base.rs")
                     token = {POW: "factor()", TOKEN: "tokens.get", LOCATION: "overflow_event(0)"}[dest]
-                    assert token in Path(src).read_text().splitlines()[line-1]
+                    assert token in Path(src).read_text(encoding="utf-8").splitlines()[line-1]
                     field["source_location"] = [src, line, column]
                 elif dest == DROP:
                     assert k == 4 and off == 0
