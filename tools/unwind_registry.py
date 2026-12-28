@@ -12,6 +12,17 @@ Provides:
 
 Static parsing only; the captured node binary is never executed.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 from collections import Counter
 import hashlib
@@ -367,7 +378,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             if len(lines) < 2:
                 continue
             hdr = lines[0]
-            rows_d = [dict(zip(hdr, r)) for r in lines[1:]]
+            rows_d = [strict_dict(zip(hdr, r)) for r in lines[1:]]
             vas = [int(r[col], 16) for r in rows_d if want is None or r.get(want[0]) == want[1]]
         for va in vas:
             if va not in target.fdes:
