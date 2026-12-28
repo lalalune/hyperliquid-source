@@ -13,6 +13,8 @@ PKT = ROOT / "research/work-items/RE-007-node115-dex-registry-behavior-emulation
 class DexRegistryBehaviorEmulation115Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         checked = 0
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-dex-registry-behavior-emulation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'emulate.py', 'offline.log', 'vectors.tsv'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             if line.strip():
                 digest, rel = line.split(None, 1)
