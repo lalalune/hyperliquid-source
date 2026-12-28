@@ -2016,6 +2016,7 @@ def spec_gate(entry, world, table):
     def done(status, payload=None):
         out[0:2] = struct.pack("<H", status)
         if payload is not None:
+            if len(payload) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
             out[2:22] = payload
         return bytes(out), tuple(log), compares
 
@@ -2374,6 +2375,7 @@ def flawed_gate(entry, world, table, flaw):
         name = "chain3" if world["chain"] == 3 else "other"
         if signer in world["locks"][name][1]:
             mutable[0:2] = struct.pack("<H", STATUS_OK)
+            if len(signer) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
             mutable[2:22] = signer
     elif flaw == "class1_no_listed" and kind == 1 and status == STATUS_OK and signer not in world["validators"]:
         mutable[0:2] = struct.pack("<H", STATUS_NOT_VALIDATOR)
@@ -2382,6 +2384,7 @@ def flawed_gate(entry, world, table, flaw):
         found = signer in world["locks"][name][1]
         mutable[0:2] = struct.pack("<H", STATUS_OK if found else STATUS_NOT_VALIDATOR)
         if found:
+            if len(signer) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
             mutable[2:22] = signer
     elif flaw == "payload_zero" and status == STATUS_OK:
         mutable[2:22] = bytes(20)
