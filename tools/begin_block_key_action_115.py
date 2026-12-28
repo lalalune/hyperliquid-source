@@ -102,7 +102,7 @@ def location(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
     ptr = rel.get(va)
-    if ptr is None:
+    if type(ptr) is not int or not 0 <= ptr < (1 << 64):
         raise ValueError(f'no relocation for Location {va:#x}')
     length = struct.unpack('<Q', read_va(data, va + 8, 8))[0]
     line, col = struct.unpack('<II', read_va(data, va + 16, 8))
