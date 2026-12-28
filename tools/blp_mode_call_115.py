@@ -29,6 +29,17 @@ r8d = 0, and ends in 0x5580d10. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -174,7 +185,7 @@ def bind(data, fdes):
     for va, text_bytes in (TO_SPOT, FROM_SPOT):
         if read_va(data, va, len(text_bytes)) != text_bytes:
             raise ValueError(f'string at {va:#x} changed')
-    arms = {mode: table_arm(data, mode) for mode in MODE_ARMS}
+    arms = strict_dict_comp(((mode), (table_arm(data, mode))) for mode in (MODE_ARMS))
     if arms != MODE_ARMS:
         raise ValueError('mode switch arms changed')
     for fn, va in ((CALLER, 0x5581946), (MODE_CALL, 0x5609ff5), (INNER, 0x55a0504),
@@ -198,7 +209,7 @@ def bind(data, fdes):
         'mode_call_0x5609fb0': {
             'direct_calls': len(mode_calls),
             'mode_to_switch': hex(0x5609ff5) + ' edi=r8d -> %s (jump table %s)' % (hex(MODE_SWITCH), hex(MODE_TABLE)),
-            'switch_arms': {str(k): hex(v) for k, v in arms.items()},
+            'switch_arms': strict_dict_comp(((str(k)), (hex(v))) for k, v in (arms.items())),
             'modes_0_and_3': 'return at once with eax = mode (0x57cbfeb / 0x57cbfe6 -> 0x57cc0e3)',
             'mode_to_inner': hex(0x560a11b) + ' ecx=bpl -> %s -> %s at %s' % (hex(INNER), hex(SIDE_USER), hex(0x55a0504)),
             'result': 'inner returns 0x11 -> tag 0x1a2, else tag 0xf1 byte 0xc',
