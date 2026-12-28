@@ -62,8 +62,10 @@ def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
     ("cond_destroy_abort", code) or ("delete_array", field_name).
     """
     events = []
+    freed = []
     ref_c0 = _ptr(ref_c0, "ref_c0")
     if ref_c0 is not None:
+        freed.append(ref_c0)
         events.append(("release", ref_c0))
     if cell_first is not None:
         if _exact(cell_first, "cell_first") & MASK64 != 0:
@@ -77,6 +79,14 @@ def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
         events.append(("cond_destroy_abort", cond_code))
         return events
     for name, arr in (("38", arr38), ("28", arr28), ("18", arr18)):
-        if _ptr(arr, "array " + name) is not None:
+        arr = _ptr(arr, "array " + name)
+        if arr is not None:
+            if arr in freed:
+                # The same allocation in two fields is one
+                # allocation: freeing it again is a double-free,
+                # not a second array teardown.
+                raise ValueError(
+                    "array " + name + " was already freed")
+            freed.append(arr)
             events.append(("delete_array", name))
     return events
