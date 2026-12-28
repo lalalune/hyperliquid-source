@@ -694,7 +694,7 @@ def run_case(inputs):
         # Caller-independence: the ctor result depends only on
         # (host_id, env_id), never on which of the 11 callers runs it.
         host_id = bytes.fromhex(inputs["host_id_hex"]) \
-            if inputs.get("host_id_hex") else DEFAULT_HOST_ID
+            if inputs.get("host_id_hex") is not None else DEFAULT_HOST_ID
         result = construct_db_options(host_id=host_id,
                                       env_id=inputs.get("env_id", 0))
         return {
