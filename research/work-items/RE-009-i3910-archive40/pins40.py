@@ -17,7 +17,7 @@ def pins(group, root, sources, crates):
 if __name__ == "__main__":
     j, a = (Path(p).resolve() for p in sys.argv[1:])
     pins("journal", j, [*(j/"account").glob("*.rs"), j/"liblf.rlib", j/"probe/Cargo.lock",
-                         j/"json/Cargo.lock", Path((j/"serde").read_text().strip())],
+                         j/"json/Cargo.lock", Path((j/"serde").read_text(encoding="utf-8").strip())],
          [("target/release/deps", "alloy_primitives serde_json"),
           ("base/release/deps", "chrono anyhow node115_base")])
     pins("archive", a, [*(a/"linked/src").rglob("*.rs"), *(a/"linked").glob("*.rs"),
