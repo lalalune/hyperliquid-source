@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: node115 checked folds and strict 128-bit weighted comparison, static only."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -116,7 +127,7 @@ def analyze(data):
         if code[0]!=0xe8 or site+5+struct.unpack_from('<i',code,1)[0]!=target:
             raise ValueError('weighted fold/context call changed')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels=strict_dict_comp(((a), ((i,v))) for a,i,v in (struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])))
     if rels.get(0x6475bd8)!=(8,0x449efc) or rels.get(0x64dfb50)!=((12<<32)|6,0):
         raise ValueError('weighted source/comparator relocation changed')
     path=b'base/src/quorum_policy.rs'
@@ -125,7 +136,7 @@ def analyze(data):
     code=read(data,0x3bcae64,7)[1]
     if code[:3]!=b'\x48\x8d\x15' or 0x3bcae6b+struct.unpack_from('<i',code,3)[0]!=0x6475bd8:
         raise ValueError('weighted source LEA changed')
-    _,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs};owners=[]
+    _,fs,_=fde_extents(data);frames=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs));owners=[]
     for role,(a,b,sha,count) in OWNERS.items():
         if (a,b) not in frames:
             raise ValueError('weighted scope FDE changed')
@@ -144,7 +155,7 @@ def analyze(data):
             'overflow':'second checked-add carry selects AL0; first helper checked-add carry selects raw status0, which cannot pass the final status1 gate',
             'wide_proof':'2*S=(S>>63)*2^64 + (2*S mod2^64); MUL produces both limbs of3*B. CMP low then SBB high carries the exact low borrow; SETB gives unsigned128 less-than. Both products fit66 bits; ties return0.',
             'max_left_product':2*U64,'max_right_product':3*U64,
-            'direct_bindings':{hex(a):hex(v) for a,v in CALLS.items()},
+            'direct_bindings':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (CALLS.items())),
             'captured_code_executed':False,
             'limits':'Checked folds/strict cross-product and source-context mapping only. Full input collections, membership/duplicates, validator/total/selected roles, Rust map/iterator ABI, unmeasured lookup/next helpers, caller reachability, protocol security and reconstruction gates remain unproved.'}
 
