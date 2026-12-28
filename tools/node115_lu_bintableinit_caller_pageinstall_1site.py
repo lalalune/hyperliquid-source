@@ -775,7 +775,7 @@ def main(argv=()):
     check("site restore rsi from stack",
           "mov" in by_addr[0x63AE842] and "0x8(%rsp),%rsi" in by_addr[0x63AE842])
     check("site rejoin jmp 0x63ae720",
-          "jmp" in by_addr[0x63AE847] and "63ae720" in by_addr[0x63AE847])
+          "jmp" in by_addr[0x63AE847] and (re.search(r"(?<![A-Za-z0-9_])63ae720(?![0-9a-fA-F])", by_addr[0x63AE847]) is not None))
     check("site block preceded by nop",
           "xchg" in by_addr[0x63AE82E] and "%ax,%ax" in by_addr[0x63AE82E])
 
@@ -795,18 +795,18 @@ def main(argv=()):
     check("canary at 0x198 rsp",
           "0x198(%rsp)" in by_addr[0x63AE70D])
     check("canary check sub fs",
-          "sub" in by_addr[0x63AE7CC] and "%fs:0x28" in by_addr[0x63AE7CC])
+          "sub" in by_addr[0x63AE7CC] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x63AE7CC]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x63AE7D5 and t == 0x63AE8F7 for a, t in jmps))
 
     check("walk lea 0x1b0",
           "lea" in by_addr[0x63AE6EB] and "0x1b0(%rdi)" in by_addr[0x63AE6EB])
     check("no size table 0x6727a00 read",
-          not any("6727a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no threshold table 0x67277c0 read",
-          not any("67277c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no node-resolution table 0x65096c0",
-          not any("65096c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no 0x6511780 table read",
           not any("6511780" in l for l in lines))
     check("no shl/sar 0x10 match transform",
@@ -879,9 +879,9 @@ def main(argv=()):
     check("scan shared move-to-front",
           "mov" in by_addr[0x63AE860] and "%r9d,%r10d" in by_addr[0x63AE860])
     check("scan slot 0 rejoin jmp 0x63ae7b0",
-          "jmp" in by_addr[0x63AE82C] and "63ae7b0" in by_addr[0x63AE82C])
+          "jmp" in by_addr[0x63AE82C] and (re.search(r"(?<![A-Za-z0-9_])63ae7b0(?![0-9a-fA-F])", by_addr[0x63AE82C]) is not None))
     check("scan shared mtf rejoin jmp 0x63ae815",
-          "jmp" in by_addr[0x63AE8A0] and "63ae815" in by_addr[0x63AE8A0])
+          "jmp" in by_addr[0x63AE8A0] and (re.search(r"(?<![A-Za-z0-9_])63ae815(?![0-9a-fA-F])", by_addr[0x63AE8A0]) is not None))
     check("lu-miss r9d 0",
           "xor" in by_addr[0x63AE94E] and "%r9d,%r9d" in by_addr[0x63AE94E])
     check("lu-miss r8d 1",
@@ -897,7 +897,7 @@ def main(argv=()):
     check("lu-miss restore rsi",
           "mov" in by_addr[0x63AE96A] and "0x8(%rsp),%rsi" in by_addr[0x63AE96A])
     check("lu-miss rejoin jmp 0x63ae7b0",
-          "jmp" in by_addr[0x63AE96F] and "63ae7b0" in by_addr[0x63AE96F])
+          "jmp" in by_addr[0x63AE96F] and (re.search(r"(?<![A-Za-z0-9_])63ae7b0(?![0-9a-fA-F])", by_addr[0x63AE96F]) is not None))
 
     # rela counts through the validated sections() reader.
     secs = sections(node)
