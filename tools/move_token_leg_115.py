@@ -138,6 +138,15 @@ REFERENCES = (
     (0x54e0317, b'\x4c\x8d\x05', 7, 0x64a9900),
 )
 
+# Snapshots of the evidence tables bind() checks against: clearing
+# or mutating FIXED (or the slot/location/call tables) skipped the
+# pinned checks while bind still returned its evidence dict.
+_FIXED_PINNED = dict(FIXED)
+_CALLS_PINNED = CALLS
+_REFERENCES_PINNED = REFERENCES
+_SLOTS_PINNED = dict(SLOTS)
+_LOCATIONS_PINNED = {va: tuple(loc) for va, loc in LOCATIONS.items()}
+
 
 def call_target(data, va):
     raw = read_va(data, va, 5)
@@ -169,6 +178,11 @@ def location(data, rel, va):
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
+    if FIXED != _FIXED_PINNED or CALLS != _CALLS_PINNED \
+            or REFERENCES != _REFERENCES_PINNED \
+            or SLOTS != _SLOTS_PINNED \
+            or LOCATIONS != _LOCATIONS_PINNED:
+        raise ValueError('bind evidence tables are not the pinned tables')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
