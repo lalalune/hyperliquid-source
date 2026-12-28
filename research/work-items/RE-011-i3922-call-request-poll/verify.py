@@ -171,7 +171,7 @@ def table_words(target, va):
 def glue_map(target):
     """Symbol -> destination over the 19 glue windows, read from their target bodies."""
     raw = target[0]
-    doc = json.loads((GLUE / "records.json").read_text())
+    doc = json.loads((GLUE / "records.json").read_text(encoding="utf-8"))
     out = {}
     for rec in doc["records"]:
         body = raw(rec["start"], rec["length"])
@@ -269,7 +269,7 @@ def build(lib_text, target_dir):
             check(digest(src.read_bytes()) == want, f"glue harness input {rel} changed")
             (crate / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, crate / rel)
-        (crate / "src/lib.rs").write_text(lib_text)
+        (crate / "src/lib.rs").write_text(lib_text, encoding="utf-8")
         env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir), RUSTFLAGS="-C save-temps")
         cmd = ["cargo", "+1.95.0", "build", "--offline", "--locked", "--release", "--target", TRIPLE]
         subprocess.run(cmd, cwd=crate, env=env, check=True)
@@ -357,19 +357,19 @@ def main():
     built = control = None
     if args.rebuild:
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as td:
-            built = build(LIB.read_text(), Path(args.target_dir or td) / "packet")
+            built = build(LIB.read_text(encoding="utf-8"), Path(args.target_dir or td) / "packet")
     if args.control:
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as td:
-            funcs, _ = build((GLUE / "harness/src/lib.rs").read_text(), Path(args.target_dir or td) / "control")
+            funcs, _ = build((GLUE / "harness/src/lib.rs").read_text(encoding="utf-8"), Path(args.target_dir or td) / "control")
             control = control_record(funcs, target)
     if args.write:
         blob, doc = write(*built, target)
         doc["control"] = control
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
         print(f"WROTE {len(doc['records'])} records, {len(blob)} B")
     blob = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     check(doc["harness"]["lib_rs_sha256"] == digest(LIB.read_bytes()) and doc["harness"]["glue_files"] == GLUE_FILES,
           "harness inputs")
     if built is not None:
