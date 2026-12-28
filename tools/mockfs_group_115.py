@@ -154,7 +154,10 @@ class GroupVector:
                 2 * size, MAX_SIZE)
         self.capacity = capacity
         groups.append(group)
-        return group
+        # Return a copy: the stored record is the vector element,
+        # and caller mutation of the result must not rewrite it.
+        return OptionGroup(group.name, group.base_offset,
+                           group.map_addr, group.map_entries)
 
 
 class MockFileSystem:
