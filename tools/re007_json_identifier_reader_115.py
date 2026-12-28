@@ -19,6 +19,17 @@ must be caught.
 Only the standard library, the repository's shared ELF/unwind parsers and the
 merged margin-mode tool are used.  The capture is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -691,7 +702,7 @@ def build(data, step=4):
         raise Reject('input is not node #115')
     image = PatchedImage(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows, lit_rows, callee_rows, pool_rows = [], [], [], [], []
     plan = []
     expecteds = {}
@@ -783,8 +794,8 @@ def build(data, step=4):
     inputs = {k: case_inputs(k) for k in ('value', 'key')}
     case_rows, path_counts, matches, total = [], {}, 0, 0
     sha = hashlib.sha256()
-    mut_counts = {name: 0 for _, name, _ in mutations}
-    mut_total = {name: 0 for _, name, _ in mutations}
+    mut_counts = strict_dict_comp(((name), (0)) for _, name, _ in (mutations))
+    mut_total = strict_dict_comp(((name), (0)) for _, name, _ in (mutations))
     outcome_counts = {}
     for va, kind, pool, stubs, rows in plan:
         for idx, (buf, pos) in enumerate(inputs[kind]):
@@ -863,14 +874,14 @@ def build(data, step=4):
     summary = dict(
         target='node115', sha256=SHA115, component='risk', task='RE-007',
         bodies=['0x%x' % b[0] for b in BODIES], names=[n.decode() for n in NAMES],
-        whitespace_mask='0x%x' % WS_MASK, expected_description_pools={'0x%x' % k: '0x%x' % v for k, v in sorted(expecteds.items())},
+        whitespace_mask='0x%x' % WS_MASK, expected_description_pools=strict_dict_comp((('0x%x' % k), ('0x%x' % v)) for k, v in (sorted(expecteds.items()))),
         family_scanned_bodies=scanned, family_bodies=len(scan_rows), family_covered=len(BODIES),
         cases=total, case_matches=matches, case_table_sha256=sha.hexdigest(), case_table_every=step,
         negative_controls=neg_total, negative_detected=neg_caught,
         distinct_paths=len(paths), decoded_instructions=len(insn_rows),
         reconstruction_matches_all=matches == total,
-        mutations={n: mut_counts[n] for _, n, _ in mutations},
-        code_damage={'%s@%s' % (r[1], r[0]): r[5] for r in damage_rows},
+        mutations=strict_dict_comp(((n), (mut_counts[n])) for _, n, _ in (mutations)),
+        code_damage=strict_dict_comp((('%s@%s' % (r[1], r[0])), (r[5])) for r in (damage_rows)),
     )
     return dict(functions=functions, instructions=insn_rows, literals=lit_rows, callees=callee_rows, pools=pool_rows,
                 cases=case_rows, paths=paths, outcomes=outcomes, negatives=negatives, damage=damage_rows,
