@@ -866,7 +866,7 @@ def verify_historical(data):
 def tsv(rows):
     require(bool(rows), 'empty table')
     stream = io.StringIO(newline='')
-    writer = csv.DictWriter(stream, fieldnames=list(rows[0]), delimiter='\t', lineterminator='\n')
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]), delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     writer.writerows(rows)
     return stream.getvalue().encode('utf-8')
