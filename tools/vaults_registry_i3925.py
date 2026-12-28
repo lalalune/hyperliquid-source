@@ -198,6 +198,12 @@ def read_shard(relative):
         raise ValueError(f"{label}: unknown schema_version {data.get('schema_version')!r}")
     if "windows" not in data:
         raise ValueError(f"{label}: missing windows list")
+    if data.get("shards"):
+        # Only the index lists shards: load() (byte_progress) refuses a
+        # nested list, but the write paths read shards through here, so
+        # replace/upsert rewrote around the nested windows and left a
+        # stale copy of a replaced id in them.
+        raise ValueError(f"{label}: lists nested shards")
     _validate_windows(data["windows"], label)
     _validate_records(data.get("data_windows", []), label)
     return data

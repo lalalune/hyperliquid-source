@@ -169,6 +169,9 @@ class MalformedShardTests(unittest.TestCase):
             dump({**good, 'windows': {'id': 'shard-1'}}),  # extend iterated keys
             dump({**good, 'windows': [{'id': None}]}),
             dump({**good, 'data_windows': [42]}),
+            # Nested shard list: load() refuses it, so the write path
+            # must not rewrite around the windows it names.
+            dump({**good, 'shards': ['research/byte-windows/nested.json']}),
         ]
         for doc in docs:
             fx.write(shard=doc)
