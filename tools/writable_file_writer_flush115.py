@@ -347,6 +347,31 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
@@ -1003,7 +1028,7 @@ def _flush_io_options(state, priority):
     io_options = io_options_default(decided)
     state.events.append({"op": "io_options_built",
                          "rate_limiter_priority": decided,
-                         "callee": hex(DECIDE_PRIORITY_ADDR)})
+                         "callee": _hex_strict(DECIDE_PRIORITY_ADDR)})
     return io_options
 
 
@@ -1018,7 +1043,7 @@ def _notify_finish(state, op_type, slot, base_noop, start_times,
     if state.clock is not None:
         elapsed = state.clock.now_steady() - start_times[1]
     event = {"op": "notify_finish", "type": op_type,
-             "slot": hex(slot), "base_noop": hex(base_noop),
+             "slot": _hex_strict(slot), "base_noop": _hex_strict(base_noop),
              "writer_flag_d9": state.flag_d9,
              "offset": offset, "nbytes": nbytes,
              "elapsed_nanos": elapsed,
@@ -1035,8 +1060,8 @@ def _notify_failure(state, op_type, status):
     (CopyState deep copy), type, file_name_} through slot 47
     (0x178), skipping the base no-op 0x6042c20."""
     event = {"op": "notify_failure", "type": op_type,
-             "slot": hex(NOTIFY_FAILURE_SLOT),
-             "base_noop": hex(NOTIFY_FAILURE_BASE),
+             "slot": _hex_strict(NOTIFY_FAILURE_SLOT),
+             "base_noop": _hex_strict(NOTIFY_FAILURE_BASE),
              "file_name": state.file_name,
              "status": status.summary()}
     for listener in state.listeners:
@@ -1058,7 +1083,7 @@ def _range_sync_member(state, offset, nbytes):
     if state.sync_point_enabled:
         state.events.append({"op": "sync_point",
                              "name": "WritableFileWriter::RangeSync:0",
-                             "helper": hex(SYNC_POINT_HELPER_ADDR)})
+                             "helper": _hex_strict(SYNC_POINT_HELPER_ADDR)})
     # 3. IOSTATS_TIMER_GUARD(range_sync_nanos) (0x604d805).
     guard_start = 0
     guard_wall = state.perf_level > 2
@@ -1097,7 +1122,7 @@ def _range_sync_member(state, offset, nbytes):
     if not s.is_ok() and state.should_notify_listeners():
         _notify_failure(state, FILE_OP_RANGE_SYNC, s)
     state.events.append({"op": "io_options_destroyed",
-                         "callee": hex(HASHTABLE_DTOR_ADDR)})
+                         "callee": _hex_strict(HASHTABLE_DTOR_ADDR)})
     # 9. Guard stop (0x604dca8): elapsed -> range_sync_nanos.
     if guard_start:
         now = state.clock.now_nanos() if state.clock is not None else 0
@@ -1166,7 +1191,7 @@ def flush(state, priority):
     if not s.is_ok() and state.should_notify_listeners():
         _notify_failure(state, FILE_OP_FLUSH, s)
     state.events.append({"op": "io_options_destroyed",
-                         "callee": hex(HASHTABLE_DTOR_ADDR)})
+                         "callee": _hex_strict(HASHTABLE_DTOR_ADDR)})
     # 7. Failure return (0x60521c6): seen_error_ AFTER the
     # notifications, then return the status.
     if not s.is_ok():
@@ -1644,7 +1669,7 @@ def _va_to_off(va):
             v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
             if v <= va < v + f:
                 return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def _gen_bindings(rng):
@@ -1664,38 +1689,38 @@ def _gen_bindings(rng):
         idx += 1
 
     hashes = _fde_body_hashes()
-    add("body_hash", {"fn": "Flush", "start": hex(FLUSH_ADDR),
-                      "end": hex(FLUSH_FDE_END), "size": 2908,
+    add("body_hash", {"fn": "Flush", "start": _hex_strict(FLUSH_ADDR),
+                      "end": _hex_strict(FLUSH_FDE_END), "size": 2908,
                       "sha256": hashes["flush"]})
-    add("body_hash", {"fn": "Flush.cold", "start": hex(COLD_ADDR),
-                      "end": hex(COLD_FDE_END), "size": 228,
+    add("body_hash", {"fn": "Flush.cold", "start": _hex_strict(COLD_ADDR),
+                      "end": _hex_strict(COLD_FDE_END), "size": 228,
                       "sha256": hashes["cold"]})
-    add("body_hash", {"fn": "RangeSync", "start": hex(RANGE_SYNC_ADDR),
-                      "end": hex(RANGE_SYNC_FDE_END), "size": 2155,
+    add("body_hash", {"fn": "RangeSync", "start": _hex_strict(RANGE_SYNC_ADDR),
+                      "end": _hex_strict(RANGE_SYNC_FDE_END), "size": 2155,
                       "sha256": hashes["range_sync"]})
     add("body_hash", {"fn": "WriteBuffered",
-                      "start": hex(WRITE_BUFFERED_ADDR),
-                      "end": hex(WRITE_BUFFERED_FDE_END), "size": 3533,
+                      "start": _hex_strict(WRITE_BUFFERED_ADDR),
+                      "end": _hex_strict(WRITE_BUFFERED_FDE_END), "size": 3533,
                       "sha256": hashes["write_buffered"]})
     add("body_hash", {"fn": "WriteBufferedWithChecksum",
-                      "start": hex(WRITE_BUFFERED_CHECKSUM_ADDR),
-                      "end": hex(WRITE_BUFFERED_CHECKSUM_FDE_END),
+                      "start": _hex_strict(WRITE_BUFFERED_CHECKSUM_ADDR),
+                      "end": _hex_strict(WRITE_BUFFERED_CHECKSUM_FDE_END),
                       "size": 3351,
                       "sha256": hashes["write_buffered_checksum"]})
     add("body_hash", {"fn": "WriteDirect",
-                      "start": hex(WRITE_DIRECT_ADDR),
-                      "end": hex(WRITE_DIRECT_FDE_END), "size": 3338,
+                      "start": _hex_strict(WRITE_DIRECT_ADDR),
+                      "end": _hex_strict(WRITE_DIRECT_FDE_END), "size": 3338,
                       "sha256": hashes["write_direct"]})
     add("body_hash", {"fn": "WriteDirectWithChecksum",
-                      "start": hex(WRITE_DIRECT_CHECKSUM_ADDR),
-                      "end": hex(WRITE_DIRECT_CHECKSUM_FDE_END),
+                      "start": _hex_strict(WRITE_DIRECT_CHECKSUM_ADDR),
+                      "end": _hex_strict(WRITE_DIRECT_CHECKSUM_FDE_END),
                       "size": 3255,
                       "sha256": hashes["write_direct_checksum"]})
     census = json.load(open(ROOT / CENSUS_PATH))["records"]
     by_start = {r["start"]: r for r in census}
     for addr, fn in ((FLUSH_ADDR, "Flush"), (COLD_ADDR, "Flush.cold")):
         rec = by_start[addr]
-        add("census_fn", {"fn": fn, "start": hex(addr),
+        add("census_fn", {"fn": fn, "start": _hex_strict(addr),
                           "target_body_sha256":
                               rec["target_body_sha256"],
                           "source_body_sha256":
