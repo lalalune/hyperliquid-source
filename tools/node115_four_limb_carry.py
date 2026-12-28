@@ -176,9 +176,11 @@ def model(left, right):
     """Pure mathematical rule, for disjoint valid native memory operands."""
     if any(type(v) is not int for v in (left, right)):
         raise ValueError('inputs must be 256-bit unsigned values')
-    # Operands are four qword limbs: read at 256-bit width.
-    left &= (1 << 256) - 1
-    right &= (1 << 256) - 1
+    # Operands are four qword limbs: exactly 256-bit unsigned
+    # values. Masking would alias 2**256 onto 0 and -1 onto the
+    # all-ones operand instead of naming the out-of-domain input.
+    if not (0 <= left < (1 << 256) and 0 <= right < (1 << 256)):
+        raise ValueError('inputs must be 256-bit unsigned values')
     total = left + right
     return total % (1 << 256), total >> 256
 
