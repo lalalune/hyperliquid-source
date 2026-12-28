@@ -177,7 +177,10 @@ class GroupVector:
                 2 * size, MAX_SIZE)
         self.capacity = capacity
         groups.append(group)
-        return group
+        # Return a copy: handing back the stored record would let
+        # the caller mutate the registered group in place.
+        return OptionGroup(group.name, group.base_offset,
+                           group.map_addr, group.map_entries)
 
 
 def build_chrootfs() -> GroupVector:
