@@ -143,6 +143,17 @@ What the binary does (whole-FDE disassembly, verbatim in the packet):
   the loop entirely by jumping to the DB-options call.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import random
@@ -188,7 +199,7 @@ CODE = {
     "kAborted": 10, "kBusy": 11, "kExpired": 12, "kTryAgain": 13,
     "kCompactionTooLarge": 14, "kColumnFamilyDropped": 15,
 }
-CODE_NAME = {v: k for k, v in CODE.items()}
+CODE_NAME = strict_dict_comp(((v), (k)) for k, v in (CODE.items()))
 # RocksDB Status::SubCode (v8.1.1); the dispatcher copies it opaquely.
 SUBCODE = {
     "kNone": 0, "kMutexTimeout": 1, "kLockTimeout": 2, "kLockLimit": 3,
@@ -1035,7 +1046,7 @@ def _fde_hashes(data, secs):
     census = _json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
         "RE-002-node115-vendor-census" / "census.json"))["records"]
-    rec = {r["start"]: r for r in census}[MAIN_START]
+    rec = strict_dict_comp(((r["start"]), (r)) for r in (census))[MAIN_START]
     zeroed = bytearray(main)
     for rel in rec["relocations"]:
         o, w = rel["offset"], rel["width"]
