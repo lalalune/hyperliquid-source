@@ -96,7 +96,7 @@ def _check_form(form):
     return form
 
 
-def _check_case(case):
+def _snapshot_case(case):
     """Refuse cases the modelled Content pair cannot spell.
 
     load_case packs the tag and the c2 tag as single bytes, the int8 value
@@ -133,6 +133,16 @@ def _check_case(case):
         raise ValueError('cap must be 0 outside the owned arms')
     if arm not in ('str', 'string', 'bytes', 'bytebuf') and data:
         raise ValueError('data must be empty outside the text arms')
+    # Snapshot the validated fields into an exact Case: the
+    # callers below must not re-read attributes from the
+    # supplied object, whose properties could spell a
+    # different (unchecked) case after validation.
+    return Case(fields['arm'], fields['tag'], value=fields['value'],
+                data=fields['data'], cap=fields['cap'], c2=fields['c2'])
+
+
+def _check_case(case):
+    _snapshot_case(case)
     return case
 
 
@@ -340,7 +350,7 @@ class Flaws:
 
 def recon(case, flaws=frozenset()):
     """(outcome, events).  outcome = ('ok', index) or ('err', role)."""
-    _check_case(case)
+    case = _snapshot_case(case)
     _check_flaws(flaws)
     ev = []
     arm = ARMS.get(case.tag)
@@ -416,7 +426,8 @@ def fix_it_pool(events, pool):
 def run_case(image, entry, form, stubs, rec, case):
     """Run one body.  Returns (outcome, events, steps)."""
     _check_form(form)
-    _check_case(case)
+    case = _snapshot_case(case)
+    c2 = case.c2
     rec.events[:] = []
     m = Machine(image, stubs)
     for k in range(0x400):
@@ -431,7 +442,7 @@ def run_case(image, entry, form, stubs, rec, case):
     head = m.load(OUT_BASE, 1)
     if head <= OK_MAX:
         got = bytes(m.load(OUT_BASE + 8 + k, 1) for k in range(32))
-        if got != base.c2_bytes(case.c2):
+        if got != base.c2_bytes(c2):
             raise Reject('Ok result does not carry the value Content unchanged')
         return ('ok', head), list(rec.events), len(m.trace)
     if head != ERR_HEAD:
@@ -546,6 +557,7 @@ def executed_pcs(image, entry, form, stubs, rec, cases):
         raise ValueError('cases must be a list or tuple')
     seen = set()
     for case in cases:
+        case = _snapshot_case(case)
         rec.events[:] = []
         m = Machine(image, stubs)
         for k in range(0x400):
@@ -692,20 +704,36 @@ def _refuse_surrogate_text(value, active=()):
     # A lone surrogate is an exact str but not UTF-8 text:
     # json.dumps would emit it as an invalid JSON escape
     # and TSV cells could not be written as UTF-8.
-    if type(value) is str:
+    # Subclass spellings must not bypass the refusal: a str
+    # subclass can override encode(), a dict/list subclass
+    # its iteration, and json.dumps would still emit the
+    # lone surrogate as an invalid JSON escape.  Read every
+    # container through its base type.
+    if isinstance(value, str):
         try:
-            value.encode('utf-8')
+            str.encode(value, 'utf-8')
         except UnicodeEncodeError:
             raise ValueError('render requires UTF-8 text') from None
-    elif type(value) in (dict, list, tuple):
+    elif isinstance(value, (dict, list, tuple, set, frozenset)):
         if id(value) in active:
             raise ValueError('render requires acyclic values')
         active = active + (id(value),)
-        items = value.items() if type(value) is dict else enumerate(value)
-        for key, item in items:
-            if type(value) is dict:
+        if isinstance(value, dict):
+            for key, item in dict.items(value):
                 _refuse_surrogate_text(key, active)
-            _refuse_surrogate_text(item, active)
+                _refuse_surrogate_text(item, active)
+        elif isinstance(value, list):
+            for item in list.__iter__(value):
+                _refuse_surrogate_text(item, active)
+        elif isinstance(value, tuple):
+            for item in tuple.__iter__(value):
+                _refuse_surrogate_text(item, active)
+        elif isinstance(value, set):
+            for item in set.__iter__(value):
+                _refuse_surrogate_text(item, active)
+        else:
+            for item in frozenset.__iter__(value):
+                _refuse_surrogate_text(item, active)
 
 
 def render(result):
