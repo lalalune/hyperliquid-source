@@ -175,6 +175,11 @@ def free_mem_with_cache(mem, log, this, size, lock_fail=None,
     this = _exact(this, "this")
     size = _exact(size, "size")
     lock_fail = _lock_fail_map(lock_fail)
+    # A non-callable callee spelling is not a callee failure:
+    # refuse it before the lock/total move, as the sibling
+    # async-duration step refuses a non-callable on_call.
+    if chain_call is not None and not callable(chain_call):
+        raise ValueError("chain_call is not callable")
     if chain_call is None:
         def chain_call(fn, out, obj, total):
             return None
@@ -214,7 +219,7 @@ def free_mem_with_cache(mem, log, this, size, lock_fail=None,
             obj = mem.q(obj + 0x40)
             fn = mem.q(mem.q(obj) + 0x10)
             depth += 1
-    except CalleeThrow:
+    except BaseException:  # landing pad: every unwind unlocks
         _unwind(log, held, outer)
         raise
     for addr in reversed(held):
@@ -239,19 +244,23 @@ def maybe_end_write_stall(mem, log, this, local_head, lock_fail=None,
     """
     this = _exact(this, "this")
     local_head = _exact(local_head, "local head")
+    if mem.byte(this + 0x98) == 0:
+        return "gated_flag"
+    if mem.q(this + 0x10) >= mem.q(this + 0x00):
+        return "gated_total"
+    # Validated only once the gates pass and a lock is actually
+    # taken: a gated return never reads the map or the callees.
+    for name, callee in (("notify_call", notify_call),
+                         ("direct_call", direct_call)):
+        if callee is not None and not callable(callee):
+            raise ValueError("%s is not callable" % name)
+    lock_fail = _lock_fail_map(lock_fail)
     if notify_call is None:
         def notify_call(fn, elem):
             return None
     if direct_call is None:
         def direct_call(target, arg):
             return None
-    if mem.byte(this + 0x98) == 0:
-        return "gated_flag"
-    if mem.q(this + 0x10) >= mem.q(this + 0x00):
-        return "gated_total"
-    # Validated only once the gates pass and a lock is actually
-    # taken: a gated return never reads the map.
-    lock_fail = _lock_fail_map(lock_fail)
     mutex = (this + 0x70) & MASK64
     rc = _lock(log, lock_fail, mutex)
     if rc != 0:
@@ -281,7 +290,7 @@ def maybe_end_write_stall(mem, log, this, local_head, lock_fail=None,
                 log.append(("vcall1", fn, elem))
                 notify_call(fn, elem)
             node = mem.q(node)
-    except CalleeThrow:
+    except BaseException:  # landing pad: every unwind unlocks
         log.append(("unlock", mutex))
         raise
     first = mem.q(sentinel)
