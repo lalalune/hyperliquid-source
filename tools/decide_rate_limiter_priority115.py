@@ -150,6 +150,8 @@ def run_case(inputs):
     and optionally invariant (one of body_sha256, source_sha256,
     fde_record, caller_census)."""
     _require_fields('_u32', 'decide', 'invariant_value', 'name_of')
+    if type(inputs) is not dict or "file_priority" not in inputs or "op_priority" not in inputs:
+        raise ValueError('run_case requires an exact dict with both priorities')
     file_p = inputs["file_priority"]
     op_p = inputs["op_priority"]
     result = decide(file_p, op_p)
