@@ -96,6 +96,10 @@ def table_entry(owner, index):
             (end is not None and type(end) is not list):
         raise ValueError(
             "table slots must be lists of entry qwords or None")
+    # The index is an exact rsi integer even on the empty arm:
+    # a malformed index must not spell a successful miss.
+    if type(index) is not int:
+        raise ValueError("index must be an exact integer")
     if begin is end:
         return None
     if begin is None:
