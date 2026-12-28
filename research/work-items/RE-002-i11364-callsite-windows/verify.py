@@ -259,7 +259,7 @@ def build(spec, out):
     require(proc.returncode == 0, f'{spec["name"]}: cargo failed\n{proc.stderr[-2000:]}')
     found = {}
     for obj in sorted((out / TRIPLE / 'release' / 'deps').glob('*.rcgu.o')):
-        names = subprocess.run(['nm', str(obj)], capture_output=True, text=True).stdout
+        names = subprocess.run(['nm', str(obj)], capture_output=True, text=True, check=True).stdout
         for name in sorted(set(re.findall(spec['symbol'], names))):
             found.setdefault(name, obj)
     return found
