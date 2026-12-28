@@ -77,7 +77,7 @@ def operand(world, start, offset):
 
 def wrong():
     for folder in sorted(ITEMS.glob(closure.PREDICTED + '*')):
-        for r in json.loads((folder / 'records.json').read_text())['windows']:
+        for r in json.loads((folder / 'records.json').read_text(encoding="utf-8"))['windows']:
             yield from ((int(r['start'], 16), x) for x in r['fields'] if x.get('equal') is False)
 
 
@@ -94,7 +94,7 @@ def predictions(world):
 def statics(world):
     text = io.StringIO(lzma.open(AUDIT, 'rt').read())
     later = [{'window': w['start'], 'field': x['offset'], 'class': x['class'], 'note': x['note']}
-             for w in json.loads(closure.CONTENTS.read_text())['windows'] for x in w['fields']]
+             for w in json.loads(closure.CONTENTS.read_text(encoding="utf-8"))['windows'] for x in w['fields']]
     counted, out = {hex(a) for a, _, _ in world.counted}, []
     for r in [*csv.DictReader(text, delimiter='\t', quoting=csv.QUOTE_NONE), *later]:
         borrowed = r.get('basis') == closure.BORROWED
@@ -118,7 +118,7 @@ def statics(world):
 def bodies(world, blob=None):
     """Wave 1's bodies of ROWS, whose fields were all placed without reading the windows."""
     blob, at, out = blob or (WAVE / 'placed.bin').read_bytes(), 0, []
-    for n, r in enumerate(json.loads((WAVE / 'records.json').read_text())):
+    for n, r in enumerate(json.loads((WAVE / 'records.json').read_text(encoding="utf-8"))):
         start, size = int(r['start'], 16), r['bytes']
         if start in ROWS:
             body = blob[at:at + size]
@@ -167,8 +167,8 @@ def main():
     made = files(world)
     if '--write' in mode:
         for name, text in made.items():
-            (HERE / name).write_text(text)
-    bad = [name for name, text in made.items() if (HERE / name).read_text() != text]
+            (HERE / name).write_text(text, encoding="utf-8")
+    bad = [name for name, text in made.items() if (HERE / name).read_text(encoding="utf-8") != text]
     why = [line.split('\t')[5].split(':')[0] for line in made['predictions.tsv'].splitlines()[1:]]
     print('wrong predictions:', {k: why.count(k) for k in sorted(set(why))})
     how = [line.split('\t')[5] for line in made['statics.tsv'].splitlines()[1:]]
