@@ -77,7 +77,7 @@ def dump(name, start, stop):
         text=True,
         check=True,
     ).stdout
-    (PACKET / "excerpts" / name).write_text(out)
+    (PACKET / "excerpts" / name).write_text(out, encoding="utf-8")
     return out
 
 
