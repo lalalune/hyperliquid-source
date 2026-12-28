@@ -94,9 +94,9 @@ def probe(folder):
         file.parent.mkdir(parents=True, exist_ok=True)
         text = '#[inline(never)] pub fn f() -> &\'static std::panic::Location<\'static> {'
         body = [text] + [''] * (line - 2) + [' ' * (column - 1) + 'std::panic::Location::caller()', '}', '']
-        file.write_text('\n'.join(body))
+        file.write_text('\n'.join(body), encoding="utf-8")
         top.append(f'#[path = "{path}"] pub mod m{i};')
-    (folder / 'lib.rs').write_text('\n'.join(top) + '\n')
+    (folder / 'lib.rs').write_text('\n'.join(top) + '\n', encoding="utf-8")
 
 
 def run(argv, cwd, env, log):
@@ -128,16 +128,16 @@ def main():
                 copy = out / 'source' / tag
                 shutil.rmtree(copy, ignore_errors=True)
                 shutil.copytree(ROOT / folder, copy)
-                manifest = (copy / 'Cargo.toml').read_text()
+                manifest = (copy / 'Cargo.toml').read_text(encoding="utf-8")
                 for up in ('../../../../src/', '../../../src/'):
                     manifest = manifest.replace('"' + up, f'"{SRC}/')
                 manifest = manifest.replace('"../../RE-', f'"{ROOT}/{W}RE-')
-                (copy / 'Cargo.toml').write_text(manifest + patch)
+                (copy / 'Cargo.toml').write_text(manifest + patch, encoding="utf-8")
                 for name, old, new in edits:
-                    text = (copy / name).read_text()
+                    text = (copy / name).read_text(encoding="utf-8")
                     if old and old not in text:
                         raise SystemExit(f'{tag}: {name} changed')
-                    (copy / name).write_text(text.replace(old, new) if old else text + '\n' + (ROOT / new).read_text())
+                    (copy / name).write_text(text.replace(old, new) if old else text + '\n' + (ROOT / new).read_text(encoding="utf-8"), encoding="utf-8")
                 env['RUSTFLAGS'] += ' ' + flags
                 if '--' in args:             # flags for the last crate only
                     cargo[cargo.index('build')] = 'rustc'
