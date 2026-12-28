@@ -101,7 +101,7 @@ def expected(blob, mode, limit, count, charge=4, threshold=4):
     # spells one, and a bytearray/list/bytes subclass is not the blob.
     if (type(blob) is not bytes
             or any(type(value) is not int or not 0 <= value <= MAX
-                   for value in (mode, limit, count))):
+                   for value in (mode, limit, count, charge, threshold))):
         raise ValueError('expected requires exact bytes and unsigned qwords')
     if mode == 1:
         if count > MAX - charge:
