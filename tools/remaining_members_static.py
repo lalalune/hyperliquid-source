@@ -26,6 +26,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -307,7 +326,7 @@ def analyze(data):
                 pos = blob.find(bytes([opcode]), pos)
                 if pos < 0 or pos + 5 > len(blob):
                     break
-                rel = struct.unpack_from('<i', blob, pos + 1)[0]
+                rel = _unpack_from_strict('<i', blob, pos + 1)[0]
                 target = sec['address'] + pos + 5 + rel
                 if target in BODY_BY_START:
                     census[BODY_BY_START[target]][key].append(sec['address'] + pos)
@@ -318,7 +337,7 @@ def analyze(data):
             continue
         blob = _section_bytes(data, secs, sec['address'], sec['address'] + sec['size'])
         for off in range(0, len(blob) - 23, 24):
-            _r_offset, r_info, r_addend = struct.unpack_from('<QQq', blob, off)
+            _r_offset, r_info, r_addend = _unpack_from_strict('<QQq', blob, off)
             if r_info & 0xFFFFFFFF == 8 and r_addend in BODY_BY_START:
                 rela_hits[BODY_BY_START[r_addend]] += 1
     for slug in BODIES:
