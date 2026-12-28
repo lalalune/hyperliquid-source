@@ -21,6 +21,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-caller-tags'
@@ -219,8 +244,8 @@ def table_partition(data, grand, arms):
     if grand['gate'] is not None and gate_index is None:
         raise ValueError('equality gate is not a jump table target')
     return {'entries': TABLE_ENTRIES, 'pad_entries': counts[grand['pad']],
-            'arm_discriminants': [hex(DISC_BASE + i) for i in sorted(arm_indices)],
-            'gate_discriminant': hex(DISC_BASE + gate_index) if gate_index is not None else None}
+            'arm_discriminants': [_hex_strict(DISC_BASE + i) for i in sorted(arm_indices)],
+            'gate_discriminant': _hex_strict(DISC_BASE + gate_index) if gate_index is not None else None}
 
 
 def call_census(data):
@@ -244,10 +269,10 @@ def call_census(data):
                 i = bisect.bisect_right(starts, site) - 1
                 owner = starts[i] if i >= 0 and starts[i] <= site < ends[starts[i]] else None
                 role = next((r for r, rng in OWNERS.items() if rng[0] == owner), None)
-                found[targets[tgt]].append({'site': hex(site),
+                found[targets[tgt]].append({'site': _hex_strict(site),
                                             'kind': 'call' if opcode == b'\xe8' else 'jump',
                                             'owner': role,
-                                            'owner_start': hex(owner) if owner else None})
+                                            'owner_start': _hex_strict(owner) if owner else None})
             idx = blob.find(opcode, idx + 1)
     return found
 
@@ -266,8 +291,8 @@ def analyze(data):
             raise ValueError(f'FDE extent mismatch for {role}')
         body = read(data, start, end - start)
         bodies[role] = body
-        owners[role] = {'role': role, 'start': hex(start), 'end': hex(end),
-                        'file_offset': hex(text_sec['offset'] + start - text_sec['address']),
+        owners[role] = {'role': role, 'start': _hex_strict(start), 'end': _hex_strict(end),
+                        'file_offset': _hex_strict(text_sec['offset'] + start - text_sec['address']),
                         'bytes': end - start, 'sha256': hashlib.sha256(body).hexdigest(),
                         'frames': {}}
     # The sink rule, re-pinned inside the serializer body.
@@ -311,9 +336,9 @@ def analyze(data):
         if len(arms) != ARM_COUNT:
             raise ValueError(f'{role} arm head count mismatch')
         partition = table_partition(data, grand, set(arms))
-        entry = {'table': hex(grand['table']), 'table_entries': partition['entries'],
-                 'discriminant_base': hex(DISC_BASE), 'default_index': hex(DEFAULT_INDEX),
-                 'direct_pad': {'site': hex(pad), 'call_site': hex(grand['call_site']),
+        entry = {'table': _hex_strict(grand['table']), 'table_entries': partition['entries'],
+                 'discriminant_base': _hex_strict(DISC_BASE), 'default_index': _hex_strict(DEFAULT_INDEX),
+                 'direct_pad': {'site': _hex_strict(pad), 'call_site': _hex_strict(grand['call_site']),
                                 'table_entries': partition['pad_entries'],
                                 'tag': 'movzx edx,dl at the pad: the low byte of the '
                                        'dispatcher entry edx, upper bytes cleared'},
@@ -321,7 +346,7 @@ def analyze(data):
                           'discriminants': partition['arm_discriminants'],
                           'tag_capture': 'movzx ebp,dl at every arm head, before the '
                                          'per-variant helper call',
-                          'fallback': hex(grand['fallback']),
+                          'fallback': _hex_strict(grand['fallback']),
                           'tag_at_fallback': 'mov edx,ebp in the fallback block, which '
                                              'jumps straight to the call site'},
                  'tag_rule': 'on every reaching path the tag handed to the caller is '
@@ -346,7 +371,7 @@ def analyze(data):
             if body.count(bytes.fromhex('8b542413')) != ARM_COUNT:
                 raise ValueError('grand_a inspection field load count mismatch')
             entry['equality_gate'] = {
-                'site': hex(grand['gate']), 'discriminant': partition['gate_discriminant'],
+                'site': _hex_strict(grand['gate']), 'discriminant': partition['gate_discriminant'],
                 'rule': 'entered from the table with the entry registers untouched; '
                         'when [rcx+0x10] equals [rsi+0x98] it jumps to the direct pad '
                         '(tag is again the entry low byte), otherwise it writes word '
@@ -374,8 +399,8 @@ def analyze(data):
     return {'target_sha256': TARGET_SHA256,
             'owners': [owners[r] for r in ('serializer', 'caller_a', 'caller_b', 'grand_a', 'grand_b')],
             'serializer_tag_rule': {'argument': 'third argument (edx)', 'compared_against': TAG_EQUAL,
-                                    'byte_if_equal': hex(tag_byte(TAG_EQUAL)),
-                                    'byte_otherwise': hex(tag_byte(TAG_EQUAL + 1))},
+                                    'byte_if_equal': _hex_strict(tag_byte(TAG_EQUAL)),
+                                    'byte_otherwise': _hex_strict(tag_byte(TAG_EQUAL + 1))},
             'caller_forwarding': {
                 'caller_a': {'call_site': '0x36aae0d', 'tag': 'its own third argument (edx), '
                              'forwarded unchanged; only rdi is replaced'},
@@ -465,7 +490,7 @@ def generate(binary, output):
         def record(line):
             off, size = int(line.split()[0], 16), int(line.split()[1], 16)
             raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
-            return {'va': hex(eh['address'] + off), 'bytes_hex': raw.hex()}
+            return {'va': _hex_strict(eh['address'] + off), 'bytes_hex': raw.hex()}
         owner['frames'] = {'fde': record(fde_line), 'cie': record(cie_lines[0])}
     # Native validation: every pinned or structural address must be an
     # instruction start in its owner's decoded extent.
@@ -475,7 +500,7 @@ def generate(binary, output):
                                         f'--stop-address={end:#x}', str(binary)],
                             marker='Disassembly of section')
         starts = set(decode_export(export, start, end, read(data, start, end - start)))
-        missing = {hex(v) for v in pin_vas if start <= v < end and v not in starts}
+        missing = {_hex_strict(v) for v in pin_vas if start <= v < end and v not in starts}
         if missing:
             raise ValueError(f'pinned addresses are not instruction starts in {role}: {missing}')
     for role, grand in GRANDS.items():
@@ -493,7 +518,7 @@ def generate(binary, output):
         for i in range(TABLE_ENTRIES):
             off = struct.unpack('<i', read(data, grand['table'] + 4 * i, 4))[0]
             structural.add(grand['table'] + off)
-        missing = {hex(v) for v in structural if v not in starts}
+        missing = {_hex_strict(v) for v in structural if v not in starts}
         if missing:
             raise ValueError(f'table or structural targets are not instruction starts in {role}: {missing}')
     output = Path(output)
