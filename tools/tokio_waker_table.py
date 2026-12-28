@@ -527,6 +527,12 @@ def generate() -> dict:
         (packet / f"{role}.objdump.txt").write_bytes(
             objdump(start, size))
     digests = []
+    _expected_manifest = {'README.md', 'records.json'} | {f'{role}.objdump.txt' for role in export_bodies(records)}
+    _unexpected_manifest = sorted(p.name for p in packet.iterdir()
+                                  if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                  or p.is_symlink() or not p.is_file())
+    if _unexpected_manifest:
+        raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
     for path in sorted(packet.iterdir()):
         if path.name == "MANIFEST.sha256":
             continue
