@@ -545,15 +545,20 @@ class Tracer:
         equal-length lists; the size-mismatch check lives in
         multiget(), not here.
         """
+        counter_before = self.counter
         if self.should_skip_trace(K_TRACE_MULTIGET):
             return None
-        payload_map, _c1 = set_payload_map(0, K_MULTIGET_SIZE)
-        payload_map, _c2 = set_payload_map(payload_map, K_MULTIGET_CFIDS)
-        payload_map, _c3 = set_payload_map(payload_map, K_MULTIGET_KEYS)
-        trace = Trace(timestamp=self.clock.now_micros(),
-                      type_=K_TRACE_MULTIGET,
-                      payload_map=payload_map, payload=b"")
-        trace.payload = build_multiget_payload(cf_ids, keys)
+        try:
+            payload_map, _c1 = set_payload_map(0, K_MULTIGET_SIZE)
+            payload_map, _c2 = set_payload_map(payload_map, K_MULTIGET_CFIDS)
+            payload_map, _c3 = set_payload_map(payload_map, K_MULTIGET_KEYS)
+            trace = Trace(timestamp=self.clock.now_micros(),
+                          type_=K_TRACE_MULTIGET,
+                          payload_map=payload_map, payload=b"")
+            trace.payload = build_multiget_payload(cf_ids, keys)
+        except BaseException:
+            self.counter = counter_before
+            raise
         return trace
 
     def multiget(self, cf_ids, keys):
