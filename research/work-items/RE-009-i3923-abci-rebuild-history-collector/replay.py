@@ -39,11 +39,11 @@ def units(directory):
 def build(name,change=None):
  out=OUT/name;out.mkdir(parents=True,exist_ok=True)
  for file in ['probe.rs','history.rs','alloc.rs','cases.rs']:
-  s=(HERE/file).read_text()
+  s=(HERE/file).read_text(encoding="utf-8")
   if change:s=change(file,s)
-  (out/file).write_text(s)
+  (out/file).write_text(s, encoding="utf-8")
  p=run([*FLAGS,str(out/'probe.rs'),'--out-dir',str(out)])
- (out/'build.log').write_text(p.stdout)
+ (out/'build.log').write_text(p.stdout, encoding="utf-8")
  return out,units(out)
 
 def one(us,token):
@@ -66,7 +66,7 @@ def forward_bridge(us):
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True)
- for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+ for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,file=line.split(None,1);assert sha((HERE/file.strip()).read_bytes())==digest,file
  data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==DIGEST
  e=ELFFile(io.BytesIO(data))
@@ -75,7 +75,7 @@ def main():
   assert len(matches)==1,hex(va)
   s=matches[0];return s.data()[va-s['sh_addr']:va-s['sh_addr']+n]
  native=read(START,END-START)
- assert native.hex()==(HERE/'native.hex').read_text().strip()
+ assert native.hex()==(HERE/'native.hex').read_text(encoding="utf-8").strip()
  fdes=[x for x in e.get_dwarf_info().EH_CFI_entries() if hasattr(x,'header') and 'initial_location' in x.header]
  fde=next(x for x in fdes if x['initial_location']==START)
  assert fde['address_range']==END-START
@@ -134,7 +134,7 @@ def main():
   match=equal(mc['body'],native,mc['fields']);bridge=forward_bridge(mus)
   assert not (match and bridge)
   controls[name]=dict(extent=len(mc['body']),body_sha256=sha(mc['body']),equal_except_fields=match,forward_bridge=bridge)
-  (OUT/(name+'.hex')).write_text(mc['body'].hex()+'\n')
+  (OUT/(name+'.hex')).write_text(mc['body'].hex()+'\n', encoding="utf-8")
  logs=[]
  for opt in ['0','3']:
   exe=OUT/('cases-'+opt)
@@ -142,7 +142,7 @@ def main():
   test=run([str(exe),'--test-threads=1']);logs.append(test.stdout)
  # A wrong flat direction must also fail behavioral tests, not merely bytes.
  bad=OUT/'bad-flat';shutil.copytree(first,bad,dirs_exist_ok=True)
- source=(bad/'history.rs').read_text().replace('rows.next()', 'rows.next_back()');(bad/'history.rs').write_text(source)
+ source=(bad/'history.rs').read_text(encoding="utf-8").replace('rows.next()', 'rows.next_back()');(bad/'history.rs').write_text(source, encoding="utf-8")
  exe=bad/'cases'
  run(['rustc','+1.95.0','--edition=2024','--test','-Copt-level=3','-Awarnings',str(bad/'probe.rs'),'-o',str(exe)])
  result=run([str(exe),'--test-threads=1'],ok=False);assert result.returncode!=0 and 'test result: FAILED' in result.stdout
@@ -150,7 +150,7 @@ def main():
  # Record the compiler bridge and downstream extents without claiming identity.
  bridge=one(us,'9tree_next17h');callee=one(us,bridge['fields'][0]['symbol'])
  reserve=one(us,'7reserve21do_reserve_and_handle')
- report=dict(target_sha256=DIGEST,base=json.loads((HERE/'inputs.json').read_text())['base'],
+ report=dict(target_sha256=DIGEST,base=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))['base'],
  compiler=run(['rustc','+1.95.0','-Vv']).stdout,capstone=capstone.__version__,pyelftools=elftools.__version__,
  flags=FLAGS,start=hex(START),end=hex(END),fde_offset=fde.offset,
  caller=dict(site='0x28b45dd',bytes=caller.hex(),fde_start=hex(caller_fde['initial_location']),fde_size=caller_fde['address_range']),
@@ -161,9 +161,9 @@ def main():
  reserve=dict(extent=len(reserve['body']),sha256=sha(reserve['body'])),
  negative_controls=negative,compiled_controls=controls,tests_per_profile=3,flat_corruption_rejected=True,
  full_linked_identity=False,new_helper_credit=0)
- (OUT/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
- (OUT/'compiler.hex').write_text(c['body'].hex()+'\n')
- (OUT/'tests.log').write_text('\n'.join(logs))
+ (OUT/'comparison.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+ (OUT/'compiler.hex').write_text(c['body'].hex()+'\n', encoding="utf-8")
+ (OUT/'tests.log').write_text('\n'.join(logs), encoding="utf-8")
  print(json.dumps({k:report[k] for k in ['extent','raw_equal','equal_outside_relocations','evaluated_placement_equal','compiled_controls','tests_per_profile','full_linked_identity']},indent=2))
 
 if __name__=='__main__':main()
