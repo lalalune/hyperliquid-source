@@ -130,6 +130,18 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
     # an entry, a type record or a verification-4 skip the map does
     # not hold, and a float 4.0 spelled the skip by equality.
     _exact_dict(parsed, "parsed map")
+    # The overflow map is a distinct caller map the unknown
+    # keys are diverted into: spelling it as the parsed map
+    # mutated the map being iterated (a diverted key was
+    # then applied as a parsed entry, or the walk crashed
+    # on the size change), and spelling it as the type-info
+    # map turned a diverted unknown key into a known entry
+    # for the rest of the loop. Refuse either alias before
+    # any entry is applied.
+    if overflow is not None and (overflow is parsed
+                                  or overflow is type_info):
+        raise ValueError(
+            "overflow map aliases the parsed/type-info map")
     applied = {}
     for key, value in parsed.items():
         _exact_str(key, "option key")
