@@ -84,7 +84,12 @@ def _begin(container, name):
 
 
 def _span(begin, cap):
-    return (_qword("cap", cap) - begin) & MASK64
+    cap = _qword("cap", cap)
+    if cap < begin:
+        # Capacity end before begin is no vector range: the
+        # masked difference would free a near-2^64 span.
+        raise ValueError("capacity end before begin")
+    return cap - begin
 
 
 def _snapshot_string_vector(vec, name):
