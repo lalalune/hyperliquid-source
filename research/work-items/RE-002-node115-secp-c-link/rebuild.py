@@ -114,7 +114,7 @@ def rust_callbacks(node, frames, sources):
         suffixes = {"0.10.0": b"/z_vendor/secp256k1-sys-0.10.0/src/lib.rs",
                     "0.11.0": b"/z_vendor/secp256k1-sys/src/lib.rs"}
         version, = [v for v, suffix in suffixes.items() if filename.endswith(suffix)]
-        source = (sources[version] / "src/lib.rs").read_text().splitlines()
+        source = (sources[version] / "src/lib.rs").read_text(encoding="utf-8").splitlines()
         require(source[line - 1][column - 1:].startswith('panic!("[libsecp256k1]'), "wrapper line")
         declaration = next(s for s in reversed(source[:line]) if s.startswith('pub unsafe extern "C" fn'))
         name = declaration.split("fn ")[1].split("(")[0]
@@ -151,7 +151,7 @@ def compile_objects(cache, cc, work):
             subprocess.run([cc, *flags, "-c", f"src/{table}.c", "-o", output], cwd=src, check=True)
             objects.append(output)
         inputs[version] = dict(archive_sha256=expected, flags=flags,
-                               vcs=json.loads((root / ".cargo_vcs_info.json").read_text())["git"]["sha1"])
+                               vcs=json.loads((root / ".cargo_vcs_info.json").read_text(encoding="utf-8"))["git"]["sha1"])
     return sources, objects, inputs
 
 
@@ -169,7 +169,7 @@ def link(lld, objects, work, imports, callbacks, layout, literals, got_order):
                   f" .got {got:#x} : {{ *(.got) }}",
                   " /DISCARD/ : { *(.eh_frame .comment .note.*) }", "}"])
     script = work / "layout.ld"
-    script.write_text("\n".join(lines) + "\n")
+    script.write_text("\n".join(lines) + "\n", encoding="utf-8")
     roots = [prefix + root for prefix in PREFIX.values() for root in ROOTS]
     args = ["-u" + name for name in roots + got_order]
     output = work / "secp.elf"
@@ -279,7 +279,7 @@ def split_literals(cc, path, literals, placements):
                                       f"\t.balign {alignment}"]
     source = []
     inside = False
-    for line in path.with_suffix(".s").read_text().splitlines():
+    for line in path.with_suffix(".s").read_text(encoding="utf-8").splitlines():
         if inside and not re.match(r"^\s*\.(byte|long|value|quad|string|ascii|zero)\s", line):
             source.append("\t.popsection")
             inside = False
@@ -290,7 +290,7 @@ def split_literals(cc, path, literals, placements):
     require(not inside and not directives, "unplaced or unfinished literal")
     placed = path.with_name("placed-" + path.name)
     asm = placed.with_suffix(".s")
-    asm.write_text("\n".join(source) + "\n")
+    asm.write_text("\n".join(source) + "\n", encoding="utf-8")
     subprocess.run([cc, "-c", asm, "-o", placed], check=True)
     before = signatures(elf(path))
     require(before == signatures(elf(placed)), "instruction or relocation drift in split assembly")
