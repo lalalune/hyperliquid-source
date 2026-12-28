@@ -2017,7 +2017,8 @@ def make_container(rng, keys, fraction, edge, noise_keys):
     for _ in range(draw(rng, 4)):
         noise = choose(rng, noise_keys) + draw(rng, 5) - 2
         if 0 <= noise <= U64:
-            items.setdefault(noise, pick_value(rng, edge))
+            if noise not in items:
+                items[noise] = pick_value(rng, edge)
     while len(items) > 40:
         items.pop(max(items))
     count = len(items)
