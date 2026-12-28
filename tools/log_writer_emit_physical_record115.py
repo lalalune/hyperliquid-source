@@ -267,7 +267,18 @@ def crc32c_combine(crc1, crc2, len2):
     Model: crc2 ^ advance_raw(crc1, 8*len2). Degenerate: len2 == 0 gives
     crc1 ^ crc2 (no early return -- the binary has none either).
     """
-    return (crc2 ^ _advance_raw_fast(crc1, 8 * len2)) & MASK32
+    # len2 is a byte length: a negative spelling loops forever in
+    # the advance (n_bits stays -1 under >>) and a length whose
+    # bit count leaves the qword indexes past the operator
+    # powers. Refuse both instead of hanging / crashing raw.
+    if type(len2) is not int or not 0 <= len2 < (1 << 61):
+        raise ValueError("len2 must be an exact length with a "
+                         "qword-fitting bit count")
+    for crc in (crc1, crc2):
+        if type(crc) is not int:
+            raise ValueError("crc operands must be exact integers")
+    return ((crc2 & MASK32)
+            ^ _advance_raw_fast(crc1 & MASK32, 8 * len2)) & MASK32
 
 
 def type_crc_seeds():
