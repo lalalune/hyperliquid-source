@@ -14,6 +14,17 @@ Standard library only.
     python3 tools/vault_split_body115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import collections
 import hashlib
@@ -68,7 +79,7 @@ EVENT_SITES = {
     "units": 0x44AFE13, "debit": 0x44B02CD, "after": 0x44B0307, "keep": 0x44B033D, "credit_leader": 0x44B0468,
     "credit_depositor": 0x44B0369, "slot3": 0x44B03A2, "gap": 0x44B03EB, "gap2": 0x44B0434,
 }
-SITE_NAME = {va: name for name, va in EVENT_SITES.items()}
+SITE_NAME = strict_dict_comp(((va), (name)) for name, va in (EVENT_SITES.items()))
 LAZY_SITES = (0x44AF98D, 0x44B027E)
 PANIC_SITES = {"set_parent": 0x44B01A5, "set_state": 0x44B02A4, "relookup": 0x44B04AE, "negative_units": 0x44B04A1}
 
@@ -792,7 +803,7 @@ def run_case(harness, case):
 
 def check_stream(harness, cases, variants=(), keep=0, hits=None):
     stats = {"cases": 0, "mismatches": 0, "first_mismatch": None, "kinds": collections.Counter(), "stores": collections.Counter()}
-    caught = {name: [0, None] for name in variants}
+    caught = strict_dict_comp(((name), ([0, None])) for name in (variants))
     rows = []
     for index, case in enumerate(cases):
         got = run_case(harness, case)
@@ -909,7 +920,7 @@ def structural_controls(image, harness, cases):
     LOCATION.update(changed)
     try:
         wide = [case for case in cases if case.name == "clean-ring"][0]
-        wide = Case(**{slot: getattr(wide, slot) for slot in Case.__slots__ if slot != "amounts"}, amounts={**wide.amounts, wide.vault: MAX64, wide.set_keys[0]: 5})
+        wide = Case(**strict_dict_comp(((slot), (getattr(wide, slot))) for slot in (Case.__slots__) if (slot != "amounts")), amounts={**wide.amounts, wide.vault: MAX64, wide.set_keys[0]: 5})
         out.append(("tampered event location is refused", run_case(harness, wide) != spec(wide), "mismatch"))
     finally:
         LOCATION.clear()
