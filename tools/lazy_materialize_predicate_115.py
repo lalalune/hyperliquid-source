@@ -129,6 +129,7 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
         return 0
     if not callable(oracle):
         raise ValueError("oracle is not callable")
+    elt[FLAG_FIELD] = 1  # attempted before oracle: re-entry sees flag set
     raw = oracle(obj, elt)
     # The oracle writes a status byte plus a result pointer: only
     # an exact (status, result) tuple models that pair. A list
