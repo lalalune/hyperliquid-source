@@ -419,6 +419,8 @@ def _emit(entry, value):
                 return name
         raise ValueError(f"no enum name for value {value!r}")
     if t == 20:
+        if type(value) not in (list, tuple) or any(type(v) is not str or not v or ":" in v or v != v.strip(" \t") for v in value):
+            raise ValueError("type 20 elements must round-trip through the colon list")
         return ":".join(value)
     if t == 10:
         # Kind 10 serializes through the C "%f" conversion (the
