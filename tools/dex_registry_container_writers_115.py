@@ -739,6 +739,8 @@ class Vec:
 
 def m_push(vec, data, log, bad=None):
     _require_fields('bsl_reserve')
+    if type(data) not in (bytes, bytearray):
+        raise TypeError('m_push requires exact bytes data')
     n = len(data)
     if vec.room() < n:
         grow = bsl_reserve(vec.cap, len(vec.buf), n, bad)
