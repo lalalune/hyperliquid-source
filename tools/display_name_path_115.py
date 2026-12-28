@@ -17,6 +17,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -299,7 +324,7 @@ def verify_windows(image):
         actual = hashlib.sha256(raw).hexdigest()
         if actual != expected:
             raise ValueError('instruction window mismatch: ' + name)
-        rows.append((name, hex(start), hex(end), hex(image.offset(start, len(raw))),
+        rows.append((name, _hex_strict(start), _hex_strict(end), _hex_strict(image.offset(start, len(raw))),
                      raw.hex(), actual))
     return rows
 
@@ -480,8 +505,8 @@ def verify_edges(image, selected_frames):
                 raise ValueError('call does not name a selected FDE start')
         elif not f['start'] <= target < f['end']:
             raise ValueError('branch target outside selected FDE')
-        rows.append((role, name, hex(site), hex(image.offset(site, len(raw))),
-                     raw.hex(), kind, hex(target)))
+        rows.append((role, name, _hex_strict(site), _hex_strict(image.offset(site, len(raw))),
+                     raw.hex(), kind, _hex_strict(target)))
     return rows
 
 
@@ -498,8 +523,8 @@ def verify_indirects(image, selected_frames, relocs):
         if typ not in (6, 8) or (typ == 8 and symidx != 0):
             raise ValueError('unsupported indirect relocation')
         raw = image.read(site, len(prefix) + 4, executable=True)
-        rows.append((role, name, hex(site), hex(image.offset(site, len(raw))), raw.hex(),
-                     operation, hex(slot), typ, hex(addend), symbol))
+        rows.append((role, name, _hex_strict(site), _hex_strict(image.offset(site, len(raw))), raw.hex(),
+                     operation, _hex_strict(slot), typ, _hex_strict(addend), symbol))
     return rows
 
 
@@ -536,7 +561,7 @@ def facts(image):
         'key_bytes': image.u32(0x2c1283a),
         'compact_entry_stride': image.u8(0x2c7651e),
         'compact_to_tree_threshold': image.u8(0x2dc0133),
-        'tree_storage_tag': hex(image.u64(0x2dc0107)),
+        'tree_storage_tag': _hex_strict(image.u64(0x2dc0107)),
         'new_tree_node_bytes': image.u32(0x26df28e),
         'tree_node_local_limit': image.u8(0x26df2ce),
     }
@@ -617,14 +642,14 @@ def generate(data, out):
         if slot not in relocs:
             raise ValueError('missing relocation')
         typ, symidx, addend, name, record_off = relocs[slot]
-        slot_rows.append((hex(slot), hex(image.offset(slot, 8)), typ, symidx,
-                          hex(addend), name, hex(record_off),
+        slot_rows.append((_hex_strict(slot), _hex_strict(image.offset(slot, 8)), typ, symidx,
+                          _hex_strict(addend), name, _hex_strict(record_off),
                           bytes(image.data[record_off:record_off + 24]).hex()))
     verify_relocation_meanings(relocs, frame_map)
 
     out.mkdir(parents=True, exist_ok=True)
-    frame_rows = [(role, hex(v['start']), hex(v['end']), hex(v['file_offset']),
-                   hex(v['fde']), hex(v['cie']), '' if v['lsda'] is None else hex(v['lsda']),
+    frame_rows = [(role, _hex_strict(v['start']), _hex_strict(v['end']), _hex_strict(v['file_offset']),
+                   _hex_strict(v['fde']), _hex_strict(v['cie']), '' if v['lsda'] is None else _hex_strict(v['lsda']),
                    v['end'] - v['start'], v['body_sha256']) for role, v in frame_map.items()]
     write_tsv(out / 'functions.tsv', ('role', 'start_va', 'end_va_exclusive', 'file_offset',
                                     'fde_va', 'cie_va', 'lsda_va', 'extent_bytes', 'sha256'), frame_rows)
@@ -639,8 +664,8 @@ def generate(data, out):
                                       'addend', 'symbol', 'record_file_offset', 'record_hex'), slot_rows)
     switch_rows = []
     for i, entries in enumerate(names):
-        switch_rows.append((i, hex(bias + i), entries[0][2], hex(entries[0][0]),
-                            entries[0][1], *(hex(tables[label][i]) for label, _, _, _ in SWITCHES)))
+        switch_rows.append((i, _hex_strict(bias + i), entries[0][2], _hex_strict(entries[0][0]),
+                            entries[0][1], *(_hex_strict(tables[label][i]) for label, _, _, _ in SWITCHES)))
     write_tsv(out / 'switches.tsv', ('index', 'tag_if_in_range', 'name_table_entry',
                                     'name_va', 'name_length', 'router_target_va', 'classifier_target_va',
                                     'selector_target_va', 'formatter_target_va',
@@ -651,9 +676,9 @@ def generate(data, out):
             entry = bases[label] + i * 4
             raw = image.read(entry, 4)
             delta = struct.unpack('<i', raw)[0]
-            table_rows.append((label, i, hex(entry), hex(image.offset(entry, 4)),
-                               raw.hex(), delta, hex(tables[label][i]),
-                               hex(frame_map[role]['start']), hex(frame_map[role]['end'])))
+            table_rows.append((label, i, _hex_strict(entry), _hex_strict(image.offset(entry, 4)),
+                               raw.hex(), delta, _hex_strict(tables[label][i]),
+                               _hex_strict(frame_map[role]['start']), _hex_strict(frame_map[role]['end'])))
     write_tsv(out / 'switch-tables.tsv', ('table', 'index', 'entry_va', 'entry_file_offset',
                                         'raw_hex', 'signed_delta', 'target_va',
                                         'owner_fde_start_va', 'owner_fde_end_va'), table_rows)
@@ -662,14 +687,14 @@ def generate(data, out):
         for table, (pointer, length, name) in enumerate(entries):
             entry = NAME_TABLES[table] + i * 16
             record_off = relocs[entry][4]
-            name_rows.append(('variant', table, i, hex(entry), hex(image.offset(entry, 16)),
-                              hex(record_off), hex(pointer), hex(image.offset(pointer, length)),
+            name_rows.append(('variant', table, i, _hex_strict(entry), _hex_strict(image.offset(entry, 16)),
+                              _hex_strict(record_off), _hex_strict(pointer), _hex_strict(image.offset(pointer, length)),
                               length, name))
     for table, base in enumerate(NAME_TABLES):
         entry = base + count * 16
         pointer, length, name = name_at(image, relocs, entry)
-        name_rows.append(('count_sentinel', table, count, hex(entry), hex(image.offset(entry, 16)),
-                          hex(relocs[entry][4]), hex(pointer), hex(image.offset(pointer, length)),
+        name_rows.append(('count_sentinel', table, count, _hex_strict(entry), _hex_strict(image.offset(entry, 16)),
+                          _hex_strict(relocs[entry][4]), _hex_strict(pointer), _hex_strict(image.offset(pointer, length)),
                           length, name))
     write_tsv(out / 'name-tables.tsv', ('kind', 'table', 'index', 'entry_va', 'entry_file_offset',
                                        'relocation_file_offset', 'name_va', 'name_file_offset',
@@ -688,12 +713,12 @@ def generate(data, out):
         'binary_sha256': DIGEST,
         'coordinate_system': 'linked ELF virtual addresses',
         'facts': values,
-        'name_table_bases_va': [hex(x) for x in NAME_TABLES],
+        'name_table_bases_va': [_hex_strict(x) for x in NAME_TABLES],
         'name_table_count': count,
         'name_table_record_count_including_sentinels': len(name_rows),
         'selected_ordinal': ordinal,
         'selected_tag': bias + ordinal,
-        'switch_bases_va': {name: hex(base) for name, base in bases.items()},
+        'switch_bases_va': {name: _hex_strict(base) for name, base in bases.items()},
         'switch_unique_target_counts': {name: len(set(rows)) for name, rows in tables.items()},
         'switch_entry_count': len(table_rows),
         'indexed_fde_count': len(frame_rows),
