@@ -87,6 +87,6 @@ def check(api, target):
     out=json.dumps(result,indent=2)+'\n'
     observations='target inline construction (inside settlement FDE)\n'+'\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in api.rows(native,0x4205370) if 0x42053a4<=i.address<0x4205489)+'\ncompiler complete constructor\n'+'\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in api.rows(bodies[0],0))+'\n'
     for filename,data in [('construction.json',out),('construction.tsv',observations)]:
-        (api.WORK/filename).write_text(data)
-        api.require((api.HERE/filename).read_text()==data,'retained '+filename)
+        (api.WORK/filename).write_text(data, encoding="utf-8")
+        api.require((api.HERE/filename).read_text(encoding="utf-8")==data,'retained '+filename)
     print(f'PASS: constructor 191 bytes, {len(TARGET)} target / {len(SOURCE)} compiler facts, three constructor controls; only active initialized fields compared')
