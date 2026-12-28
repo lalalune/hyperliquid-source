@@ -1,5 +1,36 @@
 from exchange_freeze_115 import *
 import capstone,struct
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 b=TARGET.read_bytes();assert len(b)==105896032 and hashlib.sha256(b).hexdigest()==SHA;i=cpu.Image(b);cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True
 owners=[];starts={}
 for which,c in enumerate(CASES):
@@ -29,7 +60,7 @@ for _ in range(512):
  for which in range(3):rows.add((which,[0,2,0xffffffff][vals[0]%3],[0,1,0xffffffff][vals[1]%3],vals[0],vals[1],0 if which==0 else vals[2] or 1))
 inputs=[];outputs=[];seen=set();counts=[0,0,0];logical=set()
 for row in sorted(rows):
- result,trace=evaluate(i,*row);assert result==model(*row),(row,result,model(*row));seen.update(trace);inputs.append('\t'.join(map(str,row))+'\n');outputs.append(result+'\n');counts[row[0]]+=1;logical.add((0 if row[0]==0 else 1,*row[1:]))
+ result,trace=evaluate(i,*row);assert result==model(*row),(row,result,model(*row));seen.update(trace);inputs.append(_join_tsv_strict('\t', map(str,row))+'\n');outputs.append(result+'\n');counts[row[0]]+=1;logical.add((0 if row[0]==0 else 1,*row[1:]))
 for which in range(3):assert evaluate(i,which,2,None,10000,None,1)[0]=='R'
 selected=[]
 for va in sorted(seen):
