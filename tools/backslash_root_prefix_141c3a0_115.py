@@ -98,10 +98,16 @@ def backslash_root_prefix(buf):
         return True
     if n == 1:                       # step 3
         return False
-    if _is_continuation(buf[1]):     # step 4
+    # Continuation test inlined (buf is exact bytes, so each
+    # element is an int in 0..255 and 0x80..0xbf is exactly the
+    # signed-byte guard of step 4/6): resolving it through the
+    # module-level _is_continuation helper let a rebound helper
+    # waive the char-boundary guard and report a drive root for
+    # b"C:\\\x80", whose byte 3 does not begin a character.
+    if 0x80 <= buf[1] <= 0xBF:       # step 4
         return False
     if n == 2:                       # step 5
         return False
-    if n > 3 and _is_continuation(buf[3]):  # step 6
+    if n > 3 and 0x80 <= buf[3] <= 0xBF:  # step 6
         return False
     return buf[1] == COLON and buf[2] == BACKSLASH  # step 7
