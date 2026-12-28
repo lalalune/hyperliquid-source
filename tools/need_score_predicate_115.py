@@ -56,14 +56,19 @@ NEED_OFFSETS = (
 )
 SCORE_THRESHOLD = 1.0
 
+# Private snapshots: rebinding the public MASK64/MASK32 names must not
+# change the native-width arithmetic below.
+_MASK64 = MASK64
+_MASK32 = MASK32
+
 
 def _s64(value):
-    value = int.__and__(value, MASK64)
+    value = int.__and__(value, _MASK64)
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _s32(value):
-    value = int.__and__(value, MASK32)
+    value = int.__and__(value, _MASK32)
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -89,7 +94,7 @@ def need_sum(first, second, base):
     diff = _s64(int.__sub__(first, second))
     # 0x5dbd6e2 is a bare sar $0x4: no block tests the low four bits,
     # so a partial 16-byte span floors toward minus infinity.
-    return int.__and__(int.__add__(diff >> 4, base), MASK64)
+    return int.__and__(int.__add__(diff >> 4, base), _MASK64)
 
 
 def _field(obj, key):
@@ -152,7 +157,7 @@ def predicate(obj):
             bound = level_gate(obj)
         except KeyError as exc:
             raise ValueError("missing object field: %s" % exc.args[0])
-        if bound < _s32(index & MASK32):
+        if bound < _s32(index & _MASK32):
             return 0
         # The signed branch at 0x5dbd794 returns to the base load
         # at 0x5dbd770 for every admitted index.
