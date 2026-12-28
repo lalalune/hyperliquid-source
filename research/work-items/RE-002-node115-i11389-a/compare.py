@@ -118,8 +118,8 @@ row = dict(id="node115-fees-rate-tuple-52f88e0", target="node115", component="fe
            boundary_basis="Complete #115 FDE and equal post-ThinLTO STT_FUNC",
            source=dict(path=str(packet/"placed.bin"), encoding="binary", offset=0,
                        length=size, body_sha256=sha(placed)), evidence=str(packet/"README.md"))
-(out/"candidate.json").write_text(json.dumps({"windows":[row], "fields":refs}, indent=2)+"\n")
+(out/"candidate.json").write_text(json.dumps({"windows":[row], "fields":refs}, indent=2)+"\n", encoding="utf-8")
 (out/"raw.bin").write_bytes(raw)
 (out/"placed.bin").write_bytes(placed)
-(out/"offline.log").write_text("\n".join(log)+"\n")
+(out/"offline.log").write_text("\n".join(log)+"\n", encoding="utf-8")
 print(*log, sep="\n")
