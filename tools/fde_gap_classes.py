@@ -98,12 +98,12 @@ class _ObjdumpReader:
         """Return (kind, match) for one line, or raise ValueError."""
         if line == '':
             return 'blank', None
-        if _HEADER.match(line):
+        if _HEADER.fullmatch(line):
             if self.seen_header or self.sections or self.labels or self.rows:
                 raise ValueError(f'Misplaced or duplicate objdump header: {line!r}')
             self.seen_header = True
             return 'header', None
-        match = _SECTION.match(line)
+        match = _SECTION.fullmatch(line)
         if match:
             if match.group(1) in self.sections:
                 raise ValueError(f'Duplicate objdump section block: {line!r}')
