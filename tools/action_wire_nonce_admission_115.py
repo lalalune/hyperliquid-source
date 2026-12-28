@@ -10,6 +10,17 @@ which carries the insertion position. The binary is never run: a concrete x86-64
 the original bytes of the body and of its four callees (ring search, evict fold, 24-byte ring search,
 B-tree search), and an independent model predicts the record for every case.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import bisect
 import hashlib
 import math
@@ -1196,11 +1207,11 @@ class Machine:
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
-                self.put(row.a, width, source.bit_length() - 1)
+                self.put(row.a, width, strict_bit_length((source)) - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             bits = 8 * width
-            count = bits - source.bit_length() if source else bits
+            count = bits - strict_bit_length((source)) if source else bits
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
@@ -1951,7 +1962,7 @@ class Table:
             self.rehash_in_place(entries)
             return self
         want = max(need, self.capacity() + 1)
-        buckets = (4 if want < 4 else 8) if want < 8 else 1 << (want * 8 // 7 - 1).bit_length()
+        buckets = (4 if want < 4 else 8) if want < 8 else 1 << strict_bit_length((want * 8 // 7 - 1))
         if o['halve_buckets']:
             buckets //= 2
         new = Table(buckets, o)
