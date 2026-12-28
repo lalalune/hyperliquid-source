@@ -66,7 +66,7 @@ class TestRem(unittest.TestCase):
             od = subprocess.run(["objdump", "-d",
                                  f"--start-address={hex(s)}",
                                  f"--stop-address={hex(e)}", BIN],
-                                capture_output=True, text=True).stdout
+                                capture_output=True, text=True, check=True).stdout
             self.assertEqual(strict_count(od), strict, name)
 
     def test_key_bytes(self):
@@ -79,7 +79,7 @@ class TestRem(unittest.TestCase):
 
     def test_fde_bounds(self):
         frames = subprocess.run(["objdump", "--dwarf=frames", BIN],
-                                capture_output=True, text=True).stdout
+                                capture_output=True, text=True, check=True).stdout
         self.assertIn("pc=0000000006369fe0..000000000636a136", frames)
 
     def test_got_absence(self):
