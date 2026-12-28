@@ -379,6 +379,105 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x92 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x27:
+        # AVX512F/VL VPTESTMQ, the
+        # unmasked EVEX.128 form
+        # (EVEX.128.66.0F38.W1 27 /r:
+        # pp=66, m-mmmm=0F38, W=1;
+        # W=0 is VPTESTMD, pp=F3 is
+        # VPTESTNMQ, opcode 26 is
+        # VPTESTMW): dest k register
+        # is the ModRM reg field
+        # (EVEX.R and EVEX.R' must
+        # both be 1, native #UD
+        # otherwise, so dest stays
+        # k0-k7), the first source
+        # xmm is EVEX.vvvv carried in
+        # cc (EVEX.V' must be 1 so it
+        # stays in xmm0-15, the
+        # registers modelled here)
+        # and the second source is
+        # ModRM r/m (xmm, EVEX.B
+        # inverted, or mem128 with
+        # EVEX.X/B GPR extension,
+        # disp8 scaled by 16).  Only
+        # the unmasked form (aaa=0,
+        # z=0) is accepted: a real
+        # writemask (aaa != 0; bits
+        # outside the writemask are
+        # zeroed natively, a separate
+        # unmodelled variant), z
+        # (native #UD with or without
+        # aaa), L'L != 00 (ymm/zmm
+        # forms; L'L=11 native #UD),
+        # EVEX.V' = 0 (first source
+        # xmm16-31), EVEX.X = 0 with
+        # a register source (second
+        # source xmm16-31), EVEX.b
+        # (native #UD with a register
+        # operand; qword broadcast
+        # from memory is a separate
+        # unmodelled variant), W=0,
+        # pp other than 66, m-mmmm
+        # other than 0F38, another
+        # opcode, reserved EVEX bits,
+        # and a legacy prefix or REX
+        # before the EVEX prefix are
+        # all rejected (native #UD
+        # for z, EVEX.b register,
+        # L'L=11, EVEX.R/R' cleared,
+        # pp none/F2, m-mmmm 0F/00,
+        # reserved bits
+        # and a legacy prefix or REX;
+        # aaa != 0, L'L=01/10, EVEX.b
+        # memory, the xmm16-31 forms,
+        # W=0, pp=F3 and opcode 26
+        # execute natively as
+        # separate unmodelled
+        # variants).
+        vvvv = (~(window[pos + 1] >> 3)) & 0xF
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vptestmq source xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vptestmq", ("k", reg), operand, 16, cc=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1562,56 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vptestmq":
+            # AVX512F/VL VPTESTMQ,
+            # EVEX.128.66.0F38.W1 27 /r,
+            # unmasked (aaa=0): dest k
+            # row.a gets, per qword
+            # lane i, 1 when the AND of
+            # qword i of the first
+            # source xmm[cc] (EVEX.vvvv)
+            # and qword i of row.b (xmm
+            # or mem128) is nonzero,
+            # else 0; bits above bit 1
+            # are zero (no merging of
+            # the old dest).  Machine
+            # carries self.k[0..7]
+            # (added if absent).  Both
+            # sources are read before
+            # dest is written, so the
+            # two sources may alias.
+            # Native-verified: register
+            # and mem128 forms gave
+            # k=01b for the test
+            # vectors and k=10b for
+            # all-ones AND 0,5,
+            # qword broadcast gave
+            # 11b, a writemask zeroed
+            # bits outside the mask,
+            # and #UD for z, EVEX.b
+            # register, L'L=11, EVEX.R
+            # or R' cleared, pp none/F2,
+            # m-mmmm 0F/00,
+            # reserved EVEX bits and a
+            # legacy prefix or REX
+            # before EVEX; aaa != 0,
+            # L'L=01/10, EVEX.b memory
+            # broadcast, xmm16-31 forms,
+            # W=0 (VPTESTMD), pp=F3
+            # (VPTESTNMQ) and opcode 26
+            # (VPTESTMW) execute
+            # natively and are rejected
+            # at decode as separate
+            # variants.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            result = 0
+            for i in range(2):
+                if ((first >> (64 * i)) & 0xFFFFFFFFFFFFFFFF) & ((second >> (64 * i)) & 0xFFFFFFFFFFFFFFFF):
+                    result |= 1 << i
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
