@@ -466,8 +466,18 @@ def record_write(out, owner, key, tag, options, direct, virt,
         if not built["inline"]:
             events.append("key_buffer_freed")
 
+    def guarded(fn, *args, bucket=None):
+        # The epilogue is shared by all paths: a lookup/check/
+        # lock callee failure must not skip the bucket unlock,
+        # the slot release or the key-buffer free.
+        try:
+            return fn(*args)
+        except BaseException:
+            epilogue(bucket)
+            raise
+
     # 2. Product-1 lookup.
-    found = find_a50(slice_full)
+    found = guarded(find_a50, slice_full)
     events.append("find_a50")
     if _is_null_qword(found):
         write_status(out, STATUS_NOT_FOUND)
@@ -476,16 +486,18 @@ def record_write(out, owner, key, tag, options, direct, virt,
     found = bytes(found)
     parsed = parse_key_length(found, 0)
     if parsed is None:
+        epilogue(None)
         raise ValueError("found key length varint failed")
     klen, kconsumed = parsed
     payload = found[kconsumed:kconsumed + (klen - 8)]
     if len(payload) != klen - 8 or len(found) < kconsumed + klen:
+        epilogue(None)
         raise ValueError("found key truncated")
     trailer_at = kconsumed + (klen - 8)
     trailer = int.from_bytes(found[trailer_at:trailer_at + 8], "little")
 
     # 3. Product-2 lookup.
-    if not check_a10(bytes(payload), bytes(slice_150)):
+    if not guarded(check_a10, bytes(payload), bytes(slice_150)):
         write_status(out, STATUS_NOT_FOUND)
         epilogue(None)
         return ("not_found", events)
@@ -505,10 +517,11 @@ def record_write(out, owner, key, tag, options, direct, virt,
     vlen, vstart = vparsed
     value = found[vstart:vstart + vlen]
     if len(value) != vlen:
+        epilogue(None)
         raise ValueError("found value truncated")
-    bucket = bucket_for(slice_150)
+    bucket = guarded(bucket_for, slice_150)
     events.append("bucket")
-    lock(bucket)
+    guarded(lock, bucket, bucket=bucket)
     events.append("lock")
 
     # 5. Dispatch. The epilogue (bucket unlock, release,
