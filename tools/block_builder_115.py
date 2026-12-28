@@ -88,6 +88,17 @@ throws std::length_error("basic_string::append") before appending
 that piece.  The model raises LengthError in the same places.
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import math
 
 MASK32 = (1 << 32) - 1
@@ -448,8 +459,8 @@ class BlockBuilder:
             total += num_buckets(self.annex.accumulator) + 2
         # Both length loops shift qwords (0x6129b88, 0x6129bb0).
         # The entry encoder itself still works on 32-bit lengths.
-        key_groups = max(1, (key_size.bit_length() + 6) // 7)
-        value_groups = max(1, (value_size.bit_length() + 6) // 7)
+        key_groups = max(1, (strict_bit_length((key_size)) + 6) // 7)
+        value_groups = max(1, (strict_bit_length((value_size)) + 6) // 7)
         continuing = self.counter < self.restart_interval
         total += key_groups + (4 if continuing else 8)
         if self.use_value_delta and continuing:
