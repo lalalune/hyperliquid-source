@@ -50,7 +50,7 @@ def resolve(code,rels,wrong=0):
 
 def main():
     if not RECORD:
-        for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+        for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             h,name=line.split('  ',1)
             require(digest((HERE/name).read_bytes())==h,'manifest '+name)
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
@@ -80,7 +80,7 @@ def main():
     require(slot==0x64ee178 and bindings==[(7,'_Unwind_Resume')],'unwind JUMP_SLOT identity')
     xref=body_at(elf,0x22bae2d,5)
     require(xref[0]==0xe8 and 0x22bae32+struct.unpack('<i',xref[1:])[0]==START,'history projector xref')
-    overlap=json.loads((HERE/'focused-records.json').read_text())
+    overlap=json.loads((HERE/'focused-records.json').read_text(encoding="utf-8"))
     for r in overlap['reused_records']:
         require(digest(body_at(elf,r['start'],r['end']-r['start']))==r['target_body_sha256'],'focused dependency body')
     tools={name:subprocess.check_output(cmd,text=True).strip() for name,cmd in {
@@ -110,7 +110,7 @@ def main():
             except ValueError:controls+=1
             else:raise ValueError('extent control accepted')
         # Compile semantic mutations and demand Rust assertion failures, not crashes.
-        source=(HERE/'candidate.rs').read_text()
+        source=(HERE/'candidate.rs').read_text(encoding="utf-8")
         mutants={
             'omit-length-store':source.replace('*self.length = self.filled;','*self.length = 0;'),
             'erase-last-byte':source.replace('std::ptr::copy_nonoverlapping(key, out, 1);','std::ptr::copy_nonoverlapping(key, out, 1); (*out)[19]=0;'),
@@ -121,7 +121,7 @@ def main():
             run(['rustc','+1.95.0','--edition=2021','--test','-C',f'opt-level={opt}',HERE/'candidate.rs','-o',exe])
             run([exe,'--test-threads=1'])
         for name,mutant in mutants.items():
-            src=temp/(name+'.rs');src.write_text(mutant);exe=temp/name
+            src=temp/(name+'.rs');src.write_text(mutant, encoding="utf-8");exe=temp/name
             run(['rustc','+1.95.0','--edition=2021','--test','-C','opt-level=3',src,'-o',exe])
             result=subprocess.run([str(exe),'--test-threads=1'],capture_output=True,text=True)
             require(result.returncode==101 and 'test result: FAILED' in result.stdout,'mutation rejected by test assertion '+name)
@@ -134,13 +134,13 @@ def main():
                     controls=dict(byte_and_binding_and_extent=controls,rust_mutations=len(mutants)),compiler=tools['rustc'])
         if RECORD:
             require(not (HERE/'observations.json').exists(),'refuse overwrite')
-            (HERE/'observations.json').write_text(json.dumps(report,indent=2)+'\n')
-            (HERE/'original.tsv').write_text(''.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}\n' for i in ins))
-            (HERE/'rebuilt.hex').write_text(code.hex()+'\n')
-            (HERE/'tools.txt').write_text('\n'.join(f'{k}: {v}' for k,v in tools.items())+'\n')
+            (HERE/'observations.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+            (HERE/'original.tsv').write_text(''.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}\n' for i in ins), encoding="utf-8")
+            (HERE/'rebuilt.hex').write_text(code.hex()+'\n', encoding="utf-8")
+            (HERE/'tools.txt').write_text('\n'.join(f'{k}: {v}' for k,v in tools.items())+'\n', encoding="utf-8")
         else:
-            require(report==json.loads((HERE/'observations.json').read_text()),'retained report and source drift')
-            require(code.hex()==(HERE/'rebuilt.hex').read_text().strip(),'fresh compiler bytes')
+            require(report==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'retained report and source drift')
+            require(code.hex()==(HERE/'rebuilt.hex').read_text(encoding="utf-8").strip(),'fresh compiler bytes')
         print(json.dumps(report,indent=2))
         print('PASS: complete 144-byte body, real relocation binding; 3 Rust tests at each opt level; 3 rejected Rust mutants')
 if __name__=='__main__':main()
