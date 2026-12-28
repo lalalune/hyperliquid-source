@@ -217,6 +217,9 @@ def add_ok(cert, x):
 
 def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True)):
     """Decoded post-gate path over prepared slices (floor helper supplied as an oracle)."""
+    require(type(floors_ok) is tuple and len(floors_ok) == 2
+            and all(type(f) is bool for f in floors_ok),
+            'floors_ok must be an exact pair of bools')
     s = cert['map_sum']
     total = s['start']
     for v in map_values:
