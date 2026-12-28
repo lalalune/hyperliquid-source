@@ -107,10 +107,10 @@ def rebuild(args, scratch):
         ("wrong-callee", "call\tKeccakF1600", "call\t__KeccakF1600"),
         ("wrong-round-constant", ".quad\t0x0000000000000001\n", ".quad\t0x0000000000000000\n"),
     ]:
-        body = generated.read_text()
+        body = generated.read_text(encoding="utf-8")
         require(body.count(before) == 1, f"{name}: source control site")
         bad = scratch / (name + ".S")
-        bad.write_text(body.replace(before, after))
+        bad.write_text(body.replace(before, after), encoding="utf-8")
         _, mutated = compile_and_link(args, bad)
         require(len(mutated) == len(linked), "negative extent")
         diffs = [i for i, (a, b) in enumerate(zip(mutated, target)) if a != b]
