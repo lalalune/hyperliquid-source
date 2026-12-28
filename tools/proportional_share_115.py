@@ -126,6 +126,11 @@ def proportional_share(obj):
         return span
     # The end pointer is entries + 24 * count. Stop without fetching
     # the next pair, including when the input is a lazy iterable.
+    # A dict spells the entry array through its tuple keys (and a
+    # str/bytes/set through characters/bytes/members); only a real
+    # sequence or lazy iterator of pairs is the modelled array.
+    if type(obj.entries) in (dict, set, frozenset, str, bytes, bytearray):
+        raise ValueError('entries must be an iterable of pairs')
     try:
         entries = iter(obj.entries)
     except TypeError:
