@@ -69,15 +69,15 @@ def compile_probe(d, stub):
     lib = pinned(H/'lib_enum_order.rs', '8085797d13ee6c97cd11ac4cdd161b2d7b24a6a0b617171e8ebb968c36bc8739')
     app = pinned(H/'enum_order.rs', '1d2d69cd169bc9b29b1f1d49e5d2f049c4eb5c192f3154d4622e8d31744669f7')
     if not stub:
-        lib = lib[:lib.index('#[inline(never)]')] + (HERE/'ordered.rs').read_text() + lib[lib.index('impl Encode for u32'):]
+        lib = lib[:lib.index('#[inline(never)]')] + (HERE/'ordered.rs').read_text(encoding="utf-8") + lib[lib.index('impl Encode for u32'):]
     lib += ('\n#[inline(never)] pub fn extra(x: &mut Vec<()>, y: &mut Vec<[u8; 2048]>, n: usize) '
             '{ x.reserve(n); y.reserve(n); }\n')
     start = app.index('    #[repr(C)]\n    pub struct ThreeChunks')
-    app = app[:start] + (HERE/'fixed.rs').read_text() + app[app.index('    pub enum L1Map'):]
+    app = app[:start] + (HERE/'fixed.rs').read_text(encoding="utf-8") + app[app.index('    pub enum L1Map'):]
     app = app.replace('fn main() {', 'mod samples; fn main() { samples::run(); black_box(extra as *const ());')
-    files = {'lib.rs': lib, 'app.rs': app, 'samples.rs': (HERE/'samples.rs').read_text()}
+    files = {'lib.rs': lib, 'app.rs': app, 'samples.rs': (HERE/'samples.rs').read_text(encoding="utf-8")}
     for name, src in files.items():
-        (d/name).write_text(src)
+        (d/name).write_text(src, encoding="utf-8")
     for args in (LIB, APP):
         run(d, ['rustc', '+1.95.0', *FLAGS.split(), *args.split()])
     return {k: sha(v.encode()) for k, v in files.items()}
@@ -135,12 +135,12 @@ def link(d, lld, parts, names):
     for which, flags, keys, slot, expected in [
         ('writers', '-shared -Bsymbolic', set(parts)-{'reserve'}, 'memcpy', (6, 0, 'memcpy')),
         ('growth', '-pie --entry=0', {'reserve'}, 'failure', (8, VA['error'], ''))]:
-        script = (HERE/(which+'.ld')).read_text()
+        script = (HERE/(which+'.ld')).read_text(encoding="utf-8")
         for name, key in names.items():
             script = script.replace('@'+key+'@', name)
         assert '@' not in script
         scripts[which] = script
-        (d/(which+'.ld')).write_text(script)
+        (d/(which+'.ld')).write_text(script, encoding="utf-8")
         inputs = sorted({parts[k]['obj'] for k in keys})
         run(d, [lld, *LINK.split(), *flags.split(), '-T', which+'.ld', '-o', which+'.elf', *inputs])
         f = read_elf(d/(which+'.elf'))
@@ -306,7 +306,7 @@ def prior_candidate(record):
             ['git', 'show', BASE+':research/byte-windows/dep-vendored-crates-01.json'], cwd=ROOT)
         old, = [r for r in json.loads(registry)['windows'] if r['start'] == VA['scalar']]
     else:
-        old = json.loads((HERE/'candidate.json').read_text())['windows'][0]['prior_candidate']
+        old = json.loads((HERE/'candidate.json').read_text(encoding="utf-8"))['windows'][0]['prior_candidate']
     assert sha(json.dumps(old, sort_keys=True).encode()) == OLD
     return old
 
@@ -316,7 +316,7 @@ def candidate(old, scalar, data):
     before = (ROOT/src['path']).read_bytes()[src['offset']:src['offset']+680]
     assert sha(before) == src['body_sha256'] and before == bytes.fromhex(scalar['raw'])
     path = old['relocations']['path']
-    obj = json.loads((ROOT/path).read_text())
+    obj = json.loads((ROOT/path).read_text(encoding="utf-8"))
     for k in old['relocations']['pointer']:
         obj = obj[k]
     assert obj == [dict(offset=o, kind=t, width=4, addend=a) for o, t, a, _ in scalar['rela']]
