@@ -117,7 +117,7 @@ def trace():
             assert last == bounds[start]
     assert not fields and len(seen) == sum(map(len, edges.values()))
     expected = "24 0 0 0 0 0 0 4 0"
-    measured = Path(__file__).with_name("options.txt").read_text().strip()
+    measured = Path(__file__).with_name("options.txt").read_text(encoding="utf-8").strip()
     assert measured == expected
     print(f"{len(seen)} edges verified, {len(slots)} slots, {len(seen)} bad displacements rejected")
     print("Options size and fields", measured)
