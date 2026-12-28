@@ -13,6 +13,27 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -90,7 +111,7 @@ def decode(body):
             if pos + 2 > len(body):
                 raise ValueError('truncated relative branch')
             size = 2
-            delta = int.from_bytes(body[pos + 1:pos + 2], 'little', signed=True)
+            delta = _int_from_bytes_strict(body[pos + 1:pos + 2], 'little', signed=True, _expected_width=((pos + 2) - (pos + 1)))
             row.update(branch=BRANCHES[opcode], target=START + pos + size + delta)
             row['instruction'] = f"{row['branch']} {row['target']:#x}"
         else:
@@ -101,8 +122,8 @@ def decode(body):
                 size = len(prefix) + 1
                 if pos + size > len(body):
                     raise ValueError('truncated immediate')
-                value = int.from_bytes(body[pos + len(prefix):pos + size],
-                                       'little', signed=signed)
+                value = _int_from_bytes_strict(body[pos + len(prefix):pos + size],
+                                       'little', signed=signed, _expected_width=((pos + size) - (pos + len(prefix))))
                 row.update(fact=fact, value=value, instruction=f'{asm},{value:#x}')
                 matched = True
                 break
@@ -275,9 +296,9 @@ def byte_address_rule(index, value, facts):
     This computes an equation over bytes, not a CPU or target execution trace.
     """
     raw = index.to_bytes(32, 'little')
-    low = int.from_bytes(raw[:8], 'little')
-    upper_or = (int.from_bytes(raw[8:16], 'little') |
-                int.from_bytes(raw[16:24], 'little') |
+    low = _int_from_bytes_strict(raw[:8], 'little', _expected_width=(8))
+    upper_or = (_int_from_bytes_strict(raw[8:16], 'little', _expected_width=(8)) |
+                _int_from_bytes_strict(raw[16:24], 'little', _expected_width=(8)) |
                 int.from_bytes(raw[24:], 'little'))
     if upper_or or low >= facts['index_limit']:
         return 0
