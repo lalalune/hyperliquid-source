@@ -661,7 +661,7 @@ def _collect_ranges(node, path, in_window, parent_key, skipped):
         for item in node:
             out += _collect_ranges(item, path, in_window, parent_key,
                                    skipped)
-    elif type(node) is str and RANGE_RE.match(node):
+    elif type(node) is str and RANGE_RE.fullmatch(node):
         s, e = node.split("..")
         try:
             out.append(_pair(s, e) + (path,))
@@ -749,7 +749,7 @@ def main(argv=()):
     check("lu-miss sites", miss == EXPECTED_MISS,
           ",".join(hex(a) for a in miss))
     rets = [int(m.group(1), 16) for ln in obj_lines
-            for m in [RET_RE.match(ln)] if m]
+            for m in [RET_RE.fullmatch(ln)] if m]
     check("ret count and address", rets == [0x63BDAD2],
           ",".join(hex(r) for r in rets))
     check("stack_chk_fail call present",
