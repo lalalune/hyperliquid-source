@@ -71,6 +71,49 @@ legacy hash and LLVM number suffixes. No data content is masked.
 The superseded rows are retained as `prior_candidate`. Window IDs,
 owners, extents, compared bytes and gate status are unchanged.
 
+## Callee comparison at 205b3d65f17
+
+[calls.py](calls.py) follows all 3,035 non-data operands in this same build.
+It resolves section symbols by object, section and offset. For an undefined
+Rust symbol it requires exactly one definition in the build by **full**
+symbol, before removing hashes for display. It keeps the distinct choices
+for identical reader bodies. All 40 compiled reader copies agree on each
+outcome, including each differing offset in equal-length comparisons.
+A search by shortened name alone misses unnamed section targets and may
+substitute a different specialization.
+
+[helpers.json](helpers.json) records the unlinked bodies, relocations and
+normalized frames, keyed by record digest. [calls.tsv](calls.tsv) gives the
+result for each operand and the offset of each differing fixed byte when
+the lengths agree. Offsets are decimal. Addresses are hexadecimal.
+
+| Form | Code and unwind match | Other evidence | Mismatch |
+| --- | ---: | ---: | ---: |
+| Direct call | 1,503 | 120 | 231 |
+| Indirect call through the GOT | 516 | 425 | 0 |
+| Tail jump | 6 | 0 | 0 |
+| Function address loaded by LEA | 234 | 0 | 0 |
+
+The 2,259 matching references reach 442 distinct FDEs. Across those FDEs,
+163,053 of 180,705 bytes lie outside the 4,413 four-byte helper relocations.
+All fixed bytes and normalized unwind records agree, including 1,196 LSDA
+sites. Internal helper destinations remain unverified here. The two external
+symbols have no definition in the captured objects. The PLT jump resolves
+to the dynamic import `_Unwind_Resume`. The other 425 calls use
+`_rjem_sdallocx` and reach 0x635de30 via 0x64df4a0, as observed in the
+[allocator analysis](../RE-002-i3929-hl-node-jemalloc/).
+
+The 231 differences lead to 60 distinct helper starts. The test separately
+replays the registered bodies at all 60. A separate witness cannot fix a
+mismatch in this build. Three invalid_length helpers agree when reached
+from some readers but differ in wave20 (82 versus 93 bytes). Of 192 extent
+mismatches, 108 are peek_error, 207 versus 102 bytes at 0x1d75420 and
+0x3ef1a90. See the [independent JSON builds](../RE-002-node115-json-reader-error-copies-link/).
+Of 39 equal-length mismatches, three reach 0x24b23a0. The remaining 36
+pass the IO error by value where the node passes a pointer. See the
+[pointer experiment](../RE-002-node115-io-error-pointer-drops/).
+This analysis leaves ownership, transitive equivalence and gates unchanged.
+
 ## Replay
 
 Run from the repository root with Rust 1.95.0, the locked Cargo cache
@@ -83,7 +126,8 @@ out=$(mktemp -d work/readers.XXXXXXXX)
 CARGO_BUILD_JOBS=3 python3 -B "$d/build.py" "$out"
 python3 -B "$d/verify.py" --objects "$out" | cmp - "$d/replay.log"
 python3 -B "$d/verify.py" | cmp - "$d/replay.log"
-python3 tools/run_tests.py tests --only tests/test_l1_shared_reader_operands_115.py tests/test_five_record_names_115.py tests/test_agy_l1shared_relocation_fields_115.py tests/test_agy_l1shared_relocation_fields_w2_115.py
+python3 -B "$d/calls.py" --objects "$out" | cmp - "$d/calls.log"
+python3 tools/run_tests.py tests --only tests/test_l1_shared_reader_calls_115.py tests/test_l1_shared_reader_operands_115.py tests/test_five_record_names_115.py tests/test_agy_l1shared_relocation_fields_115.py tests/test_agy_l1shared_relocation_fields_w2_115.py
 (cd "$d" && sha256sum -c MANIFEST.sha256)
 ```
 
