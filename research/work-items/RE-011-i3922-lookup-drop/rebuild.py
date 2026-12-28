@@ -62,14 +62,14 @@ def build(control=False):
         folder = Path(tmp)
         (folder/'support.rs').write_bytes(SUPPORT.read_bytes())
         subprocess.run([*args[:5], '--crate-type=rlib', 'support.rs'], cwd=folder, check=True)
-        source = (HERE/'lookup.rs').read_text()
+        source = (HERE/'lookup.rs').read_text(encoding="utf-8")
         if control:
             source = source.replace('column: usize,', 'column: usize, offset: usize,')
             source = source.replace('column: e.column(),', 'column: e.column(), offset: bytes.len(),')
             source = source.replace('let name = black_box(request.method.as_ref());',
                                     'let name = request.method.as_ref();')
             source = source.replace('black_box(name);', '').replace('[u64; 4]', '[u64; 5]').replace('[0; 4]', '[0; 5]')
-        (folder/'lookup.rs').write_text(source)
+        (folder/'lookup.rs').write_text(source, encoding="utf-8")
         subprocess.run([*args, 'lookup.rs'], cwd=folder, check=True)
         funcs = {}
         for path in folder.glob('lookup.lookup.*rcgu.o'):
