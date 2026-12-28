@@ -69,6 +69,17 @@ research/work-items/RE-005-node115-extended-error-slots/.
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -152,7 +163,7 @@ def read(data: bytes, va: int, size: int) -> bytes:
 
 
 def relocations(data: bytes) -> dict:
-    secs = {s["name"]: s for s in sections(data)}
+    secs = strict_dict_comp(((s["name"]), (s)) for s in (sections(data)))
     mapping: dict[int, int] = {}
     for name in (".rela.dyn", ".rela.plt"):
         rela = secs[name]
@@ -166,9 +177,8 @@ def relocations(data: bytes) -> dict:
 
 def body_map(data: bytes) -> dict[int, dict]:
     _, rows, _ = fde_extents(data)
-    return {f["start"]: {"start": f["start"], "end": f["end"],
-                         "bytes": f["end"] - f["start"]}
-            for f in rows if f["end"] > f["start"]}
+    return strict_dict_comp(((f["start"]), ({"start": f["start"], "end": f["end"],
+                         "bytes": f["end"] - f["start"]})) for f in (rows) if (f["end"] > f["start"]))
 
 
 def cell(rel: dict, data: bytes, va: int) -> int:
@@ -341,7 +351,7 @@ def analyze(data: bytes) -> dict:
         vtables.append({
             "base": hx(base),
             "drop": hx(cell(rel, data, base)),
-            "slots": {hx(k): hx(v) for k, v in slots.items()},
+            "slots": strict_dict_comp(((hx(k)), (hx(v))) for k, v in (slots.items())),
             "type_id": tid, "description": desc, "provide": prov,
         })
 
