@@ -56,10 +56,15 @@ class TestDwEhPeEncSize(unittest.TestCase):
             self.assertEqual(m.parse_eh_frame(elf), [(0x4000, 0x4020)])
 
     def test_parse_eh_frame_rejects_reserved_personality_encoding(self):
-        eh = _make_eh_with_personality(0x05, b"\x00" * 8)
-        elf = _build_elf_with_eh_frame(eh)
-        with self.assertRaises(ValueError):
-            m.parse_eh_frame(elf)
+        # Every reserved format nibble, not just 0x05: an
+        # implementation that special-cases 0x05 (or gives another
+        # reserved format a fixed size) must not slip through.
+        for fmt in (0x05, 0x06, 0x07, 0x0D, 0x0E, 0x0F):
+            with self.subTest(fmt=fmt):
+                eh = _make_eh_with_personality(fmt, b"\x00" * 8)
+                elf = _build_elf_with_eh_frame(eh)
+                with self.assertRaises(ValueError):
+                    m.parse_eh_frame(elf)
 
 
 if __name__ == "__main__":
