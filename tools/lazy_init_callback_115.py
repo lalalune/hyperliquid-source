@@ -28,9 +28,9 @@ MASK64 = (1 << 64) - 1
 
 
 def _flag_byte(value, name):
-    if type(value) is not int:
-        raise ValueError("%s is not an integer: %r" % (name, value))
-    return value & 0xFF
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError("%s is not a byte: %r" % (name, value))
+    return value
 
 
 def _qword(value, name):
