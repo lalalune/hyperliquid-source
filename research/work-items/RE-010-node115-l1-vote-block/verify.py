@@ -357,8 +357,8 @@ def main():
     for name, lines in tables.items():
         text = "\n".join(lines) + "\n"
         if args.write:
-            (HERE / name).write_text(text)
-        elif (HERE / name).read_text() != text:
+            (HERE / name).write_text(text, encoding="utf-8")
+        elif (HERE / name).read_text(encoding="utf-8") != text:
             raise SystemExit(name + " differs from the derived table")
         print("%s: %d rows %s" % (name, len(lines) - 1, "written" if args.write else "match"))
     counts = [line.split("\t")[2] for line in tables["mutants.tsv"][1:]]
