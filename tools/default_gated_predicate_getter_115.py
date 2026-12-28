@@ -118,7 +118,16 @@ def predicate_getter(outer, out):
     if not callable(slot):
         raise ValueError("slot must be DEFAULT_SLOT or callable")
     arg = (_exact_int(_field(member, "field30"), "field30") + 0x40) & MASK64
-    result = _exact_int(slot(obj, arg), "override return") & 0xFF
+    _saved_out = out[0]
+    try:
+        result = _exact_int(slot(obj, arg), "override return") & 0xFF
+    except BaseException:
+        # An override that wrote *out and then raised or
+        # returned a malformed result left its write behind
+        # on a refused getter; restore the saved value.
+        if type(out) is list and len(out) == 1:
+            out[0] = _saved_out
+        raise
     # The override may have resized ``out`` while it ran; refuse a
     # store target that is no longer the one-element list instead of
     # crashing raw or storing into a slot the caller did not spell.
