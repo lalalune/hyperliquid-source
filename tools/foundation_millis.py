@@ -63,7 +63,7 @@ _ROW = re.compile(
     r"^ *([0-9a-f]+):[ \t]+((?:[0-9a-f]{2} )*[0-9a-f]{2})"
     r"(?:[ \t]+(\S(?:.*\S)?))?[ \t]*$"
 )
-_ROW_LIKE = re.compile(r"^ *(?:0[xX][0-9A-Fa-f]+|[0-9A-Fa-f]+[ \t]*):")
+_ROW_LIKE = re.compile(r"^[ \t]*(?:0[xX][0-9A-Fa-f]+|[0-9A-Fa-f]+[ \t]*):")
 _LABEL = re.compile(r"^([0-9a-f]+) <.+>:$")
 _LABEL_LIKE = re.compile(r"^[0-9A-Fa-f]+ <.*>:$")
 _RELOCATION = re.compile(
