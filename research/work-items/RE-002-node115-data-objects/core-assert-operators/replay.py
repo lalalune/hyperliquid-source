@@ -31,7 +31,7 @@ def link(obj, functions, ro, base):
         script += f".f{a:x} {a:#x} : {{ *(.text.*{name}) }}\n"
     script += ".text : { *(.text*) }\n" + f".got {base:#x} : {{ *(.got) }} }}"
     tmp = obj.parent
-    (tmp/"layout").write_text(script)
+    (tmp/"layout").write_text(script, encoding="utf-8")
     out = tmp/"core.so"
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     run(lld, "-flavor", "gnu", "-shared", "-O0", "-Bsymbolic", "--no-relax",
@@ -103,7 +103,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for key, body in info["placed"].items():
         a = int(key[2:], 16)
         row = rows[hex(a)]
@@ -117,7 +117,7 @@ def main():
     c.compare(".rodata", 0x479368, bytes.fromhex(info["data"][".delta"]))
     c.compare(".got", 0x64e0b10, bytes.fromhex(info["got"]))
     c.compare(".rela.dyn", c.relative[0x64e0b10][0], bytes.fromhex(info["rela"]))
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info, fdes=c.traces,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
