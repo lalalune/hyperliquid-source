@@ -150,7 +150,7 @@ def read_window_source(root: Path, w: dict) -> bytes:
         ln = w["end"] - w["start"]
         return data[off : off + ln]
     if src["encoding"] == "hex":
-        return bytes.fromhex(p.read_text().strip())
+        return bytes.fromhex(p.read_text(encoding="utf-8").strip())
     raise ValueError(f"Unsupported encoding: {src['encoding']}")
 
 
