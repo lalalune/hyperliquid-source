@@ -45,6 +45,17 @@ packet's records.json and exhibits, and prior records.json files
 for the disjointness scan.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import glob
 import hashlib
@@ -385,7 +396,7 @@ def sections(node):
             raise ValueError("unterminated section name in .shstrtab")
         return node[strtab_off + n:end].decode()
 
-    return {secname(s[0]): s for s in secs}
+    return strict_dict_comp(((secname(s[0])), (s)) for s in (secs))
 
 
 def dst_reg(line):
@@ -512,7 +523,7 @@ def main():
         PACKET, "lockwait_caller_1site_bitmapdrain.objdump.txt")).decode()
     lines = strict_lines(objdump)
     check("strict lines 393", len(lines) == 393, str(len(lines)))
-    by_addr = {addr_of(l): l for l in lines}
+    by_addr = strict_dict_comp(((addr_of(l)), (l)) for l in (lines))
     calls = [l for l in lines if mnemonic_of(l) == "call"]
     check("call lines 9", len(calls) == 9, str(len(calls)))
     rets = [l for l in lines if mnemonic_of(l) == "ret"]
@@ -1101,7 +1112,7 @@ def main():
             if idx + 1 < len(ordered):
                 s.add(ordered[idx + 1])
         succ[a] = s
-    preds = {a: set() for a in ordered}
+    preds = strict_dict_comp(((a), (set())) for a in (ordered))
     for a, ss in succ.items():
         for t in ss:
             preds[t].add(a)
@@ -1163,8 +1174,8 @@ def main():
                     "r10", "r11"}
 
     def reaching_defs(reg):
-        IN = {a: set() for a in ordered}
-        OUT = {a: set() for a in ordered}
+        IN = strict_dict_comp(((a), (set())) for a in (ordered))
+        OUT = strict_dict_comp(((a), (set())) for a in (ordered))
         IN[START] = {("ENTRY",)}
 
         def is_def(x):
