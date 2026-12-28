@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-weighted-comparison'
@@ -135,8 +160,8 @@ def analyze(data):
         rawframes={}
         for kind in ['fde','cie']:
             va=frames[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            rawframes[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'bytes':b-a,'instructions':count,'file_offset':hex(offset),'sha256':sha,'frames':rawframes})
+            rawframes[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'bytes':b-a,'instructions':count,'file_offset':_hex_strict(offset),'sha256':sha,'frames':rawframes})
     return {'target_sha256':SHA,'owners':owners,'parameters':p,
             'normal_comparison':'on normal second-fold completion and first returned word==1: AL1 iff unsigned128(2*S)<unsigned128(3*B)',
             's_definition':'checked u64 sum from second stream; fast rows use+0x18 and stride0x20, generic next supplies a word pointer',
@@ -144,7 +169,7 @@ def analyze(data):
             'overflow':'second checked-add carry selects AL0; first helper checked-add carry selects raw status0, which cannot pass the final status1 gate',
             'wide_proof':'2*S=(S>>63)*2^64 + (2*S mod2^64); MUL produces both limbs of3*B. CMP low then SBB high carries the exact low borrow; SETB gives unsigned128 less-than. Both products fit66 bits; ties return0.',
             'max_left_product':2*U64,'max_right_product':3*U64,
-            'direct_bindings':{hex(a):hex(v) for a,v in CALLS.items()},
+            'direct_bindings':{_hex_strict(a):_hex_strict(v) for a,v in CALLS.items()},
             'captured_code_executed':False,
             'limits':'Checked folds/strict cross-product and source-context mapping only. Full input collections, membership/duplicates, validator/total/selected roles, Rust map/iterator ABI, unmeasured lookup/next helpers, caller reachability, protocol security and reconstruction gates remain unproved.'}
 
