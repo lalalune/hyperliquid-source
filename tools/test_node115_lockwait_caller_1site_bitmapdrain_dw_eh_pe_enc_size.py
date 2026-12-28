@@ -48,6 +48,12 @@ class TestDwEhPeEncSize(unittest.TestCase):
         self.assertEqual(m.ENC_SIZE[0x0C], 8)  # DW_EH_PE_sdata8
         self.assertNotIn(0x01, m.ENC_SIZE)     # uleb128 is variable-length
         self.assertNotIn(0x09, m.ENC_SIZE)     # sleb128 is variable-length
+        # Exact table: entry-by-entry checks let reserved formats
+        # (0x05-0x08, 0x0D-0x0F) carry a fixed size, which a parser
+        # consulting ENC_SIZE would then accept instead of raising.
+        self.assertEqual(m.ENC_SIZE,
+                         {0x00: 8, 0x02: 2, 0x03: 4, 0x04: 8,
+                          0x0A: 2, 0x0B: 4, 0x0C: 8})
 
     def test_parse_eh_frame_handles_uleb128_and_sleb128_personality(self):
         for p_enc, payload in ((0x01, b"\x80\x80\x01"), (0x11, b"\x81\x01"), (0x09, b"\x80\x7f"), (0x19, b"\x7f")):
