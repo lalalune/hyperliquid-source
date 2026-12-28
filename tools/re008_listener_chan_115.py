@@ -376,6 +376,90 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x04:
+        # AVX512BW/VL VPMADDUBSW, the masked
+        # EVEX.128 form (EVEX.NDS.128.66.0F38
+        # .W0 04 /r with writemask aaa=k1-k7,
+        # pp=66, m-mmmm=0F38; P0 low nibble
+        # 0010 fixes the reserved bits and
+        # m-mmmm=0F38, P1 bits 7,2:0 = 0101
+        # fix W=0, EVEX.U=1 and pp=66 with
+        # EVEX.vvvv the inverted first source,
+        # P2 bits 6:3 = 0001 fix L'L=00,
+        # EVEX.b=0 and EVEX.V'=1, aaa=1-7, z
+        # either): the destination is the
+        # ModRM reg field, an xmm register,
+        # the first source is EVEX.vvvv, an
+        # xmm register, and the second source
+        # is the ModRM r/m field, an xmm
+        # register or m128 (disp8 scaled by
+        # 16); src1, aaa and z pack into cc
+        # as src1 | aaa << 12 | z << 15.
+        # Registers above xmm15 (EVEX.R/R',
+        # B/X or V'=0 extension) are
+        # rejected, as only xmm0-15 are
+        # modelled. The unmasked form
+        # (aaa=0), wider EVEX.256/512 forms,
+        # EVEX.W=1 and xmm16-31 forms execute
+        # natively as separate variants;
+        # EVEX.b (register or memory; there
+        # is no broadcast form), EVEX.U=0,
+        # pp none, F3 or F2, m-mmmm 00, 0F or
+        # 0F3A, L'L=11, z without a mask, the
+        # reserved EVEX P0 bits, and a legacy
+        # prefix or REX before the EVEX
+        # prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vpmaddubsw register at %#x" % va)
+        if mod == 3:
+            source2 = ("x", rm | evex_b | (evex_x << 1))
+            if source2[1] > 15:
+                raise EvidenceError("vpmaddubsw register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            source2 = None
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    source2 = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if source2 is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                source2 = ("m", base, index, scale, disp, rip)
+        return finish("vpmaddubsw", ("x", dest), source2, 16,
+                      cc=src1 | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -794,6 +878,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1433,6 +1518,54 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmaddubsw":
+            # AVX512BW/VL VPMADDUBSW
+            # (EVEX.NDS.128.66.0F38.W0 04 /r,
+            # masked EVEX.128 unsigned-by-signed
+            # byte multiply-add, merging or
+            # zeroing): each of the 8 word lanes
+            # whose writemask bit is set gets
+            # the signed-word-saturated sum of
+            # the two products of the unsigned
+            # first-source bytes (EVEX.vvvv,
+            # row.cc bits 3:0) with the signed
+            # second-source bytes (row.b, the
+            # r/m operand) in that lane's byte
+            # pair; a lane whose mask bit is
+            # clear keeps the old destination
+            # word under merging or is zeroed
+            # under z. row.cc packs src1 (bits
+            # 3:0), the writemask register aaa
+            # (bits 14:12) and z (bit 15). Mask
+            # bits above lane 7 are ignored.
+            # Writemask, both sources and the
+            # old destination are read before
+            # the destination write, so it may
+            # alias either source.
+            # Native-verified.
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            for lane in range(8):
+                if (writemask >> lane) & 1:
+                    total = 0
+                    for half in range(2):
+                        byte = 2 * lane + half
+                        unsigned = (src1 >> (8 * byte)) & 0xFF
+                        signed = (src2 >> (8 * byte)) & 0xFF
+                        if signed >= 0x80:
+                            signed -= 0x100
+                        total += unsigned * signed
+                    lane_bits = max(-0x8000,
+                                    min(0x7FFF, total)) & 0xFFFF
+                elif row.cc >> 15:
+                    lane_bits = 0
+                else:
+                    lane_bits = (old >> (16 * lane)) & 0xFFFF
+                result |= lane_bits << (16 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
