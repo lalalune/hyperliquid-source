@@ -127,6 +127,8 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
                       MASK64)
     if p78 != 0:
         return 0
+    for _src, _dst in COPY_FIELDS:
+        _need(elt, _dst)
     if not callable(oracle):
         raise ValueError("oracle is not callable")
     raw = oracle(obj, elt)
