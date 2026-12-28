@@ -33,6 +33,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -211,7 +231,7 @@ def pinned(data, pin):
     if type(data) is not bytes or type(pin) is not tuple:
         raise ValueError('pinned requires exact bytes data and tuple pin')
     va, text = pin
-    raw = bytes.fromhex(text)
+    raw = _fromhex_strict(text)
     if read_va(data, va, len(raw))[1] != raw:
         raise ValueError(f'instruction at {va:#x} changed')
     return raw
@@ -349,7 +369,7 @@ def name_struct(data, lea, length_store, ptr_store, pair_lea, pair_store, name):
     base = rsp_disp(ptr_raw)
     if rsp_disp(length_raw) != base + 8:
         raise ValueError(f'length store at {length_store[0]:#x} is not beside the pointer')
-    if bytes.fromhex(lea[1])[2] >> 3 & 7 != ptr_raw[2] >> 3 & 7 or bytes.fromhex(lea[1])[0] & 4 != ptr_raw[0] & 4:
+    if _fromhex_strict(lea[1])[2] >> 3 & 7 != ptr_raw[2] >> 3 & 7 or _fromhex_strict(lea[1])[0] & 4 != ptr_raw[0] & 4:
         raise ValueError(f'pointer store at {ptr_store[0]:#x} does not store the lea register')
     pair_raw = pinned(data, pair_store)
     if rsp_disp(pair_raw) != base + 0x10:
@@ -396,7 +416,7 @@ def bind(data, fdes):
             raise ValueError(f'display thunk {thunk:#x} changed')
         if thunk + 19 + struct.unpack_from('<i', raw, 15)[0] != PAD_SLOT:
             raise ValueError(f'display thunk {thunk:#x} no longer jumps through the pad slot')
-        if bytes.fromhex(read_va(data, tmpl_lea, 3)[1].hex()) != b'\x48\x8d\x35' or \
+        if _fromhex_strict(read_va(data, tmpl_lea, 3)[1].hex()) != b'\x48\x8d\x35' or \
                 rip(data, (tmpl_lea, read_va(data, tmpl_lea, 7)[1].hex())) != TEMPLATE:
             raise ValueError(f'template lea at {tmpl_lea:#x} changed')
         copy = pins[-1][0] + 5
