@@ -24,7 +24,7 @@ START, END = 0x1692ca0, 0x1692fe9
 def reader(data):
     secs = sections(data)
     def read(address, size):
-        candidates = [s for s in secs if s['type'] != 8 and s['address'] <= address and
+        candidates = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= address and
                       address + size <= s['address'] + s['size']]
         if len(candidates) != 1:
             raise ValueError('ambiguous file-backed address')
