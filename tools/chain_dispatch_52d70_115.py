@@ -162,7 +162,10 @@ def chain_dispatch(owner, events):
                     "step %d: handler %#x differs from previous %#x, "
                     "dispatching" % (step, handler, previous))
                 return ("dispatched", handler, node,
-                        (node, RSI_TARGET, owner, DISPATCH_COUNT, 0, 0))
+                        # Pinned dispatch registers: rsi=0x5dd6060 and rcx=2 are
+                        # literals here, so a rebound RSI_TARGET/DISPATCH_COUNT
+                        # module constant cannot dispatch with foreign values.
+                        (node, 0x5DD6060, owner, 2, 0, 0))
             events.append(
                 "step %d: handler %#x equals previous %#x, walking on"
                 % (step, handler, previous))
@@ -182,5 +185,5 @@ def chain_dispatch(owner, events):
                 "step 4: dispatching handler %#x unconditionally"
                 % handler)
             return ("dispatched", handler, node,
-                    (node, RSI_TARGET, owner, DISPATCH_COUNT, 0, 0))
+                    (node, 0x5DD6060, owner, 2, 0, 0))
     raise AssertionError("unreachable")
