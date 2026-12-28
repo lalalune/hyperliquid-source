@@ -1614,10 +1614,19 @@ def main():
 
     # MANIFEST: exactly 5 entries, packet files only, sha256 matches.
     man = read(os.path.join(PACKET, "MANIFEST.sha256")).decode()
+    def _manifest_entry(line):
+        _m = re.fullmatch(r"([0-9a-f]{64}) (?: |\*)(\S(?:.*\S)?)", line)
+        if _m is None or _m.group(2).startswith("*"):
+            return None
+        return _m.group(1), _m.group(2)
+
     ok = True
-    for line in man.strip().splitlines():
-        h, name = line.split(None, 1)
-        name = name.strip().lstrip("*")
+    for line in man.splitlines():
+        _entry = _manifest_entry(line)
+        if _entry is None:
+            ok = False
+            break
+        h, name = _entry
         if name == "MANIFEST.sha256":
             ok = False
             break
@@ -1625,8 +1634,8 @@ def main():
             ok = False
     check("MANIFEST hashes", ok)
     check("MANIFEST excludes itself", "MANIFEST.sha256" not in man)
-    check("MANIFEST entries 5", len(man.strip().splitlines()) == 5,
-          str(len(man.strip().splitlines())))
+    check("MANIFEST entries 5", len(man.splitlines()) == 5,
+          str(len(man.splitlines())))
     check("MANIFEST has no tools/tests entries",
           not any("tools/" in l or "tests/" in l
                   for l in man.splitlines()))
@@ -1634,8 +1643,8 @@ def main():
                     "lockwait_caller_1site_resolver_fixed_278.hex",
                     "lockwait_caller_1site_resolver_fixed_278.objdump.txt"}
     check("MANIFEST names are the 5 packet files",
-          {l.split(None, 1)[1].strip().lstrip("*")
-           for l in man.strip().splitlines()} == expect_names)
+          {(_manifest_entry(l) or (None, l))[1]
+           for l in man.splitlines()} == expect_names)
 
     # EVIDENCE + README presence.
     check("EVIDENCE.md present",
