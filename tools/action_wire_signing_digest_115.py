@@ -425,6 +425,8 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x9C and not rep and not repne:
+        return finish("pushf", w=2 if opsize else 8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1265,6 +1267,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pushf":
+            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
+                     | int(self.of) << 11)
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(value)
         else:
             self.step_vector(row, op)
         return row.next
