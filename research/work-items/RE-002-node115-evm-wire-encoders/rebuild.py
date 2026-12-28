@@ -21,7 +21,7 @@ packet.FIXED = Path('/tmp/node115-re002-evm-wire-encoders')
 packet.BUILDS = (('', 16),)
 packet.SLUG = 'evm-wire-encode'
 packet.LABEL = 'EVM wire'
-packet.COMPONENTS = json.loads((HERE / 'components.json').read_text())
+packet.COMPONENTS = json.loads((HERE / 'components.json').read_text(encoding="utf-8"))
 
 if __name__ == '__main__':
     packet.main()
