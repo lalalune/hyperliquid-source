@@ -99,6 +99,12 @@ def predicate_getter(outer, out):
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict")
     slot = _field(obj, "slot")
+    # DEFAULT_SLOT is the pinned default-implementation sentinel:
+    # a rebound or deleted constant sent the real default slot
+    # down the override arm (or let a foreign string take the
+    # no-call default arm).
+    if globals().get("DEFAULT_SLOT") != "default-0x5d89610":
+        raise ValueError("default slot constant is not pinned")
     # The binary compares the slot against the default
     # implementation's address by value. The model carries that
     # address as a plain string, so an equal string rebuilt by
