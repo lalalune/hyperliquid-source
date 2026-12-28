@@ -856,6 +856,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -968,6 +970,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
+            if self.of is None:
+                raise Halt("pushf after an instruction that leaves OF undefined at %#x" % row.va)
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
@@ -1185,6 +1189,11 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is defined only for a count of 1; a multi-bit
+                    # shift leaves OF undefined (Intel SDM), so poison
+                    # it instead of the False invented by set_logic.
+                    self.of = None
             self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
         elif op == "movx":
             if row.a[0] == "x":
