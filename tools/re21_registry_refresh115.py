@@ -7,6 +7,17 @@ instruction decoder. No target code or external program is executed.
 """
 from __future__ import annotations
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import argparse
 import csv
 import hashlib
@@ -462,7 +473,7 @@ def model_reserve(mask, count, additional):
         if request >= 1 << 61:
             fail('synthetic reserve request overflow')
         adjusted = (request * 8) // 7
-        replacement = 1 << (adjusted - 1).bit_length()
+        replacement = 1 << strict_bit_length((adjusted - 1))
     payload = 20 * replacement
     if payload > maximum:
         fail('synthetic allocation multiplication overflow')
