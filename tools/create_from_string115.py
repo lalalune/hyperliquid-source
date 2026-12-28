@@ -545,6 +545,8 @@ def copy_string(src):
     """Model of the binary's std::string copy (the name string):
     len 0 -> empty SSO; len 1 -> single-byte store; len <= 15 ->
     SSO inline copy; len > 15 -> _M_create + memcpy (heap)."""
+    if type(src) is not bytes:
+        raise TypeError("src must be exact bytes")
     n = len(src)
     if n == 0:
         return "sso", b"", False
@@ -559,6 +561,10 @@ def match_name(family, candidate):
     """The binary's inline name compare for one builtin family:
     length first, then the movabs-fragment XORs (and the single
     tail byte for reverse). Returns True on an exact match."""
+    if type(family) is not str or family not in NAMES:
+        raise ValueError("unknown comparator family")
+    if type(candidate) is not bytes:
+        raise TypeError("candidate must be exact bytes")
     spec = NAMES[family]
     if len(candidate) != spec["name_len"]:
         return False
