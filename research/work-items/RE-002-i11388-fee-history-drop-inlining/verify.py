@@ -332,7 +332,7 @@ def main():
     facts = target_facts(image)
     if a.write:
         rec = {"schema_version": 1, "issue": "#11388", "target": {"path": "artifacts/node/115/hl-node", "sha256": SHA},
-               "rustc": subprocess.run(["rustc", "+1.95.0", "--version"], capture_output=True, text=True).stdout.strip(),
+               "rustc": subprocess.run(["rustc", "+1.95.0", "--version"], capture_output=True, text=True, check=True).stdout.strip(),
                "target_facts": facts, "probe": probe_records(image), "result": "negative"}
         RECORDS.write_text(json.dumps(rec, indent=1) + "\n")
     rec = json.loads(RECORDS.read_text())
