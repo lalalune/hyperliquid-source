@@ -6,6 +6,26 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -81,7 +101,7 @@ def read_va(data, sec, address, size):
 def decode_body(body):
     rows, p = [], 0
     for encoding, asm in GRAMMAR:
-        raw = bytes.fromhex(encoding)
+        raw = _fromhex_strict(encoding)
         require(body[p:p + len(raw)] == raw, 'unsupported or altered instruction at ' + hex(START + p))
         rows.append({'address': hex(START + p), 'bytes': raw.hex(), 'instruction': asm})
         p += len(raw)
