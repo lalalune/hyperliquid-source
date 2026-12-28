@@ -22,7 +22,7 @@ def digest(path):
 
 
 def index(name, base):
-    for line in (root / name).read_text().splitlines():
+    for line in (root / name).read_text(encoding="utf-8").splitlines():
         sha, name = line.split("  ", 1)
         check(digest(base/name) == sha, name)
 
@@ -30,7 +30,7 @@ def index(name, base):
 index("MANIFEST.sha256", root)
 index("sources.sha256", Path.cwd())
 with tempfile.TemporaryDirectory() as tmp:
-    for line in (root/"before.sha256").read_text().splitlines():
+    for line in (root/"before.sha256").read_text(encoding="utf-8").splitlines():
         path = Path(line.split("  ",1)[1])
         dest = Path(tmp)/path
         dest.parent.mkdir(parents=True,exist_ok=True)
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
     index("before.sha256",Path(tmp))
 check(digest(prior/"cases.txt")=="162b9eac9b088a668421374e258373051dfaf4426ba001e09b6a95352498bb01","prior cases")
 check(digest(prior/"records.json")=="dfdbb11e9e78f8474978aa989842fa0e42bdc80532aeb8c27b0336a552764522","prior target graph")
-rows = [s.split() for s in (root/"extra.txt").read_text().splitlines()]
+rows = [s.split() for s in (root/"extra.txt").read_text(encoding="utf-8").splitlines()]
 check([f[1:6] for f in rows] == [list(map(str,s)) for s in more()], "wire inputs")
 check(len(rows)==226 and sum(r[6]=="ok" for r in rows)==141,"result counts")
 for r in rows:
