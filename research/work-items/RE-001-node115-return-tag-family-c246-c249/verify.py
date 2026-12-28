@@ -16,7 +16,7 @@ def read(va, n):
 
 def main():
     if hashlib.sha256(TARGET.read_bytes()).hexdigest() != SHA: die("target digest mismatch")
-    rec = json.loads((PACKET/"records.json").read_text())
+    rec = json.loads((PACKET/"records.json").read_text(encoding="utf-8"))
     if rec["sha256"] != SHA or len(rec["families"]) != 4: die("record mismatch")
     for f in rec["families"]:
         start, end = int(f["start"],16), int(f["end"],16)
