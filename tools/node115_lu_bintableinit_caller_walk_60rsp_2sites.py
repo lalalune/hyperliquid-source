@@ -14,6 +14,38 @@ import re
 import struct
 import sys
 from bisect import bisect_right
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.environ.get("HL_NODE_BIN", os.path.join(ROOT, "artifacts/node/115/hl-node"))
@@ -815,10 +847,10 @@ def main(argv=()):
           "%d bytes" % len(raw))
     check("exhibit size 3514", len(raw) == 3514)
 
-    txt = _decode_text(
+    txt = _splitlines_strict(_decode_text(
         _read_file(os.path.join(PACKET, NAME + ".objdump.txt"),
                    "objdump exhibit"),
-        "objdump exhibit").splitlines()
+        "objdump exhibit"))
     strict = _strict_tuples(txt)
     check("strict recount 737", len(strict) == 737, str(len(strict)))
     by_addr = {a: (mn, op) for a, _b, mn, op in strict}
