@@ -45,7 +45,7 @@ def link(obj, ld, imports, tables, rows):
         commands.append(f".{sym} {row['start']:#x} : {{ *(.text.{sym}) }}")
     commands.extend(("/DISCARD/ : { *(*) }", "}"))
     script = obj.with_suffix(".ld")
-    script.write_text("\n".join(commands) + "\n")
+    script.write_text("\n".join(commands) + "\n", encoding="utf-8")
     output = obj.with_suffix(".elf")
     subprocess.run([ld, "-T", script, "-o", output, obj], check=True)
     return output.read_bytes()
