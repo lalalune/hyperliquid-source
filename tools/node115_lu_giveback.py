@@ -50,6 +50,34 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 SLUG = "RE-001-node115-lu-giveback"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1675,11 +1703,11 @@ def main():
                   "%d != %d" % (len(raw), nbytes))
             offset = _va_offset(sections, s, e - s, 0x1000, name)
             check("%s bytes" % name, image[offset:offset + (e - s)] == raw)
-            stored = [(int(a, 16), b.split(),
+            stored = [(int(a, 16), _split_strict(b),
                        (mn + (" " + op if op else "")))
                       for a, b, mn, op in _exhibit_tuples(
                           stored_lines[name], s, e, raw)]
-            regen = [(a, b.split(), m) for a, b, m in objdump_lines(s, e)]
+            regen = [(a, _split_strict(b), m) for a, b, m in objdump_lines(s, e)]
             check("%s objdump regeneration" % name, stored == regen)
             check("%s strict %d" % (name, nstrict), len(regen) == nstrict,
                   "%d lines" % len(regen))
@@ -1714,10 +1742,10 @@ def main():
             check("%s rel32 -> %#x" % (label, target),
                   rel32(site, opcode) == target)
         jmps = [(a, m) for a, _, m in lines
-                if m.split()[0] in ("jmp", "je", "jne", "jb")]
+                if _split_strict(m)[0] in ("jmp", "je", "jne", "jb")]
         bad = []
         for a, m in jmps:
-            parts = m.split()
+            parts = _split_strict(m)
             tgt = int(parts[1], 16) if len(parts) > 1 and \
                 re.fullmatch(r"[0-9a-f]+", parts[1]) else None
             if tgt is None:
