@@ -148,6 +148,12 @@ class Arena115:
             return self._bump(size)
         # div %rdi / imul %rdi,%rsi: the rounding wraps mod 2**64.
         rounded = _u64(((size - 1) // quantum + 1) * quantum)
+        # Rounding up past the top of the qword range wraps to a
+        # small (here zero) size: the grow hook was asked for a
+        # zero block for a near-2**64 request and its result
+        # handed back as that allocation.
+        if rounded < size:
+            raise ValueError("aligned size rounds past 2**64")
         hooks = _slot(self, "hooks")
         block = _u64(_hook(hooks, "grow")(self, rounded), "grow result")
         if block != 0:
