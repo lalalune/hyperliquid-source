@@ -65,7 +65,7 @@ helpers = {
 for role, extent in [('key', 520), ('reserve', 142), ('write', 322), ('iterator', 471)]:
     a = bind[role]
     assert t.fde_extent(a) == extent
-    packet = json.loads((evidence / ('RE-002-node115-' + helpers[role])).read_text())
+    packet = json.loads((evidence / ('RE-002-node115-' + helpers[role])).read_text(encoding="utf-8"))
     assert packet['target_sha256'] == elf.TARGET_SHA256
     rec, = [r for r in packet['records'] if r['id'].endswith(f'-{a:x}')]
     digest = elf.sha(t.read(a, extent))
