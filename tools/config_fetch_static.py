@@ -108,6 +108,31 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -1118,7 +1143,7 @@ def read(va, data, size=None):
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
             return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def read_string(va, data, size):
@@ -1133,7 +1158,7 @@ def section_name(va, data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
             return section['name']
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def check(condition, message):
@@ -1168,8 +1193,8 @@ def owners(data):
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
-            'start': hex(start), 'end': hex(end),
-            'file_offset': hex(offset), 'bytes': end - start,
+            'start': _hex_strict(start), 'end': _hex_strict(end),
+            'file_offset': _hex_strict(offset), 'bytes': end - start,
             'sha256': digest}
     return records
 
@@ -1184,7 +1209,7 @@ def check_pins(data):
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at +{rel:#x}')
         if role in EXPORTED:
-            records[role] = {hex(int(OWNERS[role][0], 16) + rel): expected
+            records[role] = {_hex_strict(int(OWNERS[role][0], 16) + rel): expected
                              for rel, expected, _ in rows}
     for va, expected, _ in SITE_PINS:
         got = read(va, data, len(bytes.fromhex(expected)))[1]
@@ -1313,7 +1338,7 @@ def classify_accesses(text, regs):
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
+    return {reg: {off.lstrip('+'): [_hex_strict(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
@@ -1335,11 +1360,11 @@ def rip_map(data, role):
                 kind = 'lea'
             else:
                 kind = 'use'
-            rip[hex(va)] = (kind, hex(int(rm.group(1), 16)))
+            rip[_hex_strict(va)] = (kind, _hex_strict(int(rm.group(1), 16)))
             continue
         dm = _DIRECT.match(ins)
         if dm:
-            direct[hex(va)] = hex(int(dm.group(1), 16))
+            direct[_hex_strict(va)] = _hex_strict(int(dm.group(1), 16))
     return rip, direct
 
 
@@ -1412,15 +1437,15 @@ def slot_census(data):
         check(got is not None and got[0] == rtype and
               got[2] == addend,
               f'slot {slot:#x} relocation mismatch')
-        records[name] = {'slot': hex(slot),
+        records[name] = {'slot': _hex_strict(slot),
                          'relocation': 'R_X86_64_RELATIVE',
-                         'callee': hex(addend)}
+                         'callee': _hex_strict(addend)}
     got = entries.get(COPY_SLOT)
     check(got is not None and got[0] == 6 and got[2] == 0,
           'copy slot relocation mismatch')
     symbol = dynsym_name(data, got[1])
     check(symbol == 'memcpy', f'copy slot symbol mismatch: {symbol}')
-    records['copy_slot'] = {'slot': hex(COPY_SLOT),
+    records['copy_slot'] = {'slot': _hex_strict(COPY_SLOT),
                             'relocation': 'R_X86_64_GLOB_DAT',
                             'symbol': symbol}
     return records
@@ -1437,7 +1462,7 @@ def config_slot_census(data):
             return f'{ordered[i][0]:#x}..{ordered[i][1]:#x}'
         return None
 
-    refs = [hex(va) for va in rip_references(data, CONFIG_SLOT)]
+    refs = [_hex_strict(va) for va in rip_references(data, CONFIG_SLOT)]
     records = {site: containing(int(site, 16)) for site in refs}
     check(records == CONFIG_SLOT_REFS,
           f'config slot reference census mismatch: {records}')
@@ -1455,7 +1480,7 @@ def config_slot_census(data):
                   f'direct call to the config callee at '
                   f'{base + i:#x}')
             i = body.find(opcode, i + 1)
-    return {'slot': hex(CONFIG_SLOT), 'callee': hex(CONFIG_CALLEE),
+    return {'slot': _hex_strict(CONFIG_SLOT), 'callee': _hex_strict(CONFIG_CALLEE),
             'rip_relative_references': records,
             'direct_or_tail_callers': []}
 
@@ -1525,7 +1550,7 @@ def call_maps(data):
                        ('lvl3_c', '0x2cde525')):
         rip, _ = rip_map(data, role)
         hits = [s for s, (_, t) in rip.items()
-                if t == hex(CONFIG_SLOT)]
+                if t == _hex_strict(CONFIG_SLOT)]
         check(hits == [site],
               f'{role} config slot sites mismatch: {hits}')
         records[role] = {'config_slot_sites': hits}
@@ -1561,26 +1586,26 @@ def strings_and_globals(data):
           'global section mismatch')
     byte_val = read(GLOBAL_BYTE, data, 1)[1][0]
     dword_val = struct.unpack('<I', read(GLOBAL_DWORD, data, 4)[1])[0]
-    qwords = [hex(q) for q in
+    qwords = [_hex_strict(q) for q in
               struct.unpack('<4Q', read(GLOBAL_STRUCT, data, 32)[1])]
     check(byte_val == 0 and dword_val == 3 and
           qwords == ['0x0', '0x0', '0x9', '0x0'],
           f'global file contents mismatch: {byte_val} '
           f'{dword_val} {qwords}')
     return {
-        'key_string': {'va': hex(KEY_STRING), 'length': 7,
+        'key_string': {'va': _hex_strict(KEY_STRING), 'length': 7,
                        'value': key},
-        'file_string': {'va': hex(FILE_STRING), 'length': 21,
+        'file_string': {'va': _hex_strict(FILE_STRING), 'length': 21,
                         'value': file_str,
                         'note': 'NUL-terminated at 21 bytes; '
                                 'the descriptor the callee '
                                 'builds carries length 0x15 '
                                 'and the dword 0x31'},
-        'chain_key': {'va': hex(CHAIN_KEY), 'length': 5,
+        'chain_key': {'va': _hex_strict(CHAIN_KEY), 'length': 5,
                       'value': chain},
-        'key_key': {'va': hex(KEY_KEY), 'length': 3,
+        'key_key': {'va': _hex_strict(KEY_KEY), 'length': 3,
                     'value': key_key},
-        'message_string': {'va': hex(MSG_STRING),
+        'message_string': {'va': _hex_strict(MSG_STRING),
                            'descriptor_qword': '0x2d',
                            'prefix': msg[:22],
                            'note': 'the .rodata bytes run on '
@@ -1589,18 +1614,18 @@ def strings_and_globals(data):
                                    'callee builds pairs the '
                                    'pointer with the qword '
                                    '0x2d'},
-        'unwrap_string': {'va': hex(UNWRAP_STRING), 'length': 43,
+        'unwrap_string': {'va': _hex_strict(UNWRAP_STRING), 'length': 43,
                           'value': unwrap},
-        'arm_a_const': {'va': hex(ARM_A_CONST),
+        'arm_a_const': {'va': _hex_strict(ARM_A_CONST),
                         'bytes_hex': const.hex()},
         'globals': {
-            'state_byte': {'va': hex(GLOBAL_BYTE),
+            'state_byte': {'va': _hex_strict(GLOBAL_BYTE),
                            'section': '.data',
                            'file_value': '0x0'},
-            'state_dword': {'va': hex(GLOBAL_DWORD),
+            'state_dword': {'va': _hex_strict(GLOBAL_DWORD),
                             'section': '.data',
                             'file_value': '0x3'},
-            'predicate_struct': {'va': hex(GLOBAL_STRUCT),
+            'predicate_struct': {'va': _hex_strict(GLOBAL_STRUCT),
                                  'section': '.data',
                                  'first_qwords': qwords},
         },
@@ -1616,7 +1641,7 @@ def analyze(data):
                      'snapshot': SNAPSHOT},
         'packet': WORK_ITEM,
         'captured_code_executed': False,
-        'config_slot': hex(CONFIG_SLOT),
+        'config_slot': _hex_strict(CONFIG_SLOT),
         'owners': owner_records,
         'pins': pin_records,
         'slot_census': slot_census(data),
