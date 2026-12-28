@@ -234,8 +234,8 @@ def update_registry(rel, pairs):
     """Replace original or own entries; leave entries another packet has changed since."""
     index = ROOT / 'research/byte-windows.json'
     updates, skipped = dict(pairs), []
-    for path in (index, *(ROOT / s for s in json.loads(index.read_text()).get('shards', ()))):
-        document, changed = json.loads(path.read_text()), path == index
+    for path in (index, *(ROOT / s for s in json.loads(index.read_text(encoding="utf-8")).get('shards', ()))):
+        document, changed = json.loads(path.read_text(encoding="utf-8")), path == index
         for i, window in enumerate(document['windows']):
             new = updates.get(window['id'])
             if new is None or window == new:
@@ -248,7 +248,7 @@ def update_registry(rel, pairs):
             for name in ('comparison.json', 'placed.bin'):
                 document['evidence_sha256'][f'{rel}/{name}'] = digest((ROOT / rel / name).read_bytes())
         if changed:
-            path.write_text(json.dumps(document, separators=(',', ':'), ensure_ascii=False) + '\n')
+            path.write_text(json.dumps(document, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     print('registry entries changed elsewhere and left alone:', skipped, file=sys.stderr)
 
 
@@ -259,17 +259,17 @@ def main():
     args = parser.parse_args()
     if args.collect:
         registry = load_registry(ROOT)
-        (HERE / 'inputs.json').write_text(json.dumps(collect(registry), separators=(',', ':'), ensure_ascii=False) + '\n')
-    document, placed, previous = build(json.loads((HERE / 'inputs.json').read_text()))
+        (HERE / 'inputs.json').write_text(json.dumps(collect(registry), separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
+    document, placed, previous = build(json.loads((HERE / 'inputs.json').read_text(encoding="utf-8")))
     text = json.dumps(document, indent=1) + '\n'
     if args.write:
-        (HERE / 'comparison.json').write_text(text)
+        (HERE / 'comparison.json').write_text(text, encoding="utf-8")
         (HERE / 'placed.bin').write_bytes(placed)
         update_registry(REL, [(r['id'], linked_window(b, r))
                               for b, r in zip(previous, document['records'], strict=True)])
     else:
         require((HERE / 'placed.bin').read_bytes() == placed, 'placed.bin differs from the replay')
-        require((HERE / 'comparison.json').read_text() == text, 'comparison.json differs from the replay')
+        require((HERE / 'comparison.json').read_text(encoding="utf-8") == text, 'comparison.json differs from the replay')
     print(json.dumps(document['summary'], indent=1))
 
 
