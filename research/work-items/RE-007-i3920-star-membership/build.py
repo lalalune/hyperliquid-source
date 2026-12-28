@@ -26,11 +26,11 @@ def build(dest):
     dest.mkdir(parents=True)
     work = dest / "probe"
     shutil.copytree(CRATE, work, ignore=shutil.ignore_patterns("target", ".git"))
-    manifest = (work / "Cargo.toml").read_text().replace('path = "../', f'path = "{CRATE.parent}/')
+    manifest = (work / "Cargo.toml").read_text(encoding="utf-8").replace('path = "../', f'path = "{CRATE.parent}/')
     manifest = replace(manifest, 'tikv-jemallocator = "=0.6.0"',
                        'tikv-jemallocator = { version = "=0.6.0", features = ["stats", "profiling"] }')
-    (work / "Cargo.toml").write_text(manifest)
-    original = (work / "src/main.rs").read_text()
+    (work / "Cargo.toml").write_text(manifest, encoding="utf-8")
+    original = (work / "src/main.rs").read_text(encoding="utf-8")
     # The existing body projection ends at +0x428. Project the caller's 0x510 row and 112-byte result.
     # Neither adjustment changes the source of set_user.
     adjusted = replace(original, "Option<(bool, bool)>>>,",
@@ -43,10 +43,10 @@ def build(dest):
                    "-Csave-temps", "-Csymbol-mangling-version=v0", f"-Clink-arg=-Wl,-Map={dest}/map"]))
     cmd = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-j1"]
     for is_control, code in ((True, control), (False, adjusted)):
-        (work / "src/switch.rs").write_text(code)
+        (work / "src/switch.rs").write_text(code, encoding="utf-8")
         subprocess.run(cmd, env=env, cwd=work, check=True)
         if is_control:
-            rows = (dest / "map").read_text().splitlines()
+            rows = (dest / "map").read_text(encoding="utf-8").splitlines()
             row, = [x for x in rows if ":(.text." in x and "8set_user" in x]
             member = Path(row.split(None, 4)[4].split(":(")[0])
             shutil.copyfile(member, dest / "control.o")
