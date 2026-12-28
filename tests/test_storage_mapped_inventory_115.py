@@ -25,6 +25,8 @@ class StorageMappedInventory115Tests(unittest.TestCase):
 
     def test_manifest_sha256(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-storage-mapped-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'external_callers.tsv', 'inventory.tsv', 'offline.log', 'records.json', 'rocksdb_ffi_surface.tsv', 'verify.py'])
         self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing")
         lines = [line.strip() for line in manifest.read_text().splitlines() if line.strip()]
         self.assertGreaterEqual(len(lines), 6)
