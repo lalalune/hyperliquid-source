@@ -62,6 +62,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -522,7 +542,7 @@ def analyze(data, binary=TARGET):
         # disassembly-based scans run afterwards, so a mutated
         # byte is reported by the pin that covers it.
         for site_name, (va, expected) in spec['exact'].items():
-            want = bytes.fromhex(expected)
+            want = _fromhex_strict(expected)
             require(body[va - start:va - start + len(want)] == want,
                     f'Pinned instruction changed at {hx(va)}')
         for site_name, (va, target) in spec['calls'].items():
@@ -531,7 +551,7 @@ def analyze(data, binary=TARGET):
             require(resolve_e8(body, start, va) == target,
                     f'Resolved target changed at {hx(va)}')
         for site_name, (va, expected, slot) in spec['slot_calls'].items():
-            want = bytes.fromhex(expected)
+            want = _fromhex_strict(expected)
             require(body[va - start:va - start + len(want)] == want,
                     f'Pinned instruction changed at {hx(va)}')
             require(resolve_slot(body, start, va, len(want)) == slot,
