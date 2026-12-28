@@ -16,6 +16,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1694,17 +1715,17 @@ def hash_bytes_state(data):
         pairs, odd = chunks >> 1, chunks & 1
         at = 0
         for _ in range(pairs):
-            left = fold(left ^ int.from_bytes(data[at:at + 8], "little"), int.from_bytes(data[at + 8:at + 16], "little") ^ HASH_C3)
-            right = fold(right ^ int.from_bytes(data[at + 16:at + 24], "little"), int.from_bytes(data[at + 24:at + 32], "little") ^ HASH_C3)
+            left = fold(left ^ _int_from_bytes_strict(data[at:at + 8], "little", _expected_width=(8)), _int_from_bytes_strict(data[at + 8:at + 16], "little", _expected_width=((at + 16) - (at + 8))) ^ HASH_C3)
+            right = fold(right ^ _int_from_bytes_strict(data[at + 16:at + 24], "little", _expected_width=((at + 24) - (at + 16))), _int_from_bytes_strict(data[at + 24:at + 32], "little", _expected_width=((at + 32) - (at + 24))) ^ HASH_C3)
             at += 32
         if odd:
-            mixed = fold(left ^ int.from_bytes(data[at:at + 8], "little"), int.from_bytes(data[at + 8:at + 16], "little") ^ HASH_C3)
+            mixed = fold(left ^ _int_from_bytes_strict(data[at:at + 8], "little", _expected_width=(8)), _int_from_bytes_strict(data[at + 8:at + 16], "little", _expected_width=((at + 16) - (at + 8))) ^ HASH_C3)
             left, right = right, mixed
-        return left ^ int.from_bytes(data[n - 16:n - 8], "little"), right ^ int.from_bytes(data[n - 8:n], "little")
+        return left ^ _int_from_bytes_strict(data[n - 16:n - 8], "little", _expected_width=((n - 8) - (n - 16))), right ^ _int_from_bytes_strict(data[n - 8:n], "little", _expected_width=((n) - (n - 8)))
     if n >= 8:
-        return HASH_C1 ^ int.from_bytes(data[:8], "little"), HASH_C2 ^ int.from_bytes(data[n - 8:], "little")
+        return HASH_C1 ^ _int_from_bytes_strict(data[:8], "little", _expected_width=(8)), HASH_C2 ^ int.from_bytes(data[n - 8:], "little")
     if n >= 4:
-        return HASH_C1 ^ int.from_bytes(data[:4], "little"), HASH_C2 ^ int.from_bytes(data[n - 4:], "little")
+        return HASH_C1 ^ _int_from_bytes_strict(data[:4], "little", _expected_width=(4)), HASH_C2 ^ int.from_bytes(data[n - 4:], "little")
     if n:
         return HASH_C1 ^ data[0], HASH_C2 ^ (data[n - 1] << 8 | data[n >> 1])
     return HASH_C1, HASH_C2
@@ -1992,7 +2013,7 @@ class Rig:
         self.covered = set()
         self.last_input = None
         self.strings = {}
-        self.plus_inf = int.from_bytes(image.blob[image.offset(PLUS_INF_SUM):image.offset(PLUS_INF_SUM) + 8], "little")
+        self.plus_inf = _int_from_bytes_strict(image.blob[image.offset(PLUS_INF_SUM):image.offset(PLUS_INF_SUM) + 8], "little", _expected_width=(8))
 
     # ---- hooks (the external functions the four bodies call through the import table) ----
     def on_alloc(self, m):
@@ -2082,7 +2103,7 @@ class Rig:
         for index in range(mask + 1):
             if not out.ctrl[index] & 0x80:
                 words = memory.bytes_at(ctrl - (index + 1) * BUCKET, BUCKET)
-                out.slots[index] = tuple(int.from_bytes(words[at:at + 8], "little") for at in range(0, BUCKET, 8))
+                out.slots[index] = tuple(_int_from_bytes_strict(words[at:at + 8], "little", _expected_width=(8)) for at in range(0, BUCKET, 8))
         return out
 
     def run(self, entry, args, stack=()):
