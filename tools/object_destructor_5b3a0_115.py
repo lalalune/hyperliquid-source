@@ -162,6 +162,20 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
         # the routine can produce. The sub-buffer tail delete
         # is sized-delete only and keeps its pinned null arm.
         raise ValueError("null buffer begin with nonzero size")
+    # The two buffers are distinct allocations: the same heap
+    # begin in both slots was sized-deleted twice (free_buffer
+    # then the tail delete), and a begin pointing at the other
+    # buffer's inline storage freed memory inside the holder.
+    # Only each buffer's own inline address is a non-heap begin;
+    # each was checked against its own inline address only.
+    buf_inline = (inline_base + 0x108) & MASK64
+    sub_inline = (inline_base + 0x88) & MASK64
+    if buf_begin and buf_begin == sub_inline:
+        raise ValueError("buf_begin aliases sub-holder inline storage")
+    if sub_buf_begin and sub_buf_begin == buf_inline:
+        raise ValueError("sub_buf_begin aliases buffer inline storage")
+    if buf_begin and buf_begin == sub_buf_begin:
+        raise ValueError("aliased heap buffer in both slots")
     if type(mutex_result) is not int:
         raise ValueError("mutex_result must be an integer")
     result = mutex_result & 0xFFFFFFFF
