@@ -14,6 +14,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1889,7 +1910,7 @@ def tag_of(block):
         raise ValueError('tag_of requires exact bytes or bytearray')
     if len(block) < 2:
         raise ValueError('truncated result tag')
-    return int.from_bytes(block[:2], "little")
+    return _int_from_bytes_strict(block[:2], "little", _expected_width=(2))
 
 
 def finish_out(out, block):
@@ -1913,7 +1934,7 @@ def pair_model(env, out, state, param, image):
     index at 0, then four 20-byte values at 8, 0x1c, 0x30, 0x44."""
     _require_fields('Crash', 'OK', 'finish_out', 'image_bytes', 'insert_model', 'record_model', 'set_has_model', 'struct', 'tag_of', 'u')
     mem = env.mem
-    index = int.from_bytes(param[:8], "little")
+    index = _int_from_bytes_strict(param[:8], "little", _expected_width=(8))
     a, b, c, d = (param[at:at + 20] for at in (8, 0x1C, 0x30, 0x44))
     if index != 0:
         out[0:2] = (0x101).to_bytes(2, "little")
@@ -1992,7 +2013,7 @@ def record_model(mem, handle):
 def insert_model(env, handle, content):
     """0x4da8390: store a new record through a vacant handle; returns the four result words that 0x4da8e10 then resolves."""
     _require_fields('struct')
-    if int.from_bytes(handle[:8], "little"):
+    if _int_from_bytes_strict(handle[:8], "little", _expected_width=(8)):
         return env.tree_insert(handle[:0x28])
     ring, index, extra = struct.unpack("<QQQ", handle[8:0x20])
     env.memcpy(0, 0, 0xA0, content)
@@ -2052,9 +2073,9 @@ def dispatch_model(env, out, state, action, image):
         found, position = (1, hit[0]) if hit else (0, 0)
         block = env.lookup_a(state + 0x7C0, ptr if found else 1, position if found else 0)
         if tag_of(block) == OK:
-            block = env.asset(ptr, length, int.from_bytes(block[8:16], "little"))
+            block = env.asset(ptr, length, _int_from_bytes_strict(block[8:16], "little", _expected_width=(8)))
             if tag_of(block) == OK:
-                value = int.from_bytes(block[8:16], "little")
+                value = _int_from_bytes_strict(block[8:16], "little", _expected_width=(8))
                 if value <= 0x270F:
                     asset = value & M32
                 elif value <= 0x5F45A5F:
@@ -2088,7 +2109,7 @@ def dispatch_model(env, out, state, action, image):
         if tag_of(block) != OK:
             finish_out(out, block)
         else:
-            dex = int.from_bytes(block[8:16], "little")
+            dex = _int_from_bytes_strict(block[8:16], "little", _expected_width=(8))
             if u(mem, dex + 0x378) == SENTINEL:
                 out[0:2] = (0x156).to_bytes(2, "little")
             elif flagged:
@@ -2110,13 +2131,13 @@ def dispatch_model(env, out, state, action, image):
         if tag_of(block) != OK:
             finish_out(out, block)
         else:
-            dex = int.from_bytes(block[8:16], "little")
+            dex = _int_from_bytes_strict(block[8:16], "little", _expected_width=(8))
             if u(mem, dex + 0x378) == SENTINEL:
                 out[0:2] = (0x156).to_bytes(2, "little")
             elif u(mem, dex + 0x408) != SENTINEL + 1:
                 out[0:2] = (0x1A1).to_bytes(2, "little")
             else:
-                amount = int.from_bytes(block[0x10:0x18], "little")
+                amount = _int_from_bytes_strict(block[0x10:0x18], "little", _expected_width=(8))
                 answer = env.flag(dex + 0x378, amount)[8]
                 wanted = 1 if flagged else 2
                 if (answer == 2) == (wanted == 1):
@@ -2548,7 +2569,7 @@ def tag_text(blob):
     _require_fields('HEAP_BASE', 'OUT')
     if type(blob) is not bytes:
         raise ValueError('tag_text requires exact bytes blob')
-    return "%#x" % int.from_bytes(blob[OUT - HEAP_BASE:OUT - HEAP_BASE + 2], "little")
+    return "%#x" % _int_from_bytes_strict(blob[OUT - HEAP_BASE:OUT - HEAP_BASE + 2], "little", _expected_width=(2))
 
 
 def main(argv=None):
