@@ -522,9 +522,9 @@ def generate(records):
         (OUT / f'{role}.objdump.txt').write_text(exports(role))
     (OUT / 'frames.txt').write_text(''.join(frame_lines()))
     manifest = []
-    for path in sorted(OUT.iterdir()):
-        if path.name == 'MANIFEST.sha256':
-            continue
+    generated = ['records.json', 'frames.txt'] + [f'{role}.objdump.txt' for role in BODIES]
+    for name in sorted(generated):
+        path = OUT / name
         manifest.append(f'{sha(path.read_bytes())}  {path.name}\n')
     (OUT / 'MANIFEST.sha256').write_text(''.join(manifest))
 
