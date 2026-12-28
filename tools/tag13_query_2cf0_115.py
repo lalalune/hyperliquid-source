@@ -321,7 +321,8 @@ def tag13_query(obj, records, elements, handler=None, deliver=None):
     if len(records) != len(elements):
         message = join_mismatch_message(MISMATCH_MESSAGE, b"")
         out = error_out_record()
-        assert out["qword"] == message
+        if not (out["qword"] == message):
+            raise AssertionError
         return out, None
     out = zero_out_record()
     if not gate(obj, 13):
