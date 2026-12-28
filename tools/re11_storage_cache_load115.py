@@ -25,6 +25,27 @@ import json
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -294,7 +315,7 @@ def decode(code, va):
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
         n = 8 if rex & 8 else 2 if opsize == 16 else 4
-        form["imm"] = int.from_bytes(code[p:p + n], "little")
+        form["imm"] = _int_from_bytes_strict(code[p:p + n], "little", _expected_width=(n))
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
         form["rel"] = struct.unpack_from("<b", code, p)[0]
@@ -358,7 +379,7 @@ class Machine:
             return self.words[at]
         for lo, hi, buf in self.regions:
             if lo <= at and at + size <= hi:
-                return int.from_bytes(buf[at - lo:at - lo + size], "little")
+                return _int_from_bytes_strict(buf[at - lo:at - lo + size], "little", _expected_width=(size))
         if size == 16 and self.image.section_of(at)[0] is not None:  # two relocated words
             return self.load(at, 8) | self.load(at + 8, 8) << 64
         if any(at <= w < at + size for w in self.words):
@@ -966,7 +987,7 @@ def put(buf, off, size, value):
 def u(buf, off, size):
     if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
         raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
-    return int.from_bytes(buf[off:off + size], "little")
+    return _int_from_bytes_strict(buf[off:off + size], "little", _expected_width=(size))
 
 
 
@@ -1024,7 +1045,7 @@ def rol(x, n):
 def w64(data, at):
     if type(data) not in (bytes, bytearray) or type(at) is not int:
         raise ValueError('w64 requires exact bytes/bytearray data and exact int at')
-    return int.from_bytes(data[at:at + 8], "little")
+    return _int_from_bytes_strict(data[at:at + 8], "little", _expected_width=(8))
 
 
 # ---------------------------------------------------------------- reconstruction: hashes
@@ -1057,7 +1078,7 @@ def hash_addr(addr, seed, g0, mut=frozenset()):
     """0x433bd87..0x433bdb2: two folded multiplies over the 20-byte address."""
     if type(addr) not in (bytes, bytearray) or type(seed) is not int or type(g0) is not int or type(mut) is not frozenset:
         raise ValueError('hash_addr requires exact bytes/bytearray addr, exact int seed/g0 and exact frozenset mut')
-    k0, k1, k2 = w64(addr, 0), w64(addr, 8), int.from_bytes(addr[16:20], "little")
+    k0, k1, k2 = w64(addr, 0), w64(addr, 8), _int_from_bytes_strict(addr[16:20], "little", _expected_width=(4))
     if "addr_swap" in mut:
         k0, k1 = k1, k0
     return fold(fold(k1 ^ g0, k0 ^ seed) ^ k2, g0)
@@ -1219,7 +1240,7 @@ def load(c, mut=frozenset()):
     if i is not None:
         p = st.slots[i]
         pad = bytes(3)  # low bytes of the Occupied tag word at rsp+0x60
-        if int.from_bytes(p[0x60:0x64], "little") == txid and p[0x64] == 0 and "always_check" not in mut:
+        if _int_from_bytes_strict(p[0x60:0x64], "little", _expected_width=(4)) == txid and p[0x64] == 0 and "always_check" not in mut:
             return 0, ("slot", i), journal, cap, st, events
         is_cold = cold()
         if is_cold and skip:
@@ -1312,7 +1333,7 @@ def write_table(m, heap, t, at, payload_bytes):
         for i, p in t.slots.items():
             raw = payload_bytes(p)
             for k in range(0, t.size, 8):
-                m.store(ctrl - (i + 1) * t.size + k, 8, int.from_bytes(raw[k:k + 8], "little"))
+                m.store(ctrl - (i + 1) * t.size + k, 8, _int_from_bytes_strict(raw[k:k + 8], "little", _expected_width=(8)))
     for k, v in enumerate((ctrl, t.mask, t.growth_left, t.items, t.seed)):
         m.store(at + 8 * k, 8, v)
 
