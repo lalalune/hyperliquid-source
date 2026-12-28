@@ -365,6 +365,87 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] in (0x7B, 0xFB) and window[pos + 1] == 0x2C) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] in (0x7B, 0xFB) and window[pos + 2] == 0x2C)):
+        # AVX VCVTTSD2SI, VEX.LIG.F2.0F
+        # 2C /r (pp=F2, m-mmmm=0F,
+        # VEX.vvvv=1111 reserved,
+        # VEX.L=0; pp=F3 is VCVTTSS2SI
+        # and opcode 2C is
+        # VCVTSD2SI, different
+        # instructions): dest GPR is
+        # ModRM reg (VEX.R inverted;
+        # 32-bit dest zero-extended,
+        # or 64-bit with three-byte
+        # VEX.W=1) and the source is
+        # ModRM r/m (xmm, VEX.B
+        # inverted, only its low 64
+        # bits used, or mem64 with
+        # VEX.X/B GPR extension and
+        # unscaled disp8).  Only the
+        # VEX.L=0 form is accepted:
+        # VEX.L=1 (native-valid, the
+        # L bit is ignored for this
+        # scalar instruction),
+        # VEX.vvvv != 1111, pp other
+        # than F2, m-mmmm other than
+        # 0F, another opcode, and a
+        # legacy prefix or REX before
+        # the VEX prefix are all
+        # rejected (native #UD for
+        # vvvv != 1111, pp=66/none,
+        # m-mmmm 0F38/0F3A/00 and a
+        # legacy prefix or REX; pp=F3
+        # and opcode 2D execute
+        # natively as different
+        # instructions).
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            dest_width = 4
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            dest_width = 8 if window[pos + 1] & 0x80 else 4
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vcvttsd2si", ("r", reg | vex_r), operand, dest_width)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1426,6 +1507,63 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvttsd2si":
+            # AVX VCVTTSD2SI,
+            # VEX.LIG.F2.0F 2C /r,
+            # VEX.L=0: dest row.a GPR
+            # (row.width 4 or 8 bytes;
+            # a 32-bit dest is
+            # zero-extended) receives
+            # the source double in the
+            # low 64 bits of xmm row.b
+            # (upper bits ignored) or
+            # mem64 read as exactly 8
+            # bytes, converted to a
+            # signed integer with
+            # truncation toward zero;
+            # NaN, infinity and
+            # out-of-range inputs give
+            # the indefinite value (the
+            # sign bit alone).
+            # Native-verified incl.
+            # 2.5 -> 2, 3.5 -> 3,
+            # -2.5 -> -2, 1.5 -> 1
+            # (truncation), 2.9 -> 2,
+            # -3.9 -> -3, 0.9/-0.9 -> 0,
+            # NaN/inf/1e19 -> indefinite
+            # at both widths,
+            # 2147483647.5/.9 truncate
+            # to 2147483647 but
+            # 2147483648 -> indefinite
+            # 0x80000000, -2^63 ->
+            # INT64_MIN bits, largest
+            # double below 2^63 ->
+            # 0x7ffffffffffffc00, upper
+            # source bits ignored,
+            # mem64 at unscaled disp8
+            # both directions and SIB
+            # index, and #UD for
+            # VEX.vvvv != 1111, pp=66/
+            # none, m-mmmm 0F38/0F3A/00
+            # and a legacy prefix or
+            # REX before VEX; VEX.L=1
+            # executes natively (L
+            # ignored) and is rejected
+            # at decode as a separate
+            # variant; pp=F3 is
+            # vcvttss2si and opcode 2D
+            # is vcvtsd2si, different
+            # instructions.
+            value = to_float(self.low(row.b))
+            if value != value or value in (float("inf"), float("-inf")):
+                converted = 1 << (8 * row.width - 1)
+            else:
+                truncated = int(value)
+                if truncated > (1 << (8 * row.width - 1)) - 1 or truncated < -(1 << (8 * row.width - 1)):
+                    converted = 1 << (8 * row.width - 1)
+                else:
+                    converted = truncated
+            self.put(row.a, row.width, converted)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
