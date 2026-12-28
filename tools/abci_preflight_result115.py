@@ -932,7 +932,7 @@ def _render_tsv(header, rows):
                 cells.append(_printable(cell, 'TSV cell', allow_empty=True))
         checked.append(cells)
     buffer = io.StringIO(newline='')
-    writer = csv.writer(buffer, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(buffer, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(checked)
     return buffer.getvalue()
