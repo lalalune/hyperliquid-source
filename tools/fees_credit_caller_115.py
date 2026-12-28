@@ -838,6 +838,15 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # BT/BTS/BTR/BTC define only CF; OF/SF/PF are undefined
+        # (Intel SDM), so a condition reading a poisoned flag must
+        # halt instead of consuming the stale value left behind.
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
+        if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
+            raise Halt("sign flag read after an instruction that leaves SF undefined")
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -989,6 +998,7 @@ class Machine:
             addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
             byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
             self.cf = bool(byte & mask)
+            self.of = self.sf = self.pf = None  # only CF is defined
             if op == "btsr":
                 self.memory.write(addr, 1, byte | mask)
             elif op == "btr":
@@ -999,16 +1009,19 @@ class Machine:
             bit = self.get(row.b, width) & (8 * width - 1)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
+            self.of = self.sf = self.pf = None  # only CF is defined
             self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
             bit = self.get(row.b, width) & (8 * width - 1)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
+            self.of = self.sf = self.pf = None  # only CF is defined
             self.put(row.a, width, value & ~(1 << bit))
         elif op == "btc":
             bit = self.get(row.b, width) & (8 * width - 1)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
+            self.of = self.sf = self.pf = None  # only CF is defined
             self.put(row.a, width, value ^ 1 << bit)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
@@ -1036,6 +1049,7 @@ class Machine:
             bit = (row.b[1] if row.b[0] == "i"
                    else self.get(row.b, width)) & (8 * width - 1)
             self.cf = bool(self.get(row.a, width) >> bit & 1)
+            self.of = self.sf = self.pf = None  # only CF is defined
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
