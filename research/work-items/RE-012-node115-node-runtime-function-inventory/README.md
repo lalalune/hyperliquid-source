@@ -34,15 +34,20 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 857 | 676,126 | 854 (854 raw-equal), 668,429 B |
+| A registered | 858 | 677,473 | 855 (855 raw-equal), 669,776 B |
 | B own-location | 14 | 137,934 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **889** | **1,063,263** | **854** |
+| **Counted** | **890** | **1,064,610** | **855** |
 | library, only node-runtime callers | 0 | 0 | not counted |
-| open | 2 | 41,567 | not counted |
+| open | 1 | 40,220 | not counted |
+
+The [outcome metadata lock](../RE-012-i3927-outcome-lock-placement/README.md)
+at 0x25034f0 moves from open to A. [Recounting](outcome-lock.log) adds
+1,347 bytes to both the inventory and the compared bytes. The 35 unmatched
+functions, 15 ownership disputes and open row at 0x55ea030 remain.
 
 The [NV stream admission helper](../RE-012-i3927-nv-stream-admission/README.md)
 at 0x5a89540 adds one 660-byte function to A. Its caller uses a GOT slot.

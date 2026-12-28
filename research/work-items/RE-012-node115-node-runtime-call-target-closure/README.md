@@ -10,6 +10,14 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Outcome metadata cache lock at 0x25034f0
+
+Both callers now reach a [compared constructor](../RE-012-i3927-outcome-lock-placement/README.md).
+Its eight direct calls to seven existing targets bring the
+[decoded site count](outcome-lock.log) to 8,530 in 890 functions.
+Of the 2,363 distinct targets, 426 are counted, 1,928 have other
+registrations and nine lack windows (57,545 bytes).
+
 ## NV stream admission at 0x5a89540
 
 The [admission helper](../RE-012-i3927-nv-stream-admission/README.md) adds
