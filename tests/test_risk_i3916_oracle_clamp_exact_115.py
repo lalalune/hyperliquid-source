@@ -26,6 +26,8 @@ class ClampExtent(unittest.TestCase):
         cls.fields = [(b["offset"], r["kind"], b["name"]) for b, r in zip(cls.row["built"], cls.row["relocations"])]
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-risk-oracle-clamp-exact-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'batch.bin', 'heap.rs', 'main.rs', 'offline.log', 'records.json', 'register.py', 'replay.rs', 'support/Cargo.toml', 'support/lib.rs', 'verify.py'])
         lines = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         self.assertGreater(len(lines), 8)
         for digest, name in lines:
