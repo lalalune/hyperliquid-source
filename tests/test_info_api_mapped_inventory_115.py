@@ -13,7 +13,7 @@ class InfoApiMappedInventory115Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
-        checked = 0
+        entries = []
         for line in mf.read_text().splitlines():
             if not line.strip():
                 continue
@@ -21,8 +21,22 @@ class InfoApiMappedInventory115Test(unittest.TestCase):
             path = PKT / rel
             self.assertTrue(path.is_file(), f"missing {rel}")
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
-            checked += 1
-        self.assertGreaterEqual(checked, 5)
+            entries.append(rel)
+        # The exact entry list, so a dropped line replaced by a duplicate cannot pass.
+        self.assertEqual(
+            sorted(entries),
+            sorted([
+                "README.md",
+                "caller_walk.py",
+                "inventory.tsv",
+                "offline.log",
+                "records.json",
+                "tailcalls.py",
+                "verify.py",
+                "vtables.py",
+            ]),
+        )
+        self.assertEqual(len(entries), 8)
 
     def test_verify_self_test_and_union_coverage(self) -> None:
         proc = subprocess.run(
