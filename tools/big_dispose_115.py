@@ -915,12 +915,20 @@ def big_dispose(mem, control, fns):
         seen.add(node)
         _check_tree(mem, mem.read_qword(node + 0x18))
         node = mem.read_qword(node + 0x10)
+    _free_targets = {state}
     for _begin_off, _cap_off in ((STATE_VEC1_BEGIN, STATE_VEC1_CAP),
                                  (STATE_VEC2_BEGIN, STATE_VEC2_CAP),
                                  (STATE_VEC3_BEGIN, STATE_VEC3_CAP)):
         _begin = mem.read_qword(state + _begin_off)
         if _begin != 0 and mem.read_qword(state + _cap_off) < _begin:
             raise ValueError("vector cap below begin")
+        # Two vector triples naming one buffer (or a vector naming
+        # the state itself) are one allocation, not two: freeing
+        # both triples and then the state would double-free it.
+        if _begin != 0:
+            if _begin in _free_targets:
+                raise ValueError("vector buffer aliases another free target")
+            _free_targets.add(_begin)
     _clear_embedded(mem, state, fns, trace)
     # The +0x80 std::list<std::string>: sentinel at state+0x80.
     sentinel = state + STATE_STRING_LIST
