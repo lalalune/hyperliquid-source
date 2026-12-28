@@ -16,6 +16,8 @@ SHARD = ROOT / "research/byte-windows/foundation-small-map-json-wave3.json"
 
 class FoundationSmallMapJsonWave3Tests(unittest.TestCase):
     def test_manifest_and_zero_registry_lock(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-small-map-json-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'build.sh', 'models.rs', 'offline.log', 'pairs/Cargo.toml', 'pairs/src/lib.rs', 'records.json', 'replay.py', 'small_map/Cargo.toml', 'small_map/src/build.rs', 'small_map/src/de.rs', 'small_map/src/lib.rs', 'small_map/tests/json.rs', 'src/bin/drop_only.rs', 'src/main.rs'])
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
