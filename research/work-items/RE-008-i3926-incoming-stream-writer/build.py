@@ -23,8 +23,8 @@ def prepare(out):
     shutil.copytree(ROOT / "src/node-runtime/vendor", p / "vendor")
     # Retain both users of the socket formatter as separate line writers.
     records = p / "base/src/records.rs"
-    text = tools.replace_once(records.read_text(), "pub fn put<T", "#[inline(never)] pub fn put<T")
-    records.write_text(tools.replace_once(text, "pub fn write<T", "#[inline(always)] pub fn write<T"))
+    text = tools.replace_once(records.read_text(encoding="utf-8"), "pub fn put<T", "#[inline(never)] pub fn put<T")
+    records.write_text(tools.replace_once(text, "pub fn write<T", "#[inline(always)] pub fn write<T"), encoding="utf-8")
     return p
 
 
@@ -34,16 +34,16 @@ def specialize(p):
     core = p / "vendor/serde_core-1.0.229/src/ser/mod.rs"
     compact = p / "vendor/serde_json-1.0.154/src/ser.rs"
     marker = "    /// Finish serializing a tuple."
-    text = (HERE / "project.rs").read_text()
-    core.write_text(tools.replace_once(core.read_text(), marker, text + "\n" + marker))
-    lines = compact.read_text().splitlines(keepends=True)
+    text = (HERE / "project.rs").read_text(encoding="utf-8")
+    core.write_text(tools.replace_once(core.read_text(encoding="utf-8"), marker, text + "\n" + marker), encoding="utf-8")
+    lines = compact.read_text(encoding="utf-8").splitlines(keepends=True)
     lines[409] = tools.replace_once(lines[409], "fn collect_str<T>", "#[inline(never)] fn collect_str<T>")
     start = next(i for i, line in enumerate(lines) if "ser::SerializeTuple for Compound" in line)
     marker = next(i for i in range(start, len(lines)) if "SerializeSeq::serialize_element" in lines[i])
     if lines[marker+2].strip():
         raise ValueError("serde_json source drift")
-    lines[marker+2] = (HERE / "compact.rs").read_text()
-    compact.write_text("".join(lines))
+    lines[marker+2] = (HERE / "compact.rs").read_text(encoding="utf-8")
+    compact.write_text("".join(lines), encoding="utf-8")
 
 
 def hex_library(deps, dest):
@@ -53,7 +53,7 @@ def hex_library(deps, dest):
     dest.mkdir()
     shutil.copytree(src, dest / "src")
     path = dest / "src/serialize.rs"
-    path.write_text(tools.replace_once(path.read_text(), "fn to_hex_raw<'a>", "pub fn to_hex_raw<'a>"))
+    path.write_text(tools.replace_once(path.read_text(encoding="utf-8"), "fn to_hex_raw<'a>", "pub fn to_hex_raw<'a>"), encoding="utf-8")
     serde, = deps.glob("libserde-*.rlib")
     subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--crate-type=rlib",
                     "--crate-name=impl_serde", "-Copt-level=3", "-Coverflow-checks=yes",
@@ -68,14 +68,14 @@ def link(p, deps, extra, dest, *, tests=False, ordinary=False, dse=True, short=F
     src = dest / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
-    program = (HERE / "stream.rs").read_text()
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
+    program = (HERE / "stream.rs").read_text(encoding="utf-8")
     if short:
         program = program.replace("u8; 32]", "u8; 31]").replace("0u8; 66]", "0u8; 64]")
-    (src / "diag.rs").write_text(program)
-    main = (p / "hl/src/main.rs").read_text()
+    (src / "diag.rs").write_text(program, encoding="utf-8")
+    main = (p / "hl/src/main.rs").read_text(encoding="utf-8")
     (dest / "main.rs").write_text(tools.replace_once(
-        main, "fn main() {", "fn main() {\n    node::diag::retain();"))
+        main, "fn main() {", "fn main() {\n    node::diag::retain();"), encoding="utf-8")
     common = tools.rustc(deps) + extra + (DSE if dse else [])
     flags = ["--cfg", "ordinary"] if ordinary else []
     subprocess.run([*common, "--crate-name=node", "--crate-type=rlib", "-Clinker-plugin-lto",
@@ -94,7 +94,7 @@ def clock(deps, extra, dest):
         shutil.copyfile(HERE / name, dest / name)
     shutil.copytree(tools.TUPLE / "base/src", dest / "base")
     records = dest / "base/records.rs"
-    text = records.read_text()
+    text = records.read_text(encoding="utf-8")
     for before, after in (
         ("pub fn put<T", "#[inline(never)]\npub fn put<T"),
         ("    pub fn write<T", "    #[inline(always)]\n    pub fn write<T"),
@@ -106,7 +106,7 @@ def clock(deps, extra, dest):
     ):
         text = tools.replace_once(text, before, after)
     text = text.replace("    pub fn flush(", "    #[inline(always)]\n    pub fn flush<T>(")
-    records.write_text(text.replace("self.flush();", "self.flush::<File>();"))
+    records.write_text(text.replace("self.flush();", "self.flush::<File>();"), encoding="utf-8")
     args = tools.rustc(deps) + extra
     i = next(i for i, s in enumerate(args) if s.startswith("base="))
     itoa, = deps.glob("libitoa-*.rlib")
