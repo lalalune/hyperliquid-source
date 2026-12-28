@@ -31,7 +31,7 @@ def build(tmp,deps,source):
     tmp.mkdir()
     alloc, = deps.glob('libtikv_jemallocator-*.rlib')
     subprocess.run([*fold.base.BASE,'--crate-name=root','--out-dir',tmp,ROOT],check=True)
-    (tmp/'run.rs').write_text(source)
+    (tmp/'run.rs').write_text(source, encoding="utf-8")
     subprocess.run([*fold.base.BASE,'-Ccodegen-units=4','-Crelocation-model=pie',
                     '--emit=obj','-Clto=thin','-Csave-temps','-Clinker=true','-L',f'dependency={deps}',
                     '--extern',f'tikv_jemallocator={alloc}','--extern',f'root={tmp}/libroot.rlib',
@@ -98,7 +98,7 @@ def measure(t,image,fs,a,u,offset,expected):
 
 def replay(t,tmp,deps):
     image = unwind.Image(t.data)
-    source = (HERE/'visit.rs').read_text()
+    source = (HERE/'visit.rs').read_text(encoding="utf-8")
     ins,table = base.edges(t,0x5968690)[25]
     require(ins.address == 0x59686a6 and table == 0x64b6d30 and
             t.relative[table+24] == THUNK and t.relative[table+32] == 0x51069e0,'book reference')
