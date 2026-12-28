@@ -13,6 +13,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-map-owner'
@@ -239,15 +264,15 @@ def slot_bindings(data):
     for role,(slot,rtype,addend) in SLOT_BINDINGS.items():
         if by_offset.get(slot,[])!=[(rtype,0,addend)]:
             raise ValueError('slot binding changed')
-        out[role]={'slot':hex(slot),'type':rtype,
-                   'type_name':'R_X86_64_RELATIVE','addend':hex(addend)}
+        out[role]={'slot':_hex_strict(slot),'type':rtype,
+                   'type_name':'R_X86_64_RELATIVE','addend':_hex_strict(addend)}
     entries=by_offset.get(MEMMOVE_SLOT,[])
     if len(entries)!=1 or entries[0][0]!=MEMMOVE_RELOCATION[0] or \
        entries[0][1]!=MEMMOVE_RELOCATION[1] or entries[0][2]!=0:
         raise ValueError('memmove binding changed')
     if dynsym_name(data,MEMMOVE_RELOCATION[1])!=MEMMOVE_NAME:
         raise ValueError('memmove binding changed')
-    out['memmove']={'slot':hex(MEMMOVE_SLOT),'section':'.got',
+    out['memmove']={'slot':_hex_strict(MEMMOVE_SLOT),'section':'.got',
                     'relocation_type':MEMMOVE_RELOCATION[0],
                     'relocation_type_name':'R_X86_64_GLOB_DAT',
                     'symbol_index':MEMMOVE_RELOCATION[1],
@@ -264,7 +289,7 @@ def _pin(data,site,expected,label):
     raw=read(data,site,len(bytes.fromhex(expected)))[1]
     if raw.hex()!=expected:
         raise ValueError(f'{label} changed')
-    return hex(site)
+    return _hex_strict(site)
 
 
 def _pins(data,table):
@@ -353,7 +378,7 @@ def handle_census(data):
             sites.append(CONSUMER+index);index=body.find(pat,index+1)
         if sites!=expected:
             raise ValueError(f'handle census {name} changed')
-        census[name]=[hex(s) for s in sites]
+        census[name]=[_hex_strict(s) for s in sites]
     for hexpat in HEIGHT_STORE_PATTERNS:
         if body.find(bytes.fromhex(hexpat))!=-1:
             raise ValueError('consumer height store census changed')
@@ -389,8 +414,8 @@ def direct_call_census(data):
         return starts[i]
     out={}
     for role,sites in found.items():
-        out[role]={'sites':[hex(s) for s in sites],
-                   'containing_fdes':[hex(containing(s)) if containing(s) is not None else None for s in sites]}
+        out[role]={'sites':[_hex_strict(s) for s in sites],
+                   'containing_fdes':[_hex_strict(containing(s)) if containing(s) is not None else None for s in sites]}
     if found['large_consumer']!=[0x15a6556]:
         raise ValueError('consumer direct-call census changed')
     if found['map_insert']!=[0x15a41eb,0x15a44c8]:
@@ -421,7 +446,7 @@ def delegate_dealloc_census(data):
         raise ValueError('delegate dealloc site census changed')
     if not all(s>DELEGATE_RET for s in sites):
         raise ValueError('delegate dealloc site census changed')
-    return [hex(s) for s in sites]
+    return [_hex_strict(s) for s in sites]
 
 
 def collect_layout_census(data):
@@ -431,13 +456,13 @@ def collect_layout_census(data):
         pat=bytes.fromhex(hexpat);sites=[];index=body.find(pat)
         while index!=-1:
             sites.append(COLLECT+index);index=body.find(pat,index+1)
-        out[name]=[hex(s) for s in sites]
+        out[name]=[_hex_strict(s) for s in sites]
     children=[]
     for hexpat in COLLECT_CHILD_PATTERNS:
         pat=bytes.fromhex(hexpat);index=body.find(pat)
         while index!=-1:
             children.append(COLLECT+index);index=body.find(pat,index+1)
-    out['child_accesses']=[hex(s) for s in sorted(set(children))]
+    out['child_accesses']=[_hex_strict(s) for s in sorted(set(children))]
     if out['count_load']!=['0x153bb67'] or out['count_compare']!=['0x153bc8e']:
         raise ValueError('collect count census changed')
     if '0x153baf0' not in out['child_accesses']:
@@ -448,7 +473,7 @@ def collect_layout_census(data):
 def consumer_trace(data):
     pins=_pins(data,CONSUMER_PINS)
     census=handle_census(data)
-    return {'handle':{'frame_offsets':{k:hex(v) for k,v in HANDLE.items()},
+    return {'handle':{'frame_offsets':{k:_hex_strict(v) for k,v in HANDLE.items()},
                       'layout':HANDLE_LAYOUT,
                       'access_census':census,
                       'provenance':'The handle is local to the '
@@ -675,9 +700,9 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        return {'role':role,'start':hex(a),'end':hex(b),
-                'file_offset':hex(offset),'bytes':b-a,'sha256':sha,
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        return {'role':role,'start':_hex_strict(a),'end':_hex_strict(b),
+                'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,
                 'frames':records}
     owners=[frame_records(a,b,sha,role) for role,(a,b,sha) in OWNERS.items()]
     boundaries=[frame_records(a,b,sha,role) for role,(a,b,sha) in BOUNDARIES.items()]
