@@ -20,13 +20,13 @@ class DoctorGhidraSelectionTests(unittest.TestCase):
             'application.version=' + version + '\n')
         return directory
 
-    def invoke(self, home, **configuration):
+    def invoke(self, home, cwd=None, **configuration):
         environment = dict(os.environ, HOME=str(home), USERPROFILE=str(home), PATH='')
         for key in ('GHIDRA_INSTALL_DIR', 'GHIDRA_HOME'):
             environment.pop(key, None)
         environment.update({key: str(value) for key, value in configuration.items()})
         completed = subprocess.run([sys.executable, str(DOCTOR)], env=environment,
-                                   capture_output=True, text=True, timeout=30)
+                                   cwd=cwd, capture_output=True, text=True, timeout=30)
         # PATH intentionally excludes optional/prerequisite native tools. The
         # JSON's Ghidra result is independent of analysis_ready and exit status.
         self.assertIn(completed.returncode, (0, 1), completed.stderr)
@@ -47,6 +47,15 @@ class DoctorGhidraSelectionTests(unittest.TestCase):
                     self.assertTrue(result['available'])
                     self.assertEqual(result['home'], str(selected))
                     self.assertEqual(result['version'], 'fixture-selected')
+
+    def test_relative_install_dir_is_reported_absolute(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            selected = self.installation(root / 'selected', 'fixture-selected')
+            result = self.invoke(root, cwd=root,
+                                 GHIDRA_INSTALL_DIR='selected')
+            self.assertTrue(result['available'])
+            self.assertEqual(result['home'], str(selected.resolve()))
 
     def test_invalid_explicit_install_is_not_replaced_by_another_provider(self):
         with tempfile.TemporaryDirectory() as temporary:
