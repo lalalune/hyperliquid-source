@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 map owner of the flag-group chain."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -370,7 +381,7 @@ def direct_call_census(data):
     base=sec['address']
     targets={CONSUMER:'large_consumer',INSERT:'map_insert',
              DELEGATE:'insert_delegate',COLLECT:'collect_helper'}
-    found={role:[] for role in targets.values()}
+    found=strict_dict_comp(((role), ([])) for role in (targets.values()))
     index=body.find(b'\xe8')
     while index!=-1:
         if index+5<=len(body):
@@ -381,7 +392,7 @@ def direct_call_census(data):
         index=body.find(b'\xe8',index+1)
     _,fs,_=fde_extents(data)
     starts=sorted(f['start'] for f in fs)
-    ends={f['start']:f['end'] for f in fs}
+    ends=strict_dict_comp(((f['start']), (f['end'])) for f in (fs))
     def containing(site):
         i=bisect.bisect_right(starts,site)-1
         if i<0 or site>=ends[starts[i]]:
@@ -665,7 +676,7 @@ def analyze(data):
            'sole_caller':wrapper_citation(data),
            'direct_calls':direct_call_census(data),
            'node_layout':NODE_LAYOUT}
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     def frame_records(a,b,sha,role):
         if (a,b) not in fdes:
             raise ValueError(f'{role} scope FDE changed')
