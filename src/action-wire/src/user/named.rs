@@ -311,6 +311,8 @@ pub(super) struct Reader<'a> {
     input: &'a [u8],
     pub(super) mode: ContainerMode,
     hex_data: Option<&'a mut [u8]>,
+    // Only the vote body reader accepts maps for vectors of pairs.
+    pub(super) vote_maps: bool,
     // Only standalone order decoding opts in. Positions count from the end of input.
     pub(super) order_aliases: Option<Vec<(usize, OrderKey)>>,
 }
@@ -321,8 +323,13 @@ impl<'a> Reader<'a> {
             input,
             mode: ContainerMode::Map,
             hex_data: None,
+            vote_maps: false,
             order_aliases: None,
         }
+    }
+
+    pub(super) fn remaining(&self) -> &'a [u8] {
+        self.input
     }
 
     pub(super) fn done(&self) -> bool {
@@ -339,6 +346,7 @@ impl<'a> Reader<'a> {
             input,
             mode,
             hex_data,
+            vote_maps: false,
             order_aliases: None,
         }
     }
@@ -431,6 +439,15 @@ impl<'a> Reader<'a> {
         signature[32..64].copy_from_slice(&s);
         signature[64] = u8::try_from(self.uint()?).ok()?;
         Some(signature)
+    }
+
+    pub(super) fn vote_map_len(&mut self) -> Option<usize> {
+        match self.next()? {
+            m @ 0x80..=0x8f => Some((m & 15) as usize),
+            0xde => Some(self.number(2)? as usize),
+            0xdf => Some(self.number(4)? as usize),
+            _ => None,
+        }
     }
 
     pub(super) fn array_len(&mut self) -> Option<usize> {
@@ -548,6 +565,12 @@ pub(super) fn hex<const N: usize>(digits: &[u8]) -> Option<[u8; N]> {
 }
 
 pub(super) trait Decode<'a>: Sized {
+    // Only pairs can be read without their array header in a keyed map.
+    const PAIR: bool = false;
+    fn map_entry(_: &mut Reader<'a>) -> Option<Self> {
+        None
+    }
+
     fn read(r: &mut Reader<'a>) -> Option<Self>;
 }
 impl<'a> Decode<'a> for &'a str {
@@ -861,7 +884,7 @@ impl<'a> DecodedMultiSig<'a> {
         (r.done() && value.encode(r.mode)? == bytes).then_some(value)
     }
 
-    fn wrapper<'b>(&'b self, child: &'b [u8]) -> MultiSigEnvelope<'b> {
+    pub(super) fn wrapper<'b>(&'b self, child: &'b [u8]) -> MultiSigEnvelope<'b> {
         MultiSigEnvelope {
             signature_chain_id_le: self.signature_chain_id_le,
             signatures: &self.signatures,
