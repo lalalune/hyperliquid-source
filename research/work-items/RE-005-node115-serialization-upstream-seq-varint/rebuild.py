@@ -105,13 +105,13 @@ unty = { path = "../../vendor/unty-0.0.4" }
 def make_fork(dst, skip):
     """Copy the vendored, unmodified bincode 2.0.1 and apply the patches to the copy."""
     shutil.copytree(HERE / 'harness/vendor/bincode-2.0.1', dst)
-    (dst / 'Cargo.toml').write_text(FORK_MANIFEST)
+    (dst / 'Cargo.toml').write_text(FORK_MANIFEST, encoding="utf-8")
     todo = [(p[0], vdq.fill(p[1]), vdq.fill(p[2])) for p in vdq.PATCHES]
     todo += [p[1:4] for p in PATCHES if p[0] not in skip]
     for rel, old, new in todo:
-        text = (dst / rel).read_text()
+        text = (dst / rel).read_text(encoding="utf-8")
         check(text.count(old) == 1, f'patch anchor in {rel}: {old[:60]!r}')
-        (dst / rel).write_text(text.replace(old, new))
+        (dst / rel).write_text(text.replace(old, new), encoding="utf-8")
 
 
 def build(program, skip=()):
@@ -219,7 +219,7 @@ def report(data, secs, rows):
 
 
 def committed():
-    return json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    return json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
 
 
 def check_committed(data, secs, rows, rec, blob):
@@ -268,7 +268,7 @@ def main():
         return negatives(data, secs, rows)
     rec, blob = report(data, secs, rows)
     if a.write:
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
         (HERE / 'bodies.bin').write_bytes(blob)
     check((rec, blob) == committed(), 'rebuild differs from committed outputs')
     for r in rec['records']:
