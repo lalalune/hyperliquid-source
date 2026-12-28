@@ -4,6 +4,17 @@
 Python 3.10+ standard library only. No captured code, native disassembler,
 emulator, network service or subprocess is invoked. New code is MIT.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -210,7 +221,7 @@ def decode(code, base):
 
 
 def control_flow(rows):
-    by_va = {r['va']: r for r in rows}
+    by_va = strict_dict_comp(((r['va']), (r)) for r in (rows))
     require(len(by_va) == len(rows) and rows[0]['va'] == START, 'Bad instruction geometry')
     successors = {}
     for row in rows:
@@ -241,7 +252,7 @@ def control_flow(rows):
 
 def comparison_conditions(rows):
     """Extract both actual comparison sites, also used by operand counterfacts."""
-    indexed = {r['va']: r for r in rows}
+    indexed = strict_dict_comp(((r['va']), (r)) for r in (rows))
     return [[indexed[a]['mnemonic'] for a in group] for group in (
         (0x26d42d6, 0x26d42e4, 0x26d42f2),
         (0x26d434f, 0x26d435b, 0x26d4367))]
@@ -314,7 +325,7 @@ def vectors():
 def section_map(data):
     rows = sections(data)
     require(len({s['name'] for s in rows}) == len(rows), 'Duplicate section name')
-    mapped = {s['name']: s for s in rows}
+    mapped = strict_dict_comp(((s['name']), (s)) for s in (rows))
     for name in ('.text', '.eh_frame', '.eh_frame_hdr', '.rela.dyn', '.rodata', '.data.rel.ro'):
         require(name in mapped and mapped[name]['type'] != 8, f'Missing required section {name}')
     text = mapped['.text']
