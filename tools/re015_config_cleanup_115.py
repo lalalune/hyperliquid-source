@@ -13,6 +13,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -217,7 +236,7 @@ def relocation_index(blob, offset, size):
             'truncated dynamic records')
     found = {}
     for p in range(offset, offset + size, 24):
-        slot, info, addend = struct.unpack_from('<QQq', blob, p)
+        slot, info, addend = _unpack_from_strict('<QQq', blob, p)
         require(slot not in found, 'duplicate relocation slot')
         found[slot] = (info & 0xffffffff, info >> 32, addend, p)
     return found
@@ -253,7 +272,7 @@ class Image:
         require(kind == 6 and addend == 0 and 0 < symbol < self.sym['size'] // 24,
                 'unsupported dynamic relocation')
         pos = self.sym['offset'] + symbol * 24
-        name = struct.unpack_from('<I', self.blob, pos)[0]
+        name = _unpack_from_strict('<I', self.blob, pos)[0]
         require(name < self.strings['size'], 'dynamic symbol name out of bounds')
         begin = self.strings['offset'] + name
         end = self.blob.find(b'\0', begin, self.strings['offset'] + self.strings['size'])
