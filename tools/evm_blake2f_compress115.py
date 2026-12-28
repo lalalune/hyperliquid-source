@@ -363,6 +363,92 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] == 0x7D and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x8A:
+        # AVX512F/VL VCOMPRESSPS, the masked
+        # EVEX.128 form (EVEX.128.66.0F38.W0
+        # 8A /r with writemask aaa=k1-k7,
+        # pp=66, m-mmmm=0F38; P0 low nibble
+        # 0010 fixes the reserved bits and
+        # m-mmmm=0F38, P1=0x7D fixes W=0,
+        # EVEX.vvvv=1111 (reserved), the fixed
+        # 1 bit and pp=66, P2 bits 6:3 = 0001
+        # fix L'L=00, EVEX.b=0 and EVEX.V'=1,
+        # aaa=1-7, z either): this is a store,
+        # so the source xmm is the ModRM reg
+        # field and the destination is the
+        # r/m field, an xmm register or
+        # mem128 (disp8 scaled by 4); aaa and
+        # z pack into cc as aaa | z << 3.
+        # z with a memory destination is #UD.
+        # Registers above xmm15 (EVEX.R/R' or
+        # B/X extension) are rejected, as
+        # only xmm0-15 are modelled. The
+        # unmasked form (aaa=0), wider
+        # EVEX.256/512 forms, the W=1
+        # vcompresspd form, opcode 8B
+        # vpcompressd and xmm16-31 forms
+        # execute natively as separate
+        # variants; z with a memory
+        # destination, EVEX.b, pp other than
+        # 66, m-mmmm 00, 0F or 0F3A, L'L=11,
+        # EVEX.vvvv other than 1111,
+        # EVEX.V'=0, z without a mask, the
+        # fixed P1 bit clear, opcode 87, the
+        # reserved EVEX P0 bit, and a legacy
+        # prefix or REX before the EVEX
+        # prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        source = reg | evex_r | evex_rr
+        if source > 15:
+            raise EvidenceError("vcompressps register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcompressps register at %#x" % va)
+        elif z:
+            raise EvidenceError("vcompressps z memory at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vcompressps", operand, ("x", source), 16,
+                      cc=aaa | z << 3)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -781,6 +867,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1418,6 +1505,57 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcompressps":
+            # AVX512F/VL VCOMPRESSPS
+            # (EVEX.128.66.0F38.W0 8A /r, masked
+            # EVEX.128 float compress store,
+            # merging or zeroing): the source
+            # float lanes (row.b, the ModRM reg
+            # field, an xmm register) whose
+            # writemask bit is set (aaa in
+            # row.cc bits 2:0, 4 lanes) are
+            # packed in order into the low
+            # lanes of the destination (row.a,
+            # the ModRM r/m field). A register
+            # destination lane past the packed
+            # count keeps the old destination
+            # dword at that position under
+            # merging or is zeroed under z
+            # (row.cc bit 3); a memory
+            # destination receives only the
+            # packed dwords (count * 4 bytes,
+            # z with a memory destination is
+            # #UD at decode) and memory past
+            # them is unchanged. Mask bits
+            # above lane 3 are ignored.
+            # Writemask, source and old
+            # destination are read before the
+            # destination write, so the
+            # destination may alias the source.
+            # Native-verified.
+            source = self.xmm[row.b[1]]
+            writemask = self.k[row.cc & 7]
+            selected = [(source >> (32 * lane)) & 0xFFFFFFFF
+                        for lane in range(4)
+                        if (writemask >> lane) & 1]
+            if row.a[0] == "x":
+                old = self.xmm[row.a[1]]
+                result = 0
+                for lane in range(4):
+                    if lane < len(selected):
+                        lane_bits = selected[lane]
+                    elif row.cc & 8:
+                        lane_bits = 0
+                    else:
+                        lane_bits = (old >> (32 * lane)) & 0xFFFFFFFF
+                    result |= lane_bits << (32 * lane)
+                self.xmm[row.a[1]] = result
+            elif selected:
+                packed = 0
+                for lane, value in enumerate(selected):
+                    packed |= value << (32 * lane)
+                self.memory.write(self.address(row.a),
+                                  4 * len(selected), packed)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
