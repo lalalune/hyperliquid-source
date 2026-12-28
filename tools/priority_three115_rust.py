@@ -1,4 +1,15 @@
 """Node115 defined three-byte normal projection, not original ABI or decoder."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
@@ -61,7 +72,7 @@ def own_machine(path):
 
 def evaluate(m,cursor,count,values):
     m.reset();m.setreg(engine.RSP,engine.STACK_TOP);m.store(engine.STACK_TOP,8,engine.RET_MAGIC)
-    saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
+    saved=strict_dict_comp(((r), (0x1122334400000000+r)) for r in ((engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)))
     for r,v in saved.items():m.setreg(r,v)
     for r,v in zip((engine.RDI,engine.RSI,engine.RDX,engine.RCX,engine.R8,engine.R9),(engine.BUFFER,cursor,count,*values)):m.setreg(r,v)
     require(m.run(0x100000,limit=5000)==engine.RET_MAGIC,'Own code return failed')
