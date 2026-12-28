@@ -542,6 +542,8 @@ class Machine:
 # reconstruction --------------------------------------------------------------
 def reconstructed_match(name, wire_names):
     """Pure reconstruction: exact, case-sensitive, whole-string match, no aliases."""
+    if type(name) is not bytes or type(wire_names) not in (list, tuple) or any(type(w) is not bytes for w in wire_names):
+        raise ValueError('reconstructed_match requires exact bytes name and wire names')
     for index, wire in enumerate(wire_names):
         if name == wire:
             return ('ok', index)
