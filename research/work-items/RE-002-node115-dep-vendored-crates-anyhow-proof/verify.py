@@ -97,8 +97,8 @@ assert digest(body(rela[got])) == "1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b1
 prefix = elf.get_section_by_name(".rodata")["sh_addr"]
 print("debug anchors", hex(helper), hex(plain), hex(got), "RELATIVE", hex(rela[got]))
 
-inv = json.loads((ROOT / "RE-002-node115-vendor-inventory/inventory.json").read_text())
-prov = json.loads((ROOT / "RE-002-build-provenance/provenance-115.json").read_text())
+inv = json.loads((ROOT / "RE-002-node115-vendor-inventory/inventory.json").read_text(encoding="utf-8"))
+prov = json.loads((ROOT / "RE-002-build-provenance/provenance-115.json").read_text(encoding="utf-8"))
 entry, = [r for r in inv["vendored"] if r["directory"] == "anyhow"]
 fact, = [r for r in prov["facts"] if r["key"] == "crate.z_vendor_dir"
          and r["value"]["dir"] == "anyhow"]
