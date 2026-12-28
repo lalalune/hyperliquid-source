@@ -8,6 +8,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 # Tests import this as a module; direct execution already adds this directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -512,7 +532,7 @@ def selected_fdes(data, rows):
 def pinned_windows(data, rows):
     result = []
     for name, va, expected_hex, ownership in WINDOWS:
-        expected = bytes.fromhex(expected_hex)
+        expected = _fromhex_strict(expected_hex)
         actual = read_va(data, rows, va, len(expected), True)
         if actual != expected:
             raise ValueError('instruction window mismatch: ' + name)
@@ -524,7 +544,7 @@ def pinned_windows(data, rows):
 
 
 def transfer(data, rows, va, prefix):
-    op = bytes.fromhex(prefix)
+    op = _fromhex_strict(prefix)
     if len(op) == 1 and op[0] in (0xe8, 0xe9):
         size, fmt = 5, '<i'
     elif len(op) == 1 and (0x70 <= op[0] <= 0x7f or op[0] == 0xeb):
@@ -557,7 +577,7 @@ def selected_references(data, rows):
     out = []
     for name, va, prefix, expected in RIP_REFS:
         raw = read_va(data, rows, va, 7, True)
-        if raw[:3] != bytes.fromhex(prefix):
+        if raw[:3] != _fromhex_strict(prefix):
             raise ValueError('changed RIP-relative opcode: ' + name)
         target = va + 7 + struct.unpack_from('<i', raw, 3)[0]
         if target != expected:
@@ -607,7 +627,7 @@ def trace_height_offsets(data, rows):
     values = {}
     instructions = []
     for name, va, prefix, width, expected in HEIGHT_OPERANDS:
-        opcode = bytes.fromhex(prefix)
+        opcode = _fromhex_strict(prefix)
         raw = read_va(data, rows, va, len(opcode) + width, True)
         value = int.from_bytes(raw[len(opcode):], 'little')
         if raw[:len(opcode)] != opcode or value != expected:
@@ -1132,7 +1152,7 @@ def analyse(data):
             unwind.append(item)
     witnesses = selected_unwind_witnesses(unwind)
     field = next(item for item in constants['literals'] if item['role'] == 'exchange')
-    models = synthetic_models(int(constants['whitespace_mask'], 16), bytes.fromhex(field['bytes']),
+    models = synthetic_models(int(constants['whitespace_mask'], 16), _fromhex_strict(field['bytes']),
                               constants['decimal_threshold'])
     summary = {'target': 'linux-x86_64-node-115', 'target_sha256': TARGET_SHA256,
                'selected_fdes': len(fdes), 'selected_windows': len(windows),
