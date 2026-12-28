@@ -38,6 +38,7 @@ def derive(data):
         entry = cursor + aux
         for number in range(count):
             name_hash, flags, index, name, following = elf.VERNAUX.unpack_from(data, entry)
+            elf.need(index == (index & 0x7fff) and (index & 0x7fff) not in version_records, "duplicate or hidden version index")
             version_records[index & 0x7fff] = {
                 "library": text(file_name), "version": text(name),
                 "verneed_offset": cursor, "vernaux_offset": entry,
