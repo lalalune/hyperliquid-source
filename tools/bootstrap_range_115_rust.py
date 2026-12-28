@@ -26,6 +26,12 @@ def need(ok, message):
 
 
 def sha(raw):
+    # The digests compared are frozen-corpus bytes: a str/None
+    # spelling crashed raw in hashlib, and a mutable
+    # bytearray/memoryview could change between read and
+    # comparison.
+    if type(raw) is not bytes:
+        raise TypeError('sha requires exact bytes')
     return hashlib.sha256(raw).hexdigest()
 
 
