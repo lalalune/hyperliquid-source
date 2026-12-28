@@ -18,6 +18,8 @@ class FreezeCleanups115(unittest.TestCase):
         cls.records = json.loads((PACKET/"compiler.json").read_bytes())
 
     def test_replay(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-freeze-cleanups/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'compiler.json', 'offline.log', 'owners.rs', 'placed.bin', 'records.json', 'verify.py'])
         for line in (PACKET/"MANIFEST.sha256").read_text().splitlines():
             checksum, name = line.split(None, 1)
             self.assertEqual(sha256((PACKET/name).read_bytes()).hexdigest(), checksum, name)
