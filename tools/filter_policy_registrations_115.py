@@ -116,6 +116,9 @@ class FactoryEntry:
         self.entry_name = _text(entry_name, "entry name")
         # Snapshot and validate both vectors element by element;
         # a bare string is not a vector of one-character parts.
+        # Identity, not membership: `type(v) in (list, tuple)` compares
+        # with ==, so a class whose metaclass __eq__ always answers True
+        # passed and spelled the operand through its own dunders.
         if type(pattern_parts) is not list \
                 or type(option_elements) is not list:
             raise ValueError("pattern/option fields must be exact lists")
@@ -206,7 +209,7 @@ class Policy:
         self.size = _exact(size, "size")
         self.vtable = _exact(vtable, "vtable")
         if bits is not None:
-            if type(bits) not in (int, float) or bits != bits \
+            if type(bits) is not int and type(bits) is not float or bits != bits \
                     or bits in (float("inf"), float("-inf")):
                 raise ValueError("bits must be a finite double")
             try:
