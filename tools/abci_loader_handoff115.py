@@ -11,6 +11,26 @@ import mmap
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -564,7 +584,7 @@ def verify_window(data, secs, window):
     label, address, expected = window
     if type(label) is not str or type(expected) is not str:
         raise ValueError('window label and expected bytes must be exact str')
-    actual = read_va(data, secs, address, len(bytes.fromhex(expected)))
+    actual = read_va(data, secs, address, len(_fromhex_strict(expected)))
     if actual.hex() != expected:
         raise ValueError('selected bytes changed: ' + label)
     return actual
@@ -802,7 +822,7 @@ def projection_table(fields, copies):
         if type(src[1]) is not str or type(dst[1]) is not str or type(dst[3]) is not str:
             raise ValueError('invalid projection row')
         source_offset, destination_offset = _hex_field(src[4]), _hex_field(dst[4])
-        insn = bytes.fromhex(dst[3])
+        insn = _fromhex_strict(dst[3])
         if insn.startswith(b'\x48\x89'):
             width = 8
         elif insn.startswith(b'\x0f\x11'):
@@ -886,8 +906,8 @@ def forwarding_table(fields, expanded):
                 or type(dst[3]) is not str or type(projection_row[1]) is not str \
                 or type(projection_row[3]) is not str or type(projection_row[5]) is not str:
             raise ValueError('invalid forwarding row')
-        if (bytes.fromhex(src[3])[:4] != b'\x41\x0f\x10\x87' or
-                bytes.fromhex(dst[3])[:4] != b'\x41\x0f\x11\x86'):
+        if (_fromhex_strict(src[3])[:4] != b'\x41\x0f\x10\x87' or
+                _fromhex_strict(dst[3])[:4] != b'\x41\x0f\x11\x86'):
             raise ValueError('clone forwarding opcode changed')
         source, destination = _hex_field(src[4]), _hex_field(dst[4])
         if source != destination or destination != _hex_field(projection_row[2]):
