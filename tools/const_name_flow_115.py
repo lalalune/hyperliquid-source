@@ -379,6 +379,18 @@ def decode(read, va):
         if byte == 0xFF and kind == 4:
             return finish("jmpi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 1 and window[pos + 1] == 0x73):
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        if rm[0] != "x" or reg & 7 != 7:
+            raise EvidenceError("unsupported vpslldq form at %#x" % va)
+        value = immediate(1) & 0xFF
+        return finish("vpslldq", ("x", reg), ("x", vex_v),
+                      w=32 if vex_l else 16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1238,6 +1250,23 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vpslldq":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            src = ymm[row.b[1]] if row.width == 32 else self.xmm[row.b[1]]
+            result = 0
+            for half in range(2 if row.width == 32 else 1):
+                chunk = (src >> (128 * half)) & ((1 << 128) - 1)
+                if row.target >= 16:
+                    shifted = 0
+                elif "vpslldq" == "vpslldq":
+                    shifted = (chunk << (8 * row.target)) & ((1 << 128) - 1)
+                else:
+                    shifted = chunk >> (8 * row.target)
+                result |= shifted << (128 * half)
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
