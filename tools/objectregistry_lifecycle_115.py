@@ -300,6 +300,17 @@ class SharedPtrVector:
         self.events = []
 
     def append(self, shared):
+        # Capacity bounds the allocation holding the items:
+        # below the item count (or past MAX_VECTOR_CAPACITY)
+        # the end is already past the capacity end, so the
+        # equality grow test never fires and the append writes
+        # past the buffer. Refuse before growing, bumping the
+        # use count, or appending.
+        if type(self.capacity) is not int or \
+                self.capacity < len(self.items) or \
+                self.capacity > MAX_VECTOR_CAPACITY:
+            raise ValueError(
+                'shared-ptr vector capacity outside [size, maximum]')
         if len(self.items) == self.capacity:
             new_capacity = min(max(1, self.capacity * 2), MAX_VECTOR_CAPACITY)
             self.capacity = new_capacity
