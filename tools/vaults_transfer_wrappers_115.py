@@ -360,6 +360,82 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] == 0xFE and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x6F:
+        # AVX512F/VL VMOVDQU64, the masked EVEX.128
+        # load form, merging or zeroing
+        # (EVEX.128.F3.0F.W1 6F /r with writemask
+        # aaa=k1-k7, pp=F3, m-mmmm=0F; P1 == 0xFE
+        # fixes W=1, pp=F3, EVEX.U=1 and the
+        # reserved EVEX.vvvv = 1111, P2 bits 6:3 =
+        # 0001 fix L'L=00, EVEX.b=0 and EVEX.V'=1,
+        # aaa=1-7, z either): the destination is
+        # the ModRM reg field and the source the
+        # r/m field, an xmm register or mem128
+        # (disp8 scaled by 16); aaa and z pack into
+        # cc as aaa << 12 | z << 15. Registers
+        # above xmm15 (EVEX.R/R' or B/X extension)
+        # are rejected, as only xmm0-15 are
+        # modelled. The unmasked form (aaa=0),
+        # EVEX.256/512, W=0 (vmovdqu32), pp=66
+        # (vmovdqa64), pp=F2, opcode 7F (store)
+        # and xmm16-31 forms execute natively as
+        # separate variants; EVEX.b (register or
+        # memory, no broadcast/SAE form), pp=none
+        # with W=1, m-mmmm 00/0F38/0F3A, L'L=11,
+        # z without a mask, EVEX.vvvv other than
+        # 1111, EVEX.V'=0, and a legacy prefix or
+        # REX before the EVEX prefix are native
+        # #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vmovdqu64 register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vmovdqu64 register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vmovdqu64", ("x", dest), operand, 16,
+                      cc=aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -769,6 +845,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1417,6 +1494,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmovdqu64":
+            # AVX512F/VL VMOVDQU64 (EVEX.128.F3.0F.W1
+            # 6F /r, masked unaligned qword load,
+            # merging or zeroing): copy the two
+            # packed qword lanes, each governed by
+            # its writemask bit. row.cc packs the
+            # writemask register aaa (bits 14:12)
+            # and z (bit 15). Bit patterns move
+            # unchanged (SNaN payloads included, no
+            # quieting). An inactive lane keeps the
+            # old destination lane (merging, z=0) or
+            # is zeroed (z=1); mask bits above lane
+            # 1 are ignored. Writemask, source and
+            # old destination are read before the
+            # destination write. Native-verified.
+            src = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            for lane in range(2):
+                if (writemask >> lane) & 1:
+                    lane_bits = ((src >> (64 * lane))
+                                 & 0xFFFFFFFFFFFFFFFF)
+                elif row.cc >> 15:
+                    lane_bits = 0
+                else:
+                    lane_bits = ((old >> (64 * lane))
+                                 & 0xFFFFFFFFFFFFFFFF)
+                result |= lane_bits << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
