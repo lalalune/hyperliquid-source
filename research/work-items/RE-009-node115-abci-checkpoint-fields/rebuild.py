@@ -27,20 +27,20 @@ def compile_probe(root, tests=False):
 def controls(root):
     """Use a single locked dependency build, retaining all codegen units per variant."""
     src = root/'probe/app/src/main.rs'
-    base = src.read_text()
+    base = src.read_text(encoding="utf-8")
     for variant, changes in VARIANTS.items():
         new = base
         for old, replacement in changes:
             if new.count(old) != 1:
                 raise ValueError(old)
             new = new.replace(old, replacement)
-        src.write_text(new)
+        src.write_text(new, encoding="utf-8")
         compile_probe(root)
         out = root/variant
         out.mkdir()
         for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
             shutil.copyfile(obj, out/obj.name)
-    src.write_text(base)
+    src.write_text(base, encoding="utf-8")
 
 
 def main(out):
