@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import verify
 from byte_progress import compare
 
-SRC = (ROOT / verify.SOURCE).read_text()
+SRC = (ROOT / verify.SOURCE).read_text(encoding="utf-8")
 EARLY = (
     "    if count < 1000 || matches!(actor, Actor::Agent(a) if a.exempt) || user == [0xff; 20] {\n"
     "        return Ok(());\n    }\n",
@@ -56,7 +56,7 @@ def main():
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     secs = verify.sections(image)
     text, = [s for s in secs if s["name"] == ".text"]
-    records = {r["method"]: r for r in json.loads((HERE / "records.json").read_text())["records"]}
+    records = {r["method"]: r for r in json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]}
     for label, edits in VARIANTS.items():
         src = SRC
         for old, new in edits:
@@ -64,7 +64,7 @@ def main():
             src = src.replace(old, new)
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "v.rs"
-            path.write_text(src)
+            path.write_text(src, encoding="utf-8")
             subprocess.run(["rustc", "+1.95.0", *verify.FLAGS, str(path), "-o", str(Path(temp) / "v.o")],
                            check=True)
             built = bodies((Path(temp) / "v.o").read_bytes())
