@@ -178,6 +178,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
@@ -588,7 +608,7 @@ def make_read_more(script):
         entry = script[pos[0]]
         pos[0] += 1
         if "refill" in entry:
-            reader.buffer = bytes.fromhex(entry["refill"])
+            reader.buffer = _fromhex_strict(entry["refill"])
             reader.end_of_buffer_offset = entry["end_offset"]
             return True
         r[0] = entry["fail"]
@@ -613,7 +633,7 @@ def make_uncompress(script):
             return 0, b""
         entry = script[pos[0]]
         pos[0] += 1
-        return entry["remaining"], bytes.fromhex(entry["produced"])
+        return entry["remaining"], _fromhex_strict(entry["produced"])
 
     return uncompress
 
@@ -663,7 +683,7 @@ def _run_scenario(p):
     """Run the model for a scenario param dict; returns the expected
     output dict (the same shape replay_case recomputes)."""
     reader = Reader(
-        buffer=bytes.fromhex(p["buffer"]),
+        buffer=_fromhex_strict(p["buffer"]),
         end_of_buffer_offset=p.get("end_of_buffer_offset", 0),
         log_number=p.get("log_number", 0),
         recycled=p.get("recycled", False),
