@@ -192,6 +192,21 @@ def link_node(holder, byte_arg, flag):
     # appends and the count store through properties.
     if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
+    # The byte/flag arguments and the c98 outcome spelling
+    # are model inputs, not native registers: validate them
+    # before the handler runs. A malformed byte otherwise
+    # raised only at the node +0x40 store, after the handler
+    # had run, the out-pair second element was freed, the
+    # mutex was entered and the tail splice stores had
+    # already linked a half-built node (count never bumped,
+    # release never called); a malformed flag/c98 likewise
+    # raised after the handler and free. The c98 value is
+    # re-read and re-checked after the handler below, as
+    # before, so a handler store is still seen.
+    _byte(byte_arg, "byte argument")
+    _byte(flag, "flag byte")
+    if type(_field(holder, "c98_nonzero")) is not bool:
+        raise ValueError("c98_nonzero must be an exact bool")
     chain_node = walk_chain(_field(holder, "chain_head"),
                             _field(holder, "global_slot"))
     slot_fn = _field(chain_node, "slot_fn")
