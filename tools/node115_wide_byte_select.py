@@ -274,6 +274,15 @@ def byte_address_rule(index, value, facts):
 
     This computes an equation over bytes, not a CPU or target execution trace.
     """
+    if type(index) is not int or not 0 <= index <= U256 \
+            or type(value) is not int or not 0 <= value <= U256:
+        raise ValueError('index and value must be exact u256 words')
+    if type(facts) is not dict \
+            or type(facts.get('index_limit')) is not int \
+            or not 0 <= facts['index_limit'] <= 256 \
+            or type(facts.get('slot_shift')) is not int \
+            or not 0 <= facts['slot_shift'] <= 63:
+        raise ValueError('facts must carry exact index_limit/slot_shift')
     raw = index.to_bytes(32, 'little')
     low = int.from_bytes(raw[:8], 'little')
     upper_or = (int.from_bytes(raw[8:16], 'little') |
