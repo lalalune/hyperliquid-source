@@ -76,6 +76,22 @@ class BtUndefFlags(unittest.TestCase):
         with self.assertRaises(const.Halt):
             step(const, m, "9f")  # lahf reads SF/ZF/PF/CF
 
+    def test_lahf_on_undef_af_only_halts_const(self):
+        # Isolate AF: every other LAHF flag defined, AF poisoned.
+        m = const.Machine(None)
+        m.sf = m.zf = m.pf = m.cf = False
+        m.af = None
+        with self.assertRaises(const.Halt):
+            step(const, m, "9f")  # lahf reads AF as bit 4
+
+    def test_sahf_defines_af_and_lahf_emits_it_const(self):
+        m = run_bt(const, 0x10, 4)
+        m.regs[const.RAX] = 0x10 << 8  # AH: only AF set
+        step(const, m, "9e")  # sahf loads SF/ZF/AF/PF/CF from AH
+        self.assertIs(m.af, True)
+        step(const, m, "9f")  # lahf
+        self.assertEqual(m.regs[const.RAX] >> 8 & 0xFF, 0x12)
+
     def test_later_cmp_restores_defined_flags_both(self):
         for mod in MODULES:
             m = run_bt(mod, 0x10, 4)

@@ -1158,19 +1158,21 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "lahf":
-            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
-            # copy and reads as 0, like the other unmodelled flag bits.
-            if None in (self.sf, self.zf, self.pf):
+            # AH = SF:ZF:0:AF:0:PF:1:CF. BT poisons AF along with
+            # SF/ZF/PF, so lahf must halt on any of them undefined.
+            if None in (self.sf, self.zf, self.af, self.pf):
                 raise Halt("flag read by lahf after an instruction "
                            "that leaves it undefined")
             ah = (int(self.sf) << 7 | int(self.zf) << 6
-                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+                  | int(self.af) << 4 | int(self.pf) << 2
+                  | 1 << 1 | int(self.cf))
             self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
         elif op == "sahf":
-            # SF/ZF/PF/CF load from AH; OF is not affected.
+            # SF/ZF/AF/PF/CF load from AH; OF is not affected.
             ah = self.regs[RAX] >> 8 & 0xFF
             self.sf = bool(ah & 0x80)
             self.zf = bool(ah & 0x40)
+            self.af = bool(ah & 0x10)
             self.pf = bool(ah & 0x04)
             self.cf = bool(ah & 0x01)
         elif op == "tzcnt":
