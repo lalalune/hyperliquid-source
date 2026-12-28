@@ -356,13 +356,13 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 1333", END - START == 1333)
-    prev = fdes[i - 1]
+    prev = fdes[i - 1] if 0 < i < len(fdes) else (0x1000, 0x1000)
     check("prev FDE 0x6369fe0..0x636a136",
           prev == (0x6369FE0, 0x636A136), str(prev))
     check("prev gap 10 (0xcc padding)", START - prev[1] == 10)
     check("prev gap bytes are 0xcc int3 padding",
           node[toff(prev[1]):toff(START)] == b"\xcc" * 10)
-    nxt = fdes[i + 1]
+    nxt = fdes[i + 1] if 0 <= i < len(fdes) - 1 else (0x1000, 0x1000)
     check("next FDE 0x636a680..0x636aad8",
           nxt == (0x636A680, 0x636AAD8), str(nxt))
     check("next gap 11 (0xcc padding)", nxt[0] - END == 11)
