@@ -87,7 +87,7 @@ def shape(fn):
 
 def props_and_families(root, functions):
     # Retain only unlinked symbols, their edges and template hashes from prior compiler probes.
-    old = json.loads((root/PROPS/"objects.json").read_text())["functions"]
+    old = json.loads((root/PROPS/"objects.json").read_text(encoding="utf-8"))["functions"]
     for role, key in (("properties", "rocks08:56"), ("property_next", "rocks08:45")):
         entry = old[key]
         fn = functions[role]
@@ -104,7 +104,7 @@ def props_and_families(root, functions):
                                 navigator=[v["offset"] for v in entry["fields"]
                                            if v.get("section") == "rocks08:45"])
     check(len(sources) == 4, "property callers")
-    old = json.loads((root/OPTIONS/"compiler.json").read_text())
+    old = json.loads((root/OPTIONS/"compiler.json").read_text(encoding="utf-8"))
     check(raw(old["clear"]) == raw(functions["families"]) and
           [v[:3] for v in old["clear"]["fields"]] ==
           [v[:3] for v in functions["families"]["fields"]], "RocksDB clear")
@@ -117,7 +117,7 @@ def props_and_families(root, functions):
 
 
 def native_sources(root):
-    src = json.loads((root/OPTIONS/"peers.json").read_text())
+    src = json.loads((root/OPTIONS/"peers.json").read_text(encoding="utf-8"))
     projection = {}
     for key in ("rocksdb_column_family_handle_destroy", "_rjem_sdallocx", "panic_in_cleanup"):
         ref = src[key]["source"]
@@ -132,8 +132,8 @@ def native_sources(root):
 def archive_capture(root):
     # Existing export mixes compiler and comparison fields. No target value,
     # category or resolved operand is propagated to our placement inputs.
-    records = json.loads((root/ARCHIVE/"records.json").read_text())
-    meta = json.loads((root/ARCHIVE/"children.json").read_text())
+    records = json.loads((root/ARCHIVE/"records.json").read_text(encoding="utf-8"))
+    meta = json.loads((root/ARCHIVE/"children.json").read_text(encoding="utf-8"))
     def row(role):
         [r] = [r for r in records if r["start"] == role]
         return r
@@ -144,7 +144,7 @@ def archive_capture(root):
     obj = meta["0x1896930"]
     # This historical stand-in is a source of emitted bytes only. Require the independent,
     # typed ET_REL capture to attest to every byte and relocation offset.
-    legacy = json.loads((root/ALT/"records.json").read_text())["functions"][9]
+    legacy = json.loads((root/ALT/"records.json").read_text(encoding="utf-8"))["functions"][9]
     i, n = legacy["source_offset"], legacy["length"]
     body = (root/ALT/"bodies.bin").read_bytes()[i:i+n]
     check(code["bytes"] == n == 297 and sha(body) == code["sha256"], "typed archive body")
