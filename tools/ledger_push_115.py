@@ -585,7 +585,7 @@ class Machine:
         self.next_base = 0x7000_0000_0000
         self.regs = [0] * 16
         self.xmm = [[0, 0] for _ in range(16)]
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.stubs = {}
         self.slots = {}
         self.seen = set()
@@ -660,6 +660,20 @@ class Machine:
         self.pf = bin(res & 0xff).count('1') % 2 == 0
 
     def cond(self, name):
+        # BSR defines only ZF; CF/OF/SF/AF/PF are undefined and poisoned
+        # to None, so a condition reading one must fail closed instead
+        # of consuming a stale value.  JE/JNE (ZF only) still work.
+        needed = {'o': ('of',), 'no': ('of',), 'b': ('cf',), 'ae': ('cf',),
+                  'e': ('zf',), 'ne': ('zf',), 'be': ('cf', 'zf'),
+                  'a': ('cf', 'zf'), 's': ('sf',), 'ns': ('sf',),
+                  'p': ('pf',), 'np': ('pf',), 'l': ('sf', 'of'),
+                  'ge': ('sf', 'of'), 'le': ('zf', 'sf', 'of'),
+                  'g': ('zf', 'sf', 'of')}[name]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Unmodelled(
+                    f'{flag.upper()} read after an instruction that '
+                    'leaves it undefined')
         t = {'o': self.of, 'b': self.cf, 'e': self.zf, 'be': self.cf or self.zf, 's': self.sf, 'p': self.pf,
              'l': self.sf != self.of, 'le': self.zf or self.sf != self.of}
         if name in t:
@@ -679,6 +693,8 @@ class Machine:
         mask = (1 << bits) - 1
         a = self.rd(ins.ops[0])
         b = self.rd(ins.ops[1]) & mask
+        if op in ('adc', 'sbb') and self.cf is None:
+            raise Unmodelled('CF read after an instruction that leaves it undefined')
         if op in ('add', 'adc'):
             c = self.cf if op == 'adc' else 0
             full = a + b + c
@@ -980,6 +996,8 @@ class Machine:
                 if a:
                     self.wr(ops[0], a.bit_length() - 1)
                 self.zf = a == 0
+                # Only ZF is defined by BSR (Intel SDM); poison the rest.
+                self.cf = self.of = self.sf = self.pf = self.af = None
             elif op in ('shl', 'shr', 'sar', 'rol'):
                 n = self.rd(ops[1]) & (63 if ins.width == 64 else 31)
                 a = self.rd(ops[0])
