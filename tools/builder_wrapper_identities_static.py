@@ -81,6 +81,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = (ROOT / 'research/work-items/'
@@ -419,7 +439,7 @@ def body_of(data, role):
 def run_pins(data, role):
     base, body = body_of(data, role)
     for va, hexs, message in PINS.get(role, []):
-        pin(body, va - base, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, va - base, _fromhex_strict(hexs), f'{role} {message}')
     return base, body
 
 
