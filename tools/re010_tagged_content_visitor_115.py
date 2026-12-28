@@ -30,6 +30,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1234,18 +1265,18 @@ def generate(out_dir, data=None, huge=True):
         per[f.start] = dict(form=f.form, mismatches=len(bad), insns=len(f.insns),
                             insns_covered=len(insns), jcc=len(js), jcc_both_ways=both)
         roles = ','.join('%s=%x' % (k, v) for k, v in sorted(f.targets.items()))
-        rows.append('\t'.join([hx(f.start), f.form, hx(f.start), hx(f.end), str(f.end - f.start), str(len(f.insns)),
+        rows.append(_join_tsv_strict('\t', [hx(f.start), f.form, hx(f.start), hx(f.end), str(f.end - f.start), str(len(f.insns)),
                                hx(f.lsda), str(len(f.sites)), roles]))
         if True:
             for i in f.insns:
-                cov.append('\t'.join([hx(f.start), hx(i.va), i.raw.hex(), 'yes' if i.va in insns else 'no']))
+                cov.append(_join_tsv_strict('\t', [hx(f.start), hx(i.va), i.raw.hex(), 'yes' if i.va in insns else 'no']))
     summary['functions'] = [dict(start=hx(k), **v) for k, v in per.items()]
     summary['mismatches'] = total_bad
     # call-site table of the anchor map copy
     sites = ['copy\tstart\tend\tlanding_pad\taction']
     for f in fns:
         for s, e, lp, a in f.sites:
-            sites.append('\t'.join([hx(f.start), hx(s), hx(e), hx(lp) if lp else '-', str(a)]))
+            sites.append(_join_tsv_strict('\t', [hx(f.start), hx(s), hx(e), hx(lp) if lp else '-', str(a)]))
     # case outcomes (anchor copies; every copy is compared above)
     cl = ['case\tform\tn\tname_len\tok_word\talloc_ok\tthrows\tevents\toutcome\tout_hex\tcalls\tacc_count\tpairs']
     for c in cases:
@@ -1257,7 +1288,7 @@ def generate(out_dir, data=None, huge=True):
         calls = ' '.join(x[0] + ('!' if x[-1] == '!' else '') for x in r[2])
         if len(calls) > 200:
             calls = calls[:100] + f'..({len(r[2])} calls, {h16(repr(r[2]).encode())})'
-        cl.append('\t'.join([str(c['id']), c['form'], hx(c['n']), str(c['name_len']), str(c['ok_word']),
+        cl.append(_join_tsv_strict('\t', [str(c['id']), c['form'], hx(c['n']), str(c['name_len']), str(c['ok_word']),
                              str(int(c.get('alloc_ok', True))), ','.join(map(str, c.get('throws', ()))) or '-',
                              ev or '-', r[0], r[1], calls or '-', hx(r[3]), r[4] or '-']))
     # wrong reconstructions
