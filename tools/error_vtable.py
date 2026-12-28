@@ -792,6 +792,12 @@ def generate(records, packet):
         (packet / f'{role}.objdump.txt').write_text(asm)
     (packet / 'frames.txt').write_text('\n'.join(frames) + '\n')
     (packet / 'README.md').write_text(README)
+    _expected_manifest = {'README.md', 'records.json', 'frames.txt'} | {f'{role}.objdump.txt' for role in BODIES}
+    _unexpected_manifest = sorted(p.name for p in packet.iterdir()
+                                  if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                  or p.is_symlink() or not p.is_file())
+    if _unexpected_manifest:
+        raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
     names = sorted(p.name for p in packet.iterdir()
                    if p.name != 'MANIFEST.sha256')
     lines = []
