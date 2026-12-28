@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-012-node115-curl-options'
@@ -117,13 +142,13 @@ def analyze(data):
         rawframes={}
         for kind in ['fde','cie']:
             va=frames[(start,end)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            rawframes[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'start':row['start'],'end':row['end'],'file_offset':hex(off),'bytes':len(body),'instructions':row['instructions'],'sha256':row['body_sha256'],'frames':rawframes})
+            rawframes[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'start':row['start'],'end':row['end'],'file_offset':_hex_strict(off),'bytes':len(body),'instructions':row['instructions'],'sha256':row['body_sha256'],'frames':rawframes})
     return {'target_sha256':SHA,'spec_sha256':SPEC_SHA,'owners':owners,
             'initial_option_buffer':' --max-time 300','initial_option_bytes':15,
             'connect_presence_and_value':'input+0 nonzero; value at input+8 is passed to bound formatter',
             'other_inputs':'input+0x10: two-word final argument; input+0x20/+0x28: output argument; input+0x30: raw body selector',
-            'descriptors':{hex(a):raw.hex() for a,raw in LITERALS.items()},
+            'descriptors':{_hex_strict(a):raw.hex() for a,raw in LITERALS.items()},
             'callback_pairs':[['0x15ebba0','0x1531e10'],['0x5616320','0x4e188d0']],
             'opaque_payload_helpers':['0x15053f0','0x1505080','0x50ddcc0','0x50de300'],
             'captured_code_executed':False,
