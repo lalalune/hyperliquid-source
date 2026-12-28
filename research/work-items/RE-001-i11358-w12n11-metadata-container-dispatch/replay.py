@@ -7,7 +7,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, __version__ as capstone_versio
 from elftools.elf.elffile import ELFFile
 P = Path(__file__).resolve().parent
 ROOT = next(p for p in P.parents if (p/'artifacts/node/115/hl-node').is_file())
-E = json.loads((P/'evidence.json').read_text())
+E = json.loads((P/'evidence.json').read_text(encoding="utf-8"))
 B = (ROOT/'artifacts/node/115/hl-node').read_bytes()
 assert hashlib.sha256(B).hexdigest() == E['target_sha256'] == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 elf = ELFFile(io.BytesIO(B))
@@ -88,8 +88,8 @@ for tag in tags:
     expected.append(f'{tag:016x}\t'+ '\t'.join(map(str,row)))
 actual=run([S/'compare']+[f'{tag:x}' for tag in tags]).stdout.splitlines()
 assert actual==expected, 'compiled Rust disagrees with instruction-derived boundary table'
-(S/'comparison.tsv').write_text('tag\tevents\toutput0\toutput1\toutput22\n'+'\n'.join(actual)+'\n')
-source=(P/'dispatch.rs').read_text()
+(S/'comparison.tsv').write_text('tag\tevents\toutput0\toutput1\toutput22\n'+'\n'.join(actual)+'\n', encoding="utf-8")
+source=(P/'dispatch.rs').read_text(encoding="utf-8")
 mutants=[
  ('array_tag','0000_0000_0004','0000_0000_0003'),
  ('object_sign','else if (tag as i64) >= 0','else if (tag as i64) > 0'),
@@ -105,12 +105,12 @@ logs=[]
 for name,old,new in mutants:
     assert old in source
     d=S/name;d.mkdir(exist_ok=True)
-    (d/'dispatch.rs').write_text(source.replace(old,new,1));shutil.copyfile(P/'tests.rs',d/'tests.rs')
+    (d/'dispatch.rs').write_text(source.replace(old,new,1), encoding="utf-8");shutil.copyfile(P/'tests.rs',d/'tests.rs')
     # warnings are not mutation rejection evidence; require a successful build and failing tests.
     run(['rustc','--edition=2024','-C','opt-level=2','--test',d/'tests.rs','-o',d/'tests'])
     result=run([d/'tests'],ok=False);assert result.returncode==101,(name,result.stdout)
     logs.append(name+': rejected by Rust assertions (101)\n'+result.stdout)
-(S/'mutations.txt').write_text('\n'.join(logs))
+(S/'mutations.txt').write_text('\n'.join(logs), encoding="utf-8")
 print('artifact and focused FDE/CIE/call windows: PASS')
 print(f'normal CFG: {len(visited)} instructions; full FDE: {len(ins)} instructions')
 print(f'local byte-corruption controls: {len(body)} rejected; source mutants: {len(mutants)} rejected')
