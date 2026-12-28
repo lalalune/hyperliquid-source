@@ -7,6 +7,17 @@ programs. All addresses are linked ELF virtual addresses before load bias.
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -304,7 +315,7 @@ def check_body(image, start, end, expected):
 def collect_functions(image):
     sec, index = unwind_index(image.data)
     del sec
-    by_index = {r["start"]: r["fde"] for r in index}
+    by_index = strict_dict_comp(((r["start"]), (r["fde"])) for r in (index))
     del index
     cies, all_fdes = eh_frame_records(image.data, image.sections)
     starts = {x[0] for x in FUNCTIONS}
@@ -329,7 +340,7 @@ def collect_functions(image):
             "cie_bytes": record_bytes(image, row["cie"]).hex(),
             "lsda_va": hex(row["lsda"]) if row["lsda"] is not None else None,
         })
-    return records, {x["start"]: x for x in chosen}
+    return records, strict_dict_comp(((x["start"]), (x)) for x in (chosen))
 
 
 def symbol_name(image, index):
@@ -403,7 +414,7 @@ def compare_legacy(legacy_data, target_data):
     old_reloc = collect_relocs(old, {0x574F0B0: (8, 0x4E9D2A0, None)})[0]
     new_reloc = collect_relocs(new, {0x64C0748: (8, 0x5C165B0, None)})[0]
     _, index = unwind_index(legacy_data)
-    indexed = {row["start"]: row["fde"] for row in index}
+    indexed = strict_dict_comp(((row["start"]), (row["fde"])) for row in (index))
     del index
     _, fdes = eh_frame_records(legacy_data, old.sections)
     want = {0x4E9D2A0: 0x4E9D47B, 0x4E9A8A0: 0x4E9B02C}
