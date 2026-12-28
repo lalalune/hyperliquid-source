@@ -30,9 +30,19 @@ class ExchangeFieldVisitors(unittest.TestCase):
         self.assertEqual(self.doc["bytes_total"], 46767)
 
     def test_manifest(self):
+        entries = []
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            if not line.strip():
+                continue
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
+            entries.append(rel)
+        # The exact entry list, so a dropped line replaced by a duplicate cannot pass.
+        self.assertEqual(
+            sorted(entries),
+            ['README.md', 'bodies.bin', 'census.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/lib.rs', 'match.py', 'offline.log', 'plan.json'],
+        )
+        self.assertEqual(len(entries), 12)
 
     def refs(self, start):
         """(call targets, &str constants) of one target function."""
