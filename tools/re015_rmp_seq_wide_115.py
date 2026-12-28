@@ -615,7 +615,7 @@ def range_controls(image, ext, wide, merged):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--per-body", type=int, default=PER_BODY)
     ap.add_argument("--per-uint", type=int, default=PER_UINT)
