@@ -8,6 +8,17 @@ is parsed and the binary is never executed. Standard library only.
 
     python3 tools/staking_listed_set115.py --out <dir>
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import collections
@@ -68,7 +79,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -107,7 +118,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -828,7 +839,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2066,7 +2077,7 @@ class SetRun:
 
     def run_vacant(self, va, tree, node_id, idx, key, height=0):
         self.place(tree)
-        self.sizes = {n.id: n.internal for n in tree.nodes}
+        self.sizes = strict_dict_comp(((n.id), (n.internal)) for n in (tree.nodes))
         memory = self.memory
         memory.put_bytes(ENTRY_AT, bytes(0x40))
         memory.write(ENTRY_AT, 8, MAP_AT)
@@ -2589,7 +2600,7 @@ def render(result, image):
     def tsv(name, header, rows):
         files[name] = "\n".join(["\t".join(header)] + ["\t".join(str(cell) for cell in row) for row in rows]) + "\n"
 
-    sizes = {target: image.exact_fde(target)[1] - target for target in SCOPE}
+    sizes = strict_dict_comp(((target), (image.exact_fde(target)[1] - target)) for target in (SCOPE))
     reached_rows = result["table_rows"]
     tsv("path.tsv", ("name", "address", "role", "body_bytes", "reached_rows", "reached_bytes"),
         [(SCOPE[target][0], "%#x" % target, SCOPE[target][1], sizes[target], len(reached_rows.get(target, ())), sum(row.size for row in reached_rows.get(target, ()))) for target in sorted(SCOPE)])
@@ -2637,7 +2648,7 @@ def render(result, image):
     summary = {
         "binary": "artifacts/node/115/hl-node", "sha256": SHA256,
         "functions_real": len(SCOPE), "cases": result["case_count"],
-        "case_groups": {"%s/%s" % key: count for key, count in sorted(result["groups"].items())},
+        "case_groups": strict_dict_comp((("%s/%s" % key), (count)) for key, count in (sorted(result["groups"].items()))),
         "instructions_reached": sum(len(rows) for rows in reached_rows.values()),
         "byte_edits_possible": result["edit_count"], "byte_edits_killed": sum(1 for item in result["mutants"] if item[2] == "killed"), "byte_edits_survived": len(survivors),
         "controls": len(controls), "controls_detected": detected,
