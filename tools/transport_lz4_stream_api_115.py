@@ -155,6 +155,14 @@ class Image:
         symtab = self._section('.dynsym')
         strtab = self._section('.dynstr')
         slot_name = {}
+        # Refuse a section whose size is not an exact multiple
+        # of the 24-byte entry size: `size // 24` silently
+        # truncates, dropping a trailing partial entry from
+        # the scan. Exact multiples are unchanged.
+        if rela['size'] % 24:
+            raise ValueError(
+                "ELF section size %d is not an exact multiple "
+                "of 24-byte entries" % rela['size'])
         for i in range(rela['size'] // 24):
             slot, info, _ = struct.unpack_from('<QQq', self.data, rela['offset'] + 24 * i)
             if info & 0xffffffff != 7:
