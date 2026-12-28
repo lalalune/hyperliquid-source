@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 descriptor table method 0x141e8f0 of the flag-group chain."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -365,7 +376,7 @@ def analyze(data):
        census['table_rip_relative_refs']!=TABLE_LEA_SITES or \
        census['method_slot_rip_relative_refs']:
         raise ValueError('reference census changed')
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     def frame_records(a,b,sha,role):
         if (a,b) not in fdes:
             raise ValueError(f'{role} scope FDE changed')
