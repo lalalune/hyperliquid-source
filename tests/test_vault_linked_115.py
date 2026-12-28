@@ -45,6 +45,8 @@ class VaultLinked(unittest.TestCase):
                 self.fail(hex(at))
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3925-vaults-linked-whole-calls/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'linked.py', 'linked_scenarios.py', 'records.json', 'verify.py'])
         for row in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = row.split("  ")
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
