@@ -106,7 +106,7 @@ def run(out):
     cache = HERE.parent / "RE-012-node115-client-cache-map"
     linked = HERE.parent / "RE-002-node115-hashbrown-wave20-glue-link" / "linked-code.bin"
     assert fdes[VECTOR]["end"] == VECTOR+94 and read(VECTOR, 94) == linked.read_bytes()[32702:32796]
-    prior_row = json.loads((cache / "records.json").read_text())["records"][3]
+    prior_row = json.loads((cache / "records.json").read_text(encoding="utf-8"))["records"][3]
     assert fdes[SLICE]["end"] == SLICE+180 == prior_row["end"] and prior_row["start"] == SLICE
     rows = (cache / "rebuilt.bin").read_bytes()[2224:2404]
     assert sha(rows) == prior_row["source_body_sha256"]
