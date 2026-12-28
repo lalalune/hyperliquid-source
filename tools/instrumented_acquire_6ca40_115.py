@@ -100,6 +100,14 @@ def acquire(obj, hooks):
     whether the cleanup guard would dispose the record on unwind,
     and the final counter value.
     """
+    def _exact_pinned(value, mask, name):
+        # Local, not the module-level _exact: a rebound helper
+        # zeroed the perf gate, the type code and the counter
+        # while acquire still reported a normal lock trace.
+        if type(value) is not int:
+            raise ValueError("%s must be an exact integer" % name)
+        return value & mask
+
     if obj is None:
         raise NullObjectError("instrumented acquire on a null object")
     # Exact shapes only: a dict subclass lying through get() could
@@ -155,16 +163,16 @@ def acquire(obj, hooks):
     # Both perf fields are single bytes and the type code lives in
     # r15d, so read each at its native width: 0x100 is the byte 0
     # (not above the limit) and 0x34 + 2**32 is the dword 0x34.
-    tls_flag = _exact(_get(hooks, "tls_byte", 0), 0xFF,
+    tls_flag = _exact_pinned(_get(hooks, "tls_byte", 0), 0xFF,
                       "tls_byte") > PERF_BYTE_LIMIT
-    type_code = _exact(_field(entry, "type_code"), 0xFFFFFFFF,
+    type_code = _exact_pinned(_field(entry, "type_code"), 0xFFFFFFFF,
                        "type_code")
     # Fast path: gated and the context byte is above the limit.
     # Fallback path: the context and the gate flag are zeroed, so the
     # observe step can never run there; only the TLS flag decides
     # whether the begin/timer path is taken.
     # The context byte is read only on the gated arm.
-    fast = gated and _exact(_field(entry_ctx, "byte"), 0xFF,
+    fast = gated and _exact_pinned(_field(entry_ctx, "byte"), 0xFF,
                             "context byte") > PERF_BYTE_LIMIT
     observe_allowed = fast
     begin_called = fast or tls_flag
@@ -177,7 +185,7 @@ def acquire(obj, hooks):
     def load_counter():
         if type(counter) is not list or len(counter) != 1:
             raise ValueError("counter must be an exact one-element list")
-        return _exact(counter[0], MASK64, "counter")
+        return _exact_pinned(counter[0], MASK64, "counter")
 
     load_counter()
     record = {
@@ -190,16 +198,16 @@ def acquire(obj, hooks):
     guard_dispose = False
     # 0x606cafd reloads object+0x38 from memory after the begin call;
     # the record and the observe call keep the entry load in r15d.
-    if begin_called and _exact(_field(obj, "type_code"), 0xFFFFFFFF,
+    if begin_called and _exact_pinned(_field(obj, "type_code"), 0xFFFFFFFF,
                                "type_code") == TIMER_TYPE:
         # Timer results and the TLS counter are qwords: read each at
         # native width (exact int only), so 2**64 is the qword 0 and
         # skips the arm, elapsed wraps mod 2**64, and the counter
         # add wraps instead of growing past the qword.
-        first = _exact(emit("now"), MASK64, "timer result")
+        first = _exact_pinned(emit("now"), MASK64, "timer result")
         emit("lock")
         if first:
-            second = _exact(emit("now"), MASK64, "timer result")
+            second = _exact_pinned(emit("now"), MASK64, "timer result")
             elapsed = (second - first) & MASK64
             if tls_flag:
                 # 0x606cc50 is add %rbx,0x1b8(%rax): the qword is read
