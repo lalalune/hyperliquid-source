@@ -201,6 +201,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -524,7 +549,7 @@ def read_record(reader, record, scratch, try_read_fragment,
     # Prologue: *record = empty Slice; scratch->clear(); Reset().
     record[0] = b""
     scratch[0] = bytearray()
-    events.append(["record_init", {"data": hex(EMPTY_LITERAL), "size": 0}])
+    events.append(["record_init", {"data": _hex_strict(EMPTY_LITERAL), "size": 0}])
     events.append(["scratch_clear", None])
     if reader.uncompress != 0:
         events.append(["uncompress_reset",
@@ -560,7 +585,7 @@ def read_record(reader, record, scratch, try_read_fragment,
         code = frag_type[0]
         handler = JUMP_TARGETS.get(code, 0x5F032F0)
         events.append(["dispatch",
-                       {"code": code, "handler": hex(handler),
+                       {"code": code, "handler": _hex_strict(handler),
                         "name": RECORD_TYPE_NAMES.get(code, "unknown")}])
         if handler == 0x5F03140:
             # kFullType / kRecyclableFullType.
@@ -1178,7 +1203,7 @@ def _va_to_off(va):
             v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
             if v <= va < v + f:
                 return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 UPSTREAM_ANCHORS = [
@@ -1253,14 +1278,14 @@ def _bindings_rows():
     rec = by_start[start]
     # Body + source hashes (2 rows).
     add("bind-hash-body", "body_hash",
-        {"start": hex(start), "end": hex(end)},
+        {"start": _hex_strict(start), "end": _hex_strict(end)},
         {"sha256": hashlib.sha256(body).hexdigest()})
     zeroed = bytearray(body)
     for rel in rec["relocations"]:
         o, w = rel["offset"], rel["width"]
         zeroed[o:o + w] = b"\x00" * w
     add("bind-hash-source", "source_hash",
-        {"start": hex(start), "end": hex(end)},
+        {"start": _hex_strict(start), "end": _hex_strict(end)},
         {"sha256": hashlib.sha256(bytes(zeroed)).hexdigest()})
     # Relocation displacements -> pinned callees (37 rows).
     pinned = {
@@ -1299,8 +1324,8 @@ def _bindings_rows():
         disp = struct.unpack_from("<i", data, _va_to_off(site))[0]
         target = site + w + disp
         add(f"bind-reloc-{n:02d}", "reloc_target",
-            {"start": hex(start), "offset": o, "kind": rel["kind"]},
-            {"target": hex(target),
+            {"start": _hex_strict(start), "offset": o, "kind": rel["kind"]},
+            {"target": _hex_strict(target),
              "name": pinned.get(target, "UNKNOWN")})
     # Caller census (1 row): no direct callers -- virtual only.
     add("bind-caller-readrecord-0", "caller_site",
@@ -1310,7 +1335,7 @@ def _bindings_rows():
     # Layout fields (25 rows).
     for name, off, size in FRAGMENT_LAYOUT:
         add(f"bind-layout-{name}", "reader_layout",
-            {"field": name}, {"offset": hex(off), "size": size})
+            {"field": name}, {"offset": _hex_strict(off), "size": size})
     # Constants (10 rows).
     consts = [
         ("kBlockSize", K_BLOCK_SIZE),
@@ -1336,24 +1361,24 @@ def _bindings_rows():
         handler = JUMP_TARGETS.get(code, 0x5F032F0)
         add(f"bind-code-{code:03d}", "code_class",
             {"code": code},
-            {"handler": hex(handler),
+            {"handler": _hex_strict(handler),
              "name": RECORD_TYPE_NAMES.get(code, "unknown")})
     # Byte windows: 100 x 16-byte, 100 x 8-byte, 56 x 4-byte.
     size = end - start
     for i in range(100):
         off = (i * 16) % (size - 16)
         add(f"bind-win16-{i:03d}", "bytes_window",
-            {"start": hex(start), "offset": off, "size": 16},
+            {"start": _hex_strict(start), "offset": off, "size": 16},
             {"hex": body[off:off + 16].hex()})
     for i in range(100):
         off = (i * 8) % (size - 8)
         add(f"bind-win8-{i:03d}", "bytes_window",
-            {"start": hex(start), "offset": off, "size": 8},
+            {"start": _hex_strict(start), "offset": off, "size": 8},
             {"hex": body[off:off + 8].hex()})
     for i in range(55):
         off = (i * 4) % (size - 4)
         add(f"bind-win4-{i:03d}", "bytes_window",
-            {"start": hex(start), "offset": off, "size": 4},
+            {"start": _hex_strict(start), "offset": off, "size": 4},
             {"hex": body[off:off + 4].hex()})
     assert len(rows) == 600, f"bindings rows {len(rows)} != 600"
     return rows
@@ -1399,12 +1424,12 @@ def _replay_binding(case, param, expected):
         o, w = param["offset"], 4
         site = start + o
         disp = struct.unpack_from("<i", data, _va_to_off(site))[0]
-        got = hex(site + w + disp)
+        got = _hex_strict(site + w + disp)
         return got == expected["target"], got
     if scenario == "reader_layout":
         layout = {n: (o, s) for n, o, s in FRAGMENT_LAYOUT}
         off, size = layout[param["field"]]
-        got = {"offset": hex(off), "size": size}
+        got = {"offset": _hex_strict(off), "size": size}
         return got == expected, got
     if scenario == "constant":
         consts = {"kBlockSize": K_BLOCK_SIZE,
@@ -1426,7 +1451,7 @@ def _replay_binding(case, param, expected):
     if scenario == "code_class":
         code = param["code"]
         handler = JUMP_TARGETS.get(code, 0x5F032F0)
-        got = {"handler": hex(handler),
+        got = {"handler": _hex_strict(handler),
                "name": RECORD_TYPE_NAMES.get(code, "unknown")}
         return got == expected, got
     if scenario == "bytes_window":
