@@ -451,13 +451,13 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 595", END - START == 595)
-    prev = fdes[i - 1]
+    prev = fdes[i - 1] if 0 < i < len(fdes) else (0x1000, 0x1000)
     check("prev FDE 0x63a01c0..0x63a0478",
           prev == (0x63A01C0, 0x63A0478), str(prev))
     check("prev gap 8 (8 int3 padding bytes 0x63a0478..0x63a0480)", START - prev[1] == 8 and all(b == 0xCC for b in node[toff(prev[1]):toff(START)]))
     check("prev FDE starts endbr64 (0xf3)",
           node[toff(prev[0])] == 0xF3)
-    nxt = fdes[i + 1]
+    nxt = fdes[i + 1] if 0 <= i < len(fdes) - 1 else (0x1000, 0x1000)
     check("next FDE 0x63a06e0..0x63a0803 (#365 window)",
           nxt == (0x63A06E0, 0x63A0803), str(nxt))
     check("next gap 13 (13 int3 padding bytes 0x63a06d3..0x63a06e0)", nxt[0] - END == 13 and all(b == 0xCC for b in node[toff(END):toff(nxt[0])]))
