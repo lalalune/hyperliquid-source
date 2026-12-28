@@ -805,6 +805,8 @@ class Machine:
     def condition(self, code):
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after a shift/rotate with count > 1, which leaves OF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1112,6 +1114,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
+                else:  # OF is undefined for a rotate count > 1
+                    self.of = None
                 self.put(row.a, width, result)
                 return row.next
             if op == "shl":
@@ -1136,6 +1140,9 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:  # OF is undefined for a shift count > 1
+                    self.of = None
+                self.af = None  # AF is undefined after SHL/SHR/SAR
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
