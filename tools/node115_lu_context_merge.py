@@ -81,6 +81,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1148,8 +1173,8 @@ def _objdump_range(lo, hi):
     binary = _path(BIN, "binary path")
     try:
         result = subprocess.run(
-            ["objdump", "-d", "--start-address=%s" % hex(lo),
-             "--stop-address=%s" % hex(hi), binary],
+            ["objdump", "-d", "--start-address=%s" % _hex_strict(lo),
+             "--stop-address=%s" % _hex_strict(hi), binary],
             capture_output=True, text=True)
     except OSError as exc:
         raise ValueError("objdump failed on %#x..%#x: %s" % (lo, hi, exc))
@@ -1465,12 +1490,12 @@ def check_body_objdump(data):
         objdump_lines(FDE_START, FDE_END), claimed)
     _require(calls == [],
              "unexpected call inside FDE: %s"
-             % [hex(x) for x in calls])
+             % [_hex_strict(x) for x in calls])
     for site, target in jumps:
         _require(FDE_START <= target < FDE_END,
                  "FDE jump target %#x outside FDE" % target)
     _require(rets == list(RET_SITES),
-             "FDE ret sites: %s" % [hex(x) for x in rets])
+             "FDE ret sites: %s" % [_hex_strict(x) for x in rets])
     _require((0x63D8E60, LOOP_START) in jumps,
              "loop-back jne is not exact: %s" % (jumps,))
     print("FDE shape ok: 839B, 0 calls, jumps internal, 1 ret")
@@ -1520,7 +1545,7 @@ def _loop_coverage(rows):
     want = {0x10 * i for i in range(1, 25)}
     _require(len(stores) == 24 and all(v == 1 for v in stores.values()),
              "loop stores are not 24 offsets each once: %s"
-             % sorted(hex(o) for o in stores))
+             % sorted(_hex_strict(o) for o in stores))
     _require(set(stores) == want, "loop stores != full chunk")
     _require((src_neg | src_pre) == want,
              "loop src loads do not cover chunk")
@@ -1562,10 +1587,10 @@ def _scalar_coverage(rows):
     want_scalar = {0xC00 + 8 * i for i in range(12)}
     _require(loads == want_scalar,
              "scalar loads are not 12 qwords: %s"
-             % sorted(hex(o) for o in loads))
+             % sorted(_hex_strict(o) for o in loads))
     _require(adds == want_scalar,
              "scalar adds are not 12 qwords: %s"
-             % sorted(hex(o) for o in adds))
+             % sorted(_hex_strict(o) for o in adds))
     return loads, adds
 
 
@@ -1793,17 +1818,17 @@ def check_census(data):
     e8, e9 = rel_targets(text, FDE_START)
     _require(e8 == list(CALLERS) and e9 == [],
              "census E8 %s E9 %s"
-             % ([hex(x) for x in e8], [hex(x) for x in e9]))
+             % ([_hex_strict(x) for x in e8], [_hex_strict(x) for x in e9]))
     _require(_site_list(rec["census"]["e8_to_fde"], "census E8")
              == list(CALLERS)
              and _site_list(rec["census"]["e9_to_fde"], "census E9") == []
              and _site_list(rec["census"]["lea_to_fde"], "census LEA") == []
-             and rec["census"]["e8_to_fde"] == [hex(s) for s in CALLERS]
+             and rec["census"]["e8_to_fde"] == [_hex_strict(s) for s in CALLERS]
              and rec["census"]["e9_to_fde"] == []
              and rec["census"]["lea_to_fde"] == []
              and rec["census"]["rela_dyn_entries"] == 60723
              and rec["census"]["rela_dyn_addend_hits"] == 0
-             and rec["call_sites"] == {hex(s): hex(FDE_START)
+             and rec["call_sites"] == {_hex_strict(s): _hex_strict(FDE_START)
                                        for s in CALLERS},
              "records census is not exact")
     _raddr, rela_off, rela_size, _rentsize = sections_map[".rela.dyn"]
@@ -1817,7 +1842,7 @@ def check_census(data):
             if addend == FDE_START]
     _require(not hits,
              "census GOT addends naming FDE: %s"
-             % [hex(x) for x in hits])
+             % [_hex_strict(x) for x in hits])
     parse_rela_relative(data)
     print("census ok: %d E8, 0 E9, 0 GOT, 60723 rela entries"
           % len(CALLERS))
@@ -1915,9 +1940,9 @@ def check_fde(data):
                  "exhibit %s outside the FDE" % name)
     rets, calls, jumps = _exhibit_rows()
     _require(tuple(rets) == EXHIBIT_RETS,
-             "exhibited ret sites: %s" % [hex(x) for x in rets])
+             "exhibited ret sites: %s" % [_hex_strict(x) for x in rets])
     _require(calls == sorted(EXHIBIT_CALLS),
-             "exhibited call sites: %s" % [hex(x) for x in calls])
+             "exhibited call sites: %s" % [_hex_strict(x) for x in calls])
     _require(dict(jumps) == EXHIBIT_JUMPS,
              "exhibited jumps: %s" % (jumps,))
     print("FDE bounds ok: %#x..%#x (839B), %d exhibited jump, "
