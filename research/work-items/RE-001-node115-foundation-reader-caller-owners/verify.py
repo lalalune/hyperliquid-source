@@ -99,15 +99,15 @@ def main():
 
     roles = {}
     for pk in READERS:
-        d = json.loads((ROOT / "research/work-items" / pk / "records.json").read_text())
+        d = json.loads((ROOT / "research/work-items" / pk / "records.json").read_text(encoding="utf-8"))
         for r in d["records"]:
             roles[r["start"]] = (pk, d["models"][r["model"]]["role"])
     owners = {}
     with (ROOT / "research/work-items/RE-001-node115-function-owners/type-owners.tsv").open() as fh:
         for v in types_before(csv.reader(fh, delimiter="\t"))[1:]:
             owners[v[0]] = (v[1], v[2])
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
-    shards = {p: json.loads((ROOT / p).read_text()) for p in reg["shards"]}
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+    shards = {p: json.loads((ROOT / p).read_text(encoding="utf-8")) for p in reg["shards"]}
     out, moves = [], []
     for p, d in shards.items():
         for i, w in enumerate(before(vaults_before(l1_shared_before(d.get("windows", []))))):
@@ -168,7 +168,7 @@ def main():
                "verdicts": dict(sorted(tally.items())), "moved_windows": len(moves),
                "moved_bytes": sum(v[1] for v in per.values()),
                "per_owner": {k: {"windows": v[0], "bytes": v[1]} for k, v in sorted(per.items())}}
-    (dest / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (dest / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary))
     if apply:
         touched = set()
@@ -179,7 +179,7 @@ def main():
             w["label"] = "%s of %s (%s)" % (kind, t, g[3])
             touched.add(p)
         for p in sorted(touched):
-            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n")
+            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n", encoding="utf-8")
         print("applied", len(moves), "windows in", len(touched), "shards")
 
 
