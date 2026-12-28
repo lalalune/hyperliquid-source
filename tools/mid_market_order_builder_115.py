@@ -402,6 +402,12 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and rep and not repne and not opsize
+            and window[pos] == 0x70):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("pshufhw", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1220,6 +1226,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pshufhw":
+            src = self.vector(row.b)
+            result = src & MASK[8]
+            for index in range(4):
+                select = row.target >> (2 * index) & 3
+                result |= ((src >> (64 + 16 * select)) & MASK[2]) << (64 + 16 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
