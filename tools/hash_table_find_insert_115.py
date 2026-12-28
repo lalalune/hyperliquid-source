@@ -269,7 +269,9 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     if type(table.buckets) is not list:
         raise ValueError("buckets must be an exact list")
     count = len(table.buckets)
-    bucket = hash_code % count  # no zero guard in-window
+    if count == 0:
+        raise ValueError("table has no buckets to index")
+    bucket = hash_code % count
     marker = table.buckets[bucket]
     if not _is_null_qword(marker):
         if marker is not HEAD:
@@ -327,7 +329,9 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
         rehash(table, new_count, saved)
         if type(table.buckets) is not list:
             raise ValueError("buckets must be an exact list")
-        bucket = hash_code % len(table.buckets)  # recomputed, as in-window
+        if len(table.buckets) == 0:
+            raise ValueError("rehash left no buckets to index")
+        bucket = hash_code % len(table.buckets)
     elif type(table.buckets) is not list:
         raise ValueError("buckets must be an exact list")
     # 0x5f0e7a0..0x5f0e7af: reload table.buckets and table.buckets[bucket]
