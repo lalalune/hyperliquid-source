@@ -379,6 +379,82 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] in (0x08, 0x28, 0x48) and window[pos + 3] == 0x57:
+        # AVX512DQ VREDUCESD, the unmasked EVEX
+        # scalar form (EVEX.LIG.66.0F3A.W1 57 /r
+        # ib, pp=66, m-mmmm=0F3A, W=1; the P0
+        # mask fixes EVEX.R'=1 and m-mmmm=0F3A,
+        # the P1 mask fixes W=1, the reserved
+        # bit and pp=66, P2 in 08/28/48 fixes
+        # z=0, EVEX.b=0, EVEX.V'=1, aaa=0 with
+        # L'L ignored (LIG: 01/10 execute
+        # natively as this same scalar form,
+        # 11 is native #UD)): dest is the ModRM
+        # reg field, src1 is EVEX.vvvv inverted
+        # (packed in cc with imm8), src2 the
+        # r/m field, an xmm register or mem64
+        # (disp8 scaled by 8), followed by imm8
+        # in cc above src1. Registers above
+        # xmm15 (EVEX.R' or V'=0, or B/X
+        # extension on a register src2) are
+        # rejected, as only xmm0-15 are
+        # modelled. Masked, EVEX.b (SAE with a
+        # register src2), W=0 (vreducess) and
+        # xmm16-31 forms execute natively as
+        # separate variants; EVEX.b with a
+        # memory src2, pp other than 66,
+        # m-mmmm 00/0F38, L'L=11, z without a
+        # mask, opcode 56, the P1 reserved bit
+        # clear, and a legacy prefix or REX
+        # before EVEX are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vreducesd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vreducesd", ("x", dest), operand, 8,
+                      cc=src1 | (imm8 << 4))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1521,101 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vreducesd":
+            # AVX512DQ VREDUCESD (EVEX.LIG.66.0F3A
+            # .W1 57 /r ib, unmasked): scalar range
+            # reduction of the low f64 of src2
+            # (row.b) into dest bits 63:0; dest
+            # bits 127:64 are copied from src1
+            # (EVEX.vvvv, packed in cc below imm8).
+            # dest low = src2 minus src2 rounded
+            # to a multiple of 2^-f, where
+            # imm8[7:4] is the fraction-bit count
+            # f (0..15) and imm8[2:0] the rounding
+            # control (0 = nearest even, 1 =
+            # toward -inf, 2 = toward +inf, 3 =
+            # toward zero, 4..7 = MXCSR, modelled
+            # as the default nearest even);
+            # imm8[3] does not affect the result.
+            # The subtraction itself is rounded to
+            # f64 in the same mode, so an exact
+            # zero remainder is -0 only in
+            # toward--inf mode and +0 otherwise. A
+            # NaN is returned with SNaN quieted and
+            # sign and payload preserved; a signed
+            # infinity gives +0. Denormals are
+            # exact. Both sources are read before
+            # dest is written.
+            src1_value = self.xmm[row.cc & 15]
+            imm8 = (row.cc >> 4) & 0xFF
+            frac_bits = imm8 >> 4
+            mode = imm8 & 7
+            if mode >= 4:
+                mode = 0
+            a = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            sign = -1 if a >> 63 else 1
+            exp = (a >> 52) & 0x7FF
+            frac = a & 0xFFFFFFFFFFFFF
+            if exp == 0x7FF and frac:
+                low = a | 0x8000000000000
+            elif exp == 0x7FF:
+                low = 0
+            else:
+                if exp == 0:
+                    sig, e2 = frac, -1074
+                else:
+                    sig, e2 = frac | 0x10000000000000, exp - 1075
+                shift = -(e2 + frac_bits)
+                if shift <= 0:
+                    k = sign * (sig << -shift)
+                else:
+                    q = sig >> shift
+                    rem = sig & ((1 << shift) - 1)
+                    if mode == 0:
+                        half = 1 << (shift - 1)
+                        if rem > half or (rem == half and q & 1):
+                            q += 1
+                    elif mode == 1 and sign < 0 and rem:
+                        q += 1
+                    elif mode == 2 and sign > 0 and rem:
+                        q += 1
+                    k = sign * q
+                t = min(e2, -frac_bits)
+                rem_int = (sign * sig << (e2 - t)) - (k << (-frac_bits - t))
+                if rem_int == 0:
+                    low = 0x8000000000000000 if mode == 1 else 0
+                else:
+                    rsign = 1 if rem_int < 0 else 0
+                    mag = abs(rem_int)
+                    length = mag.bit_length()
+                    e = t + length - 1
+                    if e >= -1022:
+                        drop = length - 53
+                        if drop > 0:
+                            q = mag >> drop
+                            rem = mag & ((1 << drop) - 1)
+                            up = False
+                            if mode == 0:
+                                half = 1 << (drop - 1)
+                                up = rem > half or (rem == half and q & 1)
+                            elif mode == 1:
+                                up = bool(rsign and rem)
+                            elif mode == 2:
+                                up = bool(not rsign and rem)
+                            if up:
+                                q += 1
+                                if q >> 53:
+                                    q >>= 1
+                                    e += 1
+                        else:
+                            q = mag << -drop
+                        low = ((rsign << 63) | ((e + 1023) << 52)
+                               | (q - (1 << 52)))
+                    else:
+                        low = (rsign << 63) | (mag << (t + 1074))
+            self.xmm[row.a[1]] = (src1_value
+                                  & 0xFFFFFFFFFFFFFFFF0000000000000000) | low
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
