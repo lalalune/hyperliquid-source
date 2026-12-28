@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Static #115 finite-ratio certificate; Python 3.10+ stdlib, no target execution."""
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import bisect
 import hashlib
@@ -363,7 +374,7 @@ def rounded_division(numerator, divisor):
     if an == 0:
         return sign
     n, d = an * bd, ad * bn
-    exponent = n.bit_length() - d.bit_length()
+    exponent = strict_bit_length((n)) - strict_bit_length((d))
     below_power = n < (d << exponent) if exponent >= 0 else (n << -exponent) < d
     if below_power:
         exponent -= 1
@@ -378,10 +389,10 @@ def rounded_division(numerator, divisor):
         return sign
     if unit == -1074 and quotient < (1 << 52):
         return sign | quotient
-    exponent = unit + quotient.bit_length() - 1
+    exponent = unit + strict_bit_length((quotient)) - 1
     if exponent > 1023:
         return sign | INF
-    if quotient.bit_length() == 54:
+    if strict_bit_length((quotient)) == 54:
         quotient >>= 1
     return sign | ((exponent + 1023) << 52) | (quotient & ((1 << 52) - 1))
 
