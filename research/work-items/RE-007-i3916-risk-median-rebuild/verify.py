@@ -68,7 +68,7 @@ def object_relocations(symbol):
     """Relocations of `symbol` in the post-LTO object that defines it (offsets from its start)."""
     found = []
     for obj in sorted((TARGET_DIR / "release" / "deps").glob("recon-*.rcgu.o")):
-        dump = subprocess.run(["objdump", "-dr", str(obj)], capture_output=True, text=True).stdout
+        dump = subprocess.run(["objdump", "-dr", str(obj)], capture_output=True, text=True, check=True).stdout
         m = re.search(r"^([0-9a-f]+) <%s>:\n(.*?)(?:\n\n|\Z)" % re.escape(symbol), dump, re.S | re.M)
         if not m:
             continue
