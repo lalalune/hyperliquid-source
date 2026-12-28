@@ -313,12 +313,12 @@ def main():
                           "vectors_sha256": hashlib.sha256(text.encode()).hexdigest()}}
     out = json.dumps(records, indent=1, sort_keys=True) + "\n"
     if args.check:
-        require(TSV.read_text() == text, "vectors differ from the committed file")
-        require(RECORDS.read_text() == out, "records differ from the committed file")
+        require(TSV.read_text(encoding="utf-8") == text, "vectors differ from the committed file")
+        require(RECORDS.read_text(encoding="utf-8") == out, "records differ from the committed file")
         print("verify: committed vectors and records reproduced")
     else:
-        TSV.write_text(text)
-        RECORDS.write_text(out)
+        TSV.write_text(text, encoding="utf-8")
+        RECORDS.write_text(out, encoding="utf-8")
     print(json.dumps(records["replay"], indent=1, sort_keys=True))
 
 
