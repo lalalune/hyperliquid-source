@@ -22,7 +22,7 @@ def prepare(cache, work, fetch):
     names = set('byteorder subtle-ng digest rand_core zeroize generic-array typenum '
                 'version_check getrandom libc cfg-if wasi'.split()) | {CURVE}
     pins = {'digest': '0.9.0', 'rand_core': '0.6.4', 'getrandom': '0.2.17'}
-    for r in tomllib.loads(LOCK.read_text())['package']:
+    for r in tomllib.loads(LOCK.read_text(encoding="utf-8"))['package']:
         name, version = r['name'], r['version']
         if name not in names or pins.get(name, version) != version:
             continue
@@ -36,7 +36,7 @@ def prepare(cache, work, fetch):
         with tarfile.open(fileobj=BytesIO(data)) as archive:
             archive.extractall(source, filter='data')
         (source / path.stem / '.cargo-checksum.json').write_text(
-            json.dumps(dict(package=r['checksum'], files={})))
+            json.dumps(dict(package=r['checksum'], files={})), encoding="utf-8")
         names.remove(name)
     check(not names, 'missing pins')
     (work / 'src').mkdir()
@@ -50,7 +50,7 @@ edition="2021"
 curve25519-dalek-ng="=4.1.1"
 [profile.release]
 overflow-checks=true
-""")
+""", encoding="utf-8")
 
 
 def role(name):
