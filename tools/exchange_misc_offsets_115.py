@@ -25,6 +25,31 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item
@@ -269,7 +294,7 @@ def bind(data, fdes):
     for fn, va, rule, label in PANIC_SITES:
         if frame(fdes, va) != fn:
             raise ValueError(f'panic site {va:#x} moved')
-        sites.append({'function': hex(fn), 'stop_byte_instruction': hex(va), 'site': label, 'arms_on': rule,
+        sites.append({'function': _hex_strict(fn), 'stop_byte_instruction': _hex_strict(va), 'site': label, 'arms_on': rule,
                       'arms_for_byte': {str(b): arm(rule, b) for b in (0, 1, 2)}})
 
     return {
@@ -277,15 +302,15 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'visitor': hex(VISITOR),
-        'output': {'stack_buffer': f'rsp+{OUTPUT_BASE:#x}', 'size': '0xf8', 'copy': hex(OUTPUT_COPY[1]),
+        'visitor': _hex_strict(VISITOR),
+        'output': {'stack_buffer': f'rsp+{OUTPUT_BASE:#x}', 'size': '0xf8', 'copy': _hex_strict(OUTPUT_COPY[1]),
                    'box_base_layout_A': '+0x3908'},
-        'fields': [{'index': i, 'name': f[0], 'case': hex(f[1]),
-                    'decoder': hex(f[2]) if f[2] else f'slot {MTPT_SLOT_CALL[1]:#x}',
-                    'struct_offset': hex(f[3]), 'size': hex(f[4]), 'box_offset_A': hex(0x3908 + f[3]),
+        'fields': [{'index': i, 'name': f[0], 'case': _hex_strict(f[1]),
+                    'decoder': _hex_strict(f[2]) if f[2] else f'slot {MTPT_SLOT_CALL[1]:#x}',
+                    'struct_offset': _hex_strict(f[3]), 'size': _hex_strict(f[4]), 'box_offset_A': _hex_strict(0x3908 + f[3]),
                     'type_hint': f[5], 'default_when_absent': f[6]}
                    for i, f in sorted(FIELDS.items())],
-        'field_i': {'decoder': hex(I_DECODER), 'nil': 'msgpack 0xc0 -> byte 2 (0x47923bf, 0x47923c3)',
+        'field_i': {'decoder': _hex_strict(I_DECODER), 'nil': 'msgpack 0xc0 -> byte 2 (0x47923bf, 0x47923c3)',
                     'height': 'struct +0xa0 (box +0x39a8)', 'byte': 'struct +0xa8 (box +0x39b0)'},
         'panic_sites': sites,
         'gates_changed': False,
