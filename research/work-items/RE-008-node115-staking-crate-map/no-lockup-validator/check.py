@@ -51,9 +51,9 @@ assert edge(0x3c35189)==0x3c35492
 assert edge(0x3c3548c)==0x3c355d2
 assert all(edge(a)==0x3c3512b for a in (0x3c354b6,0x3c35563,0x3c3558e,0x3c3559b))
 assert edge(0x3c381ff)==edge(0x3c38279)==0x3c37b80
-before=Path(__file__).with_name("before.tsv").read_text()
+before=Path(__file__).with_name("before.tsv").read_text(encoding="utf-8")
 data=run(out/"driver")
-(out/"after.tsv").write_text(data)
+(out/"after.tsv").write_text(data, encoding="utf-8")
 changed=[]
 counts={}
 for m,(old,new) in enumerate(zip(before.splitlines(),data.splitlines(),strict=True)):
@@ -84,7 +84,7 @@ for name,start,end in [("handle_token_delegate_at",0x2c68bb0,0x2c68e80),
         assert len(code)==int(size,16)!=len(target)
         reloc=run("objdump","-r","-j",section,obj).strip().splitlines()[4:]
         if label=="first":
-            (out/(name+".hex")).write_text(code.hex()+"\n")
+            (out/(name+".hex")).write_text(code.hex()+"\n", encoding="utf-8")
             bodies.append(dict(start=hex(start),end=hex(end),file=name+".hex",source_offset=0,
                 source_size=len(code),source_body_sha256=sha(code),target_body_sha256=sha(target),
                 target_size=len(target),relocations=reloc,comparison_mode="extent-mismatch"))
@@ -92,5 +92,5 @@ for name,start,end in [("handle_token_delegate_at",0x2c68bb0,0x2c68e80),
             assert sha(code)==bodies[-1]["source_body_sha256"] and reloc==bodies[-1]["relocations"]
 report=dict(artifact_sha256=digest,builds=2,bodies=bodies,cases=sum(counts.values()),counts=counts,
             corrected=changed,controls=len(pins),output_sha256=sha(data.encode()))
-(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n", encoding="utf-8")
 print(counts,len(changed),len(pins))
