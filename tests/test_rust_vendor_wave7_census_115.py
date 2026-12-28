@@ -30,6 +30,8 @@ class RustVendorWave7Census115Tests(unittest.TestCase):
 
     def test_packet_verifies_and_manifest_sha256(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-rust-vendor-wave7-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'w7_evm_alloy_revm_crypto/Cargo.lock', 'w7_evm_alloy_revm_crypto/Cargo.toml', 'w7_evm_alloy_revm_crypto/src/main.rs', 'w7_serde_json_rmp_exact/Cargo.lock', 'w7_serde_json_rmp_exact/Cargo.toml', 'w7_serde_json_rmp_exact/src/main.rs', 'w7_stdlib_sort_btree_deque/Cargo.lock', 'w7_stdlib_sort_btree_deque/Cargo.toml', 'w7_stdlib_sort_btree_deque/src/main.rs', 'w7_tokio_tower_openssl_net/Cargo.lock', 'w7_tokio_tower_openssl_net/Cargo.toml', 'w7_tokio_tower_openssl_net/src/main.rs', 'w7e_btree_sort_grid2/Cargo.lock', 'w7e_btree_sort_grid2/Cargo.toml', 'w7e_btree_sort_grid2/src/main.rs', 'w7f_std_once_tls_hash_vec/Cargo.lock', 'w7f_std_once_tls_hash_vec/Cargo.toml', 'w7f_std_once_tls_hash_vec/src/main.rs'])
         entries = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
         self.assertGreaterEqual(len(entries), 23)
         for digest, rel in entries:
