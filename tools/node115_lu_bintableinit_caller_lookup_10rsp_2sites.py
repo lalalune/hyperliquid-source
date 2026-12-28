@@ -741,7 +741,7 @@ def main(argv=()):
     check("canary at 0x198 rsp",
           "0x198(%rsp)" in by_addr[0x63D61CC])
     check("canary check sub fs",
-          "sub" in by_addr[0x63D62AD] and "%fs:0x28" in by_addr[0x63D62AD])
+          "sub" in by_addr[0x63D62AD] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x63D62AD]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x63D62B6 and t == 0x63D6570 for a, t in jmps))
 
@@ -752,11 +752,11 @@ def main(argv=()):
     check("key helper r8 zeroed",
           "xor" in by_addr[0x63D61A2] and "%r8d,%r8d" in by_addr[0x63D61A2])
     check("index table lea 0x65096c0",
-          "lea" in by_addr[0x63D61BC] and "65096c0" in by_addr[0x63D61BC])
+          "lea" in by_addr[0x63D61BC] and (re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", by_addr[0x63D61BC]) is not None))
     check("threshold table lea 0x67277c0",
-          "lea" in by_addr[0x63D61DA] and "67277c0" in by_addr[0x63D61DA])
+          "lea" in by_addr[0x63D61DA] and (re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", by_addr[0x63D61DA]) is not None))
     check("node table lea 0x6727a00",
-          "lea" in by_addr[0x63D6241] and "6727a00" in by_addr[0x63D6241])
+          "lea" in by_addr[0x63D6241] and (re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", by_addr[0x63D6241]) is not None))
     check("no 0x6713606 reference",
           "6713606" not in obj)
     check("scan1 slot0 compare",
@@ -774,9 +774,9 @@ def main(argv=()):
     check("scan2 slot3 reversed compare",
           "cmp" in by_addr[0x63D64EC] and "0x130(%rdx)" in by_addr[0x63D64EC])
     check("lu-miss1 lea 0x6511a00",
-          "lea" in by_addr[0x63D64B3] and "6511a00" in by_addr[0x63D64B3])
+          "lea" in by_addr[0x63D64B3] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x63D64B3]) is not None))
     check("lu-miss2 lea 0x6511a00",
-          "lea" in by_addr[0x63D6550] and "6511a00" in by_addr[0x63D6550])
+          "lea" in by_addr[0x63D6550] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x63D6550]) is not None))
 
     # rela counts through the validated sections() reader.
     secs = sections(node)
