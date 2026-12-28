@@ -9,7 +9,7 @@ here=Path(__file__).resolve().parent
 with contextlib.redirect_stdout(io.StringIO()) as log:
     prior=runpy.run_path(str(here.parent/'i3928-profile-membership/check.py'))
 lines=log.getvalue().splitlines()
-assert lines[5:]==(here.parent/'i3928-profile-membership/offline.log').read_text().splitlines()[5:]
+assert lines[5:]==(here.parent/'i3928-profile-membership/offline.log').read_text(encoding="utf-8").splitlines()[5:]
 print(*lines[:5],lines[-1],sep='\n')
 from check import base,entry,pair,x,image,dump,sha256,source
 for f in [source.parent/'profiles/vote'/p for p in ['store.rs','store/submit.rs','store/acquire.rs']]+[here/'probe.rs']:
