@@ -66,15 +66,15 @@ def target(cfg, va):
 
 def drop_replaced(ids):
     """Remove superseded windows from the registry index and its shards; return the removed rows."""
-    removed = []; reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text())
+    removed = []; reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text(encoding="utf-8"))
     keep = [w for w in d.get("windows", []) if w["id"] not in ids]; removed += [w for w in d.get("windows", []) if w["id"] in ids]
     if len(keep) != len(d.get("windows", [])):
-        d["windows"] = keep; reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+        d["windows"] = keep; reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     for sh in d["shards"]:
-        p = ROOT / sh; doc = json.loads(p.read_text()); ws = doc.get("windows", [])
+        p = ROOT / sh; doc = json.loads(p.read_text(encoding="utf-8")); ws = doc.get("windows", [])
         if any(w["id"] in ids for w in ws):
             removed += [w for w in ws if w["id"] in ids]; doc["windows"] = [w for w in ws if w["id"] not in ids]
-            p.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")
+            p.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     return removed
 
 
@@ -111,7 +111,7 @@ def write(packet, cfg, objects, libs):
     need(rows, "no function matched")
     need({r["start"] for r in rows} == starts, "targets not matched: %s" % [hex(x) for x in sorted(starts - {r["start"] for r in rows})])
     (packet / "bodies.bin").write_bytes(blob)
-    (packet / "records.json").write_text(json.dumps(dict(target_sha256=TARGET, captured_binary_executed=False, records=rows), indent=1) + "\n")
+    (packet / "records.json").write_text(json.dumps(dict(target_sha256=TARGET, captured_binary_executed=False, records=rows), indent=1) + "\n", encoding="utf-8")
     rel = packet.relative_to(ROOT).as_posix(); wins = []
     for i, r in enumerate(rows):
         n = r["end"] - r["start"]
@@ -127,18 +127,18 @@ def write(packet, cfg, objects, libs):
             w["relocations"] = dict(path=rel + "/records.json", pointer=["records", i, "relocations"])
         wins.append(w)
     gone = drop_replaced(replaced); need({w["id"] for w in gone} == replaced, "replaced windows not removed")
-    shard = ROOT / cfg["shard"]; shard.write_text(json.dumps(dict(schema_version=1, windows=wins), separators=(",", ":")) + "\n")
-    reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text())
+    shard = ROOT / cfg["shard"]; shard.write_text(json.dumps(dict(schema_version=1, windows=wins), separators=(",", ":")) + "\n", encoding="utf-8")
+    reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text(encoding="utf-8"))
     if cfg["shard"] not in d["shards"]:
         d["shards"].append(cfg["shard"])
     for f in ("bodies.bin", "records.json"):
         d["evidence_sha256"][rel + "/" + f] = sha((packet / f).read_bytes())
-    reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+    reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print("wrote", len(rows), "windows; superseded", len(gone), "; matched but not taken:", [hex(x) for x in skipped])
 
 
 def rebuild(packet, objects):
-    doc = json.loads((packet / "records.json").read_text()); blob = (packet / "bodies.bin").read_bytes()
+    doc = json.loads((packet / "records.json").read_text(encoding="utf-8")); blob = (packet / "bodies.bin").read_bytes()
     have = {sha(b) for ob in members(objects) for _, _, b, _ in ob.funcs()}
     want = {r["source_body_sha256"] for r in doc["records"]}
     need(want <= have, "%d compiled bodies not reproduced" % len(want - have))
@@ -148,7 +148,7 @@ def rebuild(packet, objects):
 
 def check(packet, cfg):
     node = Node(); need(sha(node.d) == TARGET, "target digest")
-    doc = json.loads((packet / "records.json").read_text()); blob = (packet / "bodies.bin").read_bytes()
+    doc = json.loads((packet / "records.json").read_text(encoding="utf-8")); blob = (packet / "bodies.bin").read_bytes()
     rel = packet.relative_to(ROOT).as_posix(); reg = load_registry(ROOT); win = {w["id"]: w for w in reg["windows"]}
     total = raw = fields = flips = replaced_n = prior_bad = 0; kinds = collections.Counter(); groups = collections.Counter(); bytes_ = collections.Counter()
     for f in ("bodies.bin", "records.json"):
@@ -196,7 +196,7 @@ def main():
     for f in ("write", "rebuild", "check"):
         ap.add_argument("--" + f, action="store_true")
     ap.add_argument("--objects"); ap.add_argument("--lib", action="append", default=[]); a = ap.parse_args()
-    packet = Path(a.packet).resolve(); cfg = json.loads((packet / "packet.json").read_text())
+    packet = Path(a.packet).resolve(); cfg = json.loads((packet / "packet.json").read_text(encoding="utf-8"))
     if a.write:
         write(packet, cfg, a.objects, a.lib)
     if a.rebuild:
