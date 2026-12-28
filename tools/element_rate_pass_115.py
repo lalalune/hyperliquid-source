@@ -89,7 +89,10 @@ def _exact_int(value, field):
 
 
 def _u64(value, field="value"):
-    return _exact_int(value, field) & MASK64
+    value = _exact_int(value, field)
+    if not 0 <= value <= MASK64:
+        raise ElementRatePassError("%s is outside the unsigned 64-bit range" % field)
+    return value
 
 
 def _signed32(value, field="count"):
