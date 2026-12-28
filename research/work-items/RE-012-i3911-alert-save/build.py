@@ -14,7 +14,7 @@ from rebuild import READER, SRC
 def build(work, level, early, late=False):
     out = work / (('late' if late else 'early' if early else 'derive') + str(level))
     out.mkdir()
-    reader, source = READER.read_text(), SRC.read_text()
+    reader, source = READER.read_text(encoding="utf-8"), SRC.read_text(encoding="utf-8")
     start = source.rindex('#[inline(never)]', 0, source.index('fn savep<'))
     save = source[start:source.index('#[inline(never)]', start+1)]
     save = save.replace('    stage: impl FnOnce(&[u8], &str) -> Result<()>,\n', '')
@@ -32,18 +32,18 @@ pub fn load(path: &str) -> anyhow::Result<AlertConfig> {
     read_from_file(path)
 }
 """
-    model += reader[reader.index('pub mod ext_a'):] + (PRIOR/'roots.rs').read_text()
+    model += reader[reader.index('pub mod ext_a'):] + (PRIOR/'roots.rs').read_text(encoding="utf-8")
     if early:
         model = model.replace('Debug, Deserialize, Serialize', 'Debug, Deserialize')
-        model += (HERE/'serialize.rs').read_text()
+        model += (HERE/'serialize.rs').read_text(encoding="utf-8")
     if late:
         load = '        let threshold = self.bucket_limit_mult_threshold;\n'
         assert model.count(load) == 1 and model.count('        object.serialize_field') == 1
         model = model.replace(load, '').replace('        object.serialize_field',
                                                 load+'        object.serialize_field')
-    (out/'model.rs').write_text(model)
-    (out/'driver.rs').write_text((BASE/'driver.rs').read_text().replace(
-        'store as *const (),', 'store as *const (), named as *const (), pretty as *const (),'))
+    (out/'model.rs').write_text(model, encoding="utf-8")
+    (out/'driver.rs').write_text((BASE/'driver.rs').read_text(encoding="utf-8").replace(
+        'store as *const (),', 'store as *const (), named as *const (), pretty as *const (),'), encoding="utf-8")
     deps = work/'locked/release/deps'
     args = ['rustc', '+1.95.0', '--edition=2021', f'-Copt-level={level}', '-Coverflow-checks=yes',
             '-Ccodegen-units=8', '-L', f'dependency={deps}', '--out-dir', str(out)]
