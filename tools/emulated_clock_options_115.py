@@ -34,8 +34,9 @@ def _i32(value, name):
     # A signed 32-bit int parameter (movslq %esi,%rax at 0x6025b70).
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
-    value &= 0xFFFFFFFF
-    return value - (1 << 32) if value >= (1 << 31) else value
+    if value < -(1 << 31) or value > (1 << 31) - 1:
+        raise ValueError("%s must fit a signed 32-bit integer" % name)
+    return value
 
 
 def _u32(value, name):
