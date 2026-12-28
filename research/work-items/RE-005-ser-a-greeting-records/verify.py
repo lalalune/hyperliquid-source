@@ -207,7 +207,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
-    saved = json.loads((HERE/"records.json").read_text())
+    saved = json.loads((HERE/"records.json").read_text(encoding="utf-8"))
     verify(saved, (HERE/"bodies.bin").read_bytes(), *V["target"](), build() if args.rebuild else None)
     print(V["RUSTC"], "ThinLTO", V["SHA"])
     print("0x2cd7176 calls 0x2a01300")
