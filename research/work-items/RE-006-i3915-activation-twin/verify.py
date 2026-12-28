@@ -84,7 +84,7 @@ def main():
     ap.add_argument("--no-sweep",action="store_true"); a=ap.parse_args()
     image=x.load_image()
     require(hashlib.sha256(image.blob).hexdigest()==TARGET,"node #115")
-    vectors=av.VECTORS.read_text()
+    vectors=av.VECTORS.read_text(encoding="utf-8")
     committed=tw.blocks(vectors); cases=list(scenarios.all_scenarios())
     require(len(committed)==len(cases),"one committed block per sequence")
     md=pp.Cs(pp.CS_ARCH_X86,pp.CS_MODE_64)
@@ -131,7 +131,7 @@ def main():
     sweep=None
     if not a.no_sweep:
         # The original's sweep rows hold only probes that did not stay the same.
-        orig=json.loads((WI/"RE-006-i3915-trigger-activation/records.json").read_text())["mutations"]["swept"]["rows"]
+        orig=json.loads((WI/"RE-006-i3915-trigger-activation/records.json").read_text(encoding="utf-8"))["mutations"]["swept"]["rows"]
         rows={}; agree=0
         for at in sorted(orig,key=lambda s:int(s,16)):
             q=copy_of(int(at,16))
@@ -164,10 +164,10 @@ def main():
     if sweep is not None: records["sweep"]=sweep
     body=json.dumps(records,indent=1,sort_keys=True)+"\n"
     if a.save:
-        (HERE/"records.json").write_text(body); (HERE/"replay.log").write_text(text)
+        (HERE/"records.json").write_text(body, encoding="utf-8"); (HERE/"replay.log").write_text(text, encoding="utf-8")
     elif sweep is not None:
-        require((HERE/"records.json").read_text()==body,"record drift")
-        require((HERE/"replay.log").read_text().split("seconds")[0]==text.split("seconds")[0],"log drift")
+        require((HERE/"records.json").read_text(encoding="utf-8")==body,"record drift")
+        require((HERE/"replay.log").read_text(encoding="utf-8").split("seconds")[0]==text.split("seconds")[0],"log drift")
     print("ok")
 
 
