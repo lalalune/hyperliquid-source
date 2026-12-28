@@ -19,6 +19,31 @@ import subprocess
 import sys
 
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_DIR = os.path.join(ROOT, "research", "work-items",
@@ -131,8 +156,8 @@ def va_bytes(data, va, n):
 
 def objdump_body(start, end):
     out = subprocess.run(
-        ["objdump", "-d", "--start-address=%s" % hex(start),
-         "--stop-address=%s" % hex(end), BIN_PATH],
+        ["objdump", "-d", "--start-address=%s" % _hex_strict(start),
+         "--stop-address=%s" % _hex_strict(end), BIN_PATH],
         capture_output=True, text=True, check=True).stdout
     body = []
     started = False
@@ -229,7 +254,7 @@ def census(data):
         r_offset, r_info, r_addend = struct.unpack_from(
             "<QQq", data, rela_off + j)
         if (r_info & 0xFFFFFFFF) == 8 and r_addend in EXPECTED_CENSUS:
-            got.append((hex(r_offset), hex(r_addend)))
+            got.append((_hex_strict(r_offset), _hex_strict(r_addend)))
     return e8, e9, lea, got
 
 
