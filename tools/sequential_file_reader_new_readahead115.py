@@ -400,6 +400,12 @@ def new_readahead_sequential_file(file, readahead_size,
     ``alloc_base`` is the deterministic fake heap base for the
     new char[] allocation (the model records sizes and the
     aligned start offset, never real pointers)."""
+    if type(readahead_size) is not int or readahead_size < 0:
+        # size_t in the binary: a negative spelling is
+        # unrepresentable and must not fall into the
+        # alignment >= readahead_size move path, which would
+        # consume (null) the caller's file pointer.
+        raise ValueError("readahead_size must be a non-negative int")
     trace = []
     # 1. Gate: alignment = file->GetRequiredBufferAlignment().
     alignment_gate = file.get_required_buffer_alignment()
