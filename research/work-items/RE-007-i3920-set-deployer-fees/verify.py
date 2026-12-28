@@ -463,8 +463,8 @@ def main():
             failures.append('copy %#x differs' % entry)
     for path, want in ((ORACLE, text), (BODIES, bodies)):
         if args.write:
-            path.write_text(want)
-        elif not path.exists() or path.read_text() != want:
+            path.write_text(want, encoding="utf-8")
+        elif not path.exists() or path.read_text(encoding="utf-8") != want:
             failures.append('%s differs from the re-derived one' % path.name)
         print('%s sha256 %s' % (path.name, hashlib.sha256(want.encode()).hexdigest()))
     if failures:
