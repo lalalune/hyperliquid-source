@@ -135,7 +135,7 @@ def main():
     WORK.mkdir(parents=True,exist_ok=True)
     paths=[WORK / f'fx.{name}' for name in ('input','target','rust')]
     for i,path in enumerate(paths[:2]):
-        path.write_text(''.join(row[i]+'\n' for row in cases))
+        path.write_text(''.join(row[i]+'\n' for row in cases), encoding="utf-8")
     lib=WORK/'build'/'release'
     subprocess.run(['cargo','+1.95.0','build','--release','--offline','--locked','--manifest-path',
                     'src/exchange/Cargo.toml','--target-dir',str(lib.parent),'-j','3'],cwd=ROOT,check=True)
@@ -146,7 +146,7 @@ def main():
         subprocess.run([WORK/'fcompare'],stdin=src,stdout=out,check=True)
     samples=['line\tinput\tinterpreted\trust']
     totals=collections.Counter()
-    for i,((line,expected),got) in enumerate(zip(cases,paths[2].read_text().splitlines(),strict=True),1):
+    for i,((line,expected),got) in enumerate(zip(cases,paths[2].read_text(encoding="utf-8").splitlines(),strict=True),1):
         check(got==expected, f"line {i} expected {expected} got {got}")
         pay,saturations,user,asset,n=map(int,got.split()[:5])
         terms=list(map(int,line.split()))
@@ -169,8 +169,8 @@ def main():
     record.update(totals=totals,mismatches=0,sha256={p.name:digest(p.read_bytes()) for p in paths})
     for name,payload in [('results.json',json.dumps(record,indent=2)),('samples.tsv','\n'.join(samples))]:
         if args.save:
-            (HERE/name).write_text(payload+'\n')
-        check((HERE/name).read_text()==payload+'\n',f"{name} changed")
+            (HERE/name).write_text(payload+'\n', encoding="utf-8")
+        check((HERE/name).read_text(encoding="utf-8")==payload+'\n',f"{name} changed")
     print(dict(totals),"zero mismatches")
 
 
