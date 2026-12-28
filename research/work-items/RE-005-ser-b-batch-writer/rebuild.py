@@ -16,17 +16,17 @@ def prepare(root):
     shutil.copytree(HERE / "harness", root / "harness")
     fork = root / "src/bincode-fork"
     shutil.copytree(V["FORK"], fork / "src")
-    manifest = (V["FORK"].parent / "Cargo.toml").read_text()
+    manifest = (V["FORK"].parent / "Cargo.toml").read_text(encoding="utf-8")
     for name in tomllib.loads(manifest)["dependencies"]:
         (root / "src" / name).symlink_to(P["ROOT"] / "src" / name)
     # The production dependency uses edition 2024. The one incompatible
     # construct is in an unrelated reader. Adapt only a temporary copy.
-    (fork / "Cargo.toml").write_text(manifest.replace('edition = "2024"', 'edition = "2021"'))
+    (fork / "Cargo.toml").write_text(manifest.replace('edition = "2024"', 'edition = "2021"'), encoding="utf-8")
     reader = fork / "src/de.rs"
     old = "if let Some(remaining) = self.reader.remaining_len()\n            && remaining < len"
     new = "if self.reader.remaining_len().is_some_and(|remaining| remaining < len)"
-    require(reader.read_text().count(old) == 1, "review edition compatibility")
-    reader.write_text(reader.read_text().replace(old, new))
+    require(reader.read_text(encoding="utf-8").count(old) == 1, "review edition compatibility")
+    reader.write_text(reader.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
 
 
 def compare(deps):
