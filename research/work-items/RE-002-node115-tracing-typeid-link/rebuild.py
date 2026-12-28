@@ -42,7 +42,7 @@ def constant_pool(e, tmp):
     linker = Path(root) / "lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     words = [sha256(str(i).encode()).digest()[:16] for i in range(1024)]
     (tmp / "input.bin").write_bytes(b"".join(words)*2)
-    (tmp / "test.s").write_text('.section .rodata.cst16,"aM",@progbits,16\n.balign 16\n.incbin "input.bin"\n')
+    (tmp / "test.s").write_text('.section .rodata.cst16,"aM",@progbits,16\n.balign 16\n.incbin "input.bin"\n', encoding="utf-8")
     subprocess.run(["as", "--64", "test.s", "-o", "test.o"], cwd=tmp, check=True)
     subprocess.run([linker, "-flavor", "gnu", "-e", "0", "test.o", "-o", "test.elf"], cwd=tmp, check=True)
     with (tmp / "test.elf").open("rb") as file:
