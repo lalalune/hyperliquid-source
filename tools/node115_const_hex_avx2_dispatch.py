@@ -229,7 +229,7 @@ def generate(target: Path = TARGET, output: Path | None = None) -> dict:
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--write", action="store_true", help="regenerate records.json")
     args = parser.parse_args()
     out = ROOT / "research/work-items/RE-002-node115-const-hex-avx2-dispatch"
