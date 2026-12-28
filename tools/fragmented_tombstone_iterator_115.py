@@ -607,6 +607,11 @@ class FragmentedRangeTombstoneIterator:
     def destroy(self, delete_self=False):
         """D1 (delete_self=False) / D0 (delete_self=True). Returns the
         operation trace."""
+        # destroyed was set but never checked: a second destroy
+        # released cache_ptr/second_ptr again, decrementing their
+        # counts a second time.
+        if self.destroyed:
+            raise ValueError("iterator already destroyed")
         trace = ["reset_vtable"]
         if self.key_cache_is_heap():
             trace.append("free_key_cache_heap")
