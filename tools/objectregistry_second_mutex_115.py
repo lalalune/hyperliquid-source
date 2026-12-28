@@ -308,7 +308,12 @@ class Registry:
         # 0x61f904a; pthread_mutex_lock is only called at 0x61f8f09.
         self.names.append(name)
         self.mem.ops.append(("names-append", self.addr, name))
-        self.library_mutex.lock(owner)
+        try:
+            self.library_mutex.lock(owner)
+        except Exception:
+            self.names.pop()
+            self.mem.ops.pop()
+            raise
         try:
             self._locked_libraries_append(owner, name, library,
                                           record_name=False)
