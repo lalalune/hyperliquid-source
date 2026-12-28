@@ -194,7 +194,7 @@ def main():
     lines.append("control one byte of a revert output: rejected")
 
     def write(name, head, rows):
-        (HERE / name).write_text("\n".join([head] + ["\t".join(map(str, row)) for row in rows]) + "\n")
+        (HERE / name).write_text("\n".join([head] + ["\t".join(map(str, row)) for row in rows]) + "\n", encoding="utf-8")
     write("halt-vectors.tsv", "reason\tdetail\tcode\tmessage", halts)
     write("revert-vectors.tsv", "output\tcode\tmessage as JSON\tdata",
           [[output, code, json.dumps(message), data] for output, code, message, data in reverts])
