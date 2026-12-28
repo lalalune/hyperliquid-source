@@ -23,5 +23,5 @@ for start, end, name in (
         ["objdump", "-d", f"--start-address={start}",
          f"--stop-address={end}", str(BIN)],
         capture_output=True, text=True, check=True).stdout
-    (HERE / name).write_text(text)
+    (HERE / name).write_text(text, encoding="utf-8")
     print(f"wrote {name} ({len(text.splitlines())} lines)")
