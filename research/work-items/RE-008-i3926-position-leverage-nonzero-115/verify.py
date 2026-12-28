@@ -180,12 +180,12 @@ def main():
     out.append("mutations %d/%d detected" % (detected, len(BRANCHES)))
     text = "\n".join(out) + "\n"
     if "--save" in sys.argv:
-        (HERE / "offline.log").write_text(text)
+        (HERE / "offline.log").write_text(text, encoding="utf-8")
         records = {"target_sha256": hashlib.sha256(image.blob).hexdigest(), "decoders": {"rmp": hex(RMP), "json": hex(JSON)},
                    "integer_readers": {"rmp": hex(RMP_INT), "json": hex(JSON_INT)}, "expected_vtable": hex(EXPECTED),
                    "vectors": len(rows), "accepted": accepted, "refused": refused,
                    "mutations": [hex(v) for v in BRANCHES]}
-        (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n", encoding="utf-8")
     sys.stdout.write(text)
 
 
