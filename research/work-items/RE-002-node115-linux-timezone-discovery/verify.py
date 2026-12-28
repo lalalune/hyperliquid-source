@@ -105,7 +105,7 @@ def probe(version, archive, root):
         old = f'{call}("/etc/{name}")'
         require(source.count(old) == 1, "fixture substitution count")
         source = source.replace(old, f'{call}(std::path::Path::new(&std::env::args_os().nth(1).unwrap()).join("{name}"))')
-    (root / "platform.rs").write_text(source)
+    (root / "platform.rs").write_text(source, encoding="utf-8")
     (root / "main.rs").write_text("""
 mod platform;
 pub enum GetTimezoneError { FailedParsingString, IoError(std::io::Error), OsError }
@@ -118,7 +118,7 @@ fn main() {
         Err(_) => std::process::exit(3),
     }
 }
-""")
+""", encoding="utf-8")
     exe = root / "oracle"
     subprocess.run(["rustup", "run", "1.95.0", "rustc", "--edition=2021", str(root / "main.rs"), "-o", str(exe)], check=True)
     results = {}
@@ -130,7 +130,7 @@ fn main() {
         if timezone is not None:
             (folder / "timezone").write_bytes(timezone if isinstance(timezone, bytes) else timezone.encode())
         if config is not None:
-            (folder / "config/system").write_text(config)
+            (folder / "config/system").write_text(config, encoding="utf-8")
         if version == "0.1.51":
             if case in PREFIXES[2:]:
                 expected = "Fallback"
