@@ -28,6 +28,37 @@ def target(node, i):
     return address
 
 
+def input_layout(node):
+    # Establish the input owner independently of code placement and caller count.
+    writer = decode(node, 0x28e1150, 0x28e1373)
+    name = target(node, writer[0x28e1183])
+    sequence(writer, 0x28e118f, 'mov qword ptr [rsp + 0x20], 5', 'mov qword ptr [rsp + 0x40], 0x26')
+    require(node.body(name, name + 38) == b'UnvalidatedReferenceOracleConfigChange', 'setting type')
+    sequence(writer, 0x28e115b, 'mov r14, rsi')
+    for field, key, setup, operand, call, destination in [
+        (b'm', 0x28e11a5, 0x28e11a1, 'lea r8, [r14 + 0x2a]', 0x28e11bb, 0x250fce0),
+        (b'n', 0x28e11d5, 0x28e11eb, 'mov r8, r14', 0x28e11ee, 0x2511fd0),
+        (b'r', 0x28e1202, 0x28e11fe, 'lea r8, [r14 + 0x10]', 0x28e1218, 0x2510040),
+        (b'k', 0x28e1228, 0x28e1224, 'lea r8, [r14 + 0x28]', 0x28e123e, 0x25124b0),
+        (b'c', 0x28e124e, 0x28e124a, 'add r14, 0x29', 0x28e1267, 0x25124b0),
+    ]:
+        addr = target(node, writer[key])
+        require(node.body(addr, addr + 1) == field, 'setting key')
+        sequence(writer, setup, operand)
+        sequence(writer, call, f'call {destination:#x}')
+    sequence(writer, 0x28e1264, 'mov r8, r14')
+    ins = decode(node, 0x46c83b0, 0x46c866d)
+    sequence(ins, 0x46c83c4, 'movzx eax, byte ptr [rsi + 0x2a]', 'mov byte ptr [rsp + 0xf], al',
+             'mov rbx, qword ptr [rsi + 0x10]', 'mov rcx, qword ptr [rsi + 0x18]',
+             'mov rdx, qword ptr [rsi + 0x20]', 'mov r15, qword ptr [rsi]',
+             'movzx r12d, byte ptr [rsi + 0x28]', 'movzx r13d, byte ptr [rsi + 0x29]')
+    sequence(ins, 0x46c840c, 'mov qword ptr [r14 + 8], r15', 'mov qword ptr [r14 + 0x10], rbp',
+             'mov qword ptr [r14 + 0x18], rax', 'movsd qword ptr [r14 + 0x20], xmm1',
+             'mov byte ptr [r14 + 0x28], r12b', 'mov byte ptr [r14 + 0x29], r13b',
+             'movzx eax, byte ptr [rsp + 0xf]', 'mov byte ptr [r14 + 0x2a], al')
+    print('0x28e1150 -> 0x46c83b0 input m@42 n@0 r@16 k@40 c@41, result payload at +8')
+
+
 def helpers(node):
     require(selector(node, 0x5fc954) == 0x28eea5f, 'TT serializer')
     ins = decode(node, 0x28ebdf0, node.ends[0x28ebdf0])
@@ -182,6 +213,7 @@ def main():
     node = close.Node()
     require(hashlib.sha256(node.data).hexdigest() == SHA, 'node115')
     print(SHA, 'Capstone', cs.__version__)
+    input_layout(node)
     helpers(node)
     for executor, expected in zip(EXECUTORS, (0x28d0b02, 0x539007f, 0x539ae9f)):
         lo, hi, table = executor[:3]

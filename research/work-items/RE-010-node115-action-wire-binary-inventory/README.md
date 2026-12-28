@@ -9,6 +9,32 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
+## TT wire setting validation at 4e06c9d011a for #3912
+
+The [layout check](../RE-010-i3912-global-reference-oracle-115/paths.py)
+compares the named writer 0x28e1150 with the input reads at 0x46c83b0.
+The writer passes UnvalidatedReferenceOracleConfigChange and all five
+keys. Offsets in bytes are m 42, n 0, r 16, k 40 and c 41. The conversion
+reads that entire 48-byte record including the owned text representation,
+checks n and r and passes the three remaining fields through. Its output
+after the result tag is a different 40-byte record with an optional
+double. The [consumer](../RE-010-node115-vote-reference-oracle-changes/)
+belongs to risk.
+
+The input type is a [vote payload](../RE-001-node115-function-owners/slice1-type-settlements.tsv).
+Under [R1 and R4](../RE-001-node115-ownership-rules/rules.md), attribute
+the validation to action-wire with probable confidence. The symbol and
+method name remain unknown. The older R7 entry in effects.tsv lacked
+the field comparison. The three callers alone would be insufficient.
+The [nine conversion sites](../RE-010-i3912-global-reference-oracle-115/)
+all operate on TT. No registry owner is changed.
+
+The [replay](offline.log) now counts **5,910 functions** covering
+9,170,854 bytes. 5,903 remain equal after placement. Including this
+701-byte function brings [unmatched bodies](to-match.tsv) to seven
+covering 138,596 bytes. 317 decisions remain open, 66 without a window.
+No progress gate changes. Earlier results follow.
+
 ## Buffered JSON order IDs for #3912
 
 The [JSON OidOrCloid comparison](../RE-010-i3912-oid-or-cloid-json-115/README.md)
