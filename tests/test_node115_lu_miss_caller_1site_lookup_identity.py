@@ -292,6 +292,7 @@ class IdentityTest(unittest.TestCase):
         man = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8")
         entries = walk._manifest_entries(man)
         self.assertEqual(len(entries), 5)
+        self.assertEqual(sorted(name for _digest, name in entries), ['EVIDENCE.md', 'README.md', 'lu_miss_caller_1site_lookup.hex', 'lu_miss_caller_1site_lookup.objdump.txt', 'records.json'])
         for digest, name in entries:
             self.assertEqual(
                 hashlib.sha256((PACKET / name).read_bytes()).hexdigest(),
