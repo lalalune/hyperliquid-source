@@ -407,7 +407,7 @@ def native_cfg(asm, start, end):
     """Basic CFG of the caller from native GNU decoding (direct edges only)."""
     rows = []
     for line in asm.splitlines():
-        m = re.match(r'^\s*([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$', line)
+        m = re.fullmatch(r'^\s*([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$', line)
         if m:
             rows.append((int(m[1], 16), m[2].strip()))
     addrs = [a for a, _ in rows]
