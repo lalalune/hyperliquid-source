@@ -85,6 +85,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -358,7 +377,7 @@ def relocations(data):
     for name in ('.rela.dyn', '.rela.plt'):
         sec = secs[name]
         for i in range(sec['size'] // 24):
-            off, info, add = struct.unpack_from(
+            off, info, add = _unpack_from_strict(
                 '<QQq', data, sec['offset'] + i * 24)
             out[off] = (info & 0xFFFFFFFF, info >> 32, add)
     dsym = secs['.dynsym']
@@ -366,7 +385,7 @@ def relocations(data):
 
     def sym_name(idx):
         off = dsym['offset'] + idx * 24
-        noff = struct.unpack_from('<I', data, off)[0]
+        noff = _unpack_from_strict('<I', data, off)[0]
         begin = dstr['offset'] + noff
         return data[begin:data.find(b'\0', begin)].decode()
 
@@ -550,7 +569,7 @@ def init_arrays(data):
         entries = []
         for i in range(sec['size'] // 8):
             va = sec['address'] + i * 8
-            raw = struct.unpack_from(
+            raw = _unpack_from_strict(
                 '<Q', data, sec['offset'] + i * 8)[0]
             if va in relocs and relocs[va][0] == 8:
                 raw = relocs[va][2]
@@ -629,7 +648,7 @@ def decode_table(data, base, count):
     raw = read(base, data, count * 4)
     out = []
     for i in range(count):
-        off = struct.unpack_from('<i', raw, i * 4)[0]
+        off = _unpack_from_strict('<i', raw, i * 4)[0]
         out.append(hex(base + off))
     return out
 
