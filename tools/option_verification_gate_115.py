@@ -109,6 +109,11 @@ VERIFICATION_4_NAMES = _pin(VERIFICATION_4_NAMES)
 VERIFICATION_5_NAMES = _pin(VERIFICATION_5_NAMES)
 VERIFICATION_123_NAMES = _pin(VERIFICATION_123_NAMES)
 
+# Private pinned copy: rebinding the public DISTRIBUTION name
+# must not rewrite the counts verification_counts reports
+# (the _pin above only stops in-place mutation).
+_DISTRIBUTION_PINNED = DISTRIBUTION
+
 STATUS_OK = 0
 STATUS_NOT_SUPPORTED = 3
 STATUS_INVALID_ARGUMENT = 4
@@ -196,4 +201,4 @@ def verification_counts(part):
     # crashed raw (KeyError/TypeError) instead of refusing.
     if part not in ("dboptions", "cfoptions"):
         raise ValueError("part must be 'dboptions' or 'cfoptions'")
-    return dict(DISTRIBUTION[part]["counts"])
+    return dict(_DISTRIBUTION_PINNED[part]["counts"])
