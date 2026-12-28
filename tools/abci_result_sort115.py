@@ -13,6 +13,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -269,7 +289,7 @@ def read_va(data, secs, va, size):
 
 def check_window(data, secs, va, expected_hex):
     _require_fields('read_va')
-    expected = bytes.fromhex(expected_hex)
+    expected = _fromhex_strict(expected_hex)
     if read_va(data, secs, va, len(expected)) != expected:
         raise ValueError('selected byte window mismatch at ' + hex(va))
 
@@ -374,7 +394,7 @@ def decode_transfer(data, secs, va, opcode):
     _require_fields('read_va', 'struct')
     if type(va) is not int:
         raise ValueError('transfer address must be exact')
-    op = bytes.fromhex(opcode)
+    op = _fromhex_strict(opcode)
     if opcode in ('e8', 'e9'):
         length, disp_at, disp_fmt = 5, 1, '<i'
     elif opcode == 'ff15' or opcode.startswith('488d'):
@@ -751,8 +771,8 @@ def produce(data):
     outputs['windows.tsv'] = as_tsv(
         ['ownership', 'role', 'va', 'file_offset', 'length', 'raw_hex'],
         [['context' if role.startswith('context_') else 'new', role, hex(va),
-          hex(mapped_offset(data, secs, va, len(bytes.fromhex(raw)))), len(bytes.fromhex(raw)),
-          read_va(data, secs, va, len(bytes.fromhex(raw))).hex()]
+          hex(mapped_offset(data, secs, va, len(_fromhex_strict(raw)))), len(_fromhex_strict(raw)),
+          read_va(data, secs, va, len(_fromhex_strict(raw))).hex()]
          for role, va, raw in WINDOWS])
     outputs['transfers.tsv'] = as_tsv(
         ['ownership', 'role', 'va', 'file_offset', 'opcode', 'raw_hex', 'target_kind', 'target_va'],
