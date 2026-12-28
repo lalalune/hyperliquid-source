@@ -119,13 +119,13 @@ def main():
     a = ap.parse_args()
     if a.write:
         c, pool = build_census(a.objdirs)
-        (HERE / 'census.json').write_text(json.dumps(c, indent=1) + '\n')
+        (HERE / 'census.json').write_text(json.dumps(c, indent=1) + '\n', encoding="utf-8")
         (HERE / 'bodies.bin').write_bytes(pool)
-        SHARD.write_text(json.dumps(shard(c), separators=(',', ':')) + '\n')
-    c = json.loads((HERE / 'census.json').read_text())
+        SHARD.write_text(json.dumps(shard(c), separators=(',', ':')) + '\n', encoding="utf-8")
+    c = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     pool = (HERE / 'bodies.bin').read_bytes()
     byte_progress.require(hashlib.sha256(pool).hexdigest() == c['bodies_sha256'], 'bodies drift')
-    byte_progress.require(json.loads(SHARD.read_text()) == shard(c), 'shard drift')
+    byte_progress.require(json.loads(SHARD.read_text(encoding="utf-8")) == shard(c), 'shard drift')
     t = census.Target()
     for w in c['windows']:
         body = pool[w['offset']:w['offset'] + w['length']]
