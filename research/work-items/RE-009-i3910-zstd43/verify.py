@@ -19,7 +19,7 @@ def pin_sources():
     require(len(pairs) == 23, 'source count')
     for expected, name in pairs:
         require(digest(Path(name).read_bytes()) == expected, name)
-    log = (ROOT / 'RE-009-i3910-option-audit/native.log').read_text().splitlines()
+    log = (ROOT / 'RE-009-i3910-option-audit/native.log').read_text(encoding="utf-8").splitlines()
     for family in ('Exchange', 'Rpc', 'EvmState'):
         require(f'persisted {family} only=default mode=snappy bottom=inherit '
                 'per-level=omitted wal=off stats=false' in log, 'option audit')
@@ -37,14 +37,14 @@ def check_logs(source_pairs):
     for expected, name in source_pairs[:7]:
         require(f'{expected}  {Path(name).relative_to(VENDOR)}' in log, 'native source ' + name)
     require(f'{digest((PRIOR / "reference.cc").read_bytes())}  reference.cc' in log, 'SST generator')
-    archives = [x for x in (PRIOR / 'native.log').read_text().splitlines() if x.endswith('.a')]
+    archives = [x for x in (PRIOR / 'native.log').read_text(encoding="utf-8").splitlines() if x.endswith('.a')]
     require(len(archives) == 6 and all(x in log for x in archives), 'dependency archive agreement')
     objects = json.loads((HERE / 'objects.json').read_bytes())
     for k, v in objects.items():
         prefixes = ('pinned-', 'current-') if v['unit'] == 'format' else ('',)
         for prefix in prefixes:
             require(f"{v['sha256']}  {prefix}{k}.bin" in log, 'prelink ' + k)
-    replay = (HERE / 'logs/replay.log').read_text().splitlines()
+    replay = (HERE / 'logs/replay.log').read_text(encoding="utf-8").splitlines()
     require(len(replay) == 14 and replay[1:3] ==
             [PAIRED + '  ' + k + '.log' for k in ('final', 'rerun')], 'fresh repeat')
     for version in ('pinned', 'current'):
