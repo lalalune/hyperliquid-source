@@ -66,8 +66,8 @@ def main():
     require(version=="rustc 1.95.0 (59807616e 2026-04-14)","compiler version")
     blob=(ROOT/"artifacts/node/115/hl-node").read_bytes(); require(sha(blob)==common.SHA,"target identity")
     im=Image(blob)
-    seeds=json.loads((ROOT/"research/catalogue/seed-candidates.json").read_text()); require(seeds["binary_sha256"]==common.SHA,"seed identity")
-    prior=json.loads((P.parent/"RE-002-node115-zforks-thinlto-byte-matches/records.json").read_text())
+    seeds=json.loads((ROOT/"research/catalogue/seed-candidates.json").read_text(encoding="utf-8")); require(seeds["binary_sha256"]==common.SHA,"seed identity")
+    prior=json.loads((P.parent/"RE-002-node115-zforks-thinlto-byte-matches/records.json").read_text(encoding="utf-8"))
     for addr in LEAVES:
         row,=[r for r in prior["records"] if r["start"]==addr]
         require(row["size"]==191 and "ChunkSize" in row["symbol"],"catalogue lead")
@@ -170,8 +170,8 @@ def main():
     report["boundaries"]=[dict(used=u,input_length=n,capacity=18,branch="slice panic" if u>18 else "short-write panic" if n>18-u else "success",copied=None if u>18 else min(n,18-u)) for u,n in [(0,0),(0,18),(0,19),(17,1),(17,2),(18,0),(18,1),(19,0),(255,0)]]
     report["controls"]=dict(unmasked_mutations=controls,extent_mutations=2,swapped_owners=2,compiled_capacity_rejections=2,swapped_vtable_rejections=11)
     encoded=json.dumps(report,indent=2)+"\n"
-    if "--record" in sys.argv: (P/"observations.json").write_text(encoded)
-    else: require(json.loads((P/"observations.json").read_text())==report,"replay drift")
+    if "--record" in sys.argv: (P/"observations.json").write_text(encoded, encoding="utf-8")
+    else: require(json.loads((P/"observations.json").read_text(encoding="utf-8"))==report,"replay drift")
     print("target",common.SHA)
     print("two fresh positive builds equal",sha(pos))
     print("complete FDEs: 2; each 191 bytes, 139 non-relocation bytes equal")
