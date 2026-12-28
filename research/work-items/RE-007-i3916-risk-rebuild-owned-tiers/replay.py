@@ -70,7 +70,7 @@ def extracted(objects,needle):
 env=os.environ.copy();env['CARGO_BUILD_JOBS']='2';env['CARGO_TARGET_DIR']=str(W/'dependencies')
 cmd=['cargo','+1.95.0','build','--release','--offline','--locked','--manifest-path',str(P/'Cargo.toml')]
 r=subprocess.run(cmd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-(W/'cargo.log').write_text(r.stdout);assert r.returncode==0,r.stdout
+(W/'cargo.log').write_text(r.stdout, encoding="utf-8");assert r.returncode==0,r.stdout
 deps=W/'dependencies/release/deps'
 rlib,=deps.glob('libtikv_jemallocator-*.rlib')
 builds=[]; commands=[]
@@ -117,7 +117,7 @@ for name,start,end,needle in TARGETS:
     dump.append(f'[{name}] complete target FDE {start:#x}..{end:#x}')
     dump.extend(f'{i.address:08x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)
     decode(code,0)
-    (W/f'{name}.source.hex').write_text(code.hex()+'\n')
+    (W/f'{name}.source.hex').write_text(code.hex()+'\n', encoding="utf-8")
     masks={r['offset']+j for r in rels for j in range(4)}
     same=len(code)==len(target)
     qualified=same and all(a==b or i in masks for i,(a,b) in enumerate(zip(code,target)))
@@ -163,24 +163,24 @@ mutations = [('deduction', 'deduction: self.deduction', 'deduction: 0'),
              ('metadata', 'tiers: tiers.clone(),\n            metadata,', 'tiers: tiers.clone(),\n            metadata: 0,')]
 for label, old, new in mutations:
     m=W/('mutation-'+label);m.mkdir(exist_ok=True)
-    owned=(ROOT/'src/clearinghouse/src/margin_owned.rs').read_text()
+    owned=(ROOT/'src/clearinghouse/src/margin_owned.rs').read_text(encoding="utf-8")
     assert old in owned
-    (m/'owned.rs').write_text(owned.replace(old,new))
-    resolver=(ROOT/'src/clearinghouse/src/margin_resolver.rs').read_text().replace('#[path = "margin_owned.rs"]', '#[path = "'+str(m/'owned.rs')+'"]')
-    (m/'resolver.rs').write_text(resolver)
-    probe=(P/'probe.rs').read_text().replace('../../../src/clearinghouse/src/margin_tiers.rs', str(ROOT/'src/clearinghouse/src/margin_tiers.rs')).replace('../../../src/clearinghouse/src/margin_resolver.rs',str(m/'resolver.rs')).replace('"ownership_tests.rs"','"'+str(P/'ownership_tests.rs')+'"')
-    (m/'probe.rs').write_text(probe)
+    (m/'owned.rs').write_text(owned.replace(old,new), encoding="utf-8")
+    resolver=(ROOT/'src/clearinghouse/src/margin_resolver.rs').read_text(encoding="utf-8").replace('#[path = "margin_owned.rs"]', '#[path = "'+str(m/'owned.rs')+'"]')
+    (m/'resolver.rs').write_text(resolver, encoding="utf-8")
+    probe=(P/'probe.rs').read_text(encoding="utf-8").replace('../../../src/clearinghouse/src/margin_tiers.rs', str(ROOT/'src/clearinghouse/src/margin_tiers.rs')).replace('../../../src/clearinghouse/src/margin_resolver.rs',str(m/'resolver.rs')).replace('"ownership_tests.rs"','"'+str(P/'ownership_tests.rs')+'"')
+    (m/'probe.rs').write_text(probe, encoding="utf-8")
     run(['rustc','+1.95.0','--edition=2021','--test','-C','overflow-checks=on',m/'probe.rs','-o',m/'tests'])
     fail=subprocess.run([m/'tests','ownership_tests'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     assert fail.returncode!=0 and 'FAILED' in fail.stdout, label
-    (m/'failure.log').write_text(fail.stdout)
+    (m/'failure.log').write_text(fail.stdout, encoding="utf-8")
 result=dict(target_sha256=SHA,base='2d65fbbc2',tools=dict(rustc=run(['rustc','+1.95.0','-Vv']).strip(),capstone=capstone.__version__,python=sys.version.split()[0]),commands=commands,records=records,caller=sites,source_hashes={str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in [ROOT/'src/clearinghouse/src/margin_owned.rs',ROOT/'src/clearinghouse/src/margin_resolver.rs',ROOT/'src/clearinghouse/src/margin_tiers.rs',P/'probe.rs',P/'Cargo.lock']},tests='10 passed; deduction and metadata Rust mutants rejected',controls='12 changed/truncated body controls, three decoded operand controls and two compiled Rust mutants rejected',limits=['No target execution','No identity credit for unequal complete extents','Source helper relocations listed; target calls resolved, not assumed equivalent','Allocator, panic, unwind and helper cleanup closure remains open'])
 if (P/'comparison.json').exists():
-    prior=json.loads((P/'comparison.json').read_text())
+    prior=json.loads((P/'comparison.json').read_text(encoding="utf-8"))
     for a,b in zip(result['records'],prior['records'],strict=True):
         for key in ['name','target_length','source_length','target_sha256','source_sha256','relocation_qualified']:
             assert a[key]==b[key],('record drift',key,a[key],b[key])
-(W/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
-(W/'instructions.txt').write_text('\n'.join(dump)+'\n')
+(W/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+(W/'instructions.txt').write_text('\n'.join(dump)+'\n', encoding="utf-8")
 print(json.dumps({r['name']:{k:r[k] for k in ['target_length','source_length','raw_equal','relocation_qualified','comparison']} for r in records},indent=2))
 print('PASS: digest, three full target FDEs, two fresh compiler builds, caller/callee bindings, controls, 10 reconstruction tests')
