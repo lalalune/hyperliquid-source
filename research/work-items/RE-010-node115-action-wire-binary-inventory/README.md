@@ -9,6 +9,15 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## TWAP and trailing stop selectors, #3912
+
+[Sixteen selector bodies](../RE-010-i3912-order-setting-selectors-115/)
+move from vendored crates into action-wire. Ten buffered paths and
+eight JSON calls identify 16 distinct functions, including two shared
+JSON selectors. All 10,322 bytes compare equal after placement, with
+exact unwind records. The inventory counts 6,058 matches in 6,065
+functions. Seven bodies covering 138,596 bytes remain open.
+
 ## JSON settings in VoteGlobalAction, #3912
 
 [Both 805-byte readers](../RE-010-i3912-json-settings-805-115/)

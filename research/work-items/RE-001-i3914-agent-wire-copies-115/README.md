@@ -75,3 +75,46 @@ python3 -B "$old/verify.py" --check | diff -u "$old/offline.log" -
 
 Change type is non-UI. See the [comparison log](offline.log) and the
 [Rust test](../../../src/l1-shared/tests/agent_wire_copies_115.rs).
+
+## Complete AgentTracker snapshots
+
+Follow-up to 890fa24b308 for the same #115 digest. Both pretty JSON
+entries (0x3be9d50 and 0x4d6f9c0) and both MessagePack entries
+(0x2897160 and 0x4d6fce0) serialize all five fields. Even an empty
+tracker has five empty sequences. Field names in order are
+`user_to_main_agent`, `user_to_extra_agents`, `agent_to_user`,
+`address_to_nonce_set` and `user_to_pending_agent_removals`. The
+MessagePack map flag also selects the format of the nested agent
+records. Each collection still emits ordered pairs in an array.
+
+[The interpreter replay](tracker.py) uses synthetic 72-byte map headers
+and the tracker harness's allocator and runtime hooks. It follows
+relocated slots and calls into #115 FDEs in the static interpreter.
+The [112 visited ranges](tracker-fdes.tsv) cover the writes only.
+Each pair of entry points starts with different stack and heap fill
+bytes. Input storage is checked for changes after each write.
+
+[Inputs](tracker-input.tsv) vary the populated inner collections and
+reverse map over 0, 1, 2, 15 and 16 items. They include out-of-order
+owners, empty subcollections, escaped and non-ASCII names, leap seconds,
+and a wrapped deque with unsorted values up to u64::MAX. The deque
+preserves logical order. Pending removals use address order, breaking
+ties by timestamp. These are writer fixtures, including states that
+approval rules could reject. The Rust integration test reconstructs
+the five maps and checks all [15 byte strings](tracker-output.tsv)
+from [30 writes](tracker-paths.tsv).
+
+Direct calls to 0x25e7940 and 0x57ceba0 check [six header lengths](tracker-lengths.tsv)
+through u32::MAX without allocating those collections. Replacing each
+MessagePack field count at +0x2f or +0x61 with four in interpreter
+memory changes only the record header. Rust rejects larger sequence
+lengths locally. No equivalence claim for error paths, allocator
+failures, approval policy, or complete function coverage.
+
+Run the crate test above and reproduce the [offline log](tracker.log)
+from the root with Python 3.14.10.
+
+```sh
+p=research/work-items/RE-001-i3914-agent-wire-copies-115
+python3 -B "$p/tracker.py" | diff -u "$p/tracker.log" -
+```
