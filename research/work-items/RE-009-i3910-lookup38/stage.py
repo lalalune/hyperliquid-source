@@ -16,5 +16,5 @@ parts = ['#![forbid(unsafe_code)]\nuse serde::Deserialize;\n',
          take('#[derive(Debug, Clone, Copy','pub(crate) use table::Table;'),
          take('    #[inline(never)]\n    fn encoded_input','    impl Clone'),
          take('        #[inline]\n        fn lookup<','        #[inline]\n        fn lookup_u64<'),
-         (Path(__file__).parent/'exercise.rs').read_text()]
-Path(sys.argv[1]).write_text('\n'.join(parts))
+         (Path(__file__).parent/'exercise.rs').read_text(encoding="utf-8")]
+Path(sys.argv[1]).write_text('\n'.join(parts), encoding="utf-8")
