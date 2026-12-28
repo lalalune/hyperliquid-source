@@ -14,6 +14,47 @@ This tool:
 4. proves full instruction coverage, a one-to-one name -> success-store map and
    that wrong reconstructions (mutants) are rejected.
 """
+
+
+def strict_max(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key > best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_max() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_max() extremal key is tied: {best_key!r}")
+    return best
+
+
+def strict_min(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key < best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_min() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_min() extremal key is tied: {best_key!r}")
+    return best
+
 import argparse
 import hashlib
 import json
@@ -668,7 +709,7 @@ def generate(out_dir):
         fail_targets = {}
         for length, target in rows:
             fail_targets[target] = fail_targets.get(target, 0) + 1
-        default_target = max(fail_targets, key=lambda t: (fail_targets[t], -t))
+        default_target = strict_max((fail_targets), key=(lambda t: (fail_targets[t], -t)))
         for length, target in rows:
             kind = 'unknown_variant' if target == default_target else 'compare_arm'
             table_rows.append(f'{label}\t{length}\t{target:#x}\t{kind}\t{",".join(by_len.get(length, [])) or "-"}')
