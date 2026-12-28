@@ -825,7 +825,8 @@ class Machine:
     def condition(self, code):
         # A flag poisoned to None is architecturally undefined after
         # the last instruction (PF after mul/imul/div, SF/ZF/AF after
-        # imul); a condition reading it must halt instead of
+        # imul, all six after div/idiv); a condition reading it
+        # must halt instead of
         # consuming a stale value.
         needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
                   4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
@@ -917,12 +918,18 @@ class Machine:
         op = row.op
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
             self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
-            if op in ("imul1", "imul2", "imul3"):
-                # IMUL defines only CF/OF; SF/ZF/AF are undefined
+            if op in ("mul", "imul1", "imul2", "imul3"):
+                # MUL/IMUL define only CF/OF; SF/ZF/AF are undefined
                 # (Intel SDM), so poison them instead of leaving the
                 # previous instruction's values for a later
                 # je/js/jl/setcc/cmov to read as if defined.
                 self.sf = self.zf = self.af = None
+            elif op in ("div", "idiv"):
+                # DIV/IDIV leave CF, OF, SF, ZF, AF and PF all
+                # undefined (Intel SDM); poison every flag so a
+                # later je/js/jo/jb/setcc/cmov halts instead of
+                # reading the previous instruction's stale values.
+                self.cf = self.of = self.sf = self.zf = self.af = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))

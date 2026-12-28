@@ -76,6 +76,29 @@ class ImulUndefFlags(unittest.TestCase):
             self.assertFalse(m.condition(2), mod.__name__)
             self.assertFalse(m.condition(0), mod.__name__)
 
+    def test_div_all_flags_poisoned_both(self):
+        for mod in MODULES:
+            for code in ("48f7f3",):  # div rbx (idiv shares the poison branch)
+                machine = mod.Machine(None)
+                machine.regs[mod.RAX] = 100
+                machine.regs[mod.RDX] = 0
+                machine.regs[mod.RBX] = 7
+                machine.cf = machine.of = machine.sf = True
+                machine.zf = machine.af = machine.pf = True
+                row = mod.decode(
+                    lambda va, n: bytes.fromhex(code).ljust(16, b"\x90")[:n],
+                    0x1000)
+                machine.step(row)
+                self.assertEqual(machine.regs[mod.RAX], 14, (mod.__name__, code))
+                self.assertEqual(machine.regs[mod.RDX], 2, (mod.__name__, code))
+                for flag in ("cf", "of", "sf", "zf", "af", "pf"):
+                    self.assertIsNone(getattr(machine, flag),
+                                      (mod.__name__, code, flag))
+                for cc in (0, 2, 4, 6, 8, 10, 12, 14):
+                    with self.assertRaises(mod.Halt,
+                                           msg="%s %s cc=%d" % (mod.__name__, code, cc)):
+                        machine.condition(cc)
+
 
 if __name__ == "__main__":
     unittest.main()
