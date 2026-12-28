@@ -343,7 +343,7 @@ def main():
     records_path = (root / 'research' / 'work-items' /
                     'RE-005-node115-signal-sv1-writer' / 'records.json')
     got = analyze(target.read_bytes())
-    want = json.loads(records_path.read_text())
+    want = json.loads(records_path.read_text(encoding="utf-8"))
     print(json.dumps({'matches': got == want}))
     if got != want:
         for key in want:
