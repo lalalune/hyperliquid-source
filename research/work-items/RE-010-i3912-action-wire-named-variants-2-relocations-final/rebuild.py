@@ -15,7 +15,7 @@ import renamed  # noqa: E402
 first = renamed.load("rebuild")
 engine, ROOT, REL = first.engine, first.ROOT, "research/work-items/" + HERE.name
 first.REL = REL
-RECORDS = first.RECORDS = json.loads((HERE / "bodies.json").read_text())["records"]
+RECORDS = first.RECORDS = json.loads((HERE / "bodies.json").read_text(encoding="utf-8"))["records"]
 template = next(iter(first.ROWS.values()))
 first.ROWS = {hex(r["start"]): {
     "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": r["source_offset"], "length": r["end"] - r["start"],
