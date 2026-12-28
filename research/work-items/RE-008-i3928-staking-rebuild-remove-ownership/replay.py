@@ -50,7 +50,7 @@ def rejected(fn):
  raise AssertionError('corruption survived')
 
 def main():
- inputs=json.loads((HERE/'inputs.json').read_text())
+ inputs=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
  for path,digest in inputs.items():assert sha((ROOT/path).read_bytes())==digest,path
  data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==SHA
  elf=ELFFile(io.BytesIO(data));segments=[s for s in elf.iter_segments() if s['p_type']=='PT_LOAD']
@@ -112,26 +112,26 @@ def main():
    # Same builds' tests exercise real owned payloads; only compiler-produced code runs.
    reports.append(dict(target_sha256=SHA,compiler=compiler,flags=FLAGS,records=records,xrefs=xrefs,memmove_import=dict(slot='0x64df568',kind='R_X86_64_GLOB_DAT',symbol='memmove'),controls_rejected=controls))
   assert reports[0]==reports[1]
-  folder=tmp/'mutation';folder.mkdir();original=(HERE/'candidate.rs').read_text()
+  folder=tmp/'mutation';folder.mkdir();original=(HERE/'candidate.rs').read_text(encoding="utf-8")
   for label,old,new in [('wrong-index','d.remove(i)','d.remove(0)'),('unordered-remove','d.remove(i)','d.swap_remove_back(i)')]:
    assert original.count(old)==2
-   (folder/'candidate.rs').write_text(original.replace(old,new));shutil.copyfile(HERE/'checks.rs',folder/'checks.rs')
+   (folder/'candidate.rs').write_text(original.replace(old,new), encoding="utf-8");shutil.copyfile(HERE/'checks.rs',folder/'checks.rs')
    run(['rustc','+1.95.0','--edition=2021','--test','-Copt-level=3','checks.rs','-o','checks'],folder)
    p=subprocess.run([str(folder/'checks'),'--nocapture','--test-threads=1'],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
    assert p.returncode==101,(label,p.stdout);logs.append(label+' rejected, exit 101\n'+p.stdout)
   # A different row shape must fail the complete body comparison, never trim it.
-  (folder/'candidate.rs').write_text(original.replace('pub flag: bool','pub flag: u8'))
+  (folder/'candidate.rs').write_text(original.replace('pub flag: bool','pub flag: u8'), encoding="utf-8")
   run(['rustc','+1.95.0',*FLAGS,'candidate.rs','-o','probe.o'],folder)
   altered=functions(folder/'probe.o');n=next(n for n in altered if 'remove_row48' in n)
   rejected(lambda:compare(*altered[n],read(0x4562190,218),0x4562190,names));logs.append('lost-bool-niche object rejected\n')
  result=reports[0];result['source_controls']=['wrong-index: exit 101','unordered-remove: exit 101','lost-bool-niche: rejected full function comparison']
  result['test_metrics']=next(l for l in logs[0].splitlines() if 'cases=' in l).split('cases=')[1]
- output=json.dumps(result,indent=2)+'\n';(work/'comparison.json').write_text(output)
- (work/'offline.log').write_text(json.dumps(logs,indent=2)+'\n');(work/'original.tsv').write_text('\n'.join(raw)+'\n')
+ output=json.dumps(result,indent=2)+'\n';(work/'comparison.json').write_text(output, encoding="utf-8")
+ (work/'offline.log').write_text(json.dumps(logs,indent=2)+'\n', encoding="utf-8");(work/'original.tsv').write_text('\n'.join(raw)+'\n', encoding="utf-8")
  if '--record' in sys.argv:
   for name in ['comparison.json','offline.log','original.tsv']:shutil.copyfile(work/name,HERE/name)
  else:
-  assert (HERE/'comparison.json').read_text()==output,'comparison drift'
+  assert (HERE/'comparison.json').read_text(encoding="utf-8")==output,'comparison drift'
   assert (HERE/'original.tsv').read_bytes()==(work/'original.tsv').read_bytes(),'original witness drift'
  print('PASS: four complete functions, 1850 bytes / 1770 nonrelocation bytes; 20 relocation fields; '+str(result['controls_rejected'])+' static controls; '+result['test_metrics'])
 if __name__=='__main__':main()
