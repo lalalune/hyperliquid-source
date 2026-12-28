@@ -30,6 +30,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, TARGET, direct_calls, fixed, frame, read_va
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-move-token-callers-115'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -188,7 +208,7 @@ def bind(data, fdes):
             fixed(data, va, expect)
             if not 0 < site - va <= 0x120:
                 raise ValueError(f'pin {va:#x} is not just before {site:#x}')
-            roles[role] = (va, bytes.fromhex(expect))
+            roles[role] = (va, _fromhex_strict(expect))
         r8 = decode_r8(roles['r8'][1])
         a0 = decode_arg(roles['a0'][1]) if 'a0' in roles else ('value', None)
         cls = classify(r8, a0)
