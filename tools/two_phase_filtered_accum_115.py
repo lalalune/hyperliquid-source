@@ -194,9 +194,15 @@ def scan(groups, predicate, virtual_chain, acc=None):
             # A non-matching element still never touches it.
             if not callable(virtual_chain):
                 raise ValueError("virtual_chain must be callable")
+            snapshot = dict(acc)
             accumulate(acc, elt)
+            try:
+                value = u64(virtual_chain())
+            except BaseException:
+                acc.clear()
+                acc.update(snapshot)
+                raise
             log["accumulate"].append(elt)
-            value = u64(virtual_chain())
             log["virtual"].append(value)
             if value == SENTINEL:
                 continue
