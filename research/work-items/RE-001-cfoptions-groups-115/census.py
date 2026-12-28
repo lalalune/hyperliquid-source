@@ -101,7 +101,7 @@ def main() -> None:
         s, e = enclosing(site)
         note = ANALYSED.get(site, PRIOR.get(site, "not individually analysed"))
         rows.append(f"{site:#x}\t{TARGET:#x}\t{s:#x}..{e:#x}\t{note}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     lea = {t: scan_lea(data, t) for t in LEA_TARGETS}
     assert lea[0x43FA91] == [0x6087473], f"MutableCFOptions lea sites: {lea[0x43FA91]}"
@@ -116,7 +116,7 @@ def main() -> None:
         "0x6506b20\t-\tMutableCFOptions OptionTypeInfo map, 62 entries (#4263); lea sites 0x608748a (this packet), 0x608ec34, 0x608f329 (static initializer 0x6089b50)",
         "0x6506ae0\t-\tImmutableCFOptions OptionTypeInfo map, 31 entries (#4263); lea sites 0x6087cde (this packet), 0x6090e46 (static initializer 0x6089b50)",
     ]
-    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n", encoding="utf-8")
 
     frames_out = [
         "function\tfde_start\tfde_end",
@@ -125,7 +125,7 @@ def main() -> None:
         "0x6099790\t0x6099790\t0x6099cad",
         "0x607d9f0\t0x607d9f0\t0x607dad3",
     ]
-    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
+    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n", encoding="utf-8")
     print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, frames.txt")
     for t, ss in lea.items():
         print(f"  lea {t:#x}: {[hex(s) for s in ss]}")
