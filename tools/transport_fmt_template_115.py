@@ -843,6 +843,9 @@ def call_sites(binary):
             continue
         va = t_va + p
         i = bisect.bisect_right(starts, va) - 1
+        if i < 0:
+            raise ValueError(
+                "bisect_right owner index is negative: site is before the first FDE start")
         fs, fe = extents[i]
         require(fs <= va < fe, 'call site outside every FDE')
         tmpl = None
