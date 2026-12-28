@@ -4,6 +4,37 @@
 - Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Static only.
 - Claim status: measurement. collect.py compares unwind records of objects compiled by the lane packets; nothing is registered.
 
+## Snapshot at 16fed025d6
+
+The registry now contains 838 action-dispatch windows spanning 845,203
+text bytes. Relative to the 792-window ledger it adds 52 starts, removes
+six and changes the identifier of the pending transaction check. The
+order iterator at 0x27881a0 now belongs to Foundation. Staking owns the
+720-byte handler copy at 0x55f3d50.
+
+| Verdict | Windows | Text bytes |
+| --- | ---: | ---: |
+| Equal | 760 | 752,673 |
+| Compiled-side padding | 50 | 46,535 |
+| No record | 28 | 45,995 |
+
+On this same 838-window set, the prior derivation left 53 windows without
+records. The additional comparisons resolve 25 covering 59,660 text bytes.
+Twenty are equal and five have extra alignment bytes on the compiler side.
+These are code extents associated with the records, not new code matches.
+
+The [new check](ledger.py) reads saved objects from the AD23 packets and
+the [pending transaction check](../RE-010-node115-pending-evm-tx-check/).
+It checks the pinned node digest, FDE range, both body hashes and every
+code byte outside the reported relocation fields. It compares the compiler
+frame to the node directly, including the CIE, CFA, personality, exception
+table and types. The pending check has no exception table. Its saved CFI
+omits the zero augmentation length byte, which is checked separately.
+No linker placement, new compilation or acceptance gate is claimed.
+
+[Refresh log](refresh.log) records the result. The existing offline log
+and the measurements below describe earlier snapshots.
+
 ## Method
 
 [ledger.py](ledger.py) takes every window of component action-dispatch in the registry (research/byte-windows.json and
@@ -39,7 +70,7 @@ one side only; everything else is equal. [ledger.tsv](ledger.tsv) lists every wi
 holds the totals. Without --refresh ledger.py re-derives ledger.tsv for its own window list and fails on any change;
 it reports registry windows added or removed since, without failing.
 
-## Observations ([offline.log](offline.log))
+## Earlier 792-window snapshot ([offline.log](offline.log))
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
@@ -141,7 +172,7 @@ recording-endpoints (census.json drift; it compiled no relocatable object, so on
 dispatch-high-spot-send-drop. The objects they compiled before failing are used as they are; the survey binds them by
 body equality only, so a failed packet check cannot make a record equal.
 
-## Inference and next step
+## Inference at the earlier snapshot
 
 The registered-window set is smaller in scope than the complete handler and dependency graph.
 [padding.py](padding.py) (offline.log) reads the node FDE of each of the 42 padding windows: none of them has the

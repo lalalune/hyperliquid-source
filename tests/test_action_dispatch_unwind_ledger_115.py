@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import runpy
 import subprocess
 import sys
 import unittest
@@ -22,16 +23,67 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn('ledger.py: OK', out.stdout)
 
+    def test_recovered_records(self):
+        ledger = runpy.run_path(str(PACKET / 'ledger.py'))
+        target = ledger['unwind'].load_target()
+        records = list(ledger['additional_records'](target))
+        self.assertEqual(len(records), len({row[0] for row in records}))
+        self.assertEqual(len(records), 25)
+        self.assertEqual(sum(end - start for start, end, _, _ in records), 59660)
+        with (PACKET / 'ledger.tsv').open() as fh:
+            current = {int(r['start'], 16): r for r in csv.DictReader(fh, delimiter='\t')}
+        for start, end, verdict, source in records:
+            row = current[start]
+            self.assertEqual((int(row['end'], 16), row['status'], row['source']), (end, verdict, source))
+        self.assertEqual(current[0x4210fa0]['status'], 'equal')
+        self.assertNotIn(0x27881a0, current)
+
+    def test_code_binding_and_exception_controls(self):
+        ledger = runpy.run_path(str(PACKET / 'ledger.py'))
+        target = ledger['unwind'].load_target()
+        packet = PACKET.parent / 'RE-010-i3924-ad23-childvault'
+        row, = [r for r in json.loads((packet / 'records.json').read_text())['records']
+                if r['start'] == 0x534a630]
+        body = bytes.fromhex((packet / 'rebuilt.hex').read_text())
+        check = ledger['checked_pair']
+        self.assertEqual(check(target, row, body), 'equal')
+        with self.assertRaisesRegex(ValueError, 'compiler extent'):
+            check(target, dict(row, end=row['end'] - 1), body)
+        altered = bytearray(body)
+        pos = row['source_offset']
+        altered[pos] ^= 1
+        new_hash = hashlib.sha256(altered[pos:pos + row['end'] - row['start']]).hexdigest()
+        with self.assertRaisesRegex(ValueError, 'fixed code bytes'):
+            check(target, dict(row, source_body_sha256=new_hash), bytes(altered))
+        for field in ('compiled_frame', 'target_frame'):
+            frame = dict(row[field], lsda='00')
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check(target, dict(row, **{field: frame}), body)
+
+    def test_pending_requires_exact_cfi(self):
+        ledger = runpy.run_path(str(PACKET / 'ledger.py'))
+        target = ledger['unwind'].load_target()
+        packet = PACKET.parent / 'RE-010-node115-pending-evm-tx-check'
+        doc = json.loads((packet / 'records.json').read_text())
+        row, = doc['records']
+        obj, = doc['objects']
+        check = ledger['checked_pending']
+        self.assertEqual(check(target, row, obj), 'equal')
+        with self.assertRaisesRegex(ValueError, 'pending CIE or CFI'):
+            check(target, row, dict(obj, cfi=obj['cfi'] + '00'))
+        with self.assertRaisesRegex(ValueError, 'pending exception data'):
+            check(target, row, dict(obj, lsda='00'))
+
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
-        self.assertEqual((s['windows'], s['bytes']), (792, 745081))
-        self.assertEqual(s['by_status'], {'equal': [744, 708504], 'open': [2, 1805], 'padding': [46, 34772]})
-        self.assertEqual(s['open_by_reason'], {'no-record': [2, 1805]})
+        self.assertEqual((s['windows'], s['bytes']), (838, 845203))
+        self.assertEqual(s['by_status'], {'equal': [760, 752673], 'open': [28, 45995], 'padding': [50, 46535]})
+        self.assertEqual(s['open_by_reason'], {'no-record': [28, 45995]})
 
     def test_padding_is_compiled_side(self):
         out = subprocess.run([sys.executable, str(PACKET / 'padding.py')], capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn('padding windows 46 bytes 34772 node-padded 0 compiled-padded 46', out.stdout)
+        self.assertIn('padding windows 50 bytes 46535 node-padded 0 compiled-padded 50', out.stdout)
 
     def test_router_counterexamples_and_new_measurements(self):
         with (PACKET / 'ledger.tsv').open() as fh:
@@ -46,7 +98,9 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
                 self.assertEqual(current[start]['source'], 'RE-010-node115-router-cleanup-ranges')
         self.assertEqual(current['0x4200d90']['source'], 'RE-010-i3924-range-endpoints')
         handlers = [r for r in current.values() if r['source'] == 'RE-010-node115-dispatch-handler-frames']
-        self.assertEqual((len(handlers), sum(int(r['bytes']) for r in handlers)), (26, 14552))
+        # The 720-byte copy moved to staking. Its compiler record still exists.
+        self.assertNotIn('0x55f3d50', current)
+        self.assertEqual((len(handlers), sum(int(r['bytes']) for r in handlers)), (25, 13832))
 
 
 if __name__ == '__main__':
