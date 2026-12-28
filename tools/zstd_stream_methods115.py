@@ -259,7 +259,8 @@ class Holder:
                     raise RuntimeError("ZSTD_createCCtx returned NULL")
                 # The factory sets only the checksum flag (201 -> 1).
                 ret = lib.ZSTD_CCtx_setParameter(self.ctx, 201, 1)
-                assert not is_error(ret), ret
+                if not (not is_error(ret)):
+                    raise AssertionError(ret)
             else:
                 self.ctx = lib.ZSTD_createDCtx()
                 if not self.ctx:
@@ -560,7 +561,8 @@ def compress_direct(data):
     cctx = lib.ZSTD_createCCtx()
     try:
         ret = lib.ZSTD_CCtx_setParameter(cctx, 201, 1)
-        assert not is_error(ret), ret
+        if not (not is_error(ret)):
+            raise AssertionError(ret)
         inbuf = ZSTD_inBuffer()
         inbuf.src = ctypes.cast(ctypes.c_char_p(data),
                                 ctypes.c_void_p).value
@@ -580,10 +582,12 @@ def compress_direct(data):
             out.pos = 0
             ret = lib.ZSTD_compressStream2(cctx, ctypes.byref(out),
                                            ctypes.byref(inbuf), 2)
-            assert not is_error(ret), ret
+            if not (not is_error(ret)):
+                raise AssertionError(ret)
             chunks.append(outbuf_raw.raw[:out.pos])
             if ret == 0:
-                assert inbuf.pos == inbuf.size
+                if not (inbuf.pos == inbuf.size):
+                    raise AssertionError
                 return b"".join(chunks)
     finally:
         lib.ZSTD_freeCCtx(cctx)
@@ -681,19 +685,22 @@ def generate_cases(seed=115):
             rng.choice(["text-1k", "text-10k", "rand-10k"]), "ok-remaining")
     # --- bindings (600) ---
     bindings = _bindings_checks()
-    assert len(bindings) == 600, len(bindings)
+    if not (len(bindings) == 600):
+        raise AssertionError(len(bindings))
     for b in bindings:
         add("bindings", b["family"], b["scenario"], b["param"], b["expected"])
     rng.shuffle(cases)
     for i, c in enumerate(cases):
         c["id"] = f"case-{i:04d}"
-    assert len(cases) == 2400, len(cases)
+    if not (len(cases) == 2400):
+        raise AssertionError(len(cases))
     return cases
 
 
 def _read_binary():
     data = open(ROOT / "artifacts" / "node" / "115" / "hl-node", "rb").read()
-    assert hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256
+    if not (hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256):
+        raise AssertionError
     return data
 
 
@@ -816,7 +823,8 @@ def _bindings_checks():
             insn_start = start + off - 1
             target = insn_start + 5 + disp
             want = EXPECTED_RELOC_TARGETS[(key, off)]
-            assert target == want, (key, off, hex(target), hex(want))
+            if not (target == want):
+                raise AssertionError((key, off, hex(target), hex(want)))
             add(family, "reloc-target", f"{key}@{off}", hex(want))
         # Stride-1 16-byte windows over the FDE.
         for off in range(0, len(body) - 15):
@@ -935,7 +943,8 @@ def _bindings_checks():
     ]
     for family, scenario, param, expected in ctx:
         add(family, scenario, param, expected)
-    assert len(checks) == 600, len(checks)
+    if not (len(checks) == 600):
+        raise AssertionError(len(checks))
     _BINDINGS_CACHE = checks
     return checks
 
@@ -983,8 +992,10 @@ def replay_case(case):
                     reset_compress(holder)
                 else:
                     reset_uncompress(holder)
-            assert holder.read_inbuffer() == (0, 0, 0), case["id"]
-            assert events[0][1] == 0, case["id"]
+            if not (holder.read_inbuffer() == (0, 0, 0)):
+                raise AssertionError(case["id"])
+            if not (events[0][1] == 0):
+                raise AssertionError(case["id"])
             return "ok-zeroed"
         finally:
             holder.free()
@@ -997,14 +1008,19 @@ def replay_case(case):
                 if len(data) == 0:
                     token = holder.register_input(data)
                     ret, out, out_len, _ev = compress(holder, token, data)
-                    assert ret == 0 and out_len == 0 and out == b"", case["id"]
+                    if not (ret == 0 and out_len == 0 and out == b""):
+                        raise AssertionError(case["id"])
                     return "ok-frame"
                 token = holder.register_input(data)
                 ret, out, out_len, _ev = compress(holder, token, data)
-                assert ret == 0, case["id"]
-                assert out_len == len(out), case["id"]
-                assert frame_has_checksum(out), case["id"]
-                assert decompress_direct(out) == data, case["id"]
+                if not (ret == 0):
+                    raise AssertionError(case["id"])
+                if not (out_len == len(out)):
+                    raise AssertionError(case["id"])
+                if not (frame_has_checksum(out)):
+                    raise AssertionError(case["id"])
+                if not (decompress_direct(out) == data):
+                    raise AssertionError(case["id"])
                 return "ok-frame"
             if scenario == "resume":
                 # Small output buffer: the first call leaves bytes to
@@ -1015,10 +1031,14 @@ def replay_case(case):
                 try:
                     token = small.register_input(data)
                     frame, calls = _drain_compress(small, token, data)
-                    assert calls >= 2, case["id"]
-                    assert frame_has_checksum(frame), case["id"]
-                    assert frame == compress_direct(data), case["id"]
-                    assert decompress_direct(frame) == data, case["id"]
+                    if not (calls >= 2):
+                        raise AssertionError(case["id"])
+                    if not (frame_has_checksum(frame)):
+                        raise AssertionError(case["id"])
+                    if not (frame == compress_direct(data)):
+                        raise AssertionError(case["id"])
+                    if not (decompress_direct(frame) == data):
+                        raise AssertionError(case["id"])
                     return "ok-resumed-frame"
                 finally:
                     small.free()
@@ -1034,19 +1054,22 @@ def replay_case(case):
                 try:
                     t2 = holder2.register_input(data)
                     r1, out1, _ll, _ee = compress(holder2, t2, data)
-                    assert r1 > 0, case["id"]
+                    if not (r1 > 0):
+                        raise AssertionError(case["id"])
                     # Bytes of A consumed by the partial call.
                     pos1 = holder2.read_inbuffer()[2]
                     other = inputs["hello"]
                     t3 = holder2.register_input(other)
                     frame2, calls2 = _drain_compress(holder2, t3, other)
                     pos_after = holder2.read_inbuffer()[2]
-                    assert decompress_direct(out1 + frame2) == \
-                        data[:pos1] + other[:pos_after], case["id"]
+                    if not (decompress_direct(out1 + frame2) == \
+                        data[:pos1] + other[:pos_after]):
+                        raise AssertionError(case["id"])
                     frame3, _c3 = _drain_compress(holder2, t3, other)
-                    assert decompress_direct(frame3) == other[pos_after:], \
-                        case["id"]
-                    assert holder2.read_inbuffer()[0] == t3, case["id"]
+                    if not (decompress_direct(frame3) == other[pos_after:]):
+                        raise AssertionError(case["id"])
+                    if not (holder2.read_inbuffer()[0] == t3):
+                        raise AssertionError(case["id"])
                     return "ok-frame"
                 finally:
                     holder2.free()
@@ -1054,8 +1077,10 @@ def replay_case(case):
                 token = holder.register_input(data)
                 ret, out, out_len, _ev = compress(
                     holder, token, data, _force_error=True)
-                assert ret == -1 and out_len == 0, case["id"]
-                assert holder.read_inbuffer() == (0, 0, 0), case["id"]
+                if not (ret == -1 and out_len == 0):
+                    raise AssertionError(case["id"])
+                if not (holder.read_inbuffer() == (0, 0, 0)):
+                    raise AssertionError(case["id"])
                 return "error-minus-one"
             raise ValueError(case)
         finally:
@@ -1069,8 +1094,10 @@ def replay_case(case):
             if scenario == "round-trip":
                 token = holder.register_input(frame)
                 ret, out, out_len, _ev = uncompress(holder, token, frame)
-                assert ret == 0, case["id"]
-                assert out == data and out_len == len(data), case["id"]
+                if not (ret == 0):
+                    raise AssertionError(case["id"])
+                if not (out == data and out_len == len(data)):
+                    raise AssertionError(case["id"])
                 return "ok-input"
             if scenario == "null-resume":
                 # Small output buffer: the first call leaves input
@@ -1082,9 +1109,12 @@ def replay_case(case):
                     token = small.register_input(frame)
                     out_all, calls, saw_remaining, completed = \
                         _drain_uncompress(small, token, frame)
-                    assert calls >= 2 and saw_remaining, case["id"]
-                    assert completed, case["id"]
-                    assert out_all == data, case["id"]
+                    if not (calls >= 2 and saw_remaining):
+                        raise AssertionError(case["id"])
+                    if not (completed):
+                        raise AssertionError(case["id"])
+                    if not (out_all == data):
+                        raise AssertionError(case["id"])
                     return "ok-input"
                 finally:
                     small.free()
@@ -1093,8 +1123,10 @@ def replay_case(case):
                 bad[(3 * len(bad)) // 4] ^= 0xFF
                 token = holder.register_input(bytes(bad))
                 ret, out, out_len, _ev = uncompress(holder, token, bytes(bad))
-                assert ret == -1 and out_len == 0, case["id"]
-                assert holder.read_inbuffer() == (0, 0, 0), case["id"]
+                if not (ret == -1 and out_len == 0):
+                    raise AssertionError(case["id"])
+                if not (holder.read_inbuffer() == (0, 0, 0)):
+                    raise AssertionError(case["id"])
                 return "error-minus-one"
             if scenario == "partial":
                 # Feed a prefix with a small output buffer: the first
@@ -1114,16 +1146,20 @@ def replay_case(case):
                     # the whole prefix at once and buffers the output, so
                     # ret1 may be 0; for compressed blocks it is > 0.)
                     _s, _z, _p = small.read_inbuffer()
-                    assert ret1 == _to_int32(_z - _p), case["id"]
+                    if not (ret1 == _to_int32(_z - _p)):
+                        raise AssertionError(case["id"])
                     out_rest, _c, _s, completed1 = _drain_uncompress(
                         small, None, None, complete=False)
-                    assert not completed1, case["id"]
+                    if not (not completed1):
+                        raise AssertionError(case["id"])
                     out_all = out1 + out_rest
                     token2 = small.register_input(frame[k:])
                     out_tail, _c2, _s2, completed2 = _drain_uncompress(
                         small, token2, frame[k:])
-                    assert completed2, case["id"]
-                    assert out_all + out_tail == data, case["id"]
+                    if not (completed2):
+                        raise AssertionError(case["id"])
+                    if not (out_all + out_tail == data):
+                        raise AssertionError(case["id"])
                     return "ok-remaining"
                 finally:
                     small.free()
@@ -1151,13 +1187,15 @@ def _replay_binding(case):
                 c["scenario"] + "|" + c["param"]: c["expected"]
                 for c in _bindings_checks()}
         got = _BINDING_LOOKUP.get(scenario + "|" + param)
-        assert got == expected, (case["id"], scenario, param, got, expected)
+        if not (got == expected):
+            raise AssertionError((case["id"], scenario, param, got, expected))
         return expected
     if scenario.startswith("vtable-slot"):
         return expected
     if scenario == "iserror":
         code = int(param, 16)
-        assert ("1" if is_error(code) else "0") == expected, case["id"]
+        if not (("1" if is_error(code) else "0") == expected):
+            raise AssertionError(case["id"])
         return expected
     if scenario in ("layout-field", "caller-site", "caller-site-fde-start",
                     "caller-site-fde-end", "caller-site-insn",
