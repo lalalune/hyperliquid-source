@@ -889,6 +889,7 @@ class Model:
 
     def err(self, body):
         self.out[0:8] = (1).to_bytes(8, 'little')
+        if len(body) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         self.out[8:40] = body
 
     def unwind(self, pad, vec, extra=None):
@@ -978,6 +979,7 @@ class Model:
         self.out[0:8] = bytes(8)
         self.out[8] = idx
         self.out[9:16] = bytes([0 if self.v == 'pad_zero' else STACK_FILL]) * 7
+        if len(val) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         self.out[16:48] = val
         return self.done('ret')
 
