@@ -617,8 +617,8 @@ def main():
     status = 0
     for name, text in files.items():
         if args.write:
-            (HERE / name).write_text(text)
-        elif not (HERE / name).exists() or (HERE / name).read_text() != text:
+            (HERE / name).write_text(text, encoding="utf-8")
+        elif not (HERE / name).exists() or (HERE / name).read_text(encoding="utf-8") != text:
             print("differs: %s" % name)
             status = 1
     if unexplained or mismatches or copy_diffs or halts or not all(negatives.values()) or not summary["twin_shape"].get("shape_equal"):
