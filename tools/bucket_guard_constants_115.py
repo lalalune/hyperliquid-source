@@ -184,6 +184,8 @@ def base_operands(raw, base, disp):
     The scan runs over every offset, not over decoded instructions, so it
     over-reports and never misses: a real operand must contain these bytes.
     """
+    if base not in (3, 4):
+        raise ValueError('base operands requires base 3 (rbx/r11) or 4 (rsp SIB)')
     hits = []
     for i in range(len(raw) - 6):
         m = raw[i]
