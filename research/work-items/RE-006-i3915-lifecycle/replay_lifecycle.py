@@ -384,9 +384,9 @@ def main():
                            ('records.json', json.dumps(rec, sort_keys=True, indent=1) + '\n'),
                            ('observations.json', json.dumps(traces, sort_keys=True, indent=1) + '\n')]:
         if args.save:
-            (HERE / filename).write_text(body)
+            (HERE / filename).write_text(body, encoding="utf-8")
         else:
-            require((HERE / filename).read_text() == body, filename + ' drift')
+            require((HERE / filename).read_text(encoding="utf-8") == body, filename + ' drift')
         print(filename, sha256(body.encode()).hexdigest())
 
 
