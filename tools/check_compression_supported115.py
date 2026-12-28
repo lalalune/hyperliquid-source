@@ -420,7 +420,9 @@ def compression_type_to_string(value):
     """CompressionTypeToString 0x5d8b3c0: the name for a byte
     value, or "" for values with no case (the default arm)."""
     _require_fields('COMPRESSION_NAMES')
-    return COMPRESSION_NAMES.get(value & 0xFF, "")
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError('compression type must be an exact byte value')
+    return COMPRESSION_NAMES.get(value, "")
 
 
 def compression_type_supported(value, zstd_version):
@@ -430,7 +432,8 @@ def compression_type_supported(value, zstd_version):
     7 ZSTD is the version gate (>= 800); 0xff and every other
     byte are the default arm (false)."""
     _require_fields('ZSTD_SUPPORTED_MIN')
-    value &= 0xFF
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError('compression type must be an exact byte value')
     if value in (0, 1, 2, 3, 4, 5, 0x40):
         return True
     if value == 6:
