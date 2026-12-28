@@ -170,7 +170,7 @@ def main():
             changed, how = True, f"run failed: {str(err)[:60]}"
         require(changed, f"control {label}")
         lines.append(f"control {label}: rejected ({how})")
-    (HERE / "vectors.tsv").write_text("\n".join([head, *rows]) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join([head, *rows]) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
