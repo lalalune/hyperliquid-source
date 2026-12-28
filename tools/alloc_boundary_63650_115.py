@@ -170,6 +170,13 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
         raise ValueError("allocate is not callable: %r" % (allocate,))
     calls.append((kind, args))
     result = _word("allocator return", allocate(kind, args))
+    if result != 0 and kind in (ALIGNED_ALLOC, ALIGNED_REALLOC) \
+            and align and result % align:
+        # The aligned callee was asked for this alignment: a
+        # non-null return below it is not a block the caller
+        # can use at that alignment, yet it was published as
+        # a successful result. Refuse instead.
+        raise ValueError("aligned allocator returned an unaligned block")
     if result != 0:
         struct.pack_into("<Q", out, 0, 0)
         struct.pack_into("<Q", out, 8, result)
