@@ -25,6 +25,8 @@ def _load_verifier():
 
 class TestInfoApiJsonSerializersWave1115(unittest.TestCase):
     def test_manifest_and_pinned_verification(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3921-info-api-json-serializers-wave1-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'comparison.json', 'src/lib.rs', 'src/main.rs', 'verify.py'])
         manifest_path = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(manifest_path.is_file())
         entries = [line.strip() for line in manifest_path.read_text(encoding="utf-8").splitlines() if line.strip()]
