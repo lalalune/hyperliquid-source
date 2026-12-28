@@ -181,12 +181,12 @@ assert {d for k,d in refs.values() if k == 4} == set(CALL.values())
 assert {d for k,d in refs.values() if k == 2} == set(DATA.values())
 
 # Same-extent compiler control, semantically equivalent count with a different schedule.
-src = source.read_text()
+src = source.read_text(encoding="utf-8")
 a, b = src.index("    let fields"), src.index("    if w.named {")
 cast = W/"cast.rs"
 cast.write_text(src[:a] + """    let fields = (!empty(&v.rates)) as u32 + (v.b != 0.) as u32
         + v.trial.is_some() as u32 + (v.s != 0.) as u32;
-""" + src[b:])
+""" + src[b:], encoding="utf-8")
 _, alt, alt_rel, _ = build(cast, "cast")
 assert [r[:4] for r in alt_rel] == [r[:4] for r in rels]
 other, _ = place(alt, alt_rel)
@@ -227,9 +227,9 @@ result = dict(target_sha256=DIGEST, rust_sha256=sha(source.read_bytes()), flags=
                             rejected_swaps=["map to array", "r to b"]))
 output = json.dumps(result, indent=2)+"\n"
 if sys.argv[1:] == ["--write"]:
-    (P/"records.json").write_text(output)
+    (P/"records.json").write_text(output, encoding="utf-8")
 else:
-    assert len(sys.argv) == 1 and output == (P/"records.json").read_text()
+    assert len(sys.argv) == 1 and output == (P/"records.json").read_text(encoding="utf-8")
 print(P.name, "Linux x86-64 #115", DIGEST)
 print("identical ET_REL x2", sha(obj), "CIE and FDE instructions agree")
 print(hex(VA), hex(END), len(code), "instructions", equal, "raw equal,", len(placed), "placed equal")
