@@ -37,6 +37,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-slow-abci-apply-block-115'
 WRAPPER, RUNNER, BODY, STEP = 0x4e47900, 0x4f152a0, 0x4fcac10, 0x59ec200
@@ -130,30 +155,30 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'wrapper': {
-            'call': '%s -> %s (edx = 1, name %s)' % (hex(0x5a34f0d), hex(WRAPPER), STRINGS[0x93b00f].decode()),
+            'call': '%s -> %s (edx = 1, name %s)' % (hex(0x5a34f0d), _hex_strict(WRAPPER), STRINGS[0x93b00f].decode()),
             'runner': '%s -> %s (Location %s), lock-ordering checks (%s, %s)'
-                      % (hex(0x4e47a7c), hex(RUNNER), hex(0x649ee50), STRINGS[0x9198d0].decode(),
+                      % (hex(0x4e47a7c), _hex_strict(RUNNER), hex(0x649ee50), STRINGS[0x9198d0].decode(),
                          STRINGS[0x444a53].decode()),
-            'body_calls': [hex(v) for v in body_calls],
+            'body_calls': [_hex_strict(v) for v in body_calls],
         },
         'body': {
-            'fn': hex(BODY),
+            'fn': _hex_strict(BODY),
             'flag': 'runner +0xb40 (byte)',
             'write_lock': 'lock cmpxchg [runner+0x6a8] 0 -> 8 at %s; release 8 -> 0 at %s'
                           % (hex(0x4fcac88), hex(0x4fcae59)),
-            'locked_value': 'runner +0x6b0 passed in rcx to %s at %s' % (hex(STEP), hex(0x4fcae48)),
+            'locked_value': 'runner +0x6b0 passed in rcx to %s at %s' % (_hex_strict(STEP), hex(0x4fcae48)),
             'times': 'wait (start -> acquire) and hold (acquire -> release) as f64 seconds',
             'discarded_draw': 'if +0xb40 and [runner+0x3f8] == 1: slot 0x64e1028 -> 0x1562120 '
                               '(random %% edi == 0) with edi = 50; result not read (%s)' % hex(0x4fcaf51),
             'recorder_call': 'slot 0x64eb1a8 -> %s with rdi = runner +0xb20, name, [runner+0x18], '
-                             '[runner+0x20], wait, hold' % hex(RECORDER[0]),
+                             '[runner+0x20], wait, hold' % _hex_strict(RECORDER[0]),
         },
         'step_chain': ['0x4fcac10 -0x4fcae48-> 0x59ec200', '0x59ec200 -0x59ec2a8-> 0x56185e0',
                        '0x56185e0 -0x5618630-> 0x5a04e40', '0x5a04e40 -0x5a05fc9-> 0x5a07ec0 (layout A step)',
                        '0x59ec200 -0x59ec380-> 0x5942b40 (visor_abci_state wrapper)'],
-        'step_direct_calls': [hex(v) for v in step_calls],
+        'step_direct_calls': [_hex_strict(v) for v in step_calls],
         'recorder': {
-            'extent': [hex(lo), hex(hi)],
+            'extent': [_hex_strict(lo), _hex_strict(hi)],
             'extent_sha256': RECORDER_SHA256,
             'block': '+0x0 lock byte, +0x8 divisor (60000), +0x10 last minute (525600 at build), +0x18 count',
             'minute': 'now_ms / [block+0x8]; store if greater than [block+0x10]',
