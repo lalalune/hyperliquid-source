@@ -80,9 +80,12 @@ def canonical_manifest_path(relative):
             for ch in relative):
         raise ValueError(f'Invalid manifest path: {relative!r}')
     parts = relative.split('/')
+    # Microsoft's reserved-name list also spells COM1-COM3 and
+    # LPT1-LPT3 with superscript digits (COM\u00b9, LPT\u00b3, ...),
+    # which Windows treats as the same device names.
     reserved = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} | {
         f'{prefix}{digit}' for prefix in ('COM', 'LPT')
-        for digit in '123456789'}
+        for digit in '123456789\u00b9\u00b2\u00b3'}
     if any(part in ('', '.', '..') or part != part.strip()
            or part != part.rstrip('.')
            or part.split('.')[0].rstrip(' .').upper() in reserved
