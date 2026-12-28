@@ -31,6 +31,31 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -348,8 +373,8 @@ def slot_bindings(data):
     out = {}
     for name, slot in wanted.items():
         entry = rel[slot]
-        row = {'slot': hex(slot), 'type': entry['type'],
-               'addend': hex(entry['addend'])}
+        row = {'slot': _hex_strict(slot), 'type': entry['type'],
+               'addend': _hex_strict(entry['addend'])}
         if entry['type'] == 6:
             row['symbol'] = _dynsym_name(data, entry['symbol'])
         out[name] = row
@@ -383,7 +408,7 @@ def _region(site):
 def stack_census(textmap):
     out = {}
     for slot in CENSUS_SLOTS:
-        rows = [{'site': hex(s), 'region': _region(s), 'text': t}
+        rows = [{'site': _hex_strict(s), 'region': _region(s), 'text': t}
                 for s, (_, t) in sorted(textmap.items())
                 if f'[rsp+{slot}]' in t]
         out[slot] = rows
@@ -409,11 +434,11 @@ def direct_call_census(data):
                 if j >= 0:
                     f = by_start[starts[j]]
                     if f['start'] <= base + i < f['end']:
-                        owner = [hex(f['start']), hex(f['end'])]
+                        owner = [_hex_strict(f['start']), _hex_strict(f['end'])]
                 found[wanted[target]].append(
-                    {'site': hex(base + i), 'owner_fde': owner})
+                    {'site': _hex_strict(base + i), 'owner_fde': owner})
         i = raw.find(b'\xe8', i + 1)
-    return {name: {'target': hex(CALL_CENSUS_TARGETS[name]),
+    return {name: {'target': _hex_strict(CALL_CENSUS_TARGETS[name]),
                    'sites': [r['site'] for r in rows], 'rows': rows}
             for name, rows in found.items()}
 
@@ -469,7 +494,7 @@ def analyze(data):
             raise ValueError(f'direct call census lost {name} site {site}')
     consumer_sites = {
         name: [r['site'] for r in census[name]['rows']
-               if r['owner_fde'] == [hex(CONSUMER), hex(CONSUMER_END)]]
+               if r['owner_fde'] == [_hex_strict(CONSUMER), _hex_strict(CONSUMER_END)]]
         for name in census}
     if consumer_sites['pair_drop'] != \
             ['0x15a5e14', '0x15a5eb2', '0x15a60d9', '0x15a64d4']:
@@ -512,10 +537,10 @@ def analyze(data):
         for kind in ['fde', 'cie']:
             va = fdes[(a, b)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(data, va, n)[1].hex()}
-        return {'role': role, 'start': hex(a), 'end': hex(b),
-                'file_offset': hex(offset), 'bytes': b - a,
+        return {'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b),
+                'file_offset': _hex_strict(offset), 'bytes': b - a,
                 'sha256': digest, 'frames': records}
 
     owners = []
