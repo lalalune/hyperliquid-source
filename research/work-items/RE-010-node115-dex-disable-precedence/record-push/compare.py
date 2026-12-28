@@ -14,7 +14,7 @@ target=data[start-4096:end-4096]
 def rel32(site):
     return site+4+struct.unpack_from('<i',data,site-4096)[0]
 assert rel32(0x3c422f5)==start
-slots={int(line.split()[0],16):line.split() for line in (root/'slots').read_text().splitlines()}
+slots={int(line.split()[0],16):line.split() for line in (root/'slots').read_text(encoding="utf-8").splitlines()}
 assert rel32(0x63f0a52)==0x64ee178 and slots[0x64ee178][4]=='_Unwind_Resume@GCC_3.0'
 bindings=[(25,'GOTPCREL','grow_one',0x64e60f0,0x43bbe20),
           (88,'GOTPCREL','_rjem_sdallocx',0x64df4a0,0x635de30),
@@ -27,7 +27,7 @@ out=dict(target_sha256=digest(data),component='dex-registry',dependency='rust-al
 for kind in ['default','jemalloc']:
     raw=(root/'first'/f'{kind}.raw').read_bytes()
     assert raw==(root/'second'/f'{kind}.raw').read_bytes()
-    symbol=(root/'first'/f'{kind}.sym').read_text().split()
+    symbol=(root/'first'/f'{kind}.sym').read_text(encoding="utf-8").split()
     assert int(symbol[0],16)==0 and int(symbol[1],16)==len(raw)
     row=dict(source_size=len(raw),source_body_sha256=digest(raw),source_offset=0,
              compiler_hex=raw.hex(),symbol=symbol[-1],builds_equal=True)
@@ -37,7 +37,7 @@ for kind in ['default','jemalloc']:
         row['result']='extent-mismatch'
         continue
     assert len(raw)==len(target)
-    dump=(root/'first'/f'{kind}.dump').read_text()
+    dump=(root/'first'/f'{kind}.dump').read_text(encoding="utf-8")
     relocs=re.findall(r'([0-9a-f]+):\s+R_X86_64_(\w+)\s+(\S+)-0x4',dump)
     assert len(relocs)==len(bindings)
     row['relocations']=[]
