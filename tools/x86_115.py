@@ -500,6 +500,16 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskps memory operand at %#x" % va)
             return finish("movmskps", ("r", reg), rm, 4)
+        if two == 0x5A:
+            # 0F 5A CVTPS2PD, 66 0F 5A CVTPD2PS, F2 0F 5A CVTSD2SS, F3 0F 5A CVTSS2SD.
+            if rep and repne:
+                raise EvidenceError("cvt with both F2 and F3 at %#x" % va)
+            reg, rm = modrm(True)
+            if repne:
+                return finish("cvtsd2ss", ("x", reg), rm, 8)
+            if rep:
+                return finish("cvtss2sd", ("x", reg), rm, 4)
+            return finish("cvtpd2ps" if opsize else "cvtps2pd", ("x", reg), rm, 16)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1720,6 +1730,29 @@ class Machine:
                                   | (((value >> 64) << row.b[1]) & MASK[8]) << 64) if row.b[1] < 64 else 0
         elif op == "psrldq":
             self.xmm[row.a[1]] = 0 if row.b[1] > 15 else self.xmm[row.a[1]] >> (8 * row.b[1])
+        elif op in ("cvtps2pd", "cvtpd2ps", "cvtsd2ss", "cvtss2sd"):
+            if op == "cvtps2pd":
+                source = (self.xmm[row.b[1]] if row.b[0] == "x"
+                          else self.memory.read(self.address(row.b), 8)) & MASK[8]
+                lanes = [struct.unpack("<f", struct.pack("<I", (source >> (32 * index)) & MASK[4]))[0]
+                         for index in (0, 1)]
+                self.xmm[row.a[1]] = sum(struct.unpack("<Q", struct.pack("<d", value))[0] << (64 * index)
+                                         for index, value in enumerate(lanes))
+            elif op == "cvtpd2ps":
+                source = self.vector(row.b)
+                lanes = [struct.unpack("<d", struct.pack("<Q", (source >> (64 * index)) & MASK[8]))[0]
+                         for index in (0, 1)]
+                self.xmm[row.a[1]] = sum(struct.unpack("<I", struct.pack("<f", value))[0] << (32 * index)
+                                         for index, value in enumerate(lanes))
+            elif op == "cvtsd2ss":
+                value = struct.unpack("<d", struct.pack("<Q", self.low(row.b)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | struct.unpack(
+                    "<I", struct.pack("<f", value))[0]
+            else:
+                source = (self.xmm[row.b[1]] if row.b[0] == "x"
+                          else self.memory.read(self.address(row.b), 4)) & MASK[4]
+                value = struct.unpack("<f", struct.pack("<I", source))[0]
+                self.set_low(row.a[1], struct.unpack("<Q", struct.pack("<d", value))[0])
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
