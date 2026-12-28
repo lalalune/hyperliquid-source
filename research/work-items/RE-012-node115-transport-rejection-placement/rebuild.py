@@ -149,19 +149,19 @@ def build(im, source, obj, cleanup):
 def replay(directory, write):
     path = HERE / "records.json"
     code = HERE / "placed.hex"
-    source = bytes.fromhex((OLD / "rebuilt.hex").read_text())
-    obj = json.loads((OLD / "records.json").read_text())["object"]
+    source = bytes.fromhex((OLD / "rebuilt.hex").read_text(encoding="utf-8"))
+    obj = json.loads((OLD / "records.json").read_text(encoding="utf-8"))["object"]
     if directory:
         require(probe["capture"](directory) == (source, obj), "compiler drift")
         cleanup = cleanup_object(directory)
     else:
-        cleanup = json.loads(path.read_text())["cleanup"]
+        cleanup = json.loads(path.read_text(encoding="utf-8"))["cleanup"]
     placed, row = build(probe["image"](), source, obj, cleanup)
     if write:
         require(directory is not None, "writing needs a build")
-        path.write_text(json.dumps(row, indent=2) + "\n")
-        code.write_text(placed.hex() + "\n")
-    require(row == json.loads(path.read_text()) and placed == bytes.fromhex(code.read_text()),
+        path.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
+        code.write_text(placed.hex() + "\n", encoding="utf-8")
+    require(row == json.loads(path.read_text(encoding="utf-8")) and placed == bytes.fromhex(code.read_text(encoding="utf-8")),
             "placement drift")
     return row
 
