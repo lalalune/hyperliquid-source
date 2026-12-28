@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""NEG undefined AF in funding-premium / vault-amount-helper (#115).
+"""NEG defined AF in funding-premium / vault-amount-helper (#115).
 
 NEG occurs in the pinned bodies of both tools
 (funding_premium115 IMPACT 0x46a6370: 48 f7 df neg rdi at
 0x46a64f9; vault_amount_helper115 EXTRA 0x3694920: 48 f7 d8 neg rax at
-0x3694943). NEG defines CF, OF, SF, ZF and PF; AF is undefined
-(Intel SDM). Both interpreters routed NEG through add_sub, which
-never set AF at all (AF was not even initialised), so AF silently
-kept whatever a previous handler left -- or raised AttributeError --
-instead of being poisoned as undefined.
+0x3694943). NEG is 0-operand: OF, SF, ZF, AF and PF are set
+according to the result (Intel SDM), so AF is defined. Both
+interpreters routed NEG through add_sub, which never set AF at all
+(AF was not even initialised), so AF silently kept whatever a
+previous handler left -- or raised AttributeError -- instead of the
+defined borrow-out-of-bit-3 value.
 """
 import sys
 import unittest
@@ -30,8 +31,8 @@ def run_neg(mod, value):
     return machine
 
 
-class NegUndefAf(unittest.TestCase):
-    def test_defined_flags_and_af_poisoned_both(self):
+class NegDefinedAf(unittest.TestCase):
+    def test_defined_flags_and_af_both(self):
         for mod in MODULES:
             m = run_neg(mod, 0x10)
             self.assertEqual(m.regs[RAX], (1 << 64) - 0x10, mod.__name__)
@@ -40,15 +41,23 @@ class NegUndefAf(unittest.TestCase):
             self.assertTrue(m.sf, mod.__name__)
             self.assertFalse(m.zf, mod.__name__)
             self.assertTrue(m.pf, mod.__name__)  # low byte 0xF0: even parity
-            self.assertIsNone(m.af, mod.__name__)
+            self.assertIs(m.af, False, mod.__name__)  # 0x0-0x0: no nibble borrow
             m = run_neg(mod, 0)
             self.assertEqual(m.regs[RAX], 0, mod.__name__)
             self.assertFalse(m.cf, mod.__name__)
             self.assertTrue(m.zf, mod.__name__)
-            self.assertIsNone(m.af, mod.__name__)
+            self.assertIs(m.af, False, mod.__name__)
             m = run_neg(mod, 1 << 63)
             self.assertTrue(m.of, mod.__name__)
-            self.assertIsNone(m.af, mod.__name__)
+            self.assertIs(m.af, False, mod.__name__)
+            # 8-bit neg 0x05 -> 0xFB borrows out of the low nibble: AF=1;
+            # neg 0x10 -> 0xF0 does not: AF=0.
+            for value, expected_af in ((0x05, True), (0x10, False)):
+                m = mod.Machine(None)
+                m.regs[RAX] = value
+                m.af = None
+                m.step(mod.Insn(0x1000, 3, "neg", ("r", RAX), None, 1))
+                self.assertIs(m.af, expected_af, (mod.__name__, hex(value)))
 
     def test_af_initialised_both(self):
         for mod in MODULES:

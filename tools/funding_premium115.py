@@ -959,8 +959,8 @@ class Machine:
         elif op == "neg":
             value = self.add_sub(0, self.get(row.a, width), 0, width, True)
             self.put(row.a, width, value)
-            # NEG defines CF/OF/SF/ZF/PF; AF is undefined (Intel SDM).
-            self.af = None
+            # NEG is 0-operand: AF is defined (Intel SDM OF/SF/ZF/AF/PF
+            # set according to result); keep AF computed by add_sub.
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "mul":
