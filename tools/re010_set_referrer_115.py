@@ -8,6 +8,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 # The shared modules live beside this script both when run and when imported by tests.
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -419,13 +438,13 @@ class Image:
         prefix = bytes.fromhex(prefix)
         raw = self.read(va, len(prefix) + struct.calcsize('<' + fmt), True)
         require(raw.startswith(prefix), 'unexpected immediate instruction at ' + hex(va))
-        return struct.unpack_from('<' + fmt, raw, len(prefix))[0]
+        return _unpack_from_strict('<' + fmt, raw, len(prefix))[0]
 
     def rip(self, va, prefix):
         prefix = bytes.fromhex(prefix)
         raw = self.read(va, len(prefix) + 4, True)
         require(raw.startswith(prefix), 'unexpected RIP-relative instruction at ' + hex(va))
-        return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+        return va + len(raw) + _unpack_from_strict('<i', raw, len(prefix))[0]
 
     def direct_call(self, va):
         raw = self.read(va, 5, True)
@@ -476,7 +495,7 @@ def collect_relocations(image, selected_slots):
     require(len(selected) == len(selected_slots), 'duplicate requested relocation')
     found = {}
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', image.data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', image.data, off)
         if slot in selected:
             require(slot not in found, 'duplicate relocation slot')
             image.offset(slot, 8)
@@ -496,7 +515,7 @@ def dyn_name(image, index):
         _entsize = struct.unpack_from('<H', image.data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(image.data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(image.secs) or image.secs[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = image.secs[_sh_link]
@@ -504,7 +523,7 @@ def dyn_name(image, index):
         strings = unique_section(image.secs, '.dynstr')
     require(sym['type'] == 11 and sym['size'] % 24 == 0, 'invalid dynamic symbols')
     require(0 <= index < sym['size'] // 24, 'dynamic symbol index out of range')
-    nameoff = struct.unpack_from('<I', image.data, sym['offset'] + 24 * index)[0]
+    nameoff = _unpack_from_strict('<I', image.data, sym['offset'] + 24 * index)[0]
     require(nameoff < strings['size'], 'dynamic symbol name out of range')
     start = strings['offset'] + nameoff
     end = image.data.find(b'\0', start, strings['offset'] + strings['size'])
