@@ -67,12 +67,12 @@ def validate(r):
 r,ins=collect()
 validate(r)
 for literal in r['literals']:
-    assert literal['text'] in (ROOT/SRC).read_text()
+    assert literal['text'] in (ROOT/SRC).read_text(encoding="utf-8")
 if '--record' in sys.argv:
-    (P/'records.json').write_text(json.dumps(r,indent=2)+'\n')
-    (P/'observations.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex():24} {i.mnemonic} {i.op_str}' for i in ins)+'\n')
+    (P/'records.json').write_text(json.dumps(r,indent=2)+'\n', encoding="utf-8")
+    (P/'observations.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex():24} {i.mnemonic} {i.op_str}' for i in ins)+'\n', encoding="utf-8")
 else:
-    assert r==json.loads((P/'records.json').read_text()), 'evidence or source drift'
+    assert r==json.loads((P/'records.json').read_text(encoding="utf-8")), 'evidence or source drift'
 static=0
 for change in ['digest','fde','callee','opcode','length','fee','tag']:
     x=json.loads(json.dumps(r))
@@ -97,13 +97,13 @@ with tempfile.TemporaryDirectory(prefix='preflight-',dir=work) as td:
         exe=out/('test'+opt)
         run(['rustc','--edition=2021','--test',TEST,'-C','opt-level='+opt,'-o',str(exe)])
         print(run([str(exe)]).strip())
-    original=(ROOT/SRC).read_text()
+    original=(ROOT/SRC).read_text(encoding="utf-8")
     mutations=[('lower','1..=50','0..=50'),('upper','1..=50','1..=51'),('fee','> 100_000','>= 100_000'),('tag','== 0x1a2','== 0xa2'),('optional','if let Some(len) = full_name_len','if let Some(len) = Some(full_name_len.unwrap_or(0))')]
     for name,a,b in mutations:
         base=out/name
         (base/'src').mkdir(parents=True); (base/'tests').mkdir()
         assert original.count(a)==1
-        (base/'src/preflight.rs').write_text(original.replace(a,b))
+        (base/'src/preflight.rs').write_text(original.replace(a,b), encoding="utf-8")
         shutil.copyfile(ROOT/TEST,base/'tests/preflight.rs')
         exe=base/'tests-bin'
         run(['rustc','--edition=2021','--test',str(base/'tests/preflight.rs'),'-o',str(exe)])
