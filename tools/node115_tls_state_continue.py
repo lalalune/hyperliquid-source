@@ -392,7 +392,7 @@ def main():
             try:
                 obj = json.load(open(rp))
             except Exception:
-                continue
+                raise
             nrec += 1
             prior.update(collect_exhibit_ranges(obj))
     print(f"prior records scanned: {nrec}, unique prior ranges: "
