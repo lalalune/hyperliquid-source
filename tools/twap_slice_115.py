@@ -803,8 +803,14 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        if code in (10, 11) and self.pf is None:
-            raise Halt("parity flag read after an instruction that leaves PF undefined")
+        # DIV/IDIV leave CF/OF/SF/ZF/PF undefined (poisoned to None);
+        # a cc that reads one must not consume a stale value.
+        if ((code in (0, 1, 12, 13, 14, 15) and self.of is None)
+                or (code in (2, 3, 6, 7) and self.cf is None)
+                or (code in (4, 5, 6, 7, 14, 15) and self.zf is None)
+                or (code in (8, 9, 12, 13, 14, 15) and self.sf is None)
+                or (code in (10, 11) and self.pf is None)):
+            raise Halt("flag read after div/idiv leaves CF/OF/SF/ZF/PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -889,6 +895,11 @@ class Machine:
         op = row.op
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
             self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
+        if op in ("div", "idiv"):
+            # DIV/IDIV define no status flags: CF/OF/SF/ZF/AF/PF
+            # are all undefined, so poison the rest too instead
+            # of leaving them stale from an earlier instruction.
+            self.cf = self.of = self.sf = self.zf = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -912,6 +923,8 @@ class Machine:
             else:
                 self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
+            if op in ("adc", "sbb") and self.cf is None:
+                raise Halt("adc/sbb after div/idiv leaves CF undefined")
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
@@ -1100,6 +1113,8 @@ class Machine:
                 else:
                     period = bits + 1
                     turn = count % period
+                    if self.cf is None:
+                        raise Halt("rcl/rcr after div/idiv leaves CF undefined")
                     ring = value | (int(self.cf) << bits)
                     if op == "rcl":
                         ring = ((ring << turn) | (ring >> (period - turn))) & ((1 << period) - 1) if turn else ring
