@@ -22,6 +22,26 @@ import json
 import os
 import re
 import struct
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET_REL = os.path.join("artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -609,7 +629,7 @@ def verify_objdump(text, data, sections):
         va = int(match.group(1), 16)
         if match.group(1) != "%x" % va:
             raise ValueError("window.txt address is not canonical: %r" % line)
-        raw = bytes.fromhex(match.group(2))
+        raw = _fromhex_strict(match.group(2))
         if previous_end is not None and va != previous_end:
             raise ValueError(
                 "window.txt rows are not contiguous at 0x%x" % va)
