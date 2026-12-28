@@ -61,7 +61,7 @@ def described(path, name, bodies):
 
 
 def main(root):
-    windows = json.loads((HERE / "previous.json").read_text())["windows"]
+    windows = json.loads((HERE / "previous.json").read_text(encoding="utf-8"))["windows"]
     wanted = {w["source"]["body_sha256"] for w in windows}
     found = collections.defaultdict(list)
     for path in sorted(glob.glob(f"{root}/*/release/deps/*.rcgu.o.rcgu.o")):
@@ -92,9 +92,9 @@ def main(root):
     for body in bodies.values():
         body["literals"] = [bytes.fromhex(x).split(b"/home/")[0].hex() for x in body["literals"]]
     (HERE / "previous.json").write_text(json.dumps({"schema_version": 1, "windows": kept},
-                                                   separators=(",", ":"), ensure_ascii=False) + "\n")
+                                                   separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     (HERE / "symbols.json").write_text(json.dumps({"schema_version": 1, "bodies": dict(sorted(bodies.items())),
-                                                   "windows": rows}, separators=(",", ":"), ensure_ascii=False) + "\n")
+                                                   "windows": rows}, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     kinds = collections.Counter(next(k for k in ("code", "pool", "bytes", "jump", "table", "object", "location", "unresolved") if k in f)
                                 for r in rows for f in r["options"][0]["fields"])
     print("windows described", len(rows), "not rebuilt", missing)
