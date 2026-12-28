@@ -13,6 +13,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SLUG = "RE-001-node115-lu-bintableinit-caller-2sites-strinsert-18rsp"
@@ -320,7 +339,7 @@ def _elf_sections(data):
         off = e_shoff + index * 64
         if off + 64 > len(data):
             raise ValueError("ELF section header %d is truncated" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -583,7 +602,7 @@ def parse_eh_frame(data, secs):
         entry_off = p
         if p + 4 > end:
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", data, p)[0]
+        length = _unpack_from_strict("<I", data, p)[0]
         if length == 0:
             if any(data[p:end]):
                 raise ValueError(".eh_frame terminator has trailing bytes")
@@ -593,7 +612,7 @@ def parse_eh_frame(data, secs):
         if length < 4 or entry_off + 4 + length > end:
             raise ValueError(".eh_frame record escapes the section")
         rec_end = entry_off + 4 + length
-        cie_id = struct.unpack_from("<I", data, p + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, p + 4)[0]
         if cie_id == 0:
             q = p + 8
             if q >= rec_end:
@@ -664,8 +683,8 @@ def parse_eh_frame(data, secs):
             if entry_off + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             field_va = eh_addr + (entry_off + 8 - eh_off)
-            init = struct.unpack_from("<i", data, entry_off + 8)[0] + field_va
-            rng = struct.unpack_from("<I", data, entry_off + 12)[0]
+            init = _unpack_from_strict("<i", data, entry_off + 8)[0] + field_va
+            rng = _unpack_from_strict("<I", data, entry_off + 12)[0]
             _range_pair(init, init + rng, "FDE range")
             fdes.append((init, rng))
         p = rec_end
@@ -688,7 +707,7 @@ def dyn_entries(data):
     loads = []
     for i in range(e_phnum):
         p_type, _flags, p_offset, p_vaddr, _pa, p_filesz, _ms, _al = \
-            struct.unpack_from("<IIQQQQQQ", data, e_phoff + i * 56)
+            _unpack_from_strict("<IIQQQQQQ", data, e_phoff + i * 56)
         if p_type == 2:  # PT_DYNAMIC
             if dyn_off is not None:
                 raise ValueError("duplicate PT_DYNAMIC segment")
@@ -714,7 +733,7 @@ def dyn_entries(data):
 
     tags = {}
     for off in range(dyn_off, dyn_off + dyn_size, 16):
-        tag, val = struct.unpack_from("<qQ", data, off)
+        tag, val = _unpack_from_strict("<qQ", data, off)
         if tag == 0:
             break
         if tag in (2, 7, 8, 23) and tag in tags:
@@ -732,7 +751,7 @@ def dyn_entries(data):
     total = rela_sz // 24
     rel = 0
     for off in range(rela_off, rela_off + rela_sz, 24):
-        _r_off, r_info, _add = struct.unpack_from("<QQq", data, off)
+        _r_off, r_info, _add = _unpack_from_strict("<QQq", data, off)
         if (r_info & 0xFFFFFFFF) == 8:  # R_X86_64_RELATIVE
             rel += 1
     plt = 0
@@ -1069,7 +1088,7 @@ def main(argv=()):
     for k in range(len(text) - 5):
         if text[k] != 0xE8:
             continue
-        imm = struct.unpack_from("<i", text, k + 1)[0]
+        imm = _unpack_from_strict("<i", text, k + 1)[0]
         va = text_va + k
         tgt = va + 5 + imm
         if tgt != 0x63D9880:
