@@ -358,7 +358,19 @@ def unwind(image, obj, sym, start):
     return dict(fde=fde, cie=CIE, lsda=lsda, linked_fde_hex=record.hex(), target_fde_hex=target.hex(),
                 fde_equal=record == target, lsda_hex=table.hex(), cie_hex=common.hex())
 
+EXPECTED_README_MD_SHA256 = 'c3dab4adc1ab145712c14fa526a541cb6d23556c248f23e7c86e523f1ec681a3'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def verify(image, objects):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     refs = Inputs(image)
     methods, cache = symbols(objects)
     owner = {FIND: 0, SET: 1, COLLECT: 2, PRED: 0, SEARCH: 2, DROP: 2, SET_DROP: 1, IO_DROP: 0}
