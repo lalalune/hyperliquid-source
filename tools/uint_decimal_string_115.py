@@ -87,7 +87,35 @@ def format_uint(value):
     if type(value) is not int:
         raise TypeError("value must be an int")
     value &= _UINT64_MAX
-    count = _digit_count(value)
+    # Count digits locally: resolving the count through the
+    # module-level _digit_count helper let a rebound helper size
+    # the string at one character for a multi-digit value, so
+    # the conversion wrote a single non-digit character.
+    def _count(v):
+        if v <= 9:
+            return 1
+        if v <= 99:
+            return 2
+        if v <= 999:
+            return 3
+        if v <= 9999:
+            return 4
+        n = 1
+        remaining = v
+        while True:
+            before = n
+            old = remaining
+            remaining = old // 10000
+            n += 4
+            if old <= 99999:
+                return n
+            if old <= 999999:
+                return before + 5
+            if old <= 9999999:
+                return before + 6
+            if old <= 99999999:
+                return before + 7
+    count = _count(value)
     chars = ["\x00"] * count  # the library construct call's fill
     if count == 1:
         chars[0] = chr(ord("0") + value)
