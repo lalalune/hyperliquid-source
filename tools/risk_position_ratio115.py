@@ -742,8 +742,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        if code in (10, 11) and self.pf is None:
-            raise Halt("parity flag read after an instruction that leaves PF undefined")
+        if code >> 1 in (2, 3, 4, 5, 6, 7) and None in (self.sf, self.zf, self.pf):
+            raise Halt("status flag read after mul/imul, which leaves SF/ZF/PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -943,11 +943,13 @@ class Machine:
                 product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
+                self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
             else:
                 product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
         elif op == "imul3":
             self.put(row.a, width, self.signed_product(self.get(row.b, width), row.target, width))
         elif op in ("shl", "shr", "sar"):
@@ -1021,6 +1023,8 @@ class Machine:
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "pushf":
+            if None in (self.sf, self.zf, self.pf):
+                raise Halt("pushf after mul/imul, which leaves SF/ZF/PF undefined")
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
@@ -1117,7 +1121,7 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> bits)
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
-            self.pf = None  # PF is undefined after IMUL; a following jp/jnp must not read a stale value
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
@@ -1185,7 +1189,7 @@ class Machine:
         right = right - (1 << bits) if right >> (bits - 1) & 1 else right
         product = left * right
         self.cf = self.of = not -(1 << (bits - 1)) <= product < (1 << (bits - 1))
-        self.pf = None  # PF is undefined after IMUL; a following jp/jnp must not read a stale value
+        self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
         return product & MASK[width]
 
     def step_vector(self, row, op):
