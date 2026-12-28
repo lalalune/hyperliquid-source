@@ -313,6 +313,33 @@ def assign(dst, src, events):
     if old_last is not None and old_last != HEADER \
             and type(old_last) is not Node:
         raise ValueError("destination +0x20 slot is not a Node/header")
+    if src.root is not None and dst.root is not None:
+        # The old destination nodes become the reuse pool while the
+        # source tree is read from: a node shared by both trees would
+        # be disposed/rebuilt as pool stock and then torn down as
+        # leftover pool even though it is the rebuilt root. Refuse
+        # any overlap before detaching either tree.
+        src_ids = set()
+        stack = [src.root]
+        while stack:
+            node = stack.pop()
+            if node is None or id(node) in src_ids:
+                continue
+            src_ids.add(id(node))
+            stack.extend([getattr(node, "child", None),
+                          getattr(node, "next", None)])
+        stack = [dst.root]
+        seen = set()
+        while stack:
+            node = stack.pop()
+            if node is None or id(node) in seen:
+                continue
+            if id(node) in src_ids:
+                raise ValueError(
+                    "destination and source trees share a node")
+            seen.add(id(node))
+            stack.extend([getattr(node, "child", None),
+                          getattr(node, "next", None)])
     # Self-assign above reads nothing. Otherwise validate the source
     # fields (and the count, only when a root exists to install it
     # from) before detaching the old tree.
