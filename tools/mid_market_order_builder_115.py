@@ -1583,6 +1583,14 @@ def spec_round(value):
 def spec_tick(price, decimals, variant=None):
     if type(price) is not int or type(decimals) is not int or (variant is not None and type(variant) is not str):
         raise ValueError('spec_tick requires exact int price/decimals and str variant')
+    # The tick domain is a non-negative price and 0..6 decimals
+    # (spec_tick_run panics at decimals >= 7): decimals > 6 made
+    # the cap 10 ** (6 - decimals) a float, so spec_tick(100, 7)
+    # returned the float tick 0.1, and a negative price counted
+    # its '-' sign as a digit while negative decimals inflated
+    # the cap without bound.
+    if price < 0 or not 0 <= decimals <= 6:
+        raise ValueError('spec_tick requires non-negative price and 0..6 decimals')
     digits = len(str(price))
     shift = 4 if variant == "tick digits minus four" else 5
     base = 10 ** max(digits - shift, 0)
