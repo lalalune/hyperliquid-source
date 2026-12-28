@@ -257,6 +257,7 @@ def link_node(holder, byte_arg, flag):
     node.f40 = _byte(byte_arg, "byte argument")
     tail.f20 = node
     tail.f18 = node
+    holder.anchor_tail = node
     holder.count = (_qword(_field(holder, "count"),
                            "holder count") + 1) & MASK64
     if flag != 0:
