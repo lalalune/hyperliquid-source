@@ -103,12 +103,12 @@ def register(s, name, key, expected, context):
 
 
 def build(buffer="Option<Vec<u8>>", pair="Pair<Buffer, Option<Either>>"):
-    source = (here / "probe.rs").read_text()
+    source = (here / "probe.rs").read_text(encoding="utf-8")
     check(source.count("Option<Vec<u8>>") == source.count("Pair<Buffer, Option<Either>>") == 1, "template")
     source = source.replace("Option<Vec<u8>>", buffer).replace("Pair<Buffer, Option<Either>>", pair)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Cpasses=argpromotion", "-Clto=thin", "-Ccodegen-units=1", "-Csave-temps", "probe.rs"],
