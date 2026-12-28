@@ -24,6 +24,17 @@ stores to the output (rbx), and checks:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -165,7 +176,7 @@ def rel32(data, va, length):
 
 def extents(data):
     _, entries = unwind_index(data)
-    starts = {e['start']: e['next_index_upper_bound'] for e in entries}
+    starts = strict_dict_comp(((e['start']), (e['next_index_upper_bound'])) for e in (entries))
     out = {}
     for fn in (VISITOR, WRITER, P_VISITOR, P_BYTES_KEY, S_VISITOR):
         if fn not in starts:
@@ -401,7 +412,7 @@ def bind(data):
     rows, copy = layout(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'functions': {hex(k): hex(v) for k, v in ext.items()},
+        'functions': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (ext.items())),
         'field_index_table': {'table': hex(INDEX_TABLE), 'arms': index_table(data)},
         'calls': calls(data, ext),
         'decoder_names': names(data),
