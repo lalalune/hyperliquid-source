@@ -21,6 +21,17 @@ the str writer, the value serializers, the keyed extraData serializer and RawVec
 contract stubs, and compares the ordered calls, every byte appended to the Vec, the final capacity and length,
 the 24-byte result record, the callee-saved registers and the untouched inputs. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1128,9 +1139,9 @@ STUBS = (
     ("dest_call", "nested", 0x22f2c20),
     ("access_list", "keyed", 0x2275200),
 )
-ROLE_KIND = {r: k for r, k, _ in STUBS}
-ROLE_VA = {r: va for r, _, va in STUBS}
-ROLE_OF = {va: r for r, _, va in STUBS}
+ROLE_KIND = strict_dict_comp(((r), (k)) for r, k, _ in (STUBS))
+ROLE_VA = strict_dict_comp(((r), (va)) for r, _, va in (STUBS))
+ROLE_OF = strict_dict_comp(((va), (r)) for r, _, va in (STUBS))
 
 # The 20 field writers, run REAL. (key, how, flag test, value shape, value role)
 #   how  inline - the writer pushes the fixstr marker and the name bytes itself
@@ -1784,7 +1795,7 @@ BODIES = (HEAD,) + tuple(sorted(WRITERS))
 
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in BODIES:
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -2037,7 +2048,7 @@ def generate(out, per_body=PER_BODY, head_cases=HEAD_CASES):
     image = Image(data)
     ext = extents(image)
     hrow = head_row(image, ext)
-    wrows = {va: writer_row(image, ext, va) for va in sorted(WRITERS)}
+    wrows = strict_dict_comp(((va), (writer_row(image, ext, va))) for va in (sorted(WRITERS)))
     cases = all_cases(per_body, head_cases)
     results, bad, m = evaluate(image, cases)
     if bad:
