@@ -782,9 +782,9 @@ def main():
             for r in mutants) + "\n"
     for path, text in files.items():
         if args.write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
             print("wrote", path.relative_to(ROOT))
-        elif not path.exists() or path.read_text() != text:
+        elif not path.exists() or path.read_text(encoding="utf-8") != text:
             print("differs:", path.relative_to(ROOT))
             status = 1
     print("ok" if status == 0 else "FAILED")
