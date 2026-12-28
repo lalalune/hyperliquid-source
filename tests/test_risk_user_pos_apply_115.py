@@ -70,6 +70,8 @@ class UserPosApply115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-user-pos-apply/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-user-pos-apply/README.md', 'research/work-items/RE-007-node115-risk-user-pos-apply/bodies.bin', 'research/work-items/RE-007-node115-risk-user-pos-apply/calls.py', 'research/work-items/RE-007-node115-risk-user-pos-apply/offline.log', 'research/work-items/RE-007-node115-risk-user-pos-apply/packet.json', 'research/work-items/RE-007-node115-risk-user-pos-apply/records.json', 'research/work-items/RE-007-node115-risk-user-pos-apply/register.py', 'research/work-items/RE-007-node115-risk-user-pos-apply/shape.py', 'research/work-items/RE-007-node115-risk-user-pos-apply/verify.py', 'src/node115-risk-user-pos-apply/Cargo.lock', 'src/node115-risk-user-pos-apply/Cargo.toml', 'src/node115-risk-user-pos-apply/src/main.rs', 'tests/test_risk_user_pos_apply_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 10)
         for digest, name in rows:
