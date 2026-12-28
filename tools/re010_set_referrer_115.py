@@ -912,7 +912,7 @@ def collect(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     outputs = collect(BINARY.read_bytes())
