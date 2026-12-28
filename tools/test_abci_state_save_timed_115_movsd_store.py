@@ -34,12 +34,12 @@ RAX = mod.cpu.RAX
 
 
 class MovsdRegisterStore(unittest.TestCase):
-    def machine(self, code):
+    def machine(self, code, _rax=RAX):
         with mock.patch.object(mod, "roles_for", return_value={}):
             m = mod.Machine(FakeImage(bytes.fromhex(code)), None, BASE)
         m.xmm[0], m.xmm[1] = struct.pack("<QQ", 1, 2), struct.pack("<QQ", 3, 4)
         m.xmm[9] = struct.pack("<QQ", 5, 6)
-        m.set_reg(RAX, 0x9000)
+        m.set_reg(_rax, 0x9000)
         m.pc = BASE
         m.step()
         return m
