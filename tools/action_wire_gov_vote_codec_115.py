@@ -702,6 +702,8 @@ def unknown_fill_stub(machine, args):
 def arm(codec, tag):
     """Tag dispatch.  vote: a test/cmp chain, 0 -> yes, 1 -> no, every other
     byte -> abstain.  category: an unchecked jump table, only 0..3 defined."""
+    if codec not in CODEC_NAMES or type(tag) is not int or not 0 <= tag <= 0xff:
+        raise ValueError('arm requires a known codec and an exact tag byte')
     if codec == 'vote':
         return tag if tag < 2 else 2
     if not 0 <= tag < len(FIELD_NAMES):
@@ -712,6 +714,8 @@ def arm(codec, tag):
 def recon_serialize(codec, tag, cap, length):
     """msgpack fixstr of the tag's name appended to a Vec<u8>; returns
     (appended bytes, grow calls as (length, additional), final length, result word)."""
+    if type(cap) is not int or type(length) is not int or not 0 <= length <= cap <= MASK:
+        raise ValueError('recon_serialize requires 0 <= length <= cap')
     name = CODEC_NAMES[codec][arm(codec, tag)]
     grows = []
     if cap == length:
