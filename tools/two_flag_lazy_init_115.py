@@ -144,11 +144,14 @@ def variant_init(holder, lazy_init, callback_fn):
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
     _exact_dict(inner, "inner")
+    ran = False
     if not _is_null_ptr(_field(inner, "first"), "first") or _qword(_field(inner, "field20"), "field20") != 0:  # cmpq @0x605e8c8
         _callee(callback_fn, "callback_fn")
         callback_fn(inner, _qword(_field(holder, "cb_arg"), "cb_arg"))
-    _check_store_key(holder, "flag11")
-    holder["flag11"] = 1
+        ran = True
+    if ran:
+        _check_store_key(holder, "flag11")
+        holder["flag11"] = 1
 
 
 def wrapper(holder, lazy_init, callback_fn):
