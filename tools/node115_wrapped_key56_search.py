@@ -5,6 +5,17 @@ New code is independently authored under the repository's MIT license. No
 captured code is executed. This is a deliberately restricted x86-64 decoder,
 not a general disassembler; unsupported encodings fail closed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -225,7 +236,7 @@ def asm(row):
 
 def parameters(rows):
     """Semantic operands used by the independently written recurrence below."""
-    by = {r['va']: r for r in rows}
+    by = strict_dict_comp(((r['va']), (r)) for r in (rows))
     try:
         return {'stride': by[0x455187c]['operands'][2]['value'],
                 'head_normalization': by[0x4551829]['op'],
