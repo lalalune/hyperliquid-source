@@ -69,7 +69,7 @@ def main():
         regen = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(s),
              "--stop-address=%s" % hex(en), BINARY],
-            capture_output=True, text=True).stdout.splitlines()
+            capture_output=True, text=True, check=True).stdout.splitlines()
         stored = open(os.path.join(PACKET, e["objdump"])).read() \
             .splitlines()
         strip = lambda ls: [l for l in ls if "file format" not in l]
