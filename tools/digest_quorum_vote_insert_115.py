@@ -39,6 +39,31 @@ import struct
 import sys
 from pathlib import Path
 from types import MappingProxyType
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item
@@ -198,8 +223,8 @@ def bind(data, fdes):
             raise ValueError(f'{va:#x} has no FDE')
         return starts[i]
 
-    census = {name: {'fn': hex(t), 'direct_calls': [hex(v) for v in found[t]],
-                     'callers': sorted({hex(frame_of(v)) for v in found[t]})}
+    census = {name: {'fn': _hex_strict(t), 'direct_calls': [_hex_strict(v) for v in found[t]],
+                     'callers': sorted({_hex_strict(frame_of(v)) for v in found[t]})}
               for name, t in targets.items()}
     expected = {'update': ['0x58626e3', '0x58628f3'], 'update2': ['0x5869583', '0x5869793'],
                 'vote_insert': ['0x5afab8f'], 'handler_a': ['0x550ed20', '0x55fa523'],
@@ -220,27 +245,27 @@ def bind(data, fdes):
         'component': 'abci',
         'census': census,
         'handlers': {
-            'digest_store': {'A': [hex(HANDLER_A), 'store box +0x3d98', 'r8 box +0x3f08', 'r9 box +0xd88',
+            'digest_store': {'A': [_hex_strict(HANDLER_A), 'store box +0x3d98', 'r8 box +0x3f08', 'r9 box +0xd88',
                                    'ecx box byte +0xb9a'],
-                             'B': [hex(HANDLER_B), 'store box +0x4908', 'r8 box +0x4a78', 'r9 box +0x18f8',
+                             'B': [_hex_strict(HANDLER_B), 'store box +0x4908', 'r8 box +0x4a78', 'r9 box +0x18f8',
                                    'ecx box byte +0x170a']},
-            'second_store': {'A': [hex(HANDLER2_A), 'store box +0x3e50', 'update ' + hex(UPDATE2)],
-                             'B': [hex(HANDLER2_B), 'store box +0x49c0', 'update ' + hex(UPDATE2)]},
+            'second_store': {'A': [_hex_strict(HANDLER2_A), 'store box +0x3e50', 'update ' + _hex_strict(UPDATE2)],
+                             'B': [_hex_strict(HANDLER2_B), 'store box +0x49c0', 'update ' + _hex_strict(UPDATE2)]},
             'message': 'msg +0x0..+0x20 digest, +0x20 height (r14), +0x28 passed to slot 0x64e0ad8',
-            'hash': hex(MSG_HASH) + ' serialise, BLAKE3 update/finalize (slots 0x64df510 / 0x64df518)',
+            'hash': _hex_strict(MSG_HASH) + ' serialise, BLAKE3 update/finalize (slots 0x64df510 / 0x64df518)',
             'signer_check': 'slot 0x64e0ad8 -> 0x1536a90; Err -> tag 0x7e; returned 20 bytes != sender -> '
                             'tag 0x12e',
             'height_bound': 'height >= 0x0ccccccccccccccc rejected',
             'record': '+0x0 msg+0x28, +0x8 height, +0x10..+0x30 digest, +0x30..+0x44 sender (20 bytes)',
         },
         'update': {
-            'fn': hex(UPDATE),
+            'fn': _hex_strict(UPDATE),
             'first_check': 'slot 0x64e6470 -> 0x3c3a3f0 (r9, ecx, sender) -> bool',
             'initial_height': 'store +0x90 == 0 and height == box +0x10 and bool -> store +0x91 = 1, '
                               'digest -> store +0x92..+0xb2',
             'sender_lookup': 'slot 0x64e4f18 -> 0x3c3d240 (r9, sender); B-tree at r9 +0x30, 20-byte memcmp keys',
             'second_lookup': 'slot 0x64e6478 -> 0x36ca5b0 ([r8+0x58], sender) -> tag 0x1a2 + 32 bytes',
-            'inserts': hex(0x57c9430) + '(store, height, digest); ' + hex(VOTE_INSERT)
+            'inserts': hex(0x57c9430) + '(store, height, digest); ' + _hex_strict(VOTE_INSERT)
                        + '(store, height, ...) takes store +0x18 at 0x537b96c',
             'result': 'tag 0x1a2, byte +0x2 = changed; error tag 0x95',
         },
