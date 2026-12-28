@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 research/work-items/RE-006-i3915-orderbook-frontend-order-rmp-25ddab0/verify.py --write --check --self-test
+WRITE PASS: 0x25ddab0..0x25ddf26 (1142 B, 0/970 non-reloc diffs, 43 relocs, unwind equal fde=72 lsda=21, pass A == pass B)
+CHECK PASS: 0x25ddab0..0x25ddf26 (1142 B, 0/970 non-reloc diffs, 43 relocs, 16 literals, 27 calls, unwind equal)
+SELF-TEST PASS: 53 negative controls rejected
+
+$ python3 research/work-items/RE-006-i3915-orderbook-frontend-order-rmp-25ddab0/register.py --write --check
+REGISTER WRITE PASS: research/byte-windows/orderbook-frontend-order-rmp-25ddab0-115.json + 3 evidence_sha256 pins
+REGISTER CHECK PASS: research/byte-windows/orderbook-frontend-order-rmp-25ddab0-115.json + 3 evidence_sha256 pins verified
