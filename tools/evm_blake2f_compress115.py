@@ -13,6 +13,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1772,7 +1793,7 @@ def words(data, big=False):
         raise ValueError('words requires exact bytes data')
     if type(big) is not bool:
         raise ValueError('words requires exact bool big')
-    return [int.from_bytes(data[i:i + 8], "big" if big else "little") for i in range(0, len(data), 8)]
+    return [_int_from_bytes_strict(data[i:i + 8], "big" if big else "little", _expected_width=(8)) for i in range(0, len(data), 8)]
 
 
 def pack(values, big=False):
@@ -1791,7 +1812,7 @@ def run_model(data, gas_limit, mut=None):
     need = 212 if mut == "length-212" else 213
     if (len(data) >= need) if mut == "length-ge" else (len(data) != need):
         return ("err", ERR_LENGTH if mut != "error-swap-length-gas" else ERR_OUT_OF_GAS)
-    rounds = int.from_bytes(data[0:4], "little" if mut == "rounds-little" else "big")
+    rounds = _int_from_bytes_strict(data[0:4], "little" if mut == "rounds-little" else "big", _expected_width=(4))
     flag = data[212] if len(data) > 212 else 0
     short = gas_limit <= rounds if mut == "gas-le" else gas_limit < (rounds - 1 if mut == "gas-minus-one" else rounds)
     bad_flag = flag > 2 if mut == "flag-gt-2" else flag >= 2
@@ -1981,7 +2002,7 @@ def expected_run(rig, data, gas_limit, scenario, parity, mut=None):
     result = run_model(data, gas_limit, mut)
     if result[0] == "err":
         return ("err", result[1], "-", 0)
-    rounds = int.from_bytes(data[0:4], "big")
+    rounds = _int_from_bytes_strict(data[0:4], "big", _expected_width=(4))
     flag = data[212] if len(data) > 212 else 0
     route = []
     if scenario == 3:
@@ -2254,7 +2275,7 @@ def vtable_rows(image):
             rows.append((index * 8, slot, "relative", target, size))
         else:
             offset = image.offset(slot)
-            rows.append((index * 8, slot, "raw", int.from_bytes(image.blob[offset:offset + 8], "little"), 0))
+            rows.append((index * 8, slot, "raw", _int_from_bytes_strict(image.blob[offset:offset + 8], "little", _expected_width=(8)), 0))
     return rows
 
 
@@ -2284,7 +2305,7 @@ def constant_rows(image):
         rows.append((name, "%#x" % slot, "%#x" % rel[slot]))
     cell = image.blob[image.offset(CELL):image.offset(CELL) + 0x20]
     rows.append(("provider-cell-initial", cell.hex(), "%#x" % CELL))
-    rows.append(("provider-state-initial", "%d" % int.from_bytes(cell[0x10:0x14], "little"), "%#x" % CELL_STATE))
+    rows.append(("provider-state-initial", "%d" % _int_from_bytes_strict(cell[0x10:0x14], "little", _expected_width=(4)), "%#x" % CELL_STATE))
     try:
         decode_range(image, AVX2_BODY, AVX2_BODY + 0x20)
         decodable = "yes"
