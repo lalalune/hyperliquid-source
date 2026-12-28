@@ -13,6 +13,38 @@ import re
 import struct
 import subprocess
 import sys
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 PACKET = "RE-001-node115-lu-write-surface"
 BINARY_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -136,9 +168,9 @@ def main():
             ["objdump", "-d", f"--start-address={hex(start)}",
              f"--stop-address={hex(end)}", bpath],
             capture_output=True, text=True).stdout
-        fresh = [ln for ln in out.splitlines() if INSTR_RE.match(ln)]
+        fresh = [ln for ln in _splitlines_strict(out) if INSTR_RE.match(ln)]
         stored = open(os.path.join(pdir, name + ".objdump.txt")).read()
-        stored_lines = [ln for ln in stored.splitlines() if INSTR_RE.match(ln)]
+        stored_lines = [ln for ln in _splitlines_strict(stored) if INSTR_RE.match(ln)]
         if fresh != stored_lines:
             fail(f"{name}.objdump.txt regeneration"); ok = False
         elif len(fresh) != e["strict"]:
@@ -172,7 +204,7 @@ def main():
     rela = {}
     out = subprocess.run(["readelf", "-r", bpath],
                          capture_output=True, text=True).stdout
-    for line in out.splitlines():
+    for line in _splitlines_strict(out):
         m = re.match(r"\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             rela[int(m.group(1), 16)] = int(m.group(2), 16)
@@ -253,7 +285,7 @@ def main():
         print(f"PASS disjointness vs merged tree {len(ranges)} unique claimed ranges, 0 overlaps")
 
     # MANIFEST entries.
-    man = open(os.path.join(pdir, "MANIFEST.sha256")).read().splitlines()
+    man = _splitlines_strict(open(os.path.join(pdir, "MANIFEST.sha256")).read())
     listed = [ln.split(" *", 1)[1] if " *" in ln else ln.split("  ", 1)[1]
               for ln in man if ln.strip()]
     import hashlib as hl
