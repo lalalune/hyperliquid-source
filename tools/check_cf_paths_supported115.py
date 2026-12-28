@@ -63,6 +63,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+import re
 
 
 def _require_fields(*names):
@@ -749,17 +750,17 @@ def _engine_calls(data, secs):
     dis = _disasm(data, secs, START, END)
     counts = [
         ("status ctor 0x61cf670 x1",
-         dis.count("call   61cf670") == 1,
-         dis.count("call   61cf670")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 61cf670(?![0-9a-fA-F])", dis)) == 1,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 61cf670(?![0-9a-fA-F])", dis))),
         ("__stack_chk_fail x1",
          dis.count("<__stack_chk_fail@plt>") == 1,
          dis.count("<__stack_chk_fail@plt>")),
         ("endbr64 x1",
-         dis.count("endbr64") == 1, dis.count("endbr64")),
+         len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis)) == 1, len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis))),
         ("canary refs %fs:0x28 x2 (store + epilogue check)",
-         dis.count("%fs:0x28") == 2, dis.count("%fs:0x28")),
+         len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis)) == 2, len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis))),
         ("msg2 lea 0x4376fd x2 (one per error path)",
-         dis.count("# 4376fd") == 2, dis.count("# 4376fd")),
+         len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4376fd(?![0-9a-fA-F])", dis)) == 2, len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4376fd(?![0-9a-fA-F])", dis))),
         ("total call lines 2",
          sum(1 for l in dis.splitlines() if "\tcall" in l) == 2,
          sum(1 for l in dis.splitlines() if "\tcall" in l)),
@@ -782,7 +783,7 @@ def _field_cmps(data, secs):
         ("cf_paths size cmp $0x28,%rdi",
          "cmp    $0x28,%rdi" in dis),
         ("cf_paths empty je to db_paths check",
-         "je     5d8bc20" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])je\ \ \ \ \ 5d8bc20(?![0-9a-fA-F])", dis) is not None)),
         ("db_paths end mov 0x78(%rsi)",
          "mov    0x78(%rsi),%rdx" in dis),
         ("db_paths begin sub 0x70(%rsi)",
