@@ -247,14 +247,41 @@ class Image:
 
 def decode_branch(code, site):
     """Decode only short/near x86 conditional relative branches at selected starts."""
-    if len(code) >= 2 and 0x70 <= code[0] <= 0x7f:
-        length, cc = 2, code[0] & 15
-        displacement = struct.unpack_from('<b', code, 1)[0]
-    elif len(code) >= 6 and code[0] == 0x0f and 0x80 <= code[1] <= 0x8f:
-        length, cc = 6, code[1] & 15
-        displacement = struct.unpack_from('<i', code, 2)[0]
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode (or before a branch
+    # opcode) is ignored.  66h makes a near branch rel16.
+    legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3)
+    prefixes = []
+    i = 0
+    while i < len(code):
+        if code[i] in legacy:
+            prefixes.append(code[i])
+            i += 1
+        elif 0x40 <= code[i] <= 0x4f and i + 1 < len(code) and code[i + 1] in legacy:
+            i += 1  # ignored REX
+        else:
+            break
+    if i < len(code) and 0x40 <= code[i] <= 0x4f:
+        i += 1  # inert REX before a branch opcode
+    if i + 2 <= len(code) and 0x70 <= code[i] <= 0x7f:
+        length, cc = i + 2, code[i] & 15
+        displacement = struct.unpack_from('<b', code, i + 1)[0]
+    elif i + 2 <= len(code) and code[i] == 0x0f and 0x80 <= code[i + 1] <= 0x8f:
+        cc = code[i + 1] & 15
+        if 0x66 in prefixes:
+            length = i + 4
+            if length > len(code):
+                raise ValueError('unsupported conditional branch bytes')
+            displacement = struct.unpack_from('<h', code, i + 2)[0]
+        else:
+            length = i + 6
+            if length > len(code):
+                raise ValueError('unsupported conditional branch bytes')
+            displacement = struct.unpack_from('<i', code, i + 2)[0]
     else:
         raise ValueError('unsupported conditional branch bytes')
+    if length > 15:
+        raise ValueError('conditional branch over the 15-byte length limit')
     cond = ['o','no','b','ae','e','ne','be','a','s','ns','p','np','l','ge','le','g'][cc]
     return length, cond, site + length + displacement
 
