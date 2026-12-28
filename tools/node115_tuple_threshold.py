@@ -267,7 +267,8 @@ def model(left, right, current, reference, base, *, rule=None):
         demand(rule['sub_immediate'] == -rule['add_immediate'], 'Unpaired arithmetic operands')
         demand(rule['second_less_condition'] == 'setb' and rule['sub_branch'] == 'jb'
                and rule['saturation_select'] == 'cmovae' and rule['tuple_bits'] == 32
-               and rule['word_bits'] == 64 and 0 < rule['add_immediate'] < 1 << 31,
+               and rule['word_bits'] == 64 and 0 < rule['add_immediate'] < 1 << 31
+               and type(rule['gate_value']) is int and 0 <= rule['gate_value'] <= 255,
                'Unsupported model instruction contract')
         first_signed = rule['first_less_condition'] == 'setl'
         delta, gate, threshold_condition = (rule['add_immediate'], rule['gate_value'],
