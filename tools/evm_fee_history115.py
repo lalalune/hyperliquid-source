@@ -513,6 +513,11 @@ def local_percentile_branch(count, values, max_length, upper):
             return 'invalid'
         if compare_f64(previous, following) == 'greater':
             return 'invalid'
+    # The pair loop only ever bounds-checks `previous`, so the
+    # final percentile escaped the upper bound entirely: a lone
+    # 200.0 (or a trailing one) read as a valid percentile.
+    if values and compare_f64(values[-1], upper) == 'greater':
+        return 'invalid'
     return 'continue'
 
 
