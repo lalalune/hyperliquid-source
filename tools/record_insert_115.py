@@ -266,6 +266,10 @@ def resolve_value(direct, slice_a, slice_b, byte_in, qword_in,
     (seed 0x77a00858ddd37f21). The store writes the value
     truncated to width bytes (1/2/4/8); width 0 stores
     nothing. Returns the stored bytes."""
+    # An unsupported width returned b"" and the caller's slice
+    # assignment deleted bytes from the built key instead.
+    if type(width) is not int or width not in (0, 1, 2, 4, 8):
+        raise ValueError("width must be one of 0, 1, 2, 4, 8")
     if width == 0:
         return b""
     if direct is not None:
