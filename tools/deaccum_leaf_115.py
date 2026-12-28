@@ -13,15 +13,15 @@ MASK64 = (1 << 64) - 1
 def _u64(value, name="value"):
     # Counter/element fields are qwords read exactly: bool and
     # non-integer spellings refuse instead of aliasing a qword.
-    if type(value) is not int:
+    if type(value) is not int or value < 0 or value > MASK64:
         raise ValueError("%s is not an exact integer" % name)
-    return value & MASK64
+    return value
 
 
 def _flag(value):
-    if type(value) is not int:
+    if type(value) is not int or value < 0 or value > 0xFF:
         raise ValueError("b5 is not an exact integer")
-    return value & 0xFF
+    return value
 
 
 def _exact_dict(value, name):
@@ -70,9 +70,9 @@ def deaccumulate(base, element):
     fc0 = _u64(_field(base, "fc0", "base"), "fc0")
     e80 = _u64(_field(element, "80", "element"), "80")
     e88 = _u64(_field(element, "88", "element"), "88")
-    base["fb0"] = _u64(fb0 + e88 - e80)
-    base["fc0"] = _u64(fc0 - 1)
-    base["fb8"] = _u64(fb8 - e88)
+    base["fb0"] = (fb0 + e88 - e80) & MASK64
+    base["fc0"] = (fc0 - 1) & MASK64
+    base["fb8"] = (fb8 - e88) & MASK64
     return True
 
 
