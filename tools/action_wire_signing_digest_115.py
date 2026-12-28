@@ -425,6 +425,12 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x3A and window[pos + 1] == 0x0f):
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("palignr", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1265,6 +1271,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "palignr":
+            dst = self.xmm[row.a[1]]
+            src = self.vector(row.b)
+            if row.target > 31:
+                self.xmm[row.a[1]] = 0
+            else:
+                self.xmm[row.a[1]] = (((src << 128) | dst)
+                                      >> (8 * row.target)) & ((1 << 128) - 1)
         else:
             self.step_vector(row, op)
         return row.next
