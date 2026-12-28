@@ -21,6 +21,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-composition'
@@ -503,8 +528,8 @@ def frame_records(data,fdes,role,a,b,sha):
     records={}
     for kind in ['fde','cie']:
         va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-        records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-    return {'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),
+        records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+    return {'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),
             'bytes':b-a,'sha256':sha,'frames':records}
 
 
@@ -518,7 +543,7 @@ def analyze(data):
     if rela_hits!=0:
         raise ValueError('xcr0 composition leaf relocation reference appeared')
     return {'target_sha256':SHA,'owners':owners,
-            'call_census':{'direct_call_sites':[hex(s) for s in sites],
+            'call_census':{'direct_call_sites':[_hex_strict(s) for s in sites],
                            'relocation_references':rela_hits},
             'intake':{
               'call_site':'0x5cae04c','leaf':'0x5cae3e0..0x5cae3ed',
@@ -638,12 +663,12 @@ def native_censuses(ins):
             if (lo<a<hi) if exclusive_lo else (lo<=a<hi):
                 if 'rax' in reg_tokens(ops):
                     raise ValueError('xcr0 composition rax deadness census changed')
-    return {'r14_mentions':[hex(x) for x in r14],
-            'r12_writes':[hex(x) for x in r12],
-            'r15_writes':[hex(x) for x in r15],
-            'r13_writes':[hex(x) for x in r13],
-            'rdi_mentions_after_intake':[hex(x) for x in rdi],
-            'rax_dead_ranges':[[hex(lo),hex(hi)] for lo,hi,_ in RAX_DEAD_RANGES]}
+    return {'r14_mentions':[_hex_strict(x) for x in r14],
+            'r12_writes':[_hex_strict(x) for x in r12],
+            'r15_writes':[_hex_strict(x) for x in r15],
+            'r13_writes':[_hex_strict(x) for x in r13],
+            'rdi_mentions_after_intake':[_hex_strict(x) for x in rdi],
+            'rax_dead_ranges':[[_hex_strict(lo),_hex_strict(hi)] for lo,hi,_ in RAX_DEAD_RANGES]}
 
 
 def _src_taint(state,mem,operand):
@@ -807,8 +832,8 @@ def generate(binary,output):
         suffix_state=entry[SUFFIX][0]
         if suffix_state['r12'] or suffix_state['r13'] or suffix_state['r15'] or suffix_state['rdx']:
             raise ValueError('xcr0 composition value taint reached a composed word')
-        tainted_blocks={'r12':[hex(x) for x in sorted(entry) if entry[x][0]['r12']],
-                        'r15':[hex(x) for x in sorted(entry) if entry[x][0]['r15']]}
+        tainted_blocks={'r12':[_hex_strict(x) for x in sorted(entry) if entry[x][0]['r12']],
+                        'r15':[_hex_strict(x) for x in sorted(entry) if entry[x][0]['r15']]}
         if tainted_blocks['r12'] or tainted_blocks['r15']:
             raise ValueError('xcr0 composition value taint reached a composed word')
         gate_state=entry[0x5cae067][0]
