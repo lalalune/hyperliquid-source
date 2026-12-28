@@ -20,8 +20,16 @@ def _null_to_none(value):
     """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
     0x5d55d50 tests root, down (+0x18), next (+0x10), and ref (+0x48)
     with 64-bit test instructions (0x5d55d63, 0x5d560cb, 0x5d56105)."""
-    if value is None or (type(value) is int and (value & MASK64) == 0):
+    if value is None:
         return None
+    if type(value) is int:
+        # A pointer spelling wider than a qword (or negative) is
+        # not the null pointer: masking it to zero would silently
+        # skip the teardown/release of a live node or ref.
+        if not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+            raise ValueError("pointer is outside qword width")
+        if value == 0:
+            return None
     return value
 
 
