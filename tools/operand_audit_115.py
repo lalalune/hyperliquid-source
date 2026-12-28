@@ -95,7 +95,7 @@ for f in sorted(set(objs)):
     try:
         O = B.Obj(f)
     except Exception:
-        continue
+        raise
     names = collections.Counter(s[0] for s in O.syms if s[2])
     for name, info, shn, val, sz in O.syms:
         if info % 16 != 2 or not shn or sz not in want or names[name] != 1:
