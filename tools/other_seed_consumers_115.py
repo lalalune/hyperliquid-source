@@ -36,6 +36,17 @@ in all ten sites, then derives one bounded random value from it:
 * sample-flag ctor 0x616f960: the 1-in-1024 flag at this+0x1e0.
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 LCG_MULTIPLIER = 0x41A7
@@ -311,7 +322,7 @@ def log2_byte(count):
     count = _exact(count, "count")
     if count < 2:
         return 0
-    return (count >> 1).bit_length()
+    return strict_bit_length((count >> 1))
 
 
 def bitmap_start(seed, count):
