@@ -151,7 +151,7 @@ def main():
             ["objdump", "-d", "--start-address=0x63d4171",
              "--stop-address=0x63d4289",
              os.path.join(WT, "artifacts", "node", "115", "hl-node")],
-            capture_output=True, text=True).stdout.splitlines()
+            capture_output=True, text=True, check=True).stdout.splitlines()
         exhibit = open(os.path.join(
             WT, "research", "work-items", SLUG,
             "bintableinit_caller_walk_18rsp_2sites.objdump.txt")
