@@ -22,7 +22,7 @@ def configure(p, commands):
     batch.scan.COLD = True
     db = batch.scan.configure(p, commands)
     err = p / "rowerror.rs"
-    err.write_text(err.read_text().split("pub(super) unsafe fn release_error")[0].rstrip()+"\n")
+    err.write_text(err.read_text(encoding="utf-8").split("pub(super) unsafe fn release_error")[0].rstrip()+"\n", encoding="utf-8")
     shutil.copy(HERE / "rows.rs", p / "rows.rs")
     return db
 
