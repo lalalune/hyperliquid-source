@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 path = Path(sys.argv[1]) / "ser.rs"
-s = path.read_text()
+s = path.read_text(encoding="utf-8")
 a = s.index("    #[inline(always)]\n    fn serialize_u64(")
 b = s.index("    fn serialize_u128", a)
 # Like the pretty-cash profile, outline the built-in unsigned formatter.
@@ -32,4 +32,4 @@ else:
     }
 
 """
-path.write_text(s[:a] + method + s[b:])
+path.write_text(s[:a] + method + s[b:], encoding="utf-8")
