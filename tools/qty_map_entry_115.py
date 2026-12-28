@@ -1807,6 +1807,10 @@ class Reached(Exception):
 
 def make_keys(rng, count, style):
     """count distinct sorted 20-byte keys; style picks how much of the prefix they share."""
+    # A negative/bool count silently produced an empty key set, so a caller
+    # asking for keys got a vacuous fixture instead of a refusal.
+    if type(count) is not int or count < 0 or type(style) is not str or style not in ("wide", "near", "mid", "high"):
+        raise ValueError("make_keys requires a non-negative exact int count and a known style")
     prefix = rng.blob({"wide": 0, "near": 19, "mid": 12, "high": 4}[style])
     seen = set()
     while len(seen) < count:
