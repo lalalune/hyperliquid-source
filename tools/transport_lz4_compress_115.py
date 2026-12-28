@@ -423,6 +423,10 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0xd9 and not opsize and not rep and not repne
+            and window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 2):
+        _reg, rm = modrm()
+        return finish("fst32", rm, w=4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1254,6 +1258,11 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "fst32":
+            stack = getattr(self, "x87", None)
+            if stack is None:
+                stack = self.x87 = []
+            self.put(row.a, 4, struct.unpack("<I", struct.pack("<f", stack[-1]))[0])
         else:
             self.step_vector(row, op)
         return row.next
