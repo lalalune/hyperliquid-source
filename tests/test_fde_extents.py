@@ -1,4 +1,5 @@
 import hashlib
+import os
 from pathlib import Path
 import struct
 import sys
@@ -287,6 +288,35 @@ class GenerateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'overwrite the binary'):
                 generate(binary, Path(directory) / 'node')
             self.assertEqual(binary.read_bytes(), data)
+
+    def test_hardlinked_output_aliasing_the_binary_is_refused(self):
+        # resolve() compares spellings, not files: out.tsv hardlinked
+        # to the binary is a different path to the same inode, so the
+        # TSV write truncated the binary it was derived from.
+        with tempfile.TemporaryDirectory() as directory:
+            binary, data = self.write_binary(directory)
+            try:
+                os.link(binary, Path(directory) / 'out.tsv')
+            except OSError:
+                self.skipTest('hardlinks unavailable')
+            with self.assertRaisesRegex(ValueError, 'overwrite the binary'):
+                generate(binary, Path(directory) / 'out')
+            self.assertEqual(binary.read_bytes(), data)
+
+    def test_hardlinked_outputs_aliasing_each_other_are_refused(self):
+        # out.json hardlinked to out.tsv let the summary payload
+        # overwrite the extent TSV written moments earlier.
+        with tempfile.TemporaryDirectory() as directory:
+            binary, _ = self.write_binary(directory)
+            tsv = Path(directory) / 'out.tsv'
+            tsv.write_text('sentinel\n')
+            try:
+                os.link(tsv, Path(directory) / 'out.json')
+            except OSError:
+                self.skipTest('hardlinks unavailable')
+            with self.assertRaisesRegex(ValueError, 'alias each other'):
+                generate(binary, Path(directory) / 'out')
+            self.assertEqual(tsv.read_text(), 'sentinel\n')
 
     def test_bool_artifact_size_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
