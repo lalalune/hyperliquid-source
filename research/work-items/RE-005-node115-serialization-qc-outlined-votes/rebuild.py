@@ -42,11 +42,11 @@ def build(private=False):
             extra = ['-Ccodegen-units=1'] if jem else []
             rustc('--crate-type=rlib', f'--crate-name={name}', '-Cembed-bitcode=yes', *extra,
                   '-o', f'lib{name}.rlib', src, edition=2024 if jem else 2021)
-        unit, sep, _ = (qc/'qc.rs').read_text().partition('fn main()')
+        unit, sep, _ = (qc/'qc.rs').read_text(encoding="utf-8").partition('fn main()')
         marker = 'impl Decode for Votes {'
         check(sep and unit.count(marker) == 1, 'QC input')
         unit = unit.replace(marker, marker + '\n        #[inline(never)]')
-        (tmp/'node.rs').write_text(unit + (HERE/'host.rs').read_text())
+        (tmp/'node.rs').write_text(unit + (HERE/'host.rs').read_text(encoding="utf-8"), encoding="utf-8")
         cfg = ['--cfg', 'private_call'] if private else []
         rustc('--crate-type=bin', '--emit=obj', '-Ccodegen-units=16', '-Crelocation-model=pie',
               '--extern', 'bincode_fork=libbincode_fork.rlib', '--extern', 'support=libsupport.rlib',
@@ -165,9 +165,9 @@ def main():
             raise ValueError('accepted corruption')
         print('two builds identical, 11 corruptions rejected')
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           blob == (HERE/'bodies.bin').read_bytes(), 'committed outputs differ')
     if args.register:
         register(rec, blob)
