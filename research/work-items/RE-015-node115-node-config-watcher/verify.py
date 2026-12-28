@@ -172,7 +172,7 @@ def analyze() -> dict:
     rec['sibling'] = dict(start=hex(SIB_VA), end=hex(e.fde_end[SIB_VA]), size=len(sib), registered=SIB_VA in lab,
                           refs=refs(e, SIB_VA, lab), sret_stores=sret_stores(e, SIB_VA))
     lay = dict()
-    for line in (HERE / 'layout.txt').read_text().splitlines():
+    for line in (HERE / 'layout.txt').read_text(encoding="utf-8").splitlines():
         p = line.split()
         lay[p[0]] = dict(kv.split('=') for kv in p[1:])
     rec['layout'] = lay
@@ -214,13 +214,13 @@ def build() -> None:
     env = dict(os.environ, CARGO_TARGET_DIR=str(tdir))
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '-q'], cwd=harness, env=env, check=True)
     lay = subprocess.run([str(tdir / 'release' / 'layout')], capture_output=True, text=True, check=True).stdout
-    (HERE / 'layout.txt').write_text(lay)
+    (HERE / 'layout.txt').write_text(lay, encoding="utf-8")
     data = (tdir / 'release' / 'app').read_bytes()
     elf = ELFFile(io.BytesIO(data))
     sym = next(s for s in elf.get_section_by_name('.symtab').iter_symbols() if SYM in s.name)
     code = Elf(data).read(sym['st_value'], sym['st_size'])
     (HERE / 'ours.bin').write_bytes(code)
-    (HERE / 'ours.json').write_text(json.dumps(dict(symbol=sym.name, size=len(code), sha256=sha(code)), indent=1) + chr(10))
+    (HERE / 'ours.json').write_text(json.dumps(dict(symbol=sym.name, size=len(code), sha256=sha(code)), indent=1) + chr(10), encoding="utf-8")
     print('build:', sym.name, len(code), 'B sha256', sha(code))
 
 
@@ -230,12 +230,12 @@ def main() -> None:
     rec = analyze()
     text = json.dumps(rec, indent=1, sort_keys=True) + chr(10)
     if '--check' in sys.argv:
-        saved = (HERE / 'records.json').read_text()
+        saved = (HERE / 'records.json').read_text(encoding="utf-8")
         kept = json.dumps(as_recorded(rec, json.loads(saved)), indent=1, sort_keys=True) + chr(10)
         require(saved == kept, 'records.json drift')
         print('check: records.json reproduces')
     else:
-        (HERE / 'records.json').write_text(text)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
     r = rec['rebuild']
     print('fn', rec['function']['start'], rec['function']['size'], 'B; ours', r['ours_size'], 'B; masked_equal', r['masked_equal'],
           '; positional masked-equal bytes', r['positional_masked_equal_bytes'], '; insns matched', r['matched_insns'], '/', r['node_insns'],
