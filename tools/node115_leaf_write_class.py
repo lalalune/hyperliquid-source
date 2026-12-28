@@ -15,6 +15,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
@@ -134,8 +159,8 @@ def main():
         sc = strict_count(os.path.join(PACKET, name + ".objdump.txt"))
         check(f"{name} strict count", sc == e["strict"], f"got {sc} want {e['strict']}")
         # objdump regeneration with header stripped
-        out = subprocess.run(["objdump", "-d", f"--start-address={hex(a)}",
-                              f"--stop-address={hex(b)}", BIN],
+        out = subprocess.run(["objdump", "-d", f"--start-address={_hex_strict(a)}",
+                              f"--stop-address={_hex_strict(b)}", BIN],
                              capture_output=True, text=True).stdout
         saved = open(os.path.join(PACKET, name + ".objdump.txt")).read()
         check(f"{name} objdump regeneration", strip_header(out) == strip_header(saved))
@@ -161,7 +186,7 @@ def main():
     ]
     for site, want in spots:
         got = rel32_target(data, site)
-        check(f"call target {hex(site)}", got == want, f"got {hex(got)} want {hex(want)}")
+        check(f"call target {_hex_strict(site)}", got == want, f"got {_hex_strict(got)} want {_hex_strict(want)}")
 
     # profbyte writer bytes spot checks
     check("profbyte clear bytes", data[0x634c043 - 0x1000: 0x634c043 - 0x1000 + 4] == bytes([0x41, 0xC6, 0x00, 0x00]))
@@ -216,7 +241,7 @@ def main():
         h = int(entry["handler"], 16)
         slot = int(entry["rela_slot"], 16)
         got = rela_map.get(h, [])
-        check(f"{leaf} rela slot", got == [slot], f"got {[hex(g) for g in got]} want [{hex(slot)}]")
+        check(f"{leaf} rela slot", got == [slot], f"got {[_hex_strict(g) for g in got]} want [{_hex_strict(slot)}]")
 
     # disjointness vs all prior packets (merged tree + prior worktrees)
     paths = set()
@@ -238,7 +263,7 @@ def main():
     for a, b in mine:
         for x, y in uniq:
             if x < b and a < y:
-                overlaps.append((hex(a), hex(b), hex(x), hex(y)))
+                overlaps.append((_hex_strict(a), _hex_strict(b), _hex_strict(x), _hex_strict(y)))
     check("disjointness", not overlaps, f"overlaps={overlaps}")
     print(f"INFO claimed ranges scanned: {len(uniq)}")
 
