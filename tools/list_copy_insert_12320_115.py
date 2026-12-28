@@ -266,6 +266,19 @@ class ListCopyInsert:
                 for built in temp:
                     _field(self, "free")(built, NODE)
                 raise
+            if node in temp:
+                # operator new hands back a fresh block per copy:
+                # a repeated address overwrote the earlier copy's
+                # payload in place while the temp list counted the
+                # one node twice, growing the destination size by
+                # the copied count over fewer distinct nodes.
+                # Refuse before the payload store, raw-deleting
+                # the temp copies like the cleanup arms above.
+                for built in temp:
+                    _field(self, "free")(built, NODE)
+                raise ListCopyInsertError(
+                    "allocator returned a node already in the "
+                    "temp list %#x" % node)
             # The body's only own store to the new node:
             # the payload qword, copied from the source.
             self._store_qword(node + PAYLOAD_OFFSET,
