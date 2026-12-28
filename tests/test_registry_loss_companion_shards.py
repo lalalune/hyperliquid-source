@@ -51,6 +51,25 @@ class CompanionShards(unittest.TestCase):
         self.assertEqual((rows["sharded-data"]["start"],
                           rows["sharded-data"]["end"]), (48, 64))
 
+    def test_case_variant_shards_across_indexes_are_both_read(self):
+        # Git paths are case-sensitive: the companion's s1.json is a
+        # different blob from the index's S1.json, so both shards'
+        # windows belong in the loss check.
+        registries = {
+            rl.REG: {"windows": [],
+                     "shards": ["research/byte-windows/S1.json"]},
+            "research/byte-windows/S1.json": {"windows": [
+                {"id": "upper", "target": "node115", "start": 1, "end": 2}]},
+            rl.DATA_REG: {"windows": [],
+                          "shards": ["research/byte-windows/s1.json"]},
+            "research/byte-windows/s1.json": {"windows": [
+                {"id": "lower", "target": "node115", "start": 4, "end": 8}]},
+        }
+        with mock.patch.object(
+                rl, "load", side_effect=lambda rev, path: registries[path]):
+            rows = rl.windows("HEAD")
+        self.assertEqual(set(rows), {"upper", "lower"})
+
     def test_missing_companion_shard_is_named(self):
         registries = self.registries()
         registries["research/data-windows/d1.json"] = None
