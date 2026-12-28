@@ -101,6 +101,8 @@ def probe(words, base, rounds, hash32):
     h = ((_exact(hash32, "hash32") & MASK32) * MASK_CONST) & MASK64
     for k in range(max(rounds, 1)):
         b0, b1 = mask_bits(h)
+        if not any(type(key) is int and key == (base ^ k) for key in words):
+            raise ValueError("probe word %d is missing" % (base ^ k))
         word = _exact(words[base ^ k], "probe word") & MASK64
         if not (word & (1 << b0)) or not (word & (1 << b1)):
             return False
