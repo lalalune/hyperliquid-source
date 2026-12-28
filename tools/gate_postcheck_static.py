@@ -559,7 +559,7 @@ def classify_accesses(text, regs):
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
+    return {reg: {off.removeprefix("+"): [hex(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
