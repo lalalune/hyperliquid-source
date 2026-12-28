@@ -36,6 +36,10 @@ zero writes nothing there and tears down normally.
 NODE_SIZE = 0x10
 MASK64 = (1 << 64) - 1
 
+# Private snapshot: rebinding the public MASK64 name must not change
+# the qword span/null arithmetic below.
+_MASK64 = MASK64
+
 
 def destroy(holder, events=None):
     """Return the ordered teardown events for ``holder``."""
@@ -50,19 +54,19 @@ def destroy(holder, events=None):
     count = holder["count"]
     if type(count) is not int:
         raise ValueError("count is not a qword")
-    count &= MASK64
+    count &= _MASK64
     begin = holder["begin"]
     if begin is not None and type(begin) is not int:
         raise ValueError("begin is not a qword pointer")
     if type(holder["inline"]) is not bool:
         raise ValueError("inline must be a bool")
-    begin_null = begin is None or begin & MASK64 == 0
+    begin_null = begin is None or begin & _MASK64 == 0
     if begin_null and holder["inline"]:
         raise ValueError("inline buffer with a null begin")
     # 0x5d5b033 (lea 0x0(,%rax,8),%rdx) and 0x5d5b061 (shl $0x3,%rsi)
     # scale the count in qword arithmetic; the count itself is never
     # tested, so only a nonzero span zeroes through a null base.
-    span = (count * 8) & MASK64
+    span = (count * 8) & _MASK64
     if begin_null and span != 0:
         raise ValueError("null buffer begin with nonzero span")
     if type(holder["nodes"]) is not list:
