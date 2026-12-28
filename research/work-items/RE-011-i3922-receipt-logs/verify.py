@@ -146,7 +146,7 @@ def main():
     assert not [k for k, v in relative.items() if v == 0x16C1830]
     checks += 1
     text = subprocess.run(["llvm-objdump", "-d", "--no-show-raw-insn", "--start-address=0x16c2dcd",
-                           "--stop-address=0x16c2eae", str(x.BINARY)], capture_output=True, text=True).stdout
+                           "--stop-address=0x16c2eae", str(x.BINARY)], capture_output=True, text=True, check=True).stdout
     for needle in CLOSURE:
         assert needle in text, needle
         checks += 1
