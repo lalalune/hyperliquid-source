@@ -165,7 +165,7 @@ def load_mod(name: str, path: Path):
 
 def load_entries() -> dict[tuple[str, int], dict]:
     out = {}
-    for line in ENTRIES.read_text().splitlines()[1:]:
+    for line in ENTRIES.read_text(encoding="utf-8").splitlines()[1:]:
         r = line.split("\t")
         if r[0] in ("timed", "recording"):
             out[(r[0], int(r[1]))] = {
@@ -189,7 +189,7 @@ def ensure_deps(evm) -> tuple[Path, Path, Path]:
 
 
 def make_source(shift: int) -> str:
-    src = (AW_DIR / "main.rs").read_text()
+    src = (AW_DIR / "main.rs").read_text(encoding="utf-8")
     src = re.sub(r"use tikv_jemallocator::Jemalloc;.*?static ALLOC: Jemalloc = Jemalloc;\n", "", src, flags=re.S)
     src = src.replace("mod other;", "mod other;\nmod res_mod;")
     src = src.replace("use std::collections::BTreeSet;", "use std::collections::{BTreeMap, BTreeSet};")
@@ -223,8 +223,8 @@ def compile_copy(evm, deps: Path, eq_rlib: Path, im_rlib: Path, shift: int, flag
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as td_s:
         td = Path(td_s)
-        (td / "res_mod.rs").write_text(RES_MOD_RS)
-        (td / "main.rs").write_text(make_source(shift))
+        (td / "res_mod.rs").write_text(RES_MOD_RS, encoding="utf-8")
+        (td / "main.rs").write_text(make_source(shift), encoding="utf-8")
         shutil.copy(OTHER_RS, td / "other.rs")
         subprocess.run(
             ["rustc", "+1.95.0", *flags, "-L", f"dependency={deps}",
@@ -430,13 +430,13 @@ def main() -> None:
     log_text = "\n".join(lines) + "\n"
 
     if args.write:
-        REBUILT.write_text(hex_text)
-        RECORDS.write_text(rec_text)
-        OFFLINE_LOG.write_text(log_text)
+        REBUILT.write_text(hex_text, encoding="utf-8")
+        RECORDS.write_text(rec_text, encoding="utf-8")
+        OFFLINE_LOG.write_text(log_text, encoding="utf-8")
         print(lines[-1])
         return
 
-    if not REBUILT.is_file() or REBUILT.read_text() != hex_text:
+    if not REBUILT.is_file() or REBUILT.read_text(encoding="utf-8") != hex_text:
         raise SystemExit("rebuilt.hex mismatch vs fresh offline rustc 1.95.0 build")
     changed = verify_report(RECORDS.read_bytes(), doc)
     if changed:
