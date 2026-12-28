@@ -105,7 +105,15 @@ def hash_delegate(data, seed):
     # a different byte string (and length) than the buffer holds
     # -- 65 uint16 elements spell 130 bytes and slip into the
     # 129..240 contract range the native len in rsi never had.
-    _require_fields('MASK', 'PRIME64_1', '_avalanche', '_exact', '_mix16')
+    _require_fields('MASK', 'PRIME64_1', 'PRIME_MIX', '_exact', '_mix16')
+    # Pin the avalanche locally: a rebound module-level _avalanche
+    # must not replace the pinned xor-shift/multiply finaliser.
+    def avalanche(x):
+        x &= MASK
+        x ^= x >> 37
+        x = (x * PRIME_MIX) & MASK
+        x ^= x >> 32
+        return x & MASK
     if type(data) is memoryview:
         if data.ndim != 1 or data.format not in (None, "B", "b", "c"):
             raise TypeError("data must be a one-dimensional byte buffer")
@@ -138,11 +146,11 @@ def hash_delegate(data, seed):
     acc = (length * PRIME64_1) & MASK
     for i in range(8):
         acc = (acc + _mix16(data, 16 * i, 16 * i, seed)) & MASK
-    acc = _avalanche(acc)
+    acc = avalanche(acc)
     if length > 0x8F:
         nb_rounds = length >> 4
         for k in range(nb_rounds - 8):
             acc = (acc + _mix16(data, 128 + 16 * k, 3 + 16 * k,
                                 seed)) & MASK
     acc = (acc + _mix16(data, length - 16, 119, seed)) & MASK
-    return _avalanche(acc)
+    return avalanche(acc)
