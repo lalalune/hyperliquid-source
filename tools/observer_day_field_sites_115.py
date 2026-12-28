@@ -31,6 +31,17 @@ from #5952.
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -247,7 +258,7 @@ def bind(data, fdes):
         shape, insn = SITES[modrm]
         disp = 0x208 if modrm in census[0x208] else 0x218
         table.append([hex(modrm), hex(frame(modrm)), hex(disp), shape, hex(insn)])
-    counts = {s: sum(1 for v in SITES.values() if v[0] == s) for s in sorted(SHAPES)}
+    counts = strict_dict_comp(((s), (sum(1 for v in SITES.values() if v[0] == s))) for s in (sorted(SHAPES)))
     return {
         'target': RELATIVE,
         'sha256': SHA256,
@@ -260,7 +271,7 @@ def bind(data, fdes):
             'named_by_5952': sorted(hex(v) for v in NAMED_BY_5952),
             'classified_here': len(SITES),
         },
-        'shapes': {s: (SHAPES[s] % NAME[1].decode() if s == 'A' else SHAPES[s]) for s in sorted(SHAPES)},
+        'shapes': strict_dict_comp(((s), (SHAPES[s] % NAME[1].decode() if s == 'A' else SHAPES[s])) for s in (sorted(SHAPES))),
         'shape_counts': counts,
         'sites': table,
         'observer_semantic_reads_outside_record': 0,
