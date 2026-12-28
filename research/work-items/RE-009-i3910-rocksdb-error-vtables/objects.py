@@ -32,17 +32,17 @@ def digest(raw):
 
 
 def build(out):
-    text = (ROOT / VENDOR).read_text()
+    text = (ROOT / VENDOR).read_text(encoding="utf-8")
     layout = text[text.index(HASH + "[derive(Debug, Clone, PartialEq, Eq)]\npub struct Error"):text.index("impl Error {")]
     methods = text[text.index("impl error::Error for Error"):text.index(HASH + "[cfg(test)]\nmod test")]
     (out / "rocksdb/src").mkdir(parents=True)
     (out / "src").mkdir()
     (out / "rocksdb/src/lib.rs").write_text(
         "// Error and its methods from rust-rocksdb 0.21.0, Apache-2.0\nuse std::error;\nuse std::fmt;\n" + layout +
-        "impl Error { pub fn new(message: String) -> Error { Error { message } } }\n" + methods)
+        "impl Error { pub fn new(message: String) -> Error { Error { message } } }\n" + methods, encoding="utf-8")
     (out / "rocksdb/Cargo.toml").write_text(
-        "[package]\nname = \"rocksdb\"\nversion = \"0.21.0\"\nedition = \"2018\"\n")
-    (out / "Cargo.toml").write_text(MANIFEST.replace("ANYHOW", str(ROOT / ANYHOW)))
+        "[package]\nname = \"rocksdb\"\nversion = \"0.21.0\"\nedition = \"2018\"\n", encoding="utf-8")
+    (out / "Cargo.toml").write_text(MANIFEST.replace("ANYHOW", str(ROOT / ANYHOW)), encoding="utf-8")
     (out / "src/main.rs").write_bytes((HERE / "probe.rs").read_bytes())
     env = dict(os.environ, RUSTFLAGS="-C save-temps -C link-arg=-Wl,--unresolved-symbols=ignore-all", CARGO_TARGET_DIR=str(out / "target"))
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "-q"], cwd=out, env=env, check=True,
