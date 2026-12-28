@@ -31,7 +31,8 @@ visor analysis is permitted only when it resolves a demonstrated #115 delivery b
 [The component map](COMPONENTS.md) partitions the currently visible source
 paths. It is a work allocation map; cross-component calls still need recovery.
 Its 23 node work areas are inherited planning scopes, not a validated #115
-function inventory. All component gates remain false after the target change.
+function inventory. Current component gate state is recorded in
+`research/progress.json` and generated in [PROGRESS.md](PROGRESS.md).
 
 A final node claim requires matching the complete target ELF and its loadable
 segments, code/data, symbol/relocation relationships, exception metadata and
