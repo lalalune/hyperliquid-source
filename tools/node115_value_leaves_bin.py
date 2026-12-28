@@ -65,20 +65,24 @@ def _bound(v):
     # Prior records spell bounds as hex strings or plain ints (the
     # sibling collectors accept both); int(v, 16) crashed on an int
     # bound and the start/end arm silently dropped such a range.
-    if type(v) is int:
+    if type(v) is int and v >= 0:
         return v
-    if type(v) is str:
+    if type(v) is str and re.fullmatch(r'(?:0[xX])?[0-9a-fA-F]+', v):
         return int(v, 16)
     raise ValueError("range bound requires exact int or hex str")
 
 
 def parse_range(s):
     if isinstance(s, (list, tuple)) and len(s) == 2:
-        return _bound(s[0]), _bound(s[1])
-    if isinstance(s, str) and ".." in s:
+        start, end = _bound(s[0]), _bound(s[1])
+    elif type(s) is str and s.count("..") == 1:
         a, b = s.split("..")
-        return int(a, 16), int(b, 16)
-    raise ValueError("unparseable range: %r" % (s,))
+        start, end = _bound(a), _bound(b)
+    else:
+        raise ValueError("unparseable range: %r" % (s,))
+    if start > end:
+        raise ValueError("unparseable range: %r" % (s,))
+    return start, end
 
 
 # Mnemonic must start with a lowercase letter: objdump byte-continuation
