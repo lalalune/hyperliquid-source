@@ -642,11 +642,11 @@ def main() -> int:
     tsv = generate_all()
     count = len(tsv.splitlines()) - 1
     if args.write:
-        OUT.write_text(tsv)
+        OUT.write_text(tsv, encoding="utf-8")
         print(f"WROTE: {count} emulated #115 action-wire vectors -> {OUT.name}")
         return 0
 
-    committed = OUT.read_text()
+    committed = OUT.read_text(encoding="utf-8")
     if committed != tsv:
         c_lines = committed.splitlines()
         t_lines = tsv.splitlines()
