@@ -72,6 +72,13 @@ def put(m, addr, value, size=8):
     if type(addr) is not int or type(value) is not int \
             or type(size) is not int:
         raise Error('put requires exact int addr, value and size')
+    # Unlike zero() below, put never range-checked its operands:
+    # a negative addr wrote through Python negative indexing
+    # onto the end of memory, size 0 silently wrote nothing,
+    # and an over-wide/negative value crashed raw in to_bytes.
+    if addr < 0 or size < 1 or not 0 <= value < (1 << (8 * size)):
+        raise Error('put requires non-negative addr, positive '
+                    'size and a value that fits')
     for j, byte in enumerate(value.to_bytes(size, 'little')):
         m.mem[addr + j] = byte
 
