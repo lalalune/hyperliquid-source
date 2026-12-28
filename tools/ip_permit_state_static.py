@@ -123,7 +123,11 @@ def analyze(data):
         if read(data,slot+8,16)[1]!=struct.pack('<QII',len(path),line,col):
             raise ValueError('permit source Location changed')
         code=read(data,site,7)[1]
-        if code[:2]!=b'\x48\x8d' and code[:2]!=b'\x4c\x8d':
+        # Opcode alone is not a rip-relative LEA: 48 8d 00 is
+        # lea rax,[rax] and the disp32 bytes are the following
+        # instructions, yet they could still spell the slot
+        # target below. The ModRM must be mod=00,r/m=101.
+        if (code[:2]!=b'\x48\x8d' and code[:2]!=b'\x4c\x8d') or code[2]&0xc7!=5:
             raise ValueError('permit source LEA opcode changed')
         if site+7+struct.unpack_from('<i',code,3)[0]!=slot:
             raise ValueError('permit source LEA target changed')
