@@ -22,6 +22,16 @@ _OPTIONAL_STRINGS = ('package', 'provider', 'preferred_node',
                      'default_target', 'policy')
 
 
+def _require_releases():
+    # RELEASES is a mutable list: cleared or extended in place (or
+    # rebound), validation no longer demands the pinned #115 target
+    # and main() would smoke-check nothing yet exit successfully.
+    releases = globals().get('RELEASES')
+    if type(releases) is not list or len(releases) != 1 or \
+            type(releases[0]) is not str or releases[0] != '115':
+        raise ValueError('Invalid config/rea.json: RELEASES is not the pinned release list')
+
+
 def _unique_object(pairs):
     out = {}
     for key, value in pairs:
@@ -66,6 +76,7 @@ def _is_relative_target(value):
 def validate_config(config):
     """Return ``config`` unchanged, or raise ValueError naming the defect."""
     label = 'config/rea.json'
+    _require_releases()
     if not isinstance(config, dict):
         raise ValueError(f'Invalid {label}: expected an object')
     version = config.get('version')
@@ -150,6 +161,7 @@ def _run(command):
 
 
 def main(root=ROOT):
+    _require_releases()
     try:
         config = load_config(root / 'config/rea.json')
     except ValueError as error:
