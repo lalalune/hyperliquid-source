@@ -553,7 +553,7 @@ def selected_tables(image):
     # copied release-94 name list. The table count is conditional on this binding.
     marker = b'variant index 0 <= i < '
     text = image.read(0x464893, len(marker) + 2)
-    need(text.startswith(marker) and text[-2:].isdigit(), 'name-bound literal changed')
+    need(text.startswith(marker) and (text[-2:].isascii() and text[-2:].isdigit()), 'name-bound literal changed')
     count = int(text[-2:])
     need(count == 79, 'unexpected selected name domain')
     left = names(image, 0x63f8788, count)
