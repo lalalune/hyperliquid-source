@@ -42,18 +42,18 @@ SYMS = {
 
 
 def inputs():
-    base = (u.BASE/"probe.rs").read_text()
+    base = (u.BASE/"probe.rs").read_text(encoding="utf-8")
     require(sha(base.encode()) == "224a74360a0e6aecd9d342eba397510d8ccab69749f18c102b47dcd9d64fcb1a", "probe")
     source = base.replace(u.OLD, "self.bytes = updated_bytes(self.bytes, v.len() as u64);")
-    xof = (WORK/"RE-002-node115-dep-vendored-crates-blake3-proof/expand.rs").read_text()
+    xof = (WORK/"RE-002-node115-dep-vendored-crates-blake3-proof/expand.rs").read_text(encoding="utf-8")
     require(sha(xof.encode()) == "3789433a5d3ae8727da1def754dea4be4e3599b1ca764b6fbafc93c215315629", "XOF")
-    for name, body in [("slot_entry", (HERE/"entry.rs").read_text()),
-                       ("account_entry", (HERE/"account.rs").read_text()),
+    for name, body in [("slot_entry", (HERE/"entry.rs").read_text(encoding="utf-8")),
+                       ("account_entry", (HERE/"account.rs").read_text(encoding="utf-8")),
                        ("expand", xof.split("#[inline(never)]")[1].split("#[no_mangle]")[0])]:
         i = source.index("unsafe fn " + name + "(")
         source = source[:i] + body + source[source.index("#[inline(never)]", i):]
     return (source.replace("unsafe { expand(v) }", "expand(v)") +
-            (u.HERE/"count.rs").read_text() + (HERE/"change.rs").read_text())
+            (u.HERE/"count.rs").read_text(encoding="utf-8") + (HERE/"change.rs").read_text(encoding="utf-8"))
 
 
 def inspect_change(t, fn, row):
@@ -126,8 +126,8 @@ def build(node, t, source, control=False):
         p = Path(path)
         for f in ["Cargo.toml", "Cargo.lock"]:
             shutil.copy(HERE/f, p/f)
-        (p/"linked.rs").write_text(source)
-        (p/"allocator.rs").write_text(u.lt.PROBE.read_text().split("use std::io::")[0])
+        (p/"linked.rs").write_text(source, encoding="utf-8")
+        (p/"allocator.rs").write_text(u.lt.PROBE.read_text(encoding="utf-8").split("use std::io::")[0], encoding="utf-8")
         sp.run(CARGO.split(), cwd=p, check=True)
         deps = Path("target/release/deps")
         lib, = (p/deps).glob("libblake3-*.rlib")
