@@ -17,6 +17,17 @@ tool decodes from captured bytes:
 It also checks that every store the callee makes goes through RBX (its own
 state). No captured code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -203,7 +214,7 @@ def lea_rsp_any(data, va):
 def certificate(data):
     parts = callee_parts(data)
     state = caller_state(data)
-    by_off = {int(k, 16): v for k, v in state.items()}
+    by_off = strict_dict_comp(((int(k, 16)), (v)) for k, v in (state.items()))
     covered = []
     for p in parts:
         if p['part'] == 'array':
