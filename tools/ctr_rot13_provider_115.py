@@ -83,6 +83,26 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     return value & mask
 
 
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the field name (and a class attribute
+    # spelling a deleted slot), so the model read a value nobody
+    # stored under the documented name. A respelled or deleted
+    # field refuses like every other malformed spelling; fields
+    # on arms that never read them stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %r" % (name,))
+
+
 class SharedPtr:
     """A shared_ptr: (ptr, control). The control carries use/weak counts."""
 
@@ -91,53 +111,53 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return _is_null_qword(self.ptr) and _is_null_qword(self.control)
+        return _is_null_qword(_field(self, "ptr")) and _is_null_qword(_field(self, "control"))
 
     def copy(self):
-        if not _is_null_qword(self.control):
+        if not _is_null_qword(_field(self, "control")):
             # Both counts are dwords in the same control block:
             # validate both before bumping either.
-            use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
-            weak = _exact(self.control.weak_count, "weak count",
+            use = _exact(_field(self, "control").use_count, "use count", 0xFFFFFFFF)
+            weak = _exact(_field(self, "control").weak_count, "weak count",
                           0xFFFFFFFF)
-            self.control.weak_count = weak
-            self.control.use_count = (use + 1) & 0xFFFFFFFF
-            return SharedPtr(self.ptr, self.control)
-        ctrl = None if self.control is None else 0
-        return SharedPtr(self.ptr, ctrl)
+            _field(self, "control").weak_count = weak
+            _field(self, "control").use_count = (use + 1) & 0xFFFFFFFF
+            return SharedPtr(_field(self, "ptr"), _field(self, "control"))
+        ctrl = None if _field(self, "control") is None else 0
+        return SharedPtr(_field(self, "ptr"), ctrl)
 
     def release(self):
         """Release one reference (0x5d350c0 / 0x5d35070); returns True when the
         control block itself is destroyed."""
-        if _is_null_qword(self.control):
+        if _is_null_qword(_field(self, "control")):
             return False
-        use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
-        weak = _exact(self.control.weak_count, "weak count", 0xFFFFFFFF)
+        use = _exact(_field(self, "control").use_count, "use count", 0xFFFFFFFF)
+        weak = _exact(_field(self, "control").weak_count, "weak count", 0xFFFFFFFF)
         # Fast path at 0x5d350c4..0x5d35137: (use_count, weak_count) == (1, 1)
         # stores qword 0 at +0x08 (zeroing both counts), calls _M_dispose()
         # (*0x10(%rax)), then tail-jumps _M_destroy() (*0x18(%rax)).
         if use == 1 and weak == 1:
-            self.control.use_count = 0
-            self.control.weak_count = 0
-            if hasattr(self.control, "dispose"):
-                self.control.dispose()
-            self.control.destroy()
+            _field(self, "control").use_count = 0
+            _field(self, "control").weak_count = 0
+            if hasattr(_field(self, "control"), "dispose"):
+                _field(self, "control").dispose()
+            _field(self, "control").destroy()
             return True
         # Slow path at 0x5d350e3..0x5d35140: decrement 32-bit use_count; only
         # when pre-decrement use_count == 1 jump to 0x5d35070, which calls
         # _M_dispose(), decrements 32-bit weak_count at +0x0c, and calls
         # _M_destroy() only when pre-decrement weak_count == 1.
-        self.control.weak_count = weak
-        self.control.use_count = (use - 1) & 0xFFFFFFFF
+        _field(self, "control").weak_count = weak
+        _field(self, "control").use_count = (use - 1) & 0xFFFFFFFF
         if use == 1:
-            if hasattr(self.control, "dispose"):
-                self.control.dispose()
+            if hasattr(_field(self, "control"), "dispose"):
+                _field(self, "control").dispose()
             # 0x5d35070 loads/decrements weak_count at 0xc(%rbx) AFTER _M_dispose().
-            post_weak = _exact(self.control.weak_count, "weak count",
+            post_weak = _exact(_field(self, "control").weak_count, "weak count",
                                0xFFFFFFFF)
-            self.control.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            _field(self, "control").weak_count = (post_weak - 1) & 0xFFFFFFFF
             if post_weak == 1:
-                self.control.destroy()
+                _field(self, "control").destroy()
                 return True
         return False
 
@@ -220,12 +240,12 @@ def destroy_provider(provider):
     # freed the object a second time.
     if type(provider) is not CTREncryptionProvider:
         raise ValueError("provider must be an exact CTREncryptionProvider")
-    if type(provider.destroyed) is not bool or provider.destroyed:
+    if type(_field(provider, "destroyed")) is not bool or _field(provider, "destroyed"):
         raise ValueError("provider is already destroyed")
     # The deleting-dtor slot is a qword: a float spelling of
     # 0x5ff30b0 must not alias the base destructor.
     # Read into a local: deciding must not rewrite the slot.
-    deleting_dtor = _exact(provider.deleting_dtor,
+    deleting_dtor = _exact(_field(provider, "deleting_dtor"),
                            "deleting destructor")
     if deleting_dtor != DTOR_CTR:
         trace.append(("call_derived_dtor", deleting_dtor))
@@ -236,24 +256,24 @@ def destroy_provider(provider):
     # cipher release lands: a group without a name otherwise
     # crashed with KeyError after the shared_ptr was already
     # released, leaving a half-destroyed provider.
-    if not _is_null_qword(provider.cipher) and \
-            type(provider.cipher) is not SharedPtr:
+    if not _is_null_qword(_field(provider, "cipher")) and \
+            type(_field(provider, "cipher")) is not SharedPtr:
         raise ValueError("cipher must be an exact SharedPtr")
-    if type(provider.groups) is not list or any(
+    if type(_field(provider, "groups")) is not list or any(
             type(group) is not dict
             or type(group.get("name")) is not str
-            for group in provider.groups):
+            for group in _field(provider, "groups")):
         raise ValueError("groups must be exact named group dicts")
     provider.vtable = VTABLE_CTR
     trace.append(("vtable_reset", VTABLE_CTR))
     # 0x5ff6b62..0x5ff6b74 / 0x5ff6eac..0x5ff6ebe / 0x5ff6fb9..0x5ff6fcb /
     # 0x5ff30c9..0x5ff30d2: load +0x28 control and skip 0x5d350c0 when null.
-    if not _is_null_qword(provider.cipher) and not _is_null_qword(provider.cipher.control):
-        provider.cipher.release()
+    if not _is_null_qword(_field(provider, "cipher")) and not _is_null_qword(_field(provider, "cipher").control):
+        _field(provider, "cipher").release()
         trace.append(("release_cipher_shared_ptr", True))
     provider.vtable = VTABLE_CONFIG
     trace.append(("vtable_reset", VTABLE_CONFIG))
-    for group in provider.groups:
+    for group in _field(provider, "groups"):
         trace.append(("destroy_group", group["name"]))
     provider.groups = []
     trace.append(("free_object", PROVIDER_SIZE))
@@ -283,7 +303,7 @@ def create_provider_1_test(out_slot):
     wrapper reference is released after the handoff.
     """
     wrapper, group = build_rot13_wrapper()
-    mine = SharedPtr(wrapper.cipher, wrapper)
+    mine = SharedPtr(_field(wrapper, "cipher"), wrapper)
     provider = init_provider(mine.copy())
     provider.rot13_group = group
     provider.wrapper = wrapper
