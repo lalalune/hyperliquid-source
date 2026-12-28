@@ -77,6 +77,17 @@ Section mapping: .rodata identity, .text VA-0x1000,
 .data.rel.ro VA-0x2000 (via the section table).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -353,7 +364,7 @@ def disasm_rows(data, start, end):
 def relocations(data):
     """(offset -> (type, sym_index, addend)) for both rela
     sections, plus the dynsym name resolver."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
         sec = secs[name]
@@ -418,11 +429,11 @@ def branch_census(data, targets):
     """Whole-.text direct-branch scan: E8/E9 rel32,
     0F 8x rel32, EB rel8, 7x rel8.  Returns for each
     target the sorted list of (site, kind)."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
     va0 = sec['address']
-    want = {t: [] for t in targets}
+    want = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb'[\xe8\xe9]', buf):
         i = m.start()
         disp = int.from_bytes(buf[i + 1:i + 5], 'little',
@@ -449,8 +460,7 @@ def branch_census(data, targets):
             want[tgt].append({'site': hex(va0 + i),
                               'kind': 'jcc8' if buf[i] != 0xEB
                               else 'jmp8'})
-    return {hex(t): sorted(v, key=lambda e: int(e['site'], 16))
-            for t, v in want.items()}
+    return strict_dict_comp(((hex(t)), (sorted(v, key=lambda e: int(e['site'], 16)))) for t, v in (want.items()))
 
 
 LEA_TARGETS = {
@@ -467,12 +477,12 @@ def lea_census(data):
     already-accepted candidate's span are dropped, which
     removes the overlapping mid-instruction decodes a
     pure byte scan produces."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
     va0 = sec['address']
-    inv = {v: k for k, v in LEA_TARGETS.items()}
-    hits = {k: [] for k in LEA_TARGETS}
+    inv = strict_dict_comp(((v), (k)) for k, v in (LEA_TARGETS.items()))
+    hits = strict_dict_comp(((k), ([])) for k in (LEA_TARGETS))
     spans = []
 
     def scan(pattern, length, rex):
@@ -543,7 +553,7 @@ def absolute_refs(data):
 
 def init_arrays(data):
     relocs, _ = relocations(data)
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     out = {}
     for name in ('.init_array', '.fini_array'):
         sec = secs[name]
