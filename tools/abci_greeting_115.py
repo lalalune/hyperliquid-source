@@ -719,7 +719,8 @@ def tsv(header, rows):
             require(type(cell) is str or type(cell) is int,
                     'TSV cell is not exact text or an exact int')
             if type(cell) is str:
-                require(not any(ch in cell for ch in '\t\n\r\x00'),
+                require(not any(ord(ch) < 0x20 or ord(ch) == 0x7f
+                                or 0xd800 <= ord(ch) <= 0xdfff for ch in cell),
                         'TSV cell is not plain text')
         clean.append(cells)
     f = io.StringIO(newline='')
