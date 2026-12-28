@@ -99,7 +99,7 @@ class TestLeafWriteClass(unittest.TestCase):
             a, b = int(e["range"][0], 16), int(e["range"][1], 16)
             out = subprocess.run(["objdump", "-d", f"--start-address={hex(a)}",
                                   f"--stop-address={hex(b)}", BIN],
-                                 capture_output=True, text=True).stdout
+                                 capture_output=True, text=True, check=True).stdout
             with open(os.path.join(PDIR, e["name"] + ".objdump.txt")) as f:
                 saved = f.read()
             self.assertEqual(strip_header(out), strip_header(saved), e["name"])
