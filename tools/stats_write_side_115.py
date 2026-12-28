@@ -532,4 +532,9 @@ class StatisticsImpl:
                     self.shards[idx].histograms[hist_id].locked_init()
         finally:
             self._unlock()
+        # Forward like every other operation: resetting only the
+        # local shards left the delegate holding pre-reset values.
+        delegate = self._delegate()
+        if delegate is not None:
+            delegate.reset()
         return out
