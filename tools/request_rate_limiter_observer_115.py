@@ -39,6 +39,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -154,7 +173,7 @@ def rip_target(data, va, prefix, length):
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
-    return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    return va + length + _unpack_from_strict('<i', raw, len(prefix))[0]
 
 
 def relative_relocations(data):
@@ -181,7 +200,7 @@ def rip_sites(data, pattern, target, length):
     out = []
     for m in re.finditer(pattern, code):
         i = m.start()
-        if i + length <= len(code) and base + i + length + struct.unpack_from('<i', code, i + length - 4)[0] == target:
+        if i + length <= len(code) and base + i + length + _unpack_from_strict('<i', code, i + length - 4)[0] == target:
             out.append(base + i)
     return out
 
