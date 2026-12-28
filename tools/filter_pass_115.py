@@ -241,7 +241,26 @@ def filter_pass(obj, predicate):
             rdx = (_wrap64(element.f40), _wrap64(_wrap64(element.f48) - 8))
             # r12d moves into r8d on the i == 0 arm: dword width.
             r8 = (r12 & 0xFFFFFFFF) if i == 0 else -1
-            if predicate(obj, rsi, rdx, i, r8):
+            _scan_snapshot = None
+            if type(obj.scan_inline) is list and type(
+                    obj.scan_heap) is list:
+                _scan_snapshot = (obj.scan_inline[:],
+                                  obj.scan_heap[:],
+                                  obj.scan_heap_capacity)
+            _skip = predicate(obj, rsi, rdx, i, r8)
+            if _scan_snapshot is not None and (
+                    obj.scan_inline != _scan_snapshot[0]
+                    or obj.scan_heap != _scan_snapshot[1]
+                    or obj.scan_heap_capacity != _scan_snapshot[2]):
+                # The predicate runs between appends: clearing
+                # the exact scan list silently dropped records
+                # already appended, with no refusal. Restore
+                # the snapshot and refuse.
+                obj.scan_inline[:] = _scan_snapshot[0]
+                obj.scan_heap[:] = _scan_snapshot[1]
+                obj.scan_heap_capacity = _scan_snapshot[2]
+                raise ValueError("predicate mutated the scan records")
+            if _skip:
                 pass
             else:
                 _append_scan(obj, (i & 0xFFFFFFFF, f28))
