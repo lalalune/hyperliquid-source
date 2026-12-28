@@ -14,14 +14,14 @@ def main(work):
     variant.mkdir(exist_ok=True)
     prepare(variant)
     source = variant / "src/main.rs"
-    text = source.read_text()
+    text = source.read_text(encoding="utf-8")
     for a, b in [("Option<(Mode, f64)>", "Option<(f64, Mode)>"),
                  ("(limit.mode, limit.value)", "(limit.value, limit.mode)"),
                  ("(Mode::Reduced, 5.0)", "(5.0, Mode::Reduced)"),
                  ("Some((mode, value))", "Some((value, mode))")]:
         check(text.count(a) == 1, "expected pair expression")
         text = text.replace(a, b)
-    source.write_text(text)
+    source.write_text(text, encoding="utf-8")
     env = dict(os.environ, CARGO_HOME=str(work / "home"), CARGO_TARGET_DIR=str(work / "target"),
                CARGO_INCREMENTAL="0", RUSTFLAGS=FLAGS)
     env.pop("CARGO_ENCODED_RUSTFLAGS", None)
@@ -33,7 +33,7 @@ def main(work):
     reference = module(ORACLE / "verify.py", "fee_control_fixtures")
     inputs = "".join(f.line() + "\n" for f in reference.cases()).encode()
     result = subprocess.run([binary], input=inputs, capture_output=True, check=True)
-    archive = json.loads((ORACLE / "records.json").read_text())
+    archive = json.loads((ORACLE / "records.json").read_text(encoding="utf-8"))
     check(sha(inputs) == archive["inputs"] and sha(result.stdout) == archive["paths"]["0x4487fa0"]["sha256"],
           "control changed behavior")
     print("value-first object", sha(body), body[0x5b:0x66].hex(), "prior body reproduced")
