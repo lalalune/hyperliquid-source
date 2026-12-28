@@ -187,6 +187,8 @@ def is_invalid(text):
 
 def fill_length(raw, pos):
     """Independent byte matcher: length of an int3 or canonical NOP at raw[pos], else 0."""
+    if type(pos) is not int or not 0 <= pos < len(raw):
+        return 0
     if raw[pos] == 0xcc:
         return 1
     cursor = pos
