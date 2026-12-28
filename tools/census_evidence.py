@@ -126,6 +126,21 @@ def _check_row(row, where):
         raise ValueError(f'census registry row without a target digest: {row["id"]}')
 
 
+def _check_data_row(row, where):
+    if not isinstance(row, dict):
+        raise ValueError(f'census registry data row is not an object: {where}')
+    if not isinstance(row.get('id'), str) or not row['id']:
+        raise ValueError(f'census registry data row without an id: {where}')
+    if not isinstance(row.get('target'), str) or not row['target']:
+        raise ValueError(f'census registry data row without a target: {row["id"]}')
+    if (type(row.get('address')) is not int or type(row.get('size')) is not int
+            or row['address'] < 0 or row['size'] <= 0
+            or 'start' in row or 'end' in row):
+        raise ValueError(f'census registry data row with an invalid extent: {row["id"]}')
+    if row['target'] == 'node115' and not _is_digest(row.get('target_body_sha256')):
+        raise ValueError(f'census registry data row without a target digest: {row["id"]}')
+
+
 def _windows(root, registry):
     """Every registry window, through one validated reader.
 
@@ -158,6 +173,18 @@ def _windows(root, registry):
     windows = list(registry['windows'])
     for row in windows:
         _check_row(row, 'registry index')
+    # Data windows are registry windows too: load_registry
+    # materializes them from the index and every shard, and
+    # load_coverage counts their extents against the same target
+    # intervals as code windows. Dropping them here let a data
+    # window overlapping (or reusing the id of) a code window read
+    # as that window's sole ownership.
+    data_windows = registry.get('data_windows', [])
+    if not isinstance(data_windows, list):
+        raise ValueError('invalid census registry: data_windows must be a list')
+    data_windows = list(data_windows)
+    for row in data_windows:
+        _check_data_row(row, 'registry index')
     for shard in shards:
         path = _contained(root, shard, 'shard')
         if not path.is_file():
@@ -176,10 +203,16 @@ def _windows(root, registry):
         for row in data['windows']:
             _check_row(row, shard)
         windows += data['windows']
-    ids = [row['id'] for row in windows]
+        shard_data = data.get('data_windows', [])
+        if not isinstance(shard_data, list):
+            raise ValueError(f'invalid census registry shard data_windows: {shard}')
+        for row in shard_data:
+            _check_data_row(row, shard)
+        data_windows += shard_data
+    ids = [row['id'] for row in windows + data_windows]
     if len(set(ids)) != len(ids):
         raise ValueError('duplicate window id in census registry')
-    return windows
+    return windows, data_windows
 
 
 def _placement_sources(window):
@@ -244,7 +277,7 @@ def own_placements(root, registry, prefix):
             raise ValueError('invalid census registry: duplicate evidence_sha256 path')
     result = set()
     checked = {}
-    for w in _windows(root, registry):
+    for w in _windows(root, registry)[0]:
         if not w.get('prior_candidate') or not w['id'].startswith(prefix):
             continue
         if evidence_sha256 is None:
@@ -275,7 +308,7 @@ def _own_measurements(root, registry, prefix):
     from json import loads
     from pathlib import Path
 
-    own = {w['id']: w for w in _windows(root, registry) if w['id'].startswith(prefix)}
+    own = {w['id']: w for w in _windows(root, registry)[0] if w['id'].startswith(prefix)}
     result = set()
     waves = Path(root) / 'research/work-items'
     for file in sorted([*waves.glob('*relocations-wave*/comparison.json'), *waves.glob('*relocations-wave*/previous.json')]):
@@ -305,16 +338,23 @@ def owned_repeat_extents(root, registry, prefix):
     partial overlap stays a conflict.
     """
     _check_prefix(prefix)
-    windows = _windows(root, registry)
-    code = sorted((w['start'], w['end'], w['id'], w['target_body_sha256']) for w in windows
-                  if w.get('target', 'node115') == 'node115')
+    windows, data_windows = _windows(root, registry)
+    # Data extents block sole ownership like code extents, but a
+    # data window is never itself a repeat extent: only a code
+    # window's exact extent may be re-measured as a repeat.
+    code = sorted(
+        [(w['start'], w['end'], w['id'], w['target_body_sha256'], True)
+         for w in windows if w.get('target', 'node115') == 'node115']
+        + [(w['address'], w['address'] + w['size'], w['id'],
+            w['target_body_sha256'], False)
+           for w in data_windows if w['target'] == 'node115'])
     result = {}
     reach = -1
-    for i, (start, end, wid, digest) in enumerate(code):
+    for i, (start, end, wid, digest, is_code) in enumerate(code):
         before = reach > start
         reach = max(reach, end)
         after = i + 1 < len(code) and code[i + 1][0] < end
-        if wid.startswith(prefix) and not before and not after:
+        if is_code and wid.startswith(prefix) and not before and not after:
             result[(start, end)] = digest
     return result
 
