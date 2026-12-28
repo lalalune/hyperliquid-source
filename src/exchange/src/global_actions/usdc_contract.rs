@@ -2,7 +2,7 @@
 //! The projection contains token zero balances and the contract columns of
 //! the token rows. The rest of the user and token metadata is not copied.
 use super::GlobalActionError;
-use crate::Address;
+use crate::{end_block::EndBlockCheck, orchestrator::Exchange, Address};
 use node115_assets::{
     OverflowKind, SpotBalanceRow, SpotCreditOverflowSink, SpotCreditOverflowSite,
 };
@@ -32,11 +32,7 @@ impl UsdcContractState {
         special_token: Option<u64>,
         sink: &mut impl SpotCreditOverflowSink,
     ) -> Result<(), GlobalActionError> {
-        let mut system = [0; 20];
-        system[0] = 0x20;
-        if special_token == Some(0) {
-            system = [0x22; 20];
-        }
+        let system = system_address(special_token);
         let row = self.balances.get(&system).copied().unwrap_or_default();
         let initial = self.initial_usdc_evm_system_balance;
         let amount = if address == ZERO {
@@ -95,5 +91,42 @@ impl UsdcContractState {
             self.initial_usdc_evm_system_balance = new_total;
         }
         Ok(())
+    }
+}
+
+fn system_address(special_token: Option<u64>) -> Address {
+    if special_token == Some(0) {
+        return [0x22; 20];
+    }
+    let mut address = ZERO;
+    address[0] = 0x20;
+    address
+}
+
+impl Exchange {
+    /// The comparison at 0x2c70160 can return a payable balance only for a
+    /// token zero contract with two fewer decimals. The latch skips it.
+    pub(super) fn needs_usdc_comparison(&self) -> bool {
+        !self.end_state.latched
+            && !self.spot_meta.tokens.is_empty()
+            && matches!(self.global_settings.usdc.contracts.get(&0), Some((_, -2)))
+    }
+
+    /// BB(d) at 0x28d45f3. Supply the same comparison as end_block_actions
+    /// and the spot transfer of token zero (sender, receiver, amount).
+    /// The comparison receives zero for sends in this block. No return
+    /// from the transfer, including refusal, restores a removed entry.
+    pub fn release_held_usdc(
+        &mut self,
+        compare: impl FnOnce(&mut Self, u64) -> EndBlockCheck,
+        mut transfer: impl FnMut(&mut Self, Address, Address, u64) -> u16,
+    ) {
+        if !self.needs_usdc_comparison() || !matches!(compare(self, 0), EndBlockCheck::Compare(_)) {
+            return;
+        }
+        let sender = system_address(self.end_state.special_token);
+        for (recipient, amount) in std::mem::take(&mut self.end_state.held) {
+            let _ = transfer(self, sender, recipient, amount);
+        }
     }
 }
