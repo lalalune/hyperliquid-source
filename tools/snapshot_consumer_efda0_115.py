@@ -83,6 +83,24 @@ def _dword(name, value):
     if type(value) is not int:
         raise ValueError("%s is not a dword" % name)
     return value & 0xFFFFFFFF
+
+
+def _double(name, value):
+    # A native double operand read exactly: bool never aliases
+    # 1.0 and a float subclass cannot spell the DIVSD/%g operand.
+    if type(value) is not int and type(value) is not float:
+        raise ValueError("%s is not an exact number" % name)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError("%s is outside the double range" % name)
+
+
+def _link_field(link, name):
+    if type(link) is not dict or any(
+            type(key) is not str for key in link) or name not in link:
+        raise ValueError("chain link must be an exact slot/value dict")
+    return link[name]
 _DIV_MAGIC = 0x431BDE82D7B634DB  # (x * magic >> 64) >> 18 == x // 1_000_000
 _NEG_QNAN = struct.unpack("<d", struct.pack("<Q", 0xFFF8000000000000))[0]
 
@@ -150,6 +168,7 @@ def format_g6(value):
     "-nan" for a negative NaN (the x86 DIVSD 0.0/0.0 indefinite QNaN),
     so the sign is restored explicitly.
     """
+    value = _double("value", value)
     if math.isnan(value):
         return "-nan" if math.copysign(1.0, value) < 0 else "nan"
     return "%.6g" % value
@@ -159,6 +178,8 @@ def fdiv(a, b):
     """IEEE divsd: Python float division, except a zero divisor yields
     the x86 result instead of raising: +inf / -inf, or the indefinite
     QNaN (which the stream prints as "-nan") for 0.0 / 0.0."""
+    a = _double("dividend", a)
+    b = _double("divisor", b)
     if b == 0.0:
         if a == 0.0:
             return _NEG_QNAN
@@ -175,19 +196,19 @@ def walk_chain(links):
     the first two links both carry the walker, the third link's slot is
     called unconditionally.  A chain shorter than the walk needs raises.
     """
-    if not links:
+    if type(links) not in (list, tuple) or not links:
         raise ValueError("walk_chain needs at least one link")
     # Slot addresses are qwords, compared at width; links past the
     # chosen one (and unchosen values) stay unread.
-    if _qword("slot", links[0]["slot"]) != WALKER:
-        return _qword("value", links[0]["value"])
+    if _qword("slot", _link_field(links[0], "slot")) != WALKER:
+        return _qword("value", _link_field(links[0], "value"))
     if len(links) < 2:
         raise ValueError("walk ran past the end of the chain at link 2")
-    if _qword("slot", links[1]["slot"]) != WALKER:
-        return _qword("value", links[1]["value"])
+    if _qword("slot", _link_field(links[1], "slot")) != WALKER:
+        return _qword("value", _link_field(links[1], "value"))
     if len(links) < 3:
         raise ValueError("walk ran past the end of the chain at link 3")
-    return _qword("value", links[2]["value"])
+    return _qword("value", _link_field(links[2], "value"))
 
 
 def render_snapshot(snapshot, chain):
@@ -207,9 +228,13 @@ def render_snapshot(snapshot, chain):
             "sequence", "no_progress", "prev_value", "last_value",
             "counts", "values"}:
         raise ValueError("snapshot carries undocumented keys")
+    if type(snapshot["name"]) is not str:
+        raise ValueError("snapshot name must be an exact string")
     counts = snapshot["counts"]
     values = snapshot["values"]
-    if len(counts) != 14 or len(values) != 14:
+    if type(counts) not in (list, tuple) \
+            or type(values) not in (list, tuple) \
+            or len(counts) != 14 or len(values) != 14:
         raise ValueError("counts and values must each hold 14 slots")
     out = []
     out.append("Block cache ")
