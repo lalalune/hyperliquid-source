@@ -29,6 +29,17 @@ out-of-range inputs must all be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -706,7 +717,7 @@ def fde_index(image):
     key = id(image.data)
     if key not in _FDE_CACHE:
         _, recs, _ = fde_extents.fde_extents(image.data)
-        _FDE_CACHE[key] = {r['start']: r for r in recs}
+        _FDE_CACHE[key] = strict_dict_comp(((r['start']), (r)) for r in (recs))
     return _FDE_CACHE[key]
 
 
@@ -1236,7 +1247,7 @@ def table_patches(table, entries, tag_from, tag_to):
     target = dict(entries)[tag_to]
     new = struct.pack('<i', target - table)
     pos = table + 4 * (tag_from - 1)
-    return {pos + k: new[k] for k in range(4)}, pos
+    return strict_dict_comp(((pos + k), (new[k])) for k in (range(4))), pos
 
 
 def executed_pcs(image, entry, form, stubs, rec, cases):
@@ -1272,7 +1283,7 @@ def build(data, sample_rows=2800, damage_sample=9):
     by_start = fde_index(image)
     functions, insn_rows, table_rows, callee_rows, lit_rows = [], [], [], [], []
     case_rows, path_counts, damage_rows = [], {}, []
-    flaw_counts = {f: 0 for f in Flaws.ALL}
+    flaw_counts = strict_dict_comp(((f), (0)) for f in (Flaws.ALL))
     total = ok = 0
     all_cases = case_list()
     control_cases = all_cases
