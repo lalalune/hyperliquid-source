@@ -229,9 +229,9 @@ def verify_probes(image, pads, work):
         require(gaps == [hex(start + 0x3a0)] and not missing_edges, "guard coverage")
         coverage[hex(start)] = {"count": len(ins), "paired_gaps": normal,
                                 "with_controls_gaps": gaps, "unseen_conditional_edges": missing_edges}
-    (work/"inputs.txt").write_text(lines)
-    (work/"rust.txt").write_text(rust.stdout)
-    (work/"node.txt").write_text("".join(s+"\n" for s in observed))
+    (work/"inputs.txt").write_text(lines, encoding="utf-8")
+    (work/"rust.txt").write_text(rust.stdout, encoding="utf-8")
+    (work/"node.txt").write_text("".join(s+"\n" for s in observed), encoding="utf-8")
     require((work/"rust.txt").read_bytes() == (work/"node.txt").read_bytes(), "output bytes")
     print(f"{len(rows)} priority probes agree, {steps} interpreted steps, six additional controls")
     print("statuses", dict(sorted(counts.items())))
