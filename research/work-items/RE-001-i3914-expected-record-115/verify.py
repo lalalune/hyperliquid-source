@@ -187,5 +187,5 @@ if __name__ == '__main__':
         require(encoded(extract(Path(sys.argv[1]))) == raw, 'fresh build')
     params = json.loads(raw), R['N'].Node(R['E'].Image()), uc.load_target()
     for name, text in check(*params).items():
-        require((HERE/name).read_text() == text, name)
+        require((HERE/name).read_text(encoding="utf-8") == text, name)
     controls(*params)
