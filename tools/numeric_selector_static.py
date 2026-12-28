@@ -61,7 +61,9 @@ def specification():
 def reader(data):
     ss=sections(data)
     def read(a,n):
-        ms=[s for s in ss if s['type']!=8 and s['address']<=a and a+n<=s['address']+s['size']]
+        # Only an allocated section is loaded at its VA: a
+        # non-allocated alias must not host the read.
+        ms=[s for s in ss if s['type']!=8 and s.get('flags',2)&2 and s['address']<=a and a+n<=s['address']+s['size']]
         require(len(ms)==1,'expected one complete file-backed mapping')
         s=ms[0];o=s['offset']+a-s['address'];return bytes(data[o:o+n])
     return ss,read
