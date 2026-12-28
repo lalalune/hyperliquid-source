@@ -88,7 +88,11 @@ def prepare(outer, move, init):
     # bookkeeping lands; init may still fill the fields in.
     _exact_dict(new, "new inner")
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
-    init(new)
+    try:
+        init(new)
+    except BaseException:
+        outer["inner"] = inner
+        raise
     inner["refcount"] = _signed_count(
         _signed_count(inner["refcount"]) - 1)
     if inner["refcount"] == 0:
