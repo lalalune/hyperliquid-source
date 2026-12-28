@@ -218,8 +218,8 @@ if __name__ == '__main__':
     report, image = run()
     text = json.dumps(report, indent=1)+'\n'
     if args.write:
-        (HERE/'records.json').write_text(text)
+        (HERE/'records.json').write_text(text, encoding="utf-8")
         (HERE/'linked-code.bin').write_bytes(image)
     else:
-        require((HERE/'records.json').read_text() == text and (HERE/'linked-code.bin').read_bytes() == image, 'packet')
+        require((HERE/'records.json').read_text(encoding="utf-8") == text and (HERE/'linked-code.bin').read_bytes() == image, 'packet')
     print(len(report['records']), report['totals'], report['rules'])
