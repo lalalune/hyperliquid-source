@@ -191,7 +191,7 @@ if __name__ == '__main__':
     target, _, a = inspect(NODE)
     rust, data, b = inspect(args.binary)
     report = dict(target_sha256=SHA, target=target, rebuilt=rust, credited_bytes=0)
-    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (args.out / 'rebuilt.hex').write_text(data.hex() + '\n')
+    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8")
+    (args.out / 'rebuilt.hex').write_text(data.hex() + '\n', encoding="utf-8")
     header = 'image\tpc\tinstruction\treferent\tresolved_slot\tsymbol'
-    (args.out / 'edges.tsv').write_text('\n'.join([header, *a, *b]) + '\n')
+    (args.out / 'edges.tsv').write_text('\n'.join([header, *a, *b]) + '\n', encoding="utf-8")
