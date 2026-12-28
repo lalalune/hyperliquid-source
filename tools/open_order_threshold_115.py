@@ -16,6 +16,17 @@ unreached.tsv and addresses.tsv.  Section and FDE parsing come from tools/elf_in
 tools/fde_extents.py.  Only the standard library is used: no disassembler or other external
 program runs, so the results cannot depend on a binutils version.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -72,7 +83,7 @@ def check_digest(data, expected=SHA256):
 
 
 def sections(data):
-    return {s['name']: (s['address'], s['offset'], s['size'], s['type']) for s in elf_sections(data)}
+    return strict_dict_comp(((s['name']), ((s['address'], s['offset'], s['size'], s['type']))) for s in (elf_sections(data)))
 
 
 class Image:
@@ -521,7 +532,7 @@ class Arena:
 class Machine:
     def __init__(self, img, insns):
         self.img = img
-        self.code = {i.va: i for i in insns}
+        self.code = strict_dict_comp(((i.va), (i)) for i in (insns))
         self.arenas = []
         self.last = None
         self.next_base = 0x7000_0000_0000
@@ -1048,10 +1059,10 @@ class Context:
             self.lists[fn] = decode_range(self.img, r['start'], r['end'])
         self.helper_code = {}
         for fn in HELPERS:
-            self.helper_code.update({i.va: i for i in self.lists[fn]})
+            self.helper_code.update(strict_dict_comp(((i.va), (i)) for i in (self.lists[fn])))
         for c in COPIES:
             merged = dict(self.helper_code)
-            merged.update({i.va: i for i in self.lists[c['entry']]})
+            merged.update(strict_dict_comp(((i.va), (i)) for i in (self.lists[c['entry']])))
             self.code[c['entry']] = merged
         self.addresses = address_table(self.lists[PREDICATE], self.img)
         self.count_static = self.img.relative(SLOT_COUNT_DEFAULT)
@@ -1270,7 +1281,7 @@ def evaluate(ctx, copy, v, code=None):
         if not v['lazy'][name]:
             for at, val in lz['words']:
                 m.store(at, 8, val)
-    by_once = {lz['once']: (name, lz) for name, lz in ctx.lazies.items()}
+    by_once = strict_dict_comp(((lz['once']), ((name, lz))) for name, lz in (ctx.lazies.items()))
 
     def once():
         name, lz = by_once[m.regs[R['rdi']]]
@@ -1785,14 +1796,14 @@ def generate(data, out_dir):
                    survivors=len(mut_rows) - n_ctl, controls_listed=len(mut_rows))
     evidence = dict(
         binary=BINARY, sha256=sha, cases=stats['cases'], cases_per_copy=CASES_PER_COPY, mismatches=stats['mismatches'],
-        outcomes={f'{k[0]}:{k[1]}': v for k, v in sorted(stats['heads'].items())},
+        outcomes=strict_dict_comp(((f'{k[0]}:{k[1]}'), (v)) for k, v in (sorted(stats['heads'].items()))),
         events={k: v for k, v in sorted(stats['events'].items())},
         copies=[dict(name=c['name'], entry=hex(c['entry']), fde_end=hex(ctx.ranges[c['entry']][1]),
                      instructions=len(ctx.lists[c['entry']]), state_map=hex(c['map_off']), books_ptr=hex(c['vec_ptr']),
                      books_len=hex(c['vec_len'])) for c in COPIES],
-        helpers={hex(fn): dict(fde_end=hex(ctx.ranges[fn][1]), instructions=len(ctx.lists[fn])) for fn in HELPERS},
+        helpers=strict_dict_comp(((hex(fn)), (dict(fde_end=hex(ctx.ranges[fn][1]), instructions=len(ctx.lists[fn])))) for fn in (HELPERS)),
         lazies={n: dict(static=hex(l['static']), init=hex(l['init']), once_word=hex(l['once']),
-                        words={hex(a): w for a, w in l['words']}) for n, l in sorted(ctx.lazies.items())},
+                        words=strict_dict_comp(((hex(a)), (w)) for a, w in (l['words']))) for n, l in sorted(ctx.lazies.items())},
         predicate_addresses=[a.hex() for a in ctx.addresses],
         division_proof=proof, unreached_in_copies=[f'{r[0]} {hex(r[2])} {r[3]}' for r in dead],
         controls=dict(counted=n_ctl, listed=len(mut_rows), survived=len(mut_rows) - n_ctl),
