@@ -10,6 +10,14 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Request builder at 0x38d9c60
+
+The [placement](../RE-012-i3927-request-builder/README.md) adds a direct
+exemption check and two calls to the same destructor. Both destinations
+have action-wire registrations. [Both decoders](request-builder.log)
+agree on 8,673 sites in 898 counted functions. Of 2,377 destinations,
+433 are counted, 1,942 have other windows and two still lack windows.
+
 ## History merges at 0x5acfd40 and 0x5ad0110
 
 The [two placements](../RE-012-i3927-history-merge-placement/README.md)

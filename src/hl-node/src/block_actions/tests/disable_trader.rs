@@ -123,11 +123,11 @@ fn restriction_uses_the_account_but_the_nonce_belongs_to_the_agent() {
     ledgers.restricted.insert(OWNER);
     let now = START + 11_000;
     let rows = vec![
-        (agent, now, None, Step::BigBlocks(true)),
-        (agent, now, None, Step::BigBlocks(true)),
+        (agent, now, None, Step::BigBlocks(Some(true))),
+        (agent, now, None, Step::BigBlocks(Some(true))),
         (OWNER, now, Some((sub, 28)), Step::DustingOptOut(true)),
         (agent, now + 1, Some((sub, 28)), Step::DustingOptOut(true)),
-        (USER, now, None, Step::BigBlocks(true)),
+        (USER, now, None, Step::BigBlocks(Some(true))),
     ];
     assert_eq!(
         named_at(&mut ledgers, now, rows).unwrap(),
