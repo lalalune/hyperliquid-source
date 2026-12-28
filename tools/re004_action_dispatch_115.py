@@ -1887,6 +1887,7 @@ def dispatch(mem, action, ctx, w, out):
             w.call("dealloc", (ptr, cap, 0))
 
     def err(res):
+        if len(res.raw) != 112: raise ValueError('strict-slice-assign: value must be exactly 112 bytes')
         out[0:0x70] = res.raw
 
     def code(value):
