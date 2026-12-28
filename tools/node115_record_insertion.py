@@ -266,6 +266,7 @@ def check_relation(rows):
 
 def insertion_model(records, start_index):
     """Independent record-level model; no captured PC/register/memory execution."""
+    require(type(records) in (list, tuple), 'invalid record container')
     n = len(records)
     require(type(start_index) is int and 0 <= start_index <= U64, 'invalid index word')
     if ((start_index - 1) & U64) >= n:
