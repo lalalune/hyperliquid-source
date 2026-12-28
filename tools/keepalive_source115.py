@@ -342,7 +342,7 @@ def export(args):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     p.add_argument('--target', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--objdump', type=Path, required=True)
