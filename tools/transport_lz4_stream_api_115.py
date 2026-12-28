@@ -531,7 +531,7 @@ class Machine:
         self.lo, self.hi = lo, hi
         self.regs = [0] * 16
         self.regs[4] = STACK_TOP
-        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0, 'pf': 0}
+        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0, 'pf': 0, 'af': 0}
         self.writes = {}
         self.fills = []
         self.trace = []
@@ -604,9 +604,12 @@ class Machine:
 
     # flags -----------------------------------------------------------
     def set_logic(self, r, bits):
+        # AND/OR/XOR/TEST (and shifts sharing this helper): CF=OF=0,
+        # SF/ZF/PF defined, AF undefined (Intel SDM) -- poison it
+        # instead of keeping a stale/uninitialised value.
         r &= (1 << bits) - 1
         self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=0, of=0,
-                          pf=1 - bin(r & 0xff).count('1') % 2)
+                          pf=1 - bin(r & 0xff).count('1') % 2, af=None)
 
     def set_add(self, a, b, bits, sub, carry_in=0):
         m = (1 << bits) - 1
@@ -619,8 +622,11 @@ class Machine:
             r = full & m
             cf = int(full > m)
             of = int((~(a ^ b) & (a ^ r)) >> (bits - 1) & 1)
+        # AF is defined for add/sub/cmp/inc/dec/neg: carry/borrow
+        # out of bit 3 (low-nibble carry/borrow).
+        af = int(bool((a ^ b ^ carry_in ^ r) & 0x10))
         self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=cf, of=of,
-                          pf=1 - bin(r & 0xff).count('1') % 2)
+                          pf=1 - bin(r & 0xff).count('1') % 2, af=af)
         return r
 
     def cond(self, cc):
