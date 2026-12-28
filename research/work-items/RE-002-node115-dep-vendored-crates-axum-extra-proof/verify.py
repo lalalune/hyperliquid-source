@@ -21,8 +21,8 @@ data = path.read_bytes()
 assert hashlib.sha256(data).hexdigest() == SHA
 assert hashlib.sha256((P / "with_rejection.rs").read_bytes()).hexdigest() == SOURCE
 print("RE-002 #115", SHA, "capstone", cs.__version__)
-inv = json.loads((P.parent / "RE-002-node115-vendor-inventory/inventory.json").read_text())
-facts = json.loads((P.parent / "RE-002-build-provenance/provenance-115.json").read_text())
+inv = json.loads((P.parent / "RE-002-node115-vendor-inventory/inventory.json").read_text(encoding="utf-8"))
+facts = json.loads((P.parent / "RE-002-build-provenance/provenance-115.json").read_text(encoding="utf-8"))
 assert inv["target"]["sha256"] == SHA
 item, = [x for x in inv["vendored"] if x["directory"] == "axum-extra"]
 fact, = [x for x in facts["facts"] if x["key"] == "crate.z_vendor_dir"
@@ -215,9 +215,9 @@ for sub, version, col in [("", "0.1.83", 88), ("control", "0.1.89", 5)]:
         for name in ["probe.rs", "with_rejection.rs"]:
             shutil.copyfile(P / name, d / name)
         shutil.copyfile(P / sub / "Cargo.lock", d / "Cargo.lock")
-        manifest = (P / sub / "Cargo.toml").read_text().replace("../probe.rs", "probe.rs")
+        manifest = (P / sub / "Cargo.toml").read_text(encoding="utf-8").replace("../probe.rs", "probe.rs")
         assert f'"={version}"' in manifest
-        (d / "Cargo.toml").write_text(manifest)
+        (d / "Cargo.toml").write_text(manifest, encoding="utf-8")
         subprocess.run(["cargo", "+1.95.0", "rustc", "--locked", "--offline", "--release",
                         "--quiet", "-j2", "--target-dir", str(d / "target"), "--", "--emit=obj"],
                        cwd=d, check=True)
