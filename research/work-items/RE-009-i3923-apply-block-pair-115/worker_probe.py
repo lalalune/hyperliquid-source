@@ -22,7 +22,7 @@ def require(ok, reason):
 
 def source():
     """Use the prior worker's opaque error type and the actual End layout of apply.rs."""
-    caller = (HERE / "apply.rs").read_text().replace('include!("alloc.rs");', '')
+    caller = (HERE / "apply.rs").read_text(encoding="utf-8").replace('include!("alloc.rs");', '')
     caller = caller.replace("    timing_pad: [u8; 0x12a0 - 0xb70 - 0x70],", """
     lead: [u8; 16],
     epoch: Option<u64>,
@@ -38,9 +38,9 @@ def source():
     signature = "fn block<const CATCH: bool>(&mut self, input: Input) -> Output<Receipt> {"
     require(caller.count(signature) == 1, "block source")
     caller = caller.replace(signature, signature + "\n        const { assert!(!CATCH || N == 0) };")
-    types = (HERE.parent / "RE-009-node115-abci-executed-rows/probe/types.rs").read_text().split("pub type Slot")[0]
+    types = (HERE.parent / "RE-009-node115-abci-executed-rows/probe/types.rs").read_text(encoding="utf-8").split("pub type Slot")[0]
     allocator, fields = types.split("#[repr(u16)]")
-    worker = (WORKER / "worker.rs").read_text().replace("enum History {", "pub enum History {")
+    worker = (WORKER / "worker.rs").read_text(encoding="utf-8").replace("enum History {", "pub enum History {")
     worker = (worker[:worker.index("#[repr(C)]\nstruct State")] +
               "type State = super::State<0>;\ntype Round = super::End;\n" +
               worker[worker.index('unsafe extern "Rust" {\n    safe fn stage'):])
@@ -51,7 +51,7 @@ pub unsafe fn step(input: *mut (), flag: bool) -> Round {
     // The only caller passes the address of its compact Box<State<0>>.
     let owner = unsafe { &mut **input.cast::<Box<State>>() };''').replace("owner.mode", "owner.feature")
     worker = worker[:worker.index("struct Round([u64; 9]);")] + worker[worker.index("#[inline(never)]\nfn produce"):]
-    limited = Path("src/node115-base/src/limited_display.rs").read_text()
+    limited = Path("src/node115-base/src/limited_display.rs").read_text(encoding="utf-8")
     return (caller + "\n" + allocator + "\nmod staged {\n#[repr(u16)]" + fields + worker +
             "mod limited {\n" + limited + "\n}\n}\n" +
             "const _: () = { assert!(offset_of!(State<0>,epoch)==0x80 && offset_of!(State<0>,staking)==0xd88); };\n")
@@ -61,7 +61,7 @@ def objects(prior, deps):
     lib, = deps.glob("libchrono-*.rlib")
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         folder = Path(tmp)
-        (folder / "probe.rs").write_text(source())
+        (folder / "probe.rs").write_text(source(), encoding="utf-8")
         subprocess.run([*prior["FLAGS"], "-Ldependency=" + str(deps), "--extern", "chrono=" + str(lib),
                         "probe.rs"], cwd=folder, check=True)
         result = {}
