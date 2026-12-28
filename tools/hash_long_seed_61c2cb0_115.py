@@ -409,6 +409,12 @@ def hash_long_seed(mem, data, length, seed, env):
     # stripe range outside mem before any block runs (a wrapped
     # negative length refuses here instead of looping).
     mem = _bytes_like(mem, "memory")
+    if length < 64:
+        # The last stripe reads at data+length-64: under 64 that
+        # stripe starts before the input and hashes preceding
+        # bytes nobody handed in. The contract is 241+; 64 is
+        # the smallest length the stripe layout can serve.
+        raise ValueError("seeded hash-long length under 64")
     if length and data + length > len(mem):
         raise ValueError("input range out of range")
     secret = custom_secret(seed)
