@@ -157,6 +157,6 @@ if __name__ == '__main__':
     for filename,content in [('records.json',json.dumps(doc,indent=2)+'\n'),('rebuilt.hex',code.hex()+'\n')]:
         path = HERE/filename
         if args.save:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8")
         else:
-            require(path.read_text() == content,f'changed {filename}')
+            require(path.read_text(encoding="utf-8") == content,f'changed {filename}')
