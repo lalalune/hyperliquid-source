@@ -57,6 +57,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = 'RE-001-node115-lu-opt-groups56-60-leaves'
 BIN_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -1504,12 +1529,12 @@ def _check_packet(packet):
     for name, node, start, end, kind, slot in LEAVES:
         _s, _e, strict, sha = EXHIBITS[name]
         rec_ex = by_name[name]
-        _require(rec_ex["range"] == [hex(start), hex(end)]
+        _require(rec_ex["range"] == [_hex_strict(start), _hex_strict(end)]
                  and rec_ex["bytes"] == end - start
                  and rec_ex["strict"] == strict
-                 and rec_ex["node"] == hex(node)
+                 and rec_ex["node"] == _hex_strict(node)
                  and rec_ex["value_kind"] == kind
-                 and rec_ex["value_slot"] == hex(slot)
+                 and rec_ex["value_slot"] == _hex_strict(slot)
                  and rec_ex["value_section"] == ".bss"
                  and rec_ex["start_dec"] == start
                  and rec_ex["end_dec"] == end,
@@ -1545,7 +1570,7 @@ def _check_packet(packet):
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         _require(rets == list(RET_SITES[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         _require(sum(1 for row in rows if row[2].startswith("nop"))
                  == NOP_COUNTS[name],
                  "%s nop count is not exact" % name)
@@ -1658,14 +1683,14 @@ def main():
             ok = check(ex is not None, f'records has {name}') and ok
             if ex is None:
                 continue
-            ok = check(ex['range'] == [hex(s), hex(e)],
+            ok = check(ex['range'] == [_hex_strict(s), _hex_strict(e)],
                        f'{name} range') and ok
             ok = check(ex['bytes'] == e - s, f'{name} bytes') and ok
             ok = check(ex['start_dec'] == s and ex['end_dec'] == e,
                        f'{name} decimal range') and ok
-            ok = check(ex['node'] == hex(node), f'{name} node') and ok
+            ok = check(ex['node'] == _hex_strict(node), f'{name} node') and ok
             ok = check(ex['value_kind'] == kind, f'{name} kind') and ok
-            ok = check(ex['value_slot'] == hex(slot),
+            ok = check(ex['value_slot'] == _hex_strict(slot),
                        f'{name} slot') and ok
             tot_b += ex['bytes']
             tot_s += ex['strict']
@@ -1772,7 +1797,7 @@ def main():
         for a, b in mine:
             for p, q in priors:
                 ok = check(not (a < q and p < b),
-                           f'disjoint vs prior {hex(p)}..{hex(q)}') \
+                           f'disjoint vs prior {_hex_strict(p)}..{_hex_strict(q)}') \
                     and ok
         for i in range(len(mine)):
             for j in range(i + 1, len(mine)):
@@ -1784,7 +1809,7 @@ def main():
         for anchor in ANCHORS:
             for a, b in mine:
                 ok = check(not (a < anchor[1] and anchor[0] < b),
-                           f'disjoint vs anchor {hex(anchor[0])}') and ok
+                           f'disjoint vs anchor {_hex_strict(anchor[0])}') and ok
 
         # 7. MANIFEST hashes, exact sixteen entries
         ok = check(_check_manifest(packet) == 16,
