@@ -58,6 +58,8 @@ class RiskNewtypeDe115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-newtype-de/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-newtype-de/README.md', 'research/work-items/RE-007-node115-risk-newtype-de/bodies.bin', 'research/work-items/RE-007-node115-risk-newtype-de/callers.py', 'research/work-items/RE-007-node115-risk-newtype-de/cfi.sh', 'research/work-items/RE-007-node115-risk-newtype-de/cfi_compare.py', 'research/work-items/RE-007-node115-risk-newtype-de/negatives.py', 'research/work-items/RE-007-node115-risk-newtype-de/offline.log', 'research/work-items/RE-007-node115-risk-newtype-de/packet.json', 'research/work-items/RE-007-node115-risk-newtype-de/records.json', 'research/work-items/RE-007-node115-risk-newtype-de/register.py', 'research/work-items/RE-007-node115-risk-newtype-de/verify.py', 'src/node115-risk-newtype-de/Cargo.lock', 'src/node115-risk-newtype-de/Cargo.toml', 'src/node115-risk-newtype-de/README.md', 'src/node115-risk-newtype-de/src/main.rs', 'tests/test_risk_newtype_de_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
