@@ -241,6 +241,8 @@ def base_init():
 def main_init(opts):
     """Apply the main init 0x60b3fb0 on top of the base fields."""
     _check_option_keys(opts)
+    if not set(BASE_FIELDS) <= set(opts):
+        raise ValueError('main init requires the base fields')
     opts.update(MAIN_FIELDS)
     return opts
 
@@ -248,6 +250,8 @@ def main_init(opts):
 def apply_preset(opts):
     """Apply the preset 0x606ead0 on top of a default-init."""
     _check_option_keys(opts)
+    if not set(BASE_FIELDS) | set(MAIN_FIELDS) <= set(opts):
+        raise ValueError('preset requires a default-init options dict')
     opts.update(PRESET_OVERRIDES)
     return opts
 
