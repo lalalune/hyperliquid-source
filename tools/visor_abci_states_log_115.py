@@ -33,6 +33,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, relative_relocations, rip_target, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -292,40 +317,40 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'spawn': {
-            'vtable': hex(VTABLE),
-            'vtable_entries': {'drop': hex(rel[VTABLE]), 'size': vt[0], 'align': vt[1], 'call': hex(rel[0x64b8b30])},
-            'vtable_lea_sites': [hex(v) for v in found[VTABLE]],
+            'vtable': _hex_strict(VTABLE),
+            'vtable_entries': {'drop': _hex_strict(rel[VTABLE]), 'size': vt[0], 'align': vt[1], 'call': _hex_strict(rel[0x64b8b30])},
+            'vtable_lea_sites': [_hex_strict(v) for v in found[VTABLE]],
             'name': STRINGS[0x93b0b6].decode(),
-            'name_lea_sites': [hex(v) for v in found[0x93b0b6]],
-            'spawner': 'slot 0x64e1750 -> %s (as #6011)' % hex(rel[0x64e1750]),
+            'name_lea_sites': [_hex_strict(v) for v in found[0x93b0b6]],
+            'spawner': 'slot 0x64e1750 -> %s (as #6011)' % _hex_strict(rel[0x64e1750]),
             'closure': 'one boxed 8-byte Arc pointer; body uses Arc payload +0x10',
         },
         'loop': {
-            'fn': hex(LOOP),
-            'fde_size': hex(starts[LOOP] - LOOP),
+            'fn': _hex_strict(LOOP),
+            'fde_size': _hex_strict(starts[LOOP] - LOOP),
             'direct_calls_to_loop': len(found[LOOP]),
             'writer': '%s daily (slot 0x64e0f98) -> hourly (slot 0x64e0fa0)' % STRINGS[0x93b0d0].decode(),
             'per_tick': [
-                'read %s(payload, %r)' % (hex(READ), STRINGS[0x93b0e1].decode()),
+                'read %s(payload, %r)' % (_hex_strict(READ), STRINGS[0x93b0e1].decode()),
                 'path 0x5942870(%r) -> value writer 0x50de010, unwrap at %s:%d:%d' % (
                     STRINGS[0x4564d0].decode(), loc[0].decode(), loc[1], loc[2]),
-                'line writer %s(hourly writer, value)' % hex(LINE_WRITER),
+                'line writer %s(hourly writer, value)' % _hex_strict(LINE_WRITER),
                 'clock_nanosleep(CLOCK_MONOTONIC, relative, 5 s); EINTR retries the remainder; '
                 'other errors panic at std thread/unix.rs:%d:%d' % SLEEP_LOCATION[1:],
             ],
             'interval_seconds': 5,
         },
         'line_writer': {
-            'fn': hex(LINE_WRITER),
-            'record_serializer': '0x50e50b0 -> value serializer %s' % hex(COMPACT),
+            'fn': _hex_strict(LINE_WRITER),
+            'record_serializer': '0x50e50b0 -> value serializer %s' % _hex_strict(COMPACT),
             'extra_flush': 'writer +0xaa and global byte 0x64ffe50 (as #5876)',
             'callers_of_line_writer': len(found[LINE_WRITER]),
             'callers_of_compact_serializer': len(found[COMPACT]),
         },
         'visor_state_fields': names,
-        'fields_match_pretty_serializer': hex(PRETTY),
+        'fields_match_pretty_serializer': _hex_strict(PRETTY),
         'read_wrapper': {
-            'fn': hex(READ),
+            'fn': _hex_strict(READ),
             'direct_calls': len(found[READ]),
             'blocking_body': '0x4e47060 (edx = 1)',
             'counter_block': 'runner +0xb50 lock, +0xb60 last minute, +0xb68 count; '
