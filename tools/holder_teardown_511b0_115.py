@@ -194,6 +194,10 @@ def _emit_pointer_list(ptrs, dtor, size, events):
 
 def teardown_holder(holder):
     """Run the whole routine on a holder dict; return the event list."""
+    if type(holder) is dict and any(
+            holder.get(key) is True for key in
+            ("phase2_heap_cleared", "phase3_heap_cleared")):
+        raise ValueError("holder already torn down")
     records, phase2, phase3, tail = _holder_plan(holder)
     events = []
     for record, notify, pop, heap, ptrs, ptr_count in records:
