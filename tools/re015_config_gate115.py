@@ -903,7 +903,7 @@ RELATIVE_SLOTS = (
 
 def write_tsv(path, header, rows):
     with path.open('w', encoding='utf-8', newline='') as out:
-        writer = csv.writer(out, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(out, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(header)
         writer.writerows(rows)
 
