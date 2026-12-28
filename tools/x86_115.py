@@ -11,6 +11,17 @@ executed; this only reads the ELF bytes. Standard library plus the shared elf_in
     python3 tools/re003_x86_115_check.py --out <dir>
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import bisect
 import hashlib
 import math
@@ -1418,7 +1429,7 @@ class Machine:
             self.unsupported_flags.update(("cf", "of", "sf", "pf", "af"))
             if source == 0:
                 raise Halt("%s of zero at %#x" % (op, row.va))
-            index = source.bit_length() - 1 if op == "bsr" else (source & -source).bit_length() - 1
+            index = strict_bit_length((source)) - 1 if op == "bsr" else (source & -source).bit_length() - 1
             self.put(row.a, width, index)
         elif op == "popcnt":
             source = self.get(row.b, width)
@@ -1429,7 +1440,7 @@ class Machine:
         elif op == "lzcnt":
             source = self.get(row.b, width)
             bits = 8 * width
-            count = bits - source.bit_length() if source else bits
+            count = bits - strict_bit_length((source)) if source else bits
             self.cf = source == 0
             self.zf = count == 0
             self.unsupported_flags.difference_update(("cf", "zf"))
