@@ -124,18 +124,18 @@ def main():
     group.add_argument('--check', action='store_true')
     group.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    committed = json.loads((PACKET / 'compiled.json').read_text()) if (PACKET / 'compiled.json').exists() else None
+    committed = json.loads((PACKET / 'compiled.json').read_text(encoding="utf-8")) if (PACKET / 'compiled.json').exists() else None
     compiled = extract(args.build) if args.build else committed
     if args.build and args.check:
         require(compiled == committed, 'fresh build differs from compiled.json')
     out = document(compiled)
     text = json.dumps(out, indent=1) + chr(10)
     if args.write:
-        (PACKET / 'compiled.json').write_text(json.dumps(compiled, indent=1) + chr(10))
+        (PACKET / 'compiled.json').write_text(json.dumps(compiled, indent=1) + chr(10), encoding="utf-8")
         (PACKET / 'rebuilt.bin').write_bytes(bytes.fromhex(compiled['body']))
-        (PACKET / 'comparison.json').write_text(text)
+        (PACKET / 'comparison.json').write_text(text, encoding="utf-8")
     else:
-        require((PACKET / 'comparison.json').read_text() == text, 'comparison.json differs')
+        require((PACKET / 'comparison.json').read_text(encoding="utf-8") == text, 'comparison.json differs')
         require((PACKET / 'rebuilt.bin').read_bytes() == bytes.fromhex(compiled['body']), 'rebuilt.bin differs')
     print(json.dumps(out['comparison']))
 
