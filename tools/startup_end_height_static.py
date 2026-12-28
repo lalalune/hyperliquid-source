@@ -25,7 +25,9 @@ BOUNDS = [(0x595b1a0, 0x595b512), (0x2b41b70, 0x2b43283)]
 def reader(data):
     secs = sections(data)
     def read(address, size):
-        rows = [s for s in secs if s['type'] != 8 and s['address'] <= address and
+        # Only an allocated section is loaded at its VA: a
+        # non-allocated alias must not host the read.
+        rows = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= address and
                 address + size <= s['address'] + s['size']]
         if len(rows) != 1:
             raise ValueError('ambiguous file-backed mapping')
