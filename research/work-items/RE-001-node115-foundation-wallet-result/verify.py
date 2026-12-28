@@ -106,7 +106,7 @@ def data_binding(im, refs, obj, symbols, label, addr):
                     (line, column) == loc[1:] == (701, 9), 'choice site')
         else:
             require(source == 'driver.rs' and loc == ('base/src/wallet.rs', 31, 66) and
-                    (HERE/source).read_text().splitlines()[line-1][column-1:].startswith('unwrap()'),
+                    (HERE/source).read_text(encoding="utf-8").splitlines()[line-1][column-1:].startswith('unwrap()'),
                     'wallet site')
         return dict(target_location=loc, source_line=line, source_column=column)
     if addr == 0x63ff158:
@@ -208,6 +208,6 @@ if __name__ == '__main__':
     for filename,content in [('records.json',json.dumps(doc,indent=2)+'\n'),('rebuilt.hex',code.hex()+'\n')]:
         path = HERE/filename
         if args.save:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8")
         else:
-            require(path.read_text() == content,f'changed {filename}')
+            require(path.read_text(encoding="utf-8") == content,f'changed {filename}')
