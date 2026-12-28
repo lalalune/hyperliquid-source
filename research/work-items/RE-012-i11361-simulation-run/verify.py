@@ -327,8 +327,8 @@ def main():
         rows.append([params(request, balance, block), got])
     text = "[\n" + ",\n".join(json.dumps(row) for row in rows) + "\n]\n"
     if "--write" in sys.argv:
-        (HERE / "vectors.json").write_text(text)
-    require((HERE / "vectors.json").read_text() == text, "vectors.json")
+        (HERE / "vectors.json").write_text(text, encoding="utf-8")
+    require((HERE / "vectors.json").read_text(encoding="utf-8") == text, "vectors.json")
     print("requests:", len(rows))
     texts = {}
     for _, got in rows:
