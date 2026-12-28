@@ -13,6 +13,17 @@ output is parsed and the binary is never executed. Standard library only.
     python3 tools/bridge_eth_event_wire_115.py --out <dir>
 """
 
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import collections
@@ -2223,7 +2234,7 @@ def id_cases():
              ("reordered", {"h": HASH, "i": 3, "e": "Deposit", "t": 2, "b": 1})]
     names = ("b", "t", "e", "i", "h")
     for mask in range(32):
-        rows = dict((name, GOOD_ID[name]) for bit, name in enumerate(names) if mask >> bit & 1)
+        rows = strict_dict(((name, GOOD_ID[name]) for bit, name in enumerate(names) if mask >> bit & 1))
         cases.append(("subset_%02d" % mask, rows))
     for name in names:
         cases.append(("dup_" + name, map_of((name, GOOD_ID[name]), (name, GOOD_ID[name]))))
@@ -2251,7 +2262,7 @@ def action_cases():
              ("usd_newtype", changed(GOOD_ACT, usd=Con(NEWTYPE, number(U64, 9)))), ("usd_newtype_text", changed(GOOD_ACT, usd=Con(NEWTYPE, wrap("x")))), ("usd_newtype_newtype", changed(GOOD_ACT, usd=Con(NEWTYPE, Con(NEWTYPE, number(U64, 9))))), ("usd_text", changed(GOOD_ACT, usd="x")), ("usd_minus", changed(GOOD_ACT, usd=number(I64, MASK[8]))), ("usd_u8", changed(GOOD_ACT, usd=number(U8, 9))), ("usd_u16", changed(GOOD_ACT, usd=number(U16, 900))), ("usd_u32", changed(GOOD_ACT, usd=number(U32, 90000))), ("usd_i8", changed(GOOD_ACT, usd=number(I8, 9))), ("usd_unit", changed(GOOD_ACT, usd=UNIT_VALUE)), ("reordered", {"ethId": GOOD_ID, "usd": 1, "user": "0x" + USER})]
     names = ("user", "usd", "ethId")
     for mask in range(8):
-        cases.append(("subset_%d" % mask, dict((name, GOOD_ACT[name]) for bit, name in enumerate(names) if mask >> bit & 1)))
+        cases.append(("subset_%d" % mask, strict_dict(((name, GOOD_ACT[name]) for bit, name in enumerate(names) if mask >> bit & 1))))
     return cases
 
 
