@@ -33,6 +33,12 @@ would loop forever; that guard is a model safety property, not a
 binary claim.
 """
 
+import weakref
+
+# Nodes claimed by a destroy_chain run: a hook re-entering on the
+# same chain must not destroy them a second time.
+_CLAIMED = weakref.WeakSet()
+
 _DELETED_SIZE = 0x48
 _HOOK_THIRD_ARG = 3
 _MASK64 = (1 << 64) - 1
@@ -116,6 +122,7 @@ def destroy_chain(head):
     # hooks already called behind it.
     snapshots = {}
     seen = set()
+    claimed_nodes = []
     pending = [head]
     while pending:
         node = pending.pop()
@@ -127,11 +134,15 @@ def destroy_chain(head):
         if id(node) in seen:
             raise ValueError("cyclic tree: node %s revisited" % name)
         seen.add(id(node))
+        claimed_nodes.append(node)
         snapshots[id(node)] = (name, hook, child, nxt)
         _is_null_pointer(child, "child")
         _is_null_pointer(nxt, "next")
         pending.append(nxt)
         pending.append(child)
+    if any(node in _CLAIMED for node in claimed_nodes):
+        raise ValueError("node already destroyed or destroying")
+    _CLAIMED.update(claimed_nodes)
     events = []
     # Explicit stack, not Python recursion: the binary unrolls eight
     # child links and recurses on its native stack for deeper ones,
