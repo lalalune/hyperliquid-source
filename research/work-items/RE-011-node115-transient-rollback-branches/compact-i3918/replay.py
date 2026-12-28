@@ -41,9 +41,9 @@ def compare(d, change=None):
         shutil.copyfile(r.S.parent/(name+".rs"), d/(name+".rs"))
     if change:
         old, new = change
-        src = (d/"compact.rs").read_text()
+        src = (d/"compact.rs").read_text(encoding="utf-8")
         assert src.count(old) == 1
-        (d/"compact.rs").write_text(src.replace(old, new))
+        (d/"compact.rs").write_text(src.replace(old, new), encoding="utf-8")
     args = ["rustc", "--edition=2024", "-O"]
     lib = d/"libmodel.rlib"
     r.run(*args, "--crate-type=lib", "--crate-name=model", d/"lib.rs", "-o", lib)
