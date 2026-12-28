@@ -105,6 +105,17 @@ lookup path.
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import json
@@ -537,8 +548,8 @@ def analyze(data):
     text = data[text_off:text_off + text_size]
 
     # (a) direct call/jump census for the pinned targets
-    want = {v: k for k, v in CALL_TARGETS.items()}
-    call_sites = {k: [] for k in CALL_TARGETS}
+    want = strict_dict_comp(((v), (k)) for k, v in (CALL_TARGETS.items()))
+    call_sites = strict_dict_comp(((k), ([])) for k in (CALL_TARGETS))
     for m in re.finditer(rb'[\xe8\xe9]', text):
         i = m.start()
         rel32 = struct.unpack_from('<i', text, i + 1)[0]
@@ -555,8 +566,8 @@ def analyze(data):
 
     # (b) RIP-relative reference census (mod=0, rm=5 forms,
     #     with and without a REX prefix)
-    targets = {v: k for k, v in RIP_TARGETS.items()}
-    rip = {k: [] for k in RIP_TARGETS}
+    targets = strict_dict_comp(((v), (k)) for k, v in (RIP_TARGETS.items()))
+    rip = strict_dict_comp(((k), ([])) for k in (RIP_TARGETS))
     pats = [
         (re.compile(rb'[\x40-\x4f][\x8d\x8b\x89\x39\x3b\x85\x2b\x03\x8a\x88]'
                     rb'[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]'), 7),
