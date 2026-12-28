@@ -206,7 +206,7 @@ def build_record(path, elf, func, source):
 
 def extract(d):
     result = []
-    source = (d/'quote.rs').read_text().splitlines()
+    source = (d/'quote.rs').read_text(encoding="utf-8").splitlines()
     for path in sorted(d.glob('*.rcgu.o')):
         with path.open('rb') as f:
             elf = ELFFile(f)
@@ -427,7 +427,7 @@ def ordinary(image, builds, seen):
                 assert left == right
         pairs.append(dict(target=tr, after=obj))
     assert ''.join(lines[:41]).encode() == (RES/'residual.tsv').read_bytes()
-    (WORK/'normal.tsv').write_text(''.join(lines))
+    (WORK/'normal.tsv').write_text(''.join(lines), encoding="utf-8")
     assert len(pairs) == 56
     return pairs
 
@@ -512,7 +512,7 @@ def portable(data, archived):
             obj = WORK/run/kind/row['object']
             if archived:
                 line = f'{digest}  {obj.relative_to(ROOT)}'
-                assert line in (HERE/'validation.log').read_text().splitlines()
+                assert line in (HERE/'validation.log').read_text(encoding="utf-8").splitlines()
             else:
                 assert sha(obj.read_bytes()) == digest
         for field in row['fields']:
@@ -540,7 +540,7 @@ def main():
     for kind, record in builds.items():
         assert sum(dest == prior.HANDLE_ERROR for dest, _ in record['calls'].values()) == (1 if kind == 'before' else 2)
 
-    previous = json.loads((OLD/'census.json').read_text())['records'][0]
+    previous = json.loads((OLD/'census.json').read_text(encoding="utf-8"))['records'][0]
     assert previous['start'] == Q and previous['end'] == END
     assert previous['target_body_sha256'] == t['sha256']
     assert previous['source_body_sha256'] == b['sha256']
@@ -572,7 +572,7 @@ def main():
     print('Rejected 8 relocation corruptions and merged LSDA entries')
     report = dict(metadata_controls=failures, base=BASE, node115=SHA, inputs=inputs(), builds=builds, pad=pad, unwinds=traces,
                   ordinary=normal, lengths=limits, controls=rejected, cleanup_visited=sorted(reached))
-    (WORK/'records.json').write_text(json.dumps(report, indent=1, sort_keys=True)+'\n')
+    (WORK/'records.json').write_text(json.dumps(report, indent=1, sort_keys=True)+'\n', encoding="utf-8")
     actual = json.loads((WORK/'records.json').read_bytes())
     archived = json.loads((HERE/'records.json').read_bytes())
     assert portable(actual, False) == portable(archived, True)
