@@ -371,6 +371,89 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] == 0x7C and window[pos + 2] == 0x08 and window[pos + 3] == 0x2B:
+        # AVX512F/VL VMOVNTPS, the
+        # unmasked EVEX.128 form
+        # (EVEX.128.0F.W0 2B /r,
+        # pp=none, m-mmmm=0F,
+        # EVEX.W must be 0,
+        # EVEX.vvvv must be 1111 and
+        # EVEX.V' must be 1): a
+        # non-temporal store of the
+        # source xmm in the ModRM reg
+        # field (EVEX.R inverted) to
+        # the mem128 destination in
+        # the r/m field (disp8 scaled
+        # by 16); mod=3 is invalid
+        # because the destination
+        # must be memory.  EVEX.R'
+        # must be 1 so the source
+        # stays in xmm0-15, the
+        # registers modelled here.
+        # EVEX.X extends a SIB index.
+        # Only the unmasked 128-bit
+        # form is accepted: a
+        # writemask (aaa != 0; this
+        # store takes no mask), z
+        # with aaa=0, EVEX.b (there is
+        # no broadcast for this
+        # store), pp other than none,
+        # m-mmmm other than 0F,
+        # EVEX.W = 1, EVEX.vvvv other
+        # than 1111, EVEX.V' = 0,
+        # L'L = 11, another opcode, a
+        # legacy prefix or REX before
+        # the EVEX prefix are all
+        # rejected (all native #UD),
+        # as are L'L != 00 (the
+        # ymm/zmm forms) and
+        # EVEX.R' = 0 (source in
+        # xmm16-31), which are valid
+        # but unmodelled, and the VEX
+        # and legacy forms, which are
+        # the AVX VMOVNTPS and SSE
+        # MOVNTPS, different
+        # instructions.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod == 3:
+            raise EvidenceError("vmovntps register destination at %#x" % va)
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | vex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | vex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | vex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * 16
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        return finish("vmovntps", operand, ("x", reg | vex_r), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1432,6 +1515,41 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmovntps":
+            # AVX512F/VL VMOVNTPS
+            # (EVEX.128.0F.W0 2B /r,
+            # unmasked): row.a is the
+            # mem128 destination and
+            # row.b the source xmm, so
+            # the full 128 bits are
+            # stored from row.b to
+            # memory at row.a, leaving
+            # neighbouring bytes
+            # untouched; the
+            # non-temporal hint has no
+            # architectural effect on
+            # the stored value.
+            # Native-verified incl.
+            # memory store, disp8
+            # scaling by 16 leaving
+            # neighbouring bytes
+            # untouched, SIB index
+            # extension, high source
+            # register, and #UD for a
+            # writemask, z with aaa=0,
+            # EVEX.b, mod=3, pp other
+            # than none, m-mmmm
+            # 0F38/0F3A, EVEX.W = 1,
+            # EVEX.vvvv other than 1111,
+            # EVEX.V' = 0 and L'L = 11
+            # (L'L = 01/10 and
+            # EVEX.R' = 0 are valid but
+            # unmodelled; the VEX and
+            # legacy forms are the
+            # different AVX VMOVNTPS and
+            # SSE MOVNTPS instructions).
+            value = self.vector(row.b)
+            self.memory.write(self.address(row.a), 16, value)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
