@@ -77,6 +77,8 @@ class ResultDropGlue115Tests(unittest.TestCase):
             self.wrapper_source, evidence.WRAPPER_SOURCE_SHA256, "shared wrapper"
         )
         manifest = (PACKET / "MANIFEST.sha256").read_text()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-result-drop-glue/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'allocator-shim.json', 'bodies.bin', 'bridge/Cargo.lock', 'bridge/Cargo.toml', 'bridge/b/Cargo.toml', 'bridge/b/src/main.rs', 'bridge/l/Cargo.toml', 'bridge/l/src/agents.rs', 'bridge/l/src/bridge.rs', 'bridge/l/src/lib.rs', 'bridge/l/src/records.rs', 'bridge/l/src/small.rs', 'bridge/l/src/votes.rs', 'bridge/u/Cargo.toml', 'bridge/u/src/lib.rs', 'build.sh', 'comparison.json', 'hyperevm/Cargo.lock', 'hyperevm/Cargo.toml', 'hyperevm/b/Cargo.toml', 'hyperevm/b/src/main.rs', 'hyperevm/l/Cargo.toml', 'hyperevm/l/src/lib.rs', 'hyperevm/l/src/node.rs', 'hyperevm/l/src/state.rs', 'hyperevm/p/Cargo.toml', 'hyperevm/p/src/lib.rs', 'hyperevm/u/Cargo.toml', 'hyperevm/u/src/lib.rs', 'replay.json', 'retained/bridge.rcgu.o', 'retained/hyperevm.rcgu.o', 'tikv-jemalloc-sys-decls/Cargo.toml', 'tikv-jemalloc-sys-decls/build.rs', 'tikv-jemalloc-sys-decls/src/env.rs', 'tikv-jemalloc-sys-decls/src/lib.rs', 'verify.py'])
         self.assertIn("retained/bridge.rcgu.o", manifest)
         self.assertIn("retained/hyperevm.rcgu.o", manifest)
 
