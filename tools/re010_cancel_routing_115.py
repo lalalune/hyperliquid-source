@@ -5,6 +5,17 @@ This is a deliberately bounded extractor, not a disassembler or a node emulator.
 It never executes the target. Instruction sites were selected by static inspection;
 the file, FDE bodies, opcodes, transfers and selected constants are checked again.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -475,7 +486,7 @@ def call(data, secs, relocations, site, expected=None):
 
 
 def checked_functions(data, secs, index, fdes):
-    indexed = {x['start']: x for x in index}
+    indexed = strict_dict_comp(((x['start']), (x)) for x in (index))
     result = {}
     for name, (start, expected_end, digest) in FUNCTIONS.items():
         found = [f for f in fdes if f['start'] == start]
