@@ -29,6 +29,17 @@ def _qword(name, value):
         raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
+
+def _double(name, value):
+    # A native double operand read exactly: bool never aliases
+    # 1.0 and a float subclass cannot spell the "%f" operand.
+    if type(value) is not int and type(value) is not float:
+        raise ValueError("%s is not an exact number" % name)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError("%s is outside the double range" % name)
+
 # The 14 role names, in slot order (research/work-items/.../records.json
 # name_table).  The table at 0x6503c00 holds std::string objects built at
 # load by the initializer 0x5f007f0 from these literals.
@@ -137,6 +148,7 @@ def format_pct(value):
     binary's DIVSD produces for 0.0/0.0 is restored explicitly, the way
     the twin's format_g6 does for %g.
     """
+    value = _double("value", value)
     if math.isnan(value):
         return "-nan" if math.copysign(1.0, value) < 0 else "nan"
     return "%.6f" % value
