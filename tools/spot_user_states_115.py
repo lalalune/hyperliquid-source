@@ -32,6 +32,17 @@ branch and call targets, RIP-relative references, relocations, function
 starts from .eh_frame_hdr, and strings. The captured binary is not executed.
 objdump and readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -262,7 +273,7 @@ def holders(data):
 
 def bind(data):
     pin_check(data)
-    jumps = {hex(s): jump(data, s, *v) for s, v in JUMPS.items()}
+    jumps = strict_dict_comp(((hex(s)), (jump(data, s, *v))) for s, v in (JUMPS.items()))
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
         'spot_clearinghouse': {'index': 1, 'key': 'user_states', 'visitor': hex(SCL),
