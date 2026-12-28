@@ -107,6 +107,19 @@ def rel32(va, b, length):
 
 def flags(kind, lhs, rhs):
     """CF/ZF after `ucomisd lhs, rhs` (f64) or unsigned `cmp lhs, rhs` (u64)."""
+    # Without a domain check the fall-through is Python's signed
+    # comparison: flags('u64', -1, 1) set CF although the qword
+    # 2**64-1 is above 1, a float spelled a qword operand, and
+    # an unknown kind was silently treated as a plain compare.
+    if kind == 'u64':
+        if any(type(v) is not int or not 0 <= v < 1 << 64
+               for v in (lhs, rhs)):
+            raise ValueError('flags u64 operands must be exact u64')
+    elif kind == 'f64':
+        if any(type(v) not in (int, float) for v in (lhs, rhs)):
+            raise ValueError('flags f64 operands must be exact numbers')
+    else:
+        raise ValueError('flags kind must be f64 or u64')
     if kind == 'f64' and (math.isnan(lhs) or math.isnan(rhs)):
         return True, True
     return lhs < rhs, lhs == rhs
