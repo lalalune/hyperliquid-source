@@ -297,7 +297,8 @@ def model_round(a):
 
 def model_fract(a):
     na, sa, ma = parts(a)
-    return pack(na, sa, ma % 10 ** sa)
+    rem = ma % 10 ** sa
+    return pack(na if rem else 0, sa, rem)
 
 
 def model_sub(a, b):
