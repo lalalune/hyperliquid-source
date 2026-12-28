@@ -108,6 +108,31 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_SHA256 = (
@@ -321,14 +346,14 @@ def destroy_d1(holder):
     holder._check_live()
     events = []
     holder._write_vptr(vptr)
-    events.append(("store_vptr", hex(vptr)))
+    events.append(("store_vptr", _hex_strict(vptr)))
     ctx = holder.read_ctx_slot()
     if ctx:
         if family == "compress":
             registry.free_ccctx(ctx)
         else:
             registry.free_dctx(ctx)
-        events.append(("free_ctx", hex(ctx)))
+        events.append(("free_ctx", _hex_strict(ctx)))
     else:
         # free(NULL) is a no-op in the binary's callee; the destructor
         # still issued the call, so the event is recorded as a null free.
@@ -359,14 +384,14 @@ def destroy_d0(holder):
     holder._check_live()
     events = []
     holder._write_vptr(vptr)
-    events.append(("store_vptr", hex(vptr)))
+    events.append(("store_vptr", _hex_strict(vptr)))
     ctx = holder.read_ctx_slot()
     if ctx:
         if family == "compress":
             registry.free_ccctx(ctx)
         else:
             registry.free_dctx(ctx)
-        events.append(("free_ctx", hex(ctx)))
+        events.append(("free_ctx", _hex_strict(ctx)))
     else:
         events.append(("free_ctx", "null-noop"))
     events.append(("operator_delete", size))
@@ -486,7 +511,7 @@ def cases_tsv_rows():
                               else UNCOMPRESS_SIZE)
         vptr = COMPRESS_VPTR if c["family"] == "compress" else UNCOMPRESS_VPTR
         rows.append((c["id"], c["family"], c["ctx"], seq,
-                     expected_outcome(c), delete_size, hex(vptr),
+                     expected_outcome(c), delete_size, _hex_strict(vptr),
                      c["group"]))
     return rows
 
