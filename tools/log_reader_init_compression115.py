@@ -249,11 +249,17 @@ def init_compression(reader, create_fn):
     ctype = reader.compression_type
     events.append(("read_type", ctype))
     # Binary order: flag first (0x5f01e90), then type (0x5f01e99).
+    was_record_read = reader.record_read
     reader.record_read = True
     events.append(("set_record_read", True))
     reader.compression_type = ctype
     events.append(("set_compression_type", ctype))
-    product = create_fn(ctype, FORMAT_VERSION, KBLOCK_SIZE)
+    try:
+        product = create_fn(ctype, FORMAT_VERSION, KBLOCK_SIZE)
+    except BaseException:
+        reader.record_read = was_record_read
+        reader._sync_mem()
+        raise
     events.append(("create", (ctype, FORMAT_VERSION, KBLOCK_SIZE,
                              product)))
     # Install: the previous uncompress_ is overwritten, NOT deleted.
