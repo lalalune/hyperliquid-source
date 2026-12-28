@@ -95,6 +95,27 @@ def checked_sum(values):
     return total
 
 
+
+def rela_map(data):
+    # A second record for one slot silently shadowed the first in
+    # the dict comprehension: a conflicting earlier record beside
+    # the genuine later one still certified the slot's binding as
+    # unique, and a truncated table crashed with struct.error
+    # instead of refusing. A second .rela.dyn section was likewise
+    # ignored by next().
+    secs=[s for s in sections(data) if s['name']=='.rela.dyn']
+    if len(secs)!=1:
+        raise ValueError('weighted expected unique .rela.dyn section')
+    sec=secs[0]
+    if sec['size']%24 or sec['offset']+sec['size']>len(data):
+        raise ValueError('weighted truncated relocation table')
+    rels={}
+    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+        if a in rels:
+            raise ValueError('weighted duplicate relocation record')
+        rels[a]=(i,v)
+    return rels
+
 def analyze(data):
     if type(data) not in (bytes,bytearray):
         raise ValueError('analyze requires an exact image')
@@ -115,8 +136,7 @@ def analyze(data):
         code=read(data,site,5)[1]
         if code[0]!=0xe8 or site+5+struct.unpack_from('<i',code,1)[0]!=target:
             raise ValueError('weighted fold/context call changed')
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels=rela_map(data)
     if rels.get(0x6475bd8)!=(8,0x449efc) or rels.get(0x64dfb50)!=((12<<32)|6,0):
         raise ValueError('weighted source/comparator relocation changed')
     path=b'base/src/quorum_policy.rs'
