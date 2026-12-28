@@ -19,6 +19,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -949,8 +974,8 @@ def static_evidence(image):
            "journaled_state": {"logs_vec": "0x0 {cap, ptr, len+0x10}, entry 0x50", "journal_vec": "0x18 {cap, ptr+0x20, len+0x28}, entry 0x58",
                                "checkpoint_min": "0x40", "account_map": "0xc8 {ctrl, mask, growth, items+0xe0, key+0xe8}",
                                "depth": "0x118", "flag": "0x124", "spec": "0x126", "bucket": ACCT},
-           "account_bucket": {"address": "0x00..0x14", "balance": hex(B_BAL), "code_hash": hex(B_HASH), "nonce": hex(B_NONCE),
-                              "code_arc": hex(B_ARC), "status": hex(B_STATUS)},
+           "account_bucket": {"address": "0x00..0x14", "balance": _hex_strict(B_BAL), "code_hash": _hex_strict(B_HASH), "nonce": _hex_strict(B_NONCE),
+                              "code_arc": _hex_strict(B_ARC), "status": _hex_strict(B_STATUS)},
            "journal_tags": {"touch": 2, "balance_transfer": 4, "account_created": 7, "code_change": 0xb, "stop": 0xc},
            "log_constants": {"topic0": CONSTS["topic0"].hex(), "sender16": CONSTS["sender16"].hex(),
                              "sender_imm": CONSTS["sender_imm"].hex(), "empty_code_hash": CONSTS["empty_hash"].hex()}}
