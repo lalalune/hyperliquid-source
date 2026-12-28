@@ -15,6 +15,38 @@ import re
 import struct
 import subprocess
 import sys
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
@@ -56,7 +88,7 @@ def strip_header(text):
     # not by the exact path string (the saved files were made with a
     # relative path; the verifier runs with an absolute one).
     out = []
-    for line in text.splitlines():
+    for line in _splitlines_strict(text):
         if "file format elf64-x86-64" in line:
             continue
         if line.startswith("Disassembly of section"):
@@ -207,7 +239,7 @@ def main():
     # rela.dyn slots for the eight leaf handlers (readelf)
     rela = subprocess.run(["readelf", "-r", BIN], capture_output=True, text=True).stdout
     rela_map = {}
-    for line in rela.splitlines():
+    for line in _splitlines_strict(rela):
         m = re.match(r"^\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             # readelf zero-pads offsets/addends; compare as integers.
@@ -243,7 +275,7 @@ def main():
     print(f"INFO claimed ranges scanned: {len(uniq)}")
 
     # MANIFEST entries (sha256 of every listed file, MANIFEST itself excluded)
-    man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+    man = _splitlines_strict(open(os.path.join(PACKET, "MANIFEST.sha256")).read())
     n_entries = 0
     for line in man:
         line = line.strip()
