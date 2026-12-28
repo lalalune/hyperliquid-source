@@ -114,6 +114,31 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET_SIZE = 105896032
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -289,7 +314,7 @@ def va2off(loads, va):
     for v, o, s in loads:
         if v <= va < v + s:
             return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def rela_map(data):
@@ -352,7 +377,7 @@ def analyze(data):
     }
     loads = pt_loads(data)
     result['pt_loads'] = [
-        {'va': hex(v), 'off': hex(o), 'size': hex(s)} for v, o, s in loads]
+        {'va': _hex_strict(v), 'off': _hex_strict(o), 'size': _hex_strict(s)} for v, o, s in loads]
 
     def rd(va, n):
         o = va2off(loads, va)
@@ -368,8 +393,8 @@ def analyze(data):
     for name, s, e in BODIES:
         b = rd(s, e - s)
         bodies[name] = {
-            'va': hex(s),
-            'end': hex(e),
+            'va': _hex_strict(s),
+            'end': _hex_strict(e),
             'size': e - s,
             'sha256': hashlib.sha256(b).hexdigest(),
         }
@@ -380,7 +405,7 @@ def analyze(data):
     for va_hex in RELA_SLOTS:
         va = int(va_hex, 16)
         if va in rel:
-            slots[va_hex] = {'kind': 'relative', 'target': hex(rel[va])}
+            slots[va_hex] = {'kind': 'relative', 'target': _hex_strict(rel[va])}
         elif va in glob:
             slots[va_hex] = {'kind': 'glob_dat', 'name': glob[va]}
         else:
@@ -435,7 +460,7 @@ def analyze(data):
                 name = targets[tgt]
                 b = body_name(TEXT_VA + i) or 'outside_pinned'
                 grefs.setdefault(name, {}).setdefault(b, []).append(
-                    hex(TEXT_VA + i))
+                    _hex_strict(TEXT_VA + i))
     result['global_refs'] = {
         k: {b: sorted(sites) for b, sites in sorted(v.items())}
         for k, v in sorted(grefs.items())}
@@ -449,7 +474,7 @@ def analyze(data):
         tgt = TEXT_VA + i + 5 + rel32
         if tgt in want:
             call_sites[want[tgt]].append({
-                'site': hex(TEXT_VA + i),
+                'site': _hex_strict(TEXT_VA + i),
                 'kind': 'call' if text[i] == 0xe8 else 'jmp',
                 'body': body_name(TEXT_VA + i) or 'outside_pinned',
             })
@@ -478,11 +503,11 @@ def analyze(data):
             disp = struct.unpack_from('<i', text, i + moff + 1)[0]
             if disp in COUNT_DISPS:
                 rmw.append({
-                    'site': hex(TEXT_VA + i),
+                    'site': _hex_strict(TEXT_VA + i),
                     'body': body_name(TEXT_VA + i) or 'outside_pinned',
                     'kind': kind,
                     'reg': (modrm >> 3) & 7,
-                    'disp': hex(disp),
+                    'disp': _hex_strict(disp),
                 })
     result['lock_rmw_sites'] = sorted(
         rmw, key=lambda s: (int(s['disp'], 16), int(s['site'], 16)))
@@ -500,7 +525,7 @@ def analyze(data):
             k = b.find(pat148, i)
             if k < 0:
                 break
-            found.append(hex(s + k))
+            found.append(_hex_strict(s + k))
             i = k + 1
         if found:
             hits148[name] = found
@@ -509,7 +534,7 @@ def analyze(data):
     # (e) .rela.dyn addends naming the drop bodies / glue / shim
     watched = {0x5cfc8f0, 0x5cfc9c0, 0x5cdf535}
     rela_refs = sorted(
-        hex(off) for off, add in rel.items() if add in watched)
+        _hex_strict(off) for off, add in rel.items() if add in watched)
     result['rela_refs_to_drop_bodies'] = rela_refs
 
     result['layout'] = {
