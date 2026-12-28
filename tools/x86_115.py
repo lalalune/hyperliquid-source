@@ -602,10 +602,22 @@ def decode(read, va):
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+            # MOVAPS/MOVAPD (0F 28/29) and MOVDQA (66 0F 6F/7F) fault
+            # on an unaligned m128 operand; MOVUPS/MOVUPD (0F 10/11)
+            # and MOVDQU (F3 0F 6F/7F) do not. cc marks the aligned
+            # forms for the step. Plain 0F 6F/7F is MMX MOVQ, not an
+            # XMM move, and F2/F3 on 0F 28/29 is not an encoding.
+            if two in (0x28, 0x29) and (rep or repne):
+                raise EvidenceError("movaps prefix at %#x" % va)
+            if two in (0x6F, 0x7F) and repne:
+                raise EvidenceError("movdqa prefix at %#x" % va)
+            if two in (0x6F, 0x7F) and not (opsize or rep):
+                raise EvidenceError("unmodelled MMX movq at %#x" % va)
+            aligned = two in (0x28, 0x29) or (two in (0x6F, 0x7F) and opsize)
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
-                return finish("movx", ("x", reg), rm, 16)
-            return finish("movx", rm, ("x", reg), 16)
+                return finish("movx", ("x", reg), rm, 16, cc=1 if aligned else None)
+            return finish("movx", rm, ("x", reg), 16, cc=1 if aligned else None)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x75, True): "pcmpeqw", (0x76, True): "pcmpeqd",
@@ -1252,6 +1264,11 @@ class Machine:
                     self.unsupported_flags.discard("of")  # the defined value is already zero
             self.put(row.a, width, result)
         elif op == "movx":
+            # cc marks MOVAPS/MOVAPD/MOVDQA: an unaligned m128 operand
+            # faults on the target instead of moving the bytes.
+            memory = row.b if row.a[0] == "x" else row.a
+            if row.cc and memory[0] == "m" and self.address(memory) % 16:
+                raise Halt("unaligned aligned vector move at %#x" % row.va)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
