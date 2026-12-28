@@ -970,7 +970,7 @@ def generate(out):
                          f"in the harness and the matching pop restores it, so the register number is unobservable\n")
     measure = {"cases": total, "negative_controls": len(ctl), "negative_detected": detected, "equivalent": len(equivalent),
                "mismatches": bad, "handlers": len(rows)}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return measure
 
 
