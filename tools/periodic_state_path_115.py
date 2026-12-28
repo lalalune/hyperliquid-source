@@ -38,6 +38,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (SHA256, RELATIVE, TARGET, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target, text)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-periodic-state-path-115'
 
@@ -168,13 +193,13 @@ def bind(data, fdes):
     census = {
         '0x38d8240 via slot 0x64e4f30': len(slot_calls(data, 0x64e4f30)),
         '0x38d8100 via slot 0x64e9568': len(slot_calls(data, 0x64e9568)),
-        '0x5942870 direct': [hex(v) for v in direct_calls(data, STATE_PATH)],
-        '0x4e45a30 direct': [hex(v) for v in direct_calls(data, WRAPPER)],
-        '0x4e363c0 direct': [hex(v) for v in direct_calls(data, INNER)],
+        '0x5942870 direct': [_hex_strict(v) for v in direct_calls(data, STATE_PATH)],
+        '0x4e45a30 direct': [_hex_strict(v) for v in direct_calls(data, WRAPPER)],
+        '0x4e363c0 direct': [_hex_strict(v) for v in direct_calls(data, INNER)],
     }
     if census['0x4e45a30 direct'] != ['0x548604b'] or census['0x4e363c0 direct'] != ['0x4e45ac9', '0x4e45b69']:
         raise ValueError('wrapper call census changed')
-    extents = {hex(a): hex(frame(fdes, a)) for a in (STEP, PATHS, RMP_PATH, STATE_PATH, WRAPPER, INNER)}
+    extents = {_hex_strict(a): _hex_strict(frame(fdes, a)) for a in (STEP, PATHS, RMP_PATH, STATE_PATH, WRAPPER, INNER)}
     for a, start in extents.items():
         if a != start:
             raise ValueError(f'{a} is not an FDE start')
@@ -189,7 +214,7 @@ def bind(data, fdes):
         'component': 'abci',
         'fde_starts': sorted(extents),
         'periodic_paths': {
-            'builder': hex(PATHS) + ' (slot 0x64e4f30)',
+            'builder': _hex_strict(PATHS) + ' (slot 0x64e4f30)',
             'date': 'now via slot 0x64e0990 -> 0x1629690; date via slot 0x64e0ab8 -> 0x1629fb0 (edx 0); '
                     'zero -> panic "Local time out of range for `NaiveDateTime`" (chrono datetime/mod.rs:579:14)',
             'date_format': '0x150ce90 chrono items "%Y%m%d" (6 bytes at 0x465bc9)',
@@ -198,7 +223,7 @@ def bind(data, fdes):
             'result_plus_0x18': '{root}/data/periodic_abci_state_statuses/{%Y%m%d}/{height}',
         },
         'state_path': {
-            'builder': hex(STATE_PATH),
+            'builder': _hex_strict(STATE_PATH),
             'rule': 'name length 10 and bytes "abci_state" -> rmp (3 bytes); else json (4 bytes)',
             'file': '{name}.{ext} (0x43d024)',
             'path': '{root}/hyperliquid_data/{file} (0x44f615)',
@@ -206,7 +231,7 @@ def bind(data, fdes):
             'samples': {n: ext(n) for n in ('abci_state', 'abci_states', 'visor_abci_state', '')},
         },
         'wrapper': {
-            'fn': hex(WRAPPER),
+            'fn': _hex_strict(WRAPPER),
             'flag_0': 'call 0x4e363c0 directly (0x4e45a41 je)',
             'flag_nonzero': 'call 0x5aa1020 (base/src/u.rs:531:9), then run 0x4e363c0 between thread-local '
                             'runtime context changes; panic Locations name tokio runtime/context/runtime_mt.rs '
