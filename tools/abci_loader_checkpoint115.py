@@ -12,6 +12,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -505,7 +525,7 @@ def checked_instruction(data, secs, address, expected):
 
 
 def offset32(data, secs, address, prefix, at):
-    prefix_bytes = bytes.fromhex(prefix)
+    prefix_bytes = _fromhex_strict(prefix)
     if type(at) is not int or at < len(prefix_bytes):
         raise ValueError('operand offset must follow the instruction prefix')
     _, raw = read_va(data, secs, address, at + 4)
@@ -774,7 +794,7 @@ def collect(data):
     literal_rows = []
     for label, va, size, reference in LITERALS:
         ref_off, ref_raw, ref_target = lea_target(data, secs, reference,
-                                                  tuple(bytes.fromhex(x) for x in ('488d05', '488d15', '488d35')))
+                                                  tuple(_fromhex_strict(x) for x in ('488d05', '488d15', '488d35')))
         if ref_target != va:
             raise ValueError('literal reference target differs')
         off, raw = read_va(data, secs, va, size)
