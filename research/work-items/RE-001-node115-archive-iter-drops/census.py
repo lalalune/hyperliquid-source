@@ -371,4 +371,4 @@ if __name__ == "__main__":
         shard["windows"].extend(rows)
         del reg["windows"][-len(REGISTER):]
         for file, payload in ((root,reg),(path,shard)):
-            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
