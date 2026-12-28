@@ -440,6 +440,7 @@ def run_operation(op, guard_status, resolve, key, value=None,
         # All six impls pass their sret out as %rdi to virtual slot 0xe0
         # (%rbx in put 0x5e9447a, %rbp in putentity 0x5e94a03), so the
         # callee's Status is the returned one.
-        if type(record) is Status:
-            out = record
+        if type(record) is not Status:
+            raise ValueError('dispatch must return a Status')
+        out = record
     return out, batch, record, path
