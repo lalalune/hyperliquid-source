@@ -526,9 +526,9 @@ def build(out, mutation=None):
     if mutation:
         filename,old,new = mutation
         path = out/filename
-        src = path.read_text()
+        src = path.read_text(encoding="utf-8")
         require(old in src, 'unchanged control')
-        path.write_text(src.replace(old,new))
+        path.write_text(src.replace(old,new), encoding="utf-8")
     for cmd in COMMANDS if not mutation else COMMANDS[-1:]:
         subprocess.run(cmd.split(),cwd=out,check=True)
     # The reconstructed executable has no import of the captured node.
