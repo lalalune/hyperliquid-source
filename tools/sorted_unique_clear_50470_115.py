@@ -62,9 +62,9 @@ def _is_null_pointer(value):
 
 
 def _qword(value, name="pair field"):
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & ((1 << 64) - 1)
+    if type(value) is not int or not 0 <= value <= (1 << 64) - 1:
+        raise ValueError("%s must be an exact qword" % name)
+    return value
 
 
 def _call_operand(value, name):
