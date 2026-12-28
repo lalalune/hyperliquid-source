@@ -68,8 +68,13 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
     if head != 0:
         if type(nodes) is not dict:
             raise ValueError("missing field %r" % (head,))
-        index = {key: value for key, value in nodes.items()
-                 if type(key) is int}
+        index = {}
+        for key, value in nodes.items():
+            if type(key) is int:
+                masked = key & MASK64
+                if masked in index:
+                    raise ValueError("node address collision %#x" % masked)
+                index[masked] = value
     stack = [("list", head)]
     while stack:
         op, node_addr = stack.pop()
