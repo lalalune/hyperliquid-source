@@ -18,19 +18,19 @@ def main():
     for name,digest in source['source'].items():
         check(digest==sha((Path('src/node115-db/vendor/shlex-1.3.0/src')/name).read_bytes()),
               "registry vs vendor source")
-    lines=(oracle/'node-units.tsv').read_text().splitlines()
+    lines=(oracle/'node-units.tsv').read_text(encoding="utf-8").splitlines()
     quote=cargo_metadata.evaluate([r for r in lines if r.split('\t')[0]=='shlex'])['shlex']
-    lines=(units/'units.tsv').read_text().splitlines()
+    lines=(units/'units.tsv').read_text(encoding="utf-8").splitlines()
     marked=[r for r in lines if r.split('\t')[1]=='anyhow']
     text=cargo_metadata.evaluate(marked)['anyhow']
-    flags=(HERE/'build.sh').read_text()
+    flags=(HERE/'build.sh').read_text(encoding="utf-8")
     for crate,value in (('shlex',quote),('anyhow',text)):
         check(f'--crate-name {crate} -Cmetadata={value}' in flags,"build profile "+crate)
         print(crate,value)
     f=json.loads((HERE/'shared-objects.json').read_bytes())['shell']['type_id']
     t=json.loads((HERE/'profile-objects.json').read_bytes())['shell']['type_id']
-    check(f!=t and f in (base/'RE-009-i3910-twin35/objects.json').read_text() and
-          t in (oracle/'offline.log').read_text(),"two QuoteError builds")
+    check(f!=t and f in (base/'RE-009-i3910-twin35/objects.json').read_text(encoding="utf-8") and
+          t in (oracle/'offline.log').read_text(encoding="utf-8"),"two QuoteError builds")
     print('PASS default,std, same registry and vendored sources, distinct build IDs',f,t)
 
 
