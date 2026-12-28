@@ -151,6 +151,8 @@ def ticker_sum(shards, shard_bits, ticker):
         raise ValueError("shard_bits must be an exact non-negative integer")
     # 0x607046e `mov 0x68(%rdi),%ecx` loads a dword; 0x6070471
     # `shl %cl,%rax` takes the 64-bit shift count mod 64.
+    if shard_bits > 63:
+        raise ValueError("shard_bits exceeds the u64 shift domain")
     shard_bits = (shard_bits & 0xFFFFFFFF) & 63
     # Bound shard_bits against the shard list before shifting:
     # 1 << shard_bits for a huge spelling allocates an integer
