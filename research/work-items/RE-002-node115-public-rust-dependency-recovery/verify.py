@@ -113,7 +113,7 @@ def main(output):
     target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     need(sha(target) == TARGET_SHA, "node #115 digest")
     im = Image(target)
-    provenance = json.loads((PREVIOUS / "source-provenance.json").read_text())
+    provenance = json.loads((PREVIOUS / "source-provenance.json").read_text(encoding="utf-8"))
     archive_path = PREVIOUS / "licensed-evidence.json.gz"
     need(sha(archive_path.read_bytes()) == provenance["licensed_archive"]["sha256"], "archive bundle")
     archive = json.loads(gzip.decompress(archive_path.read_bytes()))["entries"]
