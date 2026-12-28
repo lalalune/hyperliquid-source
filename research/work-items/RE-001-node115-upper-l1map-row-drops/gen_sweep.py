@@ -24,5 +24,5 @@ for tag, key in (("b16", "Bytes<16>"), ("b20", "Bytes<20>"), ("b32", "Bytes<32>"
         layouts.append("    %sdm%d: %s => (L1Map<u64, u64>, L1Map<u64, u64>, [u64; %d]);\n" % (tag, k, key, k))
         layouts.append("    %stm%d: %s => (L1Map<u64, u64>, L1Map<u64, u64>, L1Map<u64, u64>, [u64; %d]);\n" % (tag, k, key, k))
 for i in range(0, len(layouts), 6):
-    (HERE / ("src/bin/l1map_operations_sweep%02d.rs" % (i // 6))).write_text(HEAD + "".join(layouts[i:i + 6]) + "}\n")
+    (HERE / ("src/bin/l1map_operations_sweep%02d.rs" % (i // 6))).write_text(HEAD + "".join(layouts[i:i + 6]) + "}\n", encoding="utf-8")
 print(len(layouts), "layouts in", (len(layouts) + 5) // 6, "programs")
