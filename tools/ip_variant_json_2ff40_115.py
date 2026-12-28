@@ -221,6 +221,8 @@ def write_ip_variant(value, ctx, payload_writer):
         raise ValueError("ctx[0] must be an exact Buffer")
     if not callable(payload_writer):
         raise ValueError("payload_writer is not callable")
+    if KEY != b"Ip" or (OPEN_BRACE, QUOTE, COLON) != (0x7B, 0x22, 0x3A):
+        raise ValueError("pinned member constants were rebound")
     buf._check_state()
     _append_inline(buf, OPEN_BRACE)
     _append_inline(buf, QUOTE)
