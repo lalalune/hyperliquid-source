@@ -3,10 +3,10 @@ from pathlib import Path
 import sys
 
 path = Path(sys.argv[1])
-s = path.read_text()
+s = path.read_text(encoding="utf-8")
 # Restore the vendor u32 conversion. Outline both itoa specializations as in
 # RE-005-i3912-pretty-signature. Use serde_core's own collect_seq.
-vendor = Path("src/node-runtime/vendor/serde_json-1.0.154/src/ser.rs").read_text()
+vendor = Path("src/node-runtime/vendor/serde_json-1.0.154/src/ser.rs").read_text(encoding="utf-8")
 lo, hi = "    fn write_u32<W>", "    fn write_u128<W>"
 numbers = vendor[vendor.index(lo):vendor.index(hi)]
 s = s[:s.index(lo)] + numbers.replace("buffer.format(value)", "digits::<W,_>(value,&mut buffer)") + s[s.index(hi):]
@@ -57,6 +57,6 @@ if sys.argv[2] == "compact":
 else:
     assert sys.argv[2] == "control"
 at = s.index("        match self {", s.index("    fn serialize_field<T>(&mut self, key:"))
-path.write_text(s[:at] + fields + s[at:])
+path.write_text(s[:at] + fields + s[at:], encoding="utf-8")
 error = path.with_name("error.rs")
-error.write_text(error.read_text().replace("    pub(crate) fn syntax(", "    #[inline(never)]\n    pub(crate) fn syntax("))
+error.write_text(error.read_text(encoding="utf-8").replace("    pub(crate) fn syntax(", "    #[inline(never)]\n    pub(crate) fn syntax("), encoding="utf-8")
