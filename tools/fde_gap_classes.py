@@ -541,7 +541,7 @@ def write(prefix, summary, classes, refs):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--release', choices=['115'], default='115')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'work/index')
     parser.add_argument('--objdump', default='objdump')
