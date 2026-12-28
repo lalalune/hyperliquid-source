@@ -64,7 +64,10 @@ def _sha256(data: bytes) -> str:
 
 def _hex_bytes(name: str, value: str, expected_length: int | None = None) -> bytes:
     _require_fields('HEX_FIELD')
-    if type(name) is not str or type(value) is not str or type(expected_length) not in (int, type(None)):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(name) is not str or type(value) is not str or (type(expected_length) is not int and type(expected_length) is not type(None)):
         raise ValueError('_hex_bytes requires exact str name/value and exact int/None expected_length')
     try:
         name.encode('utf-8')
@@ -179,7 +182,7 @@ def verify_vectors(text: str) -> int:
 
 
 def verify(data: bytes | None = None, vectors: str | None = None) -> dict[str, int]:
-    if type(data) not in (bytes, type(None)) or type(vectors) not in (str, type(None)):
+    if (type(data) is not bytes and type(data) is not type(None)) or (type(vectors) is not str and type(vectors) is not type(None)):
         raise ValueError('verify requires exact bytes/None data and exact str/None vectors')
     if data is None:
         _require_fields('TARGET')
