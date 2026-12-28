@@ -5,6 +5,26 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -58,7 +78,7 @@ def model(capacity, head, length):
 def decode(body):
     rows, pos = [], 0
     for raw, mnemonic in FORMS:
-        code = bytes.fromhex(raw)
+        code = _fromhex_strict(raw)
         if body[pos:pos + len(code)] != code:
             raise ValueError('unexpected instruction at %#x' % (START + pos))
         rows.append({'address': START + pos, 'bytes': raw, 'instruction': mnemonic})
@@ -67,7 +87,7 @@ def decode(body):
         raise ValueError('instruction extent mismatch')
     boundaries = {x['address'] for x in rows}
     for row in rows:
-        op = bytes.fromhex(row['bytes'])
+        op = _fromhex_strict(row['bytes'])
         if op[0] in (0x72, 0x74, 0x75, 0x77):
             dest = row['address'] + 2 + int.from_bytes(op[1:2], 'little', signed=True)
             if dest not in boundaries or row['instruction'].split()[-1] != hex(dest):
