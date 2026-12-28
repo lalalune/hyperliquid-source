@@ -2704,7 +2704,7 @@ def equivalence_reason(image, va, label, mva):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--out", required=True)
     parser.add_argument("--quick", type=int, default=0)
     args = parser.parse_args(argv)
