@@ -40,7 +40,7 @@ class Machine(cpu.Machine):
 def put(m,a,v):
  # Same exact spellings as qword(): bool/subclass values wrote a
  # qword no exact input named, into whatever object was passed.
- if type(m) is not Machine or type(a) is not int:raise ValueError('bootstrap115 put target')
+ if type(m) is not Machine or type(a) is not int or type(getattr(m,'mem',None)) is not bytearray or not 0<=a<=len(m.mem)-8:raise ValueError('bootstrap115 put target')
  for j,b in enumerate(qword(v).to_bytes(8,'little')):m.mem[a+j]=b
 def qword(value):
  if type(value) is not int:raise ValueError('bootstrap115 qword input')
