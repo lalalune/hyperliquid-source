@@ -410,6 +410,20 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 3 and window[pos + 1] & 3 == 1 and window[pos + 1] & 0x78 == 0x78
+            and window[pos + 2] == 0xdf):
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("vaeskeygenassist", ("x", reg), rm,
+                      w=(8 if vex_w else 4) if False else (32 if vex_l else 16), cc=vex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1229,6 +1243,23 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vaeskeygenassist":
+            src = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            sbox = [99, 124, 119, 123, 242, 107, 111, 197, 48, 1, 103, 43, 254, 215, 171, 118, 202, 130, 201, 125, 250, 89, 71, 240, 173, 212, 162, 175, 156, 164, 114, 192, 183, 253, 147, 38, 54, 63, 247, 204, 52, 165, 229, 241, 113, 216, 49, 21, 4, 199, 35, 195, 24, 150, 5, 154, 7, 18, 128, 226, 235, 39, 178, 117, 9, 131, 44, 26, 27, 110, 90, 160, 82, 59, 214, 179, 41, 227, 47, 132, 83, 209, 0, 237, 32, 252, 177, 91, 106, 203, 190, 57, 74, 76, 88, 207, 208, 239, 170, 251, 67, 77, 51, 133, 69, 249, 2, 127, 80, 60, 159, 168, 81, 163, 64, 143, 146, 157, 56, 245, 188, 182, 218, 33, 16, 255, 243, 210, 205, 12, 19, 236, 95, 151, 68, 23, 196, 167, 126, 61, 100, 93, 25, 115, 96, 129, 79, 220, 34, 42, 144, 136, 70, 238, 184, 20, 222, 94, 11, 219, 224, 50, 58, 10, 73, 6, 36, 92, 194, 211, 172, 98, 145, 149, 228, 121, 231, 200, 55, 109, 141, 213, 78, 169, 108, 86, 244, 234, 101, 122, 174, 8, 186, 120, 37, 46, 28, 166, 180, 198, 232, 221, 116, 31, 75, 189, 139, 138, 112, 62, 181, 102, 72, 3, 246, 14, 97, 53, 87, 185, 134, 193, 29, 158, 225, 248, 152, 17, 105, 217, 142, 148, 155, 30, 135, 233, 206, 85, 40, 223, 140, 161, 137, 13, 191, 230, 66, 104, 65, 153, 45, 15, 176, 84, 187, 22]
+            def subword(dword):
+                return sum(sbox[(dword >> (8 * i)) & 0xFF] << (8 * i) for i in range(4))
+            def rotword(dword):
+                return ((dword >> 8) | (dword << 24)) & 0xFFFFFFFF
+            low = (src >> 32) & 0xFFFFFFFF
+            high = (src >> 96) & 0xFFFFFFFF
+            result = (subword(low)
+                      | (subword(rotword(low)) ^ row.target) << 32
+                      | subword(high) << 64
+                      | (subword(rotword(high)) ^ row.target) << 96)
+            self.xmm[row.a[1]] = result
+            ymm = getattr(self, "ymm", None)
+            if ymm is not None:
+                ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
