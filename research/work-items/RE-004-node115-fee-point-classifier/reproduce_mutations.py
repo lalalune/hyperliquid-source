@@ -33,7 +33,7 @@ def identity(path):
 
 
 def save(path, value):
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding="utf-8")
 
 
 def run(name, argv, cwd, environment, output, timeout=60):
@@ -77,16 +77,16 @@ def main():
     pins.update({comparator: plan['comparator_sha256'], corpus / 'MANIFEST.sha256': plan['corpus_manifest_sha256'], plan_path: PLAN_SHA})
     for path, wanted in pins.items():
         require(digest(path.read_bytes()) == wanted, 'pinned input differs: ' + str(path))
-    for line in (corpus / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (corpus / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         wanted, name = line.split('  ', 1)
         require(Path(name).name == name and name not in ('', '.', '..'), 'simple corpus filename required')
         path = corpus / name
         require(digest(path.read_bytes()) == wanted, 'corpus entry differs: ' + name)
         pins[path] = wanted
-    manifest = tomllib.loads((source / 'Cargo.toml').read_text())
+    manifest = tomllib.loads((source / 'Cargo.toml').read_text(encoding="utf-8"))
     require(manifest['package']['build'] is False and not any('dependencies' in k for k in manifest), 'dependency-free build=false package required')
     require(len(plan['mutations']) == 10, 'exactly ten fixed mutations required')
-    baseline = (source / 'lib.rs').read_text()
+    baseline = (source / 'lib.rs').read_text(encoding="utf-8")
     output.mkdir()
     tool_environment = dict(CLEAN, CARGO_HOME=str(output / 'tool-cargo-home'), RUSTC=str(rustc), CARGO_NET_OFFLINE='true')
     (output / 'tool-cargo-home').mkdir()
@@ -97,8 +97,8 @@ def main():
         for name, command in [('cargo-version', [str(cargo), '--version']), ('rustc-version', [str(rustc), '-vV'])]:
             receipt = run(name, command, output, tool_environment, output)
             require(receipt['exit_code'] == 0 and receipt['error'] is None, 'tool identity command failed')
-        require(('cargo ' + plan['rust_release'] + ' ') in (output / 'cargo-version.stdout').read_text(), 'cargo release differs')
-        require(('release: ' + plan['rust_release'] + '\n') in (output / 'rustc-version.stdout').read_text(), 'rustc release differs')
+        require(('cargo ' + plan['rust_release'] + ' ') in (output / 'cargo-version.stdout').read_text(encoding="utf-8"), 'cargo release differs')
+        require(('release: ' + plan['rust_release'] + '\n') in (output / 'rustc-version.stdout').read_text(encoding="utf-8"), 'rustc release differs')
         for mutation in plan['mutations']:
             directory = output / mutation['id']
             directory.mkdir()
