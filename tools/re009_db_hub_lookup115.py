@@ -124,7 +124,15 @@ def verify_cases(text: str) -> int:
         case = row["case"]
         if case not in CASE_KEYS:
             raise ValueError(f"unknown case: {case}")
-        query = int(row["query"])
+        # Bare int() aliases spellings the frozen TSV never
+        # contains (007, +7, ' 7', non-ASCII digits) onto the
+        # same query word, so a mutated corpus still verified.
+        spelling = row["query"]
+        if not spelling or (len(spelling) > 1
+                            and spelling[0] == "0") or any(
+                ch not in "0123456789" for ch in spelling):
+            raise ValueError(f"non-canonical query spelling: {spelling!r}")
+        query = int(spelling)
         if not 0 <= query <= 0xFFFFFFFF:
             raise ValueError(f"query outside u32: {query}")
         expected_height = "0" if case.startswith("height_zero_") else "1"
