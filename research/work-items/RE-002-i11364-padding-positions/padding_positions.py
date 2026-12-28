@@ -85,7 +85,7 @@ def classify(target):
             require(compare.digest(target.frame(int(row["start"], 16))) == current["record"], "new equal")
         else:
             require(current["result"] == "padding" and current["record"] == row["candidate_record"], "same record")
-    prior = json.loads((HERE / "prior-rebuilds.json").read_text())
+    prior = json.loads((HERE / "prior-rebuilds.json").read_text(encoding="utf-8"))
     check_positions(old, prior)
     counter, = [r for r in prior["rows"] if r["start"] == "5cf0700"]
     require(counter["last_fde"] and not counter["rebuild_marked"], "historical final unmarked FDE")
@@ -98,22 +98,22 @@ def inputs():
             "bulk candidate index")
     # Failed builds have multiline notes. Use explicit IDs, never line numbers.
     harnesses = {r["id"]: r["name"] for r in read_table(SOURCE / "harnesses.tsv") if r["id"].isdigit()}
-    symbols = dict(line.split("\t", 1) for line in (SOURCE / "symbols.tsv").read_text().splitlines())
+    symbols = dict(line.split("\t", 1) for line in (SOURCE / "symbols.tsv").read_text(encoding="utf-8").splitlines())
     return harnesses, symbols
 
 
 def rebuild_data():
-    return json.loads((HERE / "rebuilds.json").read_text())
+    return json.loads((HERE / "rebuilds.json").read_text(encoding="utf-8"))
 
 
 def summary(rows):
     rebuilt = rebuild_data()
     check_rebuilds(rows, rebuilt)
-    vendor = json.loads((HERE / "sv1.json").read_text())
+    vendor = json.loads((HERE / "sv1.json").read_text(encoding="utf-8"))
     check_rebuilds(rows, vendor, SV1)
     old = read_table(HERE / "prior.tsv")
     retained = len({r["start"] for r in old} & {r["start"] for r in rows})
-    prior = json.loads((HERE / "prior-summary.json").read_text())
+    prior = json.loads((HERE / "prior-summary.json").read_text(encoding="utf-8"))
     directions = Counter(row["direction"] for row in rows)
     return {
         "target_sha256": unwind.SHA256,
@@ -150,7 +150,7 @@ def report(target):
         writer.writeheader()
         writer.writerows(rows)
     out = summary(rows)
-    (HERE / "summary.json").write_text(json.dumps(out, indent=2) + "\n")
+    (HERE / "summary.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     return out
 
 
@@ -197,7 +197,7 @@ def check(target):
     rows = classify(target)
     saved = read_table(HERE / "results.tsv")
     require(rows == saved, "results.tsv drift")
-    require(summary(rows) == json.loads((HERE / "summary.json").read_text()), "summary.json drift")
+    require(summary(rows) == json.loads((HERE / "summary.json").read_text(encoding="utf-8")), "summary.json drift")
     rebuilt = rebuild_data()
     return {"padding_rows": len(rows), "direct_rebuild_rows": len(rebuilt["rows"]),
             "directions": dict(Counter(row["direction"] for row in rows))}
@@ -316,9 +316,9 @@ def main():
         if run:
             data = json.dumps(rebuild(target, rows, objects), indent=2) + "\n"
             if args.report:
-                (HERE / filename).write_text(data)
+                (HERE / filename).write_text(data, encoding="utf-8")
             else:
-                require((HERE / filename).read_text() == data, "compiler replay drift " + filename)
+                require((HERE / filename).read_text(encoding="utf-8") == data, "compiler replay drift " + filename)
     if args.report:
         print(json.dumps(report(target), indent=2))
     if args.check or not (args.report or args.rebuild):
