@@ -1105,7 +1105,8 @@ def evaluate(img, insns, s):
             w.bad.append('sub map')
         u = uid_at(m, arg('rdx'))
         if u not in w.subs:
-            w.rows.setdefault(u, m.arena(0x100))
+            if u not in w.rows:
+                w.rows[u] = m.arena(0x100)
             w.subs[u] = m.arena(0x40)
         m.store(arg('rdi'), 8, w.subs[u].base)
         w.log.append(('sub', u))
@@ -1222,7 +1223,8 @@ def model(s):
     def touch_cell(kind, uid, key):
         touch.append((kind, uid, key))
         for off in range(0, 0x30 if kind == 'L' else 8, 8):
-            cells.setdefault((kind, uid, key, off), get(kind, uid, key, off))
+            if (kind, uid, key, off) not in cells:
+                cells[(kind, uid, key, off)] = get(kind, uid, key, off)
 
     def credit(uid, key, amount):
         if amount == 0 and SPEC['zero_gate']:
