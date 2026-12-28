@@ -156,6 +156,21 @@ def build_table(ncpu):
     return Table(ncpu)
 
 
+
+def _slot_missing(entry, name):
+    # A deleted __slots__ field spelled through a class attribute
+    # was found by getattr; only the slot descriptor itself
+    # reports whether the entry stores the field.
+    descriptor = vars(Entry).get(name)
+    if type(descriptor).__name__ != "member_descriptor":
+        return True
+    try:
+        descriptor.__get__(entry)
+    except AttributeError:
+        return True
+    return False
+
+
 def _validate_table(table, allow_dead=False):
     # The table/entry shapes build_table constructs: an exact Table
     # whose shift/count/alloc agree (count == 1 << shift), an exact
@@ -172,7 +187,12 @@ def _validate_table(table, allow_dead=False):
         state = object.__getattribute__(table, "__dict__")
         for name in ("shift", "count", "alloc_bytes", "entries",
                      "alive"):
-            if type(state) is not dict or name not in state:
+            # Exact str key only: `name not in state` also found
+            # a str-subclass key hash/eq-matching the field name,
+            # and the direct reads below then spelled shift/count/
+            # entries/alive from a key nobody stored.
+            if type(state) is not dict or not any(
+                    type(key) is str and key == name for key in state):
                 raise ValueError("table is missing field %r" % name)
     if type(table) is not Table or type(table.alive) is not bool:
         raise ValueError("table must be an exact Table with exact alive")
@@ -193,7 +213,8 @@ def _validate_table(table, allow_dead=False):
         raise ValueError("table entries must number count")
     for entry in table.entries:
         if type(entry) is Entry and any(
-                getattr(entry, name, _MISSING) is _MISSING
+                type(vars(Entry).get(name)) is not type(_MISSING)
+                and _slot_missing(entry, name)
                 for name in ("obj", "marker", "claim")):
             raise ValueError("table entry is missing a field")
         if type(entry) is not Entry or type(entry.marker) is not int \
@@ -215,7 +236,8 @@ class SeedState:
     def advance(self):
         """Advance once by *0x41a7 mod 0x7fffffff and store it back."""
         state = object.__getattribute__(self, "__dict__")
-        if type(state) is not dict or "seed" not in state:
+        if type(state) is not dict or not any(
+                type(key) is str and key == "seed" for key in state):
             raise ValueError("seed state is missing field 'seed'")
         self.seed = mersenne_step(self.seed)
         return self.seed
@@ -371,7 +393,8 @@ class Cache:
     def get(self, ncpu):
         state = object.__getattribute__(self, "__dict__")
         for name in ("table", "built"):
-            if type(state) is not dict or name not in state:
+            if type(state) is not dict or not any(
+                    type(key) is str and key == name for key in state):
                 raise ValueError("cache is missing field %r" % name)
         if type(self.built) is not bool:
             raise ValueError("cache built flag must be an exact bool")
