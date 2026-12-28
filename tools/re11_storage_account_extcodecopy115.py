@@ -36,6 +36,37 @@ import json
 import pathlib
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1603,7 +1634,7 @@ def sl_generate(out):
     (out / "sl-decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl = sl_controls(image, cases)
     (out / "sl-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join(_join_tsv_strict("\t", (str(x) for x in r)) + "\n" for r in ctl))
     (out / "sl-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
@@ -2291,7 +2322,7 @@ def ar_generate(out):
         res = "-"
         if want["ret"] == AR_R_OK and c["op"] != AR_LOADER_OP:
             res = f"{want['stack'][want['len'] - 1]:064x}"
-        lines.append("\t".join([
+        lines.append(_join_tsv_strict("\t", [
             c["id"], f"{body:#x}", f"{c['spec']:#x}", f"{c['hspec']:#x}", str(n),
             f"{c['stack'][n - 1]:064x}" if n else "-", f"{c['gas']:#x}", f"{c['cold']:#x}", c["db"],
             f"{c['balance']:#x}", c["hash_kind"], f"{c['nonce']:#x}", f"{c['flags']:#04x}",
@@ -2355,7 +2386,7 @@ def ar_generate(out):
         "loader_tags_written": {str(k): v for k, v in ar_loader_tags(insns).items()},
     }
     (out / "ar-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
-    ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
+    ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + [_join_tsv_strict("\t", r) for r in ctl]
     (out / "ar-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
@@ -3085,7 +3116,7 @@ def tw_generate(out):
     (out / "tw-coverage-runs.tsv").write_text("\n".join(lines) + "\n")
     ctl = tw_controls(image, cases)
     (out / "tw-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join(_join_tsv_strict("\t", (str(x) for x in r)) + "\n" for r in ctl))
     (out / "tw-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
@@ -3865,7 +3896,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
         key = (c["copy"], oc)
         classes[key] = classes.get(key, 0) + 1
         ops = [f"{c['stack'][n - 1 - i]:#x}" if n > i else "-" for i in (1, 2, 3)]
-        lines.append("\t".join([
+        lines.append(_join_tsv_strict("\t", [
             c["id"], f"{EC_BODIES[c['copy']]:#x}", c["mode"], str(n), *ops, f"{c['gas']:#x}", f"{c['cpw']:#x}",
             f"{c['words']:#x}", f"{c['grow_ret']:#x}", f"{c['ctx']:#x}", f"{c['mlen']:#x}",
             str(c["tag"]) + ("" if c["bc"] else "/none"), f"{c['olen']:#x}", f"{c['plen']:#x}",
@@ -3924,7 +3955,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
         "rip_references": {str(k): sorted(f"{x:#x}" for x in v if isinstance(x, int)) for k, v in refs.items()},
     }
     (out / "ec-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
-    ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
+    ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + [_join_tsv_strict("\t", r) for r in ctl]
     (out / "ec-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
