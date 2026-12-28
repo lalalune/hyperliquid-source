@@ -173,12 +173,11 @@ def frame_of(fdes, va):
     if any(type(f) is not dict or type(f.get('start')) is not int
            or type(f.get('end')) is not int for f in fdes):
         raise ValueError('frame requires exact dict FDE entries')
-    ordered = sorted(fdes, key=lambda f: f['start'])
-    starts = [f['start'] for f in ordered]
-    i = bisect.bisect_right(starts, va) - 1
-    if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
+    containing = [f for f in fdes if f['start'] <= va < f['end']]
+    if not containing:
         raise ValueError(f'{va:#x} has no FDE')
-    return ordered[i]['start'], ordered[i]['end']
+    frame = min(containing, key=lambda f: (f['end'] - f['start'], f['start']))
+    return frame['start'], frame['end']
 
 
 def call_census(data, fdes, lo, hi):
