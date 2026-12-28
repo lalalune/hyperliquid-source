@@ -375,7 +375,8 @@ class FragmentedRangeTombstoneIterator:
 
     def valid(self):
         return (not _is_null_qword(self.frag_list)
-                and self.frag is not None)
+                and self.frag is not None
+                and not getattr(self, "destroyed", False))
 
     def seek_to_first(self):
         if len(self.frag_list.fragments) == 0:
@@ -610,10 +611,20 @@ class FragmentedRangeTombstoneIterator:
         trace = ["reset_vtable"]
         if self.key_cache_is_heap():
             trace.append("free_key_cache_heap")
-        if not _is_null_qword(self.cache_ptr):
-            self.cache_ptr.release(trace)
-        if not _is_null_qword(self.second_ptr):
-            self.second_ptr.release(trace)
+        # Detach both slots before releasing: a raising on_dispose
+        # must not strand the second pointer or leave the cache
+        # slot live for a retry to release a second time.
+        cache_ptr, second_ptr = self.cache_ptr, self.second_ptr
+        self.cache_ptr = None
+        self.second_ptr = None
+        try:
+            if not _is_null_qword(cache_ptr):
+                cache_ptr.release(trace)
+        finally:
+            if not _is_null_qword(second_ptr) \
+                    and second_ptr is not cache_ptr:
+                second_ptr.release(trace)
+            self.destroyed = True
         trace.append("reset_base_vtable")
         trace.append("cleanable_do_cleanup")
         if delete_self:
