@@ -16,6 +16,8 @@ vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-va
 
 class VaultsVaultFieldSerializersTests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3925-vaults-vault-field-serializers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'records.json', 'register.py', 'verify.py'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().split(chr(10))
         entries = [l.split(None, 1) for l in lines if l.strip()]
         self.assertGreaterEqual(len(entries), 6)
