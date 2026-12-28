@@ -247,6 +247,13 @@ def site_b_gate(obj):
     *(obj+0x271) byte 3, *(obj+0x438) nonzero, the
     (+0x1068 - +0x1060) span above 0x38, *(obj+0x10e0)
     byte 0. Any failure returns without walking."""
+    if type(obj) is not dict or any(
+            type(obj.get(k)) is not int
+            for k in ("b270", "b271", "x438", "x1068", "x1060", "b10e0")):
+        raise ValueError('site_b_gate requires exact int fields')
+    if not (0 <= obj["b270"] <= 0xFF and 0 <= obj["b271"] <= 0xFF
+            and 0 <= obj["b10e0"] <= 0xFF):
+        raise ValueError('site_b_gate byte fields must fit in a byte')
     return (obj["b270"] == 0 and obj["b271"] == 3
             and obj["x438"] != 0
             and (obj["x1068"] - obj["x1060"]) > 0x38
