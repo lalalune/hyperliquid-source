@@ -11,6 +11,17 @@ ring afterwards. Conditions are then flipped on the bytes to show that the compa
 text is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import fractions
@@ -136,7 +147,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -858,7 +869,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2076,7 +2087,7 @@ class AdvanceHarness:
         self.machine = Machine(image, patches)
         self.machine.step_limit = STEP_LIMIT if not patches else MUTANT_STEP_LIMIT
         machine = self.machine
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         slots = {}
         for row in ADVANCE:
             start, end = image.exact_fde(row["advance"])
@@ -2088,7 +2099,7 @@ class AdvanceHarness:
             machine.memory.statics[slot] = target
         handlers = {SLOT_TIME_ADD: self.on_time_add, SLOT_DATE_ADD: self.on_date_add, SLOT_TIME_SUB: self.on_time_sub,
                     SLOT_SECS: self.on_secs, SLOT_CEIL: self.on_ceil}
-        machine.slots = {slots[slot]: handlers[slot] for slot in slots if slot in handlers}
+        machine.slots = strict_dict_comp(((slots[slot]), (handlers[slot])) for slot in (slots) if (slot in handlers))
         machine.real = frozenset(va for row in ADVANCE for va in (row["entry"], row["resolve"]))
         machine.calls = {LOOKUP_USER: self.on_find_user, LOOKUP_ORDER: self.on_find_order, INSERT_USER: self.on_insert_user, INSERT_USER_SPOT: self.on_insert_user,
                          0x4ECB990: self.on_push}
