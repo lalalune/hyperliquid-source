@@ -238,11 +238,11 @@ def main():
         check(not SHARD.exists(), "shard exists")
         subprocess.run(["python3", "tools/byte_window_overlaps.py"], cwd=ROOT, check=True)
         for file, value in [(archive, report), (SHARD, shard(report))]:
-            file.write_text(json.dumps(value, indent=2) + "\n")
-        blob.write_text(raw.hex() + "\n")
+            file.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+        blob.write_text(raw.hex() + "\n", encoding="utf-8")
     else:
         saved = json.loads(archive.read_bytes())
-        excerpts = bytes.fromhex(blob.read_text())
+        excerpts = bytes.fromhex(blob.read_text(encoding="utf-8"))
         replay(target, saved, excerpts)
         check(shard(saved) == json.loads(SHARD.read_bytes()), "shard")
         for old, new in zip(saved["records"], report["records"], strict=True):
