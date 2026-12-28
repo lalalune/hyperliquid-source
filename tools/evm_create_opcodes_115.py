@@ -24,6 +24,37 @@ import json
 import pathlib
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1822,10 +1853,10 @@ def evaluate(image, ext, mach, sh, rows, resize_rows):
         if k < CTL_MAIN:
             real_main.append(digest(got))
         if k % STRIDE == 0:
-            rows.append("\t".join(str(x) for x in (
+            rows.append(_join_tsv_strict("\t", (str(x) for x in (
                 k, f"{addr:#x}", c["fam"], c["kind"], c["mode"], len(c["stack"]), c["spec"], c["gas"], got["gas"], tag(got["status"]),
                 got["stack_len"], got["words"], got["cost"], got["r190"], got["pend"][0], got["pend"][2],
-                ",".join(e[0] for e in got["events"]) or "-", digest(got)[:12], "yes" if ok else "NO")))
+                ",".join(e[0] for e in got["events"]) or "-", digest(got)[:12], "yes" if ok else "NO"))))
     for k in range(N_RESIZE):
         c = make_resize_case(k)
         got = run_resize(sh, mach, c)
@@ -1837,10 +1868,10 @@ def evaluate(image, ext, mach, sh, rows, resize_rows):
         if k < CTL_RESIZE:
             real_resize.append(digest(got))
         if k % STRIDE == 0:
-            resize_rows.append("\t".join(str(x) for x in (
+            resize_rows.append(_join_tsv_strict("\t", (str(x) for x in (
                 k, f"{RESIZE:#x}", c["words"], c["mem_words"], c["base"], c["gas"], got["gas"], tag(got["status"]),
                 got["words"], got["cost"], got["cell_len"], got["flag"] & M64, ",".join(e[0] for e in got["events"]) or "-",
-                digest(got)[:12], "yes" if ok else "NO")))
+                digest(got)[:12], "yes" if ok else "NO"))))
     return bad, real_main, real_resize, classes
 
 
@@ -1998,7 +2029,7 @@ def generate(out):
     (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl, detected, equivalent = controls(image, ext, sh, real_main, real_resize)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdescription\tfirst_detecting_case\n" + "".join("\t".join(r) + "\n" for r in ctl))
+        "kind\tcontrol\tdescription\tfirst_detecting_case\n" + "".join(_join_tsv_strict("\t", r) + "\n" for r in ctl))
     undetected = [r for r in ctl if r[3] == "UNDETECTED"]
     (out / "equivalent-mutants.tsv").write_text("mutant\taddress\treason\n")
     (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
