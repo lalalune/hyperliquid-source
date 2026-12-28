@@ -32,6 +32,8 @@ from verify_packets import parse_manifest  # noqa: E402
 class TestEvmRpcI3922LockScopedRpcHandlers115(unittest.TestCase):
     def test_manifest_hashes_and_parser(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-lock-scoped-rpc-handlers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'driver_crate/evm_rpc/src/evm_rpc.rs', 'driver_crate/main.rs', 'licenses.json', 'offline.log', 'rate_crate/count.rs', 'rate_crate/lib.rs', 'rate_crate/limited_display.rs', 'rate_crate/lock_id.rs', 'records.json', 'verify.py'])
         self.assertTrue(manifest.is_file())
         entries = parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 12)
