@@ -49,16 +49,25 @@ def _exact(value, name):
 
 
 def _u64(value):
-    return _exact(value, "qword") & MASK
+    value = _exact(value, "qword")
+    if not 0 <= value <= MASK:
+        raise ValueError("qword must be an exact integer in native width")
+    return value
 
 
 def _s64(value):
-    value = _exact(value, "64-bit value") & MASK
+    value = _exact(value, "64-bit value")
+    if not -(1 << 63) <= value < (1 << 64):
+        raise ValueError("64-bit value must be an exact integer in native width")
+    value &= MASK
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _s32(value):
-    value = _exact(value, "32-bit value") & 0xFFFFFFFF
+    value = _exact(value, "32-bit value")
+    if not -(1 << 31) <= value < (1 << 32):
+        raise ValueError("32-bit value must be an exact integer in native width")
+    value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -153,7 +162,9 @@ def format_group_report(obj, groups):
     # part of the count.
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict")
-    flag = _exact(_field(obj, "flag_a90"), "flag") & 0xFF
+    flag = _exact(_field(obj, "flag_a90"), "flag")
+    if not 0 <= flag <= 0xFF:
+        raise ValueError("flag must be an exact byte")
     count = _s32(_field(obj, "count"))
     # Special branch: flag == 0, count > 1, and af8 != 0.0. The native
     # test is ucomisd against +0.0 with jp/jne to the special branch,
