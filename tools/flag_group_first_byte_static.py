@@ -226,14 +226,15 @@ def dest_store(mnemonic,ops):
         if dest.startswith(name):
             size=n;break
     expr=dest[dest.index('[')+1:dest.index(']')]
+    expr=expr.lower()
     tokens=[t for t in re.split(r'[^a-z0-9]',expr) if t]
     if 'rsp' in tokens:
         if tokens!=['rsp'] and not (len(tokens)==2 and tokens[0]=='rsp'):
             raise ValueError('store census changed: rsp-indexed store')
-        m=re.search(r'rsp(?:\+(0x[0-9a-f]+)|-(0x[0-9a-f]+))?',expr)
+        m=re.search(r'rsp(?:\+(0x[0-9a-f]+|[0-9]+)|-(0x[0-9a-f]+|[0-9]+))?',expr)
         disp=0
-        if m and m.group(1): disp=int(m.group(1),16)
-        if m and m.group(2): disp=-int(m.group(2),16)
+        if m and m.group(1): disp=int(m.group(1),16) if m.group(1).startswith('0x') else int(m.group(1),10)
+        if m and m.group(2): disp=-(int(m.group(2),16) if m.group(2).startswith('0x') else int(m.group(2),10))
         if size is None:
             raise ValueError('store census changed: unsized rsp store')
         return ('rsp',disp,size,opl[1] if len(opl)>1 else None)
