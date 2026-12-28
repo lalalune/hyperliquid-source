@@ -85,6 +85,37 @@ class LogicUndefAf(unittest.TestCase):
             m.step(mod.Insn(0x1006, 3, "neg", ("r", 0), None, 8))
             self.assertIs(m.af, False, mod.__name__)
 
+    def test_mul_imul_poison_af_both(self):
+        for mod in MODULES:
+            m = mod.Machine(None)
+            m.regs[0] = 3
+            m.regs[1] = 4
+            m.af = True
+            m.step(mod.Insn(0x1000, 2, "mul", ("r", 1), None, 8))
+            self.assertIsNone(m.af, mod.__name__)
+            m = mod.Machine(None)
+            m.regs[0] = 3
+            m.regs[1] = 4
+            m.af = True
+            m.step(mod.Insn(0x1000, 2, "imul2", ("r", 0), ("r", 1), 8))
+            self.assertIsNone(m.af, mod.__name__)
+
+    def test_pushf_popf_af_both(self):
+        for mod in MODULES:
+            m = mod.Machine(None)
+            m.regs[mod.RSP] = mod.STACK_TOP - 0x100
+            m.af = True
+            m.step(mod.Insn(0x1000, 1, "pushf", None, None, 8))
+            self.assertTrue(m.memory.read(m.regs[mod.RSP], 8) & 0x10, mod.__name__)
+            # Poisoned AF must halt, not materialise as AF=0.
+            m.af = None
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                m.step(mod.Insn(0x1001, 1, "pushf", None, None, 8))
+            # POPF loads the AF bit back, clearing the poison.
+            m.memory.write(m.regs[mod.RSP], 8, 0x10 | 0x2 | 0x200)
+            m.step(mod.Insn(0x1002, 1, "popf", None, None, 8))
+            self.assertIs(m.af, True, mod.__name__)
+
 
 if __name__ == "__main__":
     unittest.main()
