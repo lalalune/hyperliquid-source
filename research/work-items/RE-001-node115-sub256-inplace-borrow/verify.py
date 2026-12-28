@@ -48,7 +48,19 @@ def check_readme_counts(record, readme):
     subject.demand(table == expected, 'README counts differ from JSON')
 
 
+EXPECTED_README_MD_SHA256 = '6a9fa1c5879bd3f741ddc2f67bcf573acd56c40a028d39a617acd8477859230a'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     allowed = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
     subject.demand({p.name for p in HERE.iterdir()} == allowed, 'unexpected packet file')
     check_manifest((HERE / 'MANIFEST.sha256').read_text(encoding='utf-8'))
