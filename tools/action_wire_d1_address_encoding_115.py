@@ -5,6 +5,38 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -136,11 +168,11 @@ def extract(data, *, expected_digest=TARGET_SHA256):
         literal_evidence[hex(va)] = raw.decode('ascii')
 
     schema_path = ROOT / 'research/work-items/action-wire-typed-data-structs-115/eip712.tsv'
-    schema_rows = [line.split('\t') for line in schema_path.read_text(encoding='utf-8').splitlines()]
+    schema_rows = [line.split('\t') for line in _splitlines_strict(schema_path.read_text(encoding='utf-8'))]
     require(any(len(row) >= 2 and row[0] == '0x44290c0' and row[1] == EIP712_TYPE
                 for row in schema_rows), 'existing typed-data evidence lacks the exact d1 builder schema')
     arms_path = ROOT / 'research/work-items/RE-010-action-serialize-tag-dispatch-115/arms.tsv'
-    arm_rows = [line.split('\t') for line in arms_path.read_text(encoding='utf-8').splitlines()]
+    arm_rows = [line.split('\t') for line in _splitlines_strict(arms_path.read_text(encoding='utf-8'))]
     require(any(len(row) == 11 and row[0] == '0x2bce570' and row[1] == '75'
                 and row[4] == 'SendToEvmWithData' and row[9] == '0x240eef0'
                 for row in arm_rows), 'existing action serializer evidence lacks the d1 payload serializer binding')
