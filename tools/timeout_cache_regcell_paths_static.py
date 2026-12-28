@@ -112,6 +112,31 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET_SIZE = 105896032
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -430,14 +455,14 @@ def store_census(buf, base_va):
                 break
             disp = struct.unpack_from('<i', buf, pos)[0]
         if disp in (0x10, 0x14):
-            hits.append({'site': hex(base_va + i), 'kind': kind,
-                         'disp': hex(disp),
+            hits.append({'site': _hex_strict(base_va + i), 'kind': kind,
+                         'disp': _hex_strict(disp),
                          'base': REG_NAMES[base],
                          'rex': bool(rex)})
         i += 1
     out = []
     for h in hits:
-        if (out and h['site'] == hex(int(out[-1]['site'], 16) + 1)
+        if (out and h['site'] == _hex_strict(int(out[-1]['site'], 16) + 1)
                 and out[-1]['rex'] and not h['rex']
                 and h['disp'] == out[-1]['disp']):
             continue
@@ -456,13 +481,13 @@ def analyze(data):
     secs = sections(data)
     loads = pt_loads(data)
     result['pt_loads'] = [
-        {'va': hex(v), 'off': hex(o), 'size': hex(s)} for v, o, s in loads]
+        {'va': _hex_strict(v), 'off': _hex_strict(o), 'size': _hex_strict(s)} for v, o, s in loads]
 
     def va2off(va):
         for v, o, s in loads:
             if v <= va < v + s:
                 return o + (va - v)
-        raise ValueError(hex(va))
+        raise ValueError(_hex_strict(va))
 
     def rd(va, n):
         o = va2off(va)
@@ -482,7 +507,7 @@ def analyze(data):
         for name, s in BODY_STARTS:
             if k >= 0 and s == fdes[k]:
                 return name
-        return hex(fdes[k]) if k >= 0 else 'outside_fde'
+        return _hex_strict(fdes[k]) if k >= 0 else 'outside_fde'
 
     bodies = {}
     ranges = {}
@@ -491,8 +516,8 @@ def analyze(data):
         ranges[name] = (s, e)
         b = rd(s, e - s)
         bodies[name] = {
-            'va': hex(s),
-            'end': hex(e),
+            'va': _hex_strict(s),
+            'end': _hex_strict(e),
             'size': e - s,
             'sha256': hashlib.sha256(b).hexdigest(),
         }
@@ -509,7 +534,7 @@ def analyze(data):
     for va_hex in RELA_SLOTS:
         va = int(va_hex, 16)
         if va in rel:
-            slots[va_hex] = {'kind': 'relative', 'target': hex(rel[va])}
+            slots[va_hex] = {'kind': 'relative', 'target': _hex_strict(rel[va])}
         elif va in glob:
             slots[va_hex] = {'kind': 'glob_dat', 'sym': glob[va]}
         else:
@@ -545,7 +570,7 @@ def analyze(data):
         tgt = text_va + i + 5 + rel32
         if tgt in want:
             call_sites[want[tgt]].append({
-                'site': hex(text_va + i),
+                'site': _hex_strict(text_va + i),
                 'kind': 'call' if text[i] == 0xe8 else 'jmp',
                 'body': body_name(text_va + i),
             })
@@ -570,9 +595,9 @@ def analyze(data):
             tgt = text_va + i + ln + disp
             if tgt in targets:
                 rip[targets[tgt]].append({
-                    'site': hex(text_va + i),
+                    'site': _hex_strict(text_va + i),
                     'body': body_name(text_va + i),
-                    'op': hex(text[i + (1 if ln == 7 else 0)]),
+                    'op': _hex_strict(text[i + (1 if ln == 7 else 0)]),
                     '_rex': text[i] if ln == 7 else 0,
                 })
     # Byte-aligned scanning re-reads most instructions from
@@ -603,11 +628,11 @@ def analyze(data):
     rela_refs = {}
     for name, va in CALL_TARGETS.items():
         rela_refs[name] = sorted(
-            hex(off) for off, add in rel.items() if add == va)
+            _hex_strict(off) for off, add in rel.items() if add == va)
     for name, va in [('globals_init_closure', 0x5cdf4f0),
                      ('globals_init_direct', 0x5cdf6c0)]:
         rela_refs[name] = sorted(
-            hex(off) for off, add in rel.items() if add == va)
+            _hex_strict(off) for off, add in rel.items() if add == va)
     result['rela_refs'] = rela_refs
 
     # (d) raw absolute-qword scan outside .text
@@ -634,7 +659,7 @@ def analyze(data):
         if k < 0:
             break
         va = text_va + k
-        hits.append({'site': hex(va), 'body': body_name(va)})
+        hits.append({'site': _hex_strict(va), 'body': body_name(va)})
         i = k + 1
     result['cell_store_pattern'] = hits
 
@@ -650,7 +675,7 @@ def analyze(data):
     # (g) the two std-once closure vtables
     vt = {}
     for name, va in VTABLES.items():
-        vt[name] = [hex(qword(va + 8 * k)) for k in range(5)]
+        vt[name] = [_hex_strict(qword(va + 8 * k)) for k in range(5)]
     result['vtables'] = vt
 
     result['layout'] = {
