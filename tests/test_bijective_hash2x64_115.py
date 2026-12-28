@@ -348,5 +348,20 @@ class Surrogate0745Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             m.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+
+class FileOffsetFlagsTest(unittest.TestCase):
+    def test_flags_spelling_refused(self):
+        base = {'address': 0x1000, 'size': 0x100, 'type': 1, 'offset': 0x200}
+        # Genuine alloc / non-alloc / missing flags keep working.
+        self.assertEqual(m.file_offset({'s': dict(base, flags=2)}, 0x1010, 8), 0x210)
+        self.assertEqual(m.file_offset({'s': dict(base)}, 0x1010, 8), 0x210)
+        with self.assertRaisesRegex(ValueError, 'outside mapped'):
+            m.file_offset({'s': dict(base, flags=0)}, 0x1010, 8)
+        # Inexact spellings refuse instead of dying raw on ``&``,
+        # reading a bool as non-alloc, or passing alloc when negative.
+        for flags in ('2', 2.0, True, None, -2):
+            with self.assertRaisesRegex(ValueError, 'exact section flags'):
+                m.file_offset({'s': dict(base, flags=flags)}, 0x1010, 8)
+
 if __name__ == '__main__':
     unittest.main()
