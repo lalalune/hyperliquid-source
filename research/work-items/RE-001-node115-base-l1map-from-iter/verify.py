@@ -220,7 +220,18 @@ def rebuild(packet, image, spec, source):
     return bodies, json.dumps(doc, indent=1) + "\n"
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 research/work-items/RE-001-node115-base-l1map-from-iter/verify.py', 'rebuilt twice with identical bodies: 19 distinct functions', 'packet: RE-001-node115-base-l1map-from-iter', 'functions: 29', 'bytes: 17942', 'relocation_fields: 257', 'compared_bytes: 16914', 'fields_reaching_a_function: 199', 'destinations_inside_packet: 2', 'rebuilt_callee_equals_destination: 57', 'rebuilt_callee_differs: 75', 'rejected_byte_flips: 16914', 'rejected_shifts: 29', 'PASS', '$ python3 research/work-items/RE-001-node115-base-l1map-from-iter/verify.py --static', 'packet: RE-001-node115-base-l1map-from-iter', 'functions: 29', 'bytes: 17942', 'relocation_fields: 257', 'compared_bytes: 16914', 'fields_reaching_a_function: 199', 'destinations_inside_packet: 2', 'rebuilt_callee_equals_destination: 57', 'rebuilt_callee_differs: 75', 'rejected_byte_flips: 16914', 'rejected_shifts: 29', 'PASS']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main(packet, source="probe.rs"):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     image = Image()
     spec = json.loads((packet / "spec.json").read_text())
     if "--static" not in sys.argv:
