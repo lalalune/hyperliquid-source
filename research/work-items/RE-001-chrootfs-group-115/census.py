@@ -119,7 +119,7 @@ def main() -> None:
         s, e = enclosing(site)
         note = ANALYSED.get(site, PRIOR.get(site, "not individually analysed"))
         rows.append(f"{site:#x}\t{TARGET:#x}\t{s:#x}..{e:#x}\t{note}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     lea = {t: scan_lea(data, t) for t in LEA_TARGETS}
     assert lea[0x6505240] == [0x5FEEB46, 0x5FEF1CA], \
@@ -133,7 +133,7 @@ def main() -> None:
         "0x64cf468\t-\tChrootFileSystem vtable base; address point 0x64cf478 (typeinfo N7rocksdb16ChrootFileSystemE at 0x64cf450, RE-002-node115-rocksdb-fs-chroot-vtable); lea sites 0x5feeadd (host ctor), 0x5feec1d (dtor 0x5feec10), 0x5feecfd (0x5feecf0, cited only)",
         "0x9732f0\tN7rocksdb16ChrootFileSystemE\tChrootFileSystem typeinfo name, 28 bytes",
     ]
-    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n", encoding="utf-8")
 
     frames_out = [
         "function\tfde_start\tfde_end",
@@ -148,7 +148,7 @@ def main() -> None:
         "0x5d405b0\t0x5d405b0\t0x5d40f32",
         "0x5d3f950\t0x5d3f950\t0x5d3f9d3",
     ]
-    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
+    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n", encoding="utf-8")
     print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, frames.txt")
     for t, ss in lea.items():
         print(f"  lea {t:#x}: {[hex(s) for s in ss]}")
