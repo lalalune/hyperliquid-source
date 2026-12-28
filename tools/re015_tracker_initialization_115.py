@@ -582,7 +582,7 @@ def tracker_route(image, regular, timestamp_tag, read_word, path_word, write_res
 
 def csv_bytes(header, rows):
     out = io.StringIO(newline='')
-    writer = csv.writer(out, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(out, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     return out.getvalue().encode('utf-8')
