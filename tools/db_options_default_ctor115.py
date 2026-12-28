@@ -291,6 +291,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 REPO = Path(os.environ.get("HL_REPO") or Path(__file__).resolve().parents[1])
 BIN_WORK = REPO / "work" / "hl-node-115.bin"
@@ -693,7 +713,7 @@ def run_case(inputs):
     if group == "bindings":
         # Caller-independence: the ctor result depends only on
         # (host_id, env_id), never on which of the 11 callers runs it.
-        host_id = bytes.fromhex(inputs["host_id_hex"]) \
+        host_id = _fromhex_strict(inputs["host_id_hex"]) \
             if inputs.get("host_id_hex") else DEFAULT_HOST_ID
         result = construct_db_options(host_id=host_id,
                                       env_id=inputs.get("env_id", 0))
@@ -719,7 +739,7 @@ def run_case(inputs):
                     "bytes_hex": result["image"][off:off + size].hex()}
         raise ValueError("unknown probe %r" % probe)
     if group == "host_id":
-        host_id = bytes.fromhex(inputs["host_id_hex"])
+        host_id = _fromhex_strict(inputs["host_id_hex"])
         result = construct_db_options(host_id=host_id,
                                       env_id=inputs.get("env_id", 0))
         return {
@@ -730,7 +750,7 @@ def run_case(inputs):
         }
     if group == "throw":
         host_id = None if inputs.get("host_id_null") else \
-            bytes.fromhex(inputs["host_id_hex"])
+            _fromhex_strict(inputs["host_id_hex"])
         try:
             construct_db_options(host_id=host_id,
                                  env_id=inputs.get("env_id", 0),
