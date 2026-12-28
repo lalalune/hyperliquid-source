@@ -36,6 +36,17 @@ flip fails the specific check); generate() authenticates first and
 regenerates records.json, frames.txt and the callee full-body export
 byte-for-byte.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -195,7 +206,7 @@ def analyze(data):
         raise AssertionError(f'FDE census is {len(fdes)}, expected {FDE_COUNT}')
     if len({f['start'] for f in fdes}) != FDE_COUNT:
         raise AssertionError('FDE starts are not unique')
-    extents = {f['start']: (f['start'], f['end']) for f in fdes}
+    extents = strict_dict_comp(((f['start']), ((f['start'], f['end']))) for f in (fdes))
 
     # --- the slot: section, relocation, initialised content ---
     got = next(s for s in secs if s['name'] == '.got')
@@ -318,7 +329,7 @@ def analyze(data):
             for k in (0, 1, 2, 4):
                 if sec['address'] + pos + 5 + k + disp == SLOT:
                     hits.setdefault(sec['address'] + pos, set()).add(k)
-    expected_hits = {site + 1: {0} for site in CALL_SITES}
+    expected_hits = strict_dict_comp(((site + 1), ({0})) for site in (CALL_SITES))
     if hits != expected_hits:
         raise AssertionError(f'rip-relative census differs: {hits!r}')
     for site, info in CALL_SITES.items():
@@ -381,17 +392,12 @@ def analyze(data):
         raise AssertionError(f'counters differ: {counters} != {EXPECTED}')
 
     return {
-        'boundaries': {
-            f'caller_{caller:#x}': {'range': [_hx(rng[0]), _hx(rng[1])],
-                                    'sha256': sha}
-            for caller, (rng, sha) in CALLERS.items()},
-        'call_sites': {
-            _hx(site): {'caller': _hx(info['caller']), 'kind': info['kind']}
-            for site, info in CALL_SITES.items()},
+        'boundaries': strict_dict_comp(((f'caller_{caller:#x}'), ({'range': [_hx(rng[0]), _hx(rng[1])],
+                                    'sha256': sha})) for caller, (rng, sha) in (CALLERS.items())),
+        'call_sites': strict_dict_comp(((_hx(site)), ({'caller': _hx(info['caller']), 'kind': info['kind']})) for site, info in (CALL_SITES.items())),
         'callee': {
             'direct_calls': direct_calls,
-            'element_loads': {_hx(off): [_hx(a) for a in addrs]
-                              for off, addrs in ELEMENT_LOADS.items()},
+            'element_loads': strict_dict_comp(((_hx(off)), ([_hx(a) for a in addrs])) for off, addrs in (ELEMENT_LOADS.items())),
             'element_stores': len(stores),
             'helper_calls': [_hx(a) for a in HELPER_CALLS],
             'helper_rela_addend': _hx(HELPER_TARGET),
