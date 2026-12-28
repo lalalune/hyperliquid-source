@@ -89,6 +89,17 @@ Answers, all static and re-derived by analyze() below:
     0x48), but the cell pointer sits at closure +0x20 in
     both.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -479,7 +490,7 @@ def check_pins(data):
                        len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected for va, expected in rows}
+        records[role] = strict_dict_comp(((hex(va)), (expected)) for va, expected in (rows))
     return records
 
 
@@ -495,8 +506,7 @@ def rela_entries(data):
 
 
 def relative_map(data):
-    return {off: add for off, rows in rela_entries(data).items()
-            for typ, add in rows if typ == 8}
+    return strict_dict_comp(((off), (add)) for off, rows in (rela_entries(data).items()) for typ, add in (rows) if (typ == 8))
 
 
 def tables(data):
