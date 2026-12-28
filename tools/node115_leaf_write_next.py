@@ -235,7 +235,7 @@ def main():
                 with open(rp) as f:
                     other = json.load(f)
             except (ValueError, OSError):
-                continue
+                raise
             seen_slugs.add(slug)
             others.extend(collect(other, None))
     mine = [(int(e["range"][0], 16), int(e["range"][1], 16))
