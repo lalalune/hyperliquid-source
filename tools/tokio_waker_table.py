@@ -183,6 +183,11 @@ def relocations(data: bytes) -> dict:
                 counts["jump_slot"] += 1
             else:
                 continue
+            # One slot, one record: a duplicate (in either table)
+            # silently resolved last-wins, so cell() pinned
+            # whichever target came second.
+            if addr in mapping:
+                raise ValueError(f'duplicate relocation slot {hx(addr)}')
             mapping[addr] = {"type": rtype, "addend": addend}
     return {"map": mapping, "counts": counts}
 
