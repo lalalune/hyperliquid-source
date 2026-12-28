@@ -581,6 +581,12 @@ def predict(length, duplicate, prior_rejection, values):
 def write_tsv(path, header, rows):
     if type(path) not in (Path, type(Path())) or type(header) not in (list, tuple) or type(rows) is not list:
         raise ValueError('write_tsv requires exact Path path, list/tuple header and list rows')
+    for row in [header] + rows:
+        if type(row) not in (list, tuple):
+            raise ValueError('write_tsv rows must be exact list/tuple rows')
+        for cell in row:
+            if type(cell) not in (str, int, bool, type(None)):
+                raise ValueError('write_tsv cells must be exact str/int/bool/None')
     with path.open('w', encoding='utf-8', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(header)
