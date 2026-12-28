@@ -156,14 +156,14 @@ def register():
             boundary_basis="Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the probe outside its relocation "
                            "fields; exception tables and referenced constants are equal and every operand resolves consistently",
             evidence=evidence, relocations=dict(path=evidence, pointer=["records", i, "relocations"])))
-    (rows.ROOT/SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":"))+"\n")
+    (rows.ROOT/SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":"))+"\n", encoding="utf-8")
     path = rows.ROOT/"research/byte-windows.json"
     registry = json.loads(path.read_bytes())
     if SHARD not in registry["shards"]:
         registry["shards"].append(SHARD)
     for name in ("records.json", "bodies.bin"):
         registry["evidence_sha256"][f"{base}/{name}"] = sha256((HERE/name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+    path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
     print(json.dumps(dict(registered=len(windows), bytes=sum(w["end"]-w["start"] for w in windows), already_registered=already)))
 
 
