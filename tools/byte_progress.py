@@ -37,6 +37,12 @@ def _finite_float(text):
     value = float(text)
     require(value == value and value not in (float('inf'), float('-inf')),
             'Non-finite number in byte evidence: ' + text)
+    # A nonzero mantissa that underflows to 0.0 (e.g. 1e-999) is
+    # precision loss, not a recorded zero: refuse it like the
+    # overflowing 1e999 case above instead of attesting 0.0.
+    mantissa = text.lower().split('e', 1)[0]
+    require(value != 0.0 or not any(ch in '123456789' for ch in mantissa),
+            'Underflowing number in byte evidence: ' + text)
     return value
 
 
