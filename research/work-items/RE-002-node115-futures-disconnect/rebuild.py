@@ -67,11 +67,11 @@ def compile_inputs(root):
     control = subprocess.run([*q.LLC, *resume, "-o", output, mir], stderr=subprocess.PIPE)
     error = b"expected metadata id after '!'"
     check(control.returncode and error in control.stderr, "MIR round-trip control")
-    text = mir.read_text()
+    text = mir.read_text(encoding="utf-8")
     bad, = re.findall(r", !range <0x[0-9a-f]+>", text)
     line, = [s for s in text.splitlines() if bad in s]
     check(":: (load (s8)" in line, "dangling load metadata")
-    mir.write_text(text.replace(bad, ""))
+    mir.write_text(text.replace(bad, ""), encoding="utf-8")
     print("MIR reader:", error.decode(), "on one dangling !range. Omitted only this load annotation.")
     again = lower(mir, [*resume, "-misched=default"])
     twice = lower(mir, [*resume, "-misched=ilpmax"])
