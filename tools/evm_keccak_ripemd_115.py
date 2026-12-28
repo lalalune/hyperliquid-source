@@ -2654,6 +2654,12 @@ def generate(out_dir):
     (out / "measure.json").write_text(json.dumps({"cases": cases, "negative_controls": len(controls), "negative_detected": len(detected),
                                                    "equivalent": len(missed)}, indent=1, sort_keys=True) + "\n")
     manifest = []
+    _expected_manifest = {'README.md', 'cases.tsv', 'constants.json', 'decoded-instructions.tsv', 'equivalent-mutants.tsv', 'functions.tsv', 'measure.json', 'negative-controls.tsv', 'summary.json'}
+    _unexpected_manifest = sorted(p.name for p in out.iterdir()
+                                  if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                  or p.is_symlink() or not p.is_file())
+    if _unexpected_manifest:
+        raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
     for path in sorted(out.iterdir()):
         if path.name in ("MANIFEST.sha256", "README.md"):
             continue
