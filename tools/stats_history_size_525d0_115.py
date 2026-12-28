@@ -57,9 +57,9 @@ MASK64 = (1 << 64) - 1
 
 
 def _exact(value, name):
-    if type(value) is not int:
+    if type(value) is not int or value < 0 or value > MASK64:
         raise ValueError("%s must be an exact integer" % name)
-    return value & MASK64
+    return value
 
 
 def _exact_items(value, kind, name):
