@@ -70,6 +70,8 @@ class ExternalTxAdmission(unittest.TestCase):
                 module.decode_local(lambda at, n, raw=raw: (raw + bytes(16))[:n], 0)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-external-tx-admission/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'controls.tsv', 'facts.tsv', 'mapped-replay.log', 'rust-controls.log', 'rust_controls.py', 'teardown.tsv', 'vectors.tsv', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
