@@ -1697,6 +1697,7 @@ def build_map(arena, st, items, h):
     def put_kv(nd, ptr, i):
         key, val = items[pos[0]]
         nd[0x218 + 20 * i:0x22c + 20 * i] = key
+        if len(val) != 48: raise ValueError('strict-slice-assign: value must be exactly 48 bytes')
         nd[0x30 * i:0x30 * i + 0x30] = val
         where[key] = ptr + 0x30 * i
         pos[0] += 1
@@ -1739,6 +1740,7 @@ def record(weight, u, i, tail):
     put(r, 0, 8, dbits(weight))
     put(r, 8, 8, u)
     put(r, 0x10, 8, i)
+    if len(tail) != 12: raise ValueError('strict-slice-assign: value must be exactly 12 bytes')
     r[0x24:0x30] = tail
     return bytes(r)
 
@@ -1859,14 +1861,18 @@ def fixture(c):
         put(vault, 0x58, 8, RING_AT)
         put(vault, 0x60, 8, c["ring_head"])
         put(vault, 0x68, 8, len(items))
+    if len(c['addr']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     vault[0x8c:0xa0] = c["addr"]
+    if len(c['leader']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     vault[0xa0:0xb4] = c["leader"]
     vault[0xb5] = c["pol"]
     ctx = bytearray([FILL]) * CTX_SIZE
     put(ctx, 0x4a8, 8, c["bal"])
     key = bytearray([FILL]) * 0x18
+    if len(c['key']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     key[0:20] = c["key"]
     aux = bytearray([FILL]) * 0x10
+    if len(c['aux']) != 12: raise ValueError('strict-slice-assign: value must be exactly 12 bytes')
     aux[0:12] = c["aux"]
     clo = bytearray(24)
     put(clo, 0, 8, CTX_AT)
@@ -2055,6 +2061,7 @@ def model(c, lay, mut=frozenset()):
     put(new, 8, 8, uu)
     put(new, 0x10, 8, ii)
     if "aux-skip" not in mut:
+        if len(c['aux']) != 12: raise ValueError('strict-slice-assign: value must be exactly 12 bytes')
         new[0x24:0x30] = c["aux"]
     state["recs"][key] = bytes(new)
     put(out, 0, 8, OK_HEAD)
@@ -2071,6 +2078,7 @@ def expected_regions(c, lay, want, regions, where):
     name = "map" if c["kind"] == "tree" else "ring"
     for k, rec in want["recs"].items():
         at = where[k] - exp[name][0]
+        if len(rec) != 48: raise ValueError('strict-slice-assign: value must be exactly 48 bytes')
         exp[name][1][at:at + 0x30] = rec
     return exp
 
@@ -2314,6 +2322,7 @@ def run_helper(m, lay, c):
     sp = m.regs[4]
     if h in ("cond_a", "cond_b"):
         buf = bytearray([FILL]) * 0x18
+        if len(c['addr']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         buf[0:20] = c["addr"]
         m.add_region(H_ADDR, 0x18, bytes(buf))
         m.regs[7] = H_ADDR
@@ -2334,6 +2343,7 @@ def run_helper(m, lay, c):
     put(hdr, 0x18, 8, len(c["keys"]))
     m.add_region(H_RING, 0x20, bytes(hdr))
     kb = bytearray([FILL]) * 0x18
+    if len(c['probe']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     kb[0:20] = c["probe"]
     m.add_region(H_KEY, 0x18, bytes(kb))
     m.regs[7], m.regs[6] = H_RING, H_KEY
