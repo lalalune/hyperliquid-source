@@ -7,7 +7,7 @@ here = Path(__file__).resolve().parent
 factory = here.parents[1] / "RE-012-node115-cli-command-factory"
 shared = runpy.run_path(str(factory / "child-switches/check.py"))
 img, span, rel, fde, run = (shared[k] for k in ("img", "span", "rel", "fde", "run"))
-records = json.loads((here.parent / "records.json").read_text())
+records = json.loads((here.parent / "records.json").read_text(encoding="utf-8"))
 for start in (0x564e1a0, 0x5656bf0, 0x1638840, 0x1630c90, 0x162cee0, 0x1667540, 0x164df60):
     fde(start)
 
