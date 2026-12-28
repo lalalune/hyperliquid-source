@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Trace the selected #115 process-entry and checkpoint-result connection."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -322,7 +333,7 @@ def verify_windows(data, secs, specs=WINDOWS):
 def read_relocations(data, secs, expected=RELOCATIONS):
     section = named_section(secs, '.rela.dyn')
     require(section['size'] % 24 == 0, 'invalid relocation table length')
-    wanted = {slot: (name, typ, sym, addend) for name, slot, typ, sym, addend in expected}
+    wanted = strict_dict_comp(((slot), ((name, typ, sym, addend))) for name, slot, typ, sym, addend in (expected))
     require(len(wanted) == len(expected), 'duplicate requested relocation')
     found = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
@@ -499,7 +510,7 @@ def dispatch_tables(data, secs):
             rows.append({'table': label, 'table_va': hex(base), 'index': index,
                          'entry_file_offset': hex(file_offset(data, secs, base + 4 * index, 4)),
                          'raw_hex': raw[4 * index:4 * index + 4].hex(), 'target_va': hex(target)})
-    expected = {(r['table'], r['index']): r['target_va'] for r in rows}
+    expected = strict_dict_comp((((r['table'], r['index'])), (r['target_va'])) for r in (rows))
     for k, v in {('poll_state', 0): '0x2cde4b0', ('poll_state', 3): '0x2cdf57e',
                  ('poll_state', 4): '0x2cde6e7', ('poll_command', 0): '0x2cde67c',
                  ('poll_command', 1): '0x2cdf519'}.items():
