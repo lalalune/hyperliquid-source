@@ -864,18 +864,27 @@ def canonical(payload: dict) -> str:
     """The record spelling: exact JSON values only, so NaN/Infinity, a
     float standing in for a count, a tuple or a non-string key can
     never be written as if the census had measured them."""
-    def check(value):
+    def check(value, active=()):
+        if type(value) in (dict, list):
+            require(id(value) not in active, 'record is cyclic')
+            active = active + (id(value),)
         if type(value) is dict:
             require(all(type(key) is str for key in value),
                     'record key is not a string')
-            for item in value.values():
-                check(item)
+            for key, item in value.items():
+                check(key, active)
+                check(item, active)
         elif type(value) is list:
             for item in value:
-                check(item)
+                check(item, active)
         else:
             require(type(value) in (str, int, bool) or value is None,
                     f'record value is not exact JSON: {value!r}')
+            if type(value) is str:
+                try:
+                    value.encode('utf-8')
+                except UnicodeEncodeError:
+                    raise ValueError('record text is not UTF-8') from None
     require(type(payload) is dict, 'record is not an object')
     check(payload)
     return json.dumps(payload, indent=1, sort_keys=True,
