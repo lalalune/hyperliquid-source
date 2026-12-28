@@ -36,7 +36,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def variant():
-    src = (CORE/"src/de/value.rs").read_text()
+    src = (CORE/"src/de/value.rs").read_text(encoding="utf-8")
     expr = "                seed.deserialize(value.into_deserializer()).map(Some)"
     require(src.count(expr) == 1 and "self.count += 1;" in src.splitlines()[1095], "upstream source")
     return src.replace(expr, """                let r = seed.deserialize(value.into_deserializer());
@@ -47,7 +47,7 @@ def variant():
 def build(dest):
     core = dest/"serde_core"
     shutil.copytree(CORE, core)
-    (core/"src/de/value.rs").write_text(variant())
+    (core/"src/de/value.rs").write_text(variant(), encoding="utf-8")
     prefix = "/home/ubuntu/hl/code_Mainnet/z_vendor/"
     flags = ["-C", "save-temps", "-C", "symbol-mangling-version=v0", "-C", "llvm-args=-import-instr-limit=70",
              f"--remap-path-prefix={core}={prefix}serde_core",
@@ -59,7 +59,7 @@ def build(dest):
 
 
 def compile_seed(dest):
-    require((dest/"serde_core/src/de/value.rs").read_text() == variant(), "source branch")
+    require((dest/"serde_core/src/de/value.rs").read_text(encoding="utf-8") == variant(), "source branch")
     deps = dest/"release/deps"
     out = dest/"seed-objects"
     out.mkdir(exist_ok=True)
@@ -202,6 +202,6 @@ if __name__ == "__main__":
     body, text = collect(dest)
     if "--write" in sys.argv:
         (HERE/"bodies.bin").write_bytes(body)
-        (HERE/"census.json").write_text(text)
+        (HERE/"census.json").write_text(text, encoding="utf-8")
     else:
-        require(body == (HERE/"bodies.bin").read_bytes() and text == (HERE/"census.json").read_text(), "report")
+        require(body == (HERE/"bodies.bin").read_bytes() and text == (HERE/"census.json").read_text(encoding="utf-8"), "report")
