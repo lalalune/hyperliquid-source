@@ -449,7 +449,9 @@ def relocations(data):
         off = dsym['offset'] + idx * 24
         noff = struct.unpack_from('<I', data, off)[0]
         begin = dstr['offset'] + noff
-        return data[begin:data.find(b'\0', begin)].decode()
+        end = data.find(b'\0', begin)
+        check(end >= 0, 'unterminated symbol name in string table')
+        return data[begin:end].decode()
 
     return out, sym_name
 
