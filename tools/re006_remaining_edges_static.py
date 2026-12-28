@@ -665,7 +665,7 @@ def analyze(data):
             cx = window[cmov_at]
             cmov_text = _norm(rows[cx][1])
             mnem, ops = _split_ops(rows[cx][1])
-            src, dst = ops[0].lstrip('%'), ops[-1].lstrip('%')
+            src, dst = ops[0].removeprefix("%"), ops[-1].removeprefix("%")
             entry = {
                 'fde': _hx(start),
                 'call_row': list(rows[a]),
