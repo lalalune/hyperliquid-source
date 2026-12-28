@@ -341,7 +341,7 @@ def verify(rustc,output):
 
 if __name__=='__main__':
     import argparse
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--rustc',type=Path,required=True)
     parser.add_argument('--out-dir',type=Path,required=True)
     args=parser.parse_args();r=verify(args.rustc,args.out_dir)
