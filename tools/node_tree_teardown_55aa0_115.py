@@ -118,6 +118,7 @@ def destroy(root, emit):
         raise TypeError("emit must be callable")
     events = []
     seen = set()
+    payloads = []
     root = _link(root)
 
     # Walk with an explicit stack instead of recursing on the +0x18
@@ -142,10 +143,23 @@ def destroy(root, emit):
             seen.add(id(node))
             payload, down, nxt = _node_slots(node)
             payload = _payload(payload)
+            if payload is not None:
+                payloads.append(payload)
             if nxt is not None:
                 stack.append((nxt, None, False))
             stack.append((node, payload, True))
             if down is not None:
                 stack.append((down, None, False))
+    # A payload identity that is itself a node of this tree
+    # aliases two allocations the routine treats as distinct:
+    # the +0x30 payload is released through 0x5d350c0 and the
+    # node is then sized-deleted at 0x38, so a self-payload was
+    # released and freed as one allocation, and a descendant
+    # payload was released after that descendant had already
+    # been freed. Refuse before any event is emitted, like the
+    # revisited-node gate; a shared (refcounted) payload and a
+    # foreign identity token stay legitimate.
+    if any(id(payload) in seen for payload in payloads):
+        raise ValueError("payload aliases a tree node")
     for event in events:
         emit(event)
