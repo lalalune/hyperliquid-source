@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nested-startup-drop-2c85400",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 46683136,
+      "end": 46684640,
+      "label": "Startup cleanup of the boxed future with an inlined join (0x2c85400)",
+      "source_kind": "Rust 1.95.0 ThinLTO, 53 relocation placements",
+      "boundary_basis": "Complete node #115 FDE, four calls, two dispatch tables, matching CIE, CFA, personality and LSDA",
+      "target_body_sha256": "c60f295aed4c40d2d03d6e7b3286a524a59108d08fd7690a567f5fe940a618b6",
+      "evidence": "research/work-items/RE-012-i3927-nested-startup-drop/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-nested-startup-drop/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1504,
+        "body_sha256": "c60f295aed4c40d2d03d6e7b3286a524a59108d08fd7690a567f5fe940a618b6"
+      }
+    }
+  ]
+}
