@@ -10,8 +10,8 @@ TCP = HERE.parents[2]/'src/net-utils/src/tcp'
 
 
 def key():
-    parent = (TCP/'asynchronous.rs').read_text()
-    child = (TCP/'asynchronous/logs.rs').read_text()
+    parent = (TCP/'asynchronous.rs').read_text(encoding="utf-8")
+    child = (TCP/'asynchronous/logs.rs').read_text(encoding="utf-8")
     declaration = '#[repr(transparent)]\nstruct RegistryKey(Key);'
     if parent.count(declaration) != 1:
         raise ValueError('registry representation')
@@ -22,8 +22,8 @@ def build(messages, out):
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     source = out/'key.rs'
-    source.write_text(key())
-    files = [json.loads(line) for line in messages.read_text().splitlines()]
+    source.write_text(key(), encoding="utf-8")
+    files = [json.loads(line) for line in messages.read_text(encoding="utf-8").splitlines()]
     libs = []
     for name in ('net_utils', 'serde', 'serde_json', 'itoa', 'tikv_jemallocator'):
         unit, = (u for u in files if u['reason'] == 'compiler-artifact' and u['target']['name'] == name)
