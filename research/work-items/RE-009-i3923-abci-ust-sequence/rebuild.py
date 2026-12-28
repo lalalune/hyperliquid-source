@@ -14,32 +14,32 @@ if not probe.exists():
     shutil.copytree(BASE,probe,ignore=shutil.ignore_patterns('target'))
     vendor = Path('src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0').resolve()
     toml = probe/'app/Cargo.toml'
-    toml.write_text(toml.read_text().replace('[dependencies]',f'[dependencies]\nconst-hex="=1.14.0"\nimpl-serde={{path="{vendor}"}}'))
+    toml.write_text(toml.read_text(encoding="utf-8").replace('[dependencies]',f'[dependencies]\nconst-hex="=1.14.0"\nimpl-serde={{path="{vendor}"}}'), encoding="utf-8")
     shutil.copyfile(TOKEN/'Cargo.lock',probe/'Cargo.lock')
     shutil.copytree('src/node-runtime/vendor/rmp-serde-1.3.0',root/'rmps')
     with (probe/'Cargo.toml').open('a') as f:
         f.write('\n[patch.crates-io]\nrmp-serde = { path = "../rmps" }\n')
     lock = probe/'Cargo.lock'
-    parts = lock.read_text().split('[[package]]')
+    parts = lock.read_text(encoding="utf-8").split('[[package]]')
     for i,sec in enumerate(parts):
         if sec.startswith('\nname = "rmp-serde"\n'):
             parts[i] = ''.join(s for s in sec.splitlines(True) if not s.startswith(('source =','checksum =')))
-    lock.write_text('[[package]]'.join(parts))
+    lock.write_text('[[package]]'.join(parts), encoding="utf-8")
     enc = root/'rmps/src/encode.rs'
-    s = enc.read_text()
+    s = enc.read_text(encoding="utf-8")
     for tag,hint in [('    fn from(se: &Serializer<W, C>) -> Self {','always'),
                      ('    fn serialize_element<T: ?Sized + Serialize>(&mut self, value: &T) -> Result<(), Self::Error> {\n        match self.compound.as_mut()', 'always'),
                      ('    fn serialize_newtype_struct<T: ?Sized + serde::Serialize>', 'never')]:
         assert s.count(tag)==1
         s = s.replace(tag,f'    #[inline({hint})]\n'+tag)
-    enc.write_text(s)
+    enc.write_text(s, encoding="utf-8")
 if sys.argv[2:]==['--fetch']:
     subprocess.run(['cargo','+1.95.0','fetch','--locked','--manifest-path',probe/'Cargo.toml'],check=True)
     sys.exit(0)
 
 app = probe/'app/src/main.rs'
-src = (BASE/'app/src/main.rs').read_text()
-token = (TOKEN/'token.rs').read_text() + (HERE/'ust.rs').read_text()
+src = (BASE/'app/src/main.rs').read_text(encoding="utf-8")
+token = (TOKEN/'token.rs').read_text(encoding="utf-8") + (HERE/'ust.rs').read_text(encoding="utf-8")
 src = src.replace('fn main() {',token+"""
 fn main() {
     black_box(save_users as fn(&Tracker,&str) -> anyhow::Result<()>);
@@ -52,7 +52,7 @@ for mode,old,new in [
     text = src.replace(old,new) if old else src
     if mode=='offset':
         text = text.replace('&r.1','&r.0')
-    app.write_text(text)
+    app.write_text(text, encoding="utf-8")
     subprocess.run(['cargo','+1.95.0','build','--locked','--offline','--release','-j4','--target-dir',
                     root/'target','--manifest-path',probe/'Cargo.toml'],
                    env=dict(os.environ,RUSTFLAGS='-Csave-temps'),check=True)
