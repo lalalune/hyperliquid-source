@@ -678,7 +678,13 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    if type(kind) is not str or type(form) is not str or type(text) is not bytes:
+        raise ValueError('recon_visitor requires exact str kind/form and bytes text')
+    if kind not in ('str', 'bytes') or form not in ('result', 'tagged') or not callable(classify):
+        raise ValueError('recon_visitor kind/form/classify outside the modelled domain')
     tag = classify(text, names)
+    if tag is not None and (type(tag) is not int or not 0 <= tag < len(names)):
+        raise ValueError('classifier result outside the modelled domain')
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
     if kind == 'str':
