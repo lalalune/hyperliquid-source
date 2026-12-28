@@ -37,6 +37,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1732,7 +1763,7 @@ def generate(out_dir, data=None):
     for kind, k in KINDS.items():
         for ci, fn in enumerate(fns[kind]):
             calls = sum(1 for i in fn.insns if i.op in ('call', 'callr'))
-            tsv['functions'].append('\t'.join(map(str, (kind, hx(fn.start), k['size'], hx(fn.lsda), len(fn.insns), calls,
+            tsv['functions'].append(_join_tsv_strict('\t', map(str, (kind, hx(fn.start), k['size'], hx(fn.lsda), len(fn.insns), calls,
                                                         hx(k['frame']), hx(fn.eof) if fn.eof else '-'))))
             for s, e, lp, a in fn.sites:
                 tsv['lsda'].append('%s\t%s\t%s\t%s\t%s' % (kind, hx(s - fn.start), hx(e - fn.start),
@@ -1766,7 +1797,7 @@ def generate(out_dir, data=None):
                     covered[kind][1].update(m.edges)
                 if idx % rowrule[kind] == ci % rowrule[kind]:
                     row = case_row(kind, idx, c)
-                    tsv['cases'].append('\t'.join([kind, hx(fn.start), str(idx)] + row + [
+                    tsv['cases'].append(_join_tsv_strict('\t', [kind, hx(fn.start), str(idx)] + row + [
                         got[0], got[1][:0x28].hex(), calls_text(got[2]),
                         ','.join(hx(x) for x in got[3])]))
     for kind in KINDS:
