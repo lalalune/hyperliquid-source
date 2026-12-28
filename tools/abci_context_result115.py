@@ -10,6 +10,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 # The shared FDE module imports elf_index as a top-level module.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -358,7 +378,7 @@ def selected_fdes(frame_rows, header_rows, specs=FUNCTIONS):
 
 
 def validate_window(read, label, va, expected):
-    expected_bytes = bytes.fromhex(expected)
+    expected_bytes = _fromhex_strict(expected)
     actual = read(va, len(expected_bytes), True)
     if actual != expected_bytes:
         raise ValueError('instruction window mismatch: ' + label)
@@ -366,7 +386,7 @@ def validate_window(read, label, va, expected):
 
 
 def pinned_read(read, va, size):
-    if not any(start <= va and va + size <= start + len(bytes.fromhex(hx))
+    if not any(start <= va and va + size <= start + len(_fromhex_strict(hx))
                for _, _, start, hx in PINS):
         raise ValueError('operand outside pinned windows')
     return read(va, size, True)
@@ -375,7 +395,7 @@ def pinned_read(read, va, size):
 def operand_value(read, va, prefix, width):
     if type(va) is not int or type(width) is not int:
         raise ValueError('operand address and width must be exact int')
-    marker = bytes.fromhex(prefix)
+    marker = _fromhex_strict(prefix)
     if width not in (1, 4, 8):
         raise ValueError('unsupported operand width')
     raw = pinned_read(read, va, len(marker) + width)
@@ -646,8 +666,8 @@ def analyze(data):
     for label, va, prefix, width in OPERANDS:
         value = operand_value(read, va, prefix, width)
         operands[label] = value
-        operand_rows.append([label, instruction_scope(va, len(bytes.fromhex(prefix)) + width),
-                             hex(va), hex(file_mapping(sec_rows, va, len(bytes.fromhex(prefix)) + width, True)[0]),
+        operand_rows.append([label, instruction_scope(va, len(_fromhex_strict(prefix)) + width),
+                             hex(va), hex(file_mapping(sec_rows, va, len(_fromhex_strict(prefix)) + width, True)[0]),
                              prefix, width, hex(value)])
 
     branches = []
