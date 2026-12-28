@@ -992,6 +992,9 @@ impl Plan {
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
         let Ledgers { books, perps, replay, builder_approvals, collected_builder_fees, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, started, spot_trades, .. } = ledgers;
+        if let Some(state) = l1_to_evm {
+            freeze.attach_transfers(state);
+        }
         perps.with_exchange(books, |venue, perps, books| {
             spot_trades.lend(venue);
             venue.opening = opening;
@@ -1814,7 +1817,7 @@ impl Planned {
             }
             Step::Withdraw3 { fee, request } => {
                 let (validators, bridge) = (&mut *state.l1_validators, &mut *state.bridge);
-                let gate = (fee, state.freeze.withdrawals_stopped);
+                let gate = (fee, state.freeze.stopped(state.l1_to_evm.as_ref()));
                 withdraw3::run(state.venue, bridge, validators, state.usd_sends, &mut moves, gate, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }

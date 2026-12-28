@@ -297,3 +297,55 @@ python3 -B "$p/votes.py" "$d"
 python3 -B "$p/votes.py"
 python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
 ```
+
+## RE-001 #3914 · Context and Debug wrappers
+
+The five-byte names `Nonce` and `Round` illustrate a risk in this inventory.
+The compiled reference formatters have identical pre-link code. Only one
+literal agrees at each address. The replay rejects the swap and rejects four
+additional zero bytes on the CFA program.
+
+The 810-byte Context formatter at 0x27726a0 uses nine method tables. At
++155, +172 and +253 the rel32 fields reference tables for Round, Time and
+SystemNonce. Their entries at +24 go to 0x27876b0, 0x2786fb0 and 0x2787580.
+Both formatting branches of SystemNonce call 0x2c7c910, the Nonce reference
+formatter, whose own two calls go to the 421-byte unsigned integer formatter
+at 0x24a6610. The outer Time calls 0x26a11e0, itself a Time formatter.
+It calls the 527-byte date and 566-byte time formatters of chrono 0.4.38
+via slots 0x64e1158 and 0x64e1160. This explains the two levels in the
+derived Debug output. The module name `clock` is local to the model.
+
+The five ConsensusTxHash formatters lead to 0x292c620 or 0x57d1260. Each
+is 61 bytes and takes the address of 0x5bb77e0, a 163-byte LowerHex method.
+A plain byte array produced a 5,551-byte helper in the first trial. Using
+primitive-types 0.12.2 H256 accounts for the short Debug implementation,
+the alternate hexadecimal format record, the prefix, the zero-padded
+per-byte format record and the next 96-byte method at 0x5bb92e0.
+
+All counts below refer to node #115
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+The 15 owned FDEs account for 109 previously unrecorded data operands.
+They total 4,927 bytes with 4,387 raw matches and 4,375 fixed bytes. The
+six further FDEs in `formats.tsv` follow method and code references, with
+no ownership claim. They contribute 1,191 bytes and 23 data operands
+outside that count. Only four bytes per relocation are excluded. All 59
+method entries and 42 code references in these 21 bodies have matching
+target extents, fixed bytes and frames. Callee-internal fields beyond
+these 21 bodies remain open. There is no additional registered coverage.
+
+The harness takes the addresses of the formatters for values and references,
+including the boolean used by Context. That affects code partitioning.
+Rust 1.95.0 with two units for the probe and one for chrono gives agreement
+in a single build. Four units without the chrono override left different
+CFA padding for the hash formatter. Sixteen units changed the inner Time
+call from 392 to 296 bytes. The Cargo tests exercise the reconstructed
+formatters only. No runtime output was obtained from the node.
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/format.XXXXXXXX)
+bash "$p/debug_build.sh" "$d"
+python3 -B "$p/formats.py" "$d"
+cargo +1.95.0 test --offline --locked --manifest-path "$p/debug/Cargo.toml" --target-dir "$d/tests"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```
