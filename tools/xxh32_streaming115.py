@@ -73,6 +73,25 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -211,7 +230,7 @@ def file_offset(secs, va, size):
 
 
 def _u32(data, off):
-    return struct.unpack_from('<I', data, off)[0]
+    return _unpack_from_strict('<I', data, off)[0]
 
 
 def rol32(value, count):
@@ -462,13 +481,13 @@ def fde_extent(data, start):
 def _imm32(data, secs, va, off):
     """The 4-byte little-endian immediate at va+off."""
     base = file_offset(secs, va, off + 4)
-    return struct.unpack_from('<I', data, base + off)[0]
+    return _unpack_from_strict('<I', data, base + off)[0]
 
 
 def _rodata_words(data, secs, va):
     """The four little-endian u32 words at a .rodata address."""
     base = file_offset(secs, va, 16)
-    return tuple(struct.unpack_from('<I', data, base + 4 * i)[0]
+    return tuple(_unpack_from_strict('<I', data, base + 4 * i)[0]
                  for i in range(4))
 
 
@@ -477,7 +496,7 @@ def _call_target(data, secs, va):
     off = file_offset(secs, va, 5)
     if data[off] != 0xE8:
         raise ValueError(f'not a call at {va:#x}')
-    rel = struct.unpack_from('<i', data, off + 1)[0]
+    rel = _unpack_from_strict('<i', data, off + 1)[0]
     return va + 5 + rel
 
 
