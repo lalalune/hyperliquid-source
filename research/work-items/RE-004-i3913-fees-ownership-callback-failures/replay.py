@@ -55,7 +55,7 @@ def collect():
    if s['sh_addr']<=a and a+n<=s['sh_addr']+s['sh_size']:
     o=s['sh_offset']+a-s['sh_addr'];return image[o:o+n]
   raise ValueError('unmapped address')
- prior=json.loads((HERE/'prior-snapshot.json').read_text());require(prior['target_sha256']==SHA,'prior target')
+ prior=json.loads((HERE/'prior-snapshot.json').read_text(encoding="utf-8"));require(prior['target_sha256']==SHA,'prior target')
  for old in prior['functions']:
   a,z=int(old['start'],16),int(old['end'],16);require(sha(read(a,z-a))==old['sha256'],'prior body drift')
  fs={f['initial_location']:f for f in e.get_dwarf_info().EH_CFI_entries() if isinstance(f,FDE)}
@@ -146,7 +146,7 @@ def build(target):
    ('span, queued: 1','span, queued: 0'),('i.latch == 2','i.latch == 3'),
    ('Some(i.caught[1]), None','Some(i.caught[1]), Some(0)'),('(i.refs as i64) < 0','(o.refs as i64) < 0')]
   for n,(a,b) in enumerate(replacements):
-   text=source.read_text();require(a in text,'model mutation anchor');mut=p/f'mut{n}.rs';mut.write_text(text.replace(a,b,1));exe=p/f'mut{n}'
+   text=source.read_text(encoding="utf-8");require(a in text,'model mutation anchor');mut=p/f'mut{n}.rs';mut.write_text(text.replace(a,b,1), encoding="utf-8");exe=p/f'mut{n}'
    subprocess.run(['rustc','+1.95.0',str(mut),'--test',*flags,'-o',str(exe)],check=True,stdout=subprocess.DEVNULL)
    run=subprocess.run([str(exe),'--test-threads=1'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
    require(run.returncode!=0,'model mutation escaped')
@@ -155,13 +155,13 @@ def build(target):
 if __name__=='__main__':
  record,selected,target=collect();comparison=build(target)
  if sys.argv[1:]==['--record']:
-  (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n');(HERE/'selected.tsv').write_text(selected)
-  (HERE/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
+  (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(HERE/'selected.tsv').write_text(selected, encoding="utf-8")
+  (HERE/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n', encoding="utf-8")
  else:
   require(not sys.argv[1:],'no arguments required')
-  require(record==json.loads((HERE/'observations.json').read_text()),'observations drift')
-  require(selected==(HERE/'selected.tsv').read_text(),'selected bytes drift')
-  require(comparison==json.loads((HERE/'comparison.json').read_text()),'comparison drift')
+  require(record==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'observations drift')
+  require(selected==(HERE/'selected.tsv').read_text(encoding="utf-8"),'selected bytes drift')
+  require(comparison==json.loads((HERE/'comparison.json').read_text(encoding="utf-8")),'comparison drift')
   for mutate in [lambda x:x['bodies'][0].update(end='0x371fdad'),lambda x:x['associations'].update({'0x371fce3':'0x371fd65'}),lambda x:x['edges'].pop()]:
    bad=copy.deepcopy(record);mutate(bad);require(bad!=record,'record corruption escaped')
  print(json.dumps({'facts':record['facts'],'byte_mutations_rejected':len(record['byte_controls']),'LSDA_associations':len(record['associations']),'comparison':comparison},indent=2))
