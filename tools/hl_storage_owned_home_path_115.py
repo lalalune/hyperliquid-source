@@ -8,6 +8,17 @@ evidence writers. The binary is never executed.
     python3 tools/hl_storage_owned_home_path_115.py --out research/work-items/RE-009-owned-db-home-path-scan-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -64,7 +75,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -107,7 +118,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -903,7 +914,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2240,7 +2251,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     image = load_image()
     relative = image.relative()
-    rows = {start: function_rows(image, start) for start, _ in FUNCTIONS}
+    rows = strict_dict_comp(((start), (function_rows(image, start))) for start, _ in (FUNCTIONS))
     # --- functions, bodies, instructions, branches, references
     func_lines, body_lines, insn_lines, branch_lines, ref_lines = [], [], [], [], []
     for start, name in FUNCTIONS:
@@ -2347,7 +2358,7 @@ def main(argv=None):
     mutants = mutant_list(image)
     detected, equivalent = 0, []
     control_lines = []
-    by_va = {r.va: r for start, _ in FUNCTIONS for r in rows[start]}
+    by_va = strict_dict_comp(((r.va), (r)) for start, _ in (FUNCTIONS) for r in (rows[start]))
     for patch in mutants:
         hit, reason, index = detect(image, patch, pick(covers.get(patch[5], [])), ctor_list, verify_list, glue_list)
         control_lines.append((hex(patch[0]), patch[1], hex(patch[2]), patch[3], patch[4], int(hit), reason, index))
@@ -2363,9 +2374,9 @@ def main(argv=None):
         raise EvidenceError("unclassified undetected mutants: %s" % [hex(p[0]) for p, r in zip(equivalent, reasons) if r == "unclassified"])
     measure = dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(equivalent))
     (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
-    summary = dict(binary_sha256=SHA256, constants=consts, functions={hex(s): n for s, n in FUNCTIONS}, box_size=BOX_SIZE,
+    summary = dict(binary_sha256=SHA256, constants=consts, functions=strict_dict_comp(((hex(s)), (n)) for s, n in (FUNCTIONS)), box_size=BOX_SIZE,
                    detection_cases=dict(ctor=len(ctor_list), verify=len(verify_list), glue=len(glue_list)), executed_instructions=len(seen), instructions=sum(len(v) for v in rows.values()),
-                   families={"%s/%s" % k: v for k, v in sorted(families.items())})
+                   families=strict_dict_comp((("%s/%s" % k), (v)) for k, v in (sorted(families.items()))))
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     return 0
 
