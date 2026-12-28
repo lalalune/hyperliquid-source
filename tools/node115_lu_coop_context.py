@@ -51,6 +51,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-node115-lu-coop-context"
@@ -1269,7 +1289,7 @@ def _hex_bytes(raw, what="hex exhibit"):
     if (not text.endswith("\n") or "\r" in text
             or not re.fullmatch(r"(?:[0-9a-f]{2})+", text[:-1])):
         raise ValueError("%s is not exact unspaced hex" % what)
-    return bytes.fromhex(text[:-1])
+    return _fromhex_strict(text[:-1])
 
 
 def _validate_tables():
@@ -1399,7 +1419,7 @@ def tls_offsets(coop):
         ('route_byte', 0x41, '64807b'),
         ('object_pointer', 0x48, '64488b43'),
     ):
-        prefix = bytes.fromhex(prefix)
+        prefix = _fromhex_strict(prefix)
         raw = coop[offset:offset + len(prefix) + 1]
         if len(raw) != len(prefix) + 1 or raw[:-1] != prefix:
             raise ValueError(f'coop TLS operand mismatch: {name}')
