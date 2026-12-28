@@ -31,6 +31,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, fixed, frame, read_va, relative_relocations, rip_target, text
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-simulate-panic-height-115'
 
@@ -104,7 +123,7 @@ def location_refs(data):
         i = m.start()
         if i + 7 > len(code) or (code[i + 2] & 0xc7) != 0x05:
             continue
-        if base + i + 7 + struct.unpack_from('<i', code, i + 3)[0] == LOCATION:
+        if base + i + 7 + _unpack_from_strict('<i', code, i + 3)[0] == LOCATION:
             out.append(base + i)
     return out
 
