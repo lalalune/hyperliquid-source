@@ -53,7 +53,7 @@ def reasons(img, patches=None):
 
 
 def texts():
-    rows = (PACKETS / "RE-012-i11361-simulation-errors" / "halt-vectors.tsv").read_text().splitlines()[1:]
+    rows = (PACKETS / "RE-012-i11361-simulation-errors" / "halt-vectors.tsv").read_text(encoding="utf-8").splitlines()[1:]
     return {(int(r[0]), int(r[1])): r[3] for r in (row.split("\t") for row in rows)}
 
 
@@ -178,7 +178,7 @@ def main():
         require(not same(), f"control {label}")
         lines.append(f"control {label}: vectors differ")
     head = "\t".join(("opcode", "name", "offset", "length", "gas", "status"))
-    (HERE / "vectors.tsv").write_text("\n".join([head] + ["\t".join(map(str, r)) for r in rows]) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join([head] + ["\t".join(map(str, r)) for r in rows]) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
