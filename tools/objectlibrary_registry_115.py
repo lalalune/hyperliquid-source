@@ -214,6 +214,8 @@ class UnorderedMap:
         hash, then key length, then memcmp; on a miss allocate a
         0x48-byte node, rehash if the policy demands, link it and
         return its value vector."""
+        if _field(self, "destroyed"):  # dispose() destroyed the map
+            raise ValueError("registry map is destroyed")
         h = _hash_bytes(key.encode())
         b = h % _field(self, "bucket_count")
         node = _field(self, "buckets")[b]
