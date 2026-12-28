@@ -25,7 +25,7 @@ LABEL = "core::mem::drop::<alloc::boxed::Box<model::BlockOverrides>>"
 
 
 def compile_model(mode=None):
-    src = SOURCE.read_text()
+    src = SOURCE.read_text(encoding="utf-8")
     token = "pub fn entry() {"
     require(src.count(token) == 1, "entry point")
     src = src.replace(token, token+"\n"+ROOT)
@@ -36,7 +36,7 @@ def compile_model(mode=None):
     wanted = {LABEL: DROP, "core::ptr::drop_in_place::"+c.SYMS[BOX]: BOX, c.SYMS[TREE]: TREE}
     funcs = {}
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        (Path(tmp) / "app.rs").write_text(src)
+        (Path(tmp) / "app.rs").write_text(src, encoding="utf-8")
         subprocess.run(args, cwd=tmp, check=True)
         for path in sorted(Path(tmp).glob("*.rcgu.o")):
             obj = unwind.Object(path.read_bytes())
