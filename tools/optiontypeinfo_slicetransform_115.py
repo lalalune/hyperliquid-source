@@ -46,9 +46,9 @@ def _is_null_qword(value):
 def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & mask
+    if type(value) is not int or not 0 <= value <= mask:
+        raise ValueError("%s must be an exact integer in native width" % name)
+    return value
 
 
 def _bytes(value, name):
