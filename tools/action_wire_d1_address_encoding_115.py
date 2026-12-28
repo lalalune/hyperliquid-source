@@ -5,6 +5,26 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -126,7 +146,7 @@ def extract(data, *, expected_digest=TARGET_SHA256):
 
     instruction_evidence = {}
     for va, witness in TEXT_WITNESSES.items():
-        raw = read_at(data, text, va, len(bytes.fromhex(witness)))
+        raw = read_at(data, text, va, len(_fromhex_strict(witness)))
         require(raw.hex() == witness, f'instruction witness mismatch at {va:#x}: {raw.hex()}')
         instruction_evidence[hex(va)] = raw.hex()
     literal_evidence = {}
