@@ -151,6 +151,12 @@ def _module_nodes(body):
         elif isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
             yield from _module_nodes(node.body)
             yield from _module_nodes(node.orelse)
+        elif isinstance(node, ast.Match):
+            # Definitions in a match case body are module namespace too;
+            # without this a test function defined there was invisible to
+            # classification and routed to discovery, which finds nothing.
+            for case in node.cases:
+                yield from _module_nodes(case.body)
 
 
 def _assigned_names(node):
