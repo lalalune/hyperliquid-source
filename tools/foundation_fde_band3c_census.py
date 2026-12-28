@@ -9,6 +9,31 @@ import shutil
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -296,14 +321,14 @@ def derive(target):
             raise AssertionError('FDE %x CIE pointer does not name CIE %x' %
                                  (fde['fde'], fde['cie']))
         evidence_rows.append({
-            'fde_va': hex(fde['fde']), 'cie_va': hex(fde['cie']),
-            'start': hex(start), 'end': hex(end), 'body_size': len(body),
+            'fde_va': _hex_strict(fde['fde']), 'cie_va': _hex_strict(fde['cie']),
+            'start': _hex_strict(start), 'end': _hex_strict(end), 'body_size': len(body),
             'body_sha256': sha256(body), 'instruction_count': instruction_count,
             'decoded_bytes': decoded_bytes, 'fde_sha256': sha256(fde_raw),
             'cie_sha256': sha256(cie_raw),
         })
         raw_frame_lines.append('fde=%s cie=%s range=%s..%s bytes=%d fde_raw=%s' %
-                               (hex(fde['fde']), hex(fde['cie']), hex(start), hex(end),
+                               (_hex_strict(fde['fde']), _hex_strict(fde['cie']), _hex_strict(start), _hex_strict(end),
                                 len(fde_raw), fde_raw.hex()))
     smallest = min(evidence_rows, key=lambda row: (row['body_size'], int(row['start'], 16)))
     start, end = int(smallest['start'], 16), int(smallest['end'], 16)
@@ -317,8 +342,8 @@ def derive(target):
     evidence = {
         'packet': PACKET_NAME, 'target': 'node115', 'target_size': TARGET_SIZE,
         'target_sha256': target_sha, 'component_allocation': 'foundation',
-        'band': {'start': hex(BAND_START), 'end': hex(BAND_END), 'rule': 'FDE start in half-open band'},
-        'text': {'address': hex(text['address']), 'offset': hex(text['offset']), 'size': hex(text['size'])},
+        'band': {'start': _hex_strict(BAND_START), 'end': _hex_strict(BAND_END), 'rule': 'FDE start in half-open band'},
+        'text': {'address': _hex_strict(text['address']), 'offset': _hex_strict(text['offset']), 'size': _hex_strict(text['size'])},
         'fde_count': len(evidence_rows), 'fdes': evidence_rows,
         'smallest': {'start': smallest['start'], 'end': smallest['end'],
                      'body_size': smallest['body_size'], 'body_sha256': smallest['body_sha256'],
@@ -519,12 +544,12 @@ def main():
         evidence, frames, window, tools = derive(args.target)
         write_packet(Path(args.packet), evidence, frames, window, tools)
         print('wrote fdes=%d band=%s..%s smallest=%s..%s' %
-              (evidence['fde_count'], hex(BAND_START), hex(BAND_END),
+              (evidence['fde_count'], _hex_strict(BAND_START), _hex_strict(BAND_END),
                evidence['smallest']['start'], evidence['smallest']['end']))
     else:
         evidence = verify(args.packet, args.target)
         print('verified fdes=%d band=%s..%s smallest=%s..%s' %
-              (evidence['fde_count'], hex(BAND_START), hex(BAND_END),
+              (evidence['fde_count'], _hex_strict(BAND_START), _hex_strict(BAND_END),
                evidence['smallest']['start'], evidence['smallest']['end']))
 
 
