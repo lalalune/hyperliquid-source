@@ -74,6 +74,8 @@ class P01EthersPubkeyAddress(unittest.TestCase):
             self.assertFalse(compare(bytes(bad), tgt, r["relocations"])["relocation_qualified"], i)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11390-p01-ethers-pubkey-address/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'pack.py', 'windows.json'])
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(sha256((HERE / name).read_bytes()).hexdigest(), digest, name)
