@@ -356,6 +356,8 @@ class Histogram:
         """
         if type(self) is not Histogram:
             raise ValueError("merge target must be an exact Histogram")
+        if other is self:
+            raise ValueError("histogram cannot merge into itself")
         if type(other) is not Histogram:
             # The name-mismatch arm still returns False, but a
             # duck-typed/subclass spelling that merely answers
