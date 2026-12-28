@@ -34,11 +34,11 @@ def routes(t):
 
 def build(root, control=False):
     root.mkdir()
-    up = (HERE/'up.rs').read_text()
+    up = (HERE/'up.rs').read_text(encoding="utf-8")
     if control:
         require(up.count('#[inline]') == 1, 'control marker')
         up = up.replace('#[inline]', '')
-    (root/'up.rs').write_text(up)
+    (root/'up.rs').write_text(up, encoding="utf-8")
     (root/'scan.rs').write_bytes((HERE/'scan.rs').read_bytes())
     subprocess.run([*RUST,'--crate-type=rlib','-Cembed-bitcode=yes','up.rs'],cwd=root,check=True)
     subprocess.run([*RUST,'-Crelocation-model=pie','--crate-type=staticlib','--extern','up=libup.rlib',
