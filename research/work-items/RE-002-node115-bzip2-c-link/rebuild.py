@@ -124,7 +124,7 @@ def link(lld, tmp, paths, fixed, incs, crc):
                      f".code {START:#x} : {{ *(.text.*) }}",
                      f".data {crc:#x} : {{ *(.data.BZ2_crc32Table) *(.data.BZ2_rNums) }}",
                      "/DISCARD/ : { *(.eh_frame*) *(.rodata*) *(.comment) }", "}"])
-    script.write_text("\n".join(commands) + "\n")
+    script.write_text("\n".join(commands) + "\n", encoding="utf-8")
     dst = tmp / "lib.elf"
     subprocess.run([lld, "-flavor", "gnu", "-pie", "--gc-sections", "-e", ENTRY[0],
                     *["-u" + name for name in ENTRY], "-T", script, *paths, "-o", dst], check=True)
