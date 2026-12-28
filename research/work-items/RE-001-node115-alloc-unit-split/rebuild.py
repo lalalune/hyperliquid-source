@@ -22,7 +22,7 @@ spec = importlib.util.spec_from_file_location("l1map_ops_rebuild", HERE.parent /
 ops = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ops)
 rows = ops.rows
-JOBS = [j["name"] for j in json.loads((HERE / "jobs.json").read_text())]
+JOBS = [j["name"] for j in json.loads((HERE / "jobs.json").read_text(encoding="utf-8"))]
 CRATE = re.compile(r"Cs[0-9A-Za-z]+_(?=(%s)(?![0-9A-Za-z_]))" % "|".join("%d%s" % (len(j), j) for j in JOBS))
 FAMILIES = ("median3_rec", "choose_pivot", "driftsort_main", "spec_from_iter", "from_iter", "bulk_push", "clone_subtree", "drop_in_place", "dying_next", "insert_recursing",
             "driftsort_main", "insertion_sort_shift_left", "clone", "drop", "next")
