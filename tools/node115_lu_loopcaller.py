@@ -88,6 +88,38 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1172,7 +1204,7 @@ def _objdump_range(lo, hi):
         raise ValueError("objdump failed on %#x..%#x: %s" % (lo, hi, exc))
     if result.returncode != 0:
         raise ValueError("objdump failed on %#x..%#x" % (lo, hi))
-    return [l for l in result.stdout.splitlines()
+    return [l for l in _splitlines_strict(result.stdout)
             if re.match(r"^\s*[0-9a-f]+:\t", l)]
 
 
@@ -1192,10 +1224,10 @@ def objdump_lines(lo, hi):
     _range_pair(lo, hi, "objdump range")
     for name, start, stop, _strict in EXCERPTS:
         if (start, stop) == (lo, hi):
-            lines = _decode_text(
+            lines = _splitlines_strict(_decode_text(
                 _read_file(_packet() / (name + ".objdump.txt"),
                            "objdump exhibit"),
-                "objdump exhibit").splitlines()
+                "objdump exhibit"))
             claimed = _hex_bytes(
                 _read_file(_packet() / (name + ".hex"), "hex exhibit"),
                 name + ".hex")
@@ -1216,7 +1248,7 @@ def strict_count(objdump_path):
     exhibit range or its hex bytes."""
     text = _decode_text(
         _read_file(objdump_path, "objdump exhibit"), "objdump exhibit")
-    lines = text.splitlines()
+    lines = _splitlines_strict(text)
     if not lines:
         raise ValueError("objdump exhibit is empty")
     first = None
@@ -1263,7 +1295,7 @@ def check_excerpts(data=None):
             _read_file(_packet() / (name + ".objdump.txt"),
                        "objdump exhibit"),
             "objdump exhibit")
-        _require(lines == stored.splitlines(),
+        _require(lines == _splitlines_strict(stored),
                  "%s: objdump lines != %s.objdump.txt" % (name, name))
         regen = "\n".join(_objdump_range(start, stop)) + "\n"
         _require(stored == regen,
