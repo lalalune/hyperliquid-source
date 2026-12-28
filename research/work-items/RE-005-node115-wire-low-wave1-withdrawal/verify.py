@@ -33,13 +33,13 @@ def check_row(node, row, blob):
 
 
 def verify():
-    record = json.loads((HERE / 'records.json').read_text())
+    record = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     V.require(record['target_sha256'] == V.SHA, 'artifact')
     node = V.Image(ROOT / 'artifacts/node/115/hl-node', True)
     blob = (ROOT / BASE / 'placed.bin').read_bytes()
-    old = json.loads((ROOT / BASE / 'comparison.json').read_text())
+    old = json.loads((ROOT / BASE / 'comparison.json').read_text(encoding="utf-8"))
     by_start = {r['start']: r for r in old['records']}
-    active = json.loads((ROOT / 'research/byte-windows/fp-action-wire.json').read_text())['windows']
+    active = json.loads((ROOT / 'research/byte-windows/fp-action-wire.json').read_text(encoding="utf-8"))['windows']
     ids = {w['id']: w for w in active}
     fields = 0
     for row in record['records']:
