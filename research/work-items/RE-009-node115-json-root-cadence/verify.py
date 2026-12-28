@@ -29,7 +29,7 @@ def main():
     entries = (0x400CEC0, 0x3EFB050, 0x3C2E860, 0x5A07EC0)
     bounds = [(entry, indexed[entry]) for entry in entries]
     windows = {}
-    for line in (PACKET / "windows.txt").read_text().splitlines():
+    for line in (PACKET / "windows.txt").read_text(encoding="utf-8").splitlines():
         address, encoding, _ = line.split("\t", maxsplit=2)
         address = int(address, 16)
         raw = bytes.fromhex(encoding)
