@@ -12,6 +12,17 @@ Provides:
 
 Static parsing only; the captured node binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 from collections import Counter
 import hashlib
@@ -25,7 +36,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as uc  # noqa: E402
 
 VALID_RESULTS = ("equal", "padding", "call-site-ranges", "cfa-and-table")
-RANK = {name: i for i, name in enumerate(VALID_RESULTS)}
+RANK = strict_dict_comp(((name), (i)) for i, name in (enumerate(VALID_RESULTS)))
 HEX16 = re.compile(r"^[0-9a-f]{16}$")
 
 BULK_RESULTS = "research/work-items/RE-002-node115-unwind-comparison/results.tsv"
@@ -102,10 +113,10 @@ def compiled_frame(row):
     fde, blob = bytes.fromhex(row["fde"]), bytes.fromhex(row["cie"])
     cie = uc.parse_cie(blob, 0, 8, len(blob), 0, 0)
     blank, field = uc.blank_personality(blob, cie["augmentation"])
-    names = {at: name for at, _, name, _ in row["cie_relocations"]}
+    names = strict_dict_comp(((at), (name)) for at, _, name, _ in (row["cie_relocations"]))
     lsda = None
     if row["lsda"] is not None:
-        types = {at: uc.plain(name) for at, _, name, _ in row["lsda_relocations"]}
+        types = strict_dict_comp(((at), (uc.plain(name))) for at, _, name, _ in (row["lsda_relocations"]))
         table = bytes.fromhex(row["lsda"])
         lsda = uc.parse_lsda(table, 0, len(table), lambda at, raw: types.get(at))
     return uc.record(None, int.from_bytes(fde[12:16], "little"), uc.strip_lsda(fde[16:], cie["lsda_encoding"]),
