@@ -64,6 +64,17 @@ Usage:
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -165,7 +176,7 @@ def read(data: bytes, va: int, size: int) -> bytes:
 
 
 def relocations(data: bytes) -> dict:
-    secs = {s["name"]: s for s in sections(data)}
+    secs = strict_dict_comp(((s["name"]), (s)) for s in (sections(data)))
     mapping: dict[int, dict] = {}
     counts = {"relative": 0, "glob_dat": 0, "jump_slot": 0, "total": 0}
     for name in (".rela.dyn", ".rela.plt"):
@@ -189,9 +200,8 @@ def relocations(data: bytes) -> dict:
 
 def body_map(data: bytes) -> dict[int, dict]:
     _, rows, _ = fde_extents(data)
-    return {f["start"]: {"start": f["start"], "end": f["end"],
-                         "bytes": f["end"] - f["start"]}
-            for f in rows if f["end"] > f["start"]}
+    return strict_dict_comp(((f["start"]), ({"start": f["start"], "end": f["end"],
+                         "bytes": f["end"] - f["start"]})) for f in (rows) if (f["end"] > f["start"]))
 
 
 def cell(rel: dict, data: bytes, va: int) -> tuple[str, int]:
@@ -499,7 +509,7 @@ def objdump(start: int, size: int) -> bytes:
 
 
 def export_bodies(records: dict) -> dict[str, tuple[int, int]]:
-    fmap = {f["field"]: f for f in records["raw_waker_vtable"]["fields"]}
+    fmap = strict_dict_comp(((f["field"]), (f)) for f in (records["raw_waker_vtable"]["fields"]))
     out = {
         "clone": (CLONE, fmap["clone"]["body_bytes"]),
         "wake_forwarder": (WAKE_FWD, fmap["wake"]["body_bytes"]),
