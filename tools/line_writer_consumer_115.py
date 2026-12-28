@@ -262,10 +262,12 @@ def frame_of(fdes):
     starts = [_exact_field(f, 'start') for f in ordered]
 
     def frame(va):
-        i = bisect.bisect_right(starts, va) - 1
-        if i < 0 or not starts[i] <= va < _exact_field(ordered[i], 'end'):
-            raise ValueError(f'{va:#x} has no FDE')
-        return starts[i], _exact_field(ordered[i], 'end')
+        hits = {(starts[k], _exact_field(ordered[k], 'end'))
+                for k in range(len(ordered))
+                if starts[k] <= va < _exact_field(ordered[k], 'end')}
+        if len(hits) != 1:
+            raise ValueError(f'{va:#x} has no unique FDE')
+        return next(iter(hits))
     return frame
 
 
