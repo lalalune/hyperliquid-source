@@ -5,8 +5,8 @@ Prints one line per measure and writes delta.json with --write; the default mode
 committed delta.json byte for byte. Standard library only; reads committed files only."""
 import json, pathlib, sys
 HERE = pathlib.Path(__file__).resolve().parent
-S2 = json.loads((HERE.parent / "RE-001-node115-fde-residual-ledger" / "summary.json").read_text())
-S3 = json.loads((HERE / "summary.json").read_text())
+S2 = json.loads((HERE.parent / "RE-001-node115-fde-residual-ledger" / "summary.json").read_text(encoding="utf-8"))
+S3 = json.loads((HERE / "summary.json").read_text(encoding="utf-8"))
 
 
 def pair(a, b):
