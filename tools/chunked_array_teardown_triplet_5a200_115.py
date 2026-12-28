@@ -125,6 +125,7 @@ def owner_sequence_teardown(holders):
         raise ValueError(
             "holders must be an exact dict keyed by routine address")
     ops = []
+    seen_holders = set()
     for routine in OWNER_SEQUENCE:
         # A missing routine (or a non-mapping holders) crashed
         # raw with KeyError/TypeError/IndexError instead of refusing.
@@ -133,6 +134,10 @@ def owner_sequence_teardown(holders):
         except (KeyError, TypeError, IndexError):
             raise ValueError(
                 "holders is missing routine %#x" % routine)
+        if type(holder) is dict:
+            if id(holder) in seen_holders:
+                raise ValueError("holder aliases another routine")
+            seen_holders.add(id(holder))
         ops.extend(chunked_array_teardown(holder,
                                            ROUTINES[routine]))
     return ops
