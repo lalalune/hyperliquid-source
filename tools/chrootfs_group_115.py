@@ -88,11 +88,14 @@ class OptionGroup:
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
-        return len(_name(_field(self, "name")).encode()) > SSO_LIMIT
+        # SSO limit is the pinned 15 chars: a rebound SSO_LIMIT
+        # must not reclassify a heap name as inline (or vice versa).
+        return len(_name(_field(self, "name")).encode()) > 15
 
     @property
     def element_bytes(self) -> int:
-        return ELEMENT_SIZE
+        # Pinned 0x30-byte record, not a rebound ELEMENT_SIZE.
+        return 0x30
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return (f"OptionGroup(name={_name(_field(self, 'name'))!r}, "
@@ -151,7 +154,7 @@ class GroupVector:
 
     @property
     def byte_size(self) -> int:
-        return self.size * ELEMENT_SIZE
+        return self.size * 0x30
 
     def register(self, name: str, base_offset: int, map_addr: int,
                  map_entries: int | None) -> OptionGroup:
