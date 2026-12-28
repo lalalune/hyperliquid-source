@@ -9,7 +9,12 @@ sys.modules.setdefault("unwind_compare_115", stub)
 import unwind_registry as mod
 
 class Target:
-    fdes = {0x1000: {"lsda": None}}
+    def __init__(self):
+        # Per-instance: a class-level dict is shared by every Target,
+        # so a consumer mutating one target's fdes (e.g. popping an
+        # entry while importing) would leave later targets empty and
+        # the exclude assertions below would pass vacuously.
+        self.fdes = {0x1000: {"lsda": None}}
     def frame(self, va):
         return {"cfa": b"abcd", "lsda": None}
 
