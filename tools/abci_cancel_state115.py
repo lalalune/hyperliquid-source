@@ -12,6 +12,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -737,7 +757,7 @@ def collect(data):
 
     window_rows = []
     for label, va, hx in WINDOWS:
-        want = bytes.fromhex(hx)
+        want = _fromhex_strict(hx)
         raw = read_va(data, secs, va, len(want))
         exact_window(raw, want)
         scope = evidence_scope(va, len(raw))
@@ -747,7 +767,7 @@ def collect(data):
     def transfers(spec):
         rows = []
         for label, va, hx, target in spec:
-            want = bytes.fromhex(hx)
+            want = _fromhex_strict(hx)
             raw = read_va(data, secs, va, len(want))
             validate_transfer(va, raw, want, target)
             scope = evidence_scope(va, len(raw))
