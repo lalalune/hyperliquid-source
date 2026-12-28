@@ -131,8 +131,12 @@ def match_linear(node, query):
     + 0x08 field equals the node's key record."""
     _need(query, LinearQuery, "linear query")
     entry = _attr(query, "head", "linear query")
+    seen_entries = set()
     while not _is_null_qword(entry):
         _need(entry, ChainEntry, "chain entry")
+        if id(entry) in seen_entries:
+            raise ValueError("query chain revisits an entry")
+        seen_entries.add(id(entry))
         if _attr(entry, "key", "chain entry") is node:
             return True
         entry = _attr(entry, "nxt", "chain entry")
@@ -171,6 +175,7 @@ def match_hash(node, query):
         raise ValueError(
             "bucket wrapper with null head would fault reading its key")
     _need(cur, ChainEntry, "chain entry")
+    seen_entries = {id(cur)}
     if _attr(cur, "key", "chain entry") is node:
         return not _is_null_qword(_attr(slot, "head", "bucket"))
     while True:
@@ -178,6 +183,9 @@ def match_hash(node, query):
         if _is_null_qword(nxt):
             return False
         _need(nxt, ChainEntry, "chain entry")
+        if id(nxt) in seen_entries:
+            raise ValueError("query chain revisits an entry")
+        seen_entries.add(id(nxt))
         nxt_key = _need(_attr(nxt, "key", "chain entry"), KeyRecord, "chain entry key")
         if _qword(_attr(nxt_key, "key_id", "chain entry key"), "key_id") % divisor != bucket:
             return False
