@@ -160,6 +160,7 @@ def run(first_object, second_object, third_value, fourth_struct,
 
     node = _null_to_none(fourth_struct.head)
     torn_down = set()
+    first_error = None
     while node is not None:
         # Dispose may swap the link/strings, so the shape it
         # hands back is re-checked before it is walked/disposed.
@@ -172,10 +173,22 @@ def run(first_object, second_object, third_value, fourth_struct,
             raise ModelError("cycle in chain")
         torn_down.add(id(node))
         argument = node.field18
-        dispose(argument)
-        trace.append(("dispose", argument))
-        # 0x5d4dc45 reads the link after dispose, before either delete.
+        # Snapshot the link before dispose so a raising dispose
+        # cannot strand the rest of the chain: on success the
+        # post-dispose link read below still wins (0x5d4dc45).
         next_node = node.next_node
+        try:
+            dispose(argument)
+        except Exception as exc:
+            # Record and keep tearing down: this node's strings,
+            # every later node, and the struct reset still run, so
+            # nothing leaks and a retry cannot re-dispose the
+            # prefix. The error re-raises after the reset.
+            if first_error is None:
+                first_error = exc
+        else:
+            trace.append(("dispose", argument))
+            next_node = node.next_node
         _exact_shape(node.string40, ChainString, "string")
         _exact_shape(node.string20, ChainString, "string")
         node.string40.dispose(trace)
@@ -189,6 +202,8 @@ def run(first_object, second_object, third_value, fourth_struct,
     fourth_struct.field20 = INLINE
     fourth_struct.field28 = 0
     trace.append(("reset", fourth_struct))
+    if first_error is not None:
+        raise first_error
 
     produced = produce(second_object)
     trace.append(("produce", second_object))
