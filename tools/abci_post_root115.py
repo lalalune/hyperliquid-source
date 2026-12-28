@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Extract one node-115 ABCI post-block result path from authenticated ELF bytes."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -587,7 +598,7 @@ def collect_relocations(data, secs, wanted):
     sec = unique_section(secs, '.rela.dyn')
     if sec['type'] != 4 or sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('malformed .rela.dyn')
-    found = {slot: [] for slot in wanted}
+    found = strict_dict_comp(((slot), ([])) for slot in (wanted))
     for pos in range(sec['offset'], sec['offset'] + sec['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, pos)
         if slot in found:
