@@ -70,6 +70,10 @@ def evaluate(m,cursor,count,values):
     return [m.load(engine.BUFFER+8*i,8) for i in range(9)] if flag else [0]
 
 def own_expected(cursor,count,values):
+    # native_projection requires exact qword cursor/count and three raw u8 values;
+    # the expected-value helper must refuse the same out-of-cut spellings instead
+    # of returning negative cursor/count words or a wrong-length probe tuple.
+    if type(cursor)is not int or type(count)is not int or type(values)not in(list,tuple) or len(values)!=3 or any(type(v)is not int or not 0<=v<256 for v in values) or cursor<0 or count<0:raise ValueError('own_expected requires exact int cursor/count and three raw u8 values')
     if cursor==0 or cursor>engine.MASK-3 or count>engine.MASK-3:return [0]
     bits=[int.from_bytes(struct.pack('<d',value),'little') for value in values]
     return [1,cursor+3,count+3,0,0,*bits,0]
