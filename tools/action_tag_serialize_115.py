@@ -91,6 +91,13 @@ SPEC = dict(enum='Action', tag='type', niche_base=0x86, dataful='VoteGlobal')
 def wire_name(spec, rust):
     if type(spec) is not dict or type(rust) is not str:
         raise ValueError('wire name requires exact dict spec and str rust')
+    if (not rust or not rust[0].isascii() or not rust[0].isalpha()
+            or not all(c.isascii() and (c.isalnum() or c == '_')
+                       for c in rust)):
+        # A variant name is an ASCII Rust identifier: '' crashed
+        # raw at rust[0] and '9Lives' emitted a wire name no
+        # camelCase rename can produce.
+        raise ValueError('wire name requires an ASCII identifier variant')
     if rust in spec['renames']:
         return spec['renames'][rust]
     if rust in spec['suffix_action']:
