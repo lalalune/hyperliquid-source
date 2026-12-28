@@ -248,6 +248,8 @@ def pattern(size, seed):
 
 
 def get64(blob, at):
+    if type(blob) is not bytes or type(at) is not int or not 0 <= at <= len(blob) - 8:
+        raise ValueError("get64 requires exact bytes and an in-range exact int offset")
     return struct.unpack_from("<Q", blob, at)[0]
 
 
