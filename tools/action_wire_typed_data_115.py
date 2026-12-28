@@ -672,7 +672,11 @@ def find_functions(data):
             tgt = text['address'] + i + 7 + struct.unpack_from('<i', t, i + 3)[0]
             if tgt in PIECES_SLOTS:
                 va = text['address'] + i
-                r = rows[bisect.bisect_right(starts, va) - 1]
+                _owner_index = bisect.bisect_right(starts, va) - 1
+                if _owner_index < 0:
+                    raise ValueError(
+                        "bisect_right owner index is negative: site is before the first FDE start")
+                r = rows[_owner_index]
                 found.setdefault(r['start'], (r['end'], tgt, va))
     return sorted((s, e, slot, site) for s, (e, slot, site) in found.items())
 
