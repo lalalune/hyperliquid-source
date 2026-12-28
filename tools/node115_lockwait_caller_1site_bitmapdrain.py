@@ -545,7 +545,7 @@ def main():
           str(tgt.get(0x63BF680, 0)))
     check("lock-wait site is 0x6362f25",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63bf680" in l) == [0x6362F25])
+                 if (re.search(r"(?<![A-Za-z0-9_])63bf680(?![0-9a-fA-F])", l) is not None)) == [0x6362F25])
     check("resolver 0x6365150 called 0 times", tgt.get(0x6365150, 0) == 0,
           str(tgt.get(0x6365150, 0)))
     check("stack_chk_fail plt call 0",
@@ -557,7 +557,7 @@ def main():
           len({re.search(r"\tcall\s+([0-9a-f]+)", l).group(1)
                for l in plt_calls}) == 3)
     check("0x63f0960 is an internal .text call, NOT a PLT stub",
-          not any("63f0960" in l and "@plt" in l for l in calls))
+          not any((re.search(r"(?<![A-Za-z0-9_])63f0960(?![0-9a-fA-F])", l) is not None) and "@plt" in l for l in calls))
     for _w, _a in (("#314", 0x63495B0), ("#315", 0x6353A70),
                   ("#316", 0x6355900), ("#317", 0x63577F0),
                   ("#318", 0x635A7A0), ("#319", 0x635C6D0),
@@ -607,29 +607,29 @@ def main():
            0x6362F18, 0x6362F22, 0x6362F38, 0x6362F4C, 0x6362F54],
           str(sorted(jump_target(l) for l in jmps)))
     check("endbr64 count 1",
-          sum(1 for l in lines if "endbr64" in l) == 1)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", l) is not None)) == 1)
     check("entry is endbr64 at 0x6362910",
-          "endbr64" in by_addr[START])
+          (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", by_addr[START]) is not None))
     check("canary absent: 0 fs:0x28 lines",
-          [l for l in lines if "%fs:0x28" in l] == [])
+          [l for l in lines if (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", l) is not None)] == [])
     check("no TLS flag fs:0x330 anywhere",
-          not any("%fs:0x330" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])%fs:0x330(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no size-table lea 0x6727a00 anywhere",
-          not any("6727a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no byte-table lea 0x67277c0 anywhere",
-          not any("67277c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no fallback-table lea 0x6728140 anywhere",
           not any("6728140" in l for l in lines))
     check("no node-table lea 0x65096c0 anywhere",
-          not any("65096c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no lu-miss .bss 0x6511a00 anywhere",
-          not any("6511a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no shr $0x1c anywhere (no 10-bit tag extract)",
           not any("shr" in l and "$0x1c" in l for l in lines))
     check("bss table lea 0x6711b40 at 0x636292b",
-          "lea" in by_addr[0x636292B] and "6711b40" in by_addr[0x636292B])
+          "lea" in by_addr[0x636292B] and (re.search(r"(?<![A-Za-z0-9_])6711b40(?![0-9a-fA-F])", by_addr[0x636292B]) is not None))
     check("bss lea 0x650969c at 0x6362948",
-          "lea" in by_addr[0x6362948] and "650969c" in by_addr[0x6362948])
+          "lea" in by_addr[0x6362948] and (re.search(r"(?<![A-Za-z0-9_])650969c(?![0-9a-fA-F])", by_addr[0x6362948]) is not None))
     check("bss lea 0x6511780 at 0x63629c2",
           "lea" in by_addr[0x63629C2] and "6511780" in by_addr[0x63629C2])
     check("no prefetch instructions",
@@ -655,13 +655,13 @@ def main():
           "mov" in by_addr[0x6362CF1]
           and "0x40(%r15,%r14,8)" in by_addr[0x6362CF1])
     check("memset call at 0x6362f05",
-          "call" in by_addr[0x6362F05] and "63f0a90" in by_addr[0x6362F05])
+          "call" in by_addr[0x6362F05] and (re.search(r"(?<![A-Za-z0-9_])63f0a90(?![0-9a-fA-F])", by_addr[0x6362F05]) is not None))
     check("node-fetcher call at 0x6362a3a",
-          "call" in by_addr[0x6362A3A] and "63606d0" in by_addr[0x6362A3A])
+          "call" in by_addr[0x6362A3A] and (re.search(r"(?<![A-Za-z0-9_])63606d0(?![0-9a-fA-F])", by_addr[0x6362A3A]) is not None))
     check("last-ref drop call at 0x6362f78",
-          "call" in by_addr[0x6362F78] and "6360ed0" in by_addr[0x6362F78])
+          "call" in by_addr[0x6362F78] and (re.search(r"(?<![A-Za-z0-9_])6360ed0(?![0-9a-fA-F])", by_addr[0x6362F78]) is not None))
     check("cleanup call at 0x6362f5f",
-          "call" in by_addr[0x6362F5F] and "635f340" in by_addr[0x6362F5F])
+          "call" in by_addr[0x6362F5F] and (re.search(r"(?<![A-Za-z0-9_])635f340(?![0-9a-fA-F])", by_addr[0x6362F5F]) is not None))
     check("output index init xor r13d at 0x63629e0",
           "xor" in by_addr[0x63629E0] and "%r13d,%r13d" in by_addr[0x63629E0])
     check("exit value mov r15 rax at 0x6362e6b",
@@ -1303,7 +1303,7 @@ def main():
     check("address 0x6711b40 inside .bss",
           bss[3] <= 0x6711B40 < bss[3] + bss[5])
     check("no 0x65096c0 referenced (no node table in this window)",
-          not any("65096c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     txt = secmap[".text"]
     check("window inside .text",
           txt[3] <= START and END <= txt[3] + txt[5])
