@@ -171,7 +171,7 @@ def insert(holder, producer, resolver, consumer, events):
     result &= 0xFF
     if result == 0:
         component = _field(holder, "component")
-        if type(component) is not str:
+        if type(component) is not str or any(0xD800 <= ord(c) <= 0xDFFF for c in component):
             raise ValueError("component must be an exact string")
         events.append(("log", LOG_FILE, LOG_FORMAT,
                        component, r13, length))
