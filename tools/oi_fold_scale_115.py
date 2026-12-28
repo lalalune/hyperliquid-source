@@ -1037,7 +1037,8 @@ class Machine:
                             self.of = bool(value & SIGN[width])
                         else:
                             self.of = False
-            self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
+            if count:  # masked count 0 is a no-op: destination and flags unchanged
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -1084,8 +1085,7 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
+            # masked count 0 is a no-op: destination and flags unchanged
         elif op == "cmpxchg":
             current = self.get(row.a, width)
             wanted = self.regs[RAX] & MASK[width]
