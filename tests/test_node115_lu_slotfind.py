@@ -53,7 +53,7 @@ def objdump(start, end):
     out = subprocess.run(
         ["objdump", "-d", f"--start-address={hex(start)}",
          f"--stop-address={hex(end)}", NODE],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, check=True).stdout
     return out
 
 
@@ -87,7 +87,7 @@ class SlotFindTests(unittest.TestCase):
     def test_fde_bounds(self):
         frames = subprocess.run(
             ["readelf", "--debug-dump=frames", NODE],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, check=True).stdout
         self.assertIn("pc=00000000063b0980..00000000063b15e9", frames)
         self.assertEqual(FDE_END - FDE_START, 3177)
 
