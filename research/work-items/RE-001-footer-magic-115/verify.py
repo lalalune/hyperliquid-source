@@ -56,7 +56,7 @@ def fresh_excerpt(start, end):
 
 
 # 1. Target digest.
-artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text())
+artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text(encoding="utf-8"))
 want = next(f["sha256"] for f in artifacts["files"]
             if f["path"] == "artifacts/node/115/hl-node")
 data = BIN.read_bytes()
@@ -64,20 +64,20 @@ if sha256(data).hexdigest() != want:
     fail("binary digest mismatch")
 
 # 2. Manifest.
-for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
     digest, name = line.split("  ", 1)
     if sha256((HERE / name).read_bytes()).hexdigest() != digest:
         fail(f"manifest mismatch for {name}")
 
 # 3. Excerpt regeneration.
 for name, start, end, _ in EXCERPTS:
-    if fresh_excerpt(start, end) != (HERE / name).read_text():
+    if fresh_excerpt(start, end) != (HERE / name).read_text(encoding="utf-8"):
         fail(f"{name} does not regenerate byte-for-byte")
 
 # 4. Line bytes vs raw binary.
 for name, _, _, minimum in EXCERPTS:
     checked = 0
-    for line in (HERE / name).read_text().splitlines():
+    for line in (HERE / name).read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t|$)", line)
         if not m:
             continue
@@ -91,7 +91,7 @@ for name, _, _, minimum in EXCERPTS:
     print(f"lines checked in {name}: {checked}")
 
 # 5. Constant blocks.
-records = json.loads((HERE / "records.json").read_text())
+records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
 by_slot = {}
 for entry in records["constants"]:
     if entry["slot_va"] is not None:
@@ -112,7 +112,7 @@ for base in (0x97A0A0, 0x97BDF0):
 frames = subprocess.run(
     ["readelf", "--debug-dump=frames-interp", str(BIN)],
     capture_output=True, text=True, check=True).stdout
-for line in (HERE / "frames.txt").read_text().splitlines():
+for line in (HERE / "frames.txt").read_text(encoding="utf-8").splitlines():
     if line not in frames:
         fail(f"FDE not found: {line}")
 
@@ -132,7 +132,7 @@ if (counts["decode"]["direct_calls"],
 
 def tsv_sites(fname, ncols, key):
     rows = set()
-    for line in (HERE / fname).read_text().splitlines()[1:]:
+    for line in (HERE / fname).read_text(encoding="utf-8").splitlines()[1:]:
         parts = line.split("\t")
         rows.add(tuple(parts[:key]))
     return rows
@@ -140,7 +140,7 @@ def tsv_sites(fname, ncols, key):
 
 ref_rows = {(p[0], p[1], p[2]) for p in
             (line.split("\t") for line in
-             (HERE / "refs.tsv").read_text().splitlines()[1:])}
+             (HERE / "refs.tsv").read_text(encoding="utf-8").splitlines()[1:])}
 fresh_refs = {(va, kind, name)
               for va, kind, name in counts["refs"]["sites"]}
 if ref_rows != fresh_refs:
@@ -148,12 +148,12 @@ if ref_rows != fresh_refs:
 for tsv, key in (("callers.tsv", "build"),
                  ("decode_callers.tsv", "decode")):
     rows = {(line.split("\t")[0], line.split("\t")[1])
-            for line in (HERE / tsv).read_text().splitlines()[1:]}
+            for line in (HERE / tsv).read_text(encoding="utf-8").splitlines()[1:]}
     fresh = {(va, kind) for va, kind in counts[key]["sites"]}
     if rows != fresh:
         fail(f"{tsv} site list changed")
 stored_rows = {(line.split("\t")[0], line.split("\t")[1])
-               for line in (HERE / "stored.tsv").read_text().splitlines()[1:]}
+               for line in (HERE / "stored.tsv").read_text(encoding="utf-8").splitlines()[1:]}
 fresh_stored = {(name, off) for name, offs in counts["stored"].items()
                 for off in offs}
 if stored_rows != fresh_stored:
@@ -166,7 +166,7 @@ relocs = subprocess.run(
 for addr in SLOTS + ROUTINES:
     if format(addr, "x") in relocs:
         fail(f"relocation found for {hex(addr)}")
-if (HERE / "relocations.txt").read_text() != "":
+if (HERE / "relocations.txt").read_text(encoding="utf-8") != "":
     fail("relocations.txt is not empty")
 
 # 9. Semantic records only.
