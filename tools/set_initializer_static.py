@@ -42,6 +42,31 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -226,8 +251,8 @@ def slot_bindings(data):
     out = {}
     for name, slot in wanted.items():
         entry = rel[slot]
-        row = {'slot': hex(slot), 'type': entry['type'],
-               'addend': hex(entry['addend'])}
+        row = {'slot': _hex_strict(slot), 'type': entry['type'],
+               'addend': _hex_strict(entry['addend'])}
         if entry['type'] == 6:
             row['symbol'] = _dynsym_name(data, entry['symbol'])
         out[name] = row
@@ -240,17 +265,17 @@ def descriptor_template(data):
     for slot in DESCRIPTOR_SLOTS:
         off, raw = read(data, slot, 8)
         value = struct.unpack('<Q', raw)[0]
-        row = {'file_qword': hex(value)}
+        row = {'file_qword': _hex_strict(value)}
         if slot in rel:
             row['reloc_type'] = rel[slot]['type']
-            row['reloc_addend'] = hex(rel[slot]['addend'])
-        out[hex(slot)] = row
+            row['reloc_addend'] = _hex_strict(rel[slot]['addend'])
+        out[_hex_strict(slot)] = row
     for slot, addend in DESCRIPTOR_RELOCS.items():
-        row = out[hex(slot)]
-        if row.get('reloc_type') != 8 or row.get('reloc_addend') != hex(addend):
+        row = out[_hex_strict(slot)]
+        if row.get('reloc_type') != 8 or row.get('reloc_addend') != _hex_strict(addend):
             raise ValueError(f'descriptor reloc changed at {slot:#x}')
     for slot in (0x6495100, 0x6495108, 0x6495110):
-        if out[hex(slot)]['file_qword'] != '0x0':
+        if out[_hex_strict(slot)]['file_qword'] != '0x0':
             raise ValueError(f'descriptor template word changed at {slot:#x}')
     return out
 
@@ -263,7 +288,7 @@ def template_image(data):
     below = read(data, IMAGE_BASE - 24, 24)[1]
     if below.hex() != IMAGE_BELOW24:
         raise ValueError('template image bucket-area bytes changed')
-    located = sorted(hex(o) for o in rel
+    located = sorted(_hex_strict(o) for o in rel
                      if 0x450000 <= o < 0x450200)
     if located:
         raise ValueError('relocation appeared inside the template image')
@@ -276,9 +301,9 @@ def template_image(data):
     if read(data, PANIC_LITERAL, 28)[1] != b'Hash table capacity overflow':
         raise ValueError('capacity-overflow literal changed')
     return {
-        'base': hex(IMAGE_BASE),
+        'base': _hex_strict(IMAGE_BASE),
         'control32_hex': ctrl32.hex(),
-        'first_control_byte': hex(ctrl32[0]),
+        'first_control_byte': _hex_strict(ctrl32[0]),
         'bucket_area_below24_hex': below.hex(),
         'relocations_located_in_image_range': located,
         'binary_wide_addend_references': addend_refs,
@@ -311,10 +336,10 @@ def body_call_census(data):
     if tuple(hash_sites) != HASH_CALL_SITES:
         raise ValueError('initializer hash-call census changed')
     return {
-        'slot_calls': {hex(k): hex(v) for k, v in
+        'slot_calls': {_hex_strict(k): _hex_strict(v) for k, v in
                        sorted(slot_calls.items())},
         'memcpy_slot_called': False,
-        'hash_direct_call_sites': [hex(s) for s in hash_sites],
+        'hash_direct_call_sites': [_hex_strict(s) for s in hash_sites],
     }
 
 
@@ -340,7 +365,7 @@ def first_init_trace():
     bucket_bytes = (new_buckets * 24 + 15) & ~15
     ctrl_bytes = new_buckets + 16
     return {
-        'input': {'ctrl': hex(IMAGE_BASE), 'mask': mask,
+        'input': {'ctrl': _hex_strict(IMAGE_BASE), 'mask': mask,
                   'growth_left': 0, 'items': items,
                   'additional': additional},
         'needed': needed,
@@ -399,10 +424,10 @@ def analyze(data):
         for kind in ['fde', 'cie']:
             va = fdes[(a, b)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(data, va, n)[1].hex()}
-        return {'role': role, 'start': hex(a), 'end': hex(b),
-                'file_offset': hex(offset), 'bytes': b - a,
+        return {'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b),
+                'file_offset': _hex_strict(offset), 'bytes': b - a,
                 'sha256': digest, 'frames': records}
 
     owners = []
