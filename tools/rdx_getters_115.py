@@ -136,7 +136,12 @@ def getter_c(outer, out, obj):
 def getter_d(outer, out, obj, refresh):
     """Getter 0x5eeb6e0: *out = leaf560(obj); return 1. Outer ignored."""
     _exact_out(out)
-    out[0] = leaf560(obj, refresh)
+    result = leaf560(obj, refresh)
+    # Refresh ran inside the leaf and may have resized out:
+    # refuse a store target that is no longer the one-element
+    # list instead of crashing raw on the store.
+    _exact_out(out)
+    out[0] = result
     return 1
 
 
