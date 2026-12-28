@@ -119,11 +119,11 @@ def harness(dest, form):
     shutil.copytree(HARNESS / "wires", dest)
     for name, up in (("Cargo.toml", "../../../../"), ("jem/Cargo.toml", "../../../../../"), ("u/Cargo.toml", "../../../../../")):
         p = dest / name
-        p.write_text(p.read_text().replace(up, str(ROOT) + "/"))
+        p.write_text(p.read_text(encoding="utf-8").replace(up, str(ROOT) + "/"), encoding="utf-8")
     if FORMS[form] is None:
         return
     p = dest / "src/types.rs"
-    s = p.read_text()
+    s = p.read_text(encoding="utf-8")
     a = s.index("impl TryFrom<GroupingSerde> for Grouping")
     tail = "        Ok(Self(g))\n    } }\n"
     b = s.index(tail, a) + len(tail)
@@ -132,7 +132,7 @@ def harness(dest, form):
     body = FORMS[form].replace("ERR", ERR)
     new = "impl TryFrom<GroupingSerde> for Grouping { type Error = WireError;\n"
     new += "    fn try_from(g: GroupingSerde) -> Result<Self, WireError> {\n        " + body + "\n    } }\n"
-    p.write_text(s[:a] + new + s[b:])
+    p.write_text(s[:a] + new + s[b:], encoding="utf-8")
 
 
 def build(form="accepted-first"):
@@ -198,7 +198,7 @@ def check_operands(records):
 def generate():
     target, built = Target(), build()
     blob, offsets, records = bytearray(), {}, []
-    for spec in json.loads((PACKET / "specs.json").read_text()):
+    for spec in json.loads((PACKET / "specs.json").read_text(encoding="utf-8")):
         hits = [n for n in sorted(built) if all(p in n for p in spec["symbol"])]
         for text in spec["starts"]:
             va, why = int(text, 16), None
@@ -235,7 +235,7 @@ def generate():
     check_operands(records)
     doc = {"target_sha256": TARGET_SHA, "bodies_sha256": hashlib.sha256(blob).hexdigest(), "records": records}
     (PACKET / "bodies.bin").write_bytes(blob)
-    (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
 
 
 def verify(target, doc, blob):
@@ -300,7 +300,7 @@ def controls(target, doc, blob):
 
 def forms(target):
     """Build every grouping form and print the differing bytes of its readers at the grouping windows."""
-    spec = next(s for s in json.loads((PACKET / "specs.json").read_text()) if "Grouping" in s["label"])
+    spec = next(s for s in json.loads((PACKET / "specs.json").read_text(encoding="utf-8")) if "Grouping" in s["label"])
     for form in FORMS:
         built = build(form)
         for text in spec["starts"]:
@@ -321,7 +321,7 @@ def main():
     if args.generate:
         generate()
     target = Target()
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     blob = (PACKET / "bodies.bin").read_bytes()
     verify(target, doc, blob)
     recs = doc["records"]
