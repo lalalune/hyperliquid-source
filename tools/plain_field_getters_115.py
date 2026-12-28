@@ -42,14 +42,18 @@ def _exact(value, name="field"):
 
 
 def _u64(value):
-    # The getters load one qword: read it at 64-bit width.
-    return _exact(value) & MASK64
+    value = _exact(value)
+    if value < 0 or value > MASK64:
+        raise ValueError("field outside u64 range")
+    return value
 
 
 def _signed32(value):
     # movslq reads the low dword and sign-extends it: a raw
     # 0xffffffff is -1, and bits above the dword never participate.
-    value = _exact(value) & 0xFFFFFFFF
+    value = _exact(value)
+    if value < 0 or value > 0xFFFFFFFF:
+        raise ValueError("field outside dword range")
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
