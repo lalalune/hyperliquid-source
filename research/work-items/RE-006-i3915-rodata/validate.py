@@ -25,11 +25,11 @@ def main():
         pins = {name: digest((ROOT/name).read_bytes()) for name in (REPORT, PAYLOAD)}
         row = dict(schema_version=1, targets={"node115": dict(path=image, sha256=SHA)},
                    windows=[], data_windows=[], shards=[SHARD], evidence_sha256=pins)
-        (root/registry).write_text(json.dumps(row))
+        (root/registry).write_text(json.dumps(row), encoding="utf-8")
         result = load_coverage(root, registry, [{"id": "orderbook", "artifact": "node115"}])
         totals = result["data_totals"]["node115"]
         print("load_coverage", totals)
-        report = json.loads((root/REPORT).read_text())
+        report = json.loads((root/REPORT).read_text(encoding="utf-8"))
         metrics = report["metrics"]
         require(all(r["raw_equal"] and not r["relocation_bytes"] for r in result["data_windows"])
                 and metrics["objects"] == totals["windows"]
