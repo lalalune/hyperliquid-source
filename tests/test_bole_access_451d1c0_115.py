@@ -29,18 +29,40 @@ def node_bytes(start, end):
     raise ValueError(hex(start))
 
 
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if (name.startswith("/") or ".." in name.split("/")) and name not in external:
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class BoleAccess451d1c0(unittest.TestCase):
     def setUp(self):
         self.doc = json.loads((PACKET / "census.json").read_text())
         self.bodies = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        listed = {line.split("  ")[1]: line.split("  ")[0] for line in lines}
-        present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file()} - {"MANIFEST.sha256"}
-        self.assertEqual(set(listed), present)
-        for name, digest in listed.items():
-            self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
+        external = set()
+        entries = manifest_entries((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8"), external)
+        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries) - external, files)
+        self.assertEqual(set(entries) & external, external)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PACKET / name).resolve().read_bytes()).hexdigest(), digest, name)
         for name, digest in self.doc["inputs"].items():
             self.assertEqual(sha((PACKET / "harness" / name).read_bytes()), digest, name)
 
