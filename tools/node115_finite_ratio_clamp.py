@@ -346,6 +346,8 @@ def inspect_static(data):
 
 def positive_ratio(bits):
     """Exact rational magnitude of a finite binary64 encoding, using only integers."""
+    require(type(bits) is int and 0 <= bits < (1 << 64),
+            'expected binary64 bit pattern')
     magnitude = bits & ABS
     exponent, fraction = magnitude >> 52, magnitude & ((1 << 52) - 1)
     require(exponent != 0x7ff, 'nonfinite rational input')
