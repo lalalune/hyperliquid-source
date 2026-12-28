@@ -104,6 +104,10 @@ def assign_produced(dest, produced):
     _check(produced, "produced")
     frees = []
     if produced["heap"]:
+        if dest is produced and _data(dest) is not None:
+            # Self-move: the old-buffer free below would free the
+            # very buffer new_dest then takes ownership of.
+            raise ValueError("dest and produced must not alias on the move path")
         # Move path (routine: destination short-form + heap produced,
         # or destination heap + heap produced).
         if dest["heap"] and _data(dest) is not None:
