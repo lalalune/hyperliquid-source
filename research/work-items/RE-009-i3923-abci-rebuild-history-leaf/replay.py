@@ -64,8 +64,8 @@ def main():
     os.chdir(ROOT)
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     observed, listing=inspect(data)
-    assert observed==json.loads((PACKET/'observations.json').read_text())
-    assert listing==(PACKET/'target.txt').read_text()
+    assert observed==json.loads((PACKET/'observations.json').read_text(encoding="utf-8"))
+    assert listing==(PACKET/'target.txt').read_text(encoding="utf-8")
     for addr in (0x4c5f1d5,0x4c5f216,0x4c5f2d3,0x4c5f301,0x4c5f4ce):
         ss=next(s for s in sections(data) if s['type']!=8 and s['address']<=addr<s['address']+s['size'])
         changed=bytearray(data); changed[ss['offset']+addr-ss['address']]^=1
@@ -87,19 +87,19 @@ def main():
     run(['rustc','--edition=2024','--test',str(PACKET/'cases.rs'),'--extern',f'node115_raw_history_retention={out}/1/libretention.rlib','-o',str(exe)])
     run([str(exe)])
     # Negative controls compile modified independent source, never captured bytes.
-    leaf_source=(ROOT/'src/node115-raw-history-retention/leaf.rs').read_text()
+    leaf_source=(ROOT/'src/node115-raw-history-retention/leaf.rs').read_text(encoding="utf-8")
     mutants=[('pivot', '(4, Side::Left, index)', '(5, Side::Left, index)'),
              ('digest', '.copy_from_slice(&digest);', '.copy_from_slice(&[0; 32]);')]
     for name, old, new in mutants:
         assert old in leaf_source
         build=out/name; build.mkdir(exist_ok=True)
-        (build/'leaf.rs').write_text(leaf_source.replace(old,new,1))
-        (build/'lib.rs').write_text('pub type Digest = [u8;32];\npub mod leaf;\n')
+        (build/'leaf.rs').write_text(leaf_source.replace(old,new,1), encoding="utf-8")
+        (build/'lib.rs').write_text('pub type Digest = [u8;32];\npub mod leaf;\n', encoding="utf-8")
         lib=build/'libretention.rlib'; exe=build/'cases'
         run(['rustc','--edition=2024','--crate-name','node115_raw_history_retention','--crate-type','rlib',str(build/'lib.rs'),'-o',str(lib)])
         run(['rustc','--edition=2024','--test',str(PACKET/'cases.rs'),'--extern',f'node115_raw_history_retention={lib}','-o',str(exe)])
         rejected=subprocess.run([str(exe)],capture_output=True,text=True)
-        (build/'result.txt').write_text(rejected.stdout+rejected.stderr)
+        (build/'result.txt').write_text(rejected.stdout+rejected.stderr, encoding="utf-8")
         assert rejected.returncode != 0, f'{name} corruption escaped tests'
         assert 'every_size_and_position_with_unsigned_boundaries ... FAILED' in rejected.stdout
         print(f'PASS negative control: {name} mutant rejected by insertion oracle',flush=True)
