@@ -181,6 +181,24 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('iii and ppp', r['evidence'])
         self.assertIn('pmpo or pmep', r['evidence'])
 
+    def test_hip3_deploy_names(self):
+        packet = PACKET.with_name('RE-010-i3912-hip3-deploy-names-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        readers = {}
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, method, table, error, size, fields, trials, _ = line.split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                                 ('anchor', 'action-wire', 'raw-equal', size))
+                self.assertIn('Hip3DeployAction ' + method, row['evidence'])
+                readers.setdefault((table, error), set()).add(method)
+        self.assertEqual(len(readers), 5)
+        self.assertTrue(all(methods == {'visit_bytes', 'visit_str'} for methods in readers.values()))
+        self.assertIn(b'10 equal frames 19132 bytes 125 fields 200 slots 6390 cases', output)
+
     def test_raw_rate_curve(self):
         packet = PACKET.with_name('RE-010-i3912-raw-rate-curve-115')
         output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
