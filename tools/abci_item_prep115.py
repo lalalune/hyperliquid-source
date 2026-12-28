@@ -12,6 +12,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -907,10 +932,10 @@ def collect(data, expected=SHA256):
     fde_by_role = {f['role']: f for f in fdes}
     function_rows = []
     for f in sorted(fdes, key=lambda row: row['start']):
-        function_rows.append((f['role'], hex(f['start']), hex(f['end']),
-                              hex(file_offset(data, secs, f['start'], len(f['raw']), True)),
-                              len(f['raw']), hex(f['fde']), hex(f['cie']),
-                              '-' if f['lsda'] is None else hex(f['lsda']), f['index'],
+        function_rows.append((f['role'], _hex_strict(f['start']), _hex_strict(f['end']),
+                              _hex_strict(file_offset(data, secs, f['start'], len(f['raw']), True)),
+                              len(f['raw']), _hex_strict(f['fde']), _hex_strict(f['cie']),
+                              '-' if f['lsda'] is None else _hex_strict(f['lsda']), f['index'],
                               f['digest'], f['raw'].hex()))
 
     field_values, field_rows = {}, []
@@ -920,8 +945,8 @@ def collect(data, expected=SHA256):
         if name in field_values:
             raise ValueError('duplicate selected field')
         field_values[name] = val
-        field_rows.append((name, hex(va), hex(file_offset(data, secs, va, len(raw), True)),
-                           raw.hex(), off, width, int(signed), val, hex(val)))
+        field_rows.append((name, _hex_strict(va), _hex_strict(file_offset(data, secs, va, len(raw), True)),
+                           raw.hex(), off, width, int(signed), val, _hex_strict(val)))
     joins = make_joins(field_values)
 
     pattern_rows = []
@@ -929,7 +954,7 @@ def collect(data, expected=SHA256):
         expected_raw = bytes.fromhex(expected_hex)
         raw = get_bytes(data, secs, va, len(expected_raw), executable=True)
         check_pattern(raw, expected_hex)
-        pattern_rows.append((label, hex(va), hex(file_offset(data, secs, va, len(raw), True)), raw.hex()))
+        pattern_rows.append((label, _hex_strict(va), _hex_strict(file_offset(data, secs, va, len(raw), True)), raw.hex()))
 
     window_rows = []
     for role, start, end in WINDOWS:
@@ -942,7 +967,7 @@ def collect(data, expected=SHA256):
             raise ValueError('context window unexpectedly overlaps an owned FDE')
         raw = get_bytes(data, secs, start, end - start, executable=True)
         window_rows.append((role, 'prior_context' if role.startswith('context_') else owners[0]['role'],
-                            hex(start), hex(end), hex(file_offset(data, secs, start, end-start, True)),
+                            _hex_strict(start), _hex_strict(end), _hex_strict(file_offset(data, secs, start, end-start, True)),
                             hashlib.sha256(raw).hexdigest(), raw.hex()))
 
     edge_rows, edge_objects = [], []
@@ -957,8 +982,8 @@ def collect(data, expected=SHA256):
         if not context and len(owners) != 1:
             raise ValueError('selected transfer outside one owned FDE')
         owner = 'prior_context' if context else owners[0]['role']
-        edge_rows.append((label, owner, hex(va), hex(file_offset(data, secs, va, len(opcode), True)),
-                          kind, opcode.hex(), hex(target)))
+        edge_rows.append((label, owner, _hex_strict(va), _hex_strict(file_offset(data, secs, va, len(opcode), True)),
+                          kind, opcode.hex(), _hex_strict(target)))
         edge_objects.append(dict(label=label, owner=owner, va=va, kind=kind, target=target))
 
     location_pins = ((0x64767a8, 123, 37), (0x64aa260, 340, 21))
@@ -975,8 +1000,8 @@ def collect(data, expected=SHA256):
         tail = b'l1/src/abci/state.rs'
         if not raw.endswith(tail) or line != expect_line or col != expect_col:
             raise ValueError('Location contents changed')
-        locations.append((hex(va), hex(file_offset(data, secs, va, 24)), hex(entry),
-                          hex(ptr), length, line, col, tail.decode('ascii')))
+        locations.append((_hex_strict(va), _hex_strict(file_offset(data, secs, va, 24)), _hex_strict(entry),
+                          _hex_strict(ptr), length, line, col, tail.decode('ascii')))
 
     slot_rows = []
     for slot, (expected_type, expected_addend, expected_name) in sorted(SLOTS.items()):
@@ -986,7 +1011,7 @@ def collect(data, expected=SHA256):
             raise ValueError('selected boundary relocation changed')
         if typ == 8 and sym != 0:
             raise ValueError('relative relocation has nonzero symbol')
-        slot_rows.append((hex(slot), hex(entry), typ, sym, hex(addend), name))
+        slot_rows.append((_hex_strict(slot), _hex_strict(entry), typ, sym, _hex_strict(addend), name))
 
     # Derive sites from the authenticated instructions rather than duplicating
     # their numeric addresses in this report. The selected control-flow edges
@@ -1008,10 +1033,10 @@ def collect(data, expected=SHA256):
     evaluation_sites = sorted(x[2] for x in buckets)
     bucket_rows = []
     for rank, (label, condition, test_site, copy_site, key) in enumerate(sorted(buckets, key=lambda x: x[3]), 1):
-        bucket_rows.append((label, condition, evaluation_sites.index(test_site) + 1, hex(test_site),
+        bucket_rows.append((label, condition, evaluation_sites.index(test_site) + 1, _hex_strict(test_site),
                             field_values[f'bucket_{key}_length_stack'],
                             field_values[f'bucket_{key}_pointer_stack'],
-                            field_values[f'merge_{key}_input_offset'], rank, hex(copy_site)))
+                            field_values[f'merge_{key}_input_offset'], rank, _hex_strict(copy_site)))
 
     table_specs = (
         ('common_selector', rip_reference(data, secs, 0x4d909ee, '488d0d'), 4, 'common_precheck'),
@@ -1032,14 +1057,14 @@ def collect(data, expected=SHA256):
             if label == 'common_selector' and i == model_common_index(field_values['common_selector_threshold']):
                 if target != 0x4d90a7a:
                     raise ValueError('selected common-key success arm changed')
-            table_rows.append((label, i, hex(at), hex(file_offset(data, secs, at, 4)),
-                               raw.hex(), hex(target)))
+            table_rows.append((label, i, _hex_strict(at), _hex_strict(file_offset(data, secs, at, 4)),
+                               raw.hex(), _hex_strict(target)))
 
     unwind = []
     for fde in sorted(fdes, key=lambda row: row['start']):
         unwind.extend(lsda_rows(data, secs, fde))
-    unwind_rows = [(r['role'], hex(r['lsda']), hex(r['file_offset']), hex(r['start']),
-                    hex(r['end']), '-' if r['landing'] is None else hex(r['landing']),
+    unwind_rows = [(r['role'], _hex_strict(r['lsda']), _hex_strict(r['file_offset']), _hex_strict(r['start']),
+                    _hex_strict(r['end']), '-' if r['landing'] is None else _hex_strict(r['landing']),
                     r['action'], r['raw']) for r in unwind]
     call_rows = []
     for edge in edge_objects:
@@ -1050,12 +1075,12 @@ def collect(data, expected=SHA256):
             raise ValueError('ambiguous unwind call-site range')
         if hits:
             state = 'covered'
-            landing = '-' if hits[0]['landing'] is None else hex(hits[0]['landing'])
+            landing = '-' if hits[0]['landing'] is None else _hex_strict(hits[0]['landing'])
             action = str(hits[0]['action'])
         else:
             state = 'no_lsda' if fde_by_role[edge['owner']]['lsda'] is None else 'not_in_table'
             landing = action = '-'
-        call_rows.append((edge['label'], edge['owner'], hex(edge['va']), state, landing, action))
+        call_rows.append((edge['label'], edge['owner'], _hex_strict(edge['va']), state, landing, action))
 
     # Evidence counts are selected records, not a whole-component denominator.
     result = {
