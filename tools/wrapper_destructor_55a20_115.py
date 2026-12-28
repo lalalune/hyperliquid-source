@@ -109,6 +109,11 @@ def destroy(wrapper, dispatch_fn):
     sub = _field(wrapper, "sub")
     if type(sub) is not Subobject:
         raise ValueError("sub must be an exact Subobject")
+    # A wrapper that already recorded its dispatch/base call has
+    # been destroyed: running again would release/dispatch twice.
+    if _field(wrapper, "dispatched_with") is wrapper or \
+            _field(wrapper, "base_called_with") is sub:
+        raise ValueError("wrapper already destroyed")
     if not _is_derived(_field(sub, "slot0")):
         # A deleted dispatched_with was silently recreated after
         # the dispatch ran, instead of refusing before any effect
