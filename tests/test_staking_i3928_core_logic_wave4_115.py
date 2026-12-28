@@ -25,6 +25,8 @@ def load_verify_module():
 class StakingCoreLogicWave4Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3928-core-logic-wave4/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'records.json', 'staking_drops_harness/Cargo.lock', 'staking_drops_harness/Cargo.toml', 'staking_drops_harness/src/main.rs', 'verify.py'])
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 7)
         for ln in lines:
