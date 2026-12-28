@@ -3,6 +3,17 @@
 
 Static only: GNU objdump decodes bytes of the authenticated captured binary; nothing is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import collections
@@ -225,7 +236,7 @@ def classify(raw, start, rows):
               'fill_instruction_bytes': sum(len(r['raw']) for r in rows if is_fill(r['text'])),
               'decode_ends_at_gap_end': aligned}
     result['byte_matcher_agrees'] = leading_fill(raw) == result['leading_fill_bytes']
-    starts = {r['va']: r['text'] for r in rows}
+    starts = strict_dict_comp(((r['va']), (r['text'])) for r in (rows))
     islands, current = [], []
     for row in rows + [None]:
         if row is not None and row['text'] != 'int3':
@@ -404,7 +415,7 @@ def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
     """Confirm each code source is the same instruction in a decode from its FDE or gap start."""
     starts = [f['start'] for f in ordered]
     max_span = max((f['end'] - f['start'] for f in ordered), default=0)
-    by_start = {i['start']: i for i in islands}
+    by_start = strict_dict_comp(((i['start']), (i)) for i in (islands))
     decoded = {}
     for ref in refs:
         island = by_start[ref['island']]
@@ -437,7 +448,7 @@ def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
                 key = (fde['start'], fde['end'])
                 if key not in decoded:
                     rows = decode(binary, fde['start'], fde['end'], objdump)
-                    decoded[key] = {r['va']: r['text'] for r in rows}
+                    decoded[key] = strict_dict_comp(((r['va']), (r['text'])) for r in (rows))
                 ref['container'] = f'fde:{fde["start"]:#x}'
                 ref['validated'] = decoded[key].get(ref['source']) == ref['text']
             else:
@@ -451,7 +462,7 @@ def analyze(binary, objdump='objdump'):
     data = binary.read_bytes()
     secs = sections(data)
     fde_summary, ordered, gaps = fde_extents(data)
-    by_name = {s['name']: s for s in secs}
+    by_name = strict_dict_comp(((s['name']), (s)) for s in (secs))
     classes, islands = [], []
     for gap in gaps:
         if gap['int3_only']:
@@ -466,7 +477,7 @@ def analyze(binary, objdump='objdump'):
     pointers = relocation_references(data, secs, islands)
     command = [objdump, '-d', '-z', '--no-show-raw-insn', '-j', '.text', str(binary)]
     with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as proc:
-        refs = stream_references(proc.stdout, islands, {p['source']: p for p in pointers})
+        refs = stream_references(proc.stdout, islands, strict_dict_comp(((p['source']), (p)) for p in (pointers)))
         if proc.wait() != 0:
             raise ValueError('Full .text disassembly failed')
     refs = validate(binary, refs + pointers, ordered, islands, secs, objdump)
