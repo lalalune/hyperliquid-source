@@ -18,6 +18,17 @@ The tool runs the real code bytes of each body in the shared concrete evaluator
 (tools/decimal_scaled_u64.py) with every callee replaced by a recording stub, and
 compares the recorded call log and return value with an independent Python model.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import hashlib
 import json
@@ -726,7 +737,7 @@ def run_all(out_dir=None, probe_step=11):
     total = bad = 0
     per = {}
     controls = []
-    chain = {b: hashlib.sha256() for b in "ABC"}
+    chain = strict_dict_comp(((b), (hashlib.sha256())) for b in ("ABC"))
     rows = open(out_dir / "cases.tsv", "w") if out_dir else None
     if rows:
         rows.write("body\tindex\tpath_hex\tname_hex\tctag\ttag\tscenario\tparent_rc\twrite_rc\tret\tcalls\tdigest\n")
@@ -764,7 +775,7 @@ def run_all(out_dir=None, probe_step=11):
             controls.append(("B", "range:tag=%d" % tag, False))
         except ToolError:
             controls.append(("B", "range:tag=%d" % tag, True))
-    return image, total, bad, per, controls, rows, {b: chain[b].hexdigest() for b in "ABC"}
+    return image, total, bad, per, controls, rows, strict_dict_comp(((b), (chain[b].hexdigest())) for b in ("ABC"))
 
 
 def main(argv):
