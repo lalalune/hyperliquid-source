@@ -83,6 +83,17 @@ references; their direct callers are two (bulk a), two
 (twin a), one (bulk b) and two (twin b) sites, recorded in
 records.json.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -523,9 +534,8 @@ def census(data):
             return fdes[i]
         return None
 
-    targets = {a: role for role, (a, _, _) in OWNERS.items()
-               if role != 'record_helper_b'}
-    calls = {name: [] for name in targets.values()}
+    targets = strict_dict_comp(((a), (role)) for role, (a, _, _) in (OWNERS.items()) if (role != 'record_helper_b'))
+    calls = strict_dict_comp(((name), ([])) for name in (targets.values()))
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
@@ -537,7 +547,7 @@ def census(data):
               'containing_fde': (f'{c[0]:#x}..{c[1]:#x}'
                                  if c else None)})
         i = body.find(b'\xe8', i + 1)
-    lea_refs = {name: [] for name in targets.values()}
+    lea_refs = strict_dict_comp(((name), ([])) for name in (targets.values()))
     for pat in (b'\x48\x8d', b'\x4c\x8d'):
         j = body.find(pat)
         while j != -1:
@@ -603,7 +613,7 @@ def analyze(data):
     exps = exports(data)
     require(len(exps) == len(EXPORTED), 'export count changed')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
     owners = []
     for role, (a, b, sha) in OWNERS.items():
         require((a, b) in fdes, f'{role} FDE changed')
