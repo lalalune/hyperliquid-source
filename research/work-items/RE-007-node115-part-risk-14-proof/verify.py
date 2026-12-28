@@ -19,8 +19,8 @@ target = Path("artifacts/node/115/hl-node")
 src = Path("src/node115-open-interest-cap/tests/display.rs")
 items = Path("research/work-items")
 wave = items / "RE-001-i3906-foundation-relocations-wave3"
-census = json.loads((items / "RE-002-node115-std-census/census.json").read_text())
-old = json.loads((wave / "comparison.json").read_text())
+census = json.loads((items / "RE-002-node115-std-census/census.json").read_text(encoding="utf-8"))
+old = json.loads((wave / "comparison.json").read_text(encoding="utf-8"))
 assert census["target"]["sha256"] == old["target_sha256"] == digest
 elf = ELFFile(target.open("rb"))
 assert hashlib.file_digest(target.open("rb"), "sha256").hexdigest() == digest
