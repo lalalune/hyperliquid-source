@@ -159,10 +159,19 @@ def _exact_field(record, name):
 
 
 def extent(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('extent requires exact list fdes and integer va')
     for f in fdes:
         start = _exact_field(f, 'start')
+        # FDE bounds are addresses: a float/bool/int-subclass bound
+        # hash/ordering-aliases the address it spells and returned
+        # a non-address extent for a function nobody pinned.
+        if type(start) is not int:
+            raise ValueError('fde start must be an exact integer')
         if start <= va:
             end = _exact_field(f, 'end')
+            if type(end) is not int:
+                raise ValueError('fde end must be an exact integer')
             if va < end:
                 return start, end
     raise ValueError(f'{va:#x} has no FDE')
