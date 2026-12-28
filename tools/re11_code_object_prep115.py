@@ -232,6 +232,7 @@ def model_hot_lookup(s, c, mut):
     t["growth"] = (t["growth"] - ((oldctrl & 1) if "growth_always" not in mut else 1)) & M64
     t["items"] = (t["items"] + 1) & M64
     pos = cap * BUCKET - (BUCKET - 8 if "bucket_32" in mut else BUCKET) * (idx + 1)
+    if len(c['hash']) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
     t["buckets"][pos:pos + 32] = c["hash"]
     t["buckets"][pos + 32:pos + 40] = struct.pack("<Q", c["arc_addr"][NEW])
     old = s["counts"][NEW]
@@ -296,6 +297,7 @@ def build_table(s, c, cap, occupied, decoys, tombs, growth_mode, blocked=False):
     def put(idx, k, h2, arc):
         set_ctrl(ctrl, mask, idx, h2)
         pos = cap * BUCKET - BUCKET * (idx + 1)
+        if len(k) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         buckets[pos:pos + 32] = k
         buckets[pos + 32:pos + 40] = struct.pack("<Q", ARCS + 0x40 * arc)
 
@@ -403,6 +405,7 @@ def install(m, c):
     m.reset()
     m.case = c
     acc = m.add_region(ACC, 0x100)
+    if len(c['hash']) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
     acc[A_HASH:A_HASH + 32] = c["hash"]
     struct.pack_into("<Q", acc, A_SLOT, c["acc70"])
     m.acc = acc
