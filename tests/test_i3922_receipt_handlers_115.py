@@ -16,6 +16,8 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 class ReceiptHandlers(unittest.TestCase):
     def test_manifest(self):
         listed = set()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-receipt-handlers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'api.rs', 'build.py', 'check.py', 'evm_rpc/src/evm_rpc.rs', 'evm_rpc/src/evm_store.rs', 'integration.log', 'offline.log', 'receipt.rs', 'records.json', 'trace.py', 'vectors.jsonl'])
         for line in (ITEM / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ")
             listed.add(name)
