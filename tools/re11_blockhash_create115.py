@@ -2035,6 +2035,7 @@ CR_FIELDS1 = (("act_tag", CR_I_ACT_TAG), ("flag149", CR_I_FLAG149), ("static", C
 def cr_interp_bytes(c, I):
     b = bytearray(c["interp_fill"])
     put(b, CR_I_STACK_PTR, 8, CR_STK_AT)
+    if len(c['caller']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     b[CR_I_CALLER:CR_I_CALLER + 20] = c["caller"]
     for k, off in CR_FIELDS8:
         put(b, off, 8, I[k])
