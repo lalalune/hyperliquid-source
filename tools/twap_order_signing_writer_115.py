@@ -40,10 +40,14 @@ def verify(data: bytes, check_identity: bool = True) -> dict:
     require(type(data) is bytes, "data must be exact bytes")
     require(type(check_identity) is bool,
             "check_identity must be exact bool")
-    require(len(data) == TARGET_SIZE, "target size")
+    # Pin the identity literals: rebound module constants are
+    # not the target image's size/digest and must not let a
+    # foreign image pass the identity check.
+    require(len(data) == 105_896_032, "target size")
     digest = hashlib.sha256(data).hexdigest()
     if check_identity:
-        require(digest == TARGET_SHA256, "target SHA-256")
+        require(digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+                "target SHA-256")
 
     sec = sections(data)
 
