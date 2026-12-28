@@ -17,6 +17,8 @@ class InsertionSorts(unittest.TestCase):
         self.assertIn(", 0 differences outside ", r.stdout)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-rust-core-insertion-sorts/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['./README.md', './bodies.bin', './build.sh', './offline.log', './packet.json', './probe/Cargo.lock', './probe/Cargo.toml', './probe/app/Cargo.toml', './probe/app/src/main.rs', './records.json', './tools/packet.py', './tools/relmatch.py', './tools/relnode.py', './tools/relobj.py'])
         r = subprocess.run(["sha256sum", "-c", "--quiet", "MANIFEST.sha256"], cwd=PACKET, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
