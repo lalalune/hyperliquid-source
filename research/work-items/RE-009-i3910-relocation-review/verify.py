@@ -585,7 +585,7 @@ if __name__ == "__main__":
     for output, contents in run(args.registry).items():
         target = HERE / output
         if args.record:
-            target.write_text(contents)
-        require(target.read_text() == contents, "comparison report " + output)
+            target.write_text(contents, encoding="utf-8")
+        require(target.read_text(encoding="utf-8") == contents, "comparison report " + output)
         print(output, sha(contents.encode()))
     print("PASS static field audit, no component gate change")
