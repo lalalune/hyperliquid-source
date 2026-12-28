@@ -24,14 +24,14 @@ def project(d, root):
     if sha256((d / 'before.rs.txt').read_bytes()).hexdigest() != BEFORE:
         raise ValueError('unexpected preimage')
     for label, filename in [('before', 'before.rs.txt'), ('after', 'after')]:
-        source = (d / filename).read_text()
+        source = (d / filename).read_text(encoding="utf-8")
         body = source[source.index('pub const KECCAK_EMPTY'):source.index('pub fn encode_storage_row')].rsplit('///', 1)[0]
         imports = source[source.index('use std::'):source.index('use node115_abci')]
         imports += source[source.index('use serde::'):source.index('pub const KECCAK_EMPTY')].rsplit('///', 1)[0]
-        (d / (label + '.rs')).write_text(imports + body)
+        (d / (label + '.rs')).write_text(imports + body, encoding="utf-8")
     shutil.copy2(WORK / 'RE-009-i3910-account-visitor/account.rs', d / 'account.rs')
-    contract = (WORK / 'RE-009-i3910-contract-decoder/main.rs').read_text()
-    (d / 'contract.rs').write_text(contract[contract.index('use revm_bytecode::'):contract.index('mod rowerror;')])
+    contract = (WORK / 'RE-009-i3910-contract-decoder/main.rs').read_text(encoding="utf-8")
+    (d / 'contract.rs').write_text(contract[contract.index('use revm_bytecode::'):contract.index('mod rowerror;')], encoding="utf-8")
     for name in ('vectors.tsv', 'compare.rs'):
         shutil.copy2(HERE / name, d / name)
 
