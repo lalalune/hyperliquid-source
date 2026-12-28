@@ -13,6 +13,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-ip-permit-state'
@@ -49,7 +69,7 @@ def parameters(data):
     for va,raw in [(0x47710fe,'48c1e8'),(0x4771128,'4d01e4'),(0x4770f62,'498b47'),
                    (0x4770f70,'a8'),(0x4770f78,'4883f8'),(0x4770f82,'488d48'),
                    (0x4770f86,'f0490fb14f'),(0x4771145,'4c8960')]:
-        code=bytes.fromhex(raw)
+        code=_fromhex_strict(raw)
         if read(data,va,len(code))[1]!=code:
             raise ValueError('permit parameter opcode changed')
     return {'capacity_shift':read(data,0x4771101,1)[1][0],
