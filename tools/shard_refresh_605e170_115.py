@@ -118,6 +118,8 @@ def refresh(array_base, shift_dword, selector, seed):
     fallback path).
     """
     selector = _exact(selector, "selector")
+    if selector != -1 and not 0 <= selector < (1 << 31):
+        raise ValueError("selector is not a signed 32-bit result")
     _pinned("U32", 0xFFFFFFFF)
     _pinned("U64", 0xFFFFFFFFFFFFFFFF)
     selector &= U32
