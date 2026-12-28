@@ -52,6 +52,12 @@ def chunked_array_teardown(holder):
     slots = holder["slots"]
     if type(slots) is not list:
         raise ValueError("slots must be an exact list")
+    # Each slot holds a chunk-pointer qword: None/bool/str
+    # entries were freed as 0x200 chunks without ever spelling
+    # a pointer. Validate every slot before reporting a free.
+    for slot in slots:
+        if type(slot) is not int or slot & MASK64 == 0:
+            raise ValueError("slot is not a chunk pointer")
     ops = []
     for _slot in slots:
         ops.append(("free_chunk", CHUNK_SIZE))
