@@ -13,6 +13,17 @@ Standard library only.
     python3 tools/transport_alert_json_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import collections
 import hashlib
@@ -743,7 +754,7 @@ def image_table(image):
 
 def slot_rows(image):
     rows = []
-    wanted = {slot: name for name, slot in list(CALL_SLOTS.items()) + list(DATA_SLOTS.items())}
+    wanted = strict_dict_comp(((slot), (name)) for name, slot in (list(CALL_SLOTS.items()) + list(DATA_SLOTS.items())))
     for slot, kind, addend, symbol in image.relocations():
         if slot in wanted:
             rows.append(("%#x" % slot, wanted[slot], kind, "%#x" % addend, symbol))
@@ -832,7 +843,7 @@ def render(result):
     controls = len(result["caught"]) + len(result["structural"])
     detected = sum(1 for refused, _ in result["caught"].values() if refused) + sum(1 for _, d, _ in result["structural"] if d)
     killed = sum(1 for row in result["edits"] if row[5])
-    evidence = {"binary_sha256": SHA256, "bodies": {name: "%#x" % entry for entry, name in BODIES}, "cases": stats["cases"],
+    evidence = {"binary_sha256": SHA256, "bodies": strict_dict_comp(((name), ("%#x" % entry)) for entry, name in (BODIES)), "cases": stats["cases"],
                 "mismatches": stats["mismatches"], "first_mismatch": stats["first"], "instructions_reached": len(result["reached"]),
                 "edits": len(result["edits"]), "edits_killed": killed}
     files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True) + "\n"
