@@ -338,7 +338,11 @@ def slot_records(data, rel):
 
 def body_map(data):
     _, rows, _ = fde_extents(data)
-    return {f['start']: f for f in rows}
+    out = {}
+    for f in rows:
+        require(f['start'] not in out, 'duplicate FDE start')
+        out[f['start']] = f
+    return out
 
 
 def bodies(data, fdes):
