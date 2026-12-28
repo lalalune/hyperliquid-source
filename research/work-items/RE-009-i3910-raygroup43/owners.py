@@ -23,7 +23,7 @@ def run(proposal):
             (view / ledger).write_bytes(source.read(190690))
         subprocess.run(['patch', '-p1', '-s', '-R', '-f', '--fuzz=0'], cwd=view,
                        input=(HERE / 'owner.patch').read_bytes(), check=True)
-        for row in (HERE / 'INPUTS.sha256').read_text().splitlines():
+        for row in (HERE / 'INPUTS.sha256').read_text(encoding="utf-8").splitlines():
             digest, name = row.split('  ', 1)
             path = Path(name)
             if path in (script, ledger):
