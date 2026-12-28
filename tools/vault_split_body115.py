@@ -1202,7 +1202,7 @@ def render(result):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=10000)
     args = parser.parse_args(argv)
