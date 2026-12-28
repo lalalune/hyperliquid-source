@@ -46,6 +46,17 @@ flip fails the specific check); generate() authenticates first and
 regenerates records.json, frames.txt and the two full-body exports
 byte-for-byte.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -740,7 +751,7 @@ def analyze(data):
         raise AssertionError(f'FDE census is {len(fdes)}, expected {FDE_COUNT}')
     if len({f['start'] for f in fdes}) != FDE_COUNT:
         raise AssertionError('FDE starts are not unique')
-    extents = {f['start']: (f['start'], f['end']) for f in fdes}
+    extents = strict_dict_comp(((f['start']), ((f['start'], f['end']))) for f in (fdes))
 
     # --- the helper slot: relocation + initialised content ---
     entries = _rela_entries(data, secs)
@@ -884,7 +895,7 @@ def analyze(data):
     if _digest(data, secs, ss, se) != SIBLING['sha256']:
         raise AssertionError('sibling differs from its pinned digest')
     srows = _decode(data, secs, ss, se)
-    sibling_stores = {a: srows[a] for a, _t in _stores(srows)}
+    sibling_stores = strict_dict_comp(((a), (srows[a])) for a, _t in (_stores(srows)))
     if sibling_stores != SIBLING_STORES:
         raise AssertionError(f'sibling stores differ: {sibling_stores!r}')
 
@@ -947,13 +958,10 @@ def analyze(data):
         raise AssertionError(f'counters differ: {counters} != {EXPECTED}')
 
     return {
-        'boundaries': {
-            f'caller_{caller:#x}': {'range': [_hx(rng[0]), _hx(rng[1])],
-                                    'sha256': sha}
-            for caller, (rng, sha) in CALLERS.items()},
+        'boundaries': strict_dict_comp(((f'caller_{caller:#x}'), ({'range': [_hx(rng[0]), _hx(rng[1])],
+                                    'sha256': sha})) for caller, (rng, sha) in (CALLERS.items())),
         'callee': {
-            'element_loads': {_hx(off): [_hx(a) for a in addrs]
-                              for off, addrs in ELEMENT_LOADS.items()},
+            'element_loads': strict_dict_comp(((_hx(off)), ([_hx(a) for a in addrs])) for off, addrs in (ELEMENT_LOADS.items())),
             'element_stores': 0,
             'helper_calls': [_hx(a) for a in CALLEE_HELPER_CALLS],
             'helper_slot': _hx(HELPER_SLOT),
@@ -970,10 +978,8 @@ def analyze(data):
             'size': fe - fs,
             'stores': 0,
         },
-        'field_verdicts': {
-            _hx(off): 'incoming: no store in the traced window writes '
-                      'this field through an element-derived pointer'
-            for off in ELEMENT_OFFSETS},
+        'field_verdicts': strict_dict_comp(((_hx(off)), ('incoming: no store in the traced window writes '
+                      'this field through an element-derived pointer')) for off in (ELEMENT_OFFSETS)),
         'helper': {
             'calls': 0,
             'contract': {
@@ -999,8 +1005,7 @@ def analyze(data):
         'layouts': {
             'flat': {
                 'callee_element': 'base + index x 0xb8 + 8',
-                'field_record_offsets': {
-                    _hx(off): _hx(off + 8) for off in ELEMENT_OFFSETS},
+                'field_record_offsets': strict_dict_comp(((_hx(off)), (_hx(off + 8))) for off in (ELEMENT_OFFSETS)),
                 'key_offset': '0x0',
                 'stride': '0xb8',
             },
@@ -1017,8 +1022,7 @@ def analyze(data):
         'sibling': {
             'range': [_hx(ss), _hx(se)],
             'sha256': SIBLING['sha256'],
-            'stores': {_hx(a): SIBLING_STORES[a][1]
-                       for a in sorted(SIBLING_STORES)},
+            'stores': strict_dict_comp(((_hx(a)), (SIBLING_STORES[a][1])) for a in (sorted(SIBLING_STORES))),
         },
         'slot': {
             'address': _hx(HELPER_SLOT),
