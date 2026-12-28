@@ -370,6 +370,91 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x40:
+        # AVX512F/VL VPMULLD (W=0) and
+        # AVX512DQ/VL VPMULLQ (W=1),
+        # the unmasked EVEX.128 forms
+        # (EVEX.128.66.0F38.W0/W1 40 /r,
+        # pp=66, m-mmmm=0F38): dest xmm
+        # is ModRM reg (EVEX.R inverted;
+        # EVEX.R' must be 1 so dest
+        # stays in xmm0-15, the
+        # registers modelled here),
+        # src1 xmm is EVEX.vvvv carried
+        # in cc (EVEX.V' must be 1 so
+        # it stays in xmm0-15) and src2
+        # is ModRM r/m (xmm, EVEX.B
+        # inverted, or mem128 with
+        # EVEX.X/B GPR extension, disp8
+        # scaled by 16).  Only the
+        # unmasked, non-broadcast form
+        # is accepted: a writemask
+        # (aaa != 0, no mask registers
+        # modelled), L'L != 00 (ymm/zmm
+        # forms), EVEX.R' = 0 (dest
+        # xmm16-31), EVEX.V' = 0
+        # (EVEX.vvvv xmm16-31), EVEX.X
+        # = 0 with a register src2
+        # (src2 xmm16-31), z with
+        # aaa=0, EVEX.b (the dword/
+        # qword broadcast form is a
+        # separate variant; EVEX.b with
+        # a register src2 raises #UD),
+        # pp other than 66, m-mmmm
+        # other than 0F38, another
+        # opcode, a legacy prefix or
+        # REX before the EVEX prefix,
+        # and the VEX form (valid AVX2
+        # vpmulld, a separate variant)
+        # are all rejected (native #UD
+        # for z/aaa=0, EVEX.b register,
+        # wrong pp, m-mmmm 0F/0F3A and
+        # a legacy prefix or REX).
+        wide = window[pos + 1] & 0x80
+        vvvv = (~(window[pos + 1] >> 3)) & 0xF
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpmulld/vpmullq src2 xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpmullq" if wide else "vpmulld", ("x", reg | vex_r), operand, 16, cc=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1429,6 +1514,49 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmulld", "vpmullq"):
+            # AVX512F/VL VPMULLD (W=0) /
+            # AVX512DQ/VL VPMULLQ (W=1),
+            # EVEX.128.66.0F38 40 /r,
+            # unmasked: dest row.a xmm
+            # gets, per dword (vpmulld)
+            # or qword (vpmullq) lane,
+            # the low half of the signed
+            # product of src1 xmm[cc]
+            # (EVEX.vvvv) and src2 row.b
+            # (xmm or mem128); the low
+            # half is identical for the
+            # unsigned product.  Both
+            # sources are read before
+            # dest is written, so dest
+            # may alias either source.
+            # Native-verified incl.
+            # negative and overflowing
+            # lanes, mem128 source,
+            # disp8 scaling, high
+            # registers, aliasing, and
+            # #UD for EVEX.b register, z
+            # with aaa=0, wrong pp,
+            # m-mmmm 0F/0F3A and a legacy
+            # prefix or REX before EVEX;
+            # EVEX.b with a memory src2
+            # is the valid broadcast
+            # variant, rejected at
+            # decode as a separate form.
+            src1 = self.xmm[row.cc & 15]
+            src2 = self.vector(row.b)
+            if op == "vpmulld":
+                self.xmm[row.a[1]] = sum(
+                    ((src1 >> (32 * lane) & 0xFFFFFFFF) *
+                     (src2 >> (32 * lane) & 0xFFFFFFFF)
+                     & 0xFFFFFFFF) << (32 * lane)
+                    for lane in range(4))
+            else:
+                self.xmm[row.a[1]] = sum(
+                    ((src1 >> (64 * lane) & 0xFFFFFFFFFFFFFFFF) *
+                     (src2 >> (64 * lane) & 0xFFFFFFFFFFFFFFFF)
+                     & 0xFFFFFFFFFFFFFFFF) << (64 * lane)
+                    for lane in range(2))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
