@@ -57,6 +57,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
@@ -176,7 +201,7 @@ def invariant_value(name):
     if name == "source_sha256":
         return SOURCE_SHA256
     if name == "fde_record":
-        return {"section_offset": hex(FDE_SECTION_OFFSET),
+        return {"section_offset": _hex_strict(FDE_SECTION_OFFSET),
                 "length": FDE_LENGTH, "range": FDE_RANGE, "aug_len": 0}
     if name == "caller_census":
         return {"calls": len(CALLERS), "jumps": 0, "lea_refs": 0}
