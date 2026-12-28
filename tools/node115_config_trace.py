@@ -6,6 +6,17 @@ interpreter propagates constants and symbolic input-byte XOR expressions along
 straight-line comparison chains. Branch predicates become exact byte equality
 constraints, independently of the formatter's spelling pool.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -50,11 +61,11 @@ class Image:
         self.blob = blob
         self.sections = sections(blob)
         _, fdes = eh_frame_records(blob, self.sections)
-        self.fdes = {f['start']: f for f in fdes}
+        self.fdes = strict_dict_comp(((f['start']), (f)) for f in (fdes))
         require(len(self.fdes) == len(fdes), 'duplicate FDE starts')
         _, index_rows = unwind_index(blob)
         selected = {start for _, start, _, _ in BODIES}
-        self.index_entries = {r['start']:r for r in index_rows if r['start'] in selected}
+        self.index_entries = strict_dict_comp(((r['start']), (r)) for r in (index_rows) if (r['start'] in selected))
         require(len(self.index_entries) == len(selected), 'selected FDE missing from unwind index')
         self.relocations = {}
         self.symbols = {}
@@ -1054,7 +1065,7 @@ def collect(im):
 
     # The rejection return uses the initial AL value. The only other writes to
     # RAX in this body are terminal success leaves immediately followed by RET.
-    plain_index = {r['va']:r for r in instructions['plain_name_matcher']}
+    plain_index = strict_dict_comp(((r['va']), (r)) for r in (instructions['plain_name_matcher']))
     for ins in plain_index.values():
         if ins['va'] != PARSER and ('rax' in (ins.get('reg'), ins.get('rm')) or
                                     ins.get('mem', {}).get('base') == 'rax'):
