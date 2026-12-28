@@ -659,7 +659,7 @@ def probe_insert(controls, keys, key, hash_value, growth):
 
 def write_tsv(path, header, rows):
     output = io.StringIO(newline="")
-    writer = csv.writer(output, delimiter="\t", lineterminator="\n")
+    writer = csv.writer(output, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
     writer.writerow(header)
     writer.writerows(rows)
     path.write_text(output.getvalue(), encoding="utf-8")
