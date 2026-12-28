@@ -1,0 +1,331 @@
+{
+  "records": [
+    {
+      "start": 69311888,
+      "end": 69312827,
+      "source_offset": 0,
+      "source_length": 939,
+      "bytes": 939,
+      "source_body_sha256": "ed8503d70a13cab6a37cc269da9f9326dfdabf9ac40d2566088658ab28dbb3bc",
+      "target_body_sha256": "2a423b6d198a78d55c118057f96fda7d3c05304d2a4bb2136a272418dbc65482",
+      "raw_equal_bytes": 834,
+      "non_relocation_bytes": 831,
+      "unwind_status": "equal",
+      "unwind": {
+        "result": "equal",
+        "record": "2745f1a8f30fd675",
+        "fde_bytes": 60,
+        "lsda_bytes": 61,
+        "evidence": "research/work-items/RE-006-i3915-perp-slab-entry-4219d90/records.json",
+        "symbol": "_RINvXNvCs67jLJwNatZ0_4opt31__INtB5_5EntryNtB5_9BookOrderENtNtCsklV8IgADTmT_10serde_core2de11Deserialize11deserializeQINtNtCs8xzmDeio2yt_10serde_json2de12DeserializerNtNtB1W_4read7StrReadEEB5_"
+      },
+      "lsda_va": 3353488,
+      "relocations": [
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "10peek_error",
+          "target_va": 66001552,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 137,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "17UnitVariantAccess",
+          "target_va": 66823328,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.",
+          "target_va": 105373048,
+          "section": ".data.rel.ro",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.",
+          "target_va": 105362248,
+          "section": ".data.rel.ro",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "12invalid_type",
+          "target_va": 105777408,
+          "section": ".got",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "13VariantAccess",
+          "target_va": 66578624,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "20newtype_variant_seed",
+          "target_va": 66007312,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 502,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "7StrReadE5error",
+          "target_va": 66008144,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 533,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "13drop_in_place",
+          "target_va": 69419264,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 545,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.",
+          "target_va": 8202490,
+          "section": ".rodata",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 552,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.",
+          "target_va": 105430656,
+          "section": ".data.rel.ro",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "18deserialize_struct",
+          "target_va": 67262816,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "target_va": 105772296,
+          "section": ".got",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 730,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "target_va": 105772296,
+          "section": ".got",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 808,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "7StrReadE5error",
+          "target_va": 66008144,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 820,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "rel.ro.",
+          "target_va": 105398848,
+          "section": ".data.rel.ro",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "24panic_const_add_overflow",
+          "target_va": 105772320,
+          "section": ".got",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 833,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "rel.ro.",
+          "target_va": 105402176,
+          "section": ".data.rel.ro",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 839,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "24panic_const_sub_overflow",
+          "target_va": 105773128,
+          "section": ".got",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 846,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "rel.ro.",
+          "target_va": 105402176,
+          "section": ".data.rel.ro",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 852,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "24panic_const_add_overflow",
+          "target_va": 105772320,
+          "section": ".got",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 861,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "rel.ro.",
+          "target_va": 105398848,
+          "section": ".data.rel.ro",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 867,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "24panic_const_add_overflow",
+          "target_va": 105772320,
+          "section": ".got",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 909,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "13drop_in_place",
+          "target_va": 69412784,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 921,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "13drop_in_place",
+          "target_va": 69419264,
+          "section": ".text",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 929,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_va": 104794704,
+          "section": ".plt",
+          "classification": "target_observed_unlinked"
+        },
+        {
+          "offset": 935,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "16panic_in_cleanup",
+          "target_va": 105772224,
+          "section": ".got",
+          "classification": "target_observed_unlinked"
+        }
+      ]
+    }
+  ],
+  "rustc": "1.95.0",
+  "target": "x86_64-unknown-linux-gnu",
+  "symbol": "_RINvXNvCs67jLJwNatZ0_4opt31__INtB5_5EntryNtB5_9BookOrderENtNtCsklV8IgADTmT_10serde_core2de11Deserialize11deserializeQINtNtCs8xzmDeio2yt_10serde_json2de12DeserializerNtNtB1W_4read7StrReadEEB5_",
+  "flags": [
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin",
+    "-Csymbol-mangling-version=v0"
+  ],
+  "caller_va": 59400016,
+  "caller_site": 59400179,
+  "field_names": [
+    "p",
+    "prev_key",
+    "n",
+    "next_key",
+    "i",
+    "is_position_tpsl",
+    "r",
+    "resting_sz",
+    "O",
+    "orig_sz",
+    "P",
+    "priority_rate",
+    "u",
+    "user",
+    "t",
+    "tif",
+    "c",
+    "core",
+    "o",
+    "oid"
+  ]
+}

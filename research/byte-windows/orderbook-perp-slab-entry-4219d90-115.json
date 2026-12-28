@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-orderbook-perp-slab-entry-4219d90",
+      "label": "serde derived Entry<BookOrder> reader over serde_json StrRead, Perp slab (0x4219d90)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 69311888,
+      "end": 69312827,
+      "target_body_sha256": "2a423b6d198a78d55c118057f96fda7d3c05304d2a4bb2136a272418dbc65482",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-perp-slab-entry-4219d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 939,
+        "body_sha256": "ed8503d70a13cab6a37cc269da9f9326dfdabf9ac40d2566088658ab28dbb3bc"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO clean-room rebuild (unlinked object)",
+      "boundary_basis": "Complete .eh_frame .text FDE (939 B, LSDA 0x332b90), equal unwind record, and 0 non-relocation byte differences across 831/831 fixed bytes (27 unlinked RELA fields)",
+      "evidence": "research/work-items/RE-006-i3915-perp-slab-entry-4219d90/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-perp-slab-entry-4219d90/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "2745f1a8f30fd675",
+        "fde_bytes": 60,
+        "lsda_bytes": 61,
+        "evidence": "research/work-items/RE-006-i3915-perp-slab-entry-4219d90/records.json",
+        "symbol": "_RINvXNvCs67jLJwNatZ0_4opt31__INtB5_5EntryNtB5_9BookOrderENtNtCsklV8IgADTmT_10serde_core2de11Deserialize11deserializeQINtNtCs8xzmDeio2yt_10serde_json2de12DeserializerNtNtB1W_4read7StrReadEEB5_"
+      }
+    }
+  ]
+}
