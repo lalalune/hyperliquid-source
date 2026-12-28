@@ -388,6 +388,17 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and rep and not opsize and not repne
+            and window[pos] == 0xC7 and window[pos + 1] >> 6 == 3
+            and (window[pos + 1] >> 3) & 7 == 7):
+        pos += 1
+        reg, rm = modrm()
+        return finish("rdpid", rm, w=8 if wide else 4)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01 and window[pos + 1] in (0xCA, 0xCB)):
+        name = "clac" if window[pos + 1] == 0xCA else "stac"
+        pos += 2
+        return finish(name)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1202,6 +1213,10 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "rdpid":
+            self.put(row.a, width, getattr(self, "tsc_aux", 0))
+        elif op in ("clac", "stac"):
+            self.ac = op == "stac"
         else:
             self.step_vector(row, op)
         return row.next
