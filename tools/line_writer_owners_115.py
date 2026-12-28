@@ -182,7 +182,7 @@ def args_before(data, call):
 
 
 def args_after(data, start, limit=3):
-    if type(data) is not bytes or type(start) is not int or type(limit) is not int:
+    if type(data) is not bytes or type(start) is not int or type(limit) is not int or limit < 0:
         raise ValueError('args_after requires exact bytes data and int start/limit')
     """Decode up to `limit` instructions forward; return (args, address of the first undecoded byte)."""
     found, pos = {}, start
