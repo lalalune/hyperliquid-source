@@ -140,6 +140,23 @@ def _exact_tree(tree):
     # walks cannot escape into a detached foreign node and
     # return it as an insert parent.
     _tree_nodes(tree)
+    # The insert searches assume BST ordering: a left subtree
+    # holding a greater key (or a repeated key) makes the descent
+    # walk past an existing key and report it insertable into a
+    # unique tree. Refuse a tree whose in-order keys are not
+    # strictly increasing.
+    keys = []
+    stack = []
+    node = tree.root if not _is_null_qword(tree.root) else None
+    while stack or node is not None:
+        while node is not None:
+            stack.append(node)
+            node = node.left if not _is_null_qword(node.left) else None
+        node = stack.pop()
+        keys.append(_node_key(node))
+        node = node.right if not _is_null_qword(node.right) else None
+    if any(keys[i] >= keys[i + 1] for i in range(len(keys) - 1)):
+        raise ValueError("tree keys are not in BST order")
     return tree
 
 
