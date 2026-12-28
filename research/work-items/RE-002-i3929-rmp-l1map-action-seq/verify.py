@@ -49,7 +49,7 @@ CONTROLS = {"either": ("", None), "no-layout": ("", None)}
 CRATE = ROOT / "src/node115-alt-trading-action-serialize"
 EITHER_START = "/// One of two iterators over the same items."
 EITHER_END = "impl<K: Serialize, V: Serialize> Serialize for L1Map"
-MATCHED_ITERATOR = (HERE / "iterator.rs").read_text()
+MATCHED_ITERATOR = (HERE / "iterator.rs").read_text(encoding="utf-8")
 COPY = "harness/actc"  # inside the workspace: cargo then hashes its relative path, not DIR
 LAYOUT = [  # (file, text in the shared crate, text in the build copy), each text found exactly once
     ("types.rs", "liquidator_to_assets: Option<L1Map<Address, BTreeSet<Asset>>>,",
@@ -62,7 +62,7 @@ LAYOUT = [  # (file, text in the shared crate, text in the build copy), each tex
      "SetOpenInterestCaps(crate::unvalidated::UnvalidatedMap<Coin, Option<u64>>),"),
 ]
 VARIANTS = {"a": 2, "b": 3, "c": 4}  # LAYOUT corrections per build; the third moves functions between codegen units
-SCALAR_KIND = (HERE / "scalar_kind.rs").read_text()
+SCALAR_KIND = (HERE / "scalar_kind.rs").read_text(encoding="utf-8")
 
 
 def prepare(directory, control, corrections):
@@ -70,25 +70,25 @@ def prepare(directory, control, corrections):
     import shutil
     shutil.copytree(HERE / "harness", directory / "harness")
     shutil.copytree(CRATE / "src", directory / COPY / "src")
-    toml = (CRATE / "Cargo.toml").read_text().replace('"../', '"' + str(ROOT / "src") + "/")
+    toml = (CRATE / "Cargo.toml").read_text(encoding="utf-8").replace('"../', '"' + str(ROOT / "src") + "/")
     toml = toml.split("[profile.release]")[0].replace(chr(10) + "[workspace]" + chr(10), chr(10))  # a member now
-    (directory / COPY / "Cargo.toml").write_text(toml)
+    (directory / COPY / "Cargo.toml").write_text(toml, encoding="utf-8")
     top = directory / "harness/Cargo.toml"
-    top.write_text(top.read_text().replace('"../../../../src/', '"' + str(ROOT / "src") + "/"))
+    top.write_text(top.read_text(encoding="utf-8").replace('"../../../../src/', '"' + str(ROOT / "src") + "/"), encoding="utf-8")
     if control != "no-layout":
         for name, old, new in LAYOUT[:corrections]:
             path = directory / COPY / "src" / name
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             require(text.count(old) == 1, "layout anchor moved: " + old)
-            path.write_text(text.replace(old, new))
+            path.write_text(text.replace(old, new), encoding="utf-8")
         path = directory / COPY / "src/vote_global.rs"
-        path.write_text(path.read_text() + chr(10) + SCALAR_KIND)
+        path.write_text(path.read_text(encoding="utf-8") + chr(10) + SCALAR_KIND, encoding="utf-8")
     if control != "either":
         types = directory / COPY / "src/types.rs"
-        text = types.read_text()
+        text = types.read_text(encoding="utf-8")
         require(text.count(EITHER_START) == 1 and text.count(EITHER_END) == 1, "L1Map iterator anchor moved")
         a, b = text.index(EITHER_START), text.index(EITHER_END)
-        types.write_text(text[:a] + MATCHED_ITERATOR + chr(10) + text[b:])
+        types.write_text(text[:a] + MATCHED_ITERATOR + chr(10) + text[b:], encoding="utf-8")
 
 
 def build(directory, control=None):
@@ -159,7 +159,7 @@ def drop_copies(records):
     extents = sorted((r["start"], r["end"]) for r in records)
     components = {}
     for shard in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        document = json.loads(shard.read_text())
+        document = json.loads(shard.read_text(encoding="utf-8"))
         windows = document.get("windows", [])
         kept = []
         for w in windows:
@@ -171,7 +171,7 @@ def drop_copies(records):
             kept.append(w)
         if len(kept) != len(windows):
             document["windows"] = kept
-            shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10))
+            shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10), encoding="utf-8")
     return components
 
 
@@ -290,10 +290,10 @@ def register(records):
             rows[-1]["prior_candidate"] = prior  # the complete automatic copy entry, archived
     pins = {f"{REL}/{n}": digest((HERE / n).read_bytes()) for n in ("records.json", "bodies.bin")}
     shard = ROOT / SHARD
-    document = json.loads(shard.read_text())
+    document = json.loads(shard.read_text(encoding="utf-8"))
     keep = {row["id"] for row in rows}
     document["windows"] = [w for w in document["windows"] if not w["id"].startswith(PREFIX) or w["id"] in keep]
-    shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10))
+    shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10), encoding="utf-8")
     replaced, added = registry.upsert_windows(rows, shard=SHARD, evidence=pins)
     print("registered:", len(rows), "windows,", sum(w["end"] - w["start"] for w in rows), "bytes;",
           len(records) - len(rows), "records already registered by other packets;",
@@ -314,7 +314,7 @@ def main():
         records, data = store(image, search(image, functions, others()), {n: len(b) for n, b, _ in functions})
         print("built", len(functions), "functions;", len(records), "target functions agree")
         if args.control:
-            old = json.loads((HERE / "records.json").read_text())["records"]
+            old = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
             new = {r["start"] for r in records}
             left = collections.Counter((r["end"] - r["start"]) for r in old if r["start"] in new)
             print("control", args.control, "reproduces", sum(left.values()), "of", len(old), "stored records")
@@ -323,13 +323,13 @@ def main():
         if args.write:
             (HERE / "bodies.bin").write_bytes(data)
             (HERE / "records.json").write_text(
-                json.dumps(dict(target_sha256=R.SHA, records=records), separators=(",", ":")) + chr(10))
+                json.dumps(dict(target_sha256=R.SHA, records=records), separators=(",", ":")) + chr(10), encoding="utf-8")
         else:
-            old = {r["start"] for r in json.loads((HERE / "records.json").read_text())["records"]}
+            old = {r["start"] for r in json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]}
             new = {r["start"] for r in records}
             print("stored records reproduced by this build:", len(old & new), "of", len(old))
             require(old <= new, "a stored record is not reproduced")
-    records, data = json.loads((HERE / "records.json").read_text())["records"], (HERE / "bodies.bin").read_bytes()
+    records, data = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"], (HERE / "bodies.bin").read_bytes()
     print("replay", json.dumps(replay(image, records, data), sort_keys=True))
     print("controls rejected", json.dumps(controls(image, records, data), sort_keys=True))
     if args.register:
