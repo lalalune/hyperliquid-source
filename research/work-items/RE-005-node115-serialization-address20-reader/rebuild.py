@@ -32,7 +32,7 @@ def sha(b):
 def build(src):
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as tmp:
         out = Path(tmp)
-        (out/'address.rs').write_text(src)
+        (out/'address.rs').write_text(src, encoding="utf-8")
         flags = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3',
                  '-Coverflow-checks=yes', '-Csymbol-mangling-version=v0']
         subprocess.run(flags + ['--crate-type=rlib', '--crate-name=bincode_fork', '-Cembed-bitcode=yes',
@@ -211,7 +211,7 @@ def main():
     data = (ROOT/TARGET).read_bytes()
     check(sha(data) == SHA, 'wrong node')
     print('RE-005 node #115', SHA, 'capstone', capstone.__version__)
-    src = (HERE/'address.rs').read_text()
+    src = (HERE/'address.rs').read_text(encoding="utf-8")
     built = build(src)
     rec, code = measure(frame['Target'](data), built)
     for r in rec['rows']:
@@ -221,9 +221,9 @@ def main():
     if args.controls:
         controls(src, built)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
