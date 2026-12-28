@@ -1,0 +1,33 @@
+Linux x86-64. Offline inspection and interpreter replay.
+Development runs included several failures. Stock builds reached an
+outlined last_key_value and had a 1,541-byte reply. The stock LLVM
+object path used kind 41. GNU as changed the six local calls to PC32.
+Mismatched unit profiles left the clock and locks unresolved. Reusing
+the exported name on the forwarder shortened the poll to 4,418 bytes.
+GNU ld -r retained repeated NONE relocations. LLVM global elimination
+changed frame padding. The final link uses symbol localization instead.
+The rustc diagnostic renderer failed once. Short diagnostics worked.
+One staging draft omitted the line writer users. Both are retained.
+Vendored inputs report cfg and lifetime warnings. The layout probe
+has intentionally unused payload fields.
+
+Selected output from the comparison and final-link interpreter
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rust 1728 bytes 1356 raw 409 instructions unwind False
+rust 928 returns 30 faults
+scheduled 1729 bytes 1665 raw 410 instructions unwind True
+scheduled 928 returns 30 faults
+addresses 1726 bytes 1341 raw 409 instructions unwind False
+borrow 1729 bytes 1575 raw 409 instructions unwind True
+borrow 928 returns 30 faults
+edge 1725 bytes 1407 raw 408 instructions unwind False
+order 1729 bytes 1661 raw 410 instructions unwind True
+span 1729 bytes 1654 raw 410 instructions unwind True
+11 unbound references and switched clock / unlock rejected
+reply references {'snapshot_ext': 1, 'contains_ext': 1, 'unlock_slow': 5, 'now': 1, 'reset name': 1, 'timing constants': 1, 'reset_ext': 1, 'charge_ext': 1, '9lock_slow': 3, 'range_ext': 1, 'collect_ext': 1, 'resume': 1, 'panic_in_cleanup': 1}
+RPC direct 36 -> 37 of 46
+linked reply raw 1668 fixed 1653 unwind equal
+seven switch permutations and 199 corrupted text bytes rejected
+linked image 928 normal 30 faults 410 instructions
+240 additional unsigned boundary cases
+six linked instruction controls rejected
