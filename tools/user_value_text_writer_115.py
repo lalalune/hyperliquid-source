@@ -45,6 +45,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -165,7 +190,7 @@ def strings(data):
             raise ValueError(f'lea at {site:#x} is not {target:#x}')
     if read_va(data, 0x422ee2f, 5) != b'\xb9\x03\x00\x00\x00':
         raise ValueError('extension length is not 3')
-    return {hex(k): v.decode() for k, v in STRINGS.items()}
+    return {_hex_strict(k): v.decode() for k, v in STRINGS.items()}
 
 
 def position_keys(data):
@@ -178,7 +203,7 @@ def position_keys(data):
             raise ValueError(f'key at {site:#x} is not passed with length 1')
         if read_va(data, addr, 1) != text:
             raise ValueError(f'key at {addr:#x} is not {text!r}')
-        out[hex(site)] = text.decode()
+        out[_hex_strict(site)] = text.decode()
     return out
 
 
@@ -201,8 +226,8 @@ def matcher(data):
         fields[name] = INDEX_AT[arm]
     if read_va(data, 0x4455896, 4) != b'\x48\x83\xfa\x0a':
         raise ValueError('matcher key length bound changed')
-    return {'function': hex(JSON_MATCHER), 'fields': fields, 'other_key': 5,
-            'length_table': hex(LEN_TABLE), 'byte_table': hex(CHAR_TABLE)}
+    return {'function': _hex_strict(JSON_MATCHER), 'fields': fields, 'other_key': 5,
+            'length_table': _hex_strict(LEN_TABLE), 'byte_table': _hex_strict(CHAR_TABLE)}
 
 
 def call_census(data):
@@ -241,7 +266,7 @@ def chain(data):
     rows = []
     for callee, caller, loaded in CHAIN:
         if callers.get(callee) != {caller}:
-            got = sorted(hex(x) for x in callers.get(callee, ()))
+            got = sorted(_hex_strict(x) for x in callers.get(callee, ()))
             raise ValueError(f'{callee:#x} direct callers are {got}, not only {caller:#x}')
         if loaded:
             addr, text = loaded
@@ -249,29 +274,29 @@ def chain(data):
                 raise ValueError(f'string at {addr:#x} is not {text!r}')
             if not loads(data, caller, addr):
                 raise ValueError(f'{caller:#x} does not load {addr:#x}')
-        rows.append({'callee': hex(callee), 'caller': hex(caller),
+        rows.append({'callee': _hex_strict(callee), 'caller': _hex_strict(caller),
                      'caller_loads': loaded[1].decode() if loaded else None})
     if callers.get(ENTRY) != set(ENTRY_CALLERS):
         raise ValueError('entry 0x422ed40 callers changed')
     if callers.get(JSON_MATCHER) != {JSON_POSITION}:
         raise ValueError('JSON matcher 0x4455890 is not called only from 0x402e7c0')
-    return {'path': rows, 'entry_callers': [hex(x) for x in ENTRY_CALLERS],
-            'json_matcher_caller': hex(JSON_POSITION)}
+    return {'path': rows, 'entry_callers': [_hex_strict(x) for x in ENTRY_CALLERS],
+            'json_matcher_caller': _hex_strict(JSON_POSITION)}
 
 
 def bind(data):
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'key_writer': {'function': hex(KEY_WRITER), 'escaper': hex(ESCAPER),
+        'key_writer': {'function': _hex_strict(KEY_WRITER), 'escaper': _hex_strict(ESCAPER),
                        'first_key': '\\n', 'later_key': ',\\n', 'quote': '"',
                        'indent': 'current_indent x indent string'},
         'position_keys': position_keys(data),
         'strings': strings(data),
-        'entry': {'function': hex(ENTRY), 'rmp_extension': hex(MSGPACK_SER),
-                  'other_extension': hex(JSON_SER), 'buffer': 0x80, 'indent': '  '},
+        'entry': {'function': _hex_strict(ENTRY), 'rmp_extension': _hex_strict(MSGPACK_SER),
+                  'other_extension': _hex_strict(JSON_SER), 'buffer': 0x80, 'indent': '  '},
         'chain': chain(data),
-        'json_reader': {'function': hex(JSON_POSITION), 'whitespace_mask': '0x100002600',
+        'json_reader': {'function': _hex_strict(JSON_POSITION), 'whitespace_mask': '0x100002600',
                         'opens': ['[', '{'], 'matcher': matcher(data)},
         'result': {
             'text_form': 'pretty JSON (2-space indent); MessagePack when the path ends in .rmp',
