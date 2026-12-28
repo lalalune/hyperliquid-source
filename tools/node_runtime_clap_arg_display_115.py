@@ -1824,6 +1824,10 @@ def model_name(arg, mut=None):
 def apply_failure(chunks, fail_at):
     if type(chunks) is not list or (fail_at is not None and type(fail_at) is not int):
         raise ValueError('apply_failure requires exact list chunks and int fail_at')
+    if fail_at is not None and fail_at < 0:
+        # A negative index sliced chunks from the end,
+        # spelling a failure no write position denotes.
+        raise ValueError('apply_failure requires a non-negative fail_at')
     """Writer failure at the fail_at-th write: the earlier chunks were accepted, then the function reports failure."""
     if fail_at is not None and fail_at < len(chunks):
         return 1, chunks[:fail_at]
