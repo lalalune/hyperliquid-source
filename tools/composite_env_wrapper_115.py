@@ -266,6 +266,17 @@ class OptionsVector:
         """0x6099ce0: grow when full, then copy the record. The
         string is stored inline when len<=15, heap-allocated
         otherwise (the model keeps the heap flag)."""
+        # Capacity bounds the allocation holding the records:
+        # below the record count (or past MAX_CAPACITY) the
+        # end is already past the capacity end, so the
+        # equality grow test never fires and the append writes
+        # past the buffer. Refuse before growing or appending,
+        # as the sibling options-vector models do.
+        if type(self.capacity) is not int or \
+                self.capacity < len(self.records) or \
+                self.capacity > self.MAX_CAPACITY:
+            raise ValueError(
+                "options-vector capacity outside [size, MAX_CAPACITY]")
         if len(self.records) == self.capacity:
             self.grow()
         # 0x6099d5f: cmp $0xf,%r12 on the std::string byte length.
@@ -283,6 +294,10 @@ class OptionsVector:
         move-construct the records (SSO strings copied inline,
         heap strings moved with the source nulled) and free the
         old buffer."""
+        if type(self.capacity) is not int or \
+                self.capacity < len(self.records):
+            raise ValueError(
+                "options-vector capacity below size")
         if self.capacity >= self.MAX_CAPACITY:
             raise OverflowError("options-vector capacity overflow")
         if self.capacity == 0:
