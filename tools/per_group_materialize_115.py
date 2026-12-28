@@ -145,7 +145,10 @@ def _bytes_like(value, name):
     # __buffer__ returning b"EVIL!" concatenates b"EVIL!"),
     # and a __buffer__ returning a strided view is compacted
     # by tobytes() past the contiguity gate below.
-    if type(value) not in (bytes, bytearray, memoryview):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if (type(value) is not bytes and type(value) is not bytearray and type(value) is not memoryview):
         raise ValueError(f"{name} must be a byte buffer")
     if type(value) is memoryview and (value.ndim != 1
                                       or not value.c_contiguous):
@@ -250,7 +253,7 @@ def materialize(out, group, allocator):
     byte_span = _signed64(_field(group, "byte_span", "group"),
                           "byte_span")
     elements = _field(group, "elements", "group")
-    if type(elements) not in (list, tuple):
+    if (type(elements) is not list and type(elements) is not tuple):
         # The element range is an exact list/tuple: a dict range
         # faults raw on the fill slice and a custom sequence can
         # answer differently on each read.
