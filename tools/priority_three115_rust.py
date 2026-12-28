@@ -179,4 +179,4 @@ def verify(rustc,output):
 
 if __name__=='__main__':
     import argparse
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out);print(json.dumps(dict(unique_triples=r['unique_triples'],evaluations=r['evaluations'],mismatches=r['mismatches'],compiled_controls=len(r['compiled_source_controls']),native_controls=len(r['native_operand_controls']))))
+    p=argparse.ArgumentParser(allow_abbrev=False, description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out);print(json.dumps(dict(unique_triples=r['unique_triples'],evaluations=r['evaluations'],mismatches=r['mismatches'],compiled_controls=len(r['compiled_source_controls']),native_controls=len(r['native_operand_controls']))))
