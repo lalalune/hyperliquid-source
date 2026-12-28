@@ -32,18 +32,18 @@ def build(control=None):
         for name in ('Cargo.toml', 'types/Cargo.toml', 'Cargo.lock'):
             path = out/name
             path.parent.mkdir(exist_ok=True)
-            path.write_text((base/name).read_text().replace('"../../../src',
-                '"'+str(Path('src').resolve())).replace('"../../RE-002', '"'+str(WORK/'RE-002')))
+            path.write_text((base/name).read_text(encoding="utf-8").replace('"../../../src',
+                '"'+str(Path('src').resolve())).replace('"../../RE-002', '"'+str(WORK/'RE-002')), encoding="utf-8")
         (out/'src').mkdir()
         (out/'types/src').mkdir()
-        (out/'src/main.rs').write_text('fn main() { types::keep(); }')
-        src = (HERE/'lib.rs').read_text()
+        (out/'src/main.rs').write_text('fn main() { types::keep(); }', encoding="utf-8")
+        src = (HERE/'lib.rs').read_text(encoding="utf-8")
         if control == 'required sides':
             src = src.replace('    #[serde(default)]\n', '', 2)
         if control == 'default visit_u8':
             start = src.index('            #[inline(always)]')
             src = src[:start] + src[src.index('            fn visit_newtype_struct'):]
-        (out/'types/src/lib.rs').write_text(src)
+        (out/'types/src/lib.rs').write_text(src, encoding="utf-8")
         env = dict(os.environ, CARGO_HOME=str(out/'home'), CARGO_TARGET_DIR=str(out/'target'),
                    CARGO_BUILD_JOBS='2', CARGO_INCREMENTAL='0', RUSTFLAGS=FLAGS)
         env.pop('CARGO_ENCODED_RUSTFLAGS', None)
