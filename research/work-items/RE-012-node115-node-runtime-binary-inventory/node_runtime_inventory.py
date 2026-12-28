@@ -165,10 +165,10 @@ class Decider:
 
 def registry():
     """-> {start: row}, index; without the evidence digests, which only states() needs."""
-    index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     out = {}
     for path in [None] + index['shards']:
-        for w in (index['windows'] if path is None else json.loads((ROOT / path).read_text())['windows']):
+        for w in (index['windows'] if path is None else json.loads((ROOT / path).read_text(encoding="utf-8"))['windows']):
             if w.get('target') == 'node115':
                 out[w['start']] = w
     return out, index
@@ -193,8 +193,8 @@ def states(windows, index):
     small.update(windows=windows, evidence_sha256={p: index['evidence_sha256'][p] for p in sorted(wanted)})
     path = ROOT / 'work/node-runtime-binary-inventory/windows.json'
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(small))
-    components = json.loads((ROOT / 'research/components.json').read_text())['components']
+    path.write_text(json.dumps(small), encoding="utf-8")
+    components = json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))['components']
     full, empty = byte_progress.load_registry, {'schema_version': 1, 'windows': [], 'data_windows': [], 'evidence_sha256': {}, 'targets': {}}
     byte_progress.load_registry = lambda root, p='': full(root, p) if 'data-windows' not in str(p) else empty
     try:
@@ -263,10 +263,10 @@ def write():
         w = windows.get(a)
         # A window that does not end with the function compares other bytes than the function has.
         r += [owner_of(w), state.get(a, 'extent-mismatch') if w['end'] == f.end[a] else 'extent-mismatch', w['id']] if w else ['', 'none', '']
-    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
+    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows), encoding="utf-8")
     for name, content in tables(read('inventory.tsv')).items():
-        (HERE / name).write_text(content)
-    print((HERE / 'summary.json').read_text(), flush=True)
+        (HERE / name).write_text(content, encoding="utf-8")
+    print((HERE / 'summary.json').read_text(encoding="utf-8"), flush=True)
     return f, windows, index
 
 
