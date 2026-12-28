@@ -78,8 +78,8 @@ def main():
            "rustc": "1.95.0", "builds": rows, "matching_builds": len(match)}
     text = json.dumps(doc, indent=1) + "\n"
     if "--write" in sys.argv:
-        RESULTS.write_text(text)
-    elif RESULTS.read_text() != text:
+        RESULTS.write_text(text, encoding="utf-8")
+    elif RESULTS.read_text(encoding="utf-8") != text:
         print("MISMATCH: results.json differs from the rebuilt candidates", file=sys.stderr)
         return 1
     lengths = sorted({r["bytes"] for r in rows})
