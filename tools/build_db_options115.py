@@ -254,7 +254,8 @@ COPY_MAP = [
     ("lowest_used_cache_tier", "imm", 0x1f8, 0x288, "u8"),
     ("enforce_single_del_contracts", "imm", 0x238, 0x289, "bool"),
 ]
-assert len(COPY_MAP) == 91
+if not (len(COPY_MAP) == 91):
+    raise AssertionError
 
 # Fields the function never writes: they keep the DBOptions()
 # ctor defaults, verified in the ctor disassembly (0x60b2db0):
@@ -893,12 +894,15 @@ def live_engine_check():
         root = Path(__file__).resolve().parents[1]
         bin_path = root / "artifacts" / "node" / "115" / "hl-node"
         data = open(bin_path, "rb").read()
-        assert hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256
+        if not (hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256):
+            raise AssertionError
         # Leg 1: FDE body hash matches the binary.
         body = data[_va_to_off(bin_path, FDE_START):
                     _va_to_off(bin_path, FDE_END)]
-        assert hashlib.sha256(body).hexdigest() == BODY_SHA256
-        assert len(body) == FDE_END - FDE_START == 1623
+        if not (hashlib.sha256(body).hexdigest() == BODY_SHA256):
+            raise AssertionError
+        if not (len(body) == FDE_END - FDE_START == 1623):
+            raise AssertionError
         report["legs"].append({"leg": "fde_body_hash", "ok": True})
         # Leg 2: the source hash reproduces by zeroing the 19
         # census relocations (kinds 2/4/42).
@@ -906,13 +910,15 @@ def live_engine_check():
             root / "research" / "work-items" /
             "RE-002-node115-vendor-census" / "census.json"))["records"]
         rec = {r["start"]: r for r in census}[FDE_START]
-        assert len(rec["relocations"]) == 19
+        if not (len(rec["relocations"]) == 19):
+            raise AssertionError
         zeroed = bytearray(body)
         for rel in rec["relocations"]:
             o, w = rel["offset"], rel["width"]
             zeroed[o:o + w] = b"\x00" * w
-        assert hashlib.sha256(bytes(zeroed)).hexdigest() \
-            == SOURCE_SHA256
+        if not (hashlib.sha256(bytes(zeroed)).hexdigest() \
+            == SOURCE_SHA256):
+            raise AssertionError
         report["legs"].append({"leg": "source_hash_repro", "ok": True})
         # Leg 3: independent disassembly re-parse of the scalar
         # copies matches COPY_MAP's scalar entries exactly.
@@ -932,8 +938,10 @@ def live_engine_check():
                 expected.add((ooff + 8, src, soff + 8, 8))
         missing = expected - parsed
         extra = parsed - expected
-        assert not missing, "re-parse missing: %s" % sorted(missing)
-        assert not extra, "re-parse extra: %s" % sorted(extra)
+        if not (not missing):
+            raise AssertionError("re-parse missing: %s" % sorted(missing))
+        if not (not extra):
+            raise AssertionError("re-parse extra: %s" % sorted(extra))
         report["legs"].append(
             {"leg": "disassembly_reparse",
              "ok": True, "scalar_copies": len(expected)})
@@ -941,30 +949,45 @@ def live_engine_check():
         # (12 direct calls, 0 jumps, 0 LEA refs).
         callers = PACKET / "callers.tsv"
         rows = open(callers).read().strip().split("\n")[1:]
-        assert len(rows) == 12, len(rows)
+        if not (len(rows) == 12):
+            raise AssertionError(len(rows))
         sites = sorted(r.split("\t")[3] for r in rows)
-        assert sites == sorted(CALLER_SITES), sites
+        if not (sites == sorted(CALLER_SITES)):
+            raise AssertionError(sites)
         report["legs"].append({"leg": "caller_census", "ok": True})
         # Leg 5: a defaults build reproduces the DBOptions
         # declaration defaults on every assigned field, and the
         # two unwritten fields keep the ctor defaults.
         out, events, registry, image = build_db_options(
             default_immutable(), default_mutable())
-        assert out["create_if_missing"] == 0
-        assert out["paranoid_checks"] == 1
-        assert out["max_open_files"] == -1
-        assert out["max_background_jobs"] == 2
-        assert out["max_manifest_file_size"] == 1024 * 1024 * 1024
-        assert out["write_dbid_to_manifest"] is False
-        assert out["compaction_service"] is None
-        assert out["db_host_id"] == ""
-        assert len(image) == SIZE_DBOPTIONS
-        assert image[0x21a] == 0
-        assert image[0x278:0x288] == b"\x00" * 16
-        assert image[0x44:0x48] == (-1).to_bytes(4, "little",
-                                                 signed=True)
-        assert image[0x100:0x108] == (1024 * 1024 * 1024).to_bytes(
-            8, "little")
+        if not (out["create_if_missing"] == 0):
+            raise AssertionError
+        if not (out["paranoid_checks"] == 1):
+            raise AssertionError
+        if not (out["max_open_files"] == -1):
+            raise AssertionError
+        if not (out["max_background_jobs"] == 2):
+            raise AssertionError
+        if not (out["max_manifest_file_size"] == 1024 * 1024 * 1024):
+            raise AssertionError
+        if not (out["write_dbid_to_manifest"] is False):
+            raise AssertionError
+        if not (out["compaction_service"] is None):
+            raise AssertionError
+        if not (out["db_host_id"] == ""):
+            raise AssertionError
+        if not (len(image) == SIZE_DBOPTIONS):
+            raise AssertionError
+        if not (image[0x21a] == 0):
+            raise AssertionError
+        if not (image[0x278:0x288] == b"\x00" * 16):
+            raise AssertionError
+        if not (image[0x44:0x48] == (-1).to_bytes(4, "little",
+                                                 signed=True)):
+            raise AssertionError
+        if not (image[0x100:0x108] == (1024 * 1024 * 1024).to_bytes(
+            8, "little")):
+            raise AssertionError
         report["legs"].append({"leg": "defaults_build", "ok": True})
         report["ok"] = True
     except Exception as exc:  # noqa: BLE001 - report, do not raise
