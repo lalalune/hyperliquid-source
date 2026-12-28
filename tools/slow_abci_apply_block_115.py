@@ -32,6 +32,7 @@ import hashlib
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -89,6 +90,12 @@ STRINGS = {
     0x444a53: b'base/src/lock_id.rs',
 }
 SLOTS = {0x64e1028: 0x1562120, 0x64eb1a8: RECORDER[0], 0x64e70a0: 0x47718a0}
+
+# Pinned evidence tables are read-only: mutating FIXED/STRINGS/SLOTS
+# in place would rewrite what bind accepts as the pinned binary.
+FIXED = MappingProxyType(FIXED)
+STRINGS = MappingProxyType(STRINGS)
+SLOTS = MappingProxyType(SLOTS)
 
 
 def bind(data, fdes):
