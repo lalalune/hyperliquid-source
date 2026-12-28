@@ -377,6 +377,20 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and not window[pos + 1] & 7
+            and window[pos + 2] == 0xF3):
+        vex_w = window[pos + 1] >> 7
+        vex_dest = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm()
+        if reg & 7 not in (1, 2, 3):
+            raise EvidenceError("unsupported BMI1 group at %#x" % va)
+        name = {1: "blsr", 2: "blsmsk", 3: "blsi"}[reg & 7]
+        return finish(name, ("r", vex_dest), rm, w=8 if vex_w else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1180,6 +1194,21 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("blsi", "blsr", "blsmsk"):
+            src = self.get(row.b, width)
+            mask = (1 << (8 * width)) - 1
+            if op == "blsi":
+                result = src & (-src & mask)
+            elif op == "blsr":
+                result = src & (src - 1) if src else 0
+            else:
+                result = (src - 1) ^ src if src else mask
+            self.cf = src == 0
+            self.of = False
+            self.zf = result == 0
+            self.sf = bool(result & SIGN[width])
+            self.pf = bin(result & 0xFF).count("1") % 2 == 0
+            self.put(row.a, width, result)
         else:
             self.step_vector(row, op)
         return row.next
