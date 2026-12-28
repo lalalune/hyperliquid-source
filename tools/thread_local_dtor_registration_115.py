@@ -51,6 +51,17 @@ dtors, state byte +0x48) and -0x1180 (287 sites, slice-drop dtors,
 state byte +0x20).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 # TLS slot offsets relative to %fs:0x0.
 GUARD_SLOT = -0x1150
 CAPACITY_SLOT = -0x1148
@@ -438,5 +449,5 @@ def census_summary():
         "distinct_caller_fdes": CENSUS_CALLER_FDES,
         "distinct_dtors": CENSUS_DTORS,
         "tls_objects": TLS_OBJECTS,
-        "dtor_site_counts": {hex(a): v[2] for a, v in DTOR_TABLE.items()},
+        "dtor_site_counts": strict_dict_comp(((hex(a)), (v[2])) for a, v in (DTOR_TABLE.items())),
     }
