@@ -310,9 +310,16 @@ def set_threshold(obj, value):
     _exact_obj(obj)
     value = _u64(value)
     old_min = _u64(obj["f28"])
+    old_threshold = obj["f30"]
+    old_min_raw = obj["f28"]
     obj["f30"] = value
     # +0xf28 is a qword: the old minimum compares at native width.
     obj["f28"] = old_min
     if obj["f28"] < value:
-        recompute(obj)
+        try:
+            recompute(obj)
+        except Exception:
+            obj["f30"] = old_threshold
+            obj["f28"] = old_min_raw
+            raise
     return None
