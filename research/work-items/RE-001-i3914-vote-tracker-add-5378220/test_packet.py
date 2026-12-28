@@ -16,11 +16,11 @@ class Packet(unittest.TestCase):
     def setUpClass(cls):
         cls.target = check.hsa.Target()
         cls.want = cls.target.at(check.START, check.END - check.START)
-        cls.doc = json.loads((HERE / 'records.json').read_text())
+        cls.doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
         cls.code = (HERE / 'body.bin').read_bytes()
 
     def test_manifest(self):
-        for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (HERE / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), digest, name)
 
@@ -43,7 +43,7 @@ class Packet(unittest.TestCase):
         self.assertEqual((seen['result']['calls'], seen['digest_move']['calls']), ('memcpy', 'memcpy'))
 
     def test_no_registry_dependency(self):
-        self.assertNotIn('registry+', (HERE / 'harness/Cargo.lock').read_text())
+        self.assertNotIn('registry+', (HERE / 'harness/Cargo.lock').read_text(encoding="utf-8"))
 
 
 if __name__ == '__main__':
