@@ -389,7 +389,7 @@ def word(stream):
 
 
 def mkcase(target, name, **fields):
-    if type(target) is not int or type(name) is not str:
+    if type(target) is not int or target not in RULES or type(name) is not str or not name:
         raise ValueError('mkcase requires exact int target and text name')
     try:
         name.encode('utf-8')
