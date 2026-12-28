@@ -66,6 +66,10 @@ NORMAL = Variant()
 def ref_escape(data, esc, hexes, var=NORMAL):
     if type(data) is not bytes or type(esc) is not bytes or type(hexes) is not bytes:
         raise ValueError('ref escape requires exact bytes data/esc/hexes')
+    if len(esc) != 256 or len(hexes) != 16:
+        # The derived tables are 256/16 bytes: a short table
+        # crashed raw with IndexError mid-escape.
+        raise ValueError('ref escape requires the 256-byte escape and 16-byte hex tables')
     out = bytearray()
     for b in data:
         e = esc[b]
@@ -113,6 +117,10 @@ def ref_end(err, state, var=NORMAL):
 def ref_digits(n, lut, var):
     if type(n) is not int or type(lut) is not bytes:
         raise ValueError('ref digits requires exact int n and bytes lut')
+    if len(lut) != 200:
+        # The decimal-pair LUT is 200 bytes: a short one
+        # silently dropped digits (42 rendered as b'').
+        raise ValueError('ref digits requires the 200-byte decimal-pair table')
     n &= 0xFF  # n is one byte element of the array writer's slice
     text = b""
     if n >= 100:
