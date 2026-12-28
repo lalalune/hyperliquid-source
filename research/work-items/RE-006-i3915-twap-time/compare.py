@@ -29,14 +29,14 @@ def compile_writer(tmp, jobs=4):
     model = tmp / 'model/harness'
     shutil.copytree(link.TWAP / 'harness', model)
     manifest = model / 'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('../../RE-012-', f'{ITEMS}/RE-012-'))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('../../RE-012-', f'{ITEMS}/RE-012-'), encoding="utf-8")
     rs = model / 'src/twap.rs'
     needle = '#[derive(Serialize)]\npub struct Time(pub chrono::NaiveDateTime);'
-    check(rs.read_text().count(needle) == 1, 'source revision')
-    rs.write_text(rs.read_text().replace(needle, (HERE / 'time.rs').read_text()))
+    check(rs.read_text(encoding="utf-8").count(needle) == 1, 'source revision')
+    rs.write_text(rs.read_text(encoding="utf-8").replace(needle, (HERE / 'time.rs').read_text(encoding="utf-8")), encoding="utf-8")
     main = model / 'src/main.rs'
-    main.write_text(main.read_text().replace('fn main() {', '''fn main() {
-    black_box(f::<Vec<NamedTime>> as fn(&_) -> _);'''))
+    main.write_text(main.read_text(encoding="utf-8").replace('fn main() {', '''fn main() {
+    black_box(f::<Vec<NamedTime>> as fn(&_) -> _);'''), encoding="utf-8")
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked',
                     '-j', str(jobs), '--bin', 'named', '--manifest-path', str(manifest),
                     '--target-dir', str(tmp), '--', '-Cmetadata=twap'],
@@ -256,7 +256,7 @@ def main():
         register.PINNED = (*files, 'README.md', 'time.rs', 'compare.py')
         register.main()
     else:
-        shard = json.loads(link.SHARD.read_text())['windows']
+        shard = json.loads(link.SHARD.read_text(encoding="utf-8"))['windows']
         equal([w for w in shard if w['start'] in STARTS], windows)
 
 
