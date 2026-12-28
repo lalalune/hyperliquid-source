@@ -227,9 +227,9 @@ def main():
     report, blob = run(directory, '--discover' in sys.argv)
     text = json.dumps(report, indent=1)+'\n'
     if '--write' in sys.argv and directory:
-        (HERE/'records.json').write_text(text)
+        (HERE/'records.json').write_text(text, encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    elif text != (HERE/'records.json').read_text() or blob != (HERE/'bodies.bin').read_bytes():
+    elif text != (HERE/'records.json').read_text(encoding="utf-8") or blob != (HERE/'bodies.bin').read_bytes():
         raise ValueError('The packet is stale')
     print(json.dumps(dict(**report['totals'], **report['kinds'])))
 
