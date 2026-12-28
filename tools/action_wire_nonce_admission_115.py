@@ -10,6 +10,17 @@ which carries the insertion position. The binary is never run: a concrete x86-64
 the original bytes of the body and of its four callees (ring search, evict fold, 24-byte ring search,
 B-tree search), and an independent model predicts the record for every case.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import hashlib
 import math
@@ -65,7 +76,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -104,7 +115,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -902,7 +913,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2784,7 +2795,7 @@ def prove(image, cases, patch_cases, direct=None, direct_patch=None, wrap=None, 
     direct_patch = DIRECT_PATCH if direct_patch is None else direct_patch
     """Run the corpus; return the evidence tables and counts. Raises if the model disagrees with the bytes."""
     machine = Machine(image)
-    func_rows = {va: decode_function(image, va) for va, _ in FUNCTIONS + EXTRA_FUNCTIONS}
+    func_rows = strict_dict_comp(((va), (decode_function(image, va))) for va, _ in (FUNCTIONS + EXTRA_FUNCTIONS))
     detected, sample, tag_counts, union = {}, [], {}, set()
     classes, mismatches, total, fold_runs = {}, 0, 0, 0
     kinds = {}
@@ -2841,7 +2852,7 @@ def prove(image, cases, patch_cases, direct=None, direct_patch=None, wrap=None, 
             mw, mring = wrap_model(sets, addr, case, o)
             if not wrap_agrees(got, ring_after, cap, mw, mring, case):
                 wrap_detected[name] = index
-    layouts = {va: front_layout(image, va) for va, _ in FRONT_FUNCTIONS}
+    layouts = strict_dict_comp(((va), (front_layout(image, va))) for va, _ in (FRONT_FUNCTIONS))
     front_total, front_tags, front_detected = 0, {}, {}
     for fi, (fva, _) in enumerate(FRONT_FUNCTIONS):
         for index, (addr, case, key, c1, c2) in enumerate(front_cases(image, FRONT_CASES, CASE_SEED + 6 + fi)):
@@ -3086,8 +3097,8 @@ def main():
     tsv(out / "coverage.tsv", ["function", "start", "bytes", "instructions", "executed_in_corpus"], cov)
     tsv(out / "kinds.tsv", ["tag", "secondary", "fold_ran", "cases"],
         [("%#x" % k[0], k[1], int(k[2]), v) for k, v in sorted(r["kinds"].items())])
-    summary = {"entry": "%#x" % ENTRY, "functions": {label: "%#x" % va for va, label in FUNCTIONS + EXTRA_FUNCTIONS}, "cases": r["total"],
-               "tag_counts": {"%#x" % k: v for k, v in sorted(r["tag_counts"].items())}, "cases_where_fold_ran": r["fold_runs"], "callee_cases": r["direct"], "front_cases": {"%#x" % k if isinstance(k, int) else k: v for k, v in r["front"]["tags"].items()}, "lookup_cases": r["lookup"]["total"], "hasher_cases": r["lookup"]["hashes"], "front_layouts": {"%#x" % k: ["%#x" % x for x in v] for k, v in sorted(r["front"]["layouts"].items())}, "wrapper_cases": {"%#x" % k if isinstance(k, int) else k: v for k, v in r["wrap"]["tags"].items()},
+    summary = {"entry": "%#x" % ENTRY, "functions": strict_dict_comp(((label), ("%#x" % va)) for va, label in (FUNCTIONS + EXTRA_FUNCTIONS)), "cases": r["total"],
+               "tag_counts": strict_dict_comp((("%#x" % k), (v)) for k, v in (sorted(r["tag_counts"].items()))), "cases_where_fold_ran": r["fold_runs"], "callee_cases": r["direct"], "front_cases": strict_dict_comp((("%#x" % k if isinstance(k, int) else k), (v)) for k, v in (r["front"]["tags"].items())), "lookup_cases": r["lookup"]["total"], "hasher_cases": r["lookup"]["hashes"], "front_layouts": strict_dict_comp((("%#x" % k), (["%#x" % x for x in v])) for k, v in (sorted(r["front"]["layouts"].items()))), "wrapper_cases": strict_dict_comp((("%#x" % k if isinstance(k, int) else k), (v)) for k, v in (r["wrap"]["tags"].items())),
                "binary_sha256": SHA256}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     measure = {"cases": r["total"], "negative_controls": r["negative"], "negative_detected": r["found"], "equivalent": len(r["equivalent"])}
