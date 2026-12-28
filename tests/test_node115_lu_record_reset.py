@@ -141,7 +141,7 @@ with patch.object(corpus, "paths", side_effect=with_extra), patch(
             out = subprocess.run(
                 ["objdump", "-d", "--start-address=" + hex(start),
                  "--stop-address=" + hex(end), BINARY],
-                capture_output=True, text=True).stdout
+                capture_output=True, text=True, check=True).stdout
             lines = out.splitlines()
             idx = next(i for i, l in enumerate(lines)
                        if re.match(r"^[0-9a-f]+ <.*>:$", l))
