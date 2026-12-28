@@ -224,6 +224,13 @@ def write_str(buf, payload, grow):
     if type(buf.grow_requests) is not list:
         raise ValueError("grow_requests is not an exact list")
     payload = _bytes_like(payload, "payload")
+    # MessagePack str is UTF-8 text, unlike bin: a payload that is
+    # not valid UTF-8 would be emitted under a str header no
+    # conforming reader can decode as the string written.
+    try:
+        payload.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError('payload is not valid UTF-8 for a MessagePack str') from None
     # Capacity/length are descriptor qwords: re-read them exact
     # and masked to 64 bits before any store, in case they were
     # mutated after Buffer(). E.g. capacity 1 << 64 is qword 0
