@@ -14,6 +14,26 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -425,7 +445,7 @@ def select_fdes(data, sec_rows):
 def check_windows(data, sec_rows, specs=WINDOWS):
     rows = []
     for label, va, expected_hex in specs:
-        expected = bytes.fromhex(expected_hex)
+        expected = _fromhex_strict(expected_hex)
         off = file_offset(data, sec_rows, va, len(expected), executable=True)
         actual = bytes(data[off:off + len(expected)])
         if actual != expected:
@@ -457,14 +477,14 @@ def decode_transfer(va, raw):
 def covered_by_window(va, size):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid window range')
-    return any(start <= va and va + size <= start + len(bytes.fromhex(raw))
+    return any(start <= va and va + size <= start + len(_fromhex_strict(raw))
                for _, start, raw in WINDOWS)
 
 
 def transfer_rows(data, sec_rows, fdes):
     rows = []
     for va, expected_hex, expected_kind, expected_target in TRANSFERS:
-        size = len(bytes.fromhex(expected_hex))
+        size = len(_fromhex_strict(expected_hex))
         if not covered_by_window(va, size):
             raise ValueError('transfer not in pinned window')
         off = file_offset(data, sec_rows, va, size, executable=True)
@@ -625,7 +645,7 @@ def link_unwind(transfers, rows, fdes):
         if role == 'context' or kind not in ('rel', 'slot', 'reg'):
             continue
         # Unconditional jumps do not have call-site semantics here.
-        if bytes.fromhex(raw)[0] == 0xe9:
+        if _fromhex_strict(raw)[0] == 0xe9:
             continue
         addr = int(site, 16)
         matches = [r for r in rows if r[0] == role and int(r[3], 16) <= addr < int(r[4], 16)]
