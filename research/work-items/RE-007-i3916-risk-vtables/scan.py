@@ -18,11 +18,11 @@ import byte_progress  # noqa: E402
 
 
 def data_windows():
-    reg = json.loads((ROOT / "research/data-windows.json").read_text())
+    reg = json.loads((ROOT / "research/data-windows.json").read_text(encoding="utf-8"))
     out = [(w["address"], w["address"] + w["size"]) for w in reg["data_windows"]]
     for shard in reg["shards"]:
         if shard != OWN:
-            out += [(w["address"], w["address"] + w["size"]) for w in json.loads((ROOT / shard).read_text()).get("data_windows", [])]
+            out += [(w["address"], w["address"] + w["size"]) for w in json.loads((ROOT / shard).read_text(encoding="utf-8")).get("data_windows", [])]
     return sorted(out)
 
 
@@ -56,10 +56,10 @@ def main():
                                                    ",".join(hex(f) for f in sorted(refs[a]))))
     text = "\n".join(lines) + "\n"
     if "--write" in sys.argv:
-        (HERE / "candidates.tsv").write_text(text)
+        (HERE / "candidates.tsv").write_text(text, encoding="utf-8")
     print(text, end="")
     print(len(lines) - 1, "vtables read only by risk code windows and not covered by another data window")
-    if (HERE / "candidates.tsv").read_text() != text:
+    if (HERE / "candidates.tsv").read_text(encoding="utf-8") != text:
         raise SystemExit("candidates.tsv differs from the recomputation")
 
 
