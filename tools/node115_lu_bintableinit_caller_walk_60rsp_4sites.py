@@ -16,6 +16,31 @@ import re
 import struct
 import sys
 from collections import Counter
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-60rsp"
 WINDOW_START = 0x6365660
@@ -845,8 +870,8 @@ def main(argv):
     bti = [a for a, t in calls if t == BIN_TARGET]
     miss = [a for a, t in calls if t == MISS_TARGET]
     check("bti-sites", bti == [s["site"] for s in BTI_SITES],
-          [hex(x) for x in bti])
-    check("miss-sites", miss == MISS_SITES, [hex(x) for x in miss])
+          [_hex_strict(x) for x in bti])
+    check("miss-sites", miss == MISS_SITES, [_hex_strict(x) for x in miss])
     rets = [a for a, mn, _ops in strict if mn == "ret"]
     check("ret-count", len(rets) == RET_EXPECTED, "got %d" % len(rets))
     check("ret-address", rets == [0x63658E6])
@@ -866,7 +891,7 @@ def main(argv):
               "%d jes" % len(jes))
         if jes:
             check("site-%x-je-source" % s["site"], jes[0] == s["je"],
-                  "got %s" % hex(jes[0]))
+                  "got %s" % _hex_strict(jes[0]))
         i = order.index(s["block"]) if s["block"] in by_addr else -1
         seq = strict[i:i + 4] if i >= 0 else []
         want = [("lea", "0x60(%%rsp),%%%s" % s["arg_reg"]),
