@@ -18,6 +18,31 @@ import stat
 import struct
 import sys
 from bisect import bisect_right
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-6sites"
@@ -953,11 +978,11 @@ def main(argv=()):
     check("window FDE present", WINDOW in fdes)
     prev_ends = [e for _s, e in fdes if e <= WINDOW[0]]
     check("prev FDE end", bool(prev_ends) and max(prev_ends) == PREV_END,
-          hex(max(prev_ends)) if prev_ends else "none")
+          _hex_strict(max(prev_ends)) if prev_ends else "none")
     next_starts = [s for s, _e in fdes if s >= WINDOW[1]]
     check("next FDE start",
           bool(next_starts) and min(next_starts) == NEXT_START,
-          hex(min(next_starts)) if next_starts else "none")
+          _hex_strict(min(next_starts)) if next_starts else "none")
     check("gap before 8", WINDOW[0] - PREV_END == 8)
     check("padding after 4", NEXT_START - WINDOW[1] == 4)
     check("gap bytes present",
