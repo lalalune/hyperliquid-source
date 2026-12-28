@@ -32,7 +32,7 @@ def fork():
     s = s.replace('impl Decode for [u8; 32] {\n    #[inline]',
                   'impl Decode for [u8; 32] {\n    #[inline(never)]')
     s = s.replace('let mut out = [0u8; 32];', 'decoder.claim_bytes_read(32)?; let mut out = [0u8; 32];')
-    clock = (TIME/'bincode_fork/src/lib.rs').read_text()
+    clock = (TIME/'bincode_fork/src/lib.rs').read_text(encoding="utf-8")
     clock = clock[clock.index('impl Decode for chrono::DateTime'):clock.index('impl<A: Decode, B: Decode>')]
     return s + clock.replace('fn decode<D:', '#[inline(never)] fn decode<D:')
 
@@ -49,8 +49,8 @@ def variant(s):
 
 def consumer(high):
     # Adapt the two concrete DecoderImpl probes to the common Decoder trait.
-    qc = (tc['QC']/'qc.rs').read_text().split('fn main()')[0]
-    timeout = (TC/'timeout.rs').read_text().split('fn main()')[0]
+    qc = (tc['QC']/'qc.rs').read_text(encoding="utf-8").split('fn main()')[0]
+    timeout = (TC/'timeout.rs').read_text(encoding="utf-8").split('fn main()')[0]
     if high:
         qc = qc.replace('impl Decode for Votes {', 'impl Decode for Votes { #[inline(never)]')
         timeout = timeout.replace('impl TimedVotes {', 'impl TimedVotes { #[inline(never)]')
@@ -61,7 +61,7 @@ def consumer(high):
     s = s.replace('d.config.limit()', 'd.config().limit()').replace('decode_u8_array(d)?', 'Decode::decode(d)?')
     s = s.replace('d.bytes_read -= stride', 'd.unclaim_bytes_read(stride)').replace(
         'd.bytes_read -= 8', 'd.unclaim_bytes_read(8)')
-    return s + (HERE/'header.rs').read_text()
+    return s + (HERE/'header.rs').read_text(encoding="utf-8")
 
 
 def prepare(out, high):
@@ -76,15 +76,15 @@ def prepare(out, high):
              '--extern', 'chrono=ws/target/release/libchrono.rlib']
     libs = []
     src = fork()
-    for name, code in [('bincode_fork', src), ('jem_shim', tc['JEM'].read_text()),
-                       ('support', (tc['QC']/'support.rs').read_text() + (TC/'timed.rs').read_text())]:
-        (out/(name+'.rs')).write_text(code)
+    for name, code in [('bincode_fork', src), ('jem_shim', tc['JEM'].read_text(encoding="utf-8")),
+                       ('support', (tc['QC']/'support.rs').read_text(encoding="utf-8") + (TC/'timed.rs').read_text(encoding="utf-8"))]:
+        (out/(name+'.rs')).write_text(code, encoding="utf-8")
         edition = '2024' if name == 'jem_shim' else '2021'
         subprocess.run(flags+['--edition='+edition, '--crate-type=rlib', '-Cembed-bitcode=yes',
                               '-Ccodegen-units=1', name+'.rs'], cwd=out, check=True)
         libs += ['--extern', f'{name}=lib{name}.rlib']
-    (out/'variant.rs').write_text(variant(src))
-    (out/'node.rs').write_text(consumer(high))
+    (out/'variant.rs').write_text(variant(src), encoding="utf-8")
+    (out/'node.rs').write_text(consumer(high), encoding="utf-8")
     opts = ['--cfg', 'upper'] if high else []
     return flags, libs, opts
 
