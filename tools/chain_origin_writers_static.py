@@ -58,6 +58,34 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -1059,18 +1087,18 @@ def generate(binary, output):
                          ['--debug-dump=frames', str(binary)]).splitlines()
     cie_lines = {}
     for line in readelf:
-        parts = line.split()
+        parts = _split_strict(line)
         if len(parts) >= 4 and parts[3] == 'CIE':
             cie_lines[parts[0]] = line
 
     def record(line):
-        parts = line.split()
+        parts = _split_strict(line)
         payload = ''.join(parts[3:])
         off = payload.find('cie=')
         return {'va': hex(int(parts[0], 16)), 'bytes_hex': parts[1] + parts[2]}
 
     def cie_record(line):
-        parts = line.split()
+        parts = _split_strict(line)
         return {'va': hex(int(parts[0], 16)), 'bytes_hex': parts[1] + parts[2]}
 
     all_records = records['owners'] + records['reference_bodies']
@@ -1079,7 +1107,7 @@ def generate(binary, output):
         end = int(entry['end'], 16)
         fde_line = next(l for l in readelf
                         if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l)
-        cie_ref = fde_line.split('cie=')[1].split()[0]
+        cie_ref = _split_strict(fde_line.split('cie=')[1])[0]
         entry['frames'] = {'fde': record(fde_line),
                            'cie': cie_record(cie_lines[cie_ref])}
     frames = []
