@@ -44,7 +44,7 @@ def objdump_lines(start, end):
     out = subprocess.run(
         ["objdump", "-d", f"--start-address={hex(start)}",
          f"--stop-address={hex(end)}", NODE],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, check=True).stdout
     return [l for l in out.splitlines()
             if re.match(r"\s*[0-9a-f]+:\t", l)]
 
@@ -76,7 +76,7 @@ class TableFillTests(unittest.TestCase):
     def test_fde_bounds(self):
         frames = subprocess.run(
             ["readelf", "--debug-dump=frames", NODE],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, check=True).stdout
         self.assertIn("pc=00000000063e8d90..00000000063e9152", frames)
         self.assertEqual(FDE_END - FDE_START, 962)
 
@@ -143,7 +143,7 @@ class TableFillTests(unittest.TestCase):
         dump = subprocess.run(
             ["objdump", "-d", f"--start-address={hex(FDE_START)}",
              f"--stop-address={hex(FDE_END)}", NODE],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, check=True).stdout
         self.assertEqual(INSN_RE.findall(dump).count("call"), 0)
 
     def test_got_absence(self):
