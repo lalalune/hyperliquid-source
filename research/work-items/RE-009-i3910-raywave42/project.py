@@ -40,10 +40,10 @@ if __name__=="__main__":
             raise ValueError("unstable compiler sections")
         if args.store:
             (P/"objects.json").write_bytes(a)
-            (P/"projection.sha256").write_text(digest+"\n")
+            (P/"projection.sha256").write_text(digest+"\n", encoding="utf-8")
         if (P/"objects.json").read_bytes()!=a:
             raise ValueError("compiler bank")
         print("two fresh Linux builds agree",sha(a))
-    if (P/"projection.sha256").read_text().strip()!=digest:
+    if (P/"projection.sha256").read_text(encoding="utf-8").strip()!=digest:
         raise ValueError("model projection")
     print("compiler models only",digest)
