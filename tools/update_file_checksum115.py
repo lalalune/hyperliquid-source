@@ -213,7 +213,8 @@ def gen_cases():
         for gen in GENERATORS:
             for ptr in DATA_PTRS:
                 edge_pairs.append((gen, ptr, n))
-    assert len(edge_pairs) == 100, len(edge_pairs)
+    if not (len(edge_pairs) == 100):
+        raise AssertionError(len(edge_pairs))
     for gen, ptr, n in edge_pairs:
         rows.append(("edge", f"edge-{len(rows) - 100:04d}",
                      {"case_id": f"edge-{len(rows) - 100:04d}",
@@ -236,7 +237,8 @@ def gen_cases():
                       "generator": gen, "data_ptr": ptr, "data_len": n}
             rows.append(("bindings", inputs["case_id"], inputs,
                          run_case(inputs)))
-    assert len(rows) == 300, len(rows)
+    if not (len(rows) == 300):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -258,7 +260,8 @@ def verify_cases(path=CASES):
     mismatches = []
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t"), header
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError(header)
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
