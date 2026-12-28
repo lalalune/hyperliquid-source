@@ -789,7 +789,7 @@ def collect(data):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--historical-node', type=Path)
     args = ap.parse_args()
