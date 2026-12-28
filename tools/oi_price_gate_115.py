@@ -1877,6 +1877,9 @@ def tree_rows(pairs):
         at += per
         if at >= len(pairs):
             break
+        if at == len(pairs) - 1:
+            leaves[-1] = leaves[-1] + pairs[at:]
+            break
         keys.append(pairs[at])
         at += 1
     return keys, leaves
