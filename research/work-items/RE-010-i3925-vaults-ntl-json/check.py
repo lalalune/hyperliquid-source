@@ -260,6 +260,6 @@ if __name__ == "__main__":
     path = Path(__file__).with_name("records.json")
     rendered = json.dumps(result,indent=2)+"\n"
     if sys.argv[2:] == ["--write"]:
-        path.write_text(rendered)
+        path.write_text(rendered, encoding="utf-8")
     else:
-        assert not sys.argv[2:] and path.read_text() == rendered
+        assert not sys.argv[2:] and path.read_text(encoding="utf-8") == rendered
