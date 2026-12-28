@@ -3,8 +3,8 @@
 import json,subprocess,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
-source=(ROOT/'src/node115-orderbook/src/twap_secondary_take.rs').read_text()
-tests=(ROOT/'src/node115-orderbook/tests/twap_secondary_take.rs').read_text().replace('node115_orderbook::twap::secondary_take','crate::recovery')
+source=(ROOT/'src/node115-orderbook/src/twap_secondary_take.rs').read_text(encoding="utf-8")
+tests=(ROOT/'src/node115-orderbook/tests/twap_secondary_take.rs').read_text(encoding="utf-8").replace('node115_orderbook::twap::secondary_take','crate::recovery')
 mutants={
  'accept_absence_sentinel':('bytes[8] != 2','bytes[8] != 3'),
  'wrong_tag_offset':('bytes[8] != 2','bytes[9] != 2'),
@@ -23,12 +23,12 @@ with tempfile.TemporaryDirectory(dir=work,prefix='secondary-controls-') as tmp:
         s=source
         if change:
             old,new=change;assert s.count(old)==1,(name,s.count(old));s=s.replace(old,new)
-        module=tmp/(name+'.rs');module.write_text(s)
-        harness=tmp/'harness.rs';harness.write_text('#[path='+json.dumps(str(module))+'] mod recovery;\n'+tests)
+        module=tmp/(name+'.rs');module.write_text(s, encoding="utf-8")
+        harness=tmp/'harness.rs';harness.write_text('#[path='+json.dumps(str(module))+'] mod recovery;\n'+tests, encoding="utf-8")
         binary=tmp/name
         subprocess.run(['rustc','--edition=2024','--test',str(harness),'--extern','node115_twap_finish='+str(lib),'-o',str(binary)],check=True,capture_output=True)
         p=subprocess.run([str(binary)],capture_output=True,text=True)
-        (work/(name+'.log')).write_text(p.stdout+p.stderr)
+        (work/(name+'.log')).write_text(p.stdout+p.stderr, encoding="utf-8")
         assert (p.returncode==0)==(change is None),(name,p.stdout,p.stderr)
         rows.append({'case':name,'exit_code':p.returncode,'outcome':'pass' if change is None else 'rejected by unchanged tests'})
     print(json.dumps(rows,indent=2))
