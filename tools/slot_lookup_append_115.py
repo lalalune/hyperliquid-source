@@ -240,6 +240,12 @@ def _append(acc, element, index):
     if index >= len(groups):
         raise SlotLookupError("fewer supplied groups than index")
     group = groups[index]
+    # Group entries are distinct array slots: the same dict filed
+    # under two indices would make an append to one group appear
+    # in the other, so refuse an aliased target before appending.
+    if any(other is group for i, other in enumerate(groups)
+           if i != index):
+        raise SlotLookupError("group entry aliases another group")
     items = _exact_list(_need(group, "items"), "group items")
     cap = _need(group, "cap")
     if type(cap) is not int:
