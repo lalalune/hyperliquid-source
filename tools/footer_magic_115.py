@@ -139,6 +139,8 @@ def decode_gate(trailing, expected):
         if expected not in (0, PAIR2_CURRENT):
             return (False, None, None, "error")
         return (True, PAIR2_CURRENT, 0, "decode48")
+    if expected == 0 and trailing not in (BLOCK_CURRENT, PAIR2_CURRENT, CUCKOO_CANDIDATE):
+        return (False, None, None, "error")
     if expected == 0 or trailing == expected:
         if trailing == BLOCK_CURRENT:
             return (True, BLOCK_CURRENT, None, "decode_current")
