@@ -6,7 +6,7 @@ def run(m):
     lines=[]
     expected=[]
     attempts=accepted=0
-    for line in (vectors/'sequences.tsv').read_text().splitlines()[1:]:
+    for line in (vectors/'sequences.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         f=line.split()
         if f[0]=='S':
             base,step=[int(x,16) for x in f[3:5]]
