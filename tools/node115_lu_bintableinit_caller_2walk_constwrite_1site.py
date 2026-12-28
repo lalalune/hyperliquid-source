@@ -765,7 +765,7 @@ def main(argv=()):
     check("site mov r12 to rdi",
           "mov" in by_addr[0x63AEA93] and "%r12,%rdi" in by_addr[0x63AEA93])
     check("site rejoin jmp 0x63ae9bf",
-          "jmp" in by_addr[0x63AEA9B] and "63ae9bf" in by_addr[0x63AEA9B])
+          "jmp" in by_addr[0x63AEA9B] and (re.search(r"(?<![A-Za-z0-9_])63ae9bf(?![0-9a-fA-F])", by_addr[0x63AEA9B]) is not None))
     check("site block preceded by nop",
           "nopw" in by_addr[0x63AEA86])
     check("site has no rsi save to stack",
@@ -773,7 +773,7 @@ def main(argv=()):
     check("entry rsi kept in r13",
           "mov" in by_addr[0x63AE988] and "%rsi,%r13" in by_addr[0x63AE988])
     check("null-context test je to site block",
-          "je" in by_addr[0x63AE9B9] and "63aea90" in by_addr[0x63AE9B9])
+          "je" in by_addr[0x63AE9B9] and (re.search(r"(?<![A-Za-z0-9_])63aea90(?![0-9a-fA-F])", by_addr[0x63AE9B9]) is not None))
 
     jmps = []
     for l in lines:
@@ -791,18 +791,18 @@ def main(argv=()):
     check("canary at 0x188 rsp",
           "0x188(%rsp)" in by_addr[0x63AE9AC])
     check("canary check sub fs",
-          "sub" in by_addr[0x63AEA67] and "%fs:0x28" in by_addr[0x63AEA67])
+          "sub" in by_addr[0x63AEA67] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x63AEA67]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x63AEA70 and t == 0x63AED34 for a, t in jmps))
 
     check("walk lea 0x1b0",
           "lea" in by_addr[0x63AE98D] and "0x1b0(%rdi)" in by_addr[0x63AE98D])
     check("no size table 0x6727a00 read",
-          not any("6727a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no threshold table 0x67277c0 read",
-          not any("67277c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no node-resolution table 0x65096c0",
-          not any("65096c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no 0x6511780 table read",
           not any("6511780" in l for l in lines))
     check("no shl/sar 0x10 match transform",
@@ -846,7 +846,7 @@ def main(argv=()):
     check("const write null second-level guard",
           "test" in by_addr[0x63AEA57] and "%rax,%rax" in by_addr[0x63AEA57])
     check("const write guard je skip",
-          "je" in by_addr[0x63AEA5A] and "63aea5f" in by_addr[0x63AEA5A])
+          "je" in by_addr[0x63AEA5A] and (re.search(r"(?<![A-Za-z0-9_])63aea5f(?![0-9a-fA-F])", by_addr[0x63AEA5A]) is not None))
     check("const write second-walk target",
           "mov" in by_addr[0x63AEA5C] and "%rcx,(%rax)" in by_addr[0x63AEA5C])
     check("eax zero at entry",
@@ -866,11 +866,11 @@ def main(argv=()):
     check("scan A slot 0 hit mov rsi to head",
           "mov" in by_addr[0x63AEAAE] and "%rsi,0x100(%r12)" in by_addr[0x63AEAAE])
     check("scan A slot 0 rejoin jmp 0x63aea01",
-          "jmp" in by_addr[0x63AEAE0] and "63aea01" in by_addr[0x63AEAE0])
+          "jmp" in by_addr[0x63AEAE0] and (re.search(r"(?<![A-Za-z0-9_])63aea01(?![0-9a-fA-F])", by_addr[0x63AEAE0]) is not None))
     check("scan A shared move-to-front",
           "mov" in by_addr[0x63AEB43] and "%edi,%r8d" in by_addr[0x63AEB43])
     check("scan A shared mtf rejoin jmp 0x63aeaca",
-          "jmp" in by_addr[0x63AEB8C] and "63aeaca" in by_addr[0x63AEB8C])
+          "jmp" in by_addr[0x63AEB8C] and (re.search(r"(?<![A-Za-z0-9_])63aeaca(?![0-9a-fA-F])", by_addr[0x63AEB8C]) is not None))
     slot_b = [0x63AEAE8, 0x63AEB9E, 0x63AECA0, 0x63AECB4,
               0x63AECC8, 0x63AECDC, 0x63AECF0, 0x63AECFE]
     check("scan B all 8 slot compares are cmp",
@@ -886,11 +886,11 @@ def main(argv=()):
     check("scan B slot 0 hit mov rdi to head",
           "mov" in by_addr[0x63AEAF6] and "%rdi,0x100(%r12)" in by_addr[0x63AEAF6])
     check("scan B slot 0 rejoin jmp 0x63aea4a",
-          "jmp" in by_addr[0x63AEB28] and "63aea4a" in by_addr[0x63AEB28])
+          "jmp" in by_addr[0x63AEB28] and (re.search(r"(?<![A-Za-z0-9_])63aea4a(?![0-9a-fA-F])", by_addr[0x63AEB28]) is not None))
     check("scan B shared move-to-front",
           "mov" in by_addr[0x63AEBAC] and "%r8d,%ebx" in by_addr[0x63AEBAC])
     check("scan B shared mtf rejoin jmp 0x63aeb12",
-          "jmp" in by_addr[0x63AEBF6] and "63aeb12" in by_addr[0x63AEBF6])
+          "jmp" in by_addr[0x63AEBF6] and (re.search(r"(?<![A-Za-z0-9_])63aeb12(?![0-9a-fA-F])", by_addr[0x63AEBF6]) is not None))
     check("lu-miss A r9d 0",
           "xor" in by_addr[0x63AEC70] and "%r9d,%r9d" in by_addr[0x63AEC70])
     check("lu-miss A r8d 1",
@@ -904,7 +904,7 @@ def main(argv=()):
     check("lu-miss A return to r14",
           "mov" in by_addr[0x63AEC8B] and "%rax,%r14" in by_addr[0x63AEC8B])
     check("lu-miss A rejoin jmp 0x63aea01",
-          "jmp" in by_addr[0x63AEC95] and "63aea01" in by_addr[0x63AEC95])
+          "jmp" in by_addr[0x63AEC95] and (re.search(r"(?<![A-Za-z0-9_])63aea01(?![0-9a-fA-F])", by_addr[0x63AEC95]) is not None))
     check("lu-miss B r9d 0",
           "xor" in by_addr[0x63AED18] and "%r9d,%r9d" in by_addr[0x63AED18])
     check("lu-miss B r8d 1",
@@ -916,7 +916,7 @@ def main(argv=()):
     check("lu-miss B rdi context rbx",
           "mov" in by_addr[0x63AED27] and "%rbx,%rdi" in by_addr[0x63AED27])
     check("lu-miss B rejoin jmp 0x63aea4a",
-          "jmp" in by_addr[0x63AED2F] and "63aea4a" in by_addr[0x63AED2F])
+          "jmp" in by_addr[0x63AED2F] and (re.search(r"(?<![A-Za-z0-9_])63aea4a(?![0-9a-fA-F])", by_addr[0x63AED2F]) is not None))
 
     # rela counts through the validated sections() reader.
     secs = sections(node)
