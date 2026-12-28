@@ -78,5 +78,29 @@ class DbHubKeyTests(unittest.TestCase):
                 self.assertFalse(output.exists())
 
 
+
+class ReaderAllocatedSectionTests(unittest.TestCase):
+    def test_non_allocated_section_does_not_host_read(self):
+        # AST-extract reader with a stubbed section table: a
+        # non-allocated (exec-only) section is not loaded, so its
+        # file bytes must not answer a VA read; the allocated
+        # spelling of the same section still does.
+        import ast as _ast
+        src = (Path(__file__).resolve().parents[1] / "tools" / "db_hub_key_static.py").read_text()
+        nodes = [n for n in _ast.parse(src).body
+                 if isinstance(n, _ast.FunctionDef) and n.name == "reader"]
+        self.assertEqual(len(nodes), 1)
+        for flags, ok in [(4, False), (0, False), (6, True)]:
+            ns = {"sections": lambda data, f=flags: [
+                {"type": 1, "flags": f, "address": 0x1000,
+                  "offset": 0, "size": 4, "name": ".text"}]}
+            exec(compile(_ast.Module(body=nodes, type_ignores=[]), "db_hub_key_static.py", "exec"), ns)
+            read = ns["reader"](b"\x01\x02\x03\x04")[1]
+            if ok:
+                self.assertEqual(read(0x1000, 2)[1], b"\x01\x02")
+            else:
+                with self.assertRaises(ValueError):
+                    read(0x1000, 2)
+
 if __name__ == '__main__':
     unittest.main()
