@@ -238,7 +238,7 @@ def prior_ranges():
             with open(rec_path) as f:
                 collect_ranges(json.load(f), priors)
         except Exception:
-            continue
+            raise
     return priors, len(seen_slugs)
 
 
