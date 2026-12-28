@@ -2025,7 +2025,7 @@ def main():
                 ranges = []
                 collect_ranges(other, ranges)
             except Exception:
-                continue
+                raise
             for r in ranges:
                 prior.append((r, slug))
     for w in mine:
