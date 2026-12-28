@@ -21,6 +21,8 @@ audit = _load_audit()
 class TestZforksClosureAndLicenseAudit115(unittest.TestCase):
     def test_packet_manifest_matches_committed_files(self):
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-zforks-closure-and-license-audit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'audit.py', 'offline.log', 'zforks_audit.json'])
         self.assertTrue(manifest.is_file())
         rows = [
             line.strip().split("  ", 1)
