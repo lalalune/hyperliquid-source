@@ -7,6 +7,8 @@ by the copy.
 """
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -246,7 +248,9 @@ def main():
     class SubStr(str):
         pass
 
-    for bad_pointer in (True, 1.0, 1 + 0j, SubInt(7), SubStr("p")):
+    for bad_pointer in (True, 1.0, 1 + 0j, SubInt(7), SubStr("p"),
+                        Decimal(1), Decimal(0), Fraction(1, 1),
+                        Fraction(0, 1)):
         ctrl = ControlBlock(3)
         holder = Holder((bad_pointer, ctrl), None, ("b", None))
         expect_raises(TypeError,
