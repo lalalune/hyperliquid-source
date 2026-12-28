@@ -121,7 +121,7 @@ def check(data, at) -> list[str]:
         want = bytes.fromhex(want)
         if bytes(data[at(address) :][: len(want)]) != want:
             bad.append(f"{address:#x} {what}")
-    source = SOURCE.read_text()
+    source = SOURCE.read_text(encoding="utf-8")
     classes = []
     for index in range(92):
         target = TABLE + struct.unpack_from("<i", data, at(TABLE) + 4 * index)[0]
