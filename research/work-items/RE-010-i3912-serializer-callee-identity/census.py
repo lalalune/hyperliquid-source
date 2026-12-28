@@ -111,7 +111,7 @@ def main():
     def other_sites(start, fields):
         return [(o, c, s) for o, c, s in calls(image, start, fields) if c in identified and s not in identified[c]]
 
-    records = json.loads((PACKET / 'comparison.json').read_text())['records']
+    records = json.loads((PACKET / 'comparison.json').read_text(encoding="utf-8"))['records']
     # The window each record has without this census: another packet's, or the one rebuild.register() writes
     # (it skips impl-serde stand-ins and the copies the reuse callee audit withdrew). Independent of this withdrawal.
     registry = {w['start']: w for w in load_registry(ROOT)['windows']
@@ -154,7 +154,7 @@ def main():
                                                                       for k, v in REGISTRY.items()},
                  identified_destinations=len(identified), records=len(records), totals=dict(sorted(totals.items())),
                  rows=rows)
-    (HERE / 'table.json').write_text(json.dumps(table, indent=1) + '\n')
+    (HERE / 'table.json').write_text(json.dumps(table, indent=1) + '\n', encoding="utf-8")
     mine = [x for x in rows if x['window'] and x['window']['source'].startswith(R.REL + '/')]
     print(json.dumps(dict(records=len(records), identified_destinations=len(identified), **totals,
                           rows=len(rows), rows_registered_here=len(mine),
