@@ -251,6 +251,7 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
     if build is None:
         def build(text):
             return (text, None)
+    tail_counter = _dword(tail_counter, "tail counter")
     ops = []
     ops.extend(drain(chunks_a, "A", 0x58, entry_guard=True))
     ops.extend(drain(chunks_b, "B", 0x290, entry_guard=False))
@@ -308,7 +309,7 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
         ops.append(("guard_open", GUARD_OPEN))
         ops.append(_dispose_string("outB", out_b))
         ops.append(_dispose_string("outA", out_a))
-    tail_counter = (_dword(tail_counter, "tail counter") - 1) & MASK32
+    tail_counter = (tail_counter - 1) & MASK32
     ops.append(("tail_count", tail_counter))
     ops.append(("tail_call", TAIL_CALL))
     ops.append(("tail_jump", GUARD_CLOSE))
