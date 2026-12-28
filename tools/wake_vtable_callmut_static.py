@@ -151,6 +151,14 @@ class Elf:
             if name not in self.sections:
                 continue
             _va, off, sz = self.sections[name]
+            # Refuse a section whose size is not an exact multiple
+            # of the 24-byte entry size: `size // 24` silently
+            # truncates, dropping a trailing partial entry from
+            # the scan. Exact multiples are unchanged.
+            if sz % 24:
+                raise ValueError(
+                    "ELF section size %d is not an exact multiple "
+                    "of 24-byte entries" % sz)
             for j in range(sz // 24):
                 r_off, r_info, r_add = struct.unpack_from(
                     '<QQq', data, off + j * 24)
