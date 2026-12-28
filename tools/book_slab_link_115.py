@@ -2091,6 +2091,7 @@ def build_world(c):
         w[JOURNAL_AT + i * c["jelem"]:JOURNAL_AT + (i + 1) * c["jelem"]] = raw
     w[OFF_O:OFF_O + ENT] = c["O"]
     setq(w, OFF_T, c["T"])
+    if len(c['L']) != 128: raise ValueError('strict-slice-assign: value must be exactly 128 bytes')
     w[OFF_L:OFF_L + 0x80] = c["L"]
     return w
 
