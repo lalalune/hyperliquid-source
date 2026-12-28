@@ -155,6 +155,12 @@ def _site_list(sites, name):
     return sites
 
 
+def _byte_scan(value):
+    if type(value) is not bool:
+        raise ValueError('byte_scan requires an exact bool')
+    return value
+
+
 def _candidate(target, name, byte_scan):
     # A full-text byte pattern can start inside a different instruction.
     # For example, #115 0x25ef2c7 is the ModR/M byte of a cmovne.
@@ -167,6 +173,7 @@ def _candidate(target, name, byte_scan):
 
 
 def index_calls(base, code, *, byte_scan=False):
+    _byte_scan(byte_scan)
     _window(base, code, 'call index')
     calls = {}
     for m in re.finditer(rb'\xe8', code):
@@ -179,6 +186,7 @@ def index_calls(base, code, *, byte_scan=False):
 
 
 def index_leas(base, code, *, byte_scan=False):
+    _byte_scan(byte_scan)
     _window(base, code, 'lea index')
     leas = {}
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -250,6 +258,7 @@ def frame_finder(fdes):
 
 
 def calls_in(base, code, lo, hi, *, byte_scan=False):
+    _byte_scan(byte_scan)
     _window(base, code, 'call census')
     _va(lo, 'call census lo')
     if type(hi) is not int or not base <= lo <= hi <= base + len(code):
