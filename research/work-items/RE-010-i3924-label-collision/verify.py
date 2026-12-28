@@ -33,7 +33,7 @@ check = u.require
 
 
 def build(tmp, limit, wide=False, pattern=False):
-    src = (HERE/"validate.rs").read_text()
+    src = (HERE/"validate.rs").read_text(encoding="utf-8")
     if pattern:
         src = src.replace("feature(linkage)", "feature(linkage, pattern)")
         src = src.replace('contains("spot", name)', 'name.contains("spot")')
@@ -45,7 +45,7 @@ def build(tmp, limit, wide=False, pattern=False):
     if wide:
         check(src.count("rest: [usize; 7]") == 1, "row probe")
         src = src.replace("rest: [usize; 7]", "rest: [usize; 8]")
-    (tmp/"validate.rs").write_text(src)
+    (tmp/"validate.rs").write_text(src, encoding="utf-8")
     args = [] if limit is None else [f"-Cllvm-args=-tail-dup-size={limit}"]
     subprocess.run([*FLAGS, *args, "validate.rs"], cwd=tmp, check=True, env=dict(os.environ, RUSTC_BOOTSTRAP="1"))
     path, = tmp.glob("validate.validate.*.rcgu.o")
@@ -67,7 +67,7 @@ def build(tmp, limit, wide=False, pattern=False):
         return obj, funcs, None
     sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
     lld = Path(sysroot)/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
-    (tmp/"local.ver").write_text("{ local: *; };\n")
+    (tmp/"local.ver").write_text("{ local: *; };\n", encoding="utf-8")
     subprocess.run([lld, "-flavor", "gnu", "--gc-sections", "--emit-relocs", "--no-relax",
                     "-shared", "--version-script=local.ver", "-Bsymbolic", "-T", HERE/"group.ld",
                     path.name, "-o", "pair"], cwd=tmp, check=True)
@@ -247,9 +247,9 @@ def main():
     report = json.dumps(doc, indent=2)+"\n"
     body = bytes.fromhex(doc["records"][0]["object"])
     if sys.argv[1:] == ["--write"]:
-        (HERE/"census.json").write_text(report)
+        (HERE/"census.json").write_text(report, encoding="utf-8")
         (HERE/"bodies.bin").write_bytes(body)
-    check(report == (HERE/"census.json").read_text() and body == (HERE/"bodies.bin").read_bytes(), "report")
+    check(report == (HERE/"census.json").read_text(encoding="utf-8") and body == (HERE/"bodies.bin").read_bytes(), "report")
     print("RE-010 #3924 node #115", SHA)
     for row in doc["records"]:
         print(hex(row["start"]), "ET_REL", row["raw"], "LLD", row["linked_equal"],
