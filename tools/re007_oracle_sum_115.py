@@ -844,6 +844,19 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # SF/ZF/PF are undefined after mul/imul, and CF/OF/SF/ZF/PF
+        # after div/idiv; a condition reading a poisoned flag must
+        # halt, not consume the stale value from before it.
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
+        if code in (2, 3, 6, 7) and self.cf is None:
+            raise Halt("carry flag read after an instruction that leaves CF undefined")
+        if code in (4, 5, 6, 7, 14, 15) and self.zf is None:
+            raise Halt("zero flag read after an instruction that leaves ZF undefined")
+        if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
+            raise Halt("sign flag read after an instruction that leaves SF undefined")
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -925,6 +938,10 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul/div; conditions must not read stale values
+        if op in ("div", "idiv"):
+            self.cf = self.of = None  # CF/OF also undefined after div/idiv (defined for mul/imul)
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -937,6 +954,8 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
+            if op in ("adc", "sbb") and self.cf is None:
+                raise Halt("carry flag read after an instruction that leaves CF undefined")
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
@@ -1154,6 +1173,8 @@ class Machine:
         elif op == "cwde":
             self.regs[RAX] = ((self.regs[RAX] & 0xFFFF) ^ 0x8000) - 0x8000 & MASK[4]
         elif op in ("clc", "stc", "cmc"):
+            if op == "cmc" and self.cf is None:
+                raise Halt("carry flag read after an instruction that leaves CF undefined")
             self.cf = (not self.cf) if op == "cmc" else op == "stc"
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
