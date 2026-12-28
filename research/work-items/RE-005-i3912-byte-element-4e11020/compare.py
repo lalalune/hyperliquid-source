@@ -443,13 +443,13 @@ def main():
             _, placed = verify(node, record, body)
             (HERE / 'body.bin').write_bytes(body)
             (HERE / 'placed.bin').write_bytes(placed)
-            (HERE / 'records.json').write_text(encode(record))
+            (HERE / 'records.json').write_text(encode(record), encoding="utf-8")
             table, = [r['address'] for r in record['referents'].values() if 'arms' in r]
             (HERE / 'table.bin').write_bytes(table_bytes(record, table))
-        same = body == (HERE / 'body.bin').read_bytes() and encode(record) == (HERE / 'records.json').read_text()
+        same = body == (HERE / 'body.bin').read_bytes() and encode(record) == (HERE / 'records.json').read_text(encoding="utf-8")
         require(same, f'build {k + 1} differs from the stored record')
         print(f'build {k + 1}: the same body and record')
-    record, body = json.loads((HERE / 'records.json').read_text())['records'][0], (HERE / 'body.bin').read_bytes()
+    record, body = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records'][0], (HERE / 'body.bin').read_bytes()
     n, placed = verify(node, record, body)
     require(placed == (HERE / 'placed.bin').read_bytes(), 'placed.bin')
     print(f"{START:#x}..{END:#x}: {len(body)} bytes, {n['raw_equal']} raw equal, {n['fixed_equal']} of {n['fixed']} equal outside "
