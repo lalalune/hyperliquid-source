@@ -167,6 +167,9 @@ def extents(fdes):
                 or type(_exact_field(fde, 'end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
     ordered = sorted(fdes, key=lambda f: f['start'])
+    for prev, cur in zip([None] + ordered, ordered):
+        if not 0 <= cur['start'] < cur['end'] <= 1 << 64 or (prev is not None and cur['start'] < prev['end']):
+            raise ValueError('fde extents must be disjoint qword ranges')
     starts = [f['start'] for f in ordered]
 
     def find(va):
