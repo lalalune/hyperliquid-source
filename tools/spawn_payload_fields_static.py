@@ -136,6 +136,31 @@ from pathlib import Path
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105_896_032
@@ -807,7 +832,7 @@ def read(va, data, size=None):
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
             return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def read_string(va, data):
@@ -849,8 +874,8 @@ def owners(data):
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
-            'start': hex(start), 'end': hex(end),
-            'file_offset': hex(offset), 'bytes': end - start,
+            'start': _hex_strict(start), 'end': _hex_strict(end),
+            'file_offset': _hex_strict(offset), 'bytes': end - start,
             'sha256': digest}
     return records
 
@@ -865,7 +890,7 @@ def check_pins(data):
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at +{rel:#x}')
         if role in EXPORTED:
-            records[role] = {hex(int(OWNERS[role][0], 16) + rel): expected
+            records[role] = {_hex_strict(int(OWNERS[role][0], 16) + rel): expected
                              for rel, expected, _ in rows}
     return records
 
@@ -1014,7 +1039,7 @@ def _counts(table):
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
+    return {reg: {off.lstrip('+'): [_hex_strict(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
@@ -1042,7 +1067,7 @@ def classified_census(data):
             sites = sorted(
                 va for offs in stores.get('rbx', {}).values()
                 for va in offs)
-            check([hex(va) for va in sites] ==
+            check([_hex_strict(va) for va in sites] ==
                   spec['store_sites']['rbx'],
                   f'{role} rbx store sites mismatch')
             r14_stores = stores.get('r14', {})
@@ -1052,10 +1077,10 @@ def classified_census(data):
             other = sorted(
                 va for offs in other_dst.get('r14', {}).values()
                 for va in offs)
-            check([hex(va) for va in other] ==
+            check([_hex_strict(va) for va in other] ==
                   spec['r14_other_dst_sites'],
                   f'{role} r14 other-dst sites mismatch: '
-                  f'{[hex(va) for va in other]}')
+                  f'{[_hex_strict(va) for va in other]}')
             bound = int(spec['r14_segment_bound'], 16)
             seg_loads, seg_other, seg_leas = {}, {}, {}
             for table, out in ((loads, seg_loads),
@@ -1074,7 +1099,7 @@ def classified_census(data):
             rec['r14_segment_loads'] = seg_loads
             rec['r14_segment_read_dst'] = seg_other
             rec['r14_segment_leas'] = seg_leas
-            rec['r14_other_dst_sites'] = [hex(va) for va in other]
+            rec['r14_other_dst_sites'] = [_hex_strict(va) for va in other]
         records[role] = rec
     return records
 
@@ -1101,7 +1126,7 @@ def caller_census(data):
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
             calls[CENSUS_SUBJECTS[target]].append(
-                {'site': hex(va), 'containing_fde': containing(va)})
+                {'site': _hex_strict(va), 'containing_fde': containing(va)})
         i = body.find(b'\xe8', i + 1)
     tails = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe9')
@@ -1109,7 +1134,7 @@ def caller_census(data):
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
-            tails[CENSUS_SUBJECTS[target]].append(hex(va))
+            tails[CENSUS_SUBJECTS[target]].append(_hex_strict(va))
         i = body.find(b'\xe9', i + 1)
     lea_refs = {name: [] for name in CENSUS_SUBJECTS.values()}
     for rex in (b'\x48', b'\x4c', b'\x49', b'\x4d'):
@@ -1121,7 +1146,7 @@ def caller_census(data):
                           struct.unpack_from('<i', body, j + 3)[0])
                 if target in CENSUS_SUBJECTS:
                     lea_refs[CENSUS_SUBJECTS[target]].append(
-                        hex(base + j))
+                        _hex_strict(base + j))
             j = body.find(rex, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     for name, sites in calls.items():
@@ -1177,12 +1202,12 @@ def got_census(data):
         check(entries.get(slot) == (8, spec['callee']),
               f'GOT slot {slot:#x} relocation mismatch')
         refs = rip_references(data, slot)
-        sites = [hex(va) for va in refs]
+        sites = [_hex_strict(va) for va in refs]
         check(sites == spec['ff15_sites'],
               f'GOT slot {slot:#x} reference census mismatch: {sites}')
-        records[hex(slot)] = {
+        records[_hex_strict(slot)] = {
             'relocation': 'R_X86_64_RELATIVE',
-            'callee': hex(spec['callee']),
+            'callee': _hex_strict(spec['callee']),
             'rip_relative_references': sites,
             'all_ff15_calls': True}
     return records
@@ -1241,8 +1266,8 @@ def _synced_instructions(data, fstart, fend):
     try:
         text = subprocess.run(
             ['objdump', '-d', '-M', 'intel',
-             '--start-address', hex(fstart),
-             '--stop-address', hex(fend), name],
+             '--start-address', _hex_strict(fstart),
+             '--stop-address', _hex_strict(fend), name],
             check=True, capture_output=True, text=True).stdout
     finally:
         Path(name).unlink()
@@ -1278,9 +1303,9 @@ def table_census(data):
         else:
             check(entries.get(va) == (8, want_add),
                   f'table slot {va:#x} relocation mismatch')
-        slots[hex(va)] = {'file_qword': want_q,
+        slots[_hex_strict(va)] = {'file_qword': want_q,
                           'relative_addend':
-                              hex(want_add) if want_add is not None
+                              _hex_strict(want_add) if want_add is not None
                               else None}
     in_window_slots = sorted(
         off for off in entries if TABLE_BASE <= off < TABLE_END)
@@ -1301,7 +1326,7 @@ def table_census(data):
         got = read_string(add, data)
         check(got == STATIC_STRINGS[add],
               f'static string at {add:#x} mismatch: {got!r}')
-        static_strings[hex(add)] = got
+        static_strings[_hex_strict(add)] = got
     masked = bytearray(data)
     for section in sections(data):
         if section['name'] == '.rela.dyn':
@@ -1336,14 +1361,14 @@ def table_census(data):
                         TABLE_BASE <= ins[1] < TABLE_END:
                     verdict = 'verified'
                     verified.append(
-                        {'site': hex(va), 'in': None,
-                         'target': hex(ins[1]), 'form': kind})
+                        {'site': _hex_strict(va), 'in': None,
+                         'target': _hex_strict(ins[1]), 'form': kind})
             else:
                 note += '; not an instruction start in the ' \
                         'FDE-synced disassembly'
         raw_records.append(
-            {'site': hex(va), 'kind': kind,
-             'computed_target': hex(target), 'verdict': verdict,
+            {'site': _hex_strict(va), 'kind': kind,
+             'computed_target': _hex_strict(target), 'verdict': verdict,
              'note': note})
     want = {(r['site'], r['target']) for r in TABLE_VERIFIED_REFS}
     got_v = {(r['site'], r['target']) for r in verified}
@@ -1356,7 +1381,7 @@ def table_census(data):
         r['in'] = (f'{ordered[i][0]:#x}..{ordered[i][1]:#x}'
                    if i >= 0 else None)
         r['form'] = curated[r['site']]
-    return {'base': hex(TABLE_BASE), 'end': hex(TABLE_END),
+    return {'base': _hex_strict(TABLE_BASE), 'end': _hex_strict(TABLE_END),
             'slots': slots,
             'static_strings': static_strings,
             'verified_references': verified,
@@ -1375,7 +1400,7 @@ def analyze(data):
                      'snapshot': SNAPSHOT},
         'packet': WORK_ITEM,
         'captured_code_executed': False,
-        'copy_slot': hex(COPY_SLOT),
+        'copy_slot': _hex_strict(COPY_SLOT),
         'owners': owner_records,
         'pins': pin_records,
         'got_census': got_census(data),
