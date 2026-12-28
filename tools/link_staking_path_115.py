@@ -17,6 +17,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -315,7 +335,7 @@ def raw_at(data, secs, va, size):
 def checked_immediate(data, secs, va, prefix, width):
     if type(data) is not bytes or type(secs) is not list or type(va) is not int or type(prefix) is not str or type(width) is not int:
         raise ValueError('checked_immediate requires exact bytes data, list secs, int va/width and str prefix')
-    prefix = bytes.fromhex(prefix)
+    prefix = _fromhex_strict(prefix)
     raw = raw_at(data, secs, va, len(prefix) + width)
     if not raw.startswith(prefix):
         raise ValueError('unexpected immediate instruction')
@@ -620,7 +640,7 @@ def collect(data):
 
     constant_rows = []
     for label, va, prefix, width in CONSTANTS:
-        raw = raw_at(data, secs, va, len(bytes.fromhex(prefix)) + width)
+        raw = raw_at(data, secs, va, len(_fromhex_strict(prefix)) + width)
         constant_rows.append((label, va, file_offset(secs, va, len(raw)), raw.hex(), constants[label]))
     summary = {
         'target_sha256': DIGEST,
