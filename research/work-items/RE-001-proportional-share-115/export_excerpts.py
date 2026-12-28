@@ -27,7 +27,7 @@ def main():
     if proc.returncode != 0:
         print(proc.stderr, file=sys.stderr)
         return 1
-    OUT.write_text(proc.stdout)
+    OUT.write_text(proc.stdout, encoding="utf-8")
     print("wrote %s (%d bytes)" % (OUT, len(proc.stdout)))
     return 0
 
