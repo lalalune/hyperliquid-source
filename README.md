@@ -201,7 +201,12 @@ records. Three callers account for 177 direct calls.
 [Six production monitor functions](research/work-items/RE-002-i11364-unwind-sweep-foundation-monitor/)
 match 1,944 bytes after placement and all six unwind records. Both
 watch-list copies share a 143-byte cleanup helper with the client loop.
-The loop at `0x1565f40` still lacks an exact match.
+
+The [client monitor](research/work-items/RE-001-i3906-foundation-client-monitor/)
+checks its restart delay before skipping file checks in the first minute of
+each hour. Only stale files and age errors increase the daily restart count.
+The Rust probe recovers all four start calls at `0x1565f40`. Its loop is
+6,351 bytes against 6,334 in node #115, and the exception tables differ.
 
 Across the full list, 5,001 unwind records match exactly and 246 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
