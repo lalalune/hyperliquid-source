@@ -224,15 +224,17 @@ def disasm(path, start, end):
 
 
 def reg_width(reg):
-    if reg.startswith('xmm'):
+    if type(reg) is not str:
+        return None
+    if re.fullmatch(r'xmm(?:[0-9]|[12][0-9]|3[01])', reg):
         return 16
-    if re.fullmatch(r'r\d+', reg):
+    if re.fullmatch(r'r(?:[89]|1[0-5])', reg):
         return 8
-    if re.fullmatch(r'r\d+d', reg):
+    if re.fullmatch(r'r(?:[89]|1[0-5])d', reg):
         return 4
-    if re.fullmatch(r'r\d+w', reg):
+    if re.fullmatch(r'r(?:[89]|1[0-5])w', reg):
         return 2
-    if re.fullmatch(r'r\d+b', reg):
+    if re.fullmatch(r'r(?:[89]|1[0-5])b', reg) or reg in ('ah', 'bh', 'ch', 'dh'):
         return 1
     return {
         'rax': 8, 'rbx': 8, 'rcx': 8, 'rdx': 8, 'rsi': 8, 'rdi': 8,
