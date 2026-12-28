@@ -5,6 +5,17 @@ Subject: FDE 0x5a01310..0x5a015b0 (672 bytes) in node #115 — the spot_meta
 scale select. Entry helper: FDE 0x3d1a200..0x3d1a2b4 (180 bytes), reached
 only through slot 0x64e6a78.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -268,7 +279,7 @@ def _anchors(body, start, anchors, label):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in instructions) != len(body):
         raise ValueError(f'Incomplete native decode in {label}')
-    decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
+    decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (instructions))
     if set(decoded) != set(anchors):
         raise ValueError(f'{label} instruction set changed')
     for pc, expected in anchors.items():
@@ -467,7 +478,7 @@ def check_window(body, start, site):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in instructions) != len(body):
         raise ValueError(f'Incomplete caller window decode at {start:#x}')
-    decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
+    decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (instructions))
     if decoded.get(site) != ('call', '0x5a01310'):
         raise ValueError(f'Caller window does not call the subject at {site:#x}')
     return instructions
@@ -491,7 +502,7 @@ def produce(data=None):
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
     secs = sections(data)
-    secmap = {s['name']: s for s in secs}
+    secmap = strict_dict_comp(((s['name']), (s)) for s in (secs))
 
     def read(va, count):
         mapping = [s for s in secs if s['type'] != 8 and s['address'] <= va
@@ -527,7 +538,7 @@ def produce(data=None):
 
     rela = secmap['.rela.dyn']
     relocs = list(struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']]))
-    relmap = {slot: addend for slot, info, addend in relocs if info == 8}
+    relmap = strict_dict_comp(((slot), (addend)) for slot, info, addend in (relocs) if (info == 8))
 
     def relocation_at(va):
         found = [dict(offset=slot, info=info, addend=addend)
@@ -565,7 +576,7 @@ def produce(data=None):
     def shim_string(shim, msg_va, msg, len_imm):
         sbody, _ = read(shim, 0x14)
         ins = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(sbody, shim))
-        dec = {i.address: i for i in ins}
+        dec = strict_dict_comp(((i.address), (i)) for i in (ins))
         lea = [i for i in ins if i.mnemonic == 'lea']
         movs = [i for i in ins if i.mnemonic == 'mov' and i.op_str.startswith('esi,')]
         if len(lea) != 1 or len(movs) != 1:
@@ -613,8 +624,7 @@ def produce(data=None):
         enc = enclosing(site)
         wstart, wbody, woffset = _choose_window(read, site)
         check_window(wbody, wstart, site)
-        decoded = {i.address: i for i in
-                   Cs(CS_ARCH_X86, CS_MODE_64).disasm(wbody, wstart)}
+        decoded = strict_dict_comp(((i.address), (i)) for i in (Cs(CS_ARCH_X86, CS_MODE_64).disasm(wbody, wstart)))
         provenance = {}
         for reg in ('rsi', 'rdx', 'rdi'):
             setups = [i.op_str for pc, i in sorted(decoded.items())
