@@ -13,7 +13,7 @@ PAIRS = [("EthEventId/UniqueKeyState (0x1d3e0d0, 0x4cc6a70: 1673 B)", "bridge::E
 
 
 def demangle(names):
-    out = subprocess.run(["c++filt"], input=NL.join(names), capture_output=True, text=True).stdout
+    out = subprocess.run(["c++filt"], input=NL.join(names), capture_output=True, text=True, check=True).stdout
     return re.sub(r"\[[0-9a-f]+\]", "", out).split(NL)
 
 
