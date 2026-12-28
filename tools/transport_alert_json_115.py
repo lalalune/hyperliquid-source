@@ -20,6 +20,25 @@ import json
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -223,7 +242,7 @@ def _decode_packuswb(read, va):
                 index = None
             base_reg = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
-                disp = struct.unpack_from("<i", window, pos)[0]
+                disp = _unpack_from_strict("<i", window, pos)[0]
                 pos += 4
                 return core.Insn(va, pos, "packuswb", ("x", reg), ("m", None, index, scale, disp, False), 16)
         elif rm == 5 and mod == 0:
@@ -232,10 +251,10 @@ def _decode_packuswb(read, va):
             base_reg = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            disp = _unpack_from_strict("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
-            disp = struct.unpack_from("<i", window, pos)[0]
+            disp = _unpack_from_strict("<i", window, pos)[0]
             pos += 4
         if rip:
             disp = va + pos + disp
@@ -764,7 +783,7 @@ def caller_rows(image, targets):
     base, text = image.text_bytes()
     for target in targets:
         for at in range(len(text) - 5):
-            if text[at] in (0xE8, 0xE9) and base + at + 5 + struct.unpack_from("<i", text, at + 1)[0] == target:
+            if text[at] in (0xE8, 0xE9) and base + at + 5 + _unpack_from_strict("<i", text, at + 1)[0] == target:
                 owner = max(start for start in image.starts if start <= base + at)
                 rows.append(("%#x" % (base + at), "call" if text[at] == 0xE8 else "jmp", "%#x" % target, "%#x" % owner))
     return sorted(rows)
