@@ -159,7 +159,7 @@ def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
     rows, summary = build_rows(binary)
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "call-sites.tsv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
         writer.writeheader()
         writer.writerows(rows)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
