@@ -17,6 +17,17 @@ This tool:
    the final cursor / depth state, the order in which the drop glue frees a tree, and a no-leak check;
 4. proves that wrong reconstructions, corrupted images and out-of-range inputs are rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -66,7 +77,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -525,7 +536,7 @@ class Prog:
                 pushes.append(ins.a[1])
             f = Func(start, end, lsda, self.img.call_sites(lsda, start) if lsda else [], insns, pushes)
             self.fns[start] = f
-            self.cache.update({x.va: x for x in insns})
+            self.cache.update(strict_dict_comp(((x.va), (x)) for x in (insns)))
         return f
 
     def at(self, pc):
