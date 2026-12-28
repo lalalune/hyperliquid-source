@@ -39,7 +39,7 @@ bindings["_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"] = ("GOTPCREL", 
 bindings[".bss."+env["lockname"]] = ("PC32", env["witness"](
     {"fork": bindings["fork"][1]}, native[spawn]))
 census = here.parent.parent/"RE-002-node115-thinlto-std-vendor-census/census.json"
-records = {x["start"]: x for x in json.loads(census.read_text())["records"]}
+records = {x["start"]: x for x in json.loads(census.read_text(encoding="utf-8"))["records"]}
 for a in drops:
     check(prior(w[a], len(native[a])) == native[a], "drop peer")
     bindings[".text."+records[a]["symbol"]] = ("PLT32", a)
@@ -57,7 +57,7 @@ for a, count in ((ctor, 15), (variables, 29)):
         check(bad != native[a], "alternate constructor")
         print("rejected alternate constructor slot", hex(slot(0x141e540)))
     # Validate the previous literal and source-location witnesses by payload.
-    row, = [x for x in json.loads(Path(w[a]["evidence"]).read_text())["records"] if x["start"] == a]
+    row, = [x for x in json.loads(Path(w[a]["evidence"]).read_text(encoding="utf-8"))["records"] if x["start"] == a]
     for f in row["fields"]:
         if f["kind"] != 2:
             continue
