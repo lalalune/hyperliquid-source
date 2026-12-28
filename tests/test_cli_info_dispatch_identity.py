@@ -144,6 +144,13 @@ class DwarfIdentityTests(unittest.TestCase):
         body = cie(augmentation=b'zPLR',
                    rest=b'\x01\x78\x10\x07\x9b\x00\x00\x00\x00\x9b\x1b')
         self.assertEqual(m.parse_cie(body, 0, len(body), 0x3000, 0)['encoding'], 0x1B)
+        # LSDA encodings a real CIE carries: pcrel|sdata4, and omit.
+        for lsda in (0x1B, 0xFF):
+            body = cie(augmentation=b'zL',
+                       rest=b'\x01\x78\x10\x01' + bytes([lsda]))
+            self.assertEqual(
+                m.parse_cie(body, 0, len(body), 0x3000, 0),
+                {'encoding': 0x00, 'has_length': True})
 
     def test_leb_spellings_are_canonical_and_bounded(self):
         self.assertEqual(m.read_uleb(b'\xe5\x8e\x26', 0, 3), (624485, 3))
@@ -162,6 +169,7 @@ class DwarfIdentityTests(unittest.TestCase):
             cie(augmentation=b'R'),                                # no z length
             cie(augmentation=b'zRR', rest=b'\x01\x78\x10\x02\x1b\x00'),
             cie(augmentation=b'zP', rest=b'\x01\x78\x10\x01\x0f'),  # bad P format
+            cie(augmentation=b'zL', rest=b'\x01\x78\x10\x01\x0f'),  # bad L format
             cie(rest=b'\x01\x78\x10\x01'),                         # R byte missing
             cie(rest=b'\x01\x78\x10\x00\x1b'),                     # R past aug data
             cie(rest=b'\x01\x78\x10\x02\x1b\x00'),                 # aug not exact
