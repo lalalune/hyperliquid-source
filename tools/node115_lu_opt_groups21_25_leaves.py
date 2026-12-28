@@ -441,7 +441,7 @@ def main():
             try:
                 collect_ranges(json.load(open(rp)), priors)
             except Exception:
-                pass
+                raise
     for (s, e) in mine:
         for (ps, pe) in priors:
             if s < pe and ps < e:
