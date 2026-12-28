@@ -10,6 +10,31 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -53,12 +78,12 @@ def decode_caller_context(data):
         expected = bytes.fromhex(encoded)
         actual = bytes(data[pos:pos + len(expected)])
         demand(actual == expected, 'caller context instruction changed at %#x' % (start + pos))
-        row = {'va': hex(start + pos), 'bytes': actual.hex(), 'instruction': instruction}
+        row = {'va': _hex_strict(start + pos), 'bytes': actual.hex(), 'instruction': instruction}
         if actual[0] in (0xe8, 0xe9):
-            row['target'] = hex(start + pos + len(actual) + struct.unpack_from('<i', actual, 1)[0])
+            row['target'] = _hex_strict(start + pos + len(actual) + struct.unpack_from('<i', actual, 1)[0])
             demand(int(row['target'], 16) == START, 'caller target changed')
         elif actual[:2] in (b'\x0f\x84', b'\x0f\x85'):
-            row['target'] = hex(start + pos + len(actual) + struct.unpack_from('<i', actual, 2)[0])
+            row['target'] = _hex_strict(start + pos + len(actual) + struct.unpack_from('<i', actual, 2)[0])
             demand(int(row['target'], 16) == 0x4e0992c, 'caller branch target changed')
         rows.append(row)
         pos += len(expected)
@@ -83,12 +108,12 @@ def decode_body(body):
         actual = bytes(body[pos:pos + len(expected)])
         demand(actual == expected, 'instruction encoding changed at %#x' % (START + pos))
         va = START + pos
-        row = {'va': hex(va), 'bytes': actual.hex(), 'instruction': text}
+        row = {'va': _hex_strict(va), 'bytes': actual.hex(), 'instruction': text}
         if va in BRANCHES:
             displacement = struct.unpack('b', actual[1:2])[0]
             dest = va + len(actual) + displacement
             demand(dest == BRANCHES[va] and START <= dest < END, 'branch target changed')
-            row['target'] = hex(dest)
+            row['target'] = _hex_strict(dest)
         rows.append(row)
         pos += len(expected)
     demand(pos == END - START == len(body), 'instruction coverage changed')
@@ -100,8 +125,8 @@ def caller_target(data, file_offset, va):
     demand(len(code) == 5 and code[0] in (0xe8, 0xe9), 'caller opcode changed')
     target = va + 5 + struct.unpack_from('<i', code, 1)[0]
     demand(target == START, 'caller target changed')
-    return {'va': hex(va), 'opcode': 'call' if code[0] == 0xe8 else 'jmp',
-            'bytes': bytes(code).hex(), 'target': hex(target)}
+    return {'va': _hex_strict(va), 'opcode': 'call' if code[0] == 0xe8 else 'jmp',
+            'bytes': bytes(code).hex(), 'target': _hex_strict(target)}
 
 
 def extract(data, authenticate=True):
@@ -148,20 +173,20 @@ def extract(data, authenticate=True):
     demand(tuple(int(x['va'], 16) for x in calls) == CALLERS, 'caller census changed')
     return {
         'target_sha256': SHA, 'coordinate': 'ELF virtual address',
-        'window': {'start': hex(START), 'end': hex(END), 'size': len(body),
-                   'file_offset': hex(off(START)), 'sha256': hashlib.sha256(body).hexdigest(),
-                   'fde': hex(FDE), 'fde_file_offset': hex(FDE), 'cie': hex(CIE),
-                   'cie_file_offset': hex(CIE), 'cie_bytes': bytes(data[CIE:CIE + 20]).hex(),
+        'window': {'start': _hex_strict(START), 'end': _hex_strict(END), 'size': len(body),
+                   'file_offset': _hex_strict(off(START)), 'sha256': hashlib.sha256(body).hexdigest(),
+                   'fde': _hex_strict(FDE), 'fde_file_offset': _hex_strict(FDE), 'cie': _hex_strict(CIE),
+                   'cie_file_offset': _hex_strict(CIE), 'cie_bytes': bytes(data[CIE:CIE + 20]).hex(),
                    'cie_augmentation': cie['augmentation'],
-                   'fde_encoding': hex(cie['fde_encoding']), 'lsda': None,
+                   'fde_encoding': _hex_strict(cie['fde_encoding']), 'lsda': None,
                    'fde_bytes': bytes(data[FDE:FDE + 20]).hex(),
-                   'padding_start': hex(END), 'padding_end': hex(0x54294a0),
+                   'padding_start': _hex_strict(END), 'padding_end': hex(0x54294a0),
                    'padding_bytes': padding.hex()},
         'instructions': ins, 'callees': [], 'direct_rel32_candidates': calls,
         'caller_context': {'start': '0x4e09505', 'end': '0x4e0954e', 'bytes': context.hex(),
                            'fde': '0xf25dac', 'fde_start': '0x4e08ed0', 'fde_end': '0x4e09953',
                            'instructions': context_rows},
-        'census_scope': {'start': hex(TEXT_START), 'end': hex(TEXT_END),
+        'census_scope': {'start': _hex_strict(TEXT_START), 'end': _hex_strict(TEXT_END),
                          'method': 'all byte offsets with e8/e9 followed by signed rel32'},
         'rule': 'AL is one iff both valid sequences of count 20-byte records are bytewise equal',
     }
