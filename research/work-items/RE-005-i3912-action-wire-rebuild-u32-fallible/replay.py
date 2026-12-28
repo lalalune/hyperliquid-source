@@ -12,7 +12,7 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 if not __debug__: raise SystemExit('Assertions must be enabled')
 os.chdir(ROOT)
-for path,digest in json.loads((PACKET/'inputs.json').read_text())['files'].items():
+for path,digest in json.loads((PACKET/'inputs.json').read_text(encoding="utf-8"))['files'].items():
     assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 data = Path('artifacts/node/115/hl-node').read_bytes()
@@ -81,8 +81,8 @@ observations='\n'.join(f'{a:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(
 assert ranges[0x43bd550] == 0x43bd639
 assert body(0x43bd56d,0x43bd580).hex() == '48b900000000000000804c29f94939ce0f97c1'
 observations+='\n'.join(f'xref {a:#x} {body(a,a+5).hex()} -> {dest:#x}' for a,dest in xrefs.items())+'\n'
-if WRITE: (PACKET/'observations.txt').write_text(observations)
-else: assert observations == (PACKET/'observations.txt').read_text()
+if WRITE: (PACKET/'observations.txt').write_text(observations, encoding="utf-8")
+else: assert observations == (PACKET/'observations.txt').read_text(encoding="utf-8")
 
 def expected(cap,n,fail,value):
     requests=[];current=cap;prefix=bytes([0xa5])*n
@@ -109,25 +109,25 @@ def check_output(output):
     return count,statuses
 
 source=PACKET/'candidate.rs'
-probe=(PACKET/'probe.rs').read_text()
+probe=(PACKET/'probe.rs').read_text(encoding="utf-8")
 work=ROOT/'work/w16-u32';work.mkdir(parents=True,exist_ok=True)
 version=subprocess.check_output(['rustc','--version'],text=True).strip()
 assert version.startswith('rustc 1.95.0 ')
 with tempfile.TemporaryDirectory(prefix='u32-fallible-',dir=work) as temp:
     temp=Path(temp)
     def build_run(text,opt):
-        (temp/'candidate.rs').write_text(text)
-        (temp/'probe.rs').write_text(probe)
+        (temp/'candidate.rs').write_text(text, encoding="utf-8")
+        (temp/'probe.rs').write_text(probe, encoding="utf-8")
         subprocess.run(['rustc','--edition=2024','-C',f'opt-level={opt}','-C','overflow-checks=yes',str(temp/'probe.rs'),'-o',str(temp/'probe')],check=True)
         return subprocess.check_output([str(temp/'probe')],text=True)
     subprocess.run(['rustc','--edition=2024','--test',str(source),'-o',str(temp/'unit')],check=True)
     subprocess.run([str(temp/'unit')],check=True)
-    original=source.read_text()
+    original=source.read_text(encoding="utf-8")
     first=build_run(original,0);count,statuses=check_output(first)
     second=build_run(original,3);assert second==first
     sample='\n'.join(first.splitlines()[:8])+'\n'
-    if WRITE: (PACKET/'cases.tsv').write_text(sample)
-    else: assert sample == (PACKET/'cases.tsv').read_text()
+    if WRITE: (PACKET/'cases.tsv').write_text(sample, encoding="utf-8")
+    else: assert sample == (PACKET/'cases.tsv').read_text(encoding="utf-8")
     controls=[('marker','push(0xce)','push(0xcf)'),('endian','to_be_bytes()','to_le_bytes()'),('growth','max(8)','max(16)'),('failure','return WriteStatus::DataFailure','return WriteStatus::MarkerFailure'),('width','checked_add(4)','checked_add(3)')]
     for name,a,b in controls:
         assert a in original
@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory(prefix='u32-fallible-',dir=work) as temp:
         try:check_output(mutated)
         except AssertionError:pass
         else:raise AssertionError('undetected source mutation '+name)
-    (temp/'candidate.rs').write_text(original)
+    (temp/'candidate.rs').write_text(original, encoding="utf-8")
     subprocess.run(['rustc','--edition=2024','-C','opt-level=3','-C','overflow-checks=yes','--crate-name','u32_fallible_probe','--emit=obj',str(temp/'probe.rs'),'-o',str(temp/'probe.o')],check=True)
     obj=ELFFile(io.BytesIO((temp/'probe.o').read_bytes()));syms=obj.get_section_by_name('.symtab')
     candidates=[s for s in syms.iter_symbols() if s['st_info']['type']=='STT_FUNC' and 'write_u32' in s.name]
@@ -157,6 +157,6 @@ with tempfile.TemporaryDirectory(prefix='u32-fallible-',dir=work) as temp:
     else: assert (PACKET/'compiler-body.bin').read_bytes()==compiled
 summary={'target':TARGET,'body_sha256':hashlib.sha256(raw).hexdigest(),'fde':[hex(start),hex(end)],'reachable_instructions':len(seen),'direct_calls':calls,'xrefs':xrefs,'cfg_controls_rejected':2,'static_mutations_rejected':len(anchors),'rust_cases_per_build':count,'status_counts':statuses,'rust_source_mutations_rejected':len(controls),'rustc':version,'capstone':cs.__version__,'compiler_comparison':comparison,'output_sha256':hashlib.sha256(first.encode()).hexdigest()}
 encoded=json.dumps(summary,indent=2,sort_keys=True)+'\n'
-if WRITE:(PACKET/'results.json').write_text(encoded)
-else:assert (PACKET/'results.json').read_text()==encoded
+if WRITE:(PACKET/'results.json').write_text(encoded, encoding="utf-8")
+else:assert (PACKET/'results.json').read_text(encoding="utf-8")==encoded
 print(json.dumps(summary,sort_keys=True))
