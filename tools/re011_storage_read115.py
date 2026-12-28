@@ -17,6 +17,25 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -416,7 +435,7 @@ def parse_edge(va, raw):
     else:
         raise EvidenceError('unsupported transfer opcode')
     require(len(raw) == n, 'transfer length mismatch')
-    return kind, va + n + struct.unpack_from(fmt, raw, pos)[0]
+    return kind, va + n + _unpack_from_strict(fmt, raw, pos)[0]
 
 
 def check_window(image, record):
@@ -515,7 +534,7 @@ class Image:
         wanted = set(RELATIVE) | set(IMPORTS)
         records = {}
         for off in range(section['offset'], section['offset'] + section['size'], 24):
-            slot, info, addend = struct.unpack_from('<QQq', self.data, off)
+            slot, info, addend = _unpack_from_strict('<QQq', self.data, off)
             if slot not in wanted:
                 continue
             require(slot not in records, 'duplicate selected relocation')
@@ -536,7 +555,7 @@ class Image:
                 index = row['symbol_index']
                 require(row['kind'] == 6 and row['addend'] == 0
                         and index * 24 + 24 <= sym['size'], 'import relocation changed')
-                nameoff = struct.unpack_from('<I', self.data, sym['offset'] + index * 24)[0]
+                nameoff = _unpack_from_strict('<I', self.data, sym['offset'] + index * 24)[0]
                 require(nameoff < strings['size'], 'symbol name outside table')
                 start = strings['offset'] + nameoff
                 end = self.data.find(b'\0', start, strings['offset'] + strings['size'])
@@ -721,7 +740,7 @@ def jump_tables(image):
         raw = image.read(base, count * 4)
         require(hashlib.sha256(raw).hexdigest() == digest, 'dispatch table changed')
         for index in range(count):
-            delta = struct.unpack_from('<i', raw, index * 4)[0]
+            delta = _unpack_from_strict('<i', raw, index * 4)[0]
             target = base + delta
             require(lower <= target < upper, 'dispatch target escaped selected FDE')
             require(image.owner(target)['start'] == lower, 'dispatch target FDE mismatch')
@@ -952,11 +971,11 @@ def records(image):
         n = f['end'] - start
         body = image.read(start, n, executable=True)
         fo = image.offset(f['fde'], 4)
-        length = struct.unpack_from('<I', image.data, fo)[0] + 4
+        length = _unpack_from_strict('<I', image.data, fo)[0] + 4
         require(fo + length <= frame['offset'] + frame['size'], 'FDE record exceeds frame')
         hdr_off = header['offset'] + 12 + 8 * entry['index']
         cie_off = image.offset(f['cie'], 4)
-        cie_length = struct.unpack_from('<I', image.data, cie_off)[0] + 4
+        cie_length = _unpack_from_strict('<I', image.data, cie_off)[0] + 4
         require(cie_off + cie_length <= frame['offset'] + frame['size'], 'CIE exceeds frame')
         functions.append([hx(start), hx(f['end']), hx(image.offset(start, n, True)), n,
                           hx(f['fde']), hx(fo), hx(f['cie']), hx(cie_off),
