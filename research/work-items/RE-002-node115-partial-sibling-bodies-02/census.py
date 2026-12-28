@@ -192,7 +192,7 @@ def select():
             replaced_source_body_sha256=w["source"]["body_sha256"], replaced_differences=len(old["non_relocation_difference_offsets"]),
             equal_destinations=equal, relocations=rows))
     doc = dict(target_sha256=NODE, search=dict(seen), records=records)
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def verify(doc):
