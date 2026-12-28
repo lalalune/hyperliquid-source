@@ -26,12 +26,12 @@ def main():
   event=next(e for e in result['events'].split(';') if e.startswith('delegate:'))
   parts=event.split(':');assert parts[3:]==['500','user','other','3','ok']
   rows.append(f'{kind},{parts[1]},{parts[2]}')
- source=(HERE/'probe.rs').read_text()
+ source=(HERE/'probe.rs').read_text(encoding="utf-8")
  with tempfile.TemporaryDirectory(dir=ROOT/'work',prefix='token-low-') as folder:
   folder=pathlib.Path(folder);(folder/'checks.rs').write_bytes((HERE/'checks.rs').read_bytes())
-  (folder/'target.csv').write_text('\n'.join(rows)+'\n')
+  (folder/'target.csv').write_text('\n'.join(rows)+'\n', encoding="utf-8")
   def build(text):
-   (folder/'probe.rs').write_text(text)
+   (folder/'probe.rs').write_text(text, encoding="utf-8")
    run(['rustc','+1.95.0',*FLAGS,'--emit=obj','probe.rs','-o','probe.o'],cwd=folder)
    obj=base.Object((folder/'probe.o').read_bytes())
    obj.symbols=[(name or obj.names[section],kind,section,value,size) for name,kind,section,value,size in obj.symbols]
@@ -43,7 +43,7 @@ def main():
   assert node.read(prior.LOCK_CONSTANT,8).hex() in literals
   env=dict(os.environ,TARGET_ROWS=str(folder/'target.csv'))
   def behavior(text):
-   (folder/'probe.rs').write_text(text)
+   (folder/'probe.rs').write_text(text, encoding="utf-8")
    run(['rustc','+1.95.0','--edition=2024','--test','-Copt-level=3','probe.rs','-o','checks'],cwd=folder)
    return subprocess.run([str(folder/'checks'),'--test-threads=1'],cwd=folder,env=env,capture_output=True,text=True)
   result=behavior(source);assert result.returncode==0,result.stdout+result.stderr
@@ -64,12 +64,12 @@ def main():
   record=dict(target_sha256=base.TARGET,component='staking',issue=3928,slice='A: below 0x3000000',start=prior.OWNER,end=prior.OWNER_END,target_length=720,target_body_sha256=base.digest(target),candidate_length=len(body),candidate_sha256=base.digest(body),comparison='extent-mismatch; raw prefix comparison only; no normalization or placement',raw_prefix_differences=sum(x!=y for x,y in zip(body,target)),uncompared_tail_bytes=abs(len(body)-720),matched_fdes=0,credited_bytes=0,flags=FLAGS,compiler=run(['rustc','+1.95.0','--version']).strip(),relocations=[list(r) for r in rel],literal_hex=literals,target_literal_va=prior.LOCK_CONSTANT,helper_equivalence=False,behavior='256 interpreted non-self action kinds versus source-built wrapper with recording helpers; no target execution',controls=controls,variants=variants)
   output=json.dumps(record,indent=2)+'\n'
   if a.write:
-   (HERE/'records.json').write_text(output);(HERE/'candidate.hex').write_text(body.hex()+'\n');(HERE/'target-kinds.csv').write_text('\n'.join(rows)+'\n')
-   (HERE/'candidate.objdump.txt').write_text(disassembly)
+   (HERE/'records.json').write_text(output, encoding="utf-8");(HERE/'candidate.hex').write_text(body.hex()+'\n', encoding="utf-8");(HERE/'target-kinds.csv').write_text('\n'.join(rows)+'\n', encoding="utf-8")
+   (HERE/'candidate.objdump.txt').write_text(disassembly, encoding="utf-8")
   else:
-   assert (HERE/'records.json').read_text()==output
-   assert bytes.fromhex((HERE/'candidate.hex').read_text())==body
-   assert (HERE/'target-kinds.csv').read_text()=='\n'.join(rows)+'\n'
+   assert (HERE/'records.json').read_text(encoding="utf-8")==output
+   assert bytes.fromhex((HERE/'candidate.hex').read_text(encoding="utf-8"))==body
+   assert (HERE/'target-kinds.csv').read_text(encoding="utf-8")=='\n'.join(rows)+'\n'
  print(f'target {base.TARGET}; candidate {len(body)} vs 720 bytes; no matched FDEs or credited bytes')
  print('two builds agree; 256 target-derived cases pass; 3 source controls rejected; 2 variants retained')
 if __name__=='__main__':main()
