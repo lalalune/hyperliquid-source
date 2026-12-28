@@ -63,7 +63,7 @@ def is_own(sym: str) -> bool:
 
 
 def current_registered_starts(exclude_self: bool = True) -> set[int]:
-    bw = json.loads(MANIFEST_BW.read_text())
+    bw = json.loads(MANIFEST_BW.read_text(encoding="utf-8"))
     starts = set()
     for w in bw.get("windows", []):
         starts.add(w["start"])
@@ -72,7 +72,7 @@ def current_registered_starts(exclude_self: bool = True) -> set[int]:
             continue
         p = ROOT / sp
         if p.exists():
-            sd = json.loads(p.read_text())
+            sd = json.loads(p.read_text(encoding="utf-8"))
             ws = sd["windows"] if isinstance(sd, dict) else sd
             for w in ws:
                 starts.add(w["start"])
@@ -380,7 +380,7 @@ def verify_stored(bodies_bytes: bytes, payload: dict, node_bytes: bytes | None =
 
 def self_test() -> dict:
     bodies = BODIES_PATH.read_bytes()
-    payload = json.loads(RECORDS_PATH.read_text())
+    payload = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     stats = verify_stored(bodies, payload)
 
     # Negative control 1: flip one non-relocation byte in first record's compiled body
@@ -446,7 +446,7 @@ def self_test() -> dict:
         pass
 
     # Negative control 5: verify 0 crates.io registry entries in harness/Cargo.lock
-    lock_txt = (HERE / "harness/Cargo.lock").read_text()
+    lock_txt = (HERE / "harness/Cargo.lock").read_text(encoding="utf-8")
     assert "registry+" not in lock_txt, "NEG CONTROL 5 FAILED: crates.io registry entry in Cargo.lock"
 
     stats["neg_controls"] = "5/5"
@@ -464,7 +464,7 @@ def make_label(sym: str, mine: bool) -> str:
 
 def register() -> tuple[int, int]:
     bodies = BODIES_PATH.read_bytes()
-    payload = json.loads(RECORDS_PATH.read_text())
+    payload = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     stats = verify_stored(bodies, payload)
     image = S.Image(NODE.read_bytes())
     reg_other = current_registered_starts(exclude_self=True)
@@ -520,13 +520,13 @@ def register() -> tuple[int, int]:
             },
         })
 
-    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), ensure_ascii=False) + "\n")
-    bw = json.loads(MANIFEST_BW.read_text())
+    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    bw = json.loads(MANIFEST_BW.read_text(encoding="utf-8"))
     if SHARD_REL not in bw["shards"]:
         bw["shards"].append(SHARD_REL)
     bw["evidence_sha256"][f"{REL}/bodies.bin"] = sha256_bytes(bodies)
     bw["evidence_sha256"][f"{REL}/records.json"] = sha256_bytes(RECORDS_PATH.read_bytes())
-    MANIFEST_BW.write_text(json.dumps(bw, indent=2, ensure_ascii=False) + "\n")
+    MANIFEST_BW.write_text(json.dumps(bw, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     reg_bytes = sum(w["end"] - w["start"] for w in windows)
     print(f"REGISTERED: {len(windows)} Rule-H-strict windows ({reg_bytes:,} B) into {SHARD_REL}")
@@ -543,7 +543,7 @@ def main():
     if args.extract:
         bodies, payload = extract_from_targets(args.extract)
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
+        RECORDS_PATH.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
         stats = verify_stored(bodies, payload)
         print(
             f"EXTRACTED: {stats['count']} Rule-H-strict FDEs ({stats['bytes']:,} B, "
