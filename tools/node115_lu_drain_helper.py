@@ -31,6 +31,17 @@ of ignored.
 Usage: python3 tools/node115_lu_drain_helper.py   (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -836,8 +847,7 @@ def _validate_tables():
         for start, stop in spans:
             if start < hi and lo < stop:
                 raise ValueError("exhibit overlaps a prior range")
-    by_name = {name: (start, stop)
-               for name, start, stop, _s in EXCERPTS}
+    by_name = strict_dict_comp(((name), ((start, stop))) for name, start, stop, _s in (EXCERPTS))
     if by_name["drain"] != (0x63697A0, 0x63697D2):
         raise ValueError("drain exhibit is not the drain FDE")
     if by_name["stub"] != (0x63BFB90, 0x63BFB98):
