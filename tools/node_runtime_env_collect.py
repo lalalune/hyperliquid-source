@@ -6,6 +6,17 @@ interpreter (only the instruction forms those functions use), run on generated
 process images, and compared with an independent Python specification. Nothing
 is executed except the interpreter's own model; the node binary is only read.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1059,7 +1070,7 @@ def invalid_controls(data, image):
 
 def function_extents(data):
     _, extents, _ = fde_extents.fde_extents(data)
-    found = {e['start']: e['end'] for e in extents if e['start'] in (ARGV_FN, ENV_FN)}
+    found = strict_dict_comp(((e['start']), (e['end'])) for e in (extents) if (e['start'] in (ARGV_FN, ENV_FN)))
     if set(found) != {ARGV_FN, ENV_FN}:
         raise ValueError('collector FDEs not found')
     return found
@@ -1097,7 +1108,7 @@ def generate(binary, out_dir, env_count=6600, argv_count=2400):
 
     stats = {'env_cases': 0, 'argv_cases': 0, 'env_ok': 0, 'argv_ok': 0, 'env_alloc_fail_cases': 0,
              'argv_alloc_fail_cases': 0, 'slow_lock_cases': 0, 'wake_cases': 0, 'steps': 0,
-             'mismatches': 0, 'spec_mutant_detections': {m: 0 for m in SPEC_MUTANTS}, 'sample_rows': 0}
+             'mismatches': 0, 'spec_mutant_detections': strict_dict_comp(((m), (0)) for m in (SPEC_MUTANTS)), 'sample_rows': 0}
     sample = ['kind\tindex\tentries\tsummary_sha256_16']
     for i, (strings, offsets, lock) in enumerate(env_cases(env_count)):
         got = view_env(run_env(image, strings, offsets, lock))
