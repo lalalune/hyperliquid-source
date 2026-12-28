@@ -82,7 +82,9 @@ DIGIT_TABLE = b"".join(("%02d" % i).encode("ascii") for i in range(100))
 def _exact_qword(value, name="value"):
     if type(value) is not int:
         raise ValueError("%s is not an exact integer" % name)
-    return value & MASK64
+    if not 0 <= value <= MASK64:
+        raise ValueError("%s is outside the unsigned 64-bit range" % name)
+    return value
 
 
 def div100(v):
