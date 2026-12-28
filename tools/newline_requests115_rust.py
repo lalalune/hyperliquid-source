@@ -3,6 +3,26 @@ from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -119,7 +139,7 @@ def native_record(data):
   require(fs[0]['fde']==image.named['.eh_frame'][3]+int(record['fde']['sectionOffset'],16),'Actual FDE/retained coordinates differ')
   require(fs[0]['cie']==image.named['.eh_frame'][3]+int(record['fde']['cie']['sectionOffset'],16),'Actual CIE/retained coordinates differ')
   for which in ('fde','cie'):
-   f=record['fde'] if which=='fde' else record['fde']['cie'];off=int(f['fileOffset'],16);raw=bytes.fromhex(f['raw']);require(data[off:off+len(raw)]==raw,'Retained raw frame/CIE differs')
+   f=record['fde'] if which=='fde' else record['fde']['cie'];off=int(f['fileOffset'],16);raw=_fromhex_strict(f['raw']);require(data[off:off+len(raw)]==raw,'Retained raw frame/CIE differs')
   if name=='adapter115':require(native.bind(image,old)==record['bindings'],'Retained complete native operand binding differs')
   owners.append(dict(role=name,start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),sha256=hashlib.sha256(body).hexdigest(),frames=record['fde'],export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]))
  return dict(target_sha256=SHA256,owners=owners,bindings=retained['ranges']['adapter115']['bindings'],retained_reference_source_base=retained['sourceBase'],scope='630B helper request/state protocol under immutable nonaliasing input, protected storage and normally returning preserving callbacks;390B parent context only. No original Rust type/ABI, physical callback identity/vtable, rendered output, arbitrary aliases, unwind/concurrency or whole-node closure. Empty safe API still requires a valid flag reference, stricter than original empty B mapping requirement.')
