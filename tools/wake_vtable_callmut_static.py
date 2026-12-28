@@ -40,6 +40,17 @@ Boundary (unchanged from #2974): the vtable +0x00 drop slot has
 file value 0 and no relocation; its run-time value is not
 statically claimable and this packet does not touch it.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -341,7 +352,7 @@ def _decode_layer(elf, path):
                     refs.add(t)
         if refs:
             genuine[s] = sorted(hex(t) for t in refs)
-    genuine = {hex(s): genuine[s] for s in sorted(genuine)}
+    genuine = strict_dict_comp(((hex(s)), (genuine[s])) for s in (sorted(genuine)))
     phantom = sorted(hex(s) for s in cand
                      if s is not None and s not in
                      {int(k, 16) for k in genuine})
