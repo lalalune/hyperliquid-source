@@ -121,8 +121,8 @@ mutations=[
 mutant_results=[]
 for n,(name,old,new) in enumerate(mutations):
     d=W/f'mutant-{n}';d.mkdir(exist_ok=True)
-    text=source.read_text();assert old in text,old
-    (d/'recovery.rs').write_text(text.replace(old,new,1));(d/'check.rs').write_text((P/'check.rs').read_text())
+    text=source.read_text(encoding="utf-8");assert old in text,old
+    (d/'recovery.rs').write_text(text.replace(old,new,1), encoding="utf-8");(d/'check.rs').write_text((P/'check.rs').read_text(encoding="utf-8"), encoding="utf-8")
     run(['rustc','--edition=2021','-C','opt-level=3',str(d/'check.rs'),'-o',str(d/'check')])
     r=subprocess.run([str(d/'check')],capture_output=True,text=True)
     assert r.returncode!=0,name
@@ -136,9 +136,9 @@ report=dict(target_sha256=sha(raw),fde=[hex(start),hex(end)],target_bytes=len(bo
     xref=dict(site=hex(xref.address),target=hex(start),owner_fde=[hex(0x371d950),hex(0x371d950+fdes[0x371d950])]),
     structural_controls=len(facts),source_mutations=mutant_results,fixture_runs=outputs,
     rustc=run(['rustc','--version']).stdout.strip(),objdump=run(['objdump','--version']).stdout.splitlines()[0])
-(W/'report.json').write_text(json.dumps(report,indent=2)+'\n')
-(W/'target.hex').write_text(body.hex()+'\n');(W/'compiler.hex').write_text(compiled.hex()+'\n')
-(W/'observations.tsv').write_text('address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}\n' for i in ins if i.address in facts))
+(W/'report.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+(W/'target.hex').write_text(body.hex()+'\n', encoding="utf-8");(W/'compiler.hex').write_text(compiled.hex()+'\n', encoding="utf-8")
+(W/'observations.tsv').write_text('address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}\n' for i in ins if i.address in facts), encoding="utf-8")
 for filename in ['report.json','target.hex','compiler.hex','observations.tsv']:
     assert (P/filename).read_bytes()==(W/filename).read_bytes(), filename
 print(f'PASS: {len(body)} target / {len(compiled)} compiled bytes; {len(facts)} structural corruptions; {len(mutations)} source mutants; 6824 cases at opt 0 and 3; no identity credit')
