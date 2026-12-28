@@ -29,6 +29,17 @@ exactly once and every timed/bracket row really stores '[' before its
 first value call, and one exact packet identity (strict JSON, canonical
 hex, recorded totals) that --check compares without overwriting.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -369,7 +380,7 @@ def bind(data, fdes):
     for va, prefix, length, target in REFERENCES:
         if rip_target(data, va, prefix, length) != target:
             raise ValueError(f'reference at {va:#x} changed')
-    displays = {hex(va): display_steps(data, va) for va in (DISPLAY_78, DISPLAY_A, DISPLAY_B)}
+    displays = strict_dict_comp(((hex(va)), (display_steps(data, va))) for va in ((DISPLAY_78, DISPLAY_A, DISPLAY_B)))
     if len(set(displays.values())) != 1 or displays[hex(DISPLAY_78)] != (DATE_SLOT, TIME_SLOT):
         raise ValueError('display shapes differ')
 
@@ -499,9 +510,8 @@ def validate_result(result):
     if result['gates_changed'] is not False:
         raise ValueError('packet gates_changed changed')
     displays = result['displays']
-    want_displays = {hex(va): {'date_slot': hex(DATE_SLOT), 'T': 'mov esi, 0x54',
-                               'time_slot': hex(TIME_SLOT)}
-                     for va in (DISPLAY_78, DISPLAY_A, DISPLAY_B)}
+    want_displays = strict_dict_comp(((hex(va)), ({'date_slot': hex(DATE_SLOT), 'T': 'mov esi, 0x54',
+                               'time_slot': hex(TIME_SLOT)})) for va in ((DISPLAY_78, DISPLAY_A, DISPLAY_B)))
     if type(displays) is not dict or displays != want_displays:
         raise ValueError('packet displays changed')
     rows = result['rows']
