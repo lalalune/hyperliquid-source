@@ -9,6 +9,31 @@ import subprocess
 import sys
 
 import node115_prior_corpus as prior_corpus
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-noloader-dead-duff-q40"
 START = 0x639F6C0
@@ -607,7 +632,7 @@ def main():
     check("ret lines 1", len(rets) == 1, str(len(rets)))
     check("ret site 0x639f767",
           sorted(addr_of(l) for l in rets) == [0x639f767],
-          str([hex(addr_of(l)) for l in rets]))
+          str([_hex_strict(addr_of(l)) for l in rets]))
     tgt = {}
     for l in calls:
         m = re.search(r"\tcall\s+([0-9a-f]+)", l)
@@ -617,7 +642,7 @@ def main():
     indirect = [l for l in calls
                 if re.search(r"\tcall\s+\*", l)]
     check("indirect calls 0", len(indirect) == 0,
-          str([hex(addr_of(l)) for l in indirect]))
+          str([_hex_strict(addr_of(l)) for l in indirect]))
     expect = {0x6388310: 1, 0x63BF680: 1, 0x63F0B70: 1,
               0x63F0D70: 1, 0x63F17B0: 1}
     check("call target multiset exact", dict(tgt) == expect, str(tgt))
@@ -709,9 +734,9 @@ def main():
               str(tgt.get(_a, 0)))
 
     bsr = [l for l in lines if re.search(r"\tbsr\s", l)]
-    check("bsr 0", len(bsr) == 0, str([hex(addr_of(l)) for l in bsr]))
+    check("bsr 0", len(bsr) == 0, str([_hex_strict(addr_of(l)) for l in bsr]))
     check("shr exactly 1 (shr $0x3 at 0x639f810)",
-          [hex(addr_of(l)) for l in lines if mnemonic_of(l) == "shr"] ==
+          [_hex_strict(addr_of(l)) for l in lines if mnemonic_of(l) == "shr"] ==
           ["0x639f810"])
     check("shr is $0x3,%esi at 0x639f810",
           "shr" in by_addr[0x639f810] and "$0x3,%esi" in by_addr[0x639f810])
@@ -1026,7 +1051,7 @@ def main():
     # Instruction spot checks: (address, mnemonic, operand substring).
     # Exhaustive: every strict line of the exhibit.
     for _a, _m, _op in EXPECT:
-        check("expect %s %s %s" % (hex(_a), _m, _op),
+        check("expect %s %s %s" % (_hex_strict(_a), _m, _op),
               _a in by_addr and mnemonic_of(by_addr[_a]) == _m
               and _op in operands_of(by_addr[_a]),
               by_addr.get(_a, "MISSING"))
@@ -1196,7 +1221,7 @@ def main():
                  (0x639f82e, 0x639f833, 0x639f838, 0x639f83d, 0x639f842,
                   0x639f847)) ==
           [0x639f857, 0x639f866, 0x639f875, 0x639f884, 0x639f893, 0x639f8a2],
-          str([hex(jump_target(by_addr[a])) for a in
+          str([_hex_strict(jump_target(by_addr[a])) for a in
                (0x639f82e, 0x639f833, 0x639f838, 0x639f83d, 0x639f842,
                 0x639f847)]))
     check("Duff 8x-body entry je at 0x639f825 fires only when esi==0",
@@ -1222,7 +1247,7 @@ def main():
           [(0x639f79b, 0x639f734), (0x639f7b0, 0x639f708),
            (0x639f920, 0x639f8ba), (0x639f948, 0x639f734),
            (0x639f960, 0x639f93f), (0x639f971, 0x639f93f)],
-          str([(hex(addr_of(l)), hex(jump_target(l))) for l in jmps
+          str([(_hex_strict(addr_of(l)), _hex_strict(jump_target(l))) for l in jmps
                if jump_target(l) is not None
                and jump_target(l) < addr_of(l)]))
     # Reaching definitions: per-register IN sets at the lock-wait site
@@ -1407,7 +1432,7 @@ def main():
           bss[3] == 0x64FFE40 and bss[3] + bss[5] == 0x6728924, str(bss))
     for _a in (0x6712188, 0x6712190, 0x6712198, 0x67121A0,
                0x67121C8):
-        check("address %s inside .bss" % hex(_a),
+        check("address %s inside .bss" % _hex_strict(_a),
               bss[3] <= _a < bss[3] + bss[5])
     check("no .data address is referenced in this window",
           rec.get("census", {}).get("data_referenced_addresses") == [])
@@ -1417,7 +1442,7 @@ def main():
     check("window inside .text",
           txt[3] <= START and END <= txt[3] + txt[5])
     for _t in (0x6388310, 0x63BF680):
-        check("call target %s inside .text (internal, not PLT)" % hex(_t),
+        check("call target %s inside .text (internal, not PLT)" % _hex_strict(_t),
               txt[3] <= _t < txt[3] + txt[5])
 
     # rela counts by direct ELF parse
