@@ -1107,6 +1107,10 @@ def json_bytes(value):
 
 def csv_bytes(rows, fields):
     import io
+    if type(fields) not in (list, tuple) or not fields or len(set(fields)) != len(fields) or any(type(f) is not str or not f or any(c in f for c in '\t\r\n"') or not f.isascii() for f in fields):
+        raise ValueError('csv_bytes requires exact unique field names')
+    if type(rows) not in (list, tuple) or any(type(r) is not dict or set(r) != set(fields) or any(type(k) is not str for k in r) or any(type(v) not in (str, int, type(None)) or (type(v) is str and (any(c in v for c in '\t\r\n"') or not v.isascii())) for v in r.values()) for r in rows):
+        raise ValueError('csv_bytes requires exact rows matching fields')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=fields, delimiter='\t', lineterminator='\n')
     writer.writeheader()
