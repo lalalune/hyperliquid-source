@@ -238,7 +238,7 @@ def run(out):
                   nearest_failures=nearest_failures, operand_controls=controls)
     for name, data in (("unlinked.bin", original), ("placed.bin", placed)):
         (out / name).write_bytes(data)
-    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for group in ("records", "rejected", "iterators"):
         print(group, len(report[group]), sum(q["end"]-q["start"] for q in report[group]), "bytes")
     print("operand controls", controls)
