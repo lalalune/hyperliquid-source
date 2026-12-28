@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main 5681eb3f75 plus the
-[CLI future destructor](../RE-012-i3927-cli-drop-glue/README.md).
+Static analysis only. The snapshot uses main 30e89abcf9 plus
+[both listener polls](../RE-012-i3927-listener-bind-polls/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -69,19 +69,24 @@ cases but its table at 0x938ee8 already has a window. It adds no bytes here.
 
 [verify.py](verify.py) compares first-party runtime bodies using the
 [serialization audit](../RE-005-node115-serialization-relocation-audit/README.md)
-ELF and unwind reader. All 861 same-size bodies agree after placement
-(677,486 bytes). Of 16,770 fields, 15,564 have a type and 1,206 have only
-an offset. All 3,816 recorded addresses agree. The 107 tracked global symbols
+ELF and unwind reader. All 863 same-size bodies agree after placement
+(682,935 bytes). Of 16,947 fields, 15,741 have a type and 1,206 have only
+an offset. All 3,993 recorded addresses agree. The 110 tracked global symbols
 each resolve consistently. Placed operands may use #115 addresses. The audit
 does not establish independent linking, private symbol identity or unwind
 equivalence.
 
-| Destinations from these 861 bodies | Distinct | Registered | Uncovered |
+| Destinations from these 863 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
-| Functions including GOT references | 2,021 | 2,012 | 9 |
-| .data.rel.ro | 503 | 500 | 3 |
-| .rodata | 947 | 947 | 0 |
+| Functions including GOT references | 2,030 | 2,021 | 9 |
+| .data.rel.ro | 515 | 512 | 3 |
+| .rodata | 964 | 964 | 0 |
 | .data | 17 | 17 | 0 |
+
+[Both listener polls](listener-polls.log) add 29 PLT32, 74 GOTPCREL and 74 PC32
+operands. Their [ten dispatch tables and two port lookups](../../data-windows/fp-node-runtime-bind-polls.json)
+account for 196 bytes. Diagnostic locations and vtables remain address
+bindings in that comparison.
 
 The [CLI destructor](cli-drop.log) adds 17 PLT32, 14 GOTPCREL and 17
 PC32 operands. One points to the [eleven-way switch](../../data-windows/fp-node-runtime-cli-drop.json).
@@ -115,9 +120,8 @@ The [thread launch tables](../RE-012-i3927-thread-closure-tables/offline.log) co
 [records.json](records.json) lists three remaining addresses, 0x6400200, 0x64a2048
 and 0x64b7070. Their pointer slots alone cannot qualify as data windows.
 
-The listener binds at 0x2a64130 and 0x2b905a0 rebuild to 2,429
-bytes against 2,727 and 2,722. The lock at 0x4fcb590 rebuilds to 2,261 against
-2,248. Another 32 counted functions lack a window. Identity remains open.
+The lock at 0x4fcb590 has 2,261 against 2,248 in the registry.
+Another 31 counted functions lack a window. Identity remains open.
 
 ## Reproduce
 
