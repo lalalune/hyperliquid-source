@@ -33,6 +33,17 @@ streams plus table-offset equality.  The two gates are
 hash- and pin-pinned only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -363,7 +374,7 @@ def owners(data):
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
-    extents = {(f['start'], f['end']): f for f in fdes}
+    extents = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fdes))
     records = {}
     for role, (start, end, digest) in OWNERS.items():
         start, end = int(start, 16), int(end, 16)
@@ -524,8 +535,7 @@ def tables_census(data):
                       f'{role} table {name} mismatch')
             per[name] = {'base': hex(base), 'section':
                          section_name(base, data),
-                         'entries': {hex(i): hex(t)
-                                     for i, t in enumerate(got)},
+                         'entries': strict_dict_comp(((hex(i)), (hex(t))) for i, t in (enumerate(got))),
                          'offsets': [hex(t - lo) for t in got]}
         records[role] = per
     # Clone tables must reproduce the originals arm-for-arm,
