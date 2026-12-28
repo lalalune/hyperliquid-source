@@ -264,6 +264,12 @@ def read(data: bytes, va: int, size: int) -> bytes:
     if (type(data) is not bytes or type(va) is not int
             or type(size) is not int):
         raise ValueError('exact bytes data and int va/size required')
+    # A non-positive size passes the range test below (va + size stays
+    # inside the section) and the slice silently returns b''
+    # instead of refusing (size=-1 or 0; a large negative wraps the
+    # slice stop). A mapped read names at least one byte.
+    if size <= 0:
+        raise ValueError('read requires positive size')
     for sec in sections(data):
         if not (sec.get("flags", 2) & 2):
             continue

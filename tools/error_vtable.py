@@ -275,6 +275,12 @@ def read(data, va, n):
     # unchecked, so a malformed operand could pin the wrong bytes.
     if type(data) is not bytes or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
+    # A non-positive n passes the range test below (va + n stays
+    # inside the section) and the slice silently returns b''
+    # instead of refusing (n=-1 or 0; a large negative wraps the
+    # slice stop). A mapped read names at least one byte.
+    if n <= 0:
+        raise ValueError('read requires positive n')
     for s in sections(data):
         if (s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                 and va + n <= s['address'] + s['size']):
