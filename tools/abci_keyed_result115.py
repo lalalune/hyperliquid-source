@@ -4,6 +4,17 @@
 This is a static reader. It never executes the captured ELF or another program.
 Selected instructions are byte-for-byte pins, not a general x86 disassembler.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -465,10 +476,10 @@ def selected_fdes(data, sec_rows):
     if index_secs != sec_rows:
         raise ValueError('inconsistent section parsing')
     _, records = eh_frame_records(data, sec_rows)
-    by_fde = {f['fde']: f for f in records}
+    by_fde = strict_dict_comp(((f['fde']), (f)) for f in (records))
     if len(by_fde) != len(records):
         raise ValueError('duplicate FDE address')
-    by_start = {row['start']: row for row in header}
+    by_start = strict_dict_comp(((row['start']), (row)) for row in (header))
     if len(by_start) != len(header):
         raise ValueError('duplicate unwind start')
     selected = []
@@ -806,8 +817,8 @@ def collect(data):
         'handler_action': 'action_result', 'hash_update': 'hash_update',
         'nested_hash': 'key_hash', 'nested_probe': 'keyed_probe', 'nested_insert': 'keyed_insert',
     }
-    starts = {f['role']: f['start'] for f in chosen}
-    by_call = {row[1]: row for row in calls}
+    starts = strict_dict_comp(((f['role']), (f['start'])) for f in (chosen))
+    by_call = strict_dict_comp(((row[1]), (row)) for row in (calls))
     for label, destination in links.items():
         if int(by_call[label][6], 16) != starts[destination]:
             raise ValueError('selected call join failed: ' + label)
