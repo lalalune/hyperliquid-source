@@ -121,14 +121,14 @@ def main():
     if a.build:
         c, pool = census(build_all(), img)
         if a.write:
-            (HERE / "census.json").write_text(json.dumps(c, indent=1) + "\n")
+            (HERE / "census.json").write_text(json.dumps(c, indent=1) + "\n", encoding="utf-8")
             (HERE / "bodies.bin").write_bytes(pool)
-            SHARD.write_text(json.dumps(shard(c), separators=(",", ":")) + "\n")
-        byte_progress.require(json.loads((HERE / "census.json").read_text()) == c, "rebuild drift")
-    c = json.loads((HERE / "census.json").read_text())
+            SHARD.write_text(json.dumps(shard(c), separators=(",", ":")) + "\n", encoding="utf-8")
+        byte_progress.require(json.loads((HERE / "census.json").read_text(encoding="utf-8")) == c, "rebuild drift")
+    c = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     pool = (HERE / "bodies.bin").read_bytes()
     byte_progress.require(hashlib.sha256(pool).hexdigest() == c["bodies_sha256"], "bodies drift")
-    actual_shard = json.loads(SHARD.read_text())
+    actual_shard = json.loads(SHARD.read_text(encoding="utf-8"))
     expected_shard = shard(c)
     byte_progress.require(actual_shard.get("schema_version") == expected_shard["schema_version"]
                           and len(actual_shard.get("windows", [])) == len(expected_shard["windows"]), "shard drift")
