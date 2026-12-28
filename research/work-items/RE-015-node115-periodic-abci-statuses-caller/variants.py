@@ -42,13 +42,13 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=HERE.parent, prefix=".re015-variants-") as td:
         work = Path(td) / "harness"
         shutil.copytree(HERE / "harness", work)
-        src = (work / "statuses/src/lib.rs").read_text()
+        src = (work / "statuses/src/lib.rs").read_text(encoding="utf-8")
         env = dict(os.environ, CARGO_TARGET_DIR=str(Path(td) / "target"), RUSTFLAGS=v.EMIT_RELOCS)
         for name, f in VARIANTS:
             vs = f(src)
             if name != "committed":
                 v.require(vs != src, "variant %s did not change the source" % name)
-            (work / "statuses/src/lib.rs").write_text(vs)
+            (work / "statuses/src/lib.rs").write_text(vs, encoding="utf-8")
             subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q"], cwd=work, env=env, check=True)
             e = v.Elf((Path(td) / "target/release/app").read_bytes())
             va, n, _sym = e.symbol(v.SYM)
