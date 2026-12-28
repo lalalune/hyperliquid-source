@@ -33,6 +33,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -90,7 +109,7 @@ class Image:
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
-            off, info, add = struct.unpack_from('<QQq', data, rd['offset'] + i * 24)
+            off, info, add = _unpack_from_strict('<QQq', data, rd['offset'] + i * 24)
             if info & 0xffffffff == 8:
                 self.relative[off] = add
         _, fdes = eh_frame_records(data)
@@ -175,13 +194,13 @@ def decode(img, va):
             base = rm | B << 3
         if rip:
             ins.rel = p
-            disp = struct.unpack_from('<i', b, p)[0]
+            disp = _unpack_from_strict('<i', b, p)[0]
             p += 4
         elif mod == 1:
             disp = sx(b[p], 8)
             p += 1
         elif mod == 2:
-            disp = struct.unpack_from('<i', b, p)[0]
+            disp = _unpack_from_strict('<i', b, p)[0]
             p += 4
         else:
             disp = 0
@@ -477,7 +496,7 @@ def slot_call_sites(img, slots):
     i = tb.find(b'\xff\x15')
     while i >= 0:
         va = t['address'] + i
-        tg = va + 6 + struct.unpack_from('<i', tb, i + 2)[0]
+        tg = va + 6 + _unpack_from_strict('<i', tb, i + 2)[0]
         if tg in out:
             k = max(0, bisect.bisect_right(starts, va) - 1)
             s, e = fdes[k]
@@ -982,8 +1001,8 @@ def image_mutants(img, copy):
         elif m[1] == 'swap':
             # Entries are offsets from the table base, so swapping two words swaps two targets.
             a, b = m[2], m[3]
-            out.append((m[0], [('i32', a, struct.unpack_from('<i', img.data, b)[0]),
-                               ('i32', b, struct.unpack_from('<i', img.data, a)[0])]))
+            out.append((m[0], [('i32', a, _unpack_from_strict('<i', img.data, b)[0]),
+                               ('i32', b, _unpack_from_strict('<i', img.data, a)[0])]))
         else:
             out.append(m)
     return out
