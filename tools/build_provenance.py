@@ -229,6 +229,15 @@ def derive(data):
         if sum(s['name'] == name for s in secs) > 1:
             raise ValueError(f'Duplicate section: {name}')
     by_name = {s['name']: s for s in secs}
+    # The facts below read these sections by name, so the section must
+    # be the PROGBITS section its name claims, as dynamic() already
+    # requires of .dynamic/.dynstr: a NOTE (or any other type) named
+    # .interp is not the loader path the dynamic linker reads, and a
+    # NOTE named .comment carries no compiler stamp, yet both were
+    # attested as exact facts.
+    for name in ('.comment', '.interp', '.gcc_except_table'):
+        if name in by_name and by_name[name]['type'] != 1:
+            raise ValueError(f'{name} section is not PROGBITS')
     f = Facts(data, secs)
 
     # An unrecognised type/machine is not an exact fact with value None;
