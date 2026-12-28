@@ -11,6 +11,17 @@ parsed and the binary is never executed. Standard library only.
     python3 tools/vault_serializers_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -300,7 +311,7 @@ def packed_header(flag, m):
 
 def model(image, case, m=frozenset()):
     packed = case.entry == PACKED
-    keys = {label: key_bytes(image, label) for label in KEYS}
+    keys = strict_dict_comp(((label), (key_bytes(image, label))) for label in (KEYS))
     if "key_text" in m:
         keys["allow_deposits"] = b"allow_deposit"
     p = Predicted(pattern(OUT_SIZE, 0x60))
@@ -823,7 +834,7 @@ def negative_rows(image, pool):
         start = image.offset(address)
         if bytes(image.blob[start:start + len(old)]) != old:
             raise EvidenceError("patch site bytes differ at %#x" % address)
-        patched = Harness(image, {address + i: b for i, b in enumerate(new)})
+        patched = Harness(image, strict_dict_comp(((address + i), (b)) for i, b in (enumerate(new))))
         hit = ""
         prefixed = 0x44F9110 <= address < 0x44F91E0
         for case, _ in (prefix_real if prefixed else real):
