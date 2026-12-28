@@ -80,7 +80,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,928 of 5,944 | 9,326 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,932 of 5,948 | 9,338 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,545 | 4,921 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |

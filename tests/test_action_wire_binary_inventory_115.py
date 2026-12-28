@@ -54,6 +54,17 @@ class ActionWireBinaryInventory(unittest.TestCase):
         cls.table, cls.match = rows('action-wire.tsv'), rows('to-match.tsv')
         cls.summary = json.loads((PACKET / 'summary.json').read_text())
 
+    def test_sub_deployer_list_and_vote_readers(self):
+        packet = PACKET.with_name('RE-010-i3912-four-action-readers-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        for address, size in [('0x38a0bb0', 474), ('0x404a470', 2783),
+                              ('0x39a25e0', 6956), ('0x3f95240', 1975)]:
+            row = by_address[address]
+            self.assertEqual((row['registered_owner'], row['registered_dependency']), ('action-wire', ''))
+            self.assertEqual((row['counted'], row['window'], int(row['bytes'])), ('yes', 'raw-equal', size))
+
     def test_buffered_action_readers(self):
         packet = PACKET.with_name('RE-010-i3912-nested-action-readers-115')
         output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)

@@ -9,6 +9,18 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## List, item and two vote readers, #3912
+
+[Four more readers](../RE-010-i3912-four-action-readers-115/) resolve the
+remaining holds on the three types below. The sub-deployer list at
+0x38a0bb0 passes the type name and field table directly to 0x404a470.
+The buffered vault and direct restart readers reference the full type
+and field set. The four R1 probable decisions add 12,188 placed bytes.
+
+The inventory counts 5,941 functions with 5,932 placed matches. Nine
+bodies (140,206 bytes) remain unmatched. The 292 undecided entries
+include 43 without windows. No acceptance gate changes.
+
 ## Buffered sub-deployer and vote inputs, #3912
 
 [The eighteen typed readers](../RE-010-i3912-nested-action-readers-115/)

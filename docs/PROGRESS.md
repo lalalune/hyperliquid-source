@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 376,267 | 759 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 677,486 | 861 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,087,461 | 2,359 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,117,071 | 5,928 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,129,259 | 5,932 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 790,653 | 755 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,302,382 | 1,212 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,236,143 | 1,700 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17935 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17936 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
 | Target .text bytes compared | 79,039,392/83,719,936 | 94.40928% |
-| Target .text bytes raw-equal | 77,988,239/83,719,936 | 93.15373% |
+| Target .text bytes raw-equal | 77,989,267/83,719,936 | 93.15495% |
 | Target .text bytes relocation-qualified | 79,000,313/83,719,936 | 94.36261% |
 | Non-.text file-backed bytes compared | 20,472,633/22,176,096 | 92.31847% |
 | Non-.text file-backed bytes raw-equal | 20,472,633/22,176,096 | 92.31847% |
 | Whole-ELF bytes compared | 99,512,025/105,896,032 | 93.97144% |
-| Whole-ELF bytes raw-equal | 98,460,872/105,896,032 | 92.97881% |
-| First-party .text bytes compared | 30,831,249/83,719,936 | 36.82665% |
+| Whole-ELF bytes raw-equal | 98,461,900/105,896,032 | 92.97978% |
+| First-party .text bytes compared | 30,843,437/83,719,936 | 36.84121% |
 | Indexed unwind starts with a comparison window at the same address | 134,513/135,313 | 99.40878% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,833/17,935 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,834/17,936 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,943,387/7,945,556 (99.97%) | 21,209/21,283 (99.65%) | 21,282/21,283 (100.00%) |
 | node115 | rust-std | 535,329/535,329 (100.00%) | 1,263/1,263 (100.00%) | 1,263/1,263 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,042,374/25,072,652 (95.89%) | 37,367/60,883 (61.38%) | 60,875/60,883 (99.99%) |
+| node115 | vendored-crates | 24,031,214/25,060,464 (95.89%) | 37,367/60,879 (61.38%) | 60,871/60,879 (99.99%) |
 
 ### Unmatched candidates with different extents
 
@@ -125,7 +125,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 79,039,392/83,719,936 bytes (94.40928%). Raw-equal positions: 77,988,239/83,719,936 (93.15373%). Whole ELF reproduced: no.
+Compared .text: 79,039,392/83,719,936 bytes (94.40928%). Raw-equal positions: 77,989,267/83,719,936 (93.15495%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,472,633/22,176,096 bytes (92.31847%). Raw-equal positions: 20,472,633/22,176,096 (92.31847%).
 
@@ -2105,7 +2105,7 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::hd04e735ddf149fb5 (0x389c1d0)](../research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json) | `0x389c1d0..0x389c398` | sysroot and published-crate rebuild | 430/456 (94.30%) |
 | [<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h695fc39910755628 (0x389de90)](../research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json) | `0x389de90..0x389e0e1` | sysroot and published-crate rebuild | 543/593 (91.57%) |
 | [<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::hee52a47c11cabe2a (0x389e790)](../research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json) | `0x389e790..0x389e9a1` | sysroot and published-crate rebuild | 498/529 (94.14%) |
-| [<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h8fb2d1bc1e6de01f (0x38a0bb0)](../research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json) | `0x38a0bb0..0x38a0d8a` | sysroot and published-crate rebuild | 448/474 (94.51%) |
+| [SetSubDeployerInput list reader at 0x38a0bb0. Helper bodies excluded.](../research/work-items/RE-010-i3912-four-action-readers-115/README.md) | `0x38a0bb0..0x38a0d8a` | Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement | 474/474 (100.00%) |
 | [<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::he06e6d3dad352b76 (0x38a6160)](../research/work-items/RE-010-i3912-action-wire-j-relocations-final/comparison.json) | `0x38a6160..0x38a6390` | sysroot and published-crate rebuild | 560/560 (100.00%) |
 | [<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h9e5fc66ca768ae25 (0x38aa6c0)](../research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json) | `0x38aa6c0..0x38aa81b` | sysroot and published-crate rebuild | 321/347 (92.51%) |
 | [<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq::h3eadb7251a5989af (0x38ad390)](../research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json) | `0x38ad390..0x38ad5ea` | sysroot and published-crate rebuild | 583/602 (96.84%) |
@@ -2514,7 +2514,7 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h6e8daf4b42adc71c (0x40368d0)](../research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json) | `0x40368d0..0x4037302` | sysroot and published-crate rebuild | 2,610/2,610 (100.00%) |
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h31f7d0972972ccf2 (0x403a430)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/records.json) | `0x403a430..0x403b205` | sysroot and published-crate rebuild | 3,541/3,541 (100.00%) |
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h62d87e422e2244ae (0x403f420)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x403f420..0x403fd5c` | sysroot and published-crate rebuild | 2,163/2,364 (91.50%) |
-| [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h712b8cb4643c4b85 (0x404a470)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x404a470..0x404af4f` | sysroot and published-crate rebuild | 2,541/2,783 (91.30%) |
+| [SetSubDeployerInput JSON item reader at 0x404a470. Helper bodies excluded.](../research/work-items/RE-010-i3912-four-action-readers-115/README.md) | `0x404a470..0x404af4f` | Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement | 2,783/2,783 (100.00%) |
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h258ec4cc2488d649 (0x404ffb0)](../research/work-items/RE-010-alt-trading-state-json-decoders/census.json) | `0x404ffb0..0x4050b54` | sysroot and published-crate rebuild | 2,751/2,980 (92.32%) |
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h82960b33af9f86c1 (0x4055440)](../research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json) | `0x4055440..0x4056941` | audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified | 5,377/5,377 (100.00%) |
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hfbdec80fe266eb8c (0x4064c00)](../research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json) | `0x4064c00..0x4065de2` | sysroot and published-crate rebuild | 4,578/4,578 (100.00%) |
@@ -124970,7 +124970,7 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct, type not identified (0x1e59890): 53 of 58 references agree, 3 differ](../research/work-items/RE-002-node115-harness-rematch-07/census.json) | `0x1e59890..0x1e5a2bb` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 2,382/2,603 (91.51%) |
 | [<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::vec::Vec<T>>::deserialize::VecVisitor<T> as serde_core::de::Visitor>::visit_seq (0x267b7b0): 13 of 13 references agree](../research/work-items/RE-002-node115-harness-rematch-07/census.json) | `0x267b7b0..0x267b950` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 366/416 (87.98%) |
 | [node115_alt_trading_action_deserialize::unvalidated::_::<impl serde_core::de::Deserialize for node115_alt_trading_action_deserialize::unvalidated::UnvalidatedMap<K, V>>::deserialize, type name not confirmed (0x3bfe5b0): 41 of 42 references agree](../research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json) | `0x3bfe5b0..0x3bfecf3` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,859/1,859 (100.00%) |
-| [<serde_json::de::VariantAccess<R> as serde_core::de::VariantAccess>::struct_variant, type not identified (0x3f95240): 59 of 61 references agree, 2 differ](../research/work-items/RE-002-node115-harness-rematch-07/census.json) | `0x3f95240..0x3f959f7` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,746/1,975 (88.41%) |
+| [GossipPriorityGasAuctionChange::EnableAndRestart JSON variant reader at 0x3f95240. Helper bodies excluded.](../research/work-items/RE-010-i3912-four-action-readers-115/README.md) | `0x3f95240..0x3f959f7` | Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement | 1,975/1,975 (100.00%) |
 | [<&mut rmp_serde::encode::Serializer<W, C> as serde_core::ser::Serializer>::collect_seq (0x414da30): 17 of 19 references agree](../research/work-items/RE-002-node115-harness-rematch-07/census.json) | `0x414da30..0x414df44` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,229/1,300 (94.54%) |
 | [<&mut rmp_serde::encode::Serializer<W, C> as serde_core::ser::Serializer>::collect_seq (0x414e5e0): 9 of 12 references agree](../research/work-items/RE-002-node115-harness-rematch-07/census.json) | `0x414e5e0..0x414e92f` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 802/847 (94.69%) |
 | [<&mut rmp_serde::encode::Serializer<W, C> as serde_core::ser::Serializer>::collect_seq (0x4173ec0): 17 of 19 references agree](../research/work-items/RE-002-node115-harness-rematch-07/census.json) | `0x4173ec0..0x417440f` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,287/1,359 (94.70%) |
@@ -125192,7 +125192,7 @@ Of 135,313 node #115 unwind-index entries, 134,513 start at the address of a com
 | [rayon 1.10.0 bridge_producer_consumer::helper<DrainProducer<(&User, &V)>, FilterMapConsumer<ListVecConsumer, F>> for a Vec of 16-byte (&key, &value) pairs (vec::IntoIter::with_producer 0x457da80) filtered into 22-byte rows (key, u8, u8) (stand-in closure; only the item size, the out-of-line consume and the row size reach this body): FilterMapFolder::consume 0x3876b80, ListVecFolder::complete 0x35c3840, join through in_worker 0x3b922f0, reached from par_extend 0x3d9dda0 for the L1Map collect 0x3c6d480 (0x3ec10b0)](../research/work-items/RE-007-i3912-scan-bridge-helpers/records.json) | `0x3ec10b0..0x3ec1341` | independent Rust rebuild | 621/657 (94.52%) |
 | [rayon 1.10.0 bridge_producer_consumer::helper<IterMutProducer<Bucket<User, V>>, ForEachConsumer<F>> for a parallel for_each over IndexMap values that updates the field at value offset 0x20 in place (call 0x3674a40 with the field and a u32 captured by reference), buckets of 0x70 bytes (stand-in value type and field; only bucket stride, field offset and callee reach this body): join through in_worker 0x3b91230, reached from bridge 0x3ddbb40 of the risk function 0x3bfa110 (0x3ec1a20)](../research/work-items/RE-007-i3912-scan-bridge-helpers/records.json) | `0x3ec1a20..0x3ec1b71` | independent Rust rebuild | 309/337 (91.69%) |
 | [rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, V>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into 40-byte rows (alignment 8, no drop), buckets of 0x70 bytes (only bucket stride, row size and row drop reach this body): fold_with 0x3914b40, ListVecFolder::complete 0x35c3d40, join through in_worker 0x3b91080, reached from par_extend 0x3d9d170 for the L1Map collect 0x3c6ddd0 (caller 0x3bf4430) (0x3ebd5a0)](../research/work-items/RE-007-i3912-scan-helper-40b-rows/records.json) | `0x3ebd5a0..0x3ebd80e` | independent Rust rebuild | 586/622 (94.21%) |
-| [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<node115_alt_trading_action_deserialize::vote_glo (0x39a25e0)](../research/work-items/RE-010-i3925-vault-modification-readers/census.json) | `0x39a25e0..0x39a410c` | sysroot and published-crate rebuild | 6,425/6,956 (92.37%) |
+| [VoteGlobalVaultModification buffered reader at 0x39a25e0. Helper bodies excluded.](../research/work-items/RE-010-i3912-four-action-readers-115/README.md) | `0x39a25e0..0x39a410c` | Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement | 6,956/6,956 (100.00%) |
 | [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<node115_alt_trading_action_deserialize::vote_global::VoteGloba (0x3ffa080)](../research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json) | `0x3ffa080..0x3ffbbed` | first-party clean-room rebuild | 7,021/7,021 (100.00%) |
 | [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<p05_json::trackers::Vault as serde_core::de::Deserialize>::des (0x3feb630)](../research/work-items/RE-001-node115-agy-vaults-relocation-fields/records.json) | `0x3feb630..0x3feea33` | first-party clean-room rebuild | 13,315/13,315 (100.00%) |
 | [Vec::from_iter of the subAccounts rows, 0x40 to 0x158 bytes (layout model)](../research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json) | `0x234e4a0..0x234e5ed` | audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified | 333/333 (100.00%) |
