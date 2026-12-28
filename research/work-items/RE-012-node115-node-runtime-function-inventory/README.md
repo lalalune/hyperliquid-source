@@ -34,15 +34,19 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 869 | 694,166 | 869 (869 raw-equal), 694,166 B |
+| A registered | 870 | 695,546 | 870 (870 raw-equal), 695,546 B |
 | B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **898** | **1,073,517** | **869** |
+| **Counted** | **899** | **1,074,897** | **870** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [map quorum check](../RE-012-i3927-map-quorum-placement/README.md)
+at 0x56471b0 adds an A row through four gossip call sites. The
+[recount](map-quorum.log) leaves 29 B rows and 15 ownership disputes.
 
 The [freeze writer](../RE-012-i3927-freeze-writer-placement/README.md)
 at 0x4fcb590 resolves the last size mismatch in A. The
