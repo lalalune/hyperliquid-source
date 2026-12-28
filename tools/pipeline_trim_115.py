@@ -85,7 +85,10 @@ def _s32(value):
 def _u64(value):
     if type(value) is not int:
         raise PipelineTrimError("value is not an integer")
-    return value & MASK64
+    # Pinned qword width, not the mutable MASK64 global:
+    # rebinding it masked begin/end to 0 and made every
+    # group read as empty to the trim.
+    return value & ((1 << 64) - 1)
 
 
 def trim_trailing_empty_groups(count, groups):
