@@ -206,7 +206,7 @@ def write_packet(out=OUT):
     table_base, rows = check_image(image)
     out.mkdir(parents=True, exist_ok=True)
     with (out / "crosswalk.tsv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
         writer.writerow([
             "index", "tag_rule", "dispatch_rule", "rust_variant", "serde_wire_name",
             "table_entry_va", "target_va", "target_prefix_12_bytes_hex",
