@@ -178,7 +178,7 @@ def start_nodes(t, objects, n):
     _, root, fields, _, _ = f
     assert len(root) == (500 if n == 1 else 474)
     if n == 2:
-        model = json.loads((HERE/"census.json").read_text())["records"][0]
+        model = json.loads((HERE/"census.json").read_text(encoding="utf-8"))["records"][0]
         assert model["source_sha"] == v.sha(root)
         prior.check_body(t.read(BLOCK, 474), root, BLOCK, model["relocations"])
         assert [(r["offset"], r["kind"], r["addend"]) for r in model["relocations"]] == [
