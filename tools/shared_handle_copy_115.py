@@ -37,17 +37,16 @@ def _is_null_qword(value):
     # Pointer qwords (the selector at holder +0x10 and the copied
     # pair's control pointer) read an exact-int spelling wrapping
     # to 0 as the same null as None; opaque tokens stay live.
-    return value is None or (type(value) is int
-                             and value & MASK64 == 0)
+    return value is None or (type(value) is int and value == 0)
 
 
 def _word(value, mask, name):
     # Flag/global byte are single bytes and the count a dword:
     # read each exactly, so an int subclass (like bool) cannot
     # alias a native-width value.
-    if type(value) is not int:
-        raise TypeError(f"{name} must be an integer")
-    return value & mask
+    if type(value) is not int or not 0 <= value <= mask:
+        raise TypeError(f"{name} must be an integer in native width")
+    return value
 
 
 def _field(obj, name, label):
