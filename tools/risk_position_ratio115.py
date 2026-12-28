@@ -11,6 +11,17 @@ immediate and field offset of the three bodies is edited. No objdump or readelf 
 """
 
 
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
+
 import argparse
 import bisect
 import collections
@@ -72,7 +83,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -115,7 +126,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -798,7 +809,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2245,8 +2256,8 @@ def analyse(image, vectors=10500, mutate=True):
     edge_count = check_stream(harness, edge_cases(), locs, floor, edge_rows, keep_every=30, tally=tally)
     containers = container_rows(harness, locs, floor)
     seen = set(harness.machine.seen)
-    table = {target: decode_range(image, *image.exact_fde(target)) for target in TARGETS}
-    unreached = {target: [row.va for row in table[target] if row.va not in seen and row.op not in ("int3", "nop")] for target in TARGETS}
+    table = strict_dict_comp(((target), (decode_range(image, *image.exact_fde(target)))) for target in (TARGETS))
+    unreached = strict_dict_comp(((target), ([row.va for row in table[target] if row.va not in seen and row.op not in ("int3", "nop")])) for target in (TARGETS))
     variants = []
     sample = cases + list(vector_cases(400, seed=0x77)) + list(itertools.islice(grid_cases(), 0, 4000, 7)) + list(itertools.islice((c for c in edge_cases() if c.flag == 2 or c.name.endswith("7")), 0, None, 2))
     for name in VARIANTS:
@@ -2292,8 +2303,8 @@ def render(result):
     detected = variants_detected + structural_detected + killed
     summary = {
         "binary": "artifacts/node/115/hl-node", "sha256": SHA256,
-        "functions": {NAMES[target]: {"address": "%#x" % target, "bytes": sum(row.size for row in result["table"][target]), "instructions": len(result["table"][target]),
-                                      "unreached_rows": ["%#x" % va for va in result["unreached"][target]]} for target in TARGETS},
+        "functions": strict_dict_comp(((NAMES[target]), ({"address": "%#x" % target, "bytes": sum(row.size for row in result["table"][target]), "instructions": len(result["table"][target]),
+                                      "unreached_rows": ["%#x" % va for va in result["unreached"][target]]})) for target in (TARGETS)),
         "named_cases": len(result["cases"]), "grid_cases": result["grid_count"], "vector_cases": result["vector_count"], "edge_cases": result["edge_count"],
         "outcome_kinds": dict(sorted(result["tally"].items())),
         "model_variants": len(result["variants"]), "structural_controls": len(result["structural"]),
