@@ -43,7 +43,7 @@ def record(name, rows):
     print(name,len(rows)-1,walk.sha(raw))
     if name!='members.tsv':
         return
-    old = (walk.HERE/name).read_text().splitlines()
+    old = (walk.HERE/name).read_text(encoding="utf-8").splitlines()
     assert old[0]==rows[0]
     def index(lines):
         return {row.split('\t')[1]:row.split('\t') for row in lines[1:]}
