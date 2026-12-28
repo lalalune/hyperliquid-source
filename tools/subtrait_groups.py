@@ -18,6 +18,17 @@ Usage:
     python3 tools/subtrait_groups.py check
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import struct
@@ -122,9 +133,8 @@ def relocations(data: bytes) -> dict:
 
 def body_map(data: bytes) -> dict:
     _, rows, _ = fde_extents(data)
-    return {f["start"]: {"start": f["start"], "end": f["end"],
-                         "bytes": f["end"] - f["start"]}
-            for f in rows if f["end"] > f["start"]}
+    return strict_dict_comp(((f["start"]), ({"start": f["start"], "end": f["end"],
+                         "bytes": f["end"] - f["start"]})) for f in (rows) if (f["end"] > f["start"]))
 
 
 def cell(rel: dict, data: bytes, va: int) -> int:
