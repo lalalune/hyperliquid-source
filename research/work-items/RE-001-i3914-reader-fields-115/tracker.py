@@ -82,7 +82,9 @@ def compare(nd, t, a, record):
     require(t.fdes[a]['end'] == a+len(code) and V['frame'](t.frame(a)) == record['unwind'], 'unwind')
     body, placed = R['place'](nd, a, code, fields, {})
     agent_json = a in (0x1ed1180, 0x40b9cd0)
-    entries, delayed = F['compare_tables'](code, fields, placed, hoist='rbx' if agent_json else 'r13')
+    entries, delayed = F['compare_tables'](code, fields, placed, hoist='rbx' if agent_json or a == 0x1f38bd0 else 'r13')
+    if a == 0x1f38bd0:
+        require(delayed == 1 and code[0x162:0x16b] == bytes.fromhex('486304834801d8ffe0'), 'key dispatch')
     if agent_json:
         require(delayed == 1 and code[0x1e4:0x1ed] == bytes.fromhex('48630c8b4801d9ffe1'), 'agent dispatch')
     total = Counter(size=len(code), fixed=len(code)-4*len(fields), table_entries=entries,

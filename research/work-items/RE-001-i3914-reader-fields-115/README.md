@@ -565,3 +565,56 @@ python3 -B "$p/state_build.py" "$d" p05walk walk noinline reference second
 python3 -B "$p/keys.py" "$d"
 python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
 ```
+
+## VoteGlobalAction and the two time maps
+
+RE-001 #3914, same #115 digest, base ff3936bc1ee. The five owned readers in
+[nested.tsv](nested.tsv) recover 74 data fields from the binary inventory.
+The other rows are controls and callees with no ownership credit. The five
+readers have 15,155 bytes, 14,005 raw equal, all 13,939 outside the compiler
+fields equal, 118 LSDA sites and matching frames. The comparison checks the
+actual contents of the data references. [Call results](nested-edges.tsv)
+separate fixed instructions and frame matches from imports, allocator references
+and negative results. Calls inside those callees remain open unless traced here.
+
+At `0x30cbcf0`, the earlier [time reader](../RE-001-node115-residual-time-votes/)
+inferred Address from row size. Four builds reproduce the same 5,464 bytes
+outside fields and the same unwind. The two 2,073-byte readers reached via
++518/+2484 and +719/+952 lead to different map and sequence visitors.
+[Follow their actual compiler relocations](nested-time.tsv) to separate them.
+
+* The first map visitor at `0x37312e0` references `NoVoter` at `0x7c8a90`.
+  The Rust map body is 434 bytes against 426. Its sequence sibling reaches
+  the 1,700-byte tuple visitor, then a 484-byte NoVoter reader.
+* The second map visitor at `0x375a7c0` loads `CSigner` at `0x7c957b` and
+  `Time` at `0x459f78`. The Address wrapper and CSigner builds agree on
+  the 802-byte map code and frame but only CSigner supplies the right key
+  literal at +243. The wrapper uses the harness's existing CSigner(Address)
+  and derives Deserialize for Address over H160. This identifies a wire
+  name and a compatible model. It cannot prove the original Rust type.
+* The unwrapped Address control gives a 1,224-byte map and a 2,716-byte
+  tuple against 802 and 3,139. The CSigner tuple reaches an equal 2,078-byte
+  length visitor. Omitting the KeepIo driver changes the two cleanup bodies
+  and produces 455 bytes for the NoVoter reader. The CSigner row constructor
+  at `0x3cc5490` still has 447 bytes against 444.
+
+The JSON key reader at `0x1f38bd0` reuses RBX for its four-entry dispatch.
+Both quorum calls reach `0x289be20`. That reader and `0x3678140` match
+the same 931-byte compiler record, but +356 reaches different action visitors.
+At `0x2943460`, all 43 data fields and 228 table entries agree and so does
+the frame. At `0x4730610`, the data and fixed instructions agree while the
+node has four extra trailing zero CFA bytes. The latter remains an unwind
+failure. Three JSON map destinations from the key reader and `0x1f551f0`
+also have unequal extents. See [the offline log](nested.log).
+
+Reproduce from the repository root using the existing locked Rust harnesses
+and flags in [nested_build.py](nested_build.py) and [values_build.sh](values_build.sh).
+Two independent output directories reproduced the archived function records.
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d "$PWD/work/nested.XXXXXX")
+python3 -B "$p/nested_build.py" "$d"
+python3 -B "$p/nested.py" "$d" | diff -u "$p/nested.log" -
+python3 -B -m unittest tests.test_l1_shared_reader_fields_115
+```

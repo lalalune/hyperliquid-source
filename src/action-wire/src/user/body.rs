@@ -82,6 +82,13 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
             .encode(mode)
             .ok()
         }
+        68 if fields == 1 && r.mode == ContainerMode::Map => {
+            let mut input = Pack(r.remaining());
+            match input.buffered_key(&["registerAsset", "registerAsset2"]) {
+                Some(index) => input.register_asset(index, mode),
+                None => named::rewrite(bytes, mode, DataMode::Binary, &mut [], false),
+            }
+        }
         91 if fields == 1 => {
             let mut input = Pack(r.remaining());
             if r.mode == ContainerMode::Map {
@@ -666,11 +673,15 @@ impl<'a> Pack<'a> {
 
     // The buffered Serde identifier reader accepts positive fixint,
     // U8 and U64. U16 and U32 are distinct values and reach error 0xc0.
-    fn buffered_key(&mut self, names: &[&str]) -> Option<usize> {
+    fn buffered_field(&mut self, names: &[&str]) -> Option<Option<usize>> {
         if matches!(self.0.first()?, 0xcd | 0xce) {
             return None;
         }
-        self.field(names)?
+        self.field(names)
+    }
+
+    fn buffered_key(&mut self, names: &[&str]) -> Option<usize> {
+        self.buffered_field(names)?
     }
 
     // The enclosing variant determines which missing map fields have defaults.
@@ -678,14 +689,34 @@ impl<'a> Pack<'a> {
         &mut self,
         names: &[&str; N],
     ) -> Option<[Option<&'a [u8]>; N]> {
+        self.record_fields(names, N, false)
+    }
+
+    fn record_fields<const N: usize>(
+        &mut self,
+        names: &[&str; N],
+        min_array: usize,
+        ignore_unknown: bool,
+    ) -> Option<[Option<&'a [u8]>; N]> {
         let (count, map) = match self.head()? {
-            Head::Map(n) if n <= names.len() => (n, true),
-            Head::Array(n) if n == names.len() => (n, false),
+            Head::Map(n) if ignore_unknown || n <= N => (n, true),
+            Head::Array(n) if (min_array..=N).contains(&n) => (n, false),
             _ => return None,
         };
         let mut fields = [None; N];
         for i in 0..count {
-            let index = if map { self.buffered_key(names)? } else { i };
+            let index = if map {
+                match self.buffered_field(names)? {
+                    Some(index) => index,
+                    None if ignore_unknown => {
+                        self.skip(DEPTH - 2)?;
+                        continue;
+                    }
+                    None => return None,
+                }
+            } else {
+                i
+            };
             if fields[index].is_some() {
                 return None;
             }
@@ -706,6 +737,118 @@ impl<'a> Pack<'a> {
             _ => return None,
         };
         self.0.is_empty().then_some(n)
+    }
+
+    fn buffered_str(&mut self) -> Option<&'a str> {
+        let s = match self.head()? {
+            Head::Text(s) => s,
+            Head::Bytes(b) => std::str::from_utf8(b).ok()?,
+            _ => return None,
+        };
+        self.0.is_empty().then_some(s)
+    }
+
+    fn margin_mode(&mut self) -> Option<super::nested::perp::MarginMode> {
+        use super::nested::perp::MarginMode;
+        let bytes = self.0;
+        match self.head()? {
+            Head::Text(_) => value(bytes),
+            Head::Map(1) => {
+                let key = self.buffered_key(&["normal", "noCross", "strictIsolated"])?;
+                // Unit variants accept nil or an empty map.
+                let unit =
+                    self.0 == [0xc0] || (matches!(self.head()?, Head::Map(0)) && self.0.is_empty());
+                unit.then_some(
+                    [
+                        MarginMode::Normal,
+                        MarginMode::NoCross,
+                        MarginMode::StrictIsolated,
+                    ][key],
+                )
+            }
+            _ => None,
+        }
+    }
+
+    // #115 0x39f5470 and 0x3a22ee0 reject unknown request keys. Their
+    // enclosing variant and the optional schema both skip unknown keys.
+    fn register_asset(&mut self, index: usize, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{
+            perp::{
+                AssetRequest, AssetRequest2, DexSchema, PerpDeploy, RegisterAsset, RegisterAsset2,
+            },
+            NestedAction,
+        };
+        let [gas, request, dex, schema] =
+            self.record_fields(&["maxGas", "assetRequest", "dex", "schema"], 4, true)?;
+        let max_gas = match gas {
+            None | Some([0xc0]) => None,
+            Some(bytes) => Some(Pack(bytes).unsigned()?),
+        };
+        let dex = Pack(dex?).buffered_str()?;
+        let schema = match schema {
+            None | Some([0xc0]) => None,
+            Some(bytes) => {
+                let [name, token, updater, star] = Pack(bytes).record_fields(
+                    &["fullName", "collateralToken", "oracleUpdater", "isStar"],
+                    3,
+                    true,
+                )?;
+                Some(DexSchema {
+                    full_name: Pack(name?).buffered_str()?,
+                    collateral_token: Pack(token?).unsigned()?,
+                    oracle_updater: match updater {
+                        None | Some([0xc0]) => None,
+                        Some(bytes) => Some(Pack(bytes).address()?),
+                    },
+                    is_star: value(star.unwrap_or(&[0xc2]))?,
+                })
+            }
+        };
+        let last = if index == 0 {
+            "onlyIsolated"
+        } else {
+            "marginMode"
+        };
+        let [coin, sz, px, table, flag] = Pack(request?).buffered_fields(&[
+            "coin",
+            "szDecimals",
+            "oraclePx",
+            "marginTableId",
+            last,
+        ])?;
+        let coin = Pack(coin?).buffered_str()?;
+        let sz_decimals = Pack(sz?).unsigned()?.try_into().ok()?;
+        let oracle_px = Pack(px?).buffered_str()?;
+        let margin_table_id = Pack(table?).unsigned()?.try_into().ok()?;
+        let deploy = if index == 0 {
+            PerpDeploy::RegisterAsset(RegisterAsset {
+                max_gas,
+                dex,
+                schema,
+                asset_request: AssetRequest {
+                    coin,
+                    sz_decimals,
+                    oracle_px,
+                    margin_table_id,
+                    only_isolated: value(flag?)?,
+                },
+            })
+        } else {
+            PerpDeploy::RegisterAsset2(RegisterAsset2 {
+                max_gas,
+                dex,
+                schema,
+                asset_request: AssetRequest2 {
+                    coin,
+                    sz_decimals,
+                    oracle_px,
+                    margin_table_id,
+                    margin_mode: Pack(flag?).margin_mode()?,
+                },
+            })
+        };
+        NestedAction::PerpDeploy(deploy).encode(mode).ok()
     }
 
     fn rebalance(&mut self, mode: ContainerMode) -> Option<Vec<u8>> {

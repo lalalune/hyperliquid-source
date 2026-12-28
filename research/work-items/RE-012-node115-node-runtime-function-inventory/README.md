@@ -34,15 +34,20 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 869 | 694,166 | 868 (868 raw-equal), 691,918 B |
+| A registered | 869 | 694,166 | 869 (869 raw-equal), 694,166 B |
 | B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **898** | **1,073,517** | **868** |
+| **Counted** | **898** | **1,073,517** | **869** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [freeze writer](../RE-012-i3927-freeze-writer-placement/README.md)
+at 0x4fcb590 resolves the last size mismatch in A. The
+[recount](freeze-writer.log) leaves all 29 B rows without windows
+and preserves the 15 ownership disputes.
 
 The [request builder](../RE-012-i3927-request-builder/README.md) adds
 one A row at 0x38d9c60. Three runtime builders use its slot. The runtime
@@ -128,8 +133,7 @@ listener](../RE-012-i3927-consensus-port-accept/README.md) at 0x2cc02d0 moves
 from B to A. These add 4,391 bytes of placed comparisons. No helper or
 independent link equivalence follows from those placements.
 
-One registered function has a different rebuilt extent. The 29 B rows
-have no window. Together these 30 functions span 381,599 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
+The 29 B rows without windows span 379,351 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
 remain in B. See [the replay](refresh.log) for binary and ownership checks.
 
 ## Earlier inventories
