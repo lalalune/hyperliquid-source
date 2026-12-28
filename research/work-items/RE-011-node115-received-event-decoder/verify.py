@@ -146,11 +146,11 @@ def rebuild(image):
         objs = sorted(glob.glob(tmp + '/release/deps/received_event_probe-*.o') +
                       glob.glob(tmp + '/release/deps/events-*.o'))
         for obj in objs:
-            for line in subprocess.run(['nm', '-S', obj], capture_output=True, text=True).stdout.splitlines():
+            for line in subprocess.run(['nm', '-S', obj], capture_output=True, text=True, check=True).stdout.splitlines():
                 p = line.split()
                 if len(p) == 4 and p[2] in 'tT' and ('decode_raw_log' in p[3] or 'rcv_slice' in p[3]):
                     text = subprocess.run(['objdump', '-d', '-Mintel', '--no-show-raw-insn', '-j', '.text.' + p[3],
-                                           obj], capture_output=True, text=True).stdout
+                                           obj], capture_output=True, text=True, check=True).stdout
                     got = norm(text)
                     same = sum(b.size for b in difflib.SequenceMatcher(None, target, got, autojunk=False).get_matching_blocks())
                     rows.append((re.sub(r'17h[0-9a-f]{16}E', 'E', p[3]), int(p[1], 16), len(got), same))
