@@ -7,6 +7,31 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -357,7 +382,7 @@ def checked_windows(data, secs, pins=PINS):
         actual, off, section = mapped(data, secs, va, len(expected))
         if section != '.text' or actual != expected:
             raise ValueError('instruction window mismatch: ' + name)
-        rows.append({'name': name, 'va': hex(va), 'file_offset': hex(off),
+        rows.append({'name': name, 'va': _hex_strict(va), 'file_offset': _hex_strict(off),
                      'section': section, 'bytes': actual.hex()})
     return rows
 
@@ -387,8 +412,8 @@ def edge_rows(data, secs, edges=EDGES):
         target, raw, off = branch(data, secs, site)
         if target != expected:
             raise ValueError('branch destination mismatch: ' + name)
-        rows.append({'name': name, 'site_va': hex(site), 'file_offset': hex(off),
-                     'bytes': raw.hex(), 'target_va': hex(target)})
+        rows.append({'name': name, 'site_va': _hex_strict(site), 'file_offset': _hex_strict(off),
+                     'bytes': raw.hex(), 'target_va': _hex_strict(target)})
     return rows
 
 
@@ -407,8 +432,8 @@ def rip_rows(data, secs, specs=RIPS):
         target, raw, off = rip_target(data, secs, site, prefix, length, offset)
         if target != expected:
             raise ValueError('RIP-relative destination mismatch: ' + name)
-        rows.append({'name': name, 'site_va': hex(site), 'file_offset': hex(off),
-                     'bytes': raw.hex(), 'target_va': hex(target)})
+        rows.append({'name': name, 'site_va': _hex_strict(site), 'file_offset': _hex_strict(off),
+                     'bytes': raw.hex(), 'target_va': _hex_strict(target)})
     return rows
 
 
@@ -423,7 +448,7 @@ def immediate_rows(data, secs, specs=IMMEDIATES):
         value = int.from_bytes(raw[len(pattern):], 'little')
         if value != expected:
             raise ValueError('immediate value mismatch: ' + name)
-        rows.append({'name': name, 'site_va': hex(site), 'file_offset': hex(off),
+        rows.append({'name': name, 'site_va': _hex_strict(site), 'file_offset': _hex_strict(off),
                      'raw_bytes': raw.hex(), 'value': value})
     return rows
 
@@ -441,8 +466,8 @@ def relocations(data, secs, wanted):
             continue
         if offset in found or info != 8 or addend != wanted[offset]:
             raise ValueError('duplicate or altered relative relocation')
-        found[offset] = {'slot_va': hex(offset), 'info': hex(info),
-                         'addend_va': hex(addend), 'entry_file_offset': hex(pos),
+        found[offset] = {'slot_va': _hex_strict(offset), 'info': _hex_strict(info),
+                         'addend_va': _hex_strict(addend), 'entry_file_offset': _hex_strict(pos),
                          'raw_bytes': data[pos:pos + 24].hex()}
     if set(found) != set(wanted):
         raise ValueError('missing relative relocation')
@@ -476,15 +501,15 @@ def selected_functions(data, secs):
         raw, off, sec = mapped(data, secs, start, end - start)
         if sec != '.text':
             raise ValueError('selected FDE outside text')
-        result.append({'role_inferred': role, 'start_va': hex(start),
-                       'end_va_exclusive': hex(end), 'file_offset': hex(off),
+        result.append({'role_inferred': role, 'start_va': _hex_strict(start),
+                       'end_va_exclusive': _hex_strict(end), 'file_offset': _hex_strict(off),
                        'section': sec, 'byte_count': len(raw),
                        'sha256': hashlib.sha256(raw).hexdigest(),
-                       'raw_bytes': raw.hex(), 'fde_va': hex(f['fde']),
+                       'raw_bytes': raw.hex(), 'fde_va': _hex_strict(f['fde']),
                        'fde_bytes': record_bytes(data, secs, f['fde']).hex(),
-                       'cie_va': hex(f['cie']),
+                       'cie_va': _hex_strict(f['cie']),
                        'cie_bytes': record_bytes(data, secs, f['cie']).hex(),
-                       'lsda_va': None if f['lsda'] is None else hex(f['lsda'])})
+                       'lsda_va': None if f['lsda'] is None else _hex_strict(f['lsda'])})
     return result, by_start
 
 
@@ -514,8 +539,8 @@ def parse_lsda(blob, start, end):
         action, p = uleb(blob, p, stop)
         if begin + size > end - start or (landing and landing >= end - start):
             raise ValueError('call-site outside FDE')
-        rows.append({'start_va': hex(start + begin), 'end_va_exclusive': hex(start + begin + size),
-                     'landing_va': None if not landing else hex(start + landing),
+        rows.append({'start_va': _hex_strict(start + begin), 'end_va_exclusive': _hex_strict(start + begin + size),
+                     'landing_va': None if not landing else _hex_strict(start + landing),
                      'action_index': action, 'raw_bytes': blob[previous:p].hex()})
     return {'header_bytes': blob[:first].hex(), 'type_encoding': blob[1],
             'callsite_byte_count': n}, rows
@@ -537,8 +562,8 @@ def exception_rows(data, secs, by_start):
             raise ValueError('LSDA outside exception section')
         blob = data[off:sec['offset'] + sec['size']]
         header, rows = parse_lsda(blob, start, end)
-        out.append({'role_inferred': role, 'function_va': hex(start),
-                    'lsda_va': hex(fde['lsda']), 'file_offset': hex(off),
+        out.append({'role_inferred': role, 'function_va': _hex_strict(start),
+                    'lsda_va': _hex_strict(fde['lsda']), 'file_offset': _hex_strict(off),
                     'header': header, 'call_sites': rows})
     return out
 
@@ -593,8 +618,8 @@ def gate_table(data, secs):
         target = base + struct.unpack('<i', raw)[0]
         if section != '.rodata' or target != dest:
             raise ValueError('validation dispatch table mismatch')
-        rows.append({'index': index, 'entry_va': hex(base + 4 * index),
-                     'file_offset': hex(off), 'raw_bytes': raw.hex(), 'target_va': hex(target)})
+        rows.append({'index': index, 'entry_va': _hex_strict(base + 4 * index),
+                     'file_offset': _hex_strict(off), 'raw_bytes': raw.hex(), 'target_va': _hex_strict(target)})
     mode = struct.unpack('<I', take(data, secs, 0x5be7921, 4))[0]
     if mode != 13:
         raise ValueError('unexpected default schedule mode')
@@ -604,9 +629,9 @@ def gate_table(data, secs):
     if section != '.rodata' or target != 0x5be0b26:
         raise ValueError('default schedule selector mismatch')
     return {'validation_type_entries': rows,
-            'default_schedule_selector': {'index': mode, 'entry_va': hex(entry),
-                                          'file_offset': hex(off), 'raw_bytes': raw.hex(),
-                                          'target_va': hex(target)}}
+            'default_schedule_selector': {'index': mode, 'entry_va': _hex_strict(entry),
+                                          'file_offset': _hex_strict(off), 'raw_bytes': raw.hex(),
+                                          'target_va': _hex_strict(target)}}
 
 
 def displacement(data, secs, va, prefix):
@@ -652,16 +677,16 @@ def flow_lineage(data, secs):
         raise ValueError('unexpected context input range')
     return {
         'coordinate_system': 'offsets from the selected driver stack pointer',
-        'context_stack_offset': hex(context), 'input_subobject_stack_offset': hex(tx),
-        'input_pointer_stack_offset': hex(cost_ptr), 'input_length_stack_offset': hex(cost_len),
-        'input_pointer_context_offset': hex(cost_ptr - context),
-        'input_length_context_offset': hex(cost_len - context),
-        'recipient_first16_stack_offset': hex(key), 'recipient_last4_stack_offset': hex(key_tail),
-        'recipient_context_offset': hex(key - context),
-        'recipient_temporary_stack_offset': hex(key_tmp), 'frame_stack_offset': hex(frame),
-        'first_key_frame_offset': hex(key_store - frame),
-        'second_key_frame_offset': hex(second_key_store - frame),
-        'lookup_key_frame_offset': hex(lookup_key),
+        'context_stack_offset': _hex_strict(context), 'input_subobject_stack_offset': _hex_strict(tx),
+        'input_pointer_stack_offset': _hex_strict(cost_ptr), 'input_length_stack_offset': _hex_strict(cost_len),
+        'input_pointer_context_offset': _hex_strict(cost_ptr - context),
+        'input_length_context_offset': _hex_strict(cost_len - context),
+        'recipient_first16_stack_offset': _hex_strict(key), 'recipient_last4_stack_offset': _hex_strict(key_tail),
+        'recipient_context_offset': _hex_strict(key - context),
+        'recipient_temporary_stack_offset': _hex_strict(key_tmp), 'frame_stack_offset': _hex_strict(frame),
+        'first_key_frame_offset': _hex_strict(key_store - frame),
+        'second_key_frame_offset': _hex_strict(second_key_store - frame),
+        'lookup_key_frame_offset': _hex_strict(lookup_key),
         'qualification': 'Conditional on this branch, normal dynamic clone/allocation returns, and no alias mutation.'
     }
 
@@ -681,8 +706,8 @@ def source_locations(data, secs):
         if at < 0 or b'\x00' in path:
             raise ValueError('unexpected source descriptor')
         suffix = path[at:].decode('ascii')
-        rows.append({'descriptor_va': hex(slot), 'file_offset': hex(off), 'section': section,
-                     'string_va': hex(ptr), 'original_length': length,
+        rows.append({'descriptor_va': _hex_strict(slot), 'file_offset': _hex_strict(off), 'section': section,
+                     'string_va': _hex_strict(ptr), 'original_length': length,
                      'relative_suffix': suffix, 'suffix_bytes': path[at:].hex(),
                      'line': line, 'column': column})
     return rows
@@ -694,7 +719,7 @@ def identity_anchor(data, secs):
     key = record[32:52]
     if key != bytes(19) + b'\x09':
         raise ValueError('address-09 anchor mismatch')
-    return {'record_va': '0x64c0730', 'file_offset': hex(off), 'section': section,
+    return {'record_va': '0x64c0730', 'file_offset': _hex_strict(off), 'section': section,
             'record_bytes': record.hex(), 'key_offset': 32, 'key_bytes': key.hex(),
             'callback_slot_va': '0x64c0748', 'callback_addend_va': '0x5c165b0',
             'status': 'prior PR boundary only'}
@@ -704,7 +729,7 @@ def code_digest_literals(data, secs):
     _require_fields('mapped')
     def literal(va, size):
         raw, off, name = mapped(data, secs, va, size)
-        return {'va': hex(va), 'file_offset': hex(off), 'section': name,
+        return {'va': _hex_strict(va), 'file_offset': _hex_strict(off), 'section': name,
                 'bytes': raw.hex()}
     first = literal(0x4537f0, 16)
     second = literal(0x452020, 16)
@@ -1072,11 +1097,11 @@ def legacy_check(data):
     if len(selected) != len(expected) or any(expected[f['start']] != f['end'] for f in selected):
         raise ValueError('historical FDE mismatch')
     return {'sha256': SHA94, 'address_bytes': old_key.hex(),
-            'record_va': '0x574f0a8', 'record_file_offset': hex(record_off),
-            'key_va': '0x574f0c0', 'key_file_offset': hex(key_off),
+            'record_va': '0x574f0a8', 'record_file_offset': _hex_strict(record_off),
+            'key_va': '0x574f0c0', 'key_file_offset': _hex_strict(key_off),
             'callback_slot_va': '0x574f0b0', 'callback_addend_va': '0x4e9d2a0',
             'old_validation_success_instruction_va': '0x1e6c427',
-            'old_validation_success_instruction_file_offset': hex(old_validation_off),
+            'old_validation_success_instruction_file_offset': _hex_strict(old_validation_off),
             'old_validation_success_instruction': old_result.hex()}
 
 
