@@ -22,6 +22,17 @@ their libc contract; panic helpers are boundaries named by the message text they
 programs, the binary is never executed) and compares every case with one pure-Python reconstruction.
 Negative controls show that wrong reconstructions, corrupted code bytes and bad inputs are detected.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -1015,7 +1026,7 @@ class Machine:
             self.zf = a == 0
             self.cf = self.of = None
             if a:
-                self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+                self.set_reg(f["reg"], size, strict_bit_length((a)) - 1, f)
         elif op == 0x0feb:  # por
             if not f["p66"]:
                 fail(f"unsupported 0feb form at {va:#x}")
@@ -1220,13 +1231,13 @@ def wtag(x):
         return "-"
     if x < 1 << 64:
         return f"{x:#x}"
-    return "w" + hashlib.sha256(x.to_bytes((x.bit_length() + 7) // 8, "little")).hexdigest()[:12]
+    return "w" + hashlib.sha256(x.to_bytes((strict_bit_length((x)) + 7) // 8, "little")).hexdigest()[:12]
 
 
 def limbs(x):
     if type(x) is not int:
         raise ValueError('limbs requires exact int x')
-    return (x.bit_length() + 63) // 64
+    return (strict_bit_length((x)) + 63) // 64
 
 
 # ---------------------------------------------------------------- shared case generators
@@ -1675,7 +1686,7 @@ def dv_make_direct(s, k):
     elif mode == "near":
         n = (d * (1 + s.below(1 << s.pick((1, 8, 64)))) + s.pick((0, 1, d - 1))) & M256
     elif mode == "top":
-        d |= 1 << (64 * (d.bit_length() // 64 if d.bit_length() % 64 else d.bit_length() // 64 - 1) + 63)
+        d |= 1 << (64 * (strict_bit_length((d)) // 64 if strict_bit_length((d)) % 64 else strict_bit_length((d)) // 64 - 1) + 63)
         d &= M256
     elif mode == "single":
         d = ((rand_word(s) & M64) >> s.below(64)) or 1
@@ -1818,7 +1829,7 @@ def dv_outcome(c, want, got):
     if c["op"] == "divrem":
         n, d = c["n"], c["d"]
         shape = "n<d" if n < d else "n=d" if n == d else f"n{limbs(n)}/d{limbs(d)}"
-        return "div_rem/" + shape + ("-normalised" if d.bit_length() % 64 == 0 else "")
+        return "div_rem/" + shape + ("-normalised" if strict_bit_length((d)) % 64 == 0 else "")
     name = DV_HANDLERS[c["op"]][1]
     if got["ret"] == R_UNDERFLOW:
         return name + "/underflow"
@@ -2281,10 +2292,10 @@ def ex_exp_bytes(e, mut=frozenset()):
         raise ValueError('ex_exp_bytes requires exact int e and exact frozenset mut')
     """Significant bytes of the exponent: (255 - leading zeros) / 8 + 1, i.e. ceil(bits / 8)."""
     if "bytes_floor" in mut:
-        return e.bit_length() // 8
+        return strict_bit_length((e)) // 8
     if "bytes_words" in mut:
-        return (e.bit_length() + 255) // 256
-    return (e.bit_length() + 7) // 8
+        return (strict_bit_length((e)) + 255) // 256
+    return (strict_bit_length((e)) + 7) // 8
 
 
 def ex_exp_cost(e, per_byte, mut=frozenset()):
@@ -2348,7 +2359,7 @@ def ex_apply(op, a, b, mut=frozenset()):
     if op == 0x1e:
         if "clz_zero_255" in mut and a == 0:
             return 255
-        return 256 - a.bit_length()
+        return 256 - strict_bit_length((a))
     fail(f"no reconstruction for opcode {op:#x}")
 
 
@@ -2801,7 +2812,7 @@ def ex_outcome(c, want, got):
         neg = "-neg" if c["stack"][-2] & SIGN else "-pos"
         return name + ("/zero-shift" if a == 0 else "/shift" if a < 256 else "/saturated") + neg
     if op == 0x1e:
-        return name + ("/zero" if a == 0 else "/limb%d" % ((a.bit_length() - 1) // 64))
+        return name + ("/zero" if a == 0 else "/limb%d" % ((strict_bit_length((a)) - 1) // 64))
     return name + "/value"
 
 
@@ -2809,7 +2820,7 @@ def ex_pow_outcome(c):
     e = c["e"]
     if e == 0:
         return "POW/zero-exponent"
-    return "POW/e-bits%03d" % e.bit_length() if e.bit_length() <= 8 else "POW/e-limbs%d" % ((e.bit_length() + 63) // 64)
+    return "POW/e-bits%03d" % strict_bit_length((e)) if strict_bit_length((e)) <= 8 else "POW/e-limbs%d" % ((strict_bit_length((e)) + 63) // 64)
 
 
 # ---------------------------------------------------------------- ex: one driver for handler and helper cases
