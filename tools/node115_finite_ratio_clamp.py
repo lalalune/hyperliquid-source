@@ -11,6 +11,31 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-finite-ratio-clamp'
@@ -105,12 +130,12 @@ def decode(code, start):
             n = 2
             target = start + p + n + struct.unpack_from('<b', tail, 1)[0]
             mnemonic = {0x74: 'je', 0x75: 'jne', 0x76: 'jbe', 0x77: 'ja', 0xeb: 'jmp'}[tail[0]]
-            row.update(mnemonic=mnemonic, operands=hex(target), target=target)
+            row.update(mnemonic=mnemonic, operands=_hex_strict(target), target=target)
         elif tail[:2] == b'\x0f\x85':
             require(len(tail) >= 6, 'truncated near branch')
             n = 6
             target = start + p + n + struct.unpack_from('<i', tail, 2)[0]
-            row.update(mnemonic='jne', operands=hex(target), target=target)
+            row.update(mnemonic='jne', operands=_hex_strict(target), target=target)
         else:
             forms = ((b'\x66\x0f\x2e\x05', 'ucomisd', 'xmm0', 8),
                      (b'\xf2\x0f\x10\x15', 'movsd', 'xmm2', 8),
@@ -210,10 +235,10 @@ def scan_direct(data, text, target):
             va = text['address'] + pos - lo
             destination = va + 5 + struct.unpack_from('<i', data, pos + 1)[0]
             if destination == target:
-                matches.append({'site': va, 'opcode': hex(opcode), 'target': destination,
+                matches.append({'site': va, 'opcode': _hex_strict(opcode), 'target': destination,
                                 'bytes': data[pos:pos + 5].hex()})
             pos += 1
-        examined[hex(opcode)] = count
+        examined[_hex_strict(opcode)] = count
     return {'start': text['address'], 'end': text['address'] + text['size'],
             'method': 'all byte positions, E8/E9 signed rel32; raw candidates, not CFG reachability',
             'examined_opcode_positions': examined, 'matches': sorted(matches, key=lambda r: r['site'])}
