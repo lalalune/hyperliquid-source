@@ -40,18 +40,18 @@ pub struct Wei(u64);
 
 
 def compile_paid(root,variant):
-    src = (HERE/'paid.rs').read_text()
+    src = (HERE/'paid.rs').read_text(encoding="utf-8")
     if variant=='stride':
         src = src.replace('PriorityGasPaid, u64, User','PriorityGasPaid, [u64; 2], User')
     elif variant=='propagate':
         lo = src.index('match s.serialize_tuple')
         hi = src.index('};',lo)+1
         src = src[:lo]+'s.serialize_tuple(2)?'+src[hi:]
-    parent = (BASE/'priority.rs').read_text()
+    parent = (BASE/'priority.rs').read_text(encoding="utf-8")
     parent = parent[:parent.index('pub struct Paid(')]+src+parent[parent.index('#[derive(Serialize)]\npub struct Exchange'):]
     parent = parent.replace('other0: u64','other0: Extra0').replace('other1: u64','other1: Extra1')
-    text = (root/'context.rs').read_text().replace('fn main() {', parent+'\nfn main() {\n    keep_priority_writers();')
-    (root/'probe/app/src/main.rs').write_text(text)
+    text = (root/'context.rs').read_text(encoding="utf-8").replace('fn main() {', parent+'\nfn main() {\n    keep_priority_writers();')
+    (root/'probe/app/src/main.rs').write_text(text, encoding="utf-8")
     subprocess.run(['cargo','+1.95.0','build','--release','--offline','--locked','-j4',
                     '--manifest-path',root/'probe/Cargo.toml','--target-dir',root/'target'],
                    check=True,env=dict(os.environ,RUSTFLAGS='-Csave-temps'))
