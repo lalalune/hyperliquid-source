@@ -29,13 +29,13 @@ def build(root, control):
     (crate/'src').mkdir(parents=True, exist_ok=True)
     for name in ('Cargo.toml','Cargo.lock'):
         (crate/name).write_bytes((BASE/name).read_bytes())
-    model = e.TAGS.read_text()
+    model = e.TAGS.read_text(encoding="utf-8")
     require(model.count('E0([u64; 11])') == 1, 'layout')
     model = '#[repr(align(16))]\n' + model.replace('E0([u64; 11])','E0([u64; 13])')
-    source = (HERE/'main.rs').read_text()
+    source = (HERE/'main.rs').read_text(encoding="utf-8")
     units = 8 if control else 1
-    (crate/'src/model.rs').write_text(model)
-    (crate/'src/main.rs').write_text(source)
+    (crate/'src/model.rs').write_text(model, encoding="utf-8")
+    (crate/'src/main.rs').write_text(source, encoding="utf-8")
     subprocess.run(['cargo','+1.95.0','rustc','--manifest-path',str(crate/'Cargo.toml'),
                     '--target-dir',str(root),'--locked','--offline','--release','-j','4',
                     '--',*([] if control else ['-Csave-temps']),f'-Ccodegen-units={units}',
