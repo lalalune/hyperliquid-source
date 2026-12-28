@@ -212,8 +212,8 @@ def main():
     plain = dict(zip(CASES, out))
     text = "".join("\n".join(lines) + "\n" for lines, _, _ in plain.values())
     if save:
-        VECTORS.write_text(text)
-    require(VECTORS.read_text() == text, f"{VECTORS.name} differs")
+        VECTORS.write_text(text, encoding="utf-8")
+    require(VECTORS.read_text(encoding="utf-8") == text, f"{VECTORS.name} differs")
     print(f"{len(plain)} markets halted, {sum(steps for _, _, steps in plain.values())} instructions")
     for (name, at, _, _, why), (lines, end, _) in zip(CONTROLS, out[len(plain):]):
         require((lines, end) != plain[name][:2], f"undetected {at:#x}")
