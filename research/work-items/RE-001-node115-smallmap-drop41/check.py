@@ -105,7 +105,7 @@ def inspect():
         assert row[1:4] == [hex(VA+173), "173", "0x284254"] and not row[-1]
     caller = 0x2d5b830
     code = image.body(caller, image.frame(caller)["range"])
-    model = json.loads((ITEMS/"RE-001-node115-foundation-small-map-json-wave4/records.json").read_text())["models"][14]
+    model = json.loads((ITEMS/"RE-001-node115-foundation-small-map-json-wave4/records.json").read_text(encoding="utf-8"))["models"][14]
     assert bp.compare(bytes.fromhex(model["body"]), code, model["fields"])["relocation_qualified"]
     calls = [f for f in model["fields"] if f.get("role") == "drop Result<SmallMap>"]
     assert [caller+r["offset"]-1 for r in calls] == list(range(0x2d5beb8,0x2d5bee6,15))
