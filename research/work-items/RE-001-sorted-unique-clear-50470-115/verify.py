@@ -87,7 +87,7 @@ print(f"instruction bytes checked: {checked}")
 # 5. FDE range.
 frames = subprocess.run(
     ["readelf", "--debug-dump=frames-interp", str(BIN)],
-    capture_output=True, text=True).stdout
+    capture_output=True, text=True, check=True).stdout
 if "pc=0000000005d50470..0000000005d506a8" not in frames:
     fail("routine FDE not found")
 
@@ -110,7 +110,7 @@ if len(sites) != 9 or sites != fresh_sites:
 if struct.pack("<Q", START) in data:
     fail("stored qword for 0x5d50470 found")
 relocs = subprocess.run(
-    ["readelf", "-rW", str(BIN)], capture_output=True, text=True).stdout
+    ["readelf", "-rW", str(BIN)], capture_output=True, text=True, check=True).stdout
 if "5d50470" in relocs:
     fail("relocation names 0x5d50470")
 
