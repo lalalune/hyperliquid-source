@@ -50,14 +50,14 @@ def compile_model(tmp, test=False, original=False):
     src.mkdir(parents=True, exist_ok=True)
     for name in ["Cargo.toml", "Cargo.lock"]:
         (model/name).write_bytes((BASE/name).read_bytes())
-    tags = (SOURCE/"tags.rs").read_text()
+    tags = (SOURCE/"tags.rs").read_text(encoding="utf-8")
     check(tags.count("E0([u64; 11])") == 1, "layout input")
-    (src/"tags.rs").write_text(tags if original else tags.replace("E0([u64; 11])", "E0([u128; 6])"))
-    (src/"lib.rs").write_text((SOURCE/"lib.rs").read_text()+'include!("registry.rs");\n')
-    source = (HERE/"registry.rs").read_text()
+    (src/"tags.rs").write_text(tags if original else tags.replace("E0([u64; 11])", "E0([u128; 6])"), encoding="utf-8")
+    (src/"lib.rs").write_text((SOURCE/"lib.rs").read_text(encoding="utf-8")+'include!("registry.rs");\n', encoding="utf-8")
+    source = (HERE/"registry.rs").read_text(encoding="utf-8")
     if original:
         source = "\n".join(line for line in source.splitlines() if not line.startswith("const _: () = assert"))
-    (src/"registry.rs").write_text(source)
+    (src/"registry.rs").write_text(source, encoding="utf-8")
     env = dict(os.environ, CARGO_HOME=str(tmp/"home"), CARGO_TARGET_DIR=str(tmp/"target"))
     if test:
         subprocess.run([*CARGO, "test", "--lib", *OPTIONS], cwd=model, env=env,
@@ -322,8 +322,8 @@ def main():
     result["inputs"] = {str(path): sha256(path.read_bytes()).hexdigest() for path in inputs}
     report = json.dumps(result, indent=2)+"\n"
     if sys.argv[1:] == ["--write"]:
-        (HERE/"records.json").write_text(report)
-    check(report == (HERE/"records.json").read_text(), "committed record")
+        (HERE/"records.json").write_text(report, encoding="utf-8")
+    check(report == (HERE/"records.json").read_text(encoding="utf-8"), "committed record")
     print("RE-010 #3924 Linux x86-64 node #115", SHA)
     print("VA length ET_REL_equal fixed_equal LLD_equal placed_equal RELA FDE LSDA")
     for row in result["functions"].values():
