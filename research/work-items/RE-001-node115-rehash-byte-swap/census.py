@@ -31,7 +31,7 @@ def require(ok, msg):
 def compile_probe(src):
     with TemporaryDirectory(dir="work") as tmp:
         path = Path(tmp) / "swap.rs"
-        path.write_text(src)
+        path.write_text(src, encoding="utf-8")
         obj = path.with_suffix(".o")
         subprocess.run([*FLAGS.split(), path, "-o", obj], check=True)
         with obj.open("rb") as stream:
@@ -50,7 +50,7 @@ def compare():
     frames = {f["start"]: f for f in fde_extents(node)[1]}
     frame = frames[START]
     require(frame["section"] == ".text" and frame["end"] == END and frame["lsda"] is None, "FDE")
-    src = (HERE / "swap.rs").read_text()
+    src = (HERE / "swap.rs").read_text(encoding="utf-8")
     first = compile_probe(src)
     require(first == compile_probe(src), "build drift")
     body, unwind, symbol = first
@@ -123,15 +123,15 @@ def register():
     add(HERE.resolve())
     # The repository writer emits new rows inline. Route only this delta to the core shard.
     path = Path("research/byte-windows.json")
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     shard = Path("research/byte-windows/dep-rust-core-02.json")
     require(str(shard) in reg["shards"], "missing core shard")
-    doc = json.loads(shard.read_text())
+    doc = json.loads(shard.read_text(encoding="utf-8"))
     w = reg["windows"].pop()
     require(w["id"] == WINDOW_PREFIX + "1450e90", "unexpected delta")
     doc["windows"].append(w)
     for file, payload in [(shard, doc), (path, reg)]:
-        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
