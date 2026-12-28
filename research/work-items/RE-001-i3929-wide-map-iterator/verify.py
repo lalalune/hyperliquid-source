@@ -139,10 +139,10 @@ syn={path="../../src/node-runtime/vendor/syn-3.0.10"}
 unicode-ident={path="../../src/node-runtime/vendor/unicode-ident-1.0.27"}
 """
 base = here.parent / "RE-001-node115-foundation-smallmap-result-drops/harness"
-original = (base / "src/main.rs").read_text()
+original = (base / "src/main.rs").read_text(encoding="utf-8")
 prefix = original[original.index("use std::{alloc"):].split("fn keep() { black_box(drop_in_place")[0]
 prefix = "use rmp_serde::decode::Error;\n" + prefix + "fn keep() { black_box(drop_in_place::<io::Error> as unsafe fn(_)); }\n"
-prior = (here.parent / "RE-001-node115-json-row96/build.sh").read_text()
+prior = (here.parent / "RE-001-node115-json-row96/build.sh").read_text(encoding="utf-8")
 model = prior[prior.index("\nfn main() {"):].split("    sample::<K,V>();")[0]
 model += """    sample::<K,V>();
     sample::<[u64;12],V>();
@@ -166,8 +166,8 @@ cases = [42, 42, 137, 137, 137, 87, 87]
 with tempfile.TemporaryDirectory(dir="work") as folder:
     p = Path(folder)
     (p / "src").mkdir()
-    (p / "src/main.rs").write_text(prefix + model)
-    (p / "Cargo.toml").write_text(manifest)
+    (p / "src/main.rs").write_text(prefix + model, encoding="utf-8")
+    (p / "Cargo.toml").write_text(manifest, encoding="utf-8")
     triple = "x86_64-unknown-linux-gnu"
     subprocess.run(["cargo", "+1.95.0", "rustc", "--target", triple, "--manifest-path", str(p / "Cargo.toml"),
                     "--offline", "--release", "--quiet", "--features", "drop_by_reference", "--",
