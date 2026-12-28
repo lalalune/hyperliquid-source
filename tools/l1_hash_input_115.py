@@ -180,7 +180,7 @@ def bind(data, fdes):
     }
 
 
-def _exact_evidence(value, _active=None):
+def _exact_evidence(value, _active=None, _budget=None):
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
@@ -191,6 +191,15 @@ def _exact_evidence(value, _active=None):
     # shared acyclic sub-container still renders at each use.
     # Identity, not membership: a metaclass __eq__ returning
     # True would alias a foreign object as an exact container.
+    # Shared acyclic sub-containers render at each use, so
+    # count every visit, not every distinct object: a small
+    # shared DAG otherwise expands exponentially in render
+    # with no node budget.
+    if _budget is None:
+        _budget = [100000]
+    _budget[0] -= 1
+    if _budget[0] < 0:
+        raise ValueError('render requires evidence within node budget')
     if type(value) is dict or type(value) is list:
         if _active is None:
             _active = set()
@@ -206,10 +215,10 @@ def _exact_evidence(value, _active=None):
                         key.encode('utf-8')
                     except UnicodeEncodeError:
                         raise ValueError('render requires UTF-8 text keys')
-                    _exact_evidence(item, _active)
+                    _exact_evidence(item, _active, _budget)
             else:
                 for item in value:
-                    _exact_evidence(item, _active)
+                    _exact_evidence(item, _active, _budget)
         finally:
             _active.discard(id(value))
     elif type(value) is str:
