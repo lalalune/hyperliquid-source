@@ -276,5 +276,18 @@ class RefreshOwnership(unittest.TestCase):
                     self.assertEqual(path.read_bytes(), before)
 
 
+class WorkRefDigitTests(unittest.TestCase):
+    def test_work_refs_require_ascii_digits(self):
+        # \d matches non-ASCII decimal digits, so a pull/issue URL
+        # spelled with Arabic-Indic digits validated as a reference
+        # GitHub does not serve, while int() still read its number.
+        base = f'https://github.com/{REPO}'
+        self.assertIsNotNone(qr.PR_REF.fullmatch(f'{base}/pull/123'))
+        self.assertIsNotNone(qr.ISSUE_REF.fullmatch(f'{base}/issues/123'))
+        for ref in (qr.PR_REF, qr.ISSUE_REF, qr.GITHUB_WORK_REF):
+            self.assertIsNone(ref.fullmatch(f'{base}/pull/١٢٣'))
+            self.assertIsNone(ref.fullmatch(f'{base}/issues/١٢٣'))
+
+
 if __name__ == '__main__':
     unittest.main()
