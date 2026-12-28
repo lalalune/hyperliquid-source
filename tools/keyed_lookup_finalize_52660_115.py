@@ -232,7 +232,21 @@ def lookup_52660(key, value1, value2, node, hooks,
         if type(node_fields) is not dict:
             raise ValueError("node fields must be an exact dict")
         node_fields[OUT1_OFFSET] = candidate_key
-        payload(node, candidate)
+        try:
+            payload(node, candidate)
+        finally:
+            # The payload may swap node.fields for a fresh record;
+            # the matched field must land in the node's current
+            # record, not the orphaned pre-swap dict the wrapper
+            # will no longer write the flag byte into.
+            try:
+                current_fields = _field(node, "fields", "Node")
+            except ValueError:
+                current_fields = None
+            if type(current_fields) is dict and \
+                    current_fields is not node_fields:
+                current_fields[OUT1_OFFSET] = candidate_key
+                node_fields.pop(OUT1_OFFSET, None)
         return 1
     finally:
         aux_release(key)
