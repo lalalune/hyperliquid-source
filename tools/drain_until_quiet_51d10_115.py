@@ -109,23 +109,27 @@ def drain_until_quiet(obj, worker):
     dword_reads = 0
     while True:
         qword_reads += 1
-        # Re-read at native width each iteration: a worker that
-        # mutates a pending field to a bool/float refuses
-        # instead of aliasing 1; the dword stays unread while
-        # the qword is non-zero.
-        missing = object()
-        pending_qword = getattr(obj, "pending_qword", missing)
-        if pending_qword is missing:
+        # The worker may swap obj.__class__ to a subclass spelling
+        # the pending fields through properties, making pending
+        # work read as quiet. Re-check the exact type each
+        # iteration and read the stored fields only.
+        if type(obj) is not DrainObject:
+            raise TypeError("obj must be a DrainObject")
+        state = object.__getattribute__(obj, "__dict__")
+        if type(state) is not dict or not any(
+                type(k) is str and k == "pending_qword" for k in state):
             raise ValueError("pending_qword field must be stored")
+        pending_qword = state["pending_qword"]
         if _pending(pending_qword, UINT64_MAX,
                     "pending_qword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue
         dword_reads += 1
-        pending_dword = getattr(obj, "pending_dword", missing)
-        if pending_dword is missing:
+        if not any(type(k) is str and k == "pending_dword"
+                   for k in state):
             raise ValueError("pending_dword field must be stored")
+        pending_dword = state["pending_dword"]
         if _pending(pending_dword, UINT32_MAX,
                     "pending_dword") != 0:
             worker(CALLEE_ARG_OFFSET)
