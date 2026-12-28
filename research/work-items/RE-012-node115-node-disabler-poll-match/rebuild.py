@@ -63,7 +63,7 @@ def register(document):
     for w in LINK.BASE.load_registry(ROOT)['windows']:
         require(w['target'] != 'node115' or w['evidence'] == evidence
                 or w['end'] <= record['start'] or w['start'] >= record['end'], 'Window overlap')
-    raw = SHARD.read_text()
+    raw = SHARD.read_text(encoding="utf-8")
     value = json.loads(raw)
     value['windows'] = [w for w in value['windows'] if w['evidence'] != evidence] + [{
         'id': f"node115-fp-{LINK.ID}-{record['start']:x}", 'label': f"{label} ({record['start']:#x})",
@@ -74,13 +74,13 @@ def register(document):
         'source_kind': 'first-party clean-room rebuild',
         'boundary_basis': 'Complete FDE equal to the compiler function outside its relocation fields',
         'evidence': evidence, 'relocations': {'path': evidence, 'pointer': ['records', 0, 'relocations']}}]
-    SHARD.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+    SHARD.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
     path = ROOT / 'research/byte-windows.json'
-    raw = path.read_text()
+    raw = path.read_text(encoding="utf-8")
     value = json.loads(raw)
     for name in ('rebuilt.bin', 'records.json'):
         value['evidence_sha256'][f'{LINK.REL}/{name}'] = LINK.sha((PACKET / name).read_bytes())
-    path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+    path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
 
 
 def main():
