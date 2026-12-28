@@ -239,7 +239,7 @@ def load_pinned_source(repo_root: Path, prior_src: dict, length: int, wid: str) 
     if enc == "binary":
         data = p.read_bytes()[off : off + length]
     elif enc == "hex":
-        raw = bytes.fromhex(p.read_text().strip())
+        raw = bytes.fromhex(p.read_text(encoding="utf-8").strip())
         data = raw[off : off + length]
     else:
         raise ValueError(f"Unsupported encoding {enc}")
