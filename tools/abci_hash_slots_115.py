@@ -31,6 +31,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import fixed, read_va, relative_relocations
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -222,14 +247,14 @@ def bind(data):
             raise ValueError(f'vtable {vtable:#x} drop slot changed')
         rows.append({
             'slot': k,
-            'box_field': 'group: base + 15 fields' if k == 0 else hex(pointers[index]),
+            'box_field': 'group: base + 15 fields' if k == 0 else _hex_strict(pointers[index]),
             'pointer_index': index,
-            'vtable': hex(vtable),
+            'vtable': _hex_strict(vtable),
             'type_size': size,
             'type_align': align,
-            'drop': hex(methods[0]) if methods[0] is not None else 'none (null)',
-            'method_0': hex(methods[1]),
-            'method_1': hex(methods[2]),
+            'drop': _hex_strict(methods[0]) if methods[0] is not None else 'none (null)',
+            'method_0': _hex_strict(methods[1]),
+            'method_1': _hex_strict(methods[2]),
         })
     if [int(r['box_field'], 16) for r in rows[1:]] != ENTRY_FIELDS:
         raise ValueError('slot to box-field table changed')
@@ -244,7 +269,7 @@ def bind(data):
         'builder': {
             'fn': '0x4e34ce0',
             'pointer_array': 'rsp+0x128, 74 pointers: [0] box base r15, [1..73] lea rax,[r15+disp32]',
-            'slot_vector': '0x588 bytes = 59 slots of 0x18, each preset %s, cap/len 59' % hex(NONE_SLOT),
+            'slot_vector': '0x588 bytes = 59 slots of 0x18, each preset %s, cap/len 59' % _hex_strict(NONE_SLOT),
             'entry_call': '0x4e35324 call 0x54423c0 (rdi pointer array, rsi slot vector); al == 4 continues',
             'tree_call': '0x4e35359 call [0x64df500] -> 0x141a250 with the slot vector',
         },
@@ -256,15 +281,15 @@ def bind(data):
             'distinct_vtables': len(set(vtables)),
             'shared_vtables': shared,
         },
-        'group_fields': [hex(v) for v in GROUP],
+        'group_fields': [_hex_strict(v) for v in GROUP],
         'slots': rows,
         'tree_hasher': {
             'fn': '0x141a250 (slot 0x64df500)',
             'leaf': 'first word %s: boxed 0x798-byte record; 0x778-byte state at +0x20 copied, '
                     'buffer (+0x8 ptr, +0x10 len) fed to slot 0x64df510 -> 0x160b3a0, finalized by '
-                    'slot 0x64df518 -> 0x160bcd0; output byte 0 then 32 bytes; record freed' % hex(LEAF_TAG),
+                    'slot 0x64df518 -> 0x160bcd0; output byte 0 then 32 bytes; record freed' % _hex_strict(LEAF_TAG),
             'inner': 'vector of 0x18-byte children; %s skipped (0x141a3c5); others hashed by a '
-                     'recursive call through 0x64df500 (0x141a3f1)' % hex(NONE_SLOT),
+                     'recursive call through 0x64df500 (0x141a3f1)' % _hex_strict(NONE_SLOT),
         },
         'gates_changed': False,
     }
