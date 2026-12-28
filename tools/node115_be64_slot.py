@@ -50,6 +50,10 @@ def _require_fields(*names):
 
 
 def decode(body, start=START):
+    # The window is exact bytes at an exact u64 VA: a bool start
+    # spelled VA 1 and a bytearray body spelled the instruction bytes.
+    if type(body) is not bytes or type(start) is not int or not 0 <= start or start + len(body) > 1 << 64:
+        raise ValueError('decode requires exact bytes body and u64 start')
     _require_fields('FORMS')
     rows, pos = [], 0
     for encoded, meaning in FORMS:
