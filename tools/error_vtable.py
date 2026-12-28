@@ -335,6 +335,11 @@ def relocations(data):
                 if end < 0:
                     raise ValueError('unterminated symbol name in strtab')
                 symbol = data[base:end].decode()
+            # One slot, one record: a duplicate silently resolved
+            # last-wins, so slot_records pinned whichever target
+            # came second and the first record vanished.
+            if r_off in relmap:
+                raise ValueError(f'duplicate relocation slot {r_off:#x}')
             relmap[r_off] = {'type': rtype,
                              'addend': r_add & 0xffffffffffffffff,
                              'symbol': symbol}
