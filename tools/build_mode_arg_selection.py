@@ -80,6 +80,17 @@ static or its getter occurs in the artifact: the only naming
 evidence is the module path `base/src/build_mode.rs` and the
 assertion's local name `arg`.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import struct
@@ -437,7 +448,7 @@ def rip_ref_census(data, secs):
     text = next(s for s in secs if s.get('name') == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base_va = text['address']
-    hits = {t: [] for t in CENSUS_TARGETS}
+    hits = strict_dict_comp(((t), ([])) for t in (CENSUS_TARGETS))
     chunk = 1 << 22
     arr = np.frombuffer(blob, dtype=np.uint8)
     for start in range(0, len(blob) - 3, chunk):
@@ -451,8 +462,7 @@ def rip_ref_census(data, secs):
         for t in CENSUS_TARGETS:
             m = np.nonzero(w + js + base_va + 4 == t)[0]
             hits[t] += [hex(base_va + start + int(x)) for x in m]
-    return {hex(t): {'count': len(v), 'disp_field_vas': v}
-            for t, v in hits.items()}
+    return strict_dict_comp(((hex(t)), ({'count': len(v), 'disp_field_vas': v})) for t, v in (hits.items()))
 
 
 def analyze(data):
