@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: selected node115 byte-fed first-value rejection; no target execution."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -141,7 +152,7 @@ def has_path(edges, start, end, blocked=None):
 
 def analyze(data):
     _, frames, _ = fde_extents(data)
-    mapping = {(f['start'], f['end']): f for f in frames}
+    mapping = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (frames))
     if any(pair not in mapping for pair in RANGES.values()):
         raise ValueError('rejection scope FDE changed')
     tag, comparisons = tag_constants(data)
@@ -159,7 +170,7 @@ def analyze(data):
         if raw[0] != 0xe8 or site + 5 + struct.unpack_from('<i', raw, 1)[0] != target:
             raise ValueError('rejection direct call changed')
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
-    rels = {a: (i, v) for a, i, v in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])}
+    rels = strict_dict_comp(((a), ((i, v))) for a, i, v in (struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])))
     if any(rels.get(a) != (8, v) for a, v in RELATIVE.items()):
         raise ValueError('rejection type/format relocation changed')
     literals = [(0x7c86dc, b'enum ReferenceOracleMode'), (0x5f44d6, b'option'),
@@ -185,11 +196,11 @@ def analyze(data):
                         'bytes': len(body), 'sha256': hashlib.sha256(body).hexdigest(), 'frame_records': frame_raw}
     return {'target_sha256': SHA, 'ranges': ranges, 'diagnostics': diagnostics,
             'constructor_normal_return_tag': tag, 'caller_continuation_comparisons': comparisons,
-            'constructor_graph': {hex(k): [hex(v) for v in values] for k, values in graph.items()},
+            'constructor_graph': strict_dict_comp(((hex(k)), ([hex(v) for v in values])) for k, values in (graph.items())),
             'carrier_store_dominates_observed_return': True,
-            'relative_bindings': {hex(a): hex(v) for a, v in RELATIVE.items()},
-            'instruction_controls': {hex(a): v for a, v in CONTROLS.items()},
-            'direct_calls': {hex(a): hex(v) for a, v in CALLS.items()},
+            'relative_bindings': strict_dict_comp(((hex(a)), (hex(v))) for a, v in (RELATIVE.items())),
+            'instruction_controls': strict_dict_comp(((hex(a)), (v)) for a, v in (CONTROLS.items())),
+            'direct_calls': strict_dict_comp(((hex(a)), (hex(v))) for a, v in (CALLS.items())),
             'config_failure_output_byte0': 6, 'change_failure_output_word0': 2,
             'change_failure_inner_byte8': 6, 'captured_binary_executed': False,
             'limits': 'Only these two byte-fed entrypoints under valid input/output buffers and ABI-preserving normal helper returns. No general config decoder, oracle policy, all caller reachability, formatted error text, allocation/unwind/indirect closure, Rust type ABI or positive codec equivalence. No gates.'}
@@ -218,8 +229,7 @@ def generate(binary, output):
             if not sites <= set(ins):
                 raise ValueError('rejection controls must start decoded instructions')
             if name in ['carrier', 'enum_u8', 'option_u8', 'length']:
-                mnemonics = {int(line.split(':', 1)[0], 16): line.split('\t')[-1].split()[0]
-                             for line in asm.splitlines() if re.match(r'^\s*[0-9a-f]+:', line)}
+                mnemonics = strict_dict_comp(((int(line.split(':', 1)[0], 16)), (line.split('\t')[-1].split()[0])) for line in (asm.splitlines()) if (re.match(r'^\s*[0-9a-f]+:', line)))
                 branches = {a for a, op in mnemonics.items() if op.startswith(('j', 'loop'))}
                 returns = {a for a, op in mnemonics.items() if op.startswith('ret')}
                 if name == 'carrier':
