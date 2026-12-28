@@ -472,6 +472,8 @@ def entry_case(name, entry_type):
     if type(name) is not bytes or type(entry_type) is not int:
         raise ValueError('entry_case requires exact bytes name and exact int entry_type')
     require(0 <= entry_type <= 255, 'directory entry type outside byte domain')
+    require(bool(name) and b'/' not in name and b'\0' not in name,
+            'directory entry name must be one non-empty component')
     if name in (b'.', b'..'):
         return 'skip'
     return 'recurse' if entry_type in (0, 4) else 'unlink_child'
