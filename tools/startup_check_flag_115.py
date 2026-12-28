@@ -36,6 +36,31 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -243,8 +268,8 @@ def bind(data, fdes):
         if not s <= va < ends[s]:
             raise ValueError(f'{va:#x} has no FDE')
         return s
-    second_callers = [[hex(v), hex(frame(v))] for v in slots[SECOND_SLOT]]
-    line_callers = [[hex(v), hex(frame(v))] for v in slots[LINE_COUNT_SLOT]]
+    second_callers = [[_hex_strict(v), _hex_strict(frame(v))] for v in slots[SECOND_SLOT]]
+    line_callers = [[_hex_strict(v), _hex_strict(frame(v))] for v in slots[LINE_COUNT_SLOT]]
     # Pin the census this packet reports, call sites and not only the
     # frames they sit in, and the lazy-state read count beside it:
     # an extra line-count call inside a known frame, or a drifted
@@ -277,11 +302,11 @@ def bind(data, fdes):
             'suffix': '.lz4 (dword 0x347a6c2e at path end, 0x1500e71)',
             'action': 'if state dword 0x64f01d8 != 0: Once::call (slot 0x64df9f0) on cell 0x64f01c0, then jmp '
                       '0x1500e89 (same wc -l build)',
-            'cell_initializer': hex(LAZY_INIT),
+            'cell_initializer': _hex_strict(LAZY_INIT),
             'state_dword_reads_in_text': state_reads,
         },
         'second_line_count_caller': {
-            'fn': hex(SECOND), 'slot': hex(SECOND_SLOT), 'slot_calls': second_callers,
+            'fn': _hex_strict(SECOND), 'slot': _hex_strict(SECOND_SLOT), 'slot_calls': second_callers,
             'line_count_call': '0x1563bf0 with Location base/src/u.rs:388:11',
             'then': "format '{}.tolerance' (0x4388e5) and call slot 0x64e09d8 -> 0x1502320 "
                     '(Location base/src/u.rs:391:29)',
