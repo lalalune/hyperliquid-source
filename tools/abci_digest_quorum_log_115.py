@@ -33,6 +33,17 @@ names (daily constructor call 0x5a6c42c). This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 from pathlib import Path
@@ -225,7 +236,7 @@ def bind(data, fdes):
         },
         'writes': {
             'function': hex(WRITE),
-            'calls': {hex(v): hex(frame(fdes, v)) for v in write_calls},
+            'calls': strict_dict_comp(((hex(v)), (hex(frame(fdes, v)))) for v in (write_calls)),
             'per_entry': 'time = wall clock (slot 0x64e0990 -> 0x1629690); record +0x0..+0x20 = entry '
                          '+0x48..+0x68 (quorum digest), record +0x20 = entry +0x0 (height key); entries are '
                          '0x68 bytes (add r13, 0x68)',
