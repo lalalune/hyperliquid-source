@@ -131,14 +131,14 @@ def window(record):
 
 def register(document):
     path = ROOT / 'research/byte-windows/fp-risk.json'
-    shard = json.loads(path.read_text())
+    shard = json.loads(path.read_text(encoding="utf-8"))
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     shard['windows'] += [window(record) for record in document['records']]
-    path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
 
 
 def replay():
-    document, data = json.loads((HERE / 'comparison.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    document, data = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     built, offset = [], 0
     for record in document['records']:
         size = record['end'] - record['start']
@@ -159,10 +159,10 @@ def main():
     text = json.dumps(document, indent=1) + '\n'
     if args.write:
         (HERE / 'bodies.bin').write_bytes(b''.join(b for b, _ in built))
-        (HERE / 'comparison.json').write_text(text)
+        (HERE / 'comparison.json').write_text(text, encoding="utf-8")
         register(document)
     else:
-        require((HERE / 'comparison.json').read_text() == text, 'stored comparison differs')
+        require((HERE / 'comparison.json').read_text(encoding="utf-8") == text, 'stored comparison differs')
     print(text, end='')
 
 
