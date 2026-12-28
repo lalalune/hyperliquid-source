@@ -1240,7 +1240,7 @@ def tsv(header, rows):
 
 
 def write_lines(path, lines):
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def render(result, image):
