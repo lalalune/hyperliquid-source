@@ -90,7 +90,10 @@ def emit_entry(prefix, name, value, delimiter):
     # only the value itself is checked on that arm.
     if _text(value, "value") == "":
         return ""
-    return (_text(prefix, "prefix") + _text(name, "name") + "="
+    name = _text(name, "name")
+    if any(c in name or c in value for c in "=;"):
+        raise ValueError("emitted name/value must not contain map metacharacters = or ;")
+    return (_text(prefix, "prefix") + name + "="
             + value + _text(delimiter, "delimiter"))
 
 
