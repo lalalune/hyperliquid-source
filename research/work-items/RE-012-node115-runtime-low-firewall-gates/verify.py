@@ -87,7 +87,7 @@ def main():
     im=load_image(); result=dict(target_sha256=SHA256,observation=audit(im),
         rejected_mutations=controls(im),build=build(vectors(im)),registered_windows=0)
     raw=json.dumps(result,indent=2)+'\n'
-    if '--record' in sys.argv: (HERE/'records.json').write_text(raw)
-    require(json.loads(raw)==json.loads((HERE/'records.json').read_text()),'record drift')
+    if '--record' in sys.argv: (HERE/'records.json').write_text(raw, encoding="utf-8")
+    require(json.loads(raw)==json.loads((HERE/'records.json').read_text(encoding="utf-8")),'record drift')
     print(raw)
 if __name__=='__main__': main()
