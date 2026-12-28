@@ -209,6 +209,14 @@ def recompute(obj):
     _exact_obj(obj)
     for _name in ("coll_inline", "coll_heap", "scan_inline", "scan_heap"):
         _exact_array(obj[_name], _name)
+    # The scan and collection arrays are distinct native offsets:
+    # one list aliased into two slots lets an append overwrite a
+    # scan record that has not been read yet.
+    _arrays = [obj[_name] for _name in
+               ("coll_inline", "coll_heap", "scan_inline", "scan_heap")]
+    if len({id(_a) for _a in _arrays}) != len(_arrays):
+        raise ThresholdStoreError(
+            "scan/collection arrays must not alias one list")
     threshold = _u64(obj["f30"])
     coll_size = _u64(obj["coll_size"])
     coll_heap_capacity = _u64(obj["coll_heap_capacity"])
