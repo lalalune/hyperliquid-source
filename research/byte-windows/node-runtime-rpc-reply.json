@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-runtime-rpc-reply-5a5dbc0",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94755776,
+      "end": 94757505,
+      "label": "Synchronous gossip RPC reply at 0x5a5dbc0",
+      "source_kind": "Rust 1.95.0, scheduled LLVM IR and two independent move groups, placed RELA",
+      "boundary_basis": "Complete FDE, request task GOT call, normalized unwind and 958 paired replays",
+      "target_body_sha256": "5d9b8d4faa0106747b55edfc16afc1e706f6f7a0aeb979b95803bab4e6523320",
+      "evidence": "research/work-items/RE-012-i3927-rpc-reply-placement/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-rpc-reply-placement/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1729,
+        "body_sha256": "5d9b8d4faa0106747b55edfc16afc1e706f6f7a0aeb979b95803bab4e6523320"
+      }
+    }
+  ]
+}

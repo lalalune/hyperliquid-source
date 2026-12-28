@@ -181,6 +181,112 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('iii and ppp', r['evidence'])
         self.assertIn('pmpo or pmep', r['evidence'])
 
+    def test_vote_and_deployment_key_readers(self):
+        packet = PACKET.with_name('RE-010-i3912-vote-deploy-key-readers-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        readers = {}
+        for line in output.decode().splitlines():
+            if line.startswith('0x'):
+                address, *name, method, table, error, size, fields, trials, _ = line.split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                                 ('anchor', 'action-wire', 'raw-equal', size))
+                self.assertIn(' '.join(name + [method]), row['evidence'])
+                readers[address] = method
+        self.assertEqual(len(readers), 63)
+        calls = PACKET.with_name('RE-010-i3912-vote-deploy-selectors-115') / 'offline.log'
+        edges = [line.split()[-1] for line in calls.read_text().splitlines() if line.startswith('visit_bytes ')]
+        linked = [a for a in edges if a in readers]
+        self.assertEqual((len(linked), len(set(linked))), (21, 18))
+        self.assertTrue(all(readers[a] == 'visit_bytes' for a in linked))
+
+    def test_vote_and_deployment_selectors(self):
+        packet = PACKET.with_name('RE-010-i3912-vote-deploy-selectors-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        selectors = {}
+        for line in output.decode().splitlines():
+            if not line.startswith('0x'):
+                continue
+            address, *name, caller, size, fields = line.split(' exact unwind ')[0].split()
+            row = by_address[address]
+            self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                             ('anchor', 'action-wire', 'raw-equal', size))
+            selectors[address] = ' '.join(name)
+            self.assertIn(selectors[address], row['evidence'])
+        self.assertEqual(len(selectors), 63)
+        for address in ('0x1f9f490', '0x394baf0', '0x567e280'):
+            self.assertEqual(selectors[address], 'GasAuctionChange')
+        for address in ('0x1fac230', '0x394abd0', '0x56826e0'):
+            self.assertEqual(selectors[address], 'GossipPriorityGasAuctionChange')
+        shared = 'GasAuctionChange and GossipPriorityGasAuctionChange'
+        self.assertEqual({a for a, name in selectors.items() if name == shared}, {'0x1deb540', '0x3f7cd50'})
+
+    def test_five_nested_action_selectors(self):
+        packet = PACKET.with_name('RE-010-i3912-five-action-selectors-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        selectors, callers, children = set(), set(), {}
+        for line in output.decode().splitlines():
+            if line.startswith('visit_bytes '):
+                _, selector, child = line.split()
+                children[selector] = child
+            elif line.startswith('0x'):
+                address, *name, caller, size, fields = line.split(' exact unwind ')[0].split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['bytes']), ('anchor', size))
+                self.assertIn(' '.join(name), row['evidence'])
+                selectors.add(address)
+                callers.add(caller)
+        self.assertEqual((len(selectors), len(callers), len(children)), (29, 27, 23))
+        self.assertEqual(children['0x1fa2c60'], '0x28659c0')
+        self.assertNotIn('0x28659c0', {r['start'] for r in rows('undecided.tsv')})
+        self.assertEqual(selectors - children.keys(),
+                         {'0x1fa2890', '0x39426c0', '0x1dec610', '0x1e1fba0', '0x3f7c4f0', '0x3fb8db0'})
+        self.assertTrue(selectors.isdisjoint({'0x1e215b0', '0x3f7acf0', '0x3fbb040'}))
+        for address in selectors | callers | set(children.values()):
+            row = by_address[address]
+            self.assertEqual((row['registered_owner'], row['window']), ('action-wire', 'raw-equal'), address)
+
+    def test_order_setting_selectors(self):
+        packet = PACKET.with_name('RE-010-i3912-order-setting-selectors-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        selectors = {}
+        for line in output.decode().splitlines():
+            if line.startswith('0x') and ' exact unwind ' in line:
+                address, *name, size, fields = line.split(' exact unwind ')[0].split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                                 ('anchor', 'action-wire', 'raw-equal', size))
+                selectors[address] = ' '.join(name)
+                self.assertIn(selectors[address], row['evidence'])
+        self.assertEqual(len(selectors), 16)
+        self.assertEqual(selectors['0x567f880'], 'TwapSettings')
+        self.assertEqual(selectors['0x5681f90'], 'TrailingStopSettings')
+        self.assertEqual({a for a, label in selectors.items() if ' or ' in label}, {'0x1defb40', '0x3f7b020'})
+
+    def test_json_order_settings(self):
+        packet = PACKET.with_name('RE-010-i3912-json-settings-805-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        settings = {
+            '0x46af290': ('TrailingStopSettings', 'mmm', '126'),
+            '0x46b79c0': ('TwapSettings', 'kkk', '124'),
+        }
+        for start, terms in settings.items():
+            row, = [r for r in self.table if r['start'] == start]
+            self.assertEqual((row['basis'], row['bytes'], row['window']), ('anchor', '805', 'raw-equal'))
+            self.assertEqual(row['registered_id'], 'node115-i3912-json-settings-' + start[2:])
+            self.assertEqual(row['counted'], 'yes')
+            for term in terms:
+                self.assertIn(term, row['evidence'])
+
     def test_functions_without_a_body(self):
         executors = ['0x28cd7a0', '0x538cd30', '0x5397b50']
         validators = {
@@ -188,12 +294,8 @@ class ActionWireBinaryInventory(unittest.TestCase):
             '0x53c3830': '0x5397b50',
             '0x53c3c00': '0x538cd30',
         }
-        settings = {
-            '0x46af290': ('TrailingStopSettings', 'mmm', '126'),
-            '0x46b79c0': ('TwapSettings', 'kkk', '124'),
-        }
         self.assertEqual([r['start'] for r in self.match],
-                         executors + list(validators) + list(settings) + ['0x46c83b0'])
+                         executors + list(validators) + ['0x46c83b0'])
         gas, = [r for r in self.table if r['start'] == '0x46c6460']
         self.assertEqual((gas['window'], gas['registered_id']), ('raw-equal', 'node115-i3912-gas-auction-json-46c6460'))
         order, = [r for r in self.table if r['start'] == '0x2893980']
@@ -208,10 +310,6 @@ class ActionWireBinaryInventory(unittest.TestCase):
         for r in self.match:
             if r['start'] in executors:
                 self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
-            elif r['start'] in settings:
-                self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '805', 'none'))
-                for term in settings[r['start']]:
-                    self.assertIn(term, r['evidence'])
             elif r['start'] == '0x46c83b0':
                 self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '701', 'none'))
                 self.assertIn('UnvalidatedReferenceOracleConfigChange', r['evidence'])

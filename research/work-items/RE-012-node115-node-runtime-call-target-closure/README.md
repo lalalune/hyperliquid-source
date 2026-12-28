@@ -10,6 +10,32 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Computed peer IP view at 0x5b2aa70
+
+The [placement](../RE-012-i3927-computed-ips-placement/README.md)
+adds 15 sites. Of seven new direct destinations, six have windows.
+The 994-byte exclusion collector at 0x5347470 has no comparison.
+[Both decoders](computed-ips.log) agree on 8,703 sites in 901 functions.
+Of 2,392 destinations, 434 are counted, 1,955 have other windows and
+three lack comparisons.
+
+## Synchronous reply at 0x5a5dbc0
+
+The [placement](../RE-012-i3927-rpc-reply-placement/README.md) adds
+six direct calls. New destinations are membership at 0x4fac7e0, range
+at 0x4dce320 and collection at 0x5acca00. All three have registrations.
+[Both decoders](rpc-reply.log) agree on 8,688 sites in 900 functions.
+Of 2,385 destinations, 434 are counted, 1,949 have other windows and
+two lack comparisons.
+
+## Map quorum check at 0x56471b0
+
+The [placement](../RE-012-i3927-map-quorum-placement/README.md) adds
+nine sites. The five new destinations at 0x51dda90, 0x5346790, 0x5624e60,
+0x5644440 and 0x5acb4f0 already have windows. [Both decoders](map-quorum.log)
+agree on 8,682 sites in 899 counted functions. Of 2,382 destinations,
+433 are counted, 1,947 have other windows and two still lack windows.
+
 ## Request builder at 0x38d9c60
 
 The [placement](../RE-012-i3927-request-builder/README.md) adds a direct

@@ -69,9 +69,13 @@ def check(nd, t, doc, data, *, tracker=None, expected=None):
         for ((off, k, add, d), op), options in zip(fields, zip(*copies[key], strict=True), strict=True):
             address = op['destination']
             if tracker and d[1] == 'memcpy':
-                require(k == 9 and code[off-2:off] == b'\xff\x15' and
-                        nd.i.got[address] == 'import:memcpy', 'memcpy slot')
-                form, dest = 'indirect', address
+                require(k == 9 and nd.i.got[address] == 'import:memcpy', 'memcpy slot')
+                if code[off-2:off].hex() == 'ff15':
+                    form = 'indirect'
+                else:
+                    require(code[off-3:off].hex() == '488b2d', 'memcpy load into rbp')
+                    form = 'load'
+                dest = address
             elif tracker and k == 9 and code[off-3:off].hex() in ('4c8b25', '4c8b2d', '4c8b3d', '488b2d', '488b1d'):
                 form, dest = 'load', nd.i.got[address]
                 require(d[1] == '_rjem_sdallocx' and t.slots[address] == hex(dest), 'agent allocator')

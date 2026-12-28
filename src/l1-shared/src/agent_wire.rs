@@ -35,6 +35,9 @@ use crate::agent_erase::{Agent as EraseAgent, Moment};
 use crate::daycount_date::node115_date_from_ce_days;
 use crate::Address;
 
+mod tracker;
+pub use tracker::{serialize_agent_tracker_msgpack, serialize_agent_tracker_pretty_json};
+
 const HEX_LOWER: &[u8; 16] = b"0123456789abcdef";
 
 /// Minimum year accepted by node #115 `NaiveDate` (`-262_143`).
@@ -78,6 +81,8 @@ pub enum AgentWireError {
     HourOverflow(u32),
     /// String length exceeds the 32-bit MessagePack `str32` header limit (`u32::MAX`).
     StringTooLong(usize),
+    /// A tracker sequence exceeds the MessagePack array32 element count.
+    SequenceTooLong(usize),
 }
 
 impl fmt::Display for AgentWireError {
@@ -95,6 +100,9 @@ impl fmt::Display for AgentWireError {
             }
             Self::HourOverflow(secs) => {
                 write!(f, "raw seconds {secs} produces hour > 99")
+            }
+            Self::SequenceTooLong(len) => {
+                write!(f, "MessagePack sequence length {len} exceeds u32::MAX")
             }
             Self::StringTooLong(len) => {
                 write!(f, "MessagePack string length {len} exceeds u32::MAX")

@@ -1,0 +1,197 @@
+RE-012 #3927 Linux x86-64 node #115 peer IP builder. Static checks only.
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Preflight 38c7ff6426a892e1941713c63840e63276a009ad, reproduce, --write and recount 08d51b0eb828fcfe5b11944b4762eb86bf812556, final rebuild, tests and catalogue b8c35295f10ab33c6d16613894948522ff9eddb5 with this change
+Linux 7.3.10-5-omarchy x86_64
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+GNU objdump (GNU Binutils) 2.47
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+  "captured_binaries_executed": false
+}
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B research/work-items/RE-012-node115-gossip-computed-ips/verify.py
+204 Counter({'retained': 1521, 'allow': 1190, 'missing': 487, 'translated': 321, 'duplicate': 212, 'other': 163, 'block': 118, 'rule_tree': 79, 'local_main': 41, 'reports': 34, 'fallback': 14, 'source_tree': 9, 'output_tree': 6})
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 13070 visited 6298301 steps 9 controls
+$ python3 -B research/work-items/RE-012-i3927-computed-ips-placement/verify.py --write
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+plain 1803 raw bytes equal 211 replays 204 visited 346 steps 6296924
+compiler_result 1760 raw bytes equal 1680 replays 204 visited 340 steps 6298301
+0x5b2aa70 fixed equal 1672 placed equal 1760 22 fields
+Matched 12 LSDA sites and 30 cleanup paths, 27 unvisited instructions
+$ python3 -B research/work-items/RE-012-i3927-computed-ips-placement/verify.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+plain 1803 raw bytes equal 211 replays 204 visited 346 steps 6296924
+compiler_result 1760 raw bytes equal 1680 replays 204 visited 340 steps 6298301
+0x5b2aa70 fixed equal 1672 placed equal 1760 22 fields
+Matched 12 LSDA sites and 30 cleanup paths, 27 unvisited instructions
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_node_runtime_computed_ips_placement_115.py test_node_runtime_computed_ips_collect_115.py test_gossip_signer_set_fold_543d120_115.py test_node_runtime_signer_fold_115.py test_node_runtime_function_inventory_115.py test_node_runtime_call_target_closure_115.py test_node_runtime_relocation_audit_115.py
+
+[1/7] test_gossip_signer_set_fold_543d120_115.py
+test_caller_and_unwind_recorded (test_gossip_signer_set_fold_543d120_115.GossipSignerSetFold543d120.test_caller_and_unwind_recorded) ... ok
+test_forbid_unsafe_and_zero_llvm_args (test_gossip_signer_set_fold_543d120_115.GossipSignerSetFold543d120.test_forbid_unsafe_and_zero_llvm_args) ... ok
+test_function_matches_and_changes_are_refused (test_gossip_signer_set_fold_543d120_115.GossipSignerSetFold543d120.test_function_matches_and_changes_are_refused) ... ok
+test_manifest (test_gossip_signer_set_fold_543d120_115.GossipSignerSetFold543d120.test_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.049s
+
+OK
+
+[2/7] test_node_runtime_call_target_closure_115.py
+tests/test_node_runtime_call_target_closure_115.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='<tmp>/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.rows = list(csv.DictReader((cls.out / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_node_runtime_call_target_closure_115.py:25: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.committed = list(csv.DictReader((PACKET / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_binary_columns_reproduce (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_objdump_decode_agrees (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 36.782s
+
+OK
+
+[3/7] test_node_runtime_computed_ips_collect_115.py
+test_log (test_node_runtime_computed_ips_collect_115.ComputedIpsCollect.test_log) ... ok
+test_manifest (test_node_runtime_computed_ips_collect_115.ComputedIpsCollect.test_manifest) ... ok
+test_record (test_node_runtime_computed_ips_collect_115.ComputedIpsCollect.test_record) ... ok
+test_window (test_node_runtime_computed_ips_collect_115.ComputedIpsCollect.test_window) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.049s
+
+OK
+
+[4/7] test_node_runtime_computed_ips_placement_115.py
+test_additional_branch_inputs (test_node_runtime_computed_ips_placement_115.ComputedIpsPlacement.test_additional_branch_inputs) ... ok
+test_both_builder_mutations_at_separate_address (test_node_runtime_computed_ips_placement_115.ComputedIpsPlacement.test_both_builder_mutations_at_separate_address) ... ok
+test_drop_ownership_and_double_faults (test_node_runtime_computed_ips_placement_115.ComputedIpsPlacement.test_drop_ownership_and_double_faults) ... ok
+test_relocation_and_unwind_controls (test_node_runtime_computed_ips_placement_115.ComputedIpsPlacement.test_relocation_and_unwind_controls) ... ok
+test_whole_builder_and_negative (test_node_runtime_computed_ips_placement_115.ComputedIpsPlacement.test_whole_builder_and_negative) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.436s
+
+OK
+
+[5/7] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.169s
+
+OK
+
+[6/7] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.761s
+
+OK
+
+[7/7] test_node_runtime_signer_fold_115.py
+test_corrupted_inputs (test_node_runtime_signer_fold_115.SignerFoldPlacement.test_corrupted_inputs) ... ok
+test_only_three_operands_change (test_node_runtime_signer_fold_115.SignerFoldPlacement.test_only_three_operands_change) ... ok
+test_real_set_and_two_rebuilds (test_node_runtime_signer_fold_115.SignerFoldPlacement.test_real_set_and_two_rebuilds) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.992s
+
+OK
+
+Isolated unittest discovery: 7 files attempted; 0 failed.
+$ CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 cargo +1.95.0 test --offline --locked --target-dir work/ipview3927/cargo --manifest-path src/node-runtime/Cargo.toml --test nv_execution (warning summary and results)
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `chrono` (lib) generated 1 warning
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+     Running tests/nv_execution.rs (work/ipview3927/cargo/debug/deps/nv_execution-65662a4e2969a265)
+running 13 tests
+test ips::refresh::peer_map_equality_uses_logical_order_across_the_ring_seam ... ok
+test named_and_unnamed_workers_share_state_through_receiver_close ... ok
+test publisher::closed_send_still_changes_the_next_relay_and_suppresses_previously_offered_rows ... ok
+test nested::nested_snapshots_survive_duplicates_until_the_round_is_trimmed ... ok
+test publisher::starts_with_live_maxima_even_when_bases_and_execution_are_larger ... ok
+test snapshots_follow_every_published_update_across_pending_and_close ... ok
+test publisher::checkpoint_builds_execution_context_before_publisher_cutoffs ... ok
+test conversions::retained_rounds_keep_their_stake_buffers ... ok
+test ips::ip_candidates_decisions_and_reports_match_native_calls ... ok
+test ips::refresh::post_apply_checks_and_writes_match_the_target_before_send ... ok
+test publisher::prepared_updates_and_cutoffs_match_each_swap_and_push_or_drop ... ok
+test publication::the_expanded_publication_matches_the_received_or_disposed_message ... ok
+test publisher::stake_snapshot_projection_matches_both_halves_of_the_target_set ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
