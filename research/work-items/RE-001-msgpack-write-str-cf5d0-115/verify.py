@@ -109,7 +109,7 @@ if sites != fresh_sites:
 if struct.pack("<Q", MAIN_START) in data:
     fail("stored qword for 0x57cf5d0 found")
 relocs = subprocess.run(
-    ["readelf", "-rW", str(BIN)], capture_output=True, text=True).stdout
+    ["readelf", "-rW", str(BIN)], capture_output=True, text=True, check=True).stdout
 for line in relocs.splitlines():
     if line.rstrip().endswith("57cf5d0"):
         fail("relocation names the routine address")
