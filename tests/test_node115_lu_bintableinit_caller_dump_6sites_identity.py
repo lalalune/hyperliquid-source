@@ -299,6 +299,7 @@ class IdentityTest(unittest.TestCase):
         man = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8")
         entries = walk._manifest_entries(man)
         self.assertEqual(len(entries), 7)
+        self.assertEqual(sorted(name for _digest, name in entries), ['../../../tests/test_node115_lu_bintableinit_caller_dump_6sites.py', '../../../tools/node115_lu_bintableinit_caller_dump_6sites.py', 'EVIDENCE.md', 'README.md', 'bintableinit_caller_dump_6sites.hex', 'bintableinit_caller_dump_6sites.objdump.txt', 'records.json'])
         for digest, name in entries:
             path = Path(os.path.normpath(PACKET / name))
             self.assertEqual(
