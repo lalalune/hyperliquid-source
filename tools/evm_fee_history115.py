@@ -4,6 +4,17 @@
 All records are read from ELF file bytes. No target execution or external tool
 is used. Captured code windows are evidence only; they are never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -607,7 +618,7 @@ class Image:
             raise ValueError('node 115 SHA-256 mismatch')
         self.digest = digest
         self.secs, indexed = unwind_index(data)
-        self.index = {row['start']: row for row in indexed}
+        self.index = strict_dict_comp(((row['start']), (row)) for row in (indexed))
         if len(self.index) != len(indexed):
             raise ValueError('duplicate unwind start')
         self.cies, fdes = eh_frame_records(data, self.secs)
