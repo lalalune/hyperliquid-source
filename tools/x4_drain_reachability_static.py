@@ -899,6 +899,12 @@ def frame_lines(data):
 
 
 def manifest_lines():
+    _expected_manifest = {'README.md', 'records.json', 'frames.txt'} | {f'{role}.objdump.txt' for role in EXPORTED}
+    _unexpected_manifest = sorted(p.name for p in OUT.iterdir()
+                                  if p.name not in _expected_manifest | {'MANIFEST.sha256'}
+                                  or p.is_symlink() or not p.is_file())
+    if _unexpected_manifest:
+        raise ValueError('unexpected packet file(s) would be attested by MANIFEST.sha256: %r' % _unexpected_manifest)
     names = sorted(p.name for p in OUT.iterdir()
                    if p.is_file() and p.name != 'MANIFEST.sha256')
     lines = []
