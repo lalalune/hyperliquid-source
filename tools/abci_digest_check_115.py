@@ -97,7 +97,7 @@ STRINGS = {
 
 
 def lea_refs(data, target):
-    if type(data) is not bytes or type(target) is not int:
+    if type(data) is not bytes or type(target) is not int or not 0 <= target < (1 << 64):
         raise ValueError('lea census requires exact bytes data and int target')
     base, code = text(data)
     out = []
