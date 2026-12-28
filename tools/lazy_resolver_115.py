@@ -219,7 +219,17 @@ def chain_depth_to_winner(chain, head):
     before a null link."""
     depth = 0
     node = head
+    seen = set()
     while node is not None:
+        try:
+            key = (type(node), node)
+            hash(key)
+        except TypeError:
+            key = None
+        if key is not None:
+            if key in seen:
+                raise ValueError("cycle in resolver chain")
+            seen.add(key)
         if _field(_node(chain, node), "slot24") is not None:
             return depth
         node = _field(_node(chain, node), "next")
