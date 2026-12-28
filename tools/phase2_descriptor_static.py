@@ -61,6 +61,17 @@ descriptor record's contents, the collect call, or its result.
 
 No captured code was executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -517,7 +528,7 @@ def direct_call_census(data):
     targets = {COLLECT: 'descriptor_stream_collect',
                BIND: 'descriptor_record_bind',
                0x156f680: 'descriptor_map_insert'}
-    found = {role: [] for role in targets.values()}
+    found = strict_dict_comp(((role), ([])) for role in (targets.values()))
     index = body.find(b'\xe8')
     while index != -1:
         if index + 5 <= len(body):
@@ -528,7 +539,7 @@ def direct_call_census(data):
         index = body.find(b'\xe8', index + 1)
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
-    ends = {f['start']: f['end'] for f in fs}
+    ends = strict_dict_comp(((f['start']), (f['end'])) for f in (fs))
 
     def containing(site):
         i = bisect.bisect_right(starts, site) - 1
@@ -568,8 +579,7 @@ def consumer_trace(data):
             'words the second record then copies.'),
         'descriptor_record': {
             'stack_base': 'rsp+0x20', 'consumed_bytes': '0x38',
-            'written_fields': {hex(k): hex(v) for k, v
-                               in descriptor_record_fields().items()},
+            'written_fields': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (descriptor_record_fields().items())),
             'unwritten_offset': '0x28',
             'format_string': {'va': hex(FORMAT_STRING),
                               'bytes': len(FORMAT_STRING_BYTES),
@@ -695,7 +705,7 @@ def analyze(data):
              'bind': bind_trace(data),
              'direct_calls': direct_call_census(data)}
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
