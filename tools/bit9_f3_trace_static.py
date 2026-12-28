@@ -65,6 +65,17 @@ private byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -505,7 +516,7 @@ def trace_f3_instance(data, secs, insns, fde):
     # Main loop: the backward conditional jump whose target is the
     # vector load (the scalar tail's backward jump targets a byte
     # load; only the main loop's head is a movdqu).
-    by_va = {i.va: i for i in insns}
+    by_va = strict_dict_comp(((i.va), (i)) for i in (insns))
     loops = []
     for insn in insns:
         if insn.mnemonic.startswith("j") and insn.mnemonic != "jmp":
@@ -958,7 +969,7 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
                     f"direct transfer candidate {va:#x} is in no FDE")
             if fde not in dis_cache:
                 _t, dinsns = disassemble(snapshot, fde[0], fde[1])
-                dis_cache[fde] = {i.va: i for i in dinsns}
+                dis_cache[fde] = strict_dict_comp(((i.va), (i)) for i in (dinsns))
             insn = dis_cache[fde].get(va)
             if insn is None or insn.mnemonic != kind:
                 continue        # byte hit inside another instruction
@@ -1137,7 +1148,7 @@ def analyse(data):
                 continue
             ctext, cinsns = disassemble(snapshot, clo, chi)
             blocks, _edges = build_blocks(cinsns, (clo, chi))
-            block_by_start = {b[0].va: b for b in blocks}
+            block_by_start = strict_dict_comp(((b[0].va), (b)) for b in (blocks))
             involved.append((clo, chi))
             downstream_out.append(
                 consumer_downstream(crow["range"], cinsns))
