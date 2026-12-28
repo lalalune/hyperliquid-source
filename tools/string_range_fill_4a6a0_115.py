@@ -105,14 +105,23 @@ class StringObject:
 
     @property
     def data(self):
-        return bytes(_field(self, "buffer")[
-            :_qword("size", _field(self, "size"))])
+        buffer = _field(self, "buffer")
+        size = _qword("size", _field(self, "size"))
+        # The buffer holds the data plus its terminating NUL,
+        # so size must leave terminator room: slicing past the
+        # buffer end silently truncated the string instead of
+        # refusing the malformed spelling.
+        if size >= len(buffer):
+            raise ValueError("string size exceeds its buffer")
+        return bytes(buffer[:size])
 
     @property
     def terminator(self):
         size = _qword("size", _field(self, "size"))
         buffer = _field(self, "buffer")
-        return buffer[size] if size < len(buffer) else None
+        if size >= len(buffer):
+            raise ValueError("string size exceeds its buffer")
+        return buffer[size]
 
 
 def fresh_string():
