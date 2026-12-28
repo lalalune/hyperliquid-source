@@ -34,6 +34,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, frame, read_va, relative_relocations, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -168,11 +193,11 @@ def bind(data, fdes):
     for va, start in ((0x5a080b9, STEP_A), (0x5a08919, STEP_B), (0x5485b2b, STATE_A)):
         if frame(fdes, va) != start:
             raise ValueError(f'enclosing function of {va:#x} changed')
-    inserts = {hex(f): [hex(v) for v in direct_calls(data, f)] for f in (L1_MAP_INSERT, DIGEST_MAP_INSERT)}
-    if inserts != {hex(L1_MAP_INSERT): ['0x5a08267', '0x5a08ac7'],
-                   hex(DIGEST_MAP_INSERT): ['0x5a07fe5', '0x5a08845']}:
+    inserts = {_hex_strict(f): [_hex_strict(v) for v in direct_calls(data, f)] for f in (L1_MAP_INSERT, DIGEST_MAP_INSERT)}
+    if inserts != {_hex_strict(L1_MAP_INSERT): ['0x5a08267', '0x5a08ac7'],
+                   _hex_strict(DIGEST_MAP_INSERT): ['0x5a07fe5', '0x5a08845']}:
         raise ValueError('map insert census changed')
-    if [hex(v) for v in direct_calls(data, STATE_A)] != ['0x5a0801e']:
+    if [_hex_strict(v) for v in direct_calls(data, STATE_A)] != ['0x5a0801e']:
         raise ValueError('0x5485a60 call census changed')
     others = []
     for site, (start, kind) in OTHER_SITES.items():
@@ -182,8 +207,8 @@ def bind(data, fdes):
         loads = rip_loads(data, fdes, start, target)
         if not loads:
             raise ValueError(f'{kind} evidence missing in {start:#x}')
-        others.append({'site': hex(site), 'function': hex(start), 'evidence': kind,
-                       'loads': [hex(v) for v in loads],
+        others.append({'site': _hex_strict(site), 'function': _hex_strict(start), 'evidence': kind,
+                       'loads': [_hex_strict(v) for v in loads],
                        'stopped': 'networking boundary' if kind == 'gossip' else 'not traced'})
     return {
         'target': RELATIVE,
@@ -197,15 +222,15 @@ def bind(data, fdes):
         },
         'bytes': {
             'A': '%s -> 0x4e49960 (edx=1) -> 0x4e35e90 -> 0x4e4af80 -> %s, config 0x01000400'
-                 % (hex(STATE_A), hex(SERIALISE_A)),
-            'B': '%s -> ... -> 0x4e4b3f0 -> %s, config 0x01000400' % (hex(STATE_B), hex(SERIALISE_B)),
+                 % (_hex_strict(STATE_A), _hex_strict(SERIALISE_A)),
+            'B': '%s -> ... -> 0x4e4b3f0 -> %s, config 0x01000400' % (_hex_strict(STATE_B), _hex_strict(SERIALISE_B)),
             'passed': 'returned 0x38-byte result +0x8 (ptr) and +0x10 (len)',
             'path': "0x5942870 with 'abci_state' (slot 0x64aa220 -> 0x929ae3)",
         },
         'record': '{ptr, len, &digest (rsp+0x80, from digest step output rsp+0x130), &height (rsp+0x40)}, edx = 1',
         'after': {
-            'l1_map_insert': hex(L1_MAP_INSERT) + '(engine value +0x3e0, height, &l1); trims at 0x33',
-            'digest_map_insert': hex(DIGEST_MAP_INSERT) + '(engine value +0x400, height, &digest); trims at 0x33',
+            'l1_map_insert': _hex_strict(L1_MAP_INSERT) + '(engine value +0x3e0, height, &l1); trims at 0x33',
+            'digest_map_insert': _hex_strict(DIGEST_MAP_INSERT) + '(engine value +0x400, height, &digest); trims at 0x33',
             'direct_calls': inserts,
         },
         'other_sites': others,
@@ -296,7 +321,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print(f"other_sites={len(result['other_sites'])} l1_inserts={len(result['after']['direct_calls'][hex(L1_MAP_INSERT)])}")
+    print(f"other_sites={len(result['other_sites'])} l1_inserts={len(result['after']['direct_calls'][_hex_strict(L1_MAP_INSERT)])}")
     return 0
 
 
