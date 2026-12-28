@@ -58,6 +58,17 @@ guard through slot 0x64df4c0 (body 0x1680cab, bound to the string
 both loops and calls nothing per record, so its frame needed no
 personality and carries no LSDA.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import os
@@ -475,7 +486,7 @@ def analyze(data):
     relocations = _relocations(secs, data)
     dynsym = _dynsym_names(secs, data)
     _cies, fde_list = eh_frame_records(data)
-    fdes = {(f['start'], f['end']): f for f in fde_list}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fde_list))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
@@ -649,11 +660,8 @@ def analyze(data):
                       hex(INSERT_LSDA_ENTRIES[1][0] +
                           INSERT_LSDA_ENTRIES[1][1])],
             'landing_pad': hex(INSERT_LSDA_ENTRIES[1][2])},
-        'failure_branches': {hex(k): hex(v)
-                             for k, v in sorted(branches.items())},
-        'grow_slot_calls': {hex(site): {'slot': hex(slot), 'name': name}
-                            for site, (slot, name) in
-                            sorted(GROW_SLOT_CALLS.items())},
+        'failure_branches': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (sorted(branches.items()))),
+        'grow_slot_calls': strict_dict_comp(((hex(site)), ({'slot': hex(slot), 'name': name})) for site, (slot, name) in (sorted(GROW_SLOT_CALLS.items()))),
         'null_branch': hex(NULL_BRANCH),
         'path_split': hex(PATH_SPLIT),
         'direct_call_census': census,
