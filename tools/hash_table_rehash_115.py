@@ -203,7 +203,11 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # second value -- or crash mid-loop, after the detach and
         # earlier splices have already rewired the chain this
         # pre-validation exists to protect.
-        hash_code = cur.hash_code
+        try:
+            hash_code = cur.hash_code
+            nxt = cur.next
+        except AttributeError:
+            raise ValueError('node is missing a modelled field') from None
         if type(hash_code) is not int:
             # Exact int only: the hash is a plain qword (node+0x20),
             # but an int subclass masks through its own __and__, so
@@ -212,7 +216,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
             raise ValueError(
                 "hash code is not an integer qword")
         nodes.append((cur, hash_code & MASK64))
-        cur = cur.next
+        cur = nxt
 
     # Detach the old list (this+0x10 = 0) and walk it in order.
     table.head = None
