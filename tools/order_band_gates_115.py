@@ -371,6 +371,9 @@ def decode(read, va):
         if byte == 0xFF and kind == 4:
             return finish("jmpi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte in (0xAC, 0xAD) and not repne:
+        return finish("lods", w=1 if byte == 0xAC else width,
+                      cc=1 if rep else 0)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1098,6 +1101,19 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "lods":
+            while True:
+                if row.cc and not self.regs[RCX]:
+                    break
+                value = self.memory.read(self.regs[RSI] & MASK[8], width)
+                self.put(("r", RAX), width, value)
+                step = -width if getattr(self, "df", False) else width
+                self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                if not row.cc:
+                    break
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                if not self.regs[RCX]:
+                    break
         else:
             self.step_vector(row, op)
         return row.next
