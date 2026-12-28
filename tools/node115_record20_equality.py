@@ -10,6 +10,26 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -50,7 +70,7 @@ CALLER_INSTRUCTIONS = [
 def decode_caller_context(data):
     rows, pos, start = [], 0, 0x4e09505
     for encoded, instruction in CALLER_INSTRUCTIONS:
-        expected = bytes.fromhex(encoded)
+        expected = _fromhex_strict(encoded)
         actual = bytes(data[pos:pos + len(expected)])
         demand(actual == expected, 'caller context instruction changed at %#x' % (start + pos))
         row = {'va': hex(start + pos), 'bytes': actual.hex(), 'instruction': instruction}
@@ -79,7 +99,7 @@ def decode_body(body):
     rows = []
     pos = 0
     for encoded, text in INSTRUCTIONS:
-        expected = bytes.fromhex(encoded)
+        expected = _fromhex_strict(encoded)
         actual = bytes(body[pos:pos + len(expected)])
         demand(actual == expected, 'instruction encoding changed at %#x' % (START + pos))
         va = START + pos
@@ -199,7 +219,7 @@ def readme(r):
 
 ## Evidence and interpretation
 
-ELF virtual-address window `{w['start']}..{w['end']}` is {w['size']} bytes at file offset `{w['file_offset']}`, body SHA-256 `{w['sha256']}`. Its actual FDE at `{w['fde']}` references CIE `{w['cie']}` (`zR`, PC-relative signed 4-byte encoding), with no LSDA. The {len(bytes.fromhex(w['padding_bytes']))} bytes from `{w['padding_start']}` to `{w['padding_end']}` are `cc` padding; they are outside the FDE. FDE and terminating control flow support this local extent; FDE alone does not prove a source-level boundary. The full {len(r['instructions'])}-instruction byte walk, branch destinations and original FDE bytes are in `records.json`.
+ELF virtual-address window `{w['start']}..{w['end']}` is {w['size']} bytes at file offset `{w['file_offset']}`, body SHA-256 `{w['sha256']}`. Its actual FDE at `{w['fde']}` references CIE `{w['cie']}` (`zR`, PC-relative signed 4-byte encoding), with no LSDA. The {len(_fromhex_strict(w['padding_bytes']))} bytes from `{w['padding_start']}` to `{w['padding_end']}` are `cc` padding; they are outside the FDE. FDE and terminating control flow support this local extent; FDE alone does not prove a source-level boundary. The full {len(r['instructions'])}-instruction byte walk, branch destinations and original FDE bytes are in `records.json`.
 
 RDI and RSI address the records; RDX is the count. The zero test branches to `mov al,1; ret`. For each nonempty record, two unaligned 16-byte loads and `pcmpeqb` compare offsets 0..15. The two `movd` instructions load offsets 16..19 and zero their upper 12 SIMD bytes; a second `pcmpeqb` therefore produces equal upper lanes and compares the final four in its low lanes. AND combines those lanes with the first comparison, and `pmovmskb` equals `0xffff` iff all 20 bytes match. The register decrement and carry track remaining records; a mismatch returns immediately, while matching records advance both pointers by 20. The final matched record returns one. This is a static all-input argument, not a captured execution or an assertion about the rest of RAX.
 
