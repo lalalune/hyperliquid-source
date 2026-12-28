@@ -38,6 +38,17 @@ offset is resolved through the section table (``.rodata`` identity,
 ``.text`` delta ``0x1000``, ``.data.rel.ro`` delta ``0x2000``).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -2323,7 +2334,7 @@ def _census(data, secs, ordered, decoded, targets):
             return ordered[i]['start']
         return None
 
-    out = {name: {'e8': {}, 'e9': []} for name in targets.values()}
+    out = strict_dict_comp(((name), ({'e8': {}, 'e9': []})) for name in (targets.values()))
     for i in range(len(tbody) - 5):
         opcode = tbody[i]
         if opcode not in (0xE8, 0xE9):
@@ -2402,8 +2413,7 @@ def analyze(data):
     census = _census(data, secs, ordered, decoded, targets)
     for nm, want in EXPECTED['censuses'].items():
         got = census[nm]
-        got_e8 = {_hx(s): (h if isinstance(h, str) else _hx(h))
-                  for s, h in got['e8'].items()}
+        got_e8 = strict_dict_comp(((_hx(s)), (h if isinstance(h, str) else _hx(h))) for s, h in (got['e8'].items()))
         if got_e8 != want['e8'] or got['e9'] != []:
             raise AssertionError(
                 f'caller census drift for {nm}: {got_e8} / {got["e9"]}')
