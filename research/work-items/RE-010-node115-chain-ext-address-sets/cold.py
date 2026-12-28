@@ -145,4 +145,4 @@ def replay():
 
 if __name__ == '__main__':
     for name, data in replay().items():
-        require((HERE/name).read_text() == data, name)
+        require((HERE/name).read_text(encoding="utf-8") == data, name)
