@@ -62,13 +62,20 @@ def _pinned_identity(name, expected):
 
 def _phase_b(counter, ops, slot_c8, waiter_byte):
     """Run phase B; return (counter, exit, ops)."""
+    # Byte reads are inlined locally: a rebound module-level
+    # _byte helper must not turn the waiter byte (or, in
+    # refresh, a selector flag) into a foreign value.
+    def byte(value, name):
+        if type(value) is not int:
+            raise ValueError("%s must be an integer" % name)
+        return value & 0xFF
     _pinned_identity("KNOWN_HANDLER", 0x5D48960)
     if _qword(slot_c8, "slot_c8") != KNOWN_HANDLER:
         # Direct-call arm: the waiter byte is never read.
         ops.append(("handler", "direct_call"))
         return counter, "handler_call", ops
     # waiter_byte is the byte at waiter + 0x20, read only here.
-    if _byte(waiter_byte, "waiter_byte") <= 2:
+    if byte(waiter_byte, "waiter_byte") <= 2:
         return counter, "return", ops
     ops.append(("handler", "tail_dispatch"))
     return counter, "tail_dispatch", ops
@@ -77,9 +84,13 @@ def _phase_b(counter, ops, slot_c8, waiter_byte):
 def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
             slot98=KNOWN_PRODUCER, slot_c8=KNOWN_HANDLER, waiter_byte=0):
     """Run the 0x5d50030 behaviour; return (counter, exit, ops)."""
+    def byte(value, name):
+        if type(value) is not int:
+            raise ValueError("%s must be an integer" % name)
+        return value & 0xFF
     ops = []
     if counter is None:
-        flag21 = _byte(flag21, "flag21")
+        flag21 = byte(flag21, "flag21")
         # Null-counter path: phase A skipped; slot 0x98 still called
         # when flag21 is set, but its adjusted result is unconsumed.
         if flag21 == 0:
@@ -93,7 +104,7 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
         ops.append(("producer_null_path", adjusted, "computed_unconsumed"))
         return _phase_b(None, ops, slot_c8, waiter_byte)
     # Phase A.
-    flag20 = _byte(flag20, "flag20")
+    flag20 = byte(flag20, "flag20")
     _pinned_identity("KNOWN_PRODUCER", 0x5D4D490)
     if _qword(slot98, "slot98") == KNOWN_PRODUCER:
         ops.append(("producer", "delegate"))
@@ -101,12 +112,12 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
         ops.append(("producer", "direct"))
     result = _exact(producer_value, "producer_value")
     if flag20 == 0:
-        flag21 = _byte(flag21, "flag21")
+        flag21 = byte(flag21, "flag21")
         result += _exact(counter, "counter")
     counter = (result - _exact(sub38, "sub38")) & MASK
-    flag22 = _byte(flag22, "flag22")
+    flag22 = byte(flag22, "flag22")
     if flag20 != 0:
-        flag21 = _byte(flag21, "flag21")
+        flag21 = byte(flag21, "flag21")
     # The stores at 0x5d50089 and 0x5d50101 both precede the optional
     # second store at 0x5d50092, including when sub28 is zero.
     ops.append(("store", counter))
