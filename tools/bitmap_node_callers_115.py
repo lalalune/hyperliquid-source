@@ -15,6 +15,17 @@ Node layout (0x48 bytes):
     +0x40                   trailing u16 tag (u16)
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 MOD = 0x7FFFFFFF
 SEED_MULT = 0x41A7
 DESCRIPTOR_LOW = 4
@@ -89,7 +100,7 @@ def shift_for_count(count):
     count = _qword(count, "count")
     if count < 2:
         return 0
-    return (count >> 1).bit_length()
+    return strict_bit_length((count >> 1))
 
 
 def bitmap_words(adjusted_size, shift):
