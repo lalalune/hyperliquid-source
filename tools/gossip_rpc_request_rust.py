@@ -7,7 +7,12 @@ C=ROOT/'src/node115-gossip-rpc-request'
 D=ROOT/'research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a'
 import gossip_rpc_request as oracle
 
-def digest(raw): return hashlib.sha256(raw).hexdigest()
+def digest(raw):
+    # Only exact bytes/bytearray spell the hashed artifact: a str or
+    # int crashed raw with TypeError inside hashlib instead of refusing.
+    if type(raw) not in (bytes, bytearray):
+        raise ValueError('digest requires exact bytes/bytearray')
+    return hashlib.sha256(raw).hexdigest()
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--rustc',required=True,type=Path);p.add_argument('--linker',type=Path)
