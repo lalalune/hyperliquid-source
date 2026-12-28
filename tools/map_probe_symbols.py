@@ -327,7 +327,9 @@ class _Reader:
         if kind == "B":
             self.backref()
             return
-        self.type()
+        if kind not in _BASIC_TYPES:
+            self.fail("expected a basic const type")
+        self.copy(self.pos + 1)
         start = self.pos
         if self.peek() == "n":
             self.pos += 1
