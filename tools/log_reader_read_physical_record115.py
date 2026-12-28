@@ -637,6 +637,11 @@ def _build_header(type_byte, length, payload, log_num=None, crc_ok=True,
     """Build a header+payload buffer. CRC bytes are computed with the
     real CRC32C when crc_ok; `corrupt` flips one stored-CRC bit, one
     payload byte, or the type byte after the CRC is computed."""
+    if corrupt not in (None, "stored_bit0", "stored_top",
+                       "payload_byte", "type_byte"):
+        raise ValueError('unknown corrupt tag %r' % (corrupt,))
+    if corrupt == "payload_byte" and not payload:
+        raise ValueError('payload_byte corruption needs a payload')
     recyclable = 5 <= type_byte <= 8
     header_size = K_REC_HEADER_SIZE if recyclable else K_HEADER_SIZE
     body = bytes([type_byte]) + (struct.pack("<I", log_num)
