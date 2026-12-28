@@ -21,6 +21,17 @@ Continues #6164 (tce handler) and #6206 (per-key action 0x5582180). This tool bi
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -171,8 +182,7 @@ def bind(data, fdes):
 
     # Caller pairs are exact lists, not tuples: render() below
     # refuses tuple spellings, and the packet JSON is unchanged.
-    callers = {hex(t): sorted({(hex(c), hex(frame(c))) for c in direct_calls(data, t)})
-               for t in CALLEES}
+    callers = strict_dict_comp(((hex(t)), (sorted({(hex(c), hex(frame(c))) for c in direct_calls(data, t)}))) for t in (CALLEES))
     callers = {t: [list(pair) for pair in pairs] for t, pairs in callers.items()}
     return {
         'target': RELATIVE,
