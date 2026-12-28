@@ -1139,7 +1139,7 @@ def render(result):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.split("\n", 1)[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     parser.add_argument("--vectors", type=int, default=9000)
     parser.add_argument("--no-mutants", action="store_true")
