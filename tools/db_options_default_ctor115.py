@@ -623,6 +623,7 @@ def construct_db_options(host_id=DEFAULT_HOST_ID, env_id=0, fail_alloc=False):
         err = LogicError(LOGIC_ERROR_MSG)
         err.destroyed = list(COLD_DESTROYED)
         raise err
+    host_id = host_id.split(b'\x00', 1)[0]
     if len(host_id) > 15 and fail_alloc:
         err = BadAlloc("basic_string::_M_create")
         err.destroyed = list(COLD_DESTROYED)
