@@ -37,6 +37,16 @@ def run_imul(mod, source):
     return machine
 
 
+def run(mod, code, setup):
+    machine = mod.Machine(None)
+    setup(machine)
+    machine.sf = machine.zf = machine.af = machine.pf = True
+    machine.cf = machine.of = True
+    row = mod.decode(lambda va, n: code.ljust(16, b"\x90")[:n], 0x1000)
+    machine.step(row)
+    return machine
+
+
 class ImulUndefFlags(unittest.TestCase):
     def test_undefined_flags_poisoned_both(self):
         for mod in MODULES:
@@ -76,6 +86,25 @@ class ImulUndefFlags(unittest.TestCase):
             m = run_imul(mod, 3)
             self.assertFalse(m.condition(2), mod.__name__)
             self.assertFalse(m.condition(0), mod.__name__)
+
+
+    def test_div_all_flags_poisoned_both(self):
+        for mod in MODULES:
+            for code in ("48f7f3",):  # div rbx (idiv shares the poison branch)
+                def setup(m):
+                    m.regs[mod.RAX] = 100
+                    m.regs[mod.RDX] = 0
+                    m.regs[mod.RBX] = 7
+                m = run(mod, bytes.fromhex(code), setup)
+                self.assertEqual(m.regs[mod.RAX], 14, (mod.__name__, code))
+                self.assertEqual(m.regs[mod.RDX], 2, (mod.__name__, code))
+                for flag in ("cf", "of", "sf", "zf", "af", "pf"):
+                    self.assertIsNone(getattr(m, flag),
+                                      (mod.__name__, code, flag))
+                for cc in (0, 2, 4, 6, 8, 10, 12, 14):
+                    with self.assertRaises(mod.Halt,
+                                           msg="%s %s cc=%d" % (mod.__name__, code, cc)):
+                        m.condition(cc)
 
 
 if __name__ == "__main__":

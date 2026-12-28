@@ -814,6 +814,12 @@ class Machine:
                 # previous instruction's values for a later
                 # je/js/jl/setcc/cmov to read as if defined.
                 self.sf = self.zf = self.af = None
+            elif op in ("div", "idiv"):
+                # DIV/IDIV leave CF, OF, SF, ZF, AF and PF all
+                # undefined (Intel SDM); poison every flag so a
+                # later je/js/jo/jb/setcc/cmov halts instead of
+                # reading the previous instruction's stale values.
+                self.cf = self.of = self.sf = self.zf = self.af = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
