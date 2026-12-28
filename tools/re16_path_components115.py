@@ -226,6 +226,7 @@ def setup(m, image, path, front, back, root, junk, with_out):
     comp = bytearray(COMP_SIZE)
     base.put(comp, 0, 8, PATH_AT + PRE)
     base.put(comp, 8, 8, len(path))
+    if len(junk) != 40: raise ValueError('strict-slice-assign: value must be exactly 40 bytes')
     comp[0x10:0x38] = junk
     comp[0x38], comp[0x39], comp[0x3a] = front, back, root
     comp[0x3b:] = b"\x77" * (COMP_SIZE - 0x3b)
@@ -381,6 +382,7 @@ def same_comp(cbuf, path, front, back, root, junk, n):
     exp = bytearray(COMP_SIZE)
     base.put(exp, 0, 8, PATH_AT + PRE)
     base.put(exp, 8, 8, n)
+    if len(junk) != 40: raise ValueError('strict-slice-assign: value must be exactly 40 bytes')
     exp[0x10:0x38] = junk
     exp[0x38], exp[0x39], exp[0x3a] = front, back, root
     return None
