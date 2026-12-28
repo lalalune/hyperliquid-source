@@ -25,6 +25,17 @@ the ELF file, runs the real machine code with the repository's concrete x86-64 e
 here with lock, por, movmskps, not, div and the signed condition codes), and compares every case
 with one pure-Python model.  The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -444,7 +455,7 @@ class Run:
         m, ev, kind = self.run(c)
         rd = lambda base_, off, n: m.load(base_ + off, n)
         st = dict(gas=rd(FRAME, 0x188, 8), f190=rd(FRAME, 0x190, 8), f198=rd(FRAME, 0x198, 8))
-        cells = {n: rd(ARC[i], 0, 8) if c["arc"][i] else None for i, n in enumerate(("a1", "a2", "g"))}
+        cells = strict_dict_comp(((n), (rd(ARC[i], 0, 8) if c["arc"][i] else None)) for i, n in (enumerate(("a1", "a2", "g"))))
         out = {"b0": None, "err": None, "w8": None, "hash": None, "flag": None}
         buf = bytes(m.load(OUT + j, 1) for j in range(0x38))
         if kind == "ok":
