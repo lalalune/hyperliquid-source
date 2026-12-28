@@ -75,11 +75,11 @@ def build(control=False):
     args += ['-Clto=thin', '-Clinker=true', '-Csave-temps', '-Cllvm-args=-inline-cold-callsite-threshold=60']
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         folder = Path(tmp)
-        source = (HERE/'wrapper.rs').read_text()
+        source = (HERE/'wrapper.rs').read_text(encoding="utf-8")
         if control:
             source = source.replace('retain(move ||', 'let extra = Arc::clone(&limit); retain(move ||')
             source = source.replace('&data, &limit, &methods', '&data, &limit, &methods, &extra')
-        (folder/'wrapper.rs').write_text(source)
+        (folder/'wrapper.rs').write_text(source, encoding="utf-8")
         (folder/'support.rs').write_bytes((HERE/'support.rs').read_bytes())
         subprocess.run([*base, '--crate-type=rlib', 'support.rs'], cwd=folder, check=True)
         subprocess.run([*args, 'wrapper.rs'], cwd=folder, check=True)
