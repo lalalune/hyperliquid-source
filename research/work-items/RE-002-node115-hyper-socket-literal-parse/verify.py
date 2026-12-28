@@ -45,7 +45,7 @@ print("node #115", TARGET_SHA)
 
 
 def compare_catalogued(address, expected_end):
-    catalog = json.loads(Path("research/byte-windows.json").read_text())
+    catalog = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
     entry, = [item for item in catalog["windows"] if item["start"] == address]
     assert entry["end"] == expected_end
     source = entry["source"]
@@ -55,7 +55,7 @@ def compare_catalogued(address, expected_end):
     assert sha256(actual).hexdigest() == entry["target_body_sha256"]
     fields = []
     if entry["relocations"] is not None:
-        fields = json.loads(Path(entry["relocations"]["path"]).read_text())
+        fields = json.loads(Path(entry["relocations"]["path"]).read_text(encoding="utf-8"))
         for item in entry["relocations"]["pointer"]:
             fields = fields[item]
     masked = {i for row in fields for i in range(row["offset"], row["offset"] + row["width"])}
