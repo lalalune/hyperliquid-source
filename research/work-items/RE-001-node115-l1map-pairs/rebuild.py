@@ -27,7 +27,7 @@ use std::{hint::black_box, collections::{BTreeMap, VecDeque}};
 def build(out):
     # Use the two historical sets of layout carriers verbatim. Force queue
     # growth in the shared crate before instantiating the entry methods.
-    a, b = W5.read_text(), W20.read_text()
+    a, b = W5.read_text(encoding="utf-8"), W20.read_text(encoding="utf-8")
     keys = re.findall(r"^inst!\(\w+, (.+)\);", a, re.M) + re.findall(r"^// \((.+)\)", b, re.M)
     require(len(keys) == 59, "carrier list")
     owner = HEADER + f'#[path="{L1}"] pub mod l1;\npub use l1::L1Map;\n'
@@ -45,8 +45,8 @@ use owner::*;
         if "NonZeroU64" not in kv:
             probe += f"    black_box(l1::Entry::<{kv}>::or_default as *const ());\n"
     out.mkdir(exist_ok=True, parents=True)
-    (out / "owner.rs").write_text(owner + "}\n")
-    (out / "probe.rs").write_text(probe + "}\n")
+    (out / "owner.rs").write_text(owner + "}\n", encoding="utf-8")
+    (out / "probe.rs").write_text(probe + "}\n", encoding="utf-8")
     subprocess.run(["cargo", "+1.95.0", "build", "--manifest-path", NAME["HERE"] / "Cargo.toml",
                     "--locked", "--offline", "--release", "--target-dir", out, "-p", "tikv-jemallocator"],
                    cwd=ROOT, check=True)
@@ -327,7 +327,7 @@ def run(out):
                   helpers_sha256=sha(code), entries=methods, records=list(callees.values()), rejected=rejected)
     for path, raw in zip(ARCHIVES, (independent, searched, sources, code), strict=True):
         (out / path).write_bytes(raw)
-    (out / "linked-comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+    (out / "linked-comparison.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
 
