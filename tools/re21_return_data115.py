@@ -629,7 +629,7 @@ def source_row(data, sec, name, site, descriptor, rel):
 
 def write_tsv(path, header, rows):
     with path.open('w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f,delimiter='\t',lineterminator='\n')
+        w = csv.writer(f,delimiter='\t',lineterminator='\n', quoting=csv.QUOTE_NONE)
         w.writerow(header)
         w.writerows(rows)
 
