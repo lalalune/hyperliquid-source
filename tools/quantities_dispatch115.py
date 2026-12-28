@@ -7,6 +7,17 @@ Part 3 rebuilds the dispatcher as a pure Python model and compares it with the i
     python3 tools/quantities_dispatch115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -62,7 +73,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -101,7 +112,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -892,7 +903,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2241,7 +2252,7 @@ def generate(targets):
         arm = rng.choice((0, 0, 3, 4, 4, 4, 6))
         bits = rng.choice((8, 14, 20, 28, 33, 48, 64))
         word = rng.getrandbits(bits)
-        script = {name: rng.random() < 0.75 for name in "ABCDGHZ"}
+        script = strict_dict_comp(((name), (rng.random() < 0.75)) for name in ("ABCDGHZ"))
         if arm == 0:
             add(0, SENT + 13, inp={8: rng.choice((0, 3)), 0x18: rng.choice((rng.randrange(0, 130), rng.randrange(95, 106)))}, s_flag=rng.getrandbits(1),
                 b_value=rng.choice((word, rng.randrange(9990, 10010), 0x5F45A5F + rng.randrange(-2, 3))), script=script, w_ok=rng.random() < 0.8)
@@ -2329,7 +2340,7 @@ MUTANTS = [
 
 def patch_map(row):
     va, old, new = row[0], bytes.fromhex(row[1]), bytes.fromhex(row[2])
-    return {va + i: b for i, b in enumerate(new) if old[i] != b}
+    return strict_dict_comp(((va + i), (b)) for i, b in (enumerate(new)) if (old[i] != b))
 
 
 def verify_mutants(image):
@@ -2547,7 +2558,7 @@ def write_out(out, image):
     insn = len(rows)
     executed = sum(1 for row in rows if row.va in result["seen"])
     measure = {"cases": result["cases"], "negative_controls": len(MUTANTS), "negative_detected": detected, "equivalent": len(result["undetected"]),
-               "per_arm": {str(k): v for k, v in sorted(result["per_arm"].items(), key=lambda kv: str(kv[0]))}, "outcomes": dict(sorted(result["kinds"].items())),
+               "per_arm": strict_dict_comp(((str(k)), (v)) for k, v in (sorted(result["per_arm"].items(), key=lambda kv: str(kv[0])))), "outcomes": dict(sorted(result["kinds"].items())),
                "instructions_total": insn, "instructions_executed": executed, "cases_sha256": result["digest"],
                "jump_table_entries_near_dispatcher": len(targets)}
     put("measure.json", json.dumps(measure, indent=1, sort_keys=True) + "\n")
