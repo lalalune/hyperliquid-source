@@ -30,7 +30,7 @@ for packet in ['RE-009-wal-fragment-reader-115','RE-009-checkpoint-flush-or-wal-
         assert sha(read_va(binary,lo,hi-lo))==row['sha256']
         ranges.append(row)
 # Revalidate linked public-dependency bytes; this is not a Rust identity claim.
-catalogue=json.loads(Path('research/byte-windows/dep-native-libraries-01.json').read_text())
+catalogue=json.loads(Path('research/byte-windows/dep-native-libraries-01.json').read_text(encoding="utf-8"))
 linked=[]
 for row in ranges:
     lo=int(row['start'],16); hi=int(row['end'],16)
@@ -47,20 +47,20 @@ for lo,hi in windows:
     for i in md.disasm(read_va(binary,lo,hi-lo),lo):
         raw.append(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}')
 for packet in ['RE-009-checkpoint-flush-or-wal-115']:
-    for line in (Path('research/work-items')/packet/'instructions.txt').read_text().splitlines():
+    for line in (Path('research/work-items')/packet/'instructions.txt').read_text(encoding="utf-8").splitlines():
         addr, h, asm=line.split('\t',2); b=bytes.fromhex(h)
         assert read_va(binary,int(addr[:-1],16),len(b))==b
         raw.append(f'{addr[:-1]}\t{b.hex()}\t{asm}')
 evidence='\n'.join(raw)+'\n'
-if (P/'instructions.tsv').exists(): assert (P/'instructions.tsv').read_text()==evidence
-source=(V/'db/log_reader.cc').read_text()
+if (P/'instructions.tsv').exists(): assert (P/'instructions.tsv').read_text(encoding="utf-8")==evidence
+source=(V/'db/log_reader.cc').read_text(encoding="utf-8")
 start=source.index('unsigned int Reader::ReadPhysicalRecord(')
 end=source.index('    buffer_.remove_prefix(header_size + length);',start)
 end+=len('    buffer_.remove_prefix(header_size + length);')
 prefix=source[start:end]
 # ReadMore is a no-more-input adapter; only the uncompressed physical prefix is used.
 reference=prefix+'\n    result->bytes = std::string_view(header + header_size, length);\n    return type;\n  }\n}\n'
-(W/'reference.cc').write_text((P/'reference.cc').read_text().replace('// INSERT_PUBLIC_PREFIX',reference))
+(W/'reference.cc').write_text((P/'reference.cc').read_text(encoding="utf-8").replace('// INSERT_PUBLIC_PREFIX',reference), encoding="utf-8")
 run(['g++','-std=c++17','-O2','-Wall','-Wextra','-I'+str(V),'-I'+str(V/'include'),str(W/'reference.cc'),'-o',str(W/'reference')],stderr=subprocess.STDOUT)
 run(['rustc','--edition=2024','-C','opt-level=2',str(P/'decoder.rs'),'-o',str(W/'decoder')],stderr=subprocess.STDOUT)
 # Independent Python fixture writer, cross-checked by the public parser and RFC CRC vector.
@@ -109,7 +109,7 @@ assert len(ref)==len(rust)==len(cases)
 assert ref==rust, [(cases[i][0],a,b) for i,(a,b) in enumerate(zip(ref,rust)) if a!=b][:5]
 # Baseline includes the real existing Rust source, unchanged, to demonstrate rejection.
 base=ROOT/'src/node115-db/src/rocks_db/wal_records.rs'
-(W/'baseline.rs').write_text('#[path='+json.dumps(str(base))+'] mod baseline;\nfn main(){let bytes: &[u8]=&'+repr(list(frame(5,1,b'checkpoint')))+'; assert_eq!(baseline::ordinary_wal_records(bytes), Err(baseline::WalError::UnsupportedRecordType(5))); println!("UnsupportedRecordType(5)");}\n')
+(W/'baseline.rs').write_text('#[path='+json.dumps(str(base))+'] mod baseline;\nfn main(){let bytes: &[u8]=&'+repr(list(frame(5,1,b'checkpoint')))+'; assert_eq!(baseline::ordinary_wal_records(bytes), Err(baseline::WalError::UnsupportedRecordType(5))); println!("UnsupportedRecordType(5)");}\n', encoding="utf-8")
 run(['rustc','--edition=2024',str(W/'baseline.rs'),'-o',str(W/'baseline')],stderr=subprocess.STDOUT)
 baseline=run([str(W/'baseline')]).strip()
 mutations={
@@ -118,29 +118,29 @@ mutations={
     'omit-log-from-crc': ('crc32c(&b[6..header+len])', 'crc32c(&b[6..7].iter().chain(b[header..header+len].iter()).copied().collect::<Vec<_>>())'),
 }
 mutant_results={}
-original=(P/'decoder.rs').read_text()
+original=(P/'decoder.rs').read_text(encoding="utf-8")
 for name,(before,after) in mutations.items():
     assert before in original
-    path=W/(name+'.rs'); path.write_text(original.replace(before,after))
+    path=W/(name+'.rs'); path.write_text(original.replace(before,after), encoding="utf-8")
     run(['rustc','--edition=2024','-C','opt-level=2',str(path),'-o',str(W/name)],stderr=subprocess.STDOUT)
     out=run([str(W/name)],input=stdin).splitlines()
     mismatches=sum(a!=b for a,b in zip(ref,out))
     assert len(out)==len(ref) and mismatches>0
     mutant_results[name]=mismatches
 case_rows='name\tcode\tconsumed\n'+''.join(f'{case[0]}\t{result.split()[0]}\t{result.split()[1]}\n' for case,result in zip(cases,ref))
-(W/'case-results.tsv').write_text(case_rows)
-if (P/'case-results.tsv').exists(): assert (P/'case-results.tsv').read_text()==case_rows
+(W/'case-results.tsv').write_text(case_rows, encoding="utf-8")
+if (P/'case-results.tsv').exists(): assert (P/'case-results.tsv').read_text(encoding="utf-8")==case_rows
 report={'target_sha256':sha(binary),'cases':len(cases),'matched':len(cases),'baseline':baseline,
         'ranges':ranges,'linked_dependency_windows':linked,'reference_prefix_sha256':sha(prefix.encode()),
         'source_sha256':{str(p.relative_to(ROOT) if p.is_absolute() else p):sha(p.read_bytes()) for p in [base,V/'db/log_reader.cc',V/'db/log_format.h',P/'decoder.rs',P/'reference.cc']},
         'tools':{'rustc':run(['rustc','--version']).strip(),'g++':run(['g++','--version']).splitlines()[0],'python':sys.version.split()[0],'capstone':capstone.__version__},
         'normalization_masks':[], 'mutant_mismatches':mutant_results,
         'input_stream_sha256':sha(stdin.encode()),'reference_output_sha256':sha(('\n'.join(ref)+'\n').encode()),'rust_output_sha256':sha(('\n'.join(rust)+'\n').encode()),'case_results_sha256':sha(case_rows.encode())}
-(W/'measurements.json').write_text(json.dumps(report,indent=2)+'\n')
-(W/'instructions.tsv').write_text(evidence)
-(W/'comparison.txt').write_text(f'cases={len(cases)} matches={len(cases)} mismatches=0\nbaseline={baseline}\nreference_prefix_sha256={sha(prefix.encode())}\n')
+(W/'measurements.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+(W/'instructions.tsv').write_text(evidence, encoding="utf-8")
+(W/'comparison.txt').write_text(f'cases={len(cases)} matches={len(cases)} mismatches=0\nbaseline={baseline}\nreference_prefix_sha256={sha(prefix.encode())}\n', encoding="utf-8")
 if (P/'measurements.json').exists():
-    saved=json.loads((P/'measurements.json').read_text())
+    saved=json.loads((P/'measurements.json').read_text(encoding="utf-8"))
     for key in ['target_sha256','cases','matched','baseline','ranges','linked_dependency_windows','reference_prefix_sha256','source_sha256','mutant_mismatches','input_stream_sha256','reference_output_sha256','rust_output_sha256','case_results_sha256']: assert report[key]==saved[key],key
-print((W/'comparison.txt').read_text(),end='')
+print((W/'comparison.txt').read_text(encoding="utf-8"),end='')
 print('mutant mismatches:',json.dumps(mutant_results,sort_keys=True))
