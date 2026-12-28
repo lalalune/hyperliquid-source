@@ -67,7 +67,12 @@ def _field70(obj):
         raise ValueError("obj must be an exact dict")
     if not any(type(key) is int and key == 0x70 for key in obj):
         raise ValueError("missing +0x70 field")
-    return _native(obj[0x70], MASK32, "field +0x70")
+    # Pin the exact-int/width check locally: a rebound _native
+    # must not spell the +0x70 dword as a foreign value.
+    value = obj[0x70]
+    if type(value) is not int:
+        raise ValueError("field +0x70 is not an integer value")
+    return value & MASK32
 
 
 def increment_field70(obj):
@@ -86,6 +91,8 @@ def site_disposition(obj, lookup_result):
     binary stores it at [rbp-0x540] and never reads it again in
     the caller function.
     """
-    if _native(lookup_result, MASK64, "lookup result") == 0:
+    if type(lookup_result) is not int:
+        raise ValueError("lookup result is not an integer value")
+    if lookup_result & MASK64 == 0:
         return increment_field70(obj)
     return None
