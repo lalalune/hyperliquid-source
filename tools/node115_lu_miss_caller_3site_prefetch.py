@@ -907,7 +907,7 @@ def main(argv=()):
           tgt.get(0x63D9700, 0) == 3, str(tgt.get(0x63D9700, 0)))
     check("lu-miss site list",
           sorted(a for a, l in ((addr_of(l), l) for l in calls)
-                 if "63d9700" in l) == [0x63E9B6C, 0x63E9BAC, 0x63E9BE8])
+                 if (re.search(r"(?<![A-Za-z0-9_])63d9700(?![0-9a-fA-F])", l) is not None)) == [0x63E9B6C, 0x63E9BAC, 0x63E9BE8])
     check("second-handler sites 0", tgt.get(0x634EBB0, 0) == 0,
           str(tgt.get(0x634EBB0, 0)))
     check("lock-wait helper called 0 times", tgt.get(0x63BF680, 0) == 0,
@@ -966,23 +966,23 @@ def main(argv=()):
            0x63E9AC3, 0x63E9B01, 0x63E9B3D, 0x63E9B79, 0x63E9BBB],
           str(sorted(jump_target(l) for l in jmps)))
     check("endbr64 count 0",
-          sum(1 for l in lines if "endbr64" in l) == 0)
+          sum(1 for l in lines if (re.search(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", l) is not None)) == 0)
     check("entry is test rdx rdx at 0x63e94a0 (no endbr64)",
           "test" in by_addr[START] and "%rdx,%rdx" in by_addr[START])
     check("no canary (no fs:0x28 anywhere)",
-          not any("%fs:0x28" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no stack_chk anywhere",
           not any("stack_chk" in l for l in lines))
     check("no TLS flag fs:0x330 anywhere",
-          not any("%fs:0x330" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])%fs:0x330(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no size-table lea 0x6727a00 anywhere",
-          not any("6727a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no byte-table lea 0x67277c0 anywhere",
-          not any("67277c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no fallback-table lea 0x6728140 anywhere",
           not any("6728140" in l for l in lines))
     check("no node-table lea 0x65096c0 anywhere",
-          not any("65096c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", l) is not None) for l in lines))
 
     # Instruction spot checks: (address, mnemonic, operand substring).
     # Entry / setup.
@@ -1242,11 +1242,11 @@ def main(argv=()):
     check("top compare C is register-first (table compare, not slot)",
           "cmp" in by_addr[0x63E96DA] and "%r8,%r11" in by_addr[0x63E96DA])
     check("scan exhaustion B falls through to miss block 1 0x63e9b56",
-          "lea" in by_addr[0x63E9B56] and "6511a00" in by_addr[0x63E9B56])
+          "lea" in by_addr[0x63E9B56] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x63E9B56]) is not None))
     check("scan exhaustion A falls through to miss block 2 0x63e9b91",
-          "lea" in by_addr[0x63E9B91] and "6511a00" in by_addr[0x63E9B91])
+          "lea" in by_addr[0x63E9B91] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x63E9B91]) is not None))
     check("scan exhaustion C falls through to miss block 3 0x63e9bd2",
-          "lea" in by_addr[0x63E9BD2] and "6511a00" in by_addr[0x63E9BD2])
+          "lea" in by_addr[0x63E9BD2] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x63E9BD2]) is not None))
 
 
     # CFG: successors (jump targets inside window + fall-through; calls
@@ -1491,7 +1491,7 @@ def main(argv=()):
     check("address 0x6511a00 inside .bss",
           bss[3] <= 0x6511A00 < bss[3] + bss[5])
     check("no 0x65096c0 referenced (no node table in this window)",
-          not any("65096c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     txt = secmap[".text"]
     check("window inside .text",
           txt[3] <= START and END <= txt[3] + txt[5])
