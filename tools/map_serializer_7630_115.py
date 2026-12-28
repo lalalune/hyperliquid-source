@@ -90,7 +90,12 @@ def emit_entry(prefix, name, value, delimiter):
     # only the value itself is checked on that arm.
     if _text(value, "value") == "":
         return ""
-    return (_text(prefix, "prefix") + _text(name, "name") + "="
+    name = _text(name, "name")
+    if not name or name != name.strip() or any(c in "=;{}" for c in name):
+        # A name carrying the format's delimiters parses back
+        # as a different entry set than the one written.
+        raise ValueError("entry name carries a format delimiter")
+    return (_text(prefix, "prefix") + name + "="
             + value + _text(delimiter, "delimiter"))
 
 
