@@ -133,7 +133,7 @@ def main(output, fill='cc'):
     rows, data = form(builds, assignments)
     record = dict(target_sha256=DIGEST, compiler_sha256=digest(compiled),
                   evidence=c.evidence, assignments=assignments, windows=rows, placed_sha256=digest(data))
-    (dst/'predictions.json').write_text(json.dumps(record,sort_keys=True,indent=2)+'\n')
+    (dst/'predictions.json').write_text(json.dumps(record,sort_keys=True,indent=2)+'\n', encoding="utf-8")
     (dst/'placed.bin').write_bytes(data)
     print('holdout', fill, 'compiler', digest(compiled), 'blinded image', digest(c.elf.data))
     print(len(rows), 'windows', len(data), 'bytes', len(assignments), 'bindings',
