@@ -70,7 +70,7 @@ def derive():
             return "path-equal"
         return "differs"
 
-    census = json.loads(CENSUS.read_text())
+    census = json.loads(CENSUS.read_text(encoding="utf-8"))
     groups = defaultdict(list)
     for w in census["windows"]:
         groups[w["symbol"]].append(w)
@@ -160,10 +160,10 @@ def main():
     path = HERE / "callees.json"
     text = json.dumps(doc, indent=1) + "\n"
     if "--write" in sys.argv:
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
         print("wrote callees.json")
         return 0
-    old = json.loads(path.read_text())
+    old = json.loads(path.read_text(encoding="utf-8"))
     if stable(old) != stable(json.loads(text)):
         print("FAIL: callees.json differs from the derivation in binary facts")
         return 1
