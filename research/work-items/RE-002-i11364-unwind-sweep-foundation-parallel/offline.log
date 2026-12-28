@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+Offline release builds and object comparison
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 2.97s
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 2.62s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match the packet.
+9 exact collectors, 3498 bytes after placement, 97 call sites
+flag 8 calls, cleanup transfers to panic at []
+tree 13 calls, cleanup transfers to panic at ['0x14f', '0x164', '0x17f']
+spot 8 calls, cleanup transfers to panic at []
+funding 13 calls, cleanup transfers to panic at ['0x175']
+pair 13 calls, cleanup transfers to panic at ['0x145', '0x175']
+rank 8 calls, cleanup transfers to panic at []
+words 8 calls, cleanup transfers to panic at []
+deficit 13 calls, cleanup transfers to panic at ['0x179']
+split 13 calls, cleanup transfers to panic at ['0x145', '0x15a', '0x175']
+8 new exact unwind records covering 3115 bytes
+Plain vector, two booleans and inline packing controls confirmed.
+Saved compiler record replay
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records match the packet.
+9 exact collectors, 3498 bytes after placement, 97 call sites
+flag 8 calls, cleanup transfers to panic at []
+tree 13 calls, cleanup transfers to panic at ['0x14f', '0x164', '0x17f']
+spot 8 calls, cleanup transfers to panic at []
+funding 13 calls, cleanup transfers to panic at ['0x175']
+pair 13 calls, cleanup transfers to panic at ['0x145', '0x175']
+rank 8 calls, cleanup transfers to panic at []
+words 8 calls, cleanup transfers to panic at []
+deficit 13 calls, cleanup transfers to panic at ['0x179']
+split 13 calls, cleanup transfers to panic at ['0x145', '0x15a', '0x175']
+8 new exact unwind records covering 3115 bytes
+Plain vector, two booleans and inline packing controls confirmed.
+Boundary and corruption controls
+test_call_boundary_and_action (tests.test_foundation_parallel_frames_115.ParallelFrames.test_call_boundary_and_action) ... ok
+test_cfa_padding_and_lsda (tests.test_foundation_parallel_frames_115.ParallelFrames.test_cfa_padding_and_lsda) ... ok
+test_controls (tests.test_foundation_parallel_frames_115.ParallelFrames.test_controls) ... ok
+test_full_extent_and_target (tests.test_foundation_parallel_frames_115.ParallelFrames.test_full_extent_and_target) ... ok
+test_join_and_credit (tests.test_foundation_parallel_frames_115.ParallelFrames.test_join_and_credit) ... ok
+test_relocation_binding (tests.test_foundation_parallel_frames_115.ParallelFrames.test_relocation_binding) ... ok
+test_specific_calls (tests.test_foundation_parallel_frames_115.ParallelFrames.test_specific_calls) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.265s
+
+OK

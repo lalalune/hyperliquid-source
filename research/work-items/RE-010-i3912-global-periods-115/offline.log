@@ -1,0 +1,97 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+executor table word key arm success changed operands rejected
+0x28cd7a0 0x5fc024 58 N 0x28d01dd 0x28d5e01 0x28d01dd 0x28d01f2 0x28d01fd 0x28d0217
+0x28cd7a0 0x5fc024 75 gg 0x28d040a 0x28d5e01 0x28d0421 0x28d0439 0x28d044f 0x28d045e
+0x28cd7a0 0x5fc024 83 pp 0x28ceeeb 0x28d5e01 0x28ceeeb 0x28cef49 0x28cef5a 0x28cef9a
+0x28cd7a0 0x5fc024 130 qqq 0x28cd81d 0x28d5e01 0x28cd824 0x28cd82a 0x28cd83e 0x28d1e52
+0x538cd30 0x92246c 58 N 0x538f771 0x5394e95 0x538f771 0x538f786 0x538f791 0x538f7aa
+0x538cd30 0x92246c 75 gg 0x538f999 0x5394e95 0x538f9b0 0x538f9c7 0x538f9dd 0x538f9ec
+0x538cd30 0x92246c 83 pp 0x538e487 0x5394e95 0x538e487 0x538e4e3 0x538e4f4 0x538e534
+0x538cd30 0x92246c 130 qqq 0x538cdad 0x5394e95 0x538cdb4 0x538cdba 0x538cdce 0x53913d2
+0x5397b50 0x9226b4 58 N 0x539a591 0x539fcb5 0x539a591 0x539a5a6 0x539a5b1 0x539a5ca
+0x5397b50 0x9226b4 75 gg 0x539a7b9 0x539fcb5 0x539a7d0 0x539a7e7 0x539a7fd 0x539a80c
+0x5397b50 0x9226b4 83 pp 0x53992a7 0x539fcb5 0x53992a7 0x5399303 0x5399314 0x5399354
+0x5397b50 0x9226b4 130 qqq 0x5397bcd 0x539fcb5 0x5397bd4 0x5397bda 0x5397bee 0x539c1f2
+12 arms verified, 48 corruptions rejected. No whole executor comparison.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 25s
+     Running tests/cap_markets_vote_115.rs (work/vote3912/target/debug/deps/cap_markets_vote_115-f4795b4d5dee7589)
+
+running 2 tests
+test votes_for_the_same_set_count_together ... ok
+test a_vote_replaces_the_set_as_115_does ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/funding.rs (work/vote3912/target/debug/deps/funding-6d72ed29a79d394f)
+
+running 6 tests
+test only_normally_returning_rows_reset ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test clocks_and_unsigned_bucket_boundaries ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_actions.rs (work/vote3912/target/debug/deps/global_actions-e6fd1c962486afa9)
+
+running 5 tests
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test dependent_settings_require_their_prior_writes ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_auction_115.rs (work/vote3912/target/debug/deps/global_auction_115-a811209d7a43f6da)
+
+running 3 tests
+test duration_cap_bucket_floor_and_restart ... ok
+test keys_permute_slots_and_disable_ignores_token ... ok
+test first_error_and_no_partial_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_main_dex_115.rs (work/vote3912/target/debug/deps/global_main_dex_115-355300db72bb7765)
+
+running 4 tests
+test selector_and_independent_writes ... ok
+test leverage_guard_exhausts_the_input_byte ... ok
+test rejection_precedes_lookup_and_preserves_state ... ok
+test shortfall_lookup_then_numeric_bound_then_chain_cap ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_vote_fields_115.rs (work/vote3912/target/debug/deps/global_vote_fields_115-ac5c188c5fe114e2)
+
+running 5 tests
+test n_skips_absent_fields_and_keeps_first_write_on_second_error ... ok
+test gg_selects_one_period_and_leaves_bb_alone ... ok
+test selector_words ... ok
+test qqq_validates_n_first_and_commits_both_or_neither ... ok
+test pp_preserves_active_sets_across_the_unrolled_loop_and_mode_changes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/risk_step_whole_115.rs (work/vote3912/target/debug/deps/risk_step_whole_115-dbe7fa60baf5be73)
+
+running 1 test
+test every_interpreted_step_is_reproduced ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6m 02s
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result

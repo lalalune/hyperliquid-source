@@ -1,0 +1,76 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+Offline build 1
+Behavior tests for rows
+
+running 3 tests
+test tests::consuming_wrapped_source_and_tree ... ok
+test tests::demotion_runs_on_insertion ... ok
+test tests::promotion_after_wrapped_ring_replacement ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Behavior tests for direct
+
+running 3 tests
+test tests::consuming_wrapped_source_and_tree ... ok
+test tests::demotion_runs_on_insertion ... ok
+test tests::promotion_after_wrapped_ring_replacement ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cf8f20..0x2cf9c20 and 0x4d52b60..0x4d537db match after placement, 35 fields each
+Seven helper bodies agree outside relocation fields. Two helpers remain one byte short each.
+Nine exact unwind comparisons, four new ledger entries. Direct control has four extra CFA bytes.
+0x2cf8f20 placed SHA-256 5d7727504c115785ce6b8f58d2a08046d7a01db4072a24440211224b61424c8d
+Offline build 2
+Behavior tests for rows
+
+running 3 tests
+test tests::consuming_wrapped_source_and_tree ... ok
+test tests::demotion_runs_on_insertion ... ok
+test tests::promotion_after_wrapped_ring_replacement ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Behavior tests for direct
+
+running 3 tests
+test tests::consuming_wrapped_source_and_tree ... ok
+test tests::demotion_runs_on_insertion ... ok
+test tests::promotion_after_wrapped_ring_replacement ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cf8f20..0x2cf9c20 and 0x4d52b60..0x4d537db match after placement, 35 fields each
+Seven helper bodies agree outside relocation fields. Two helpers remain one byte short each.
+Nine exact unwind comparisons, four new ledger entries. Direct control has four extra CFA bytes.
+0x2cf8f20 placed SHA-256 5d7727504c115785ce6b8f58d2a08046d7a01db4072a24440211224b61424c8d
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cf8f20..0x2cf9c20 and 0x4d52b60..0x4d537db match after placement, 35 fields each
+Seven helper bodies agree outside relocation fields. Two helpers remain one byte short each.
+Nine exact unwind comparisons, four new ledger entries. Direct control has four extra CFA bytes.
+0x2cf8f20 placed SHA-256 5d7727504c115785ce6b8f58d2a08046d7a01db4072a24440211224b61424c8d
+test_all_field_addends (tests.test_foundation_absorb_frames_115.Absorb.test_all_field_addends) ... ok
+test_both_bounds_paths (tests.test_foundation_absorb_frames_115.Absorb.test_both_bounds_paths) ... ok
+test_full_registration (tests.test_foundation_absorb_frames_115.Absorb.test_full_registration) ... ok
+test_helper_ownership (tests.test_foundation_absorb_frames_115.Absorb.test_helper_ownership) ... ok
+test_lsda_tail (tests.test_foundation_absorb_frames_115.Absorb.test_lsda_tail) ... ok
+test_reject_silent_cfa_trimming (tests.test_foundation_absorb_frames_115.Absorb.test_reject_silent_cfa_trimming) ... ok
+test_replaced_capacity_load (tests.test_foundation_absorb_frames_115.Absorb.test_replaced_capacity_load) ... ok
+test_shifted_field (tests.test_foundation_absorb_frames_115.Absorb.test_shifted_field) ... ok
+test_unresolved_helpers_remain_short (tests.test_foundation_absorb_frames_115.Absorb.test_unresolved_helpers_remain_short) ... ok
+test_wrong_symbol_and_repeat (tests.test_foundation_absorb_frames_115.Absorb.test_wrong_symbol_and_repeat) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.410s
+
+OK

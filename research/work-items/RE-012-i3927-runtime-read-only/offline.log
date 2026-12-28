@@ -1,0 +1,79 @@
+RE-012 #3927 | Linux x86-64 | b13124b6db with new shard | static inputs
+python3 -B research/work-items/RE-012-i3927-runtime-read-only/verify.py
+RE-012 #3927 offline Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) Capstone 5.0.7
+0x434b16 forward 13 339ef590debc4862306af4b56066dc9dbc6c697e403299c0a48af40efdcac900
+0x449faf logs 15 1482f39df13485a174815dbf56eb235715dc200045ad92f3c23cbec0c92127cc
+0x450c60 H2_DEFAULTS 16 3f86e15ac140f97df0d825042562ba21159188b532f56d81d77c4066f1bbf0c8
+0x4523d0 SATURATED_SECONDS 16 a324d45afe6520b10eff5bd36052a156ea66432b4d588bfeb90452d2ade4a20e
+0x452850 NANOS_PER_SECOND 16 600629d6172ca8e17bfa97941310f18bc8327ff1d4702438045135a6c0ec4942
+0x455ee0 execution_sender 16 f472e3ff57498a07220cf27e1fdde3bb7b93300e0195b882420d00cfc108248c
+0x458800 ROUND_RATES 32 9806adf73469cb3e113e07c4723675620dabd60a04aaa8a813e743693a860414
+0x459a88 ABCI_LATENCY 8 e144021f145a0fc48199eb5dee36eb61eaff2475e79adcd43fff8643084a660b
+0x459e84 .lz4 4 61d4291777a2cc2e76e7a19c958d9990291d1a8646c623ca64a7fbb5c8093ccd
+0x459ff0 Full 4 008dacb6d1e85bd8c0ae9661c4472810ef75537f690dd75d77fc74ca62f78fec
+0x46491e Second quorum address 20 b16ad60987bb9da503cdff38d19775c7fca29fd5d33f070ec782d8719dbac8a0
+0x464932 Q5_1 20 e61e3c1d6093fbaf60000aa767eeba7a4f6680a92c24f2de4083393f3d79ec5c
+0x464946 Q5_2 20 c21df9d3886f0ae74540160fb4d6109f5600c7b4fb7f4126b56e60d55e669f6c
+0x46495a Q5_3 20 9fe9e5afb31309e5a101ae6d62ee06d91fef066e9d1a47ab1daa1c5584051b4b
+0x46496e Q5_4 20 696547ebe49c5659e4ef0aad3e4d6a8b76c2d9e3e2e3c85f6a2c951c9b66b37f
+0x467848 %Y-%m-%dT%H:%M:%SZ 18 b7701d1d5392f50dfd8b0d1956d9072a72a99abf6f6f433c91d130c79e53945c
+0x60582b Connection handler strings 71 8aebf9ef30f4a1b90dc34f30cd2a69c9b4b8416fba14d77391831f42c2e4b8e1
+0x605c12 wrote evm kvs to stream 23 7096b921579d98e6d9134f9f9240ed2f013fae6f52e0170ccaa5bfbe82d30816
+0x605d85 reach 145 c6cb661dcd5be8e581247f4311f59dc7d086299c971b5a67bca304873fb77e40
+0x606f30 Connection handler lengths 24 c8a65b8d3916394a8cde3c125371e10ce3110e0227a698b1689ff3897fd835f3
+0x60eb1c show 55 abd78de6799e812cd7272a062382ca0368772ad9efbc99d1a5cdd6cdf113cdbf
+0x60f16a reach 145 c6cb661dcd5be8e581247f4311f59dc7d086299c971b5a67bca304873fb77e40
+0x9188e2 node-artifact-2 15 565385a1009ab72e14799cd6a08f60fc9e03abe1da5b69f7b662e4b20a0bffac
+0x92a7f5 slow_abci_engine_read_increment 31 214bea3b1514d244dd11ec42086d2e91c80649f5111cf26020c7ff8c5bc4c6c8
+0x938671 reset_counters 14 19d272772ebcb4b4d81c2a031a4bd73ebf7a9d84e31e1abad667707ad94be53b
+0x93ab82 child_peers status 18 1fb01f191aee61d13ca3fa6737b46c4aff0cad833fe000124e3bb82df1591e77
+0x93ac73 Peer rejection Display strings 71 8aebf9ef30f4a1b90dc34f30cd2a69c9b4b8416fba14d77391831f42c2e4b8e1
+0x93c688 Peer rejection lengths 24 c8a65b8d3916394a8cde3c125371e10ce3110e0227a698b1689ff3897fd835f3
+0x93c6a0 Peer rejection offsets 12 d9a4e592edaab572ac1bdc830f7045419c6e0d7723f37bd3c7951c6627ef0a56
+0x94a8dc Matching variant not found 26 a4dc25552822fda48ea923ea2d1da3d1fccf16a01a0a4e22ae5542abc11baf06
+30 objects 28 addresses 932 bytes 2094ea41c65add6a9e1cf1b1104ede84371f3530e3fe32cea96b8508528ad3b2
+Checked disjoint from 218463 registered windows
+Hyper defaults from the locked Cargo archive, src/proto/h2/server.rs
+hyper-0.14.29.crate f361cde2f109281a220d4307746cdfd5ee3f410da58a70377762396775634b33
+src/proto/h2/server.rs 705f8ecea99dbf5fe74188ba4f5fa2ea22c252fc443eed51171a89f845dc729d
+const DEFAULT_CONN_WINDOW: u32 = 1024 * 1024; // 1mb
+const DEFAULT_STREAM_WINDOW: u32 = 1024 * 1024; // 1mb
+const DEFAULT_MAX_FRAME_SIZE: u32 = 1024 * 16; // 16kb
+const DEFAULT_MAX_SEND_BUF_SIZE: usize = 1024 * 400; // 400kb
+const DEFAULT_SETTINGS_MAX_HEADER_LIST_SIZE: u32 = 16 << 20; // 16 MB "sane default" taken from golang http2
+            initial_conn_window_size: DEFAULT_CONN_WINDOW,
+            initial_stream_window_size: DEFAULT_STREAM_WINDOW,
+            max_frame_size: DEFAULT_MAX_FRAME_SIZE,
+            max_send_buffer_size: DEFAULT_MAX_SEND_BUF_SIZE,
+            max_header_list_size: DEFAULT_SETTINGS_MAX_HEADER_LIST_SIZE,
+Negative results during reconstruction
+ValueError: displacement field 0x2ae27c0+2466
+objdump -d --start-address=0x2ae315e --stop-address=0x2ae3166 artifacts/node/115/hl-node
+ 2ae315e:	66 0f db 05 6a f2 96 	pand   -0x2690d96(%rip),%xmm0        # 4523d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f6060>
+ 2ae3165:	fd
+objdump -d --start-address=0x4fc31a6 --stop-address=0x4fc31ae artifacts/node/115/hl-node
+ 4fc31a6:	66 0f 5e 05 a2 f6 48 	divpd  -0x4b7095e(%rip),%xmm0        # 452850 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f5be0>
+ 4fc31ad:	fb
+Using handler pointers as formatter labels
+ValueError: object bytes 0x93c6a0
+python3 -B -m unittest -v tests.test_node_runtime_read_only_115.RuntimeReadOnly115.{test_compiler_and_sources_reproduce_the_shard,test_every_changed_object_is_rejected,test_displacement_and_load_bounds,test_rejection_tag_order_and_copy_binding}
+test_compiler_and_sources_reproduce_the_shard (tests.test_node_runtime_read_only_115.RuntimeReadOnly115.test_compiler_and_sources_reproduce_the_shard) ... ok
+test_every_changed_object_is_rejected (tests.test_node_runtime_read_only_115.RuntimeReadOnly115.test_every_changed_object_is_rejected) ... ok
+test_displacement_and_load_bounds (tests.test_node_runtime_read_only_115.RuntimeReadOnly115.test_displacement_and_load_bounds) ... ok
+test_rejection_tag_order_and_copy_binding (tests.test_node_runtime_read_only_115.RuntimeReadOnly115.test_rejection_tag_order_and_copy_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.703s
+
+OK
+python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 667769, different bytes in fields 0, filled rows 1993, rebuild equal to the target 853, recorded addresses 3487, rows 16441, rows without a type 1206, windows 853, windows without a finding 853
+types: 2 4763, 22 16, 23 8, 4 5485, 41 442, 42 3, 9 4518, None 1206
+reached: .bss 14, .data 308, .data.rel.ro 1708, .plt 672, .rodata 2409, .text 10967, import 339, thread-local 24
+global symbols: 103, at two addresses: none
+functions reached: 1992, without a window at the snapshot: 15 (64903 B)
+data reached: .data with a data window 12, .data without a data window 5, .data.rel.ro with a data window 469, .data.rel.ro without a data window 34, .rodata with a data window 940
+rebuilt with another size: 3
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

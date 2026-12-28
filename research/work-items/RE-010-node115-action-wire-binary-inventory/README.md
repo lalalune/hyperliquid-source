@@ -9,9 +9,39 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
+## Buffered JSON order IDs for #3912
+
+The [JSON OidOrCloid comparison](../RE-010-i3912-oid-or-cloid-json-115/README.md)
+resolves the shared reader at 0x421ad40. The current list counts **5,909
+functions** covering **9,170,153 bytes**. There are 5,903 equal bodies
+after placement, including this one with 16 displacements supplied by #115.
+The [six missing bodies](to-match.tsv) still cover 137,895 bytes. The two map visitors at
+0x5970900 and 0x5973d20 are now registered to foundation at c3254860c4a.
+Of 318 undecided functions, 67 lack a window. No owner moves or gate changes.
+The sections below retain the previous counts.
+
+## Token flag validators at 1975fae88d4 for #3912
+
+The [previous list](action-wire.tsv) counted **5,908 functions** covering
+9,169,626 bytes. Of these, 5,902 have equal bytes after the placements
+described below. The [six unmatched functions](to-match.tsv) cover
+137,895 bytes. The identity gate remains open.
+
+The [token flag paths](../RE-010-i3912-token-flags-115/README.md) show
+that 0x28faf90, 0x53c3830 and 0x53c3c00 each validate ww and xx in one
+global vote executor. The previous caller scan found only that executor
+for each helper. All three executors hold the vote_global.rs Location.
+These checks take the vote payload and enforce the action limits before
+calling the distinct asset setters. Each 963-byte validator is now an
+[anchor](tool/anchors.tsv). This ownership inference adds 2,889 unmatched
+bytes and no registered windows. No owner moves. Of the 321 remaining
+undecided functions, 70 lack a window. The [replay](offline.log) counts
+3,088 functions even with an empty registry. The following sections
+retain earlier measurements.
+
 ## DelayedAction placement at 34fbc31e583c for #3912
 
-The [current inventory](action-wire.tsv) counts **5,905 functions**. The
+The previous inventory counted **5,905 functions**. The
 5,902 raw-equal bodies include the previously undecided
 [DelayedAction writer](../RE-010-i3912-delayed-action-3bee640-115/README.md)
 at 0x3bee640 with 26 checked #115 displacements, and the two [reader placements](../RE-010-i3912-buffered-reader-placement-115/README.md)

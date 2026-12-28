@@ -220,6 +220,9 @@ impl ReplayWorker {
             };
             driver.archive(&converted, height, response);
             driver.finish_block(result.timing);
+            // Both the full archive and local cleanup release the responses
+            // before the slow-channel check at 0x5a6f9f9.
+            drop(result.responses);
             let _ = driver.send_slow(converted);
             pause = result.pause;
             ReplayStep::Applied { height }

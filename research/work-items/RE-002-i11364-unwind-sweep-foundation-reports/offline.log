@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-reports/replay.py <fresh object directory>
+Compiler records reproduced.
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+40 exact frames across 52567 code bytes
+Exception tables 40
+Relocations [(2, 39), (4, 745), (9, 280)]
+Ledger SHA-256 2b5d8986d5610e3287704f23b095749ecdccbea2955c473139b81bf5931efee1
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-reports/replay.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+40 exact frames across 52567 code bytes
+Exception tables 40
+Relocations [(2, 39), (4, 745), (9, 280)]
+Ledger SHA-256 2b5d8986d5610e3287704f23b095749ecdccbea2955c473139b81bf5931efee1
+python3 -B -m unittest -v tests/test_foundation_report_frames_115.py
+test_aliases_have_distinct_linked_targets (tests.test_foundation_report_frames_115.ReportFrames.test_aliases_have_distinct_linked_targets) ... ok
+test_full_ledger (tests.test_foundation_report_frames_115.ReportFrames.test_full_ledger) ... ok
+test_missing_or_repeated_start (tests.test_foundation_report_frames_115.ReportFrames.test_missing_or_repeated_start) ... ok
+test_padding_is_significant (tests.test_foundation_report_frames_115.ReportFrames.test_padding_is_significant) ... ok
+test_shifted_field_and_swapped_code (tests.test_foundation_report_frames_115.ReportFrames.test_shifted_field_and_swapped_code) ... ok
+test_shorter_inventory_entry (tests.test_foundation_report_frames_115.ReportFrames.test_shorter_inventory_entry) ... ok
+test_stale_and_recomputed_digests (tests.test_foundation_report_frames_115.ReportFrames.test_stale_and_recomputed_digests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.462s
+
+OK

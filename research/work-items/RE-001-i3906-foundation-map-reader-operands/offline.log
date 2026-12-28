@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] Capstone 5.0.7
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rebuilt objects 103 models, 336 readers, 1842 fields
+Equal by content [('de.rs:1434:17', 602), ('de.rs:1445:17', 602), ('literal', 2), ('read.rs:570:9', 335), ('visitor', 301)]
+Control read.rs:597:9 differs at 0x64229e8 (12), 0x64528a0 (149), 0x6478240 (150), 0x647dd08 (22), 0x649ce38 (2)
+Ledger SHA-256 cf891a962a0a61ce4a24c58a0cf52e4ee023b2c396aba6fadddd12f5982f6a42
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved objects 103 models, 336 readers, 1842 fields
+Equal by content [('de.rs:1434:17', 602), ('de.rs:1445:17', 602), ('literal', 2), ('read.rs:570:9', 335), ('visitor', 301)]
+Control read.rs:597:9 differs at 0x64229e8 (12), 0x64528a0 (149), 0x6478240 (150), 0x647dd08 (22), 0x649ce38 (2)
+Ledger SHA-256 cf891a962a0a61ce4a24c58a0cf52e4ee023b2c396aba6fadddd12f5982f6a42
+test_changed_reader_and_displacement (tests.test_foundation_map_reader_operands_115.MapReaderOperands.test_changed_reader_and_displacement) ... ok
+test_complete_ledger (tests.test_foundation_map_reader_operands_115.MapReaderOperands.test_complete_ledger) ... ok
+test_each_distinct_object (tests.test_foundation_map_reader_operands_115.MapReaderOperands.test_each_distinct_object) ... ok
+test_version_control (tests.test_foundation_map_reader_operands_115.MapReaderOperands.test_version_control) ... ok
+test_wrong_method_binding (tests.test_foundation_map_reader_operands_115.MapReaderOperands.test_wrong_method_binding) ... ok
+test_wrong_model_or_omitted_field (tests.test_foundation_map_reader_operands_115.MapReaderOperands.test_wrong_model_or_omitted_field) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.245s
+
+OK

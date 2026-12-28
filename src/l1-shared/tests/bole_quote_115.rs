@@ -102,7 +102,28 @@ fn single_token_outflows_match_quotes_and_in_place_simulation() {
     use l1_shared::state_guards::{BoleAccess, BoleSimulationMode};
     let data = include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/outflow.txt");
     assert_eq!(data.lines().skip(1).count(), 504);
-    for row in data.lines().skip(1) {
+    let preview =
+        include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/sequence.txt");
+    let requested =
+        include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/requested.txt");
+    let mut trials = requested.lines();
+    let amounts = trials.next().unwrap();
+    assert_eq!(amounts, "index None 0 1 19 20 100 109 500 501 1001 1801");
+    let requests: Vec<Option<u64>> = amounts
+        .split_ascii_whitespace()
+        .skip(1)
+        .map(|v| (v != "None").then(|| v.parse().unwrap()))
+        .collect();
+    let mut outputs = preview.lines().skip(1);
+    for (index, row) in data.lines().skip(1).enumerate() {
+        let amounts: Vec<u64> = outputs
+            .next()
+            .unwrap()
+            .split_ascii_whitespace()
+            .map(|w| w.parse().unwrap())
+            .collect();
+        assert_eq!(amounts[0], index as u64);
+        assert_eq!(amounts[1].saturating_add(amounts[2]), amounts[3]);
         let f: Vec<_> = row.split_ascii_whitespace().collect();
         let n = |i: usize| f[i].parse::<u64>().unwrap();
         let op = match n(0) {
@@ -152,31 +173,44 @@ fn single_token_outflows_match_quotes_and_in_place_simulation() {
                 carried: if op == Outflow::Withdraw { 109 } else { 0 },
             },
         };
+        let project = |c: l1_shared::bole_quote::Change| {
+            let next = c.reserve;
+            let side = if op == Outflow::Borrow {
+                next.borrow
+            } else {
+                next.supply
+            };
+            let values = [
+                c.moved,
+                c.leg.shares,
+                c.leg.carried,
+                side.total_shares,
+                next.cash,
+                next.realized_fees,
+                next.pending_fees,
+            ];
+            values.map(|w| w.to_string()).join(",")
+        };
+        let success = u64::from(a.ltv.is_some());
         let (tag, state) = match a.quote_same_time(&r, op, mode) {
             Err(_) => (3, "-".to_owned()),
             Ok(None) => (2, "-".to_owned()),
-            Ok(Some(c)) => {
-                let next = c.reserve;
-                let side = if op == Outflow::Borrow {
-                    next.borrow
-                } else {
-                    next.supply
-                };
-                let values = [
-                    c.moved,
-                    c.leg.shares,
-                    c.leg.carried,
-                    side.total_shares,
-                    next.cash,
-                    next.realized_fees,
-                    next.pending_fees,
-                ];
-                (
-                    u64::from(a.ltv.is_some()),
-                    values.map(|w| w.to_string()).join(","),
-                )
-            }
+            Ok(Some(c)) => (success, project(c)),
         };
+        let mut actual = vec![index.to_string()];
+        for &request in &requests {
+            assert_eq!(
+                a.settle_same_time(None, op, mode, request),
+                Err(l1_shared::bole_quote::SettlementError::Rejected)
+            );
+            let out = match a.settle_same_time(Some(&r), op, mode, request) {
+                Err(error) => format!("R{}", error as u8),
+                Ok(None) => "N".to_owned(),
+                Ok(Some(c)) => format!("{success},{}", project(c)),
+            };
+            actual.push(out);
+        }
+        assert_eq!(actual.join(" "), trials.next().unwrap(), "{row}");
         for (enabled, blocked) in [(false, false), (true, true), (true, false)] {
             let access = BoleAccess {
                 block_borrow: false,
@@ -184,6 +218,16 @@ fn single_token_outflows_match_quotes_and_in_place_simulation() {
                 enabled,
                 block_borrow_and_withdraw: blocked,
             };
+            let expected_preview = if enabled && !blocked {
+                (amounts[1], amounts[3])
+            } else {
+                (0, 0)
+            };
+            assert_eq!(
+                a.preview_same_time(r, mode, access),
+                expected_preview,
+                "{row}"
+            );
             let (mut account, mut reserve) = (a, r);
             let moved = account.simulate_same_time(&mut reserve, op, mode, access);
             let (mut expected, mut pool) = (a, r);
@@ -206,4 +250,6 @@ fn single_token_outflows_match_quotes_and_in_place_simulation() {
         }
         assert_eq!((tag, state), (n(16), f[17].to_owned()), "{row}");
     }
+    assert!(outputs.next().is_none());
+    assert!(trials.next().is_none());
 }

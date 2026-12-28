@@ -24,7 +24,7 @@ class Probe:
             raise cpu.EvidenceError(f"unmapped Rust address {va:#x}")
         return va - ENTRY
 
-    def __init__(self, target):
+    def __init__(self, target, *, maximum=None):
         record = json.loads((HERE / "relocations.json").read_text())
         require(record["target"] == SHA and len(record["fields"]) == 55, "object binding")
         self.blob = bytearray((HERE / "attempts.bin").read_bytes())
@@ -53,7 +53,7 @@ class Probe:
             require(literal == read(target, ENTRY + node + 4 + disp, len(literal)), "factor")
             self.resolve(fields[at], 2, ENTRY + len(self.blob))
             self.blob.extend(literal)
-        for at, kind, dest in ((0x20C, "max_amount", Rust.maximum),
+        for at, kind, dest in ((0x20C, "max_amount", maximum or Rust.maximum),
                                (0x36C, "search_tree", self.tree), (0x476, "search_tree", self.tree),
                                (0x3A6, "binary_search_by", self.deque), (0x544, "binary_search_by", self.deque)):
             require(kind in fields[at]["to"], "direct call")

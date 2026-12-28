@@ -9,10 +9,14 @@ use crate::{
     Address,
 };
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
-use action_wire::user::nested::global::{FKey, FValue, GlobalVote, UpperBb, VoteF, VoteFff};
+use action_wire::user::nested::global::{
+    FKey, FValue, GlobalVote, UpperBb, UpperUu, VoteF, VoteFff, VoteQqq,
+};
 use node115_assets::PerpAsset;
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
+
+mod quote_flags;
 
 const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
 const MAX_SECONDS: u64 = 172_800;
@@ -21,6 +25,17 @@ const MAX_SECONDS: u64 = 172_800;
 pub struct AnnualPeriod {
     pub interval_ms: NonZeroU64,
     pub periods_per_year: u64,
+}
+
+impl AnnualPeriod {
+    fn from_seconds(seconds: u64) -> Result<Self, GlobalActionError> {
+        let millis = checked(seconds)?.min(MAX_SECONDS) * 1_000;
+        let interval_ms = NonZeroU64::new(millis).ok_or(GlobalActionError::DivisionByZero)?;
+        Ok(Self {
+            interval_ms,
+            periods_per_year: 31_536_000_000 / interval_ms,
+        })
+    }
 }
 
 /// Vote F also initializes the token at +0x30, unused by the restart step.
@@ -74,12 +89,60 @@ impl DeployAuction {
     }
 }
 
+/// The UU vote updates owner +0x258..+0x28f and +0x2aa.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OutcomeConstants {
+    pub mti: u64,
+    pub mdo: u64,
+    pub mdod: u64,
+    pub mnd: u64,
+    pub mao: u64,
+    pub mnao: u64,
+    pub mnaq: u64,
+    pub den: bool,
+}
+
+impl OutcomeConstants {
+    fn apply(&mut self, change: &UpperUu) -> Result<(), GlobalActionError> {
+        // Each successful store survives a later rejection. See #3912, 0x28d09de.
+        for (field, update) in [
+            (&mut self.mti, change.mti),
+            (&mut self.mdo, change.mdo),
+            (&mut self.mdod, change.mdod),
+            (&mut self.mnd, change.mnd),
+            (&mut self.mao, change.mao),
+            (&mut self.mnao, change.mnao),
+            (&mut self.mnaq, change.mnaq),
+        ] {
+            if let Some(value) = update {
+                *field = checked(value)?;
+            }
+        }
+        if let Some(value) = change.den {
+            self.den = value;
+        }
+        Ok(())
+    }
+}
+
 /// Owner fields written by the dispatcher. Default is a blank Rust state.
-/// The outcome and end-block fields already belong to their respective stores.
+/// Outcome conversions and end-block fields have their own stores.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
+    pub outcome_constants: OutcomeConstants,
+    /// ww updates the extra set of quote tokens at owner +0x3b8.
+    pub ww: BTreeSet<u64>,
+    /// xx merges token flags into the set at owner +0x3d0.
+    pub xx: BTreeSet<u64>,
     /// Register token, perp deployment, spot pair, in begin-block address order.
     pub deploy_auctions: [Option<DeployAuction>; 3],
+    /// N updates each period independently at +0xdf8 and +0xf00.
+    pub upper_n_s: Option<NonZeroU64>,
+    pub upper_n_j: Option<NonZeroU64>,
+    /// gg, indexed by i. The two period pairs start at +0x3370 and +0x3720.
+    pub gg: [Option<AnnualPeriod>; 2],
+    /// qqq uses a zero m word as the absent value at +0x660.
+    pub qqq: Option<VoteQqq>,
     pub spot_disabled: bool,                    // +0x42ac
     pub upper_e: bool,                          // +0x3e8
     pub evm_enabled: bool,                      // +0x42ad
@@ -150,6 +213,28 @@ fn reject(status: u16) -> GlobalActionError {
         status,
         detail: None,
     }
+}
+
+/// #3912. The ww and xx arms first collect checked token rows at 0x28faf90.
+/// Reserved keys are checked only after the entire collection succeeds.
+fn check_token_flags(
+    rows: &[(u64, bool)],
+    token_count: u64,
+    special_token: Option<u64>,
+) -> Result<(), GlobalActionError> {
+    if rows.len() > 10 {
+        return Err(reject(0x158));
+    }
+    if let Some(&(token, _)) = rows.iter().find(|&&(key, _)| key >= token_count) {
+        return Err(GlobalActionError::Rejected {
+            status: 0xfa,
+            detail: Some(token),
+        });
+    }
+    if rows.iter().any(|&(key, _)| key == 0 || Some(key) == special_token) {
+        return Err(reject(0xfa));
+    }
+    Ok(())
 }
 
 fn checked(value: u64) -> Result<u64, GlobalActionError> {
@@ -406,6 +491,7 @@ impl Exchange {
             V::AA(v) => settings.hip3_no_cross = v,
             V::CC(v) => settings.dex_abstraction_enabled = v,
             V::KK(v) => self.outcome.flagged = v,
+            V::UU(ref change) => settings.outcome_constants.apply(change)?,
             V::VV(v) => settings.upper_vv = v,
             V::jjj(v) => settings.tde = v,
             V::rrr(v) => settings.rrr = v,
@@ -442,6 +528,17 @@ impl Exchange {
                 }
                 settings.nnn = v;
             }
+            V::ww(ref rows) => self.apply_quote_flags(rows)?,
+            V::xx(ref rows) => {
+                check_token_flags(
+                    rows,
+                    self.spot_meta.tokens.len() as u64,
+                    self.end_state.special_token,
+                )?;
+                for &(token, present) in rows {
+                    membership(&mut settings.xx, token, present);
+                }
+            }
             V::W(token) => {
                 if token >= self.spot_meta.tokens.len() as u64 {
                     return Err(GlobalActionError::Rejected {
@@ -464,14 +561,44 @@ impl Exchange {
                     settings.upper_y = v;
                 }
             }
-            V::bb(seconds) => {
-                let millis = checked(seconds)?.min(MAX_SECONDS) * 1_000;
-                let interval_ms =
-                    NonZeroU64::new(millis).ok_or(GlobalActionError::DivisionByZero)?;
-                settings.bb = Some(AnnualPeriod {
-                    interval_ms,
-                    periods_per_year: 31_536_000_000 / interval_ms,
-                });
+            V::N(ref periods) => {
+                // The s store precedes validation of j, including the error exit.
+                if let Some(s) = periods.s {
+                    checked(s.get())?;
+                    settings.upper_n_s = Some(s);
+                }
+                if let Some(j) = periods.j {
+                    checked(j.get())?;
+                    settings.upper_n_j = Some(j);
+                }
+            }
+            V::bb(seconds) => settings.bb = Some(AnnualPeriod::from_seconds(seconds)?),
+            V::gg(ref period) => {
+                settings.gg[usize::from(period.i)] = Some(AnnualPeriod::from_seconds(period.s)?);
+            }
+            V::pp(scan_all) => {
+                // Only +0x140 changes in the node. Keep the +0x110 set across mode changes.
+                for index in 0..self.dex_registry.len() {
+                    let slot = self
+                        .dex_registry
+                        .get_mut(dex_registry::registry::Pdi(index))
+                        .expect("index within the clearinghouse vector");
+                    let row = &mut slot.clearinghouse;
+                    if scan_all {
+                        if let Some(active) = row.funding.active_users.take() {
+                            row.risk.active = active;
+                        }
+                    } else if row.funding.active_users.is_none() {
+                        row.funding.active_users = Some(std::mem::take(&mut row.risk.active));
+                    }
+                }
+            }
+            V::qqq(ref pair) => {
+                if let Some(value) = pair {
+                    checked(value.n)?;
+                    checked(value.m.get())?;
+                }
+                settings.qqq = pair.clone();
             }
             V::cc(seconds) => {
                 if !(1..=MAX_SECONDS).contains(&checked(seconds)?) {

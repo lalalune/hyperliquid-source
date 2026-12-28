@@ -152,8 +152,8 @@ fn check_fields(vote: &GlobalVote<'_>, word: u64, case: usize) {
         (52, GlobalVote::H(v)) => {
             assert_eq!(v.v, block(case));
             assert_eq!(v.p, case & 1 != 0);
-            assert_eq!(v.a, case & 2 != 0);
-            assert_eq!(v.w, case & 4 != 0);
+            assert_eq!(v.a, Some(case & 2 != 0));
+            assert_eq!(v.w, Some(case & 4 != 0));
             assert_eq!(v.s, [Some(Side::D), Some(Side::U), None][case % 3]);
         }
         (56, GlobalVote::L(v)) => {
@@ -241,4 +241,145 @@ fn invalid_vote_payloads_and_mixed_modes_fail() {
     assert_eq!(b.pop(), Some(0x90));
     b.extend([0xdd, 255, 255, 255, 255]);
     assert!(GlobalVote::decode(&b).is_none());
+}
+
+const TT_SETTINGS: &str =
+    include_str!("../../../research/work-items/RE-010-i3912-tt-optional-settings-115/settings.tsv");
+
+#[test]
+fn tt_optional_fields_match_both_node_writers() {
+    let mut count = 0;
+    for (i, row) in TT_SETTINGS.lines().skip(1).enumerate() {
+        let fields: Vec<_> = row.split('\t').collect();
+        assert_eq!(fields[0].parse::<usize>().unwrap(), i);
+        let compact = bytes(fields[1]);
+        let named = bytes(fields[2]);
+        let vote = GlobalVote::decode(&compact).unwrap_or_else(|| panic!("compact TT case {i}"));
+        assert_eq!(GlobalVote::decode(&named).as_ref(), Some(&vote));
+        assert_eq!(vote.encode(ContainerMode::Array).unwrap(), compact);
+        assert_eq!(vote.encode(ContainerMode::Map).unwrap(), named);
+        assert_eq!(
+            NamedAction::parse(&named).unwrap().vote_global(),
+            Some(vote.selector())
+        );
+        let GlobalVote::TT(tt) = vote else {
+            panic!("wrong selector for case {i}")
+        };
+        let setting = |index: usize| {
+            let flags = [Some(false), Some(true), None];
+            Setting {
+                m: [Some(TtMode::E), Some(TtMode::A), Some(TtMode::D), None][index / 9],
+                n: None,
+                r: None,
+                k: flags[index / 3 % 3],
+                c: flags[index % 3],
+            }
+        };
+        assert_eq!(tt.d, setting(i));
+        assert_eq!(tt.o, [("asset0π1", setting((i + 1) % 36))]);
+        assert_eq!(tt.s, [(ScalarKey::UsdtUsdcPx, setting(35 - i))]);
+        count += 1;
+    }
+    assert_eq!(count, 36);
+}
+
+#[test]
+fn tt_nil_preserves_field_count_and_does_not_accept_integer_flags() {
+    let last = TT_SETTINGS.lines().last().unwrap();
+    let fields: Vec<_> = last.split('\t').collect();
+    let named = bytes(fields[2]);
+    for key in [b'm', b'k', b'c'] {
+        let pos = named
+            .windows(3)
+            .position(|w| w == [0xa1, key, 0xc0])
+            .unwrap();
+        let mut bad = named.clone();
+        bad[pos + 2] = 0;
+        assert!(GlobalVote::decode(&bad).is_none());
+        assert!(NamedAction::parse(&bad).is_none());
+        let mut missing = named.clone();
+        let header = missing.iter().position(|&v| v == 0x85).unwrap();
+        missing[header] = 0x84;
+        missing.drain(pos..pos + 3);
+        assert!(GlobalVote::decode(&missing).is_none());
+    }
+    let mut compact = bytes(fields[1]);
+    let header = compact.iter().position(|&v| v == 0x95).unwrap();
+    assert_eq!(&compact[header + 1..header + 6], &[0xc0; 5]);
+    compact[header] = 0x94;
+    compact.remove(header + 5);
+    assert!(GlobalVote::decode(&compact).is_none());
+}
+
+const OPTIONAL_FIELDS: &str =
+    include_str!("../../../research/work-items/RE-010-i3912-global-optional-fields-115/fields.tsv");
+
+#[test]
+fn optional_h_hh_qq_fields_match_node_writers() {
+    let flags = [Some(false), Some(true), None];
+    let mut count = [0; 3];
+    for row in OPTIONAL_FIELDS.lines().skip(1) {
+        let fields: Vec<_> = row.split('\t').collect();
+        let word = fields[0].parse::<u64>().unwrap();
+        let tags = bytes(fields[1]);
+        let compact = bytes(fields[2]);
+        let named = bytes(fields[3]);
+        let vote =
+            GlobalVote::decode(&compact).unwrap_or_else(|| panic!("compact {word} {tags:?}"));
+        assert_eq!(GlobalVote::decode(&named).as_ref(), Some(&vote));
+        assert_eq!(
+            vote.selector(),
+            VoteGlobalSelector::from_native_word(word).unwrap()
+        );
+        assert_eq!(vote.encode(ContainerMode::Array).unwrap(), compact);
+        assert_eq!(vote.encode(ContainerMode::Map).unwrap(), named);
+        assert_eq!(
+            NamedAction::parse(&named).unwrap().vote_global(),
+            Some(vote.selector())
+        );
+        match (vote, tags.as_slice()) {
+            (GlobalVote::H(v), &[p, a, w, s]) => {
+                assert_eq!(v.p, p == 1);
+                assert_eq!(v.a, flags[a as usize]);
+                assert_eq!(v.w, flags[w as usize]);
+                assert_eq!(v.s, [Some(Side::D), Some(Side::U), None][s as usize]);
+                count[0] += 1;
+            }
+            (GlobalVote::HH(v), &[m]) => {
+                let modes = [Some(HhMode::E), Some(HhMode::X), Some(HhMode::D), None];
+                assert_eq!(v.m, modes[m as usize]);
+                count[1] += 1;
+            }
+            (GlobalVote::QQ(v), &[e, a]) => {
+                assert_eq!(v.e, flags[e as usize]);
+                assert_eq!(v.a, flags[a as usize]);
+                count[2] += 1;
+            }
+            _ => panic!("unexpected vote or tags for {word}"),
+        }
+    }
+    assert_eq!(count, [54, 4, 9]);
+}
+
+#[test]
+fn optional_votes_reject_integer_flags_and_nil_for_required_p() {
+    for (word, key, bad) in [
+        ("52", b'p', 0xc0),
+        ("52", b'a', 1),
+        ("52", b'w', 0),
+        ("100", b'm', 3),
+        ("107", b'e', 0),
+        ("107", b'a', 1),
+    ] {
+        let row = OPTIONAL_FIELDS
+            .lines()
+            .find(|line| line.split('\t').next() == Some(word))
+            .unwrap();
+        let mut data = bytes(row.split('\t').nth(3).unwrap());
+        let i = data.windows(2).position(|w| w == [0xa1, key]).unwrap();
+        let length = if key == b'm' { 2 } else { 1 };
+        data.splice(i + 2..i + 2 + length, [bad]);
+        assert!(GlobalVote::decode(&data).is_none());
+        assert!(NamedAction::parse(&data).is_none());
+    }
 }
