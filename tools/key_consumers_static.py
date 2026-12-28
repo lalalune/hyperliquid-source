@@ -39,6 +39,17 @@ are hash- and pin-pinned only; the lookup callee (1,541 B)
 and its helper (247 B) are exported in full.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -576,7 +587,7 @@ def owners(data):
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
-    extents = {(f['start'], f['end']): f for f in fdes}
+    extents = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fdes))
     records = {}
     for role, (start, end, digest) in OWNERS.items():
         start, end = int(start, 16), int(end, 16)
@@ -717,8 +728,7 @@ def classify_accesses(text, regs):
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
-                  for off, vas in sorted(offs.items())}
+    return {reg: strict_dict_comp(((off.lstrip('+')), ([hex(va) for va in vas])) for off, vas in (sorted(offs.items())))
             for reg, offs in sorted(table.items())}
 
 
@@ -907,8 +917,7 @@ def check_pins(data):
             got = body[rel:rel + len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'gate pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected
-                         for va, expected, _ in rows}
+        records[role] = strict_dict_comp(((hex(va)), (expected)) for va, expected, _ in (rows))
     for role, rows in EMB_PINS.items():
         _, body = read(int(OWNERS[role][0], 16), data,
                        int(OWNERS[role][1], 16) -
