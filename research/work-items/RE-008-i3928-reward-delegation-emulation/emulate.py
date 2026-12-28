@@ -643,8 +643,8 @@ def main():
     counts = check_static(image)
     text = derive(image)
     if args.write:
-        VECTORS.write_text(text)
-    elif VECTORS.read_text() != text:
+        VECTORS.write_text(text, encoding="utf-8")
+    elif VECTORS.read_text(encoding="utf-8") != text:
         raise SystemExit("FAIL: vectors.tsv differs from the derived table")
     body = [line.split("\t") for line in text.splitlines()[1:]]
     entries = {}
