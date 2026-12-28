@@ -11,7 +11,7 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 
 HERE = Path(__file__).resolve().parent
-expected = json.loads((HERE / "local-verification.json").read_text())
+expected = json.loads((HERE / "local-verification.json").read_text(encoding="utf-8"))
 data = Path("artifacts/node/115/hl-node").read_bytes()
 if hashlib.sha256(data).hexdigest() != expected["target_sha256"]:
     raise ValueError("target digest mismatch")
@@ -33,7 +33,7 @@ if hashlib.sha256(body).hexdigest() != expected["body_sha256"]:
     raise ValueError("body digest mismatch")
 row_pattern = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)", re.M)
 for filename in ("reduction-final-helper.llvm.txt", "caller-window.llvm.txt"):
-    rows = row_pattern.findall((HERE / filename).read_text())
+    rows = row_pattern.findall((HERE / filename).read_text(encoding="utf-8"))
     cursor = start if filename.startswith("reduction") else int(rows[0][0], 16)
     for address, encoded in rows:
         code = bytes.fromhex(encoded)
