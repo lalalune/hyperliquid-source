@@ -10,6 +10,8 @@ BIN = REPO / 'artifacts' / 'node' / '115' / 'hl-node'
 
 class TestPointReaderShape115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-point-reader-shape/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'callers.py', 'compare.py', 'keys-impl-module.patch', 'keys-type.patch', 'match.json', 'match.py', 'offline.log', 'point-match.patch', 'point-rebuilt.bin', 'point-shape.patch', 'probe.sh', 'verify.py'])
         res = subprocess.run(['sha256sum', '-c', 'MANIFEST.sha256'], cwd=PACKET_DIR,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
