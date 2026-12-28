@@ -144,6 +144,6 @@ if __name__ == "__main__":
     for name, content in [("source.hex", code.hex() + "\n"),
                           ("records.json", json.dumps(records, indent=2) + "\n")]:
         if args.write:
-            (HERE / name).write_text(content)
-        require((HERE / name).read_text() == content, f"{name} drift")
+            (HERE / name).write_text(content, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == content, f"{name} drift")
     print(HERE.name, SHA, "two builds, 327/327 non-relocation bytes, four corruptions rejected")
