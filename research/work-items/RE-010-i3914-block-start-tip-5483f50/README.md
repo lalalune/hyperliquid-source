@@ -46,3 +46,60 @@ python3 research/work-items/RE-010-i3914-block-start-tip-5483f50/register.py
 ```
 
 `--write` regenerates `records.json` and `body.bin`; without it the run fails on drift.
+
+## #3914 follow-up on block-start ordering
+
+Base 8631a4cd442. The [Rust transition](../../../src/l1-shared/src/block_start.rs)
+covers the three #115 entry points through the first timed-work or pending-row
+call, stop, or standalone return. All observations use the target digest above.
+
+[362 fixtures](starts.tsv) use indices into [packed clocks](clocks.tsv).
+The [static interpreter](start.py) checks each layout twice under distinct
+stack and heap fills. Only the time measurement call returns a synthetic
+value. The timed closure, panic and pending-row hooks capture arguments
+and stop. Neither the captured node nor a rebuilt probe runs.
+
+- The three layouts agree in all 2,172 traces. Per layout and fill there
+  are 124 work calls, 126 skips, 36 explicit panics and 76 division faults.
+  Both 32-bit and 64-bit division paths are reached.
+- A strictly later timestamp rotates the clocks. Saturating height, cleared
+  phase and three copies of the round precede the stop test. At the new
+  height, an odd switch byte stops unless the chain byte is 3. Even and
+  noncanonical switch bytes test the actual bit mask. Changing that mask or
+  the selector in interpreter memory changes the exit in all six controls.
+- The tip in 0x5483f50 records the incoming time after this test. Division
+  by a zero period leaves that write visible. Rust returns errors at both
+  boundaries so the preceding stores can be inspected.
+- The bucket uses incoming time, including when the stored clock is later.
+  At a work call the clock captures are the argument and the old current
+  clock. A skip installs phase Some(0). Both step wrappers pass the stored
+  time to the pending-row lookup. The compact Rust state represents the
+  three round copies by one value.
+
+[Operand replay](operands.py) uses two fresh scratch builds of this probe,
+including its scheduling fence and opaque callees. The original probe gives
+`base/src/lib.rs:87:13` and `src/main.rs:76:13`. The scratch source puts
+the two existing statements at the target file, line and column, including
+a source prefix remap for the panic site. These are input constraints.
+The compiler emits the Location records. There are no binary edits.
+All 36 previously unrecorded [data references](operands.tsv) compare,
+including full paths and the 40-byte Once tables. Four 75-byte method
+bodies each agree outside three four-byte relocation fields. Their own
+call destinations remain outside this comparison.
+
+Of 5,252 bytes in the three parents, 4,805 agree before placement and all
+4,792 fixed bytes agree after separating the 115 four-byte fields. This is
+a probe comparison. The independent Rust state projection is tested for
+behavior only. The work, observer, row collection and later state updates
+remain outside that projection. No ownership or gate change.
+
+Reproduce the [interpreter log](start.log), [build log](operands.log)
+and [Rust replay](../../../src/l1-shared/tests/block_start_115.rs)
+from the root with Python 3.14.10 and rustc 1.95.0.
+
+```sh
+p=research/work-items/RE-010-i3914-block-start-tip-5483f50
+python3 -B "$p/start.py" | diff -u "$p/start.log" -
+python3 -B "$p/operands.py" | diff -u "$p/operands.log" -
+cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml --target-dir "$PWD/work/block-start-test"
+```
