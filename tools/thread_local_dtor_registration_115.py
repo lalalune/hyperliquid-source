@@ -50,6 +50,31 @@ destructors. Two dominant TLS objects: -0x1130 (845 sites, arc-dec
 dtors, state byte +0x48) and -0x1180 (287 sites, slice-drop dtors,
 state byte +0x20).
 """
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 # TLS slot offsets relative to %fs:0x0.
 GUARD_SLOT = -0x1150
@@ -438,5 +463,5 @@ def census_summary():
         "distinct_caller_fdes": CENSUS_CALLER_FDES,
         "distinct_dtors": CENSUS_DTORS,
         "tls_objects": TLS_OBJECTS,
-        "dtor_site_counts": {hex(a): v[2] for a, v in DTOR_TABLE.items()},
+        "dtor_site_counts": {_hex_strict(a): v[2] for a, v in DTOR_TABLE.items()},
     }
