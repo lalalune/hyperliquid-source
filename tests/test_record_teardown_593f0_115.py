@@ -148,3 +148,20 @@ def test_exact_shapes_refused():
                   (S("heap"), 3)):
         _expect_value_error(lambda field=field: record_teardown(
             _holder([[field, SHORT, SHORT, SHORT]], 0x130)))
+
+
+def test_buffer_smaller_than_record_range_refused():
+    # One 0x130-byte record needs a 0x130-byte buffer span; two
+    # need 0x260. A capacity end inside the range used to dispose
+    # every field and free the truncated buffer.
+    for elements, buffer in [
+            ([[_heap(5)] * 4], 0),
+            ([[_heap(5)] * 4], 0x12F),
+            ([[SHORT] * 4, [SHORT] * 4], 0x130),
+            ([[SHORT] * 4, [SHORT] * 4], 0x25F)]:
+        _expect_value_error(
+            lambda e=elements, b=buffer: record_teardown(_holder(e, b)))
+    # Exact spans (and an empty range with a zero span) stay valid.
+    assert record_teardown(_holder([[SHORT] * 4], 0x130))[-1] == (
+        "free_buffer", 0x130)
+    assert record_teardown(_holder([], 0)) == [("free_buffer", 0)]
