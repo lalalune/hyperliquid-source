@@ -543,7 +543,9 @@ class ObjectLibrary:
             vec = registry.setdefault(type_name, [])
             if type(vec) is not list:
                 raise ValueError("factory vector is malformed")
-            vec.append(entry)
+            # Replace, per the docstring: appending left duplicate
+            # (and stale) factories registered under the same key.
+            vec[:] = [entry]
         finally:
             self.locked = False
 
