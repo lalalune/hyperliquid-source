@@ -890,7 +890,7 @@ def load_source_body(repo_root: Path, win: dict) -> bytes:
     if enc == "binary":
         data = p.read_bytes()[off : off + length]
     elif enc == "hex":
-        raw = bytes.fromhex(p.read_text().strip())
+        raw = bytes.fromhex(p.read_text(encoding="utf-8").strip())
         data = raw[off : off + length]
     else:
         raise ValueError(f"Unsupported source encoding: {enc}")
