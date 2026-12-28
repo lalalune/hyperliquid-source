@@ -1782,7 +1782,7 @@ def generate(binary, output):
 
 def main(argv=None):
     import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--binary", type=Path, default=TARGET)
     parser.add_argument("--output", type=Path,
                         default=ROOT / "work/bit9-arms-check")
