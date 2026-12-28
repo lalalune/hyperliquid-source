@@ -11,13 +11,13 @@ spec.loader.exec_module(g)
 
 
 def compose(out):
-    src = (out/'caps.rs').read_text()
+    src = (out/'caps.rs').read_text(encoding="utf-8")
     src = src[:src.index('mod allocator')] + src[src.index('#[repr(C)]'):]
     src = src[:src.index('fn main()')] + src[src.index("fn take<"):src.index('// Synthetic storage')]
     src = src.replace('kind: u64,','kind: i64,').replace('rest: [u8; 0x120],','''gap: [u8; 0x88],
     entries: Option<Entries>,
     rest: [u8; 0x78],''').replace('tail: [u8; 0x68],','tail: std::cell::Cell<[u8; 0x68]>,')
-    guard = (GUARD/'guard.rs').read_text()
+    guard = (GUARD/'guard.rs').read_text(encoding="utf-8")
     guard = guard[guard.index('use std::collections'):guard.index('#[cfg(test)]')]
     guard = guard[:guard.index('#[repr(C)]')] + guard[guard.index('#[inline(never)]'):]
     guard = guard.replace('houses.get(pdi).ok_or(L1Error::UnknownPdi).unwrap()',
@@ -32,7 +32,7 @@ const _: () = {
 };
 '''
     rel = 'l1/src/dex_registry/clearinghouses.rs'
-    getter = (HERE.parent/'RE-007-i3920-dex-registry-approval'/rel).read_text()
+    getter = (HERE.parent/'RE-007-i3920-dex-registry-approval'/rel).read_text(encoding="utf-8")
     getter = getter.replace('use support::Failure;', 'use support::L1Error as Failure;')
     getter = getter.replace('let v = houses.get(i);','let v = houses.get(i); use Failure::UnknownPdi;')
     getter = getter.replace('    v.ok_or(Failure::NoDex)', '        v.ok_or(UnknownPdi)')
@@ -44,8 +44,8 @@ pub fn lookup(houses: &mut [House], i: usize) -> &mut House {
 }
 """
     require(getter.splitlines()[16].index('unwrap')==32, 'mutable lookup column')
-    (out/rel).write_text(getter)
-    (out/'guard.rs').write_text(src)
+    (out/rel).write_text(getter, encoding="utf-8")
+    (out/'guard.rs').write_text(src, encoding="utf-8")
     return digest(src.encode()),digest(getter.encode())
 
 
@@ -130,7 +130,7 @@ def measure(out, deps, node, frames, relative, linked):
                 and keys[2] in drop[3] and debug[:3]==(24,1,0)
                 and 'support..L1Error$u20$as$u20$core..fmt..Debug' in debug[3], 'error slots')
         (dbg_obj,dbg_sec), = linked[debug[3]]
-        prior = e.json.loads((HERE/'error.json').read_text())['matches']['0x46ef6d0']
+        prior = e.json.loads((HERE/'error.json').read_text(encoding="utf-8"))['matches']['0x46ef6d0']
         require(dbg_sec.data().hex()==prior['body'],'Debug definition')
         require(edges[0x179][4].data()==e.read(node,0x648c5f8,32,'.data.rel.ro')
                 and all(relative[a]==v for a,v in g.LINKS.items()),'vtable and RELATIVE')
@@ -161,7 +161,7 @@ if __name__=='__main__':
     relative = {o:a for o,t,a in e.struct.iter_unpack('<QQq',node.get_section_by_name('.rela.dyn').data()) if t==8}
     cache = Path(sys.argv[1]).resolve()
     deps = (e.dependencies(cache),args.chrono_deps(cache),args.primitive_deps(cache))
-    prior = e.json.loads((HERE/'args.json').read_text())
+    prior = e.json.loads((HERE/'args.json').read_text(encoding="utf-8"))
     builds = []
     for _ in range(2):
         with e.tempfile.TemporaryDirectory(dir=cache) as directory:
@@ -173,6 +173,6 @@ if __name__=='__main__':
     text = e.json.dumps(dict(node115=digest(data),inputs=inputs,**builds[0]),sort_keys=True)+'\n'
     path = HERE/'shared.json'
     if sys.argv[2:]==['--write']:
-        path.write_text(text)
-    require(text==path.read_text(),'replay')
+        path.write_text(text, encoding="utf-8")
+    require(text==path.read_text(encoding="utf-8"),'replay')
     print('PASS shared layout')
