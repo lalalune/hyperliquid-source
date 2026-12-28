@@ -56,6 +56,8 @@ class RiskQuestionOutcome115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-question-outcome/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-question-outcome/README.md', 'research/work-items/RE-007-node115-risk-question-outcome/bodies.bin', 'research/work-items/RE-007-node115-risk-question-outcome/callers.py', 'research/work-items/RE-007-node115-risk-question-outcome/cfi.sh', 'research/work-items/RE-007-node115-risk-question-outcome/cfi_compare.py', 'research/work-items/RE-007-node115-risk-question-outcome/offline.log', 'research/work-items/RE-007-node115-risk-question-outcome/packet.json', 'research/work-items/RE-007-node115-risk-question-outcome/records.json', 'research/work-items/RE-007-node115-risk-question-outcome/register.py', 'research/work-items/RE-007-node115-risk-question-outcome/verify.py', 'src/node115-risk-question-outcome/Cargo.lock', 'src/node115-risk-question-outcome/Cargo.toml', 'src/node115-risk-question-outcome/README.md', 'src/node115-risk-question-outcome/src/main.rs', 'src/node115-risk-question-outcome/tests/target_vectors.rs', 'tests/test_risk_question_outcome_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
