@@ -16,7 +16,7 @@ import engine  # noqa: E402
 
 def select():
     """The engine's selection over the rows of windows.json, whatever owner or tag they have. The rows keep both."""
-    starts, shards = {int(a, 16) for a in json.loads((HERE / "windows.json").read_text())}, engine.shards
+    starts, shards = {int(a, 16) for a in json.loads((HERE / "windows.json").read_text(encoding="utf-8"))}, engine.shards
 
     def chosen():
         for path, doc in shards():
