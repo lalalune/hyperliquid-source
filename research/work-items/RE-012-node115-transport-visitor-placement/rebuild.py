@@ -132,19 +132,19 @@ def symbol_name(symbol):
 
 def replay(directory=None, write=False):
     record, linked = HERE / "records.json", HERE / "placed.hex"
-    funcs = capture(directory) if directory else json.loads(record.read_text())["functions"]
+    funcs = capture(directory) if directory else json.loads(record.read_text(encoding="utf-8"))["functions"]
     result, code = build(load_image(), funcs)
     if write:
         require(directory is not None, "fresh objects required")
-        linked.write_text(code.hex()+"\n")
-        record.write_text(json.dumps(result, indent=2)+"\n")
-    saved = json.loads(record.read_text())
+        linked.write_text(code.hex()+"\n", encoding="utf-8")
+        record.write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
+    saved = json.loads(record.read_text(encoding="utf-8"))
     for key, function in funcs.items():
         previous = saved["functions"][key]
         require(symbol_name(previous["symbol"]) == symbol_name(function["symbol"]),
                 "formatter symbol changed")
         previous["symbol"] = function["symbol"]
-    require(result == saved and code == bytes.fromhex(linked.read_text()),
+    require(result == saved and code == bytes.fromhex(linked.read_text(encoding="utf-8")),
             "placement drift")
     return result
 
