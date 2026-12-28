@@ -118,6 +118,8 @@ class CompletionCallersTests(unittest.TestCase):
     def test_manifest_agreement(self):
         import hashlib
         manifest = {}
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-completion-callers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_completion_callers.py', '../../../tests/test_node115_lu_completion_callers_identity.py', '../../../tools/node115_lu_completion_callers.py', 'EVIDENCE.md', 'README.md', 'acquire.hex', 'acquire.objdump.txt', 'cellres.hex', 'cellres.objdump.txt', 'records.json'])
         for line in open(os.path.join(PACKET_DIR, "MANIFEST.sha256")):
             parts = line.split()
             self.assertEqual(len(parts), 2)
