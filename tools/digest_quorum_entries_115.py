@@ -214,6 +214,19 @@ def bind(data, fdes):
 
 
 def generate(binary=TARGET, output=PACKET):
+    if output is not None:
+        # The evidence file must not alias the pinned binary
+        # (symlink/hardlink): writing the render through it would
+        # destroy the very image the packet authenticates.
+        evidence = output / 'evidence.json'
+        try:
+            aliased = evidence.is_symlink() or (
+                evidence.exists() and binary.exists()
+                and evidence.samefile(binary))
+        except OSError:
+            aliased = False
+        if aliased:
+            raise ValueError('evidence output aliases the pinned binary')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
