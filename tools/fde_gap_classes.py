@@ -518,7 +518,7 @@ def report(data, fde_summary, classes, islands, refs, version):
 def write(prefix, summary, classes, refs):
     prefix.parent.mkdir(parents=True, exist_ok=True)
     with prefix.with_name(prefix.name + '-gap-classes.tsv').open('w', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(['gap_start_va', 'gap_end_va', 'size', 'class', 'islands', 'leading_fill_bytes',
                          'fill_instruction_bytes', 'byte_matcher_agrees', 'decode_ends_at_gap_end'])
         for c in classes:
@@ -526,7 +526,7 @@ def write(prefix, summary, classes, refs):
                              c['leading_fill_bytes'], c['fill_instruction_bytes'],
                              str(c['byte_matcher_agrees']).lower(), str(c['decode_ends_at_gap_end']).lower()])
     with prefix.with_name(prefix.name + '-gap-xrefs.tsv').open('w', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(['target_va', 'island_va', 'kind', 'role', 'source_va', 'source_container', 'validated',
                          'target_is_instruction_start', 'target_is_endbr64', 'source_instruction'])
         for r in refs:
