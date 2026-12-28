@@ -9,6 +9,26 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -57,7 +77,7 @@ def decode_body(body):
     pos = 0
     rows = []
     for encoding, mnemonic in OPS:
-        raw = bytes.fromhex(encoding)
+        raw = _fromhex_strict(encoding)
         if body[pos:pos + len(raw)] != raw:
             raise ValueError('Unexpected instruction at offset %#x' % pos)
         rows.append({'va': START + pos, 'bytes': encoding, 'instruction': mnemonic})
@@ -228,7 +248,7 @@ def readme(r):
 
 ## Evidence and scope
 
-All addresses are original ELF virtual addresses; `.text` file offset is VA minus `0x1000`. The body is `0x{w['start']:x}..0x{w['end']:x}`, {w['size']} bytes, file offset `0x{w['file_offset']:x}`, SHA-256 `{w['body_sha256']}`. FDE at `.eh_frame` VA and file offset `0x{w['fde']['fde']:x}` references CIE `0x{w['fde']['cie']:x}` (`zR`, pcrel-sdata4); it has no LSDA. The end is followed by {len(bytes.fromhex(w['padding_hex']))} `cc` bytes until the next FDE entry `0x{w['next_fde_start']:x}`. The unwind extent, entry-to-return walk and post-body padding support this particular boundary; FDEs alone do not establish all functions.
+All addresses are original ELF virtual addresses; `.text` file offset is VA minus `0x1000`. The body is `0x{w['start']:x}..0x{w['end']:x}`, {w['size']} bytes, file offset `0x{w['file_offset']:x}`, SHA-256 `{w['body_sha256']}`. FDE at `.eh_frame` VA and file offset `0x{w['fde']['fde']:x}` references CIE `0x{w['fde']['cie']:x}` (`zR`, pcrel-sdata4); it has no LSDA. The end is followed by {len(_fromhex_strict(w['padding_hex']))} `cc` bytes until the next FDE entry `0x{w['next_fde_start']:x}`. The unwind extent, entry-to-return walk and post-body padding support this particular boundary; FDEs alone do not establish all functions.
 
 Complete instruction walk, {len(ins)} instructions; bytes and operand widths are unmasked:
 
