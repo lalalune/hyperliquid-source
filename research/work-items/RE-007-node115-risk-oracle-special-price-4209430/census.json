@@ -1,0 +1,115 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "rustc +1.95.0 --edition=2021 --crate-type=lib --crate-name=errm -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Cembed-bitcode=yes harness/src/errm.rs ; rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=risk_oracle_special_price -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 --emit=obj harness/src/main.rs",
+ "tests": "test result: ok. 5 passed",
+ "records": [
+  {
+   "role": "risk-oracle-special-price",
+   "start": 69243952,
+   "end": 69244617,
+   "frame": {
+    "start": 69243952,
+    "end": 69244617,
+    "fde": 15242652,
+    "cie": 13266648,
+    "lsda": null
+   },
+   "symbol": "_ZN25risk_oracle_special_price21special_price_420943017h2630c9b5e2473045E",
+   "source_offset": 0,
+   "source_body_sha256": "a6d751154591358eeb4db4d0c7a4548640383b1db66be19adad2d576fa0e1feb",
+   "target_body_sha256": "d5cbea422b3033677d379c6ecbd4a5417a86483ba8b3f6953a1cd0450754ea97",
+   "lsda_bytes": 0,
+   "unwind_instructions": "410e10470ed002830202dc0e10410e08410ed00202d20e10410e08410ed00202cc0e10410e08410ed0024f0e10410e08",
+   "callers": [
+    {
+     "call_site": "0x366f920",
+     "caller_fde": "0x366f900..0x366fbe4",
+     "call_hex": "ff15a293e702",
+     "got_slot": "0x64e8cc8",
+     "callee": "0x4209430"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 192,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN25risk_oracle_special_price3dec16base2_to_decimal17h3f0532e569ac5d54E",
+     "target_destination": 96746592,
+     "check": "direct call -> FDE 0x5c43c60 (rust_decimal 1.36.0 base2_to_decimal, node115-ovf-vendor-5c43c60)"
+    },
+    {
+     "offset": 244,
+     "kind": 2,
+     "addend": 0,
+     "width": 4,
+     "symbol": "anon.f92f25a0dfee09605cd4886918d8fe55.0.llvm.12381205639848311844",
+     "target_destination": 4543428,
+     "check": "rodata 0x4553c4 -> 8 zero bytes (Decimal::ZERO tail)"
+    },
+    {
+     "offset": 255,
+     "kind": 2,
+     "addend": 8,
+     "width": 4,
+     "symbol": "anon.f92f25a0dfee09605cd4886918d8fe55.0.llvm.12381205639848311844",
+     "target_destination": 4543436,
+     "check": "rodata 0x4553cc -> 4 zero bytes (Decimal::ZERO tail)"
+    },
+    {
+     "offset": 308,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN4core3ptr32drop_in_place$LT$errm..Error$GT$17h6dcb02a34eedfe57E",
+     "target_destination": 69411024,
+     "check": "direct call -> FDE 0x42320d0 (drop_in_place<Error>, node115-i3925-error-drop-42320d0)"
+    },
+    {
+     "offset": 371,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4errm8to_units17hd99b5f5bc7b7badfE",
+     "target_destination": 105800808,
+     "check": "GOT 0x64e6468 -> FDE 0x421e9d0 (scale_decimal to_units, node115-fp-l1-scale-decimal-421e9d0)"
+    },
+    {
+     "offset": 426,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr32drop_in_place$LT$errm..Error$GT$17h6dcb02a34eedfe57E.llvm.11507847749830037500",
+     "target_destination": 64322432,
+     "check": "direct call -> FDE 0x3d57b80 (drop_in_place<Error> qtys CGU, node115-xcopy-3d57b80)"
+    },
+    {
+     "offset": 545,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr32drop_in_place$LT$errm..Error$GT$17h6dcb02a34eedfe57E.llvm.11507847749830037500",
+     "target_destination": 64322432,
+     "check": "direct call -> FDE 0x3d57b80 (drop_in_place<Error> qtys CGU, node115-xcopy-3d57b80)"
+    }
+   ],
+   "comparison": {
+    "bytes": 665,
+    "raw_equal_bytes": 638,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 637,
+    "equal_non_relocation_bytes": 637,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "src/dec.rs": "9b4355017ab7fe0722aac4cd05e6a4e3f11460aa5d8d16d48c8bf2e84f28ea72",
+  "src/errm.rs": "dedc6a9ad561ee77e730d2e7a3d59f13cdae8db4631b215b1a7f7a21f12666a4",
+  "src/main.rs": "0ac7cc1338b96184dbade36a48f0b1c4f8b207122b5cc49997542a16b31a0b94",
+  "src/qtys.rs": "1744e96a905290eedb7caa37fc3e3bb3d8dae31a53fc428a384eda1ce6968598"
+ }
+}
