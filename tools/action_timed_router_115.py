@@ -856,6 +856,15 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # BT/BTS/BTR/BTC define only CF; OF/SF/PF are undefined
+        # (Intel SDM), so a condition reading a poisoned flag must
+        # halt instead of consuming the stale value left behind.
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
+        if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
+            raise Halt("sign flag read after an instruction that leaves SF undefined")
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1021,6 +1030,8 @@ class Machine:
                 if op != "bt":
                     value = value | (1 << bit) if op == "bts" else value & ~(1 << bit) if op == "btr" else value ^ (1 << bit)
                     self.put(row.a, width, value)
+            # Only CF is defined; OF/SF/AF/PF are undefined.
+            self.of = self.sf = self.pf = None
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
