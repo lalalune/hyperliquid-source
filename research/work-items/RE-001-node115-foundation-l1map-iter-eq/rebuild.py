@@ -21,7 +21,7 @@ from byte_progress import compare  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-SPEC = json.loads((HERE / 'spec.json').read_text())
+SPEC = json.loads((HERE / 'spec.json').read_text(encoding="utf-8"))
 WIDTH = {1: 8, 2: 4, 4: 4, 9: 4, 41: 4, 42: 4}
 DATA = {}  # name: (object, symbol) for data that another object of the build defines
 FIELD = ('offset', 'kind', 'width', 'addend')
@@ -242,14 +242,14 @@ def main(mode):
         text = json.dumps(doc, indent=1) + chr(10)
         if mode == '--write':
             (HERE / 'bodies.bin').write_bytes(bodies)
-            (HERE / 'records.json').write_text(text)
+            (HERE / 'records.json').write_text(text, encoding="utf-8")
         else:
             need(bodies == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ')
-            need(text == (HERE / 'records.json').read_text(), 'rebuilt records differ')
+            need(text == (HERE / 'records.json').read_text(encoding="utf-8"), 'rebuilt records differ')
             print('rebuilt bodies and records are identical to the committed ones')
     else:
         need(mode == '--recorded', 'usage: --check | --write | --recorded')
-    recorded(node, (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text()))
+    recorded(node, (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(encoding="utf-8")))
 
 
 if __name__ == '__main__':
