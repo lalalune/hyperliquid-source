@@ -182,10 +182,20 @@ def refill_route(snapshot_remaining, size, gate888, gate8a8,
 
 
 def _slot(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # slot: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the slot name (and a class attribute
+    # spelling a deleted slot), so allocate read field40/shift/
+    # shards/cursor/remaining nobody stored under that name.
     try:
-        return object.__getattribute__(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("missing %s slot" % name)
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing %s slot" % name)
 
 
 def fallback_decision(lock_slot_null, lock_flag_set):
