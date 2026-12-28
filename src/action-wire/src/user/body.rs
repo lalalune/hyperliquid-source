@@ -64,6 +64,35 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
             votes::read(bytes, &mut r)?.encode(mode).ok()
         }
         20 => None,
+        21 if fields == 1 && r.mode == ContainerMode::Map => {
+            let mut input = Pack(r.remaining());
+            if input.buffered_key(&["D", "Q", "C", "P", "G", "O", "E"])? == 6 {
+                input.rebalance(mode)
+            } else {
+                named::rewrite(bytes, mode, DataMode::Binary, &mut [], false)
+            }
+        }
+        28 if fields == 1 && r.mode == ContainerMode::Map => {
+            let mut input = Pack(r.remaining());
+            input.buffered_key(&["toggleSpotDusting"])?;
+            let [flag] = input.buffered_fields(&["optOut"])?;
+            super::nested::NestedAction::SpotUserToggleDusting {
+                opt_out: value(flag?)?,
+            }
+            .encode(mode)
+            .ok()
+        }
+        91 if fields == 1 => {
+            let mut input = Pack(r.remaining());
+            if r.mode == ContainerMode::Map {
+                input.buffered_key(&["wei"])?;
+            }
+            L1Action::CDeposit2 {
+                wei: input.unsigned()?,
+            }
+            .encode(mode)
+            .ok()
+        }
         65 => {
             // #115 defaults the missing map field to None. An array
             // must include the slot, even when its value is nil.
@@ -77,7 +106,9 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
                 (ContainerMode::Array, 1) => value(input.0)?,
                 _ => return None,
             };
-            L1Action::EvmUserModify { using_big_blocks }.encode(mode).ok()
+            L1Action::EvmUserModify { using_big_blocks }
+                .encode(mode)
+                .ok()
         }
         52 if allow_multi => {
             let multi = DecodedMultiSig::decode(bytes)?;
@@ -642,6 +673,66 @@ impl<'a> Pack<'a> {
         self.field(names)?
     }
 
+    // The enclosing variant determines which missing map fields have defaults.
+    fn buffered_fields<const N: usize>(
+        &mut self,
+        names: &[&str; N],
+    ) -> Option<[Option<&'a [u8]>; N]> {
+        let (count, map) = match self.head()? {
+            Head::Map(n) if n <= names.len() => (n, true),
+            Head::Array(n) if n == names.len() => (n, false),
+            _ => return None,
+        };
+        let mut fields = [None; N];
+        for i in 0..count {
+            let index = if map { self.buffered_key(names)? } else { i };
+            if fields[index].is_some() {
+                return None;
+            }
+            let bytes = self.0;
+            self.skip(DEPTH - 2)?;
+            fields[index] = Some(&bytes[..bytes.len() - self.0.len()]);
+        }
+        if !self.0.is_empty() {
+            return None;
+        }
+        Some(fields)
+    }
+
+    fn unsigned(&mut self) -> Option<u64> {
+        let n = match self.head()? {
+            Head::Uint(n) => n,
+            Head::Int(n) => n.try_into().ok()?,
+            _ => return None,
+        };
+        self.0.is_empty().then_some(n)
+    }
+
+    fn rebalance(&mut self, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{
+            outcome::{EvmRebalance, ValidatorL1Vote},
+            NestedAction,
+        };
+
+        let [token, technical, treasury, evm, contract] = self.buffered_fields(&[
+            "token",
+            "technicalStaker",
+            "treasuryStaker",
+            "treasuryEvmAddress",
+            "evmRebalanceContract",
+        ])?;
+        let item = EvmRebalance {
+            token: Pack(token?).unsigned()?,
+            technical_staker: Pack(technical?).address()?,
+            treasury_staker: Pack(treasury?).address()?,
+            treasury_evm_address: Pack(evm?).address()?,
+            evm_rebalance_contract: Pack(contract?).address()?,
+        };
+        NestedAction::ValidatorL1Vote(ValidatorL1Vote::E(item))
+            .encode(mode)
+            .ok()
+    }
+
     // #115 0x3b099e0. A map can omit any field. An array needs all seven.
     fn change_profile(&mut self, mode: ContainerMode) -> Option<Vec<u8>> {
         use super::nested::{CValidator, NestedAction};
@@ -655,25 +746,8 @@ impl<'a> Pack<'a> {
             "commission_bps",
             "signer",
         ];
-        let (count, map) = match self.head()? {
-            Head::Map(n) if n <= names.len() => (n, true),
-            Head::Array(n) if n == names.len() => (n, false),
-            _ => return None,
-        };
-        let mut fields = [None; 7];
-        for i in 0..count {
-            let index = if map { self.buffered_key(&names)? } else { i };
-            if fields[index].is_some() {
-                return None;
-            }
-            let bytes = self.0;
-            self.skip(DEPTH - 2)?;
-            fields[index] = Some(&bytes[..bytes.len() - self.0.len()]);
-        }
-        if !self.0.is_empty() {
-            return None;
-        }
-        let [ip, name, description, unjailed, disabled, commission, signer] = fields;
+        let [ip, name, description, unjailed, disabled, commission, signer] =
+            self.buffered_fields(&names)?;
         let signer = match signer {
             None | Some([0xc0]) => None,
             Some(bytes) => Some(Pack(bytes).address()?),

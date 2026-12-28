@@ -9,6 +9,19 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Deposits, spot dusting and validator rebalancing, #3912
+
+[Seventeen R1 readers](../RE-010-i3912-deposit-dusting-rebalance-115/)
+follow the wei field of CDepositAction2, the toggleSpotDusting variant
+of SpotUserAction and the five fields of ValidatorL1VoteAction::E.
+All 3,654 bytes were already placed under assets and staking.
+
+The inventory counts 5,996 functions with 5,987 placed. Nine bodies
+(140,206 bytes) remain unmatched. The enlarged range adds 0x299f1c0
+as a candidate between anchors. It lacks a type name and a counted
+caller. The 252 undecided entries outside the count include 44 without
+windows. No gate changes.
+
 ## Spot deployment and profile updates, #3912
 
 [Eleven R1 probable readers](../RE-010-i3912-spot-profile-keys-115/)

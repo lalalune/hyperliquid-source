@@ -110,6 +110,14 @@ fn evm_user_modify_matches_both_native_writers() {
     assert_eq!(compare_forms(vectors), [76, 34]);
 }
 
+#[test]
+fn deposit_dusting_and_validator_rebalance_match_both_native_writers() {
+    let vectors = include_str!(
+        "../../../research/work-items/RE-010-i3912-deposit-dusting-rebalance-115/forms.tsv"
+    );
+    assert_eq!(compare_forms(vectors), [219, 285]);
+}
+
 fn compare_forms(vectors: &str) -> [usize; 2] {
     let mut counts = [0; 2];
     for line in vectors.lines().skip(1) {
