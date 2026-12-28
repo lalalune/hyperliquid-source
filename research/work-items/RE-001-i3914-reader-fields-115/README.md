@@ -154,3 +154,83 @@ d=$(mktemp -d work/position.XXXXXXXX)
 CARGO_BUILD_JOBS=3 python3 -B "$p/position_build.py" "$d"
 python3 -B "$p/position.py" "$d"
 ```
+
+## Signature and agent tracker data
+
+At 2c6e9222e13, can we account for the missing data operands of the
+signature and agent readers and their keyed-map relatives, including
+the thread-local loads inside the accessors? The existing search covered
+three other builds. It rejected the 60-byte RandomState accessor because
+two relaxable fields span seven bytes each. The previous jump-table
+check admitted hoisting in R13 only. Both JSON agent readers hold the
+table base in RBX from +0x12e to +0x1e4. The tracker comparison selects
+these inputs separately, checks that dispatch and decodes each TLS
+rewrite. The earlier 183-reader replay retains its original checks.
+
+[The table](trackers.tsv) covers 33 additional addresses and 19 distinct
+compiler records from seven builds. Their 781 data references include
+674 classified as unrecorded in the earlier audit, nine outside the audit
+and 98 already compared. The 683 additions break down as follows.
+
+| Input | FDEs | Newly checked operands |
+| --- | ---: | ---: |
+| [Signature tracker](../RE-010-node115-signature-tracker-json/), including the UniqueKeyState reader | 7 | 176 |
+| [Map defaults](../RE-001-node115-agent-map-default/), [sequence](../RE-001-agent-seq-180fd00/) and [JSON](../RE-001-json-agent-1ed1180/) agent variants | 8 | 386 |
+| [Keyed map and row probe](../RE-008-node115-vendored-p02-decoders/), including matching copies | 18 | 121 |
+
+* All 33 complete FDEs agree on 134,930/134,930 fixed positions. Raw
+  equality is 135,443/144,914. The exclusions are 2,487 four-byte
+  displacements and three instruction bytes at each of 12 GOTTPOFF
+  sites. Those sites must load the original register with -1104.
+  The TLS symbol is the Rust probe's RandomState key. The offset is
+  observed in the node. There is no reconstructed TLS layout.
+* [tracker.py](tracker.py) checks the 293 byte operands, 440 structured
+  objects and 48 tables with 3,139 entries. These include 680 slice
+  pointers and 99 method pointers. The 60-byte accessors must also
+  have the two precise TLS rewrites and call an FDE start. The initializer
+  itself is outside this check. The Expected formatter at 0x5c4f180
+  matches in the same build. Unwind checks include 899 parent LSDA sites.
+  Changing a TLS instruction, the thread offset or the main-agent key
+  fails the check.
+* [The first build](tracker-edges.tsv) resolves 1,694 code references.
+  1,160 match 295 distinct Rust destinations on extent, fixed bytes and
+  unwind. 210 reach the allocator and 131 imports. 177 differ in extent
+  and 16 in body. For example +4588 in 0x4a92560 reaches 0x47e7620,
+  whose matching 3,026-byte sequence body comes from the separate seq
+  build. The parent build gives 3,055. Type and source identity do not
+  follow from identical fixed instructions.
+* [The second build](tracker-io.tsv) keeps all 33 parent records fixed
+  and takes the I/O error destructor's address in the two MessagePack
+  drivers through [KeepIo](../RE-001-i3914-reader-operands-115/keep_io.rs).
+  It resolves all 16 body differences and three extent differences,
+  including the seven references to 0x30273d0, but loses 30 previous
+  matches. The table lists all 49 changed comparisons. No combined
+  build claim or gate change follows.
+
+### Reproduction
+
+[tracker_build.py](tracker_build.py) stages the existing Rust probes in
+fresh directories. It uses the five-record corrections for p05, vendored
+serde_json 1.0.152 for JSON readers, and the node's observed vendor paths.
+The locked agent build drops the unused foldhash dependency of 1.0.154.
+Rust 1.95.0, Linux x86-64, release with overflow checks and ThinLTO.
+[tracker_agents.sh](tracker_agents.sh) applies the existing pending-set
+and JSON variants. The second JSON reader uses the same five default
+sites and separate random initializer as the earlier JSON experiment.
+[The inline decisions](tracker-inline.txt) use the new mangled names from
+LLVM inline remarks with the cold threshold 56. The disambiguators
+changed along with the dependencies. The decisions and remapped paths
+are fitted inputs. The verifier removes compiler hash suffixes and
+terminal numeric .llvm suffixes from symbol labels after binding the
+object references. No captured program is run.
+
+~~~sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/tracker.XXXXXXXX)
+e=$(mktemp -d work/tracker-io.XXXXXXXX)
+python3 -B "$p/tracker_build.py" "$d"
+python3 -B "$p/tracker_build.py" "$e" "$d"
+python3 -B "$p/tracker.py" "$d" "$e" | diff - "$p/trackers.log"
+python3 -B "$p/tracker.py" | diff - "$p/trackers.log"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+~~~
