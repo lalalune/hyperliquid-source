@@ -18,6 +18,17 @@ the artifact first, so a flipped byte fails the specific check that
 covers it; ``generate`` authenticates the artifact, then regenerates
 the packet records byte for byte.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -62,7 +73,7 @@ HEIGHT_READS = {'0x2bafce0|0x68': {}, '0x2baff80|0x68': {}, '0x2c81080|0x30': {}
 EXPECTED = {'bodies': 6, 'body_bytes': 876, 'distinct_body_digests': 5, 'clone_body_pairs': 1, 'call_sites': 11, 'tail_call_sites': 0, 'rela_hits': 0, 'callers': 8, 'census_units': 8, 'flag_only_sites': 2, 'node_position_sites': 9, 'flag_dword_sites': 9, 'flag_byte_sites': 0, 'flag_register_sites': 2, 'distinct_strides': 4, 'distinct_fallbacks': 5, 'sites_without_fallback': 2, 'height_slot_reads': 10, 'vector_copy_reads': 1, 'other_phase_reads': 9, 'height_consumed_reads': 0, 'height_never_read_units': 6}
 
 
-BODY_BY_START = {info['range'][0]: slug for slug, info in BODIES.items()}
+BODY_BY_START = strict_dict_comp(((info['range'][0]), (slug)) for slug, info in (BODIES.items()))
 FALLBACK_SET = {info['fallback'] for info in SITES.values() if info['fallback']}
 
 
@@ -230,10 +241,10 @@ def analyze(data):
         raise AssertionError(f'FDE census is {len(fdes)}, expected {FDE_COUNT}')
     if len({f['start'] for f in fdes}) != FDE_COUNT:
         raise AssertionError('FDE starts are not unique')
-    extents = {f['start']: (f['start'], f['end']) for f in fdes}
+    extents = strict_dict_comp(((f['start']), ((f['start'], f['end']))) for f in (fdes))
 
     # --- bodies: extents, digests, pins, layout evidence ---
-    body_sites = {slug: [] for slug in BODIES}
+    body_sites = strict_dict_comp(((slug), ([])) for slug in (BODIES))
     for site, info in SITES.items():
         body_sites[info['body']].append(site)
     for slug, info in BODIES.items():
@@ -295,7 +306,7 @@ def analyze(data):
         caller_rows[caller] = _decode(data, secs, start, end)
 
     # --- direct call / tail call / relocation census per body ---
-    census = {slug: {'e8': [], 'e9': []} for slug in BODIES}
+    census = strict_dict_comp(((slug), ({'e8': [], 'e9': []})) for slug in (BODIES))
     for sec in secs:
         # Sections that are not loaded hold no code and have no address.
         if sec['type'] == 8 or sec['size'] == 0 or not sec.get('flags', 2) & 2:
@@ -312,7 +323,7 @@ def analyze(data):
                 if target in BODY_BY_START:
                     census[BODY_BY_START[target]][key].append(sec['address'] + pos)
                 pos += 1
-    rela_hits = {slug: 0 for slug in BODIES}
+    rela_hits = strict_dict_comp(((slug), (0)) for slug in (BODIES))
     for sec in secs:
         if sec['type'] != 4:
             continue
@@ -369,7 +380,7 @@ def analyze(data):
         if info['class'] == 'flag_only':
             window = WINDOWS[f'site_{site:#x}']
             wend = window['range'][1]
-            wrows = {a: rows[a] for a in rows if site < a < wend}
+            wrows = strict_dict_comp(((a), (rows[a])) for a in (rows) if (site < a < wend))
             for field in ('node', 'height', 'position'):
                 if _slot_reads(wrows, base + FIELD_OFFSETS[field]):
                     raise AssertionError(
@@ -420,8 +431,7 @@ def analyze(data):
         caller_hex, base_hex = key.split('|')
         caller, base = int(caller_hex, 16), int(base_hex, 16)
         rows = caller_rows[caller]
-        actual = {field: _slot_reads(rows, base + FIELD_OFFSETS[field])
-                  for field in FIELDS}
+        actual = strict_dict_comp(((field), (_slot_reads(rows, base + FIELD_OFFSETS[field]))) for field in (FIELDS))
         if actual != expected:
             raise AssertionError(f'slot census differs for unit {key}')
 
@@ -550,16 +560,14 @@ def analyze(data):
             entry['hit_start'] = _hx(info['hit_start'])
         sites_record[_hx(site)] = entry
     return {
-        'boundaries': {
-            f'caller_{caller:#x}': {'range': [_hx(rng[0]), _hx(rng[1])],
-                                    'sha256': sha}
-            for caller, (rng, sha) in BOUNDARIES.items()},
+        'boundaries': strict_dict_comp(((f'caller_{caller:#x}'), ({'range': [_hx(rng[0]), _hx(rng[1])],
+                                    'sha256': sha})) for caller, (rng, sha) in (BOUNDARIES.items())),
         'bodies': bodies_record,
         'call_sites': sites_record,
         'counters': counters,
         'extractor': 'tools/remaining_members_static.py',
         'height_reads': {
-            key: {_hx(a): cls for a, cls in reads.items()}
+            key: strict_dict_comp(((_hx(a)), (cls)) for a, cls in (reads.items()))
             for key, reads in HEIGHT_READS.items()},
         'height_verdict': 'never consumed as a number in any census unit',
         'packet': PACKET_ID,
