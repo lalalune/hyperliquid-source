@@ -150,8 +150,16 @@ def format_levels(count, groups, out="", out_len=None):
     """
     if type(out) is not str:
         raise ValueError("out must be an exact str")
+    # The prefix is existing native string bytes: a lone
+    # surrogate has no UTF-8 spelling, and supplying out_len
+    # must not skip that check and return it verbatim ahead
+    # of the header.
+    try:
+        out_byte_len = len(out.encode("utf-8"))
+    except UnicodeEncodeError:
+        raise ValueError("out must be encodable as utf-8") from None
     if out_len is None:
-        cur_len = len(out.encode("utf-8"))
+        cur_len = out_byte_len
     else:
         if type(out_len) is not int or not (0 <= out_len <= MAX_STRING_SIZE):
             raise ValueError("out_len must be an exact int in 0..MAX_STRING_SIZE")
