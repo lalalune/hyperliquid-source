@@ -44,6 +44,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -242,9 +267,9 @@ def rip_scan(data, secs, table):
         end = base + idx + 4
         fde = fde_of(table, end - 1)
         out.setdefault(name, []).append({
-            'disp_end': hex(end),
+            'disp_end': _hex_strict(end),
             'k': k,
-            'in_body': hex(fde[0]) if fde else None})
+            'in_body': _hex_strict(fde[0]) if fde else None})
 
     final_targets = dict(GLOBALS)
     final_targets.update(SLOTS)
@@ -296,9 +321,9 @@ def rel32_census(data, secs, table, targets):
             if tgt in wanted:
                 fde = fde_of(table, base + i)
                 out.setdefault(wanted[tgt], []).append({
-                    'site': hex(base + i),
+                    'site': _hex_strict(base + i),
                     'kind': 'call' if op == 0xe8 else 'jmp',
-                    'in_body': hex(fde[0]) if fde else None})
+                    'in_body': _hex_strict(fde[0]) if fde else None})
     for sites in out.values():
         sites.sort(key=lambda s: int(s['site'], 16))
     return out
@@ -315,7 +340,7 @@ def rela_map():
             continue
         off = int(m.group(1), 16)
         if off in SLOTS.values():
-            out[hex(off)] = {'type': m.group(3),
+            out[_hex_strict(off)] = {'type': m.group(3),
                              'addend_or_sym': m.group(5) or ''}
     return out
 
@@ -347,7 +372,7 @@ def idiom_scan(data, secs):
                         if (m2 >> 6) == 0 and (m2 & 7) == 4 \
                                 and (s2 >> 6) == 1 \
                                 and (s2 & 7) == (s2 >> 3) & 7:
-                            hits.append(hex(start))
+                            hits.append(_hex_strict(start))
                             break
     return hits
 
@@ -389,7 +414,7 @@ def imul_scan(data, secs):
         if blob[i] == 0x6b:
             imm_pos = imul_imm8_offset(blob, i)
             if imm_pos is not None and blob[imm_pos] == 0x1c:
-                hits.append(hex(base + i))
+                hits.append(_hex_strict(base + i))
     return hits
 
 
@@ -406,7 +431,7 @@ def stored_scan(data, values):
             j = data.find(needle, start)
             if j < 0:
                 break
-            offs.append(hex(j))
+            offs.append(_hex_strict(j))
             start = j + 1
         out[name] = offs
     return out
@@ -424,7 +449,7 @@ def analyze(data):
         check(fde is not None and fde[0] == va,
               'body %s not at an FDE start' % name)
         size = fde[1] - fde[0]
-        bodies[name] = {'va': hex(va), 'size': size,
+        bodies[name] = {'va': _hex_strict(va), 'size': size,
                         'sha256': sha(va_slice(data, secs,
                                                va, size))}
 
@@ -441,7 +466,7 @@ def analyze(data):
         got = va_slice(data, secs, va,
                        len(bytes.fromhex(want))).hex()
         check(got == want, 'byte pin drift: %s' % name)
-        pins[name] = {'va': hex(va), 'bytes': want}
+        pins[name] = {'va': _hex_strict(va), 'bytes': want}
 
     rip = rip_scan(data, secs, table)
     calls = rel32_census(data, secs, table,
@@ -492,8 +517,8 @@ def frame_lines():
     lines = []
     for name, va in BODIES.items():
         fde = fde_of(table, va)
-        lines.append('%s %s..%s' % (name, hex(fde[0]),
-                                    hex(fde[1])))
+        lines.append('%s %s..%s' % (name, _hex_strict(fde[0]),
+                                    _hex_strict(fde[1])))
     return lines
 
 
