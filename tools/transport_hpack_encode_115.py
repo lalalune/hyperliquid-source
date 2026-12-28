@@ -1717,6 +1717,10 @@ def huffman_ref(table, data):
 
 
 def varint_ref(value):
+    # An HPACK integer is a non-negative exact int: a negative
+    # value crashed raw in bytearray.append and True spelled 1.
+    if type(value) is not int or value < 0:
+        raise ValueError('varint value must be an exact non-negative int')
     out = bytearray()
     while value >= 0x80:
         out.append(value & 0x7F | 0x80)
@@ -1734,6 +1738,11 @@ def string_ref(table, data):
 
 
 def literal_ref(table, index, value, sensitive):
+    # The index is a non-negative exact int and sensitive is the
+    # never-indexed flag itself: 'false' set 0x10 by truthiness
+    # and a negative index crashed raw in the head byte.
+    if type(index) is not int or index < 0 or type(sensitive) is not bool:
+        raise ValueError('literal index/sensitive outside the modelled domain')
     flag = 0x10 if sensitive else 0x00
     head = bytes([flag | index]) if index <= 14 else bytes([flag | 0x0F]) + varint_ref(index - 15)
     return head + string_ref(table, value)
