@@ -22,7 +22,8 @@ _spec.loader.exec_module(tool)
 
 
 def synthetic_elf(machine=0x3E, ei_class=2, ei_data=1, names=b"\x00.rodata\x00.shstrtab\x00",
-                  rodata_name_off=1, rodata_type=1, rodata_size=16):
+                  rodata_name_off=1, rodata_type=1, rodata_size=16,
+                  rodata_flags=2):
     ehdr = bytearray(0x40)
     ehdr[:4] = b"\x7fELF"
     ehdr[4], ehdr[5], ehdr[6] = ei_class, ei_data, 1
@@ -34,7 +35,7 @@ def synthetic_elf(machine=0x3E, ei_class=2, ei_data=1, names=b"\x00.rodata\x00.s
     struct.pack_into("<H", ehdr, 0x34, 0x40)
     shdr = tool.SHDR
     rows = [bytes(64),
-            shdr.pack(rodata_name_off, rodata_type, 0, 0x430400, 0x40,
+            shdr.pack(rodata_name_off, rodata_type, rodata_flags, 0x430400, 0x40,
                       rodata_size, 0, 0, 1, 0),
             shdr.pack(9, 3, 0, 0, 0x40 + len(body), len(names), 0, 0, 1, 0)]
     return bytes(ehdr) + body + names + b"".join(rows)
@@ -95,6 +96,12 @@ class IdentityTest(unittest.TestCase):
                             synthetic_elf(names=b"\x00.r\xffdata\x00.shstrtab\x00"))
         self.assertRejected(tool.section_table,
                             synthetic_elf(rodata_size=10 ** 6))
+        # A NOBITS or non-allocated .rodata alias at the pinned
+        # coordinates holds no loaded file bytes to census.
+        self.assertRejected(tool.section_table,
+                            synthetic_elf(rodata_type=8))
+        self.assertRejected(tool.section_table,
+                            synthetic_elf(rodata_flags=0))
 
     def test_section_bytes_identity(self):
         blob = synthetic_elf()
