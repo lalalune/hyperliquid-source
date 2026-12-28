@@ -69,7 +69,10 @@ class PipelineGroupPass:
         # records) and silently consume a generator.
         for name, value in (("inline", inline), ("heap", heap),
                             ("groups", groups)):
-            if type(value) not in (list, tuple):
+            # Identity, not membership: `type(v) in (list, tuple)` compares
+            # with ==, so a class whose metaclass __eq__ always answers True
+            # passed and spelled the operand through its own dunders.
+            if type(value) is not list and type(value) is not tuple:
                 raise ValueError("%s must be a list" % name)
         self.inline = list(inline)
         self.heap = list(heap)
