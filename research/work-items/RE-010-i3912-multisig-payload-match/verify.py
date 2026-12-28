@@ -22,10 +22,10 @@ def sha(data):
 
 
 def build(path, code):
-    (path / "method.rs").write_text(code)
+    (path / "method.rs").write_text(code, encoding="utf-8")
     (path / "fallback.rs").write_bytes(FALLBACK.read_bytes())
     (path / "schema.rs").write_bytes(SCHEMA.read_bytes())
-    (path / "replay.rs").write_text("fn main(){ method::exercise(); }")
+    (path / "replay.rs").write_text("fn main(){ method::exercise(); }", encoding="utf-8")
     subprocess.run(RUST + FLAGS + ["method.rs"], cwd=path, check=True)
     subprocess.run(RUST + ["--extern", "method=libmethod.rlib", "replay.rs"], cwd=path, check=True)
     output = subprocess.check_output(["./replay"], cwd=path)
@@ -163,6 +163,6 @@ def run():
 if __name__ == "__main__":
     for name, value in run().items():
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(value)
-        require((HERE / name).read_text() == value, "stale " + name)
+            (HERE / name).write_text(value, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == value, "stale " + name)
         print(name, sha(value.encode()))
