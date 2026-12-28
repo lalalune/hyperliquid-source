@@ -19,6 +19,17 @@ concrete x86-64 evaluator of tools/re11_transient_storage115.py (no external pro
 compares every case with one pure-Python reconstruction.  Negative controls show that wrong reconstructions and corrupted
 code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -236,7 +247,7 @@ def run_revert(m, c, base, slots):
 
 def check_revert(m, c, ev, jsb, want_ev, want_js):
     ok = ev == want_ev
-    now = {lo: bytes(buf) for lo, hi, buf in m.regions if lo != T.STACK_TOP - 0x10000}
+    now = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo != T.STACK_TOP - 0x10000))
     expect = bytearray(build_revert(c)[0])
     put(expect, J_NLOGS, 8, want_js["nlogs"])
     put(expect, J_JLEN, 8, want_js["jlen"])
@@ -564,7 +575,7 @@ def eval_write(image, base, cases, override=None, mut=frozenset(), machine=None,
             got_kind = "error:" + str(exc)
         ok = kind == got_kind and ev == want_ev
         if ok and kind == "ret":
-            now = {lo: bytes(buf) for lo, hi, buf in m.regions}
+            now = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions))
             jsx = bytearray([JS_FILL]) * JS_SIZE
             put(jsx, J_MAP, 8, TAB_AT + coff)
             put(jsx, J_MASK, 8, c["nb"] - 1)
