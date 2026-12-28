@@ -210,8 +210,7 @@ def _ieee_div_mul(g, acc, rem):
     return q * rd  # inf * 0.0 -> nan, as in hardware
 
 
-def run(obj, arg2):
-    """Run the 0x5f6c750 pass, mutating obj['cache']. Returns None."""
+def _run_pass(obj, arg2):
     flag = _exact("flag", _require(obj, "flag"))
     # cmpb $0,0xa90(%rdi): only the flag low byte is read. A set
     # flag resets the cache and returns before any other field
@@ -276,3 +275,22 @@ def run(obj, arg2):
         else:
             group_sum_prev = 0
             rem = 0
+
+
+def run(obj, arg2):
+    """Run the 0x5f6c750 pass, mutating obj['cache']. Returns None.
+
+    A pass refused mid-loop (out-of-range index/group) restores
+    the prior cache instead of leaving a half-computed total.
+    """
+    missing = object()
+    prior = missing
+    if type(obj) is dict and any(
+            type(k) is str and k == "cache" for k in obj):
+        prior = obj["cache"]
+    try:
+        return _run_pass(obj, arg2)
+    except Exception:
+        if prior is not missing and type(obj) is dict:
+            obj["cache"] = prior
+        raise
