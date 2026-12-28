@@ -40,6 +40,31 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, read_va
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -223,8 +248,8 @@ def bind(data, fdes):
     for target, expect in CENSUS.items():
         got = sorted(direct_calls(data, target))
         if got != expect:
-            raise ValueError(f'call census of {target:#x} changed: {[hex(v) for v in got]}')
-        census[hex(target)] = [hex(v) for v in got]
+            raise ValueError(f'call census of {target:#x} changed: {[_hex_strict(v) for v in got]}')
+        census[_hex_strict(target)] = [_hex_strict(v) for v in got]
     starts = {}
     for f in fdes:
         if type(f) is not dict:
@@ -251,13 +276,13 @@ def bind(data, fdes):
         'component': 'abci',
         'pollers': {
             'calls': ['0x2aec3ef (in 0x2aeaef0)', '0x2cb7a0f (in 0x2cb6500)'],
-            'slot': hex(SELECT_SLOT) + ' -> ' + hex(SELECT),
+            'slot': _hex_strict(SELECT_SLOT) + ' -> ' + _hex_strict(SELECT),
             'arguments': 'rdi = rbp (caller box), rsi = copy of the 0xb70 setter result, '
                          'edx = byte [r12+0x2a1a]',
             'byte_0x2a1a_source': 'poller +0xb00 (0x2aebfa6 -> 0x2aebfdc; 0x2cb75c6)',
         },
         'select_0x5a6bfb0': {
-            'fde': [hex(SELECT), '0x5a6c8ec'],
+            'fde': [_hex_strict(SELECT), '0x5a6c8ec'],
             'b_path': '0x42c8 alloc, copy, 0xb70 setter copy, 0x548ce30 (0x5a6c0aa) -> box at value +0x450 '
                       '(0x5a6c10a), B step 0x5a08720 (0x5a6c16a)',
             'a_path': 'caller box rbx at +0x420 (0x5a6c39c), 0x438-byte copy, +0x431 = 1 if edx != 0 '
@@ -267,10 +292,10 @@ def bind(data, fdes):
         },
         'step_callers': census,
         'twin_callees': {
-            'pair': [hex(v) for v in TWINS],
+            'pair': [_hex_strict(v) for v in TWINS],
             'length': TWIN_LEN,
             'differing_byte_offsets': diffs,
-            'rip_fields': [[hex(o), hex(t)] for o, t in fields],
+            'rip_fields': [[_hex_strict(o), _hex_strict(t)] for o, t in fields],
             'rcx_first_use': '+0x20 mov ecx, ebp (write) in both',
             'dispatcher_args': {'A': ['0x5395f86 add rbx,0xb9b', '0x5396821 add rbp,0xb9b'],
                                 'B': ['0x53a0da6 add rbx,0x7c0', '0x53a1641 add rbp,0x7c0']},
