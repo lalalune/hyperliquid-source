@@ -177,5 +177,24 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(packet, field, saved)
 
+class LastWriterXorSelfTests(unittest.TestCase):
+    def _writer(self, text, reg):
+        return packet._last_writer({0x1000: ('31c0', text)}, reg, 0x2000)
+
+    def test_xor_self_zeroing_idiom_is_imm_zero(self):
+        for text, reg in [('xor %eax,%eax', 'rax'), ('xor %rdx,%rdx', 'rdx'),
+                          ('xor %r8d,%r8d', 'r8')]:
+            got = self._writer(text, reg)
+            self.assertEqual((got['form'], got['value']), ('imm', 0), text)
+
+    def test_partial_xor_self_is_not_imm_zero_or_reg_copy(self):
+        for text in ('xor %al,%al', 'xor %ax,%ax'):
+            self.assertEqual(self._writer(text, 'rax')['form'], 'other', text)
+
+    def test_xor_other_register_stays_reg(self):
+        got = self._writer('xor %ecx,%eax', 'rax')
+        self.assertEqual((got['form'], got['reg']), ('reg', 'ecx'))
+
+
 if __name__ == '__main__':
     unittest.main()
