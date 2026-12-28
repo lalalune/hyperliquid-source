@@ -36,6 +36,8 @@ def buffer_inner_teardown(holder):
     if type(holder) is not dict or not any(
             type(key) is str and key == "buffer_begin" for key in holder):
         raise ValueError("holder must be an exact dict with buffer_begin")
+    if holder.get("torn_down") is True:
+        return []
     ops = []
     begin = holder["buffer_begin"]
     if begin is not None:
@@ -58,4 +60,6 @@ def buffer_inner_teardown(holder):
         # The sized delete size is the unchecked qword subtraction.
         ops.append(("free_buffer", ((cap_end & MASK64) - begin) & MASK64))
     ops.append(("free_inner", INNER_SIZE))
+    holder["buffer_begin"] = None
+    holder["torn_down"] = True
     return ops
