@@ -56,6 +56,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 SLUG = "RE-001-node115-lu-f64-scaling"
 ROOT = Path(__file__).resolve().parents[1]
@@ -1726,7 +1746,7 @@ def _validate_tables():
             if base + offset != target:
                 raise ValueError("dispatch entry is not exact")
             shown = struct.unpack_from(
-                "<i", bytes.fromhex(raw_hex), index * 4)[0]
+                "<i", _fromhex_strict(raw_hex), index * 4)[0]
             if shown != offset:
                 raise ValueError("dispatch raw entry is not exact")
             if not OWNERS["conversion"][0] <= target \
@@ -1741,7 +1761,7 @@ def _validate_tables():
             raise ValueError("Location length is not exact")
         _int(line, "Location line", 1, 1 << 32)
         _int(col, "Location col", 1, 1 << 32)
-        raw = bytes.fromhex(raw_hex)
+        raw = _fromhex_strict(raw_hex)
         if len(raw) != 24 or raw[:8] != bytes(8):
             raise ValueError("Location raw bytes are not exact")
         ln, packed = struct.unpack_from("<QQ", raw, 8)
@@ -1829,7 +1849,7 @@ def _hex_exhibit(raw, name, lo, hi):
     if not re.fullmatch(r"[0-9a-f]+", text):
         raise ValueError(
             "%s is not one lowercase unspaced hex line" % what)
-    claimed = bytes.fromhex(text)
+    claimed = _fromhex_strict(text)
     if len(claimed) != hi - lo:
         raise ValueError("%s length is not exact" % what)
     return claimed
