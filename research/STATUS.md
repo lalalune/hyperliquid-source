@@ -10,8 +10,8 @@ unsigned128-to-binary64 and tagged-count migrations. Shared analysis helpers rem
 the #115 validators depend on them. Their old target-specific entry points have
 been removed. [Migration provenance](migration.json) records the source hashes.
 
-No full node build, current-network compatibility, whole-ELF equivalence or
-complete component gate is claimed.
+No full node build, current-network compatibility or whole-ELF equivalence
+is claimed; component gate state is the generated record above.
 
 ## Status log
 
