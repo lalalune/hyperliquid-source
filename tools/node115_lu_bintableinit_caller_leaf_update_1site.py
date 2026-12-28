@@ -768,7 +768,7 @@ def main(argv=()):
     check("site mov rbx to rdi",
           "mov" in by_addr[0x6363B2D] and "%rbx,%rdi" in by_addr[0x6363B2D])
     check("site rejoin jmp 0x636382e",
-          "jmp" in by_addr[0x6363B35] and "636382e" in by_addr[0x6363B35])
+          "jmp" in by_addr[0x6363B35] and (re.search(r"(?<![A-Za-z0-9_])636382e(?![0-9a-fA-F])", by_addr[0x6363B35]) is not None))
 
     jmps = []
     for l in lines:
@@ -786,9 +786,9 @@ def main(argv=()):
     check("canary at 0x1a8 rsp",
           "0x1a8(%rsp)" in by_addr[0x636381B])
     check("canary check sub fs ret path",
-          "sub" in by_addr[0x6363986] and "%fs:0x28" in by_addr[0x6363986])
+          "sub" in by_addr[0x6363986] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x6363986]) is not None))
     check("canary check sub fs tail path",
-          "sub" in by_addr[0x6363B60] and "%fs:0x28" in by_addr[0x6363B60])
+          "sub" in by_addr[0x6363B60] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x6363B60]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x636398F and t == 0x6363D33 for a, t in jmps) and
           any(a == 0x6363B69 and t == 0x6363D33 for a, t in jmps))
@@ -796,9 +796,9 @@ def main(argv=()):
     check("walk lea 0x1b0",
           "lea" in by_addr[0x6363804] and "0x1b0(%rdi)" in by_addr[0x6363804])
     check("no 0x6727a00 table read",
-          not any("6727a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("node-resolution tables 0x65096c0 and 0x6511780",
-          "65096c0" in by_addr[0x636386B] and "6511780" in by_addr[0x6363872])
+          (re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", by_addr[0x636386B]) is not None) and "6511780" in by_addr[0x6363872])
     check("trylock call 0x63f17b0",
           (0x63638CC, 0x63F17B0) in ct)
     check("lock-wait helper call 0x63bf680",
@@ -816,7 +816,7 @@ def main(argv=()):
     check("move-to-front block",
           "mov" in by_addr[0x6363C2F] and "%r8d,%r9d" in by_addr[0x6363C2F])
     check("lu-miss lea 0x6511a00",
-          "lea" in by_addr[0x6363D1F] and "6511a00" in by_addr[0x6363D1F])
+          "lea" in by_addr[0x6363D1F] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x6363D1F]) is not None))
     check("lu-miss rdi context r14",
           "mov" in by_addr[0x6363D26] and "%r14,%rdi" in by_addr[0x6363D26])
 
