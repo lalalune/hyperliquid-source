@@ -191,7 +191,7 @@ def compare(objdir, write):
     if write:
         (HERE / "bodies.bin").write_bytes(mine)
         census = {"target_sha256": NODE_SHA, "windows": [rec]}
-        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
+        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n", encoding="utf-8")
         win = {
             "id": WID, "label": LABEL, "component": "foundation", "dependency": "rust-alloc", "target": "node115",
             "start": START, "end": START + SIZE, "target_body_sha256": sha(target),
@@ -203,14 +203,14 @@ def compare(objdir, write):
             "evidence": REL + "/census.json",
             "relocations": {"path": REL + "/census.json", "pointer": ["windows", 0, "relocations"]},
         }
-        SHARD.write_text(json.dumps({"schema_version": 1, "windows": [win]}, indent=1) + "\n")
+        SHARD.write_text(json.dumps({"schema_version": 1, "windows": [win]}, indent=1) + "\n", encoding="utf-8")
     return rec
 
 
 def check():
     _, read = node()
     target = read(START, SIZE)
-    census = json.loads((HERE / "census.json").read_text())
+    census = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     rec, = census["windows"]
     mine = (HERE / "bodies.bin").read_bytes()
     require(hashlib.sha256(mine).hexdigest() == rec["body_sha256"], "bodies.bin digest")
