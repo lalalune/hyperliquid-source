@@ -55,7 +55,7 @@ class Node:
 
 
 def pointer(path, ptr):
-    v = json.loads((ROOT / path).read_text())
+    v = json.loads((ROOT / path).read_text(encoding="utf-8"))
     for p in ptr:
         v = v[p]
     return v
@@ -210,13 +210,13 @@ def controls(node, reg, probes, pbin):
 def main():
     node = Node()
     reg = {w["id"]: w for w in load_registry(ROOT)["windows"]}
-    pj = json.loads((PACKET / "probes.json").read_text()); pbin = (PACKET / pj["bodies"]).read_bytes()
+    pj = json.loads((PACKET / "probes.json").read_text(encoding="utf-8")); pbin = (PACKET / pj["bodies"]).read_bytes()
     records = examine(node, reg, pj["functions"], pbin)
     doc = {"target_sha256": TARGET_SHA256, "windows": records}
     if "--write" in sys.argv:
-        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     else:
-        need(json.loads((PACKET / "records.json").read_text()) == doc, "records.json differs from the recomputation")
+        need(json.loads((PACKET / "records.json").read_text(encoding="utf-8")) == doc, "records.json differs from the recomputation")
     n = controls(node, reg, pj["functions"], pbin)
     for wid, r in records.items():
         print("%-28s %s %4d B %-11s candidate diffs %s" % (wid, r["start"], r["bytes"], r["kind"],
