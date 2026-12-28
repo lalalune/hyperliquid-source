@@ -57,7 +57,7 @@ def component_equal():
     """Windows whose whole record a component packet has already found equal: start -> packet file."""
     out = {}
     for name, (column, want) in COMPONENT.items():
-        text = (HERE.parent / name).read_text()
+        text = (HERE.parent / name).read_text(encoding="utf-8")
         if name.endswith('.json'):
             found = [r['start'] for r in json.loads(text)['records']
                      if len(r['equal']) == 3 and all(v is True for v in r['equal'].values())]
@@ -85,7 +85,7 @@ def report(target, paths):
     for path in map(Path, paths):
         ledger.merge(path)
         log = path.with_suffix('.disagreements')
-        for line in log.read_text().splitlines() if log.exists() else ():
+        for line in log.read_text(encoding="utf-8").splitlines() if log.exists() else ():
             row = json.loads(line)
             notes[row['start'], row['record']] = row
     prior, owners, component, dropped = others(target), w1.window_owners(), component_equal(), Counter()
@@ -105,30 +105,30 @@ def report(target, paths):
                                    str(literal), names[harness], symbol))))
         if result != 'equal':
             records.append({k: v for k, v in notes[f'{start:x}', ident].items() if k != 'sites'})
-    (HERE / 'results.tsv').write_text('\n'.join(['\t'.join(ROW), *('\t'.join(r.values()) for r in rows)]) + '\n')
-    (HERE / 'records.jsonl').write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in records))
+    (HERE / 'results.tsv').write_text('\n'.join(['\t'.join(ROW), *('\t'.join(r.values()) for r in rows)]) + '\n', encoding="utf-8")
+    (HERE / 'records.jsonl').write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in records), encoding="utf-8")
     keys = ('name', 'functions', 'bound', 'note')
     used = Counter(r['build'] for r in rows)
     (HERE / 'harnesses.tsv').write_text('\t'.join((*keys, 'windows_here')) + '\n' + ''.join(
         '\t'.join(' '.join(str(h[k]).split()) for k in keys) + f"\t{used[h['name']]}\n"
-        for h in sorted(ledger.harnesses, key=lambda h: h['name'])))
+        for h in sorted(ledger.harnesses, key=lambda h: h['name'])), encoding="utf-8")
     left = Counter(owners.get(s, '-') for s in ledger.windows if s not in prior and s not in ledger.rows and
                    s not in component)
     out = dict(target_sha256=unwind.SHA256, rustc='1.95.0 (59807616e 2026-04-14)', compared_windows=len(ledger.windows),
                builds=len(names), builds_with_functions=sum(h['functions'] > 0 for h in ledger.harnesses),
                totals=tally(target, rows), left_to_component_packets=dict(dropped.most_common()), without_result=dict(
                    windows=sum(left.values()), packets=len(left), largest=dict(left.most_common(25))))
-    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
 
 
 def load():
-    rows = [dict(zip(ROW, line.split('\t'))) for line in (HERE / 'results.tsv').read_text().splitlines()[1:]]
-    return rows, [json.loads(line) for line in (HERE / 'records.jsonl').read_text().splitlines()]
+    rows = [dict(zip(ROW, line.split('\t'))) for line in (HERE / 'results.tsv').read_text(encoding="utf-8").splitlines()[1:]]
+    return rows, [json.loads(line) for line in (HERE / 'records.jsonl').read_text(encoding="utf-8").splitlines()]
 
 
 def check(target, rows, records, known):
     """Every verdict that can be decided without a compiler. Returns windows another ledger has gained since."""
-    saved = json.loads((HERE / 'summary.json').read_text())
+    saved = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))
     kept, seen, later = {r['start']: r for r in records}, set(), 0
     for r in rows:
         start, va = r['start'], int(r['start'], 16)
@@ -191,7 +191,7 @@ def main():
     known = others(target)
     later = check(target, rows, records, known)
     print(f'{len(rows)} windows rechecked against #115; {later} of them are in another ledger too by now')
-    print(json.dumps(json.loads((HERE / 'summary.json').read_text())['totals'], indent=1))
+    print(json.dumps(json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))['totals'], indent=1))
     controls(target, rows, records, known)
 
 
