@@ -79,6 +79,14 @@ def destroy_holder(nodes, begin, count):
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list: %r" % (nodes,))
+    # A repeated entry is the chain revisiting one node: freeing
+    # per entry would sized-delete that node twice.
+    seen = set()
+    for node in nodes:
+        key = ("value", node) if type(node) in (int, str) else ("id", id(node))
+        if key in seen:
+            raise ValueError("node is listed twice")
+        seen.add(key)
     ops = []
     for _node in nodes:
         ops.extend(destroy_node())
