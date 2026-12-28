@@ -129,11 +129,11 @@ def build(directory, reuse):
     shutil.copytree(HERE / 'harness', work)
     shutil.copytree(SERDE, work / 'serde')
     ser = work / 'serde/src/private/ser.rs'
-    text = ser.read_text()
+    text = ser.read_text(encoding="utf-8")
     require(digest(ser.read_bytes()) == SERDE_SER_SHA and text.count('\nmod content {') == 1, 'serde private/ser.rs')
-    ser.write_text(text.replace('\nmod content {', '\npub mod content {'))
+    ser.write_text(text.replace('\nmod content {', '\npub mod content {'), encoding="utf-8")
     manifest = work / 'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('../../../../', ROOT.as_posix() + '/'))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('../../../../', ROOT.as_posix() + '/'), encoding="utf-8")
     env = dict(os.environ, CARGO_TARGET_DIR=str((directory / 'target').resolve()),
                RUSTFLAGS=f'-C save-temps -C symbol-mangling-version=v0 --remap-path-prefix={ROOT}=/src --remap-path-prefix={work.resolve()}=/probe')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '-j', '2', '--target', TRIPLE,
@@ -272,15 +272,15 @@ def lines(report):
 def register(report):
     """Write the shard and pin the evidence in the registry index."""
     index = ROOT / 'research/byte-windows.json'
-    registry = json.loads(index.read_text())
+    registry = json.loads(index.read_text(encoding="utf-8"))
     shard = SHARD.relative_to(ROOT).as_posix()
     if shard not in registry['shards']:
         registry['shards'].append(shard)
     for name in ('bodies.bin', 'comparison.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    indent = 2 if index.read_text().startswith('{\n') else None
-    index.write_text(json.dumps(registry, indent=indent, separators=None if indent else (',', ':')) + '\n')
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report)), separators=(',', ':')) + '\n')
+    indent = 2 if index.read_text(encoding="utf-8").startswith('{\n') else None
+    index.write_text(json.dumps(registry, indent=indent, separators=None if indent else (',', ':')) + '\n', encoding="utf-8")
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report)), separators=(',', ':')) + '\n', encoding="utf-8")
 
 
 def main():
@@ -298,12 +298,12 @@ def main():
         text = lines(report)
         if args.write:
             (HERE / 'bodies.bin').write_bytes(code)
-            (HERE / 'comparison.json').write_text(text)
+            (HERE / 'comparison.json').write_text(text, encoding="utf-8")
             register(report)
         else:
-            require((HERE / 'bodies.bin').read_bytes() == code and (HERE / 'comparison.json').read_text() == text, 'rebuild differs')
+            require((HERE / 'bodies.bin').read_bytes() == code and (HERE / 'comparison.json').read_text(encoding="utf-8") == text, 'rebuild differs')
             print('rebuild equals the stored record')
-    replay(image, (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'comparison.json').read_text()))
+    replay(image, (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'comparison.json').read_text(encoding="utf-8")))
 
 
 if __name__ == '__main__':
