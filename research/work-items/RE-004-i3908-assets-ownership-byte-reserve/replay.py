@@ -87,16 +87,16 @@ with tempfile.TemporaryDirectory(prefix='reserve25-',dir=ROOT/'work') as td:
             total=length+add
             cases.append((cap,length,add,max((cap*2)&maximum,total&maximum,8),int(total>maximum)))
     fixtures=''.join(','.join(map(str,r))+'\n' for r in cases)
-    (td/'fixtures.csv').write_text(fixtures)
+    (td/'fixtures.csv').write_text(fixtures, encoding="utf-8")
     exe=td/'check'
     subprocess.run(['rustc','--edition=2021','-C','opt-level=3',str(HERE/'check.rs'),'-o',str(exe)],check=True)
     tested=subprocess.check_output([str(exe),str(td/'fixtures.csv')],text=True).strip()
     # Wrong minimum and removal of checked addition must fail the same boundaries.
-    original=(HERE/'reserve.rs').read_text()
+    original=(HERE/'reserve.rs').read_text(encoding="utf-8")
     mutant_results=[]
     for name,old,new in [('minimum','max(8)','max(7)'),('overflow','len.checked_add(additional)','Some(len.wrapping_add(additional))'),('store','buffer.capacity = capacity','buffer.capacity = required')]:
-        (td/'reserve.rs').write_text(original.replace(old,new))
-        (td/'check.rs').write_text((HERE/'check.rs').read_text())
+        (td/'reserve.rs').write_text(original.replace(old,new), encoding="utf-8")
+        (td/'check.rs').write_text((HERE/'check.rs').read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(['rustc','--edition=2021','-C','opt-level=3',str(td/'check.rs'),'-o',str(exe)],check=True)
         result=subprocess.run([str(exe),str(td/'fixtures.csv')],capture_output=True)
         need(result.returncode!=0,'Rust mutant survived '+name);mutant_results.append(name)
@@ -110,6 +110,6 @@ report={'target_sha256':SHA,'range':[hex(START),hex(END)],'target_body_sha256':s
 'fixtures_sha256':sha(fixtures.encode()),'boundary_cases':len(cases),'mock_outcomes':len(cases)*2,
 'instruction_mutations_rejected':controls,'rust_mutants_rejected':mutant_results,'rust_result':tested}
 expected=HERE/'observations.json'
-if expected.exists():need(json.loads(expected.read_text())==report,'observation drift')
+if expected.exists():need(json.loads(expected.read_text(encoding="utf-8"))==report,'observation drift')
 else:print(json.dumps(report,indent=2,sort_keys=True))
 print(f'PASS: {len(target)}-byte target / {len(source)}-byte Rust; {len(cases)*2} boundary outcomes; {controls} instruction and 3 Rust controls',file=sys.stderr)
