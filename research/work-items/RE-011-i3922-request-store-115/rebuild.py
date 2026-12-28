@@ -37,10 +37,10 @@ BLOB, DOC = HERE / "bodies.bin", HERE / "records.json"
 def source():
     # Replace only the earlier opaque Store, snapshot and entry point. Keep the
     # complete type map, error layout and request-IP caller from the prior probe.
-    old = IP.read_text()
+    old = IP.read_text(encoding="utf-8")
     return (old[:old.index("pub struct Store")] +
             old[old.index("#[repr(align(16))]"):old.index("fn main()")] +
-            (HERE / "store.rs").read_text())
+            (HERE / "store.rs").read_text(encoding="utf-8"))
 
 
 def inputs():
@@ -104,7 +104,7 @@ def build(deps, negative=False, tests=False):
             # Reverse two 40-byte tables with identical ownership and layout.
             src = src.replace("src.clone()", "Store { first: src.second.clone(), "
                               "second: src.first.clone(), third: src.third.clone() }")
-        (path / "collect.rs").write_text(src)
+        (path / "collect.rs").write_text(src, encoding="utf-8")
         common = ["rustc", "+1.95.0", "--edition=2021", "-O", "-Coverflow-checks=yes"]
         subprocess.run([*common, "--crate-type=rlib", "--crate-name=archive", "-Cembed-bitcode=yes",
                         ARCHIVE, "-o", "libarchive.rlib"], cwd=path, check=True)
