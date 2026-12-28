@@ -126,6 +126,13 @@ class RuntimeSelectionTests(unittest.TestCase):
             self.assertEqual(env['JAVA_HOME'], '/chosen/java')
             self.assertEqual(env['PATH'].split(os.pathsep)[0], str(Path('/chosen/node/bin')))
 
+    def test_relative_ghidra_install_dir_is_anchored_before_chdir(self):
+        with patch.dict(os.environ, {'GHIDRA_INSTALL_DIR': 'ghidra-here',
+                                     'JAVA_HOME': '/chosen/java'}):
+            env = rea.environment(Path('/chosen/node/bin/node'))
+            self.assertEqual(env['GHIDRA_INSTALL_DIR'],
+                             str(Path('ghidra-here').absolute()))
+
     def test_target_bound_to_artifact_manifest(self):
         row = rea.target('115')
         self.assertEqual(row['sha256'], 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
