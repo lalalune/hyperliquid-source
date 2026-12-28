@@ -95,11 +95,11 @@ def main():
     result=dict(target_sha256=SHA,source_sha256=sha(SOURCE.read_bytes()),test_sha256=sha(TEST.read_bytes()),lookup_sha256=sha((R/"src/node115-token-id/src/owner_lookup.rs").read_bytes()),observations=observations,compiler=builds[0],
                 comparison=dict(target_length=len(target),source_length=len(src),status='extent-mismatch' if len(src)!=len(target) else 'equal-extent-unqualified',raw_equal=src==target,normalization_masks=[],aligned_comparison=None))
     if '--record' in sys.argv:
-        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n')
-        (P/'observations.asm').write_text('\n'.join(assembly)+'\n')
+        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (P/'observations.asm').write_text('\n'.join(assembly)+'\n', encoding="utf-8")
     else:
-        assert result==json.loads((P/'records.json').read_text())
-        assert '\n'.join(assembly)+'\n'==(P/'observations.asm').read_text()
+        assert result==json.loads((P/'records.json').read_text(encoding="utf-8"))
+        assert '\n'.join(assembly)+'\n'==(P/'observations.asm').read_text(encoding="utf-8")
     # Each changed branch, threshold, layout or caller operand must fail an independent anchor.
     for va,h in CHECKS.items():
         def corrupted(a,n):
@@ -112,20 +112,20 @@ def main():
     for release in [False,True]:
         run('cargo','+1.95.0','test',*(['--release'] if release else []),'--offline','--locked','--manifest-path',R/'src/node115-token-id/Cargo.toml','--target-dir',work/'cargo')
     # Compile source mutants and require semantic boundary tests to reject each.
-    original=SOURCE.read_text()
+    original=SOURCE.read_text(encoding="utf-8")
     mutations=[('inclusive','rows.len() < 32','rows.len() <= 32'),
                ('early','rows.len() < 32','rows.len() < 31'),
                ('miss','if rows.len() < 32 {','if result.is_some() && rows.len() < 32 {'),
                ('value','rows.remove(name)','rows.remove(name).map(|mut v| { v[19] ^= 1; v })')]
     for name,old,new in mutations:
         assert old in original
-        source=work/f'{name}.rs';source.write_text(original.replace(old,new))
+        source=work/f'{name}.rs';source.write_text(original.replace(old,new), encoding="utf-8")
         test=work/f'{name}_test.rs'
-        test.write_text(TEST.read_text().replace('../src/owner_lookup.rs',str(R/'src/node115-token-id/src/owner_lookup.rs')).replace('../src/owner_remove.rs',str(source)))
+        test.write_text(TEST.read_text(encoding="utf-8").replace('../src/owner_lookup.rs',str(R/'src/node115-token-id/src/owner_lookup.rs')).replace('../src/owner_remove.rs',str(source)), encoding="utf-8")
         exe=work/name
         run('rustc','+1.95.0','--edition=2021','--test',test,'-o',exe,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         p=subprocess.run([str(exe)],capture_output=True,text=True)
-        (work/f'{name}.log').write_text(p.stdout+p.stderr)
+        (work/f'{name}.log').write_text(p.stdout+p.stderr, encoding="utf-8")
         assert p.returncode!=0, f'mutant {name} survived'
     print(f'PASS two builds; {len(src)} versus {len(target)} bytes (extent mismatch retained); 9 static and 4 Rust mutation controls; full token crate debug/release tests.')
 if __name__=='__main__':main()
