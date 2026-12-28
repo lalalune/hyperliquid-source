@@ -28,20 +28,20 @@ def stage(tmp, stride, loop):
     vendor = tmp / "rayon"
     shutil.copytree(RAYON, vendor)
     src = vendor / "src/iter/extend.rs"
-    text = src.read_text()
+    text = src.read_text(encoding="utf-8")
     require(text.count(LOOP) == 1, "vendored append")
-    src.write_text(text.replace(LOOP, loop))
+    src.write_text(text.replace(LOOP, loop), encoding="utf-8")
 
     # Resolve existing path patches from the upstream probe directory.
     def redirect(match):
         p = (probe / match[1]).resolve()
         return 'path = "' + ("rayon" if p == RAYON.resolve() else str(p)) + '"'
 
-    manifest = (probe / "Cargo.toml").read_text()
-    (tmp / "Cargo.toml").write_text(re.sub(r'path = "(\.\./[^"]+)"', redirect, manifest))
+    manifest = (probe / "Cargo.toml").read_text(encoding="utf-8")
+    (tmp / "Cargo.toml").write_text(re.sub(r'path = "(\.\./[^"]+)"', redirect, manifest), encoding="utf-8")
     shutil.copyfile(probe / "Cargo.lock", tmp / "Cargo.lock")
     if stride == 80:
-        s = (probe / "main.rs").read_text()
+        s = (probe / "main.rs").read_text(encoding="utf-8")
         variant = "Full { head: [u64; 3], data: Vec<u8>, items: Vec<Item>, tail: u64 },"
         require(s.count(variant) == 1, "80-byte row template")
         s = s.replace(variant, "Full(Payload),")
@@ -51,13 +51,13 @@ def stage(tmp, stride, loop):
             prefix = field + ": "
             require(s.count(prefix+value) == 2, "row vectors")
             s = s.replace(prefix+value, prefix+f"std::mem::ManuallyDrop::new({value})")
-        (tmp / "main.rs").write_text(s + "\n" + (HERE / "row_drop.rs").read_text())
+        (tmp / "main.rs").write_text(s + "\n" + (HERE / "row_drop.rs").read_text(encoding="utf-8"), encoding="utf-8")
     else:
         (tmp / "src").mkdir()
-        s = (probe / "src/lib.rs").read_text()
+        s = (probe / "src/lib.rs").read_text(encoding="utf-8")
         require("Vec<[u64; 19]>" in s, "48-byte probe template")
         s = s.replace("[u64; 19]", "[u64; 2]").replace("; 19]", "; 2]").replace("152);", "16);")
-        (tmp / "src/lib.rs").write_text(s)
+        (tmp / "src/lib.rs").write_text(s, encoding="utf-8")
 
 
 def extract(obj, stride):
