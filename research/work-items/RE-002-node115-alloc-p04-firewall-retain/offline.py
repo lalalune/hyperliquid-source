@@ -31,11 +31,11 @@ def build(copy):
                    env=env, check=True, capture_output=True)
     found = []
     for obj in sorted((copy/"t/release/deps").glob("firewall_retain_probe-*.o")):
-        for line in subprocess.run(["nm", "-S", "--defined-only", obj], capture_output=True, text=True).stdout.splitlines():
+        for line in subprocess.run(["nm", "-S", "--defined-only", obj], capture_output=True, text=True, check=True).stdout.splitlines():
             f = line.split()
             if len(f) == 4 and "5btree3map" in f[3] and "14ExtractIfInner" in f[3] and "5btree6remove" not in f[3]:
                 found.append(int(f[1], 16))
-        dis = subprocess.run(["objdump", "-dr", obj], capture_output=True, text=True).stdout
+        dis = subprocess.run(["objdump", "-dr", obj], capture_output=True, text=True, check=True).stdout
         found += ["GOT call" for _ in re.findall(r"R_X86_64_GOTPCREL\S*\s+\S*2Fw6lookup", dis)]
         found += ["direct call" for _ in re.findall(r"R_X86_64_PLT32\s+\S*2Fw6lookup", dis)]
     return found or ["inlined"]
