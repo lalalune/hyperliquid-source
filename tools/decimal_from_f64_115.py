@@ -16,6 +16,37 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -622,7 +653,7 @@ def write_evidence(out, image, data):
                 per_class[kind] = per_class.get(kind, 0) + 1
                 if i % 11 == 0:
                     row = ("refused", "", "", "") if got is None else ("ok", "%#010x" % got[0], got[1], got[2])
-                    kf.write("\t".join(map(str, (kind,) + args + row)) + "\n")
+                    kf.write(_join_tsv_strict("\t", map(str, (kind,) + args + row)) + "\n")
     with open(out / "caller_cases.tsv", "w", newline="\n") as cf:
         cf.write("index\tcontent_tag\tparse_error\tbits\tresult\tpayload\tkernel_args\ttrace\n")
         rng = random.Random(116)
@@ -634,7 +665,7 @@ def write_evidence(out, image, data):
             if not caller_matches(image, case, real[:4]):
                 summary["caller_mismatch"] += 1
             if i % 12 == 0 or i < 30:
-                cf.write("\t".join((str(i), str(case["tag"]), str(int(case["parse_err"])), "%#018x" % case["bits"],
+                cf.write(_join_tsv_strict("\t", (str(i), str(case["tag"]), str(int(case["parse_err"])), "%#018x" % case["bits"],
                                     tag_name(real[0]), real[1].hex() if real[1] else "-", str(real[3]),
                                     ";".join(x[0] for x in real[2]))) + "\n")
     extents = program_extents(image, data)
