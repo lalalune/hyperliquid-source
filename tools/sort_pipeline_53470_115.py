@@ -26,6 +26,17 @@ those two reads as callables so the ordering is testable without
 the target's vtables.
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 THRESHOLD = 16
 INLINE_CAPACITY = 32
 
@@ -55,7 +66,7 @@ def depth_limit(count):
         raise ValueError("depth_limit count must be an exact count")
     if count == 0:
         raise ValueError("depth_limit count must be nonzero")
-    return 2 * (count.bit_length() - 1)
+    return 2 * (strict_bit_length((count)) - 1)
 
 
 class SsoList:
