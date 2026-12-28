@@ -6,7 +6,7 @@ def dis(path, start=None, stop=None, sym=None):
         args += ["--disassemble=" + sym]
     else:
         args += ["--start-address=" + start, "--stop-address=" + stop]
-    out = subprocess.run(args + [path], capture_output=True, text=True).stdout
+    out = subprocess.run(args + [path], capture_output=True, text=True, check=True).stdout
     lines = []
     for ln in out.splitlines():
         m = re.match(r"\s*([0-9a-f]+):\s+(.*)", ln)
@@ -19,7 +19,7 @@ def dis(path, start=None, stop=None, sym=None):
         lines.append(ins.strip())
     return lines
 def find_sym(binp, sub):
-    out = subprocess.run(["nm", binp], capture_output=True, text=True).stdout
+    out = subprocess.run(["nm", binp], capture_output=True, text=True, check=True).stdout
     c = [l.split()[2] for l in out.splitlines() if sub in l and " t " in l.lower()]
     return c
 if __name__ == "__main__":
