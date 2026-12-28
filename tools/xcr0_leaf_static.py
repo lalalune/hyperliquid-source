@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-leaf'
@@ -127,11 +152,11 @@ def consumer_trace(data):
     _pin(body,start,0x5cae24c,'e9a2000000','fallthrough jmp')
     if rip_target(0x5cae24c,5,0x5cae24c+1)!=0x5cae2f3:
         raise ValueError('consumer xcr0 fallthrough convergence changed')
-    return {'consumer':'consumer_refresh','call_site':hex(CALL_SITE),
+    return {'consumer':'consumer_refresh','call_site':_hex_strict(CALL_SITE),
             'result_register':'r14',
             'high_field':{'move':'0x5cae054','mask_site':'0x5cae057','mask':'0x60000','bits':[17,18]},
             'first_branch':{'not':'0x5cae05d','test':'0x5cae05f','mask':'0x6','bits':[1,2],
-                            'jne':'0x5cae061','target':hex(branch_target),
+                            'jne':'0x5cae061','target':_hex_strict(branch_target),
                             'taken_when':'(xcr0 & 0x6) != 0x6'},
             'mask_field':{'move':'0x5cae067','and':'0x5cae06a','mask':'0xe0','bits':[5,6,7],
                           'h_set':{'movabs':'0x5cae071','or':'0x5cae07b','value':'0x8000000000000000','into':'r12'},
@@ -171,8 +196,8 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),
                        'bytes':b-a,'sha256':sha,'frames':records})
     leaf_body=read(data,LEAF,OWNERS['xcr0_leaf'][1]-LEAF)[1]
     leaf=leaf_semantics(leaf_body)
@@ -186,7 +211,7 @@ def analyze(data):
         raise ValueError('xcr0 call site outside consumer FDE')
     trace=consumer_trace(data)
     return {'target_sha256':SHA,'owners':owners,'leaf':dict(leaf,fde='0x5cae3e0..0x5cae3ed'),
-            'call_census':{'direct_call_sites':[hex(s) for s in sites],
+            'call_census':{'direct_call_sites':[_hex_strict(s) for s in sites],
                            'relocation_references':rela_hits},
             'consumer_trace':trace,'direct_callers':len(sites),
             'captured_code_executed':False,'limits':LIMITS}
