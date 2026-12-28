@@ -20,7 +20,7 @@ from fde_extents import eh_frame_records
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BUILD = ['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '-q']
-CFG = json.loads((HERE / 'targets.json').read_text())
+CFG = json.loads((HERE / 'targets.json').read_text(encoding="utf-8"))
 USED = set()
 IDENTIFIED = dict((int(k, 16), v) for k, v in CFG['identified_callees'].items())
 cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
