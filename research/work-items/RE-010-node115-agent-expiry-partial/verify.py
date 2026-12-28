@@ -289,7 +289,7 @@ def main():
     result = dict(target_bytes=len(captured), rebuild_bytes=len(body), instructions=len(tins), identical=len(same),
                   register_swap_only=len(swap), other=len(other))
     require(result == EXPECTED, "result changed %r" % result)
-    toml = (HERE / "harness/Cargo.toml").read_text()
+    toml = (HERE / "harness/Cargo.toml").read_text(encoding="utf-8")
     report = dict(target_sha256=SHA, fde=fde, cargo=CARGO, status="partial", builds=2,
                   profile=toml[toml.index("[profile.release]"):toml.index("[patch")].strip(),
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
@@ -304,7 +304,7 @@ def main():
         output = ROOT / "work" / HERE.name
         output.mkdir(exist_ok=True)
         (output / "body.bin").write_bytes(body)
-        (output / "records.json").write_text(json.dumps(report, indent=2) + "\n")
+        (output / "records.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("live body", digest(body), "swap_remove_full 0x3ed4360 666/666 non-relocation bytes")
     print(json.dumps(result, sort_keys=True))
 
