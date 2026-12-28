@@ -330,6 +330,78 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] == 0x7D and window[pos + 2] & 0xF8 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x7F:
+        # AVX512F/VL VMOVDQA32 store, the masked
+        # EVEX.128 form (EVEX.128.66.0F.W0 7F /r
+        # with writemask aaa=k1-k7, pp=66,
+        # m-mmmm=0F; P1 = 0x7D fixes W=0,
+        # EVEX.vvvv=1111 reserved and pp=66, P2
+        # bits 7:3 = 00001 fix z=0 (a store has
+        # no zeroing), L'L=00, EVEX.b=0 and
+        # EVEX.V'=1, aaa=1-7): dest is the r/m
+        # field, mem128 (disp8 scaled by 16),
+        # src the ModRM reg field, an xmm
+        # register; cc packs aaa at bits 14:12.
+        # Source above xmm15 (EVEX.R/R'
+        # extension) is rejected, as only
+        # xmm0-15 are modelled. The unmasked
+        # EVEX form (aaa=0), EVEX.256/512, W=1
+        # (vmovdqa64), pp=F3/F2
+        # (vmovdqu32/vmovdqu8), opcode 6F
+        # (masked load), the mod=3 register
+        # form and src xmm16-31 execute
+        # natively as separate variants; z=1,
+        # EVEX.b, pp=none, EVEX.vvvv other than
+        # 1111, m-mmmm=00/0F3A, L'L=11,
+        # EVEX.V'=0, opcode 6E, and a legacy
+        # prefix or REX before EVEX are native
+        # #UD (m-mmmm=0F38 is another map).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        src = reg | evex_r | evex_rr
+        if src > 15:
+            raise EvidenceError("vmovdqa32 register at %#x" % va)
+        if mod == 3:
+            raise EvidenceError("vmovdqa32 register dest at %#x" % va)
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * 16
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        return finish("vmovdqa32", operand, ("x", src), 16,
+                      cc=aaa << 12)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -673,6 +745,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1364,6 +1437,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmovdqa32":
+            # AVX512F/VL VMOVDQA32 store
+            # (EVEX.128.66.0F.W0 7F /r, masked
+            # aligned packed dword store, no
+            # zeroing; writemask register in cc
+            # bits 14:12): row.a is the mem128
+            # destination and row.b the source
+            # xmm; each dword lane of row.b is
+            # stored bit-exactly where its mask
+            # bit is set, and a lane whose mask
+            # bit is clear is not written, so the
+            # old memory lane is kept; mask bits
+            # above lane 3 are ignored.
+            # Writemask and source are read
+            # before any lane is written.
+            # Native-verified.
+            src = self.vector(row.b)
+            mask = self.k[(row.cc >> 12) & 7]
+            addr = self.address(row.a)
+            for lane in range(4):
+                if mask >> lane & 1:
+                    self.memory.write(
+                        addr + 4 * lane, 4,
+                        (src >> (32 * lane)) & 0xFFFFFFFF)
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
