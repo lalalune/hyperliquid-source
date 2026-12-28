@@ -22,7 +22,7 @@ def main():
         if s[1]==4:
             need(s[5]%24==0,'RELA extent')
             rs += [struct.unpack_from('<QQq',b,at) for at in range(s[4],s[4]+s[5],24)]
-    records=json.loads((p/'records.json').read_text());bodies=[];commands=[]
+    records=json.loads((p/'records.json').read_text(encoding="utf-8"));bodies=[];commands=[]
     for r in records['bodies']:
         a,z=int(r['start'],16),int(r['end_exclusive'],16);raw=read(a,z-a);need(sha(raw)==r['sha256'],'full body hash')
         cmd=[os.environ.get('GNU_OBJDUMP','objdump'),'-d','-M','intel','--insn-width=16','--start-address='+hex(a),'--stop-address='+hex(z),str(binary)]
@@ -57,6 +57,6 @@ def main():
         globals_.append({'name':name,'va':hex(va),'kind':kind,'overlapping_relocations':0})
     for va,n in [(0x6440b48,24),(0x9486e8,16),(0x453950,16),(0x44fa5e,10)]:need(not [r for r in rs if r[0]<va+n and va<r[0]+8],'data relocation overlap')
     result={'target_sha256':sha(b),'bodies':bodies,'bytes':sum(x['bytes'] for x in bodies),'sigpipe_destinations':list(map(hex,targets)),'poll_fallback_errno':fallback,'retry_errno':4,'globals':globals_,'commands':commands,'reviewed_files':{str(x.relative_to(root)):sha(x.read_bytes()) for x in [p/'CONTRACT.md',p/'records.json',root/'tools/runtime_entry_115_static.py']},'review_script_sha256':sha(Path(__file__).read_bytes()),'limits':['ELF/section/RELA/program headers independently parsed; FDE extents supplied by packet and full bytes authenticated, no independent FDE parser.','Normal-return callback/SIGPIPE/sigaction-unchecked/exit-CAS semantics manually reviewed against fresh GNU; script does not execute or emulate instructions.','No syscall, target execution or runtime oracle; opaque callee and LSDA/action/personality limits remain.'],'finding':'No semantic blocker in requested boundaries.'}
-    (out/'review.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n');print(json.dumps({'bytes':result['bytes'],'bodies':len(bodies),'globals':len(globals_)}))
+    (out/'review.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n', encoding="utf-8");print(json.dumps({'bytes':result['bytes'],'bodies':len(bodies),'globals':len(globals_)}))
 
 if __name__=='__main__':main()
