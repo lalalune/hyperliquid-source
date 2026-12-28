@@ -270,6 +270,18 @@ def register(packet):
     except (TypeError, ValueError) as error:
         _fail("census delta is not JSON-serializable registry data: %s"
               % error)
+    # Resolved paths compare spellings, not files: a shard or the
+    # index hardlinked to another file (another registry file, or a
+    # file outside the registry) passes the seen_paths check above,
+    # and write_text truncates the shared inode, so the payload
+    # rewrites the alias too -- leaving a listed shard holding the
+    # index payload, or rewriting a file registration never named.
+    # byte_windows_io.replace_windows refuses the same alias on its
+    # write path; refuse every hardlinked payload target here,
+    # before writing any of them.
+    for target, _payload in payloads:
+        if target.stat().st_nlink != 1:
+            _fail("byte registry file is hardlinked: %s" % target)
     for target, payload in payloads:
         target.write_text(payload)
     # The packet may be given by an absolute path outside the repository;
