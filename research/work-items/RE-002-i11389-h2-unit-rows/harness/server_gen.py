@@ -23,13 +23,13 @@ def patch(name,d,mods,strip=('Cargo.lock','.cargo-ok','Cargo.toml.orig','.cargo_
     for f in strip: (d/f).unlink(missing_ok=True)
     lib=''
     for n,(f,p) in mods.items():
-        q=d/'src'/f; q.write_text(q.read_text()+PAD); lib+=f'    pub use crate::{p}::__hlpad as {n};\n'
+        q=d/'src'/f; q.write_text(q.read_text(encoding="utf-8")+PAD, encoding="utf-8"); lib+=f'    pub use crate::{p}::__hlpad as {n};\n'
     for q in (d/'src').rglob('*.rs'):
-        t=q.read_text(); q.write_text(re.sub(r'(?m)^(\s*)(?:pub\(super\) )?mod (\w+);',r'\1pub(crate) mod \2;',t))
-    q=d/'src/lib.rs'; t=q.read_text()
+        t=q.read_text(encoding="utf-8"); q.write_text(re.sub(r'(?m)^(\s*)(?:pub\(super\) )?mod (\w+);',r'\1pub(crate) mod \2;',t), encoding="utf-8")
+    q=d/'src/lib.rs'; t=q.read_text(encoding="utf-8")
     if 'pub mod __pads {' in t: t=t.replace('pub mod __pads {\n','pub mod __pads {\n'+lib)
     else: t+='\n#[doc(hidden)]\n#[allow(missing_docs, unreachable_pub)]\npub mod __pads {\n'+lib+'}\n'
-    q.write_text(t)
+    q.write_text(t, encoding="utf-8")
 shutil.copytree(V/'hyper-0.14.29',O/'hyper'); patch('hyper',O/'hyper',HY)
 shutil.copytree(V/'http-0.2.12',O/'http'); patch('http',O/'http',{'ext':('extensions.rs','extensions'),'hmap':('header/map.rs','header::map'),'req':('request.rs','request')})
 shutil.copytree(V/'futures-channel-0.3.31',O/'futures-channel'); patch('futures-channel',O/'futures-channel',{'mpsc':('mpsc/mod.rs','mpsc'),'oneshot':('oneshot.rs','oneshot'),'queue':('mpsc/queue.rs','mpsc::queue')})
@@ -37,7 +37,7 @@ shutil.copytree(V/'tower-0.4.13',O/'tower'); patch('tower',O/'tower',{'oneshot':
 shutil.copytree(V/'axum-0.6.20',O/'axum'); patch('axum',O/'axum',{'routing':('routing/mod.rs','routing'),'method_routing':('routing/method_routing.rs','routing::method_routing'),'path_router':('routing/path_router.rs','routing::path_router'),'route':('routing/route.rs','routing::route'),'extension':('extension.rs','extension'),'handler':('handler/mod.rs','handler'),'json':('json.rs','json')})
 shutil.copytree(V/'axum-core-0.3.4',O/'axum-core'); patch('axum-core',O/'axum-core',{'reqparts':('extract/request_parts.rs','extract::request_parts'),'body':('body.rs','body')})
 shutil.copytree(C/'tokio',O/'tokio'); patch('tokio',O/'tokio',TJ)
-(O/'.cargo/config.toml').write_text(f'[source.crates-io]\nreplace-with = "v"\n[source.v]\ndirectory = "{V}"\n')
+(O/'.cargo/config.toml').write_text(f'[source.crates-io]\nreplace-with = "v"\n[source.v]\ndirectory = "{V}"\n', encoding="utf-8")
 D='''axum = { version = "=0.6.20", default-features = false, features = ["http1", "http2", "json", "query", "tokio"] }
 hyper = { version = "=0.14.29", features = ["client", "server", "http1", "http2", "tcp", "runtime"] }
 h2 = "=0.3.26"
@@ -49,14 +49,14 @@ tokio = { version = "=1.53.1", features = ["full"] }
 tokio-util = { version = "=0.7.11", features = ["codec"] }
 tikv-jemallocator = "=0.6.0"
 '''
-(O/'Cargo.toml').write_text('[package]\nname = "hl_ax_probe"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\ncons = { path = "cons" }\ntikv-jemallocator = "=0.6.0"\n[profile.release]\nlto = "thin"\noverflow-checks = true\nstrip = "symbols"\n\n[patch.crates-io]\nh2 = { path = "h2" }\nhyper = { path = "hyper" }\nhttp = { path = "http" }\ntower = { path = "tower" }\naxum = { path = "axum" }\naxum-core = { path = "axum-core" }\nfutures-channel = { path = "futures-channel" }\ntokio = { path = "tokio" }\n')
-(O/'cons/Cargo.toml').write_text('[package]\nname = "cons"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n'+D)
+(O/'Cargo.toml').write_text('[package]\nname = "hl_ax_probe"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\ncons = { path = "cons" }\ntikv-jemallocator = "=0.6.0"\n[profile.release]\nlto = "thin"\noverflow-checks = true\nstrip = "symbols"\n\n[patch.crates-io]\nh2 = { path = "h2" }\nhyper = { path = "hyper" }\nhttp = { path = "http" }\ntower = { path = "tower" }\naxum = { path = "axum" }\naxum-core = { path = "axum-core" }\nfutures-channel = { path = "futures-channel" }\ntokio = { path = "tokio" }\n', encoding="utf-8")
+(O/'cons/Cargo.toml').write_text('[package]\nname = "cons"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n'+D, encoding="utf-8")
 (O/'src/main.rs').write_text('''#[global_allocator]
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 fn main() { cons::drive(std::hint::black_box(std::env::args().count())); }
-''')
-t=(R/'research/work-items/RE-002-node115-hyper-h2-instances/harness/axum/Cargo.lock').read_text()
-(O/'Cargo.lock').write_text(t)
+''', encoding="utf-8")
+t=(R/'research/work-items/RE-002-node115-hyper-h2-instances/harness/axum/Cargo.lock').read_text(encoding="utf-8")
+(O/'Cargo.lock').write_text(t, encoding="utf-8")
 
-q=O/'cons/Cargo.toml'; t=q.read_text()
-if '\nhttp = ' not in t: q.write_text(t.replace('\nhyper = ','\nhttp = "=0.2.12"\ntower = { version = "=0.4.13", default-features = false, features = ["util"] }\naxum-core = "=0.3.4"\nfutures-channel = "=0.3.31"\nhyper = ',1))
+q=O/'cons/Cargo.toml'; t=q.read_text(encoding="utf-8")
+if '\nhttp = ' not in t: q.write_text(t.replace('\nhyper = ','\nhttp = "=0.2.12"\ntower = { version = "=0.4.13", default-features = false, features = ["util"] }\naxum-core = "=0.3.4"\nfutures-channel = "=0.3.31"\nhyper = ',1), encoding="utf-8")
