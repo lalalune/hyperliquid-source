@@ -9,6 +9,16 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Pretty JSON for a TT setting, #3912
+
+[Two writers with the same five keys and offsets](../RE-010-i3912-oracle-pretty-115/)
+tie 0x46b4230 to UnvalidatedReferenceOracleConfigChange. This adds 899
+bytes to both sides of the comparison, with 795 fixed bytes, 26 resolved
+fields and an equal unwind record. The six newly listed dependencies
+are callers and helpers of this writer. The inventory has 5,912 functions,
+5,905 equal after placement, seven missing (138,596 bytes) and 297
+undecided, 46 of those without a window. No gate changes.
+
 ## HIP-3 and transfer receivers for #3912
 
 The [annotation and transfer traces](../RE-010-i3912-exchange-receivers-115/)
