@@ -1081,8 +1081,8 @@ class Rng:
         return (self.next() << 33 ^ self.next() << 2 ^ self.next()) & U64
 
     def below(self, n):
-        if type(n) is not int:
-            raise ValueError('below requires exact int bound')
+        if type(n) is not int or n <= 0:
+            raise ValueError('below requires exact positive int bound')
         return self.next() % n
 
     def pick(self, seq):
