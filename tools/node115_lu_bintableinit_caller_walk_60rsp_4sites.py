@@ -16,6 +16,25 @@ import re
 import struct
 import sys
 from collections import Counter
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-60rsp"
 WINDOW_START = 0x6365660
@@ -419,7 +438,7 @@ def _elf_sections(data):
     def header(index):
         off = e_shoff + index * 64
         _elf_span(data, off, 64, "ELF section header %d" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -506,7 +525,7 @@ def parse_eh_fdes(data, eh):
     while p < limit:
         if p + 4 > limit:
             raise ValueError("eh_frame record header is truncated")
-        (length,) = struct.unpack_from("<I", data, p)
+        (length,) = _unpack_from_strict("<I", data, p)
         if length == 0:
             if any(data[p:limit]):
                 raise ValueError("garbage after eh_frame zero terminator")
@@ -516,7 +535,7 @@ def parse_eh_fdes(data, eh):
         rec, rec_end = p, p + 4 + length
         if length < 4 or rec_end > limit:
             raise ValueError("eh_frame record escapes the section")
-        cie_id = struct.unpack_from("<I", data, p + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, p + 4)[0]
         if cie_id == 0:
             q = p + 8
             if q >= rec_end or data[q] != 1:
@@ -577,8 +596,8 @@ def parse_eh_fdes(data, eh):
             if rec + 16 > rec_end:
                 raise ValueError("FDE initial location/range is truncated")
             field_va = addr + (rec + 8 - off)
-            init = field_va + struct.unpack_from("<i", data, rec + 8)[0]
-            rng = struct.unpack_from("<I", data, rec + 12)[0]
+            init = field_va + _unpack_from_strict("<i", data, rec + 8)[0]
+            rng = _unpack_from_strict("<I", data, rec + 12)[0]
             pair = _range_pair(init, init + rng, "FDE range")
             if pair[0] in seen_starts:
                 raise ValueError("duplicate FDE start: %#x" % pair[0])
@@ -603,7 +622,7 @@ def rela_census(data):
             raise ValueError("%s is not exact 24-byte rela entries" % name)
         n, rel = size // 24, 0
         for i in range(n):
-            info = struct.unpack_from("<Q", data, off + i * 24 + 8)[0]
+            info = _unpack_from_strict("<Q", data, off + i * 24 + 8)[0]
             if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
                 rel += 1
         out.append((n, rel))
@@ -987,7 +1006,7 @@ def main(argv):
     by_fde = Counter()
     idx = tdata.find(b"\xe8")
     while idx != -1 and idx + 5 <= len(tdata):
-        rel32 = struct.unpack_from("<i", tdata, idx + 1)[0]
+        rel32 = _unpack_from_strict("<i", tdata, idx + 1)[0]
         va = text_addr + idx
         if va + 5 + rel32 == BIN_TARGET:
             j2 = bisect.bisect_right(starts, va) - 1
