@@ -65,6 +65,25 @@ def _require(mapping, key):
     return mapping[key]
 
 
+def _refuse_duplicate_deletes(deletes):
+    # One heap allocation cannot be destroyed twice: the same
+    # non-null pointer in two fields (two strings, a string and
+    # its vector's array buffer, a list node and a vector begin)
+    # would emit its sized delete twice, a double free of the
+    # modelled sequence. Inline fields delete nothing and a null
+    # pointer delete is a no-op, so neither is an alias here.
+    # The model is pure (deletes/calls are only recorded), so
+    # refusing before the result returns is side-effect-free.
+    seen = set()
+    for ptr, _size in deletes:
+        if ptr == 0:
+            continue
+        if ptr in seen:
+            raise ValueError(
+                "heap pointer %#x destroyed twice" % ptr)
+        seen.add(ptr)
+
+
 def destroy_string(string):
     """Apply the string rule; return a delete tuple or None."""
     _exact_keys("string", string, {"ptr", "cap", "cap_addr"})
@@ -129,6 +148,7 @@ def destroy_loop_vector(vector, step, element_strings):
                 deletes.append(delete)
     if begin != 0:
         deletes.append((begin, (cap - begin) & MASK64))
+    _refuse_duplicate_deletes(deletes)
     return deletes, []
 
 
@@ -205,6 +225,7 @@ def element_teardown(obj):
     deletes.extend(loop_deletes)
     add(destroy_string(_require(obj, "string_0x28")))
     add(destroy_string(_require(obj, "string_0x08")))
+    _refuse_duplicate_deletes(deletes)
     return {"deletes": deletes, "external_calls": external_calls}
 
 
