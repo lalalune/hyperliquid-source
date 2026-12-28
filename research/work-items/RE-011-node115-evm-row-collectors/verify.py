@@ -306,8 +306,8 @@ def main():
     if args.write:
         bodies = rebuild()
         (PACKET / 'body.bin').write_bytes(b''.join(b for b, _ in bodies))
-        (PACKET / 'records.json').write_text(json.dumps(build_records(image, bodies), indent=2) + '\n')
-    recorded = json.loads((PACKET / 'records.json').read_text())
+        (PACKET / 'records.json').write_text(json.dumps(build_records(image, bodies), indent=2) + '\n', encoding="utf-8")
+    recorded = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     bodies = load(recorded)
     if args.rebuild:
         require(rebuild() == bodies, 'Rebuild differs from the committed bodies')
