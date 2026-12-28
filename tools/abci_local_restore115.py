@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Recover one static node-115 local-state restore path; never run the capture."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -473,7 +484,7 @@ def check_relocations(data, secs, specs=RELOC_SPECS):
     rel = section_named(secs, '.rela.dyn')
     if rel['size'] % 24:
         raise ValueError('invalid RELA size')
-    wanted = {va: (name, value) for name, va, value in specs}
+    wanted = strict_dict_comp(((va), ((name, value))) for name, va, value in (specs))
     if len(wanted) != len(specs):
         raise ValueError('duplicate requested relocation')
     found = {}
@@ -546,8 +557,8 @@ def check_locations(data, secs):
 
 
 def check_fdes(data, secs, table, fdes):
-    by_start = {row['start']: row for row in fdes}
-    indexed = {row['start']: row for row in table}
+    by_start = strict_dict_comp(((row['start']), (row)) for row in (fdes))
+    indexed = strict_dict_comp(((row['start']), (row)) for row in (table))
     if len(by_start) != len(fdes) or len(indexed) != len(table):
         raise ValueError('duplicate FDE start')
     rows, selected = [], []
@@ -724,8 +735,8 @@ def check_historical(data94, data115, secs115):
     checked_digest(data94, SHA94)
     secs94, table94 = unwind_index(data94)
     _, frames94 = eh_frame_records(data94, secs94)
-    indexed94 = {row['start']: row for row in table94}
-    selected94 = {row['start']: row for row in frames94 if row['start'] in (0x32725d0, 0x3273810)}
+    indexed94 = strict_dict_comp(((row['start']), (row)) for row in (table94))
+    selected94 = strict_dict_comp(((row['start']), (row)) for row in (frames94) if (row['start'] in (0x32725d0, 0x3273810)))
     for start, sites in ((0x32725d0, (0x3272785, 0x327280f)), (0x3273810, (0x3273856, 0x3273871))):
         entry, fde = indexed94.get(start), selected94.get(start)
         if entry is None or fde is None or entry['fde'] != fde['fde'] or any(not start <= site < fde['end'] for site in sites):
