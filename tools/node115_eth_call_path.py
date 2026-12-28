@@ -11,6 +11,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -456,9 +481,9 @@ def get_functions(data, sec, index):
         if f['end'] <= start or f['end'] > hdr['next_index_upper_bound']:
             raise ValueError('Selected FDE range is invalid or crosses the next indexed start')
         raw = read_va(data, sec, start, f['end'] - start, True)
-        result.append({'role': name, 'start_va': hex(start), 'end_va_exclusive': hex(f['end']),
-                       'file_offset': hex(file_offset(sec, start, len(raw), True)),
-                       'fde_va': hex(f['fde']), 'fde_file_offset': hex(file_offset(sec, f['fde'], 4)),
+        result.append({'role': name, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(f['end']),
+                       'file_offset': _hex_strict(file_offset(sec, start, len(raw), True)),
+                       'fde_va': _hex_strict(f['fde']), 'fde_file_offset': _hex_strict(file_offset(sec, f['fde'], 4)),
                        'unwind_index': hdr['index'], 'length': len(raw), 'sha256': digest(raw)})
     return result
 
@@ -472,7 +497,7 @@ def get_windows(data, sec, functions):
         raw = read_va(data, sec, va, size, True)
         if digest(raw) != expected:
             raise ValueError('Instruction window fingerprint mismatch: ' + name)
-        result.append({'role': name, 'va': hex(va), 'file_offset': hex(file_offset(sec, va, size, True)),
+        result.append({'role': name, 'va': _hex_strict(va), 'file_offset': _hex_strict(file_offset(sec, va, size, True)),
                        'length': size, 'bytes': raw.hex(), 'sha256': digest(raw)})
     return result
 
@@ -481,24 +506,24 @@ def get_edges(data, sec, relocs):
     edges = []
     for name, site, opcode, expected in DIRECT_EDGES + BRANCHES:
         target, raw = decode_branch(data, sec, site, opcode, expected)
-        edges.append({'role': name, 'kind': 'relative_control_flow', 'site_va': hex(site),
-                      'site_file_offset': hex(file_offset(sec, site, len(raw), True)),
-                      'bytes': raw.hex(), 'target_va': hex(target),
-                      'target_file_offset': hex(file_offset(sec, target, 1, True))})
+        edges.append({'role': name, 'kind': 'relative_control_flow', 'site_va': _hex_strict(site),
+                      'site_file_offset': _hex_strict(file_offset(sec, site, len(raw), True)),
+                      'bytes': raw.hex(), 'target_va': _hex_strict(target),
+                      'target_file_offset': _hex_strict(file_offset(sec, target, 1, True))})
     for name, site, prefix, expected in LEAS:
         target, raw = decode_rip(data, sec, site, prefix, expected)
-        edges.append({'role': name, 'kind': 'rip_relative_address', 'site_va': hex(site),
-                      'site_file_offset': hex(file_offset(sec, site, len(raw), True)),
-                      'bytes': raw.hex(), 'target_va': hex(target),
-                      'target_file_offset': hex(file_offset(sec, target, 1))})
+        edges.append({'role': name, 'kind': 'rip_relative_address', 'site_va': _hex_strict(site),
+                      'site_file_offset': _hex_strict(file_offset(sec, site, len(raw), True)),
+                      'bytes': raw.hex(), 'target_va': _hex_strict(target),
+                      'target_file_offset': _hex_strict(file_offset(sec, target, 1))})
     for name, site, expected_slot, expected_target in GOT_CALLS:
         slot, raw = decode_rip(data, sec, site, b'\xff\x15', expected_slot)
         target, relocation_off = relative_relocation(data, sec, relocs, slot, expected_target)
-        edges.append({'role': name, 'kind': 'rip_indirect_relative_relocation', 'site_va': hex(site),
-                      'site_file_offset': hex(file_offset(sec, site, len(raw), True)), 'bytes': raw.hex(),
-                      'slot_va': hex(slot), 'slot_file_offset': hex(file_offset(sec, slot, 8)),
-                      'rela_file_offset': hex(relocation_off), 'target_va': hex(target),
-                      'target_file_offset': hex(file_offset(sec, target, 1))})
+        edges.append({'role': name, 'kind': 'rip_indirect_relative_relocation', 'site_va': _hex_strict(site),
+                      'site_file_offset': _hex_strict(file_offset(sec, site, len(raw), True)), 'bytes': raw.hex(),
+                      'slot_va': _hex_strict(slot), 'slot_file_offset': _hex_strict(file_offset(sec, slot, 8)),
+                      'rela_file_offset': _hex_strict(relocation_off), 'target_va': _hex_strict(target),
+                      'target_file_offset': _hex_strict(file_offset(sec, target, 1))})
     return edges
 
 
@@ -507,10 +532,10 @@ def get_relocations(data, sec, relocs):
     for name, slot, expected in RELATIVE_SLOTS:
         target, rela_off = relative_relocation(data, sec, relocs, slot, expected)
         raw = read_va(data, sec, slot, 8)
-        result.append({'role': name, 'slot_va': hex(slot), 'slot_file_offset': hex(file_offset(sec, slot, 8)),
-                       'slot_bytes': raw.hex(), 'rela_file_offset': hex(rela_off),
-                       'relocation_type': relocs[slot][0], 'addend_va': hex(target),
-                       'addend_file_offset': hex(file_offset(sec, target, 1))})
+        result.append({'role': name, 'slot_va': _hex_strict(slot), 'slot_file_offset': _hex_strict(file_offset(sec, slot, 8)),
+                       'slot_bytes': raw.hex(), 'rela_file_offset': _hex_strict(rela_off),
+                       'relocation_type': relocs[slot][0], 'addend_va': _hex_strict(target),
+                       'addend_file_offset': _hex_strict(file_offset(sec, target, 1))})
     for role, slot, expected_name in (('copy_symbol_got', 0x64df508, 'memcpy'),
                                       ('move_symbol_got', 0x64df568, 'memmove')):
         row = relocs.get(slot)
@@ -520,9 +545,9 @@ def get_relocations(data, sec, relocs):
         symbol = dynamic_symbol_name(data, sec, index)
         if symbol != expected_name:
             raise ValueError('Memory operation dynamic symbol mismatch')
-        result.append({'role': role, 'slot_va': hex(slot),
-                       'slot_file_offset': hex(file_offset(sec, slot, 8)),
-                       'rela_file_offset': hex(row[2]), 'relocation_type': row[0] & 0xffffffff,
+        result.append({'role': role, 'slot_va': _hex_strict(slot),
+                       'slot_file_offset': _hex_strict(file_offset(sec, slot, 8)),
+                       'rela_file_offset': _hex_strict(row[2]), 'relocation_type': row[0] & 0xffffffff,
                        'symbol_index': index, 'symbol': symbol, 'addend': row[1]})
     return result
 
@@ -540,9 +565,9 @@ def get_vtables(data, sec, relocs):
             raise ValueError('Vtable size or alignment mismatch')
         drop, _ = relative_relocation(data, sec, relocs, base)
         callback, _ = relative_relocation(data, sec, relocs, base + 24)
-        result.append({'role': role, 'va': hex(base), 'file_offset': hex(file_offset(sec, base, 32)),
+        result.append({'role': role, 'va': _hex_strict(base), 'file_offset': _hex_strict(file_offset(sec, base, 32)),
                        'raw_bytes': raw.hex(), 'size': size, 'alignment': align,
-                       'drop_addend_va': hex(drop), 'slot_24_addend_va': hex(callback)})
+                       'drop_addend_va': _hex_strict(drop), 'slot_24_addend_va': _hex_strict(callback)})
     return result
 
 
@@ -561,11 +586,11 @@ def get_locations(data, sec, relocs):
         path = read_va(data, sec, pointer, length).decode('ascii')
         if not (path.startswith('evm_rpc/src/') and path.endswith('.rs')):
             raise ValueError('Unexpected location path')
-        result.append({'role': role, 'va': hex(va), 'file_offset': hex(file_offset(sec, va, 24)),
-                       'raw_bytes': raw.hex(), 'path': path, 'path_va': hex(pointer),
-                       'path_file_offset': hex(file_offset(sec, pointer, length)),
+        result.append({'role': role, 'va': _hex_strict(va), 'file_offset': _hex_strict(file_offset(sec, va, 24)),
+                       'raw_bytes': raw.hex(), 'path': path, 'path_va': _hex_strict(pointer),
+                       'path_file_offset': _hex_strict(file_offset(sec, pointer, length)),
                        'path_length': length, 'line': line, 'column': column,
-                       'rela_file_offset': hex(rela_off)})
+                       'rela_file_offset': _hex_strict(rela_off)})
     return result
 
 
@@ -582,10 +607,10 @@ def get_tables(data, sec, functions):
             if not owner <= target < owner_end:
                 raise ValueError('Jump table target outside selected FDE')
             file_offset(sec, target, 1, True)
-            entries.append({'index': index, 'entry_va': hex(va + 4 * index),
-                            'relative_signed': delta, 'target_va': hex(target),
-                            'target_file_offset': hex(file_offset(sec, target, 1, True))})
-        result.append({'role': role, 'va': hex(va), 'file_offset': hex(file_offset(sec, va, len(raw))),
+            entries.append({'index': index, 'entry_va': _hex_strict(va + 4 * index),
+                            'relative_signed': delta, 'target_va': _hex_strict(target),
+                            'target_file_offset': _hex_strict(file_offset(sec, target, 1, True))})
+        result.append({'role': role, 'va': _hex_strict(va), 'file_offset': _hex_strict(file_offset(sec, va, len(raw))),
                        'raw_bytes': raw.hex(), 'entries': entries})
     return result
 
@@ -645,19 +670,19 @@ def trace_gas_copies(data, sec, field_word_offset):
     if not third_src <= second_result < third_src + third_len:
         raise ValueError('Gas does not reach final copy')
     third_result = third_dst + second_result - third_src
-    return {'prepare_input_copy_stack_base': hex(prepare_copy_base),
-            'prepare_input_tag_stack_offset': hex(prepare_tag),
-            'prepare_input_word_stack_offset': hex(prepare_value),
-            'prepare_temporary_stack_offset': hex(temp_store),
-            'prepare_output_word_offset': hex(output_field),
-            'adapter_prepare_output_stack_base': hex(output_base),
-            'staged_copy_source': hex(first_src), 'staged_copy_destination': hex(first_dst),
-            'staged_copy_length': first_len, 'adapter_second_bound_stack_word': hex(bound_word),
-            'second_copy_source': hex(second_src), 'second_copy_destination': hex(second_dst),
-            'second_copy_length': second_len, 'third_copy_source': hex(third_src),
-            'third_copy_destination': hex(third_dst), 'third_copy_length': third_len,
-            'downstream_argument_stack_base': hex(third_dst),
-            'downstream_argument_word_offset': hex(third_result - third_dst)}
+    return {'prepare_input_copy_stack_base': _hex_strict(prepare_copy_base),
+            'prepare_input_tag_stack_offset': _hex_strict(prepare_tag),
+            'prepare_input_word_stack_offset': _hex_strict(prepare_value),
+            'prepare_temporary_stack_offset': _hex_strict(temp_store),
+            'prepare_output_word_offset': _hex_strict(output_field),
+            'adapter_prepare_output_stack_base': _hex_strict(output_base),
+            'staged_copy_source': _hex_strict(first_src), 'staged_copy_destination': _hex_strict(first_dst),
+            'staged_copy_length': first_len, 'adapter_second_bound_stack_word': _hex_strict(bound_word),
+            'second_copy_source': _hex_strict(second_src), 'second_copy_destination': _hex_strict(second_dst),
+            'second_copy_length': second_len, 'third_copy_source': _hex_strict(third_src),
+            'third_copy_destination': _hex_strict(third_dst), 'third_copy_length': third_len,
+            'downstream_argument_stack_base': _hex_strict(third_dst),
+            'downstream_argument_word_offset': _hex_strict(third_result - third_dst)}
 
 
 def parameter_error_labels(data, sec):
@@ -677,8 +702,8 @@ def parameter_error_labels(data, sec):
         typ = read_va(data, sec, type_va, type_size).decode('ascii')
         if (name, typ) != pair:
             raise ValueError('Optional parameter labels changed')
-        result.append({'name': name, 'name_va': hex(name_va), 'name_length': name_size,
-                       'type': typ, 'type_va': hex(type_va), 'type_length': type_size})
+        result.append({'name': name, 'name_va': _hex_strict(name_va), 'name_length': name_size,
+                       'type': typ, 'type_va': _hex_strict(type_va), 'type_length': type_size})
     return result
 
 def get_decisions(data, sec, tables):
@@ -742,7 +767,7 @@ def get_decisions(data, sec, tables):
                           'object_dispatch_base': enum_base, 'object_dispatch_index': field_index,
                           'name_classifier_va': hex(0x299fe72), 'object_handler_va': hex(0x1e269fe),
                           'duplicate_error_name': duplicate_name.decode('ascii'),
-                          'duplicate_error_name_va': hex(duplicate_va),
+                          'duplicate_error_name_va': _hex_strict(duplicate_va),
                           'parser_request_tag_offset': parser_tag - parser_base,
                           'parser_request_word_offset': parser_value - parser_base,
                           'adapter_request_tag_offset': tag_offset - copied_base,
@@ -771,7 +796,7 @@ def get_fork_prefixes(data, sec):
             found = block.find(needle, pos)
             if found < 0:
                 break
-            positions.append({'va': hex(s['address'] + found), 'file_offset': hex(s['offset'] + found)})
+            positions.append({'va': _hex_strict(s['address'] + found), 'file_offset': _hex_strict(s['offset'] + found)})
             pos = found + len(needle)
         if not positions:
             raise ValueError('Expected fork/vendor path prefix missing')
