@@ -470,7 +470,8 @@ def generate_cases(seed=20261109):
     split = _gen_split_cases(rng)
     parse = _gen_parse_cases(rng)
     header = _gen_header_cases(rng)
-    assert len(split) == 600 and len(parse) == 600 and len(header) == 1200
+    if not (len(split) == 600 and len(parse) == 600 and len(header) == 1200):
+        raise AssertionError
     return split, parse, header
 
 
