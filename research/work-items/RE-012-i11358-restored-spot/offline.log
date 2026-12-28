@@ -76,3 +76,21 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 Running tests/state_file_start.rs
 test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+Review follow-up to 5ca732322, isolated Rust tests only
+Windows x86-64 rustc 1.98.1 (48a229cea 2026-09-01), local typed reader and balance code
+Command shape: rustc --edition=2024 --test hold39-{before,after}.rs with the local typed reader rlib, then each test binary --nocapture
+Candidate orders.rs SHA-256 21f745307695fc84b2357ac131a471497ec9952acd48c4652b0e3c57884fa429
+
+before
+assertion `left == right` failed
+assertion `left == right` failed
+test orders::retry_held_orders ... FAILED
+test orders::a_missing_later_balance_keeps_the_entire_hold_batch_for_retry ... FAILED
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+after
+order 120, 2 due orders, 3 releases: failed batch unchanged, retry cleared both due holds
+test orders::a_missing_later_balance_keeps_the_entire_hold_batch_for_retry ... ok
+test orders::retry_held_orders ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

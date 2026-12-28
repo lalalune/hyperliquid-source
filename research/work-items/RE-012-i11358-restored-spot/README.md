@@ -101,3 +101,32 @@ reconstructions could omit the amounts. They retain their original
 behavior and do not infer missing balances. No gate change is requested.
 Next, verify which additional spot metadata is needed to serve the
 combined metadata and balance responses from a named checkpoint.
+
+## Retrying a rejected batch
+
+The block executor restores its ledger snapshot on error. The original
+hold helper itself drained the queue before validating the later rows.
+On a missing balance it could consume changes and leave earlier balances
+updated. The helper now checks all token conversions and required rows
+before starting the drain. It preserves update order, including repeated
+changes to one token. Membership-only local ledgers keep the same
+behavior.
+
+The regression in [orders.rs](../../../src/hl-node/src/state_start/orders.rs)
+removes a later balance, checks the entire balance map and queue, restores
+the row and retries. It checks the resulting holds, totals and entries
+and also covers a membership-only ledger. Run it from the repository root
+with
+
+```sh
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib a_missing_later_balance_keeps_the_entire_hold_batch_for_retry
+```
+
+The review validation in [offline.log](offline.log) used an isolated
+Windows Rust test build because the Linux environment would not start
+new commands. It compiled the changed method, Orders construction, hold
+release, the regression, the actual spot clearinghouse module and the
+typed state-file codecs. A second local case obtained the batch from
+the partial and scheduled orders. The Linux runs above were made on
+5ca732322 before this follow-up. The bad local ledger is a consistency
+control, with no claim about a #115 retry policy for malformed files.
