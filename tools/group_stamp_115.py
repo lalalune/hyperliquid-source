@@ -142,7 +142,8 @@ def apply_group_stamp(count, groups, slot, flag_byte):
     # untouched below, exactly as before.
     stamps = ([[_u64(s) for s in _groups(group, "group")]
                for group in groups[:count]]
-              + list(groups[count:]))
+              + [list(g) if type(g) is list else g
+                 for g in groups[count:]])
     slot = 1  # entry xchg writes 1 to the slot
     if _exact(flag_byte, "flag byte") & 0xFF:
         slot = _u64(slot + 1)  # lock xadd before the first log call
