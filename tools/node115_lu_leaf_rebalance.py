@@ -53,6 +53,34 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 SLUG = "RE-001-node115-lu-leaf-rebalance"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1971,12 +1999,12 @@ def verify(root, packet_dir, binary_path):
             if fde_map.get(lo) != hi:
                 fail("helper FDE bounds mismatch: %s" % label)
         # Stored objdump regenerates exactly from the binary.
-        stored = [(int(a, 16), b.split(),
+        stored = [(int(a, 16), _split_strict(b),
                    (mn + (" " + op if op else "")))
                   for a, b, mn, op in _exhibit_tuples(
                       stored_lines["fde4790"], FDE_START, FDE_END,
                       claimed)]
-        regen = [(a, b.split(), m) for a, b, m in
+        regen = [(a, _split_strict(b), m) for a, b, m in
                  _regen_rows(binary_path, FDE_START, FDE_END)]
         if stored != regen:
             fail("objdump regeneration mismatch")
