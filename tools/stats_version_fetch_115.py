@@ -402,6 +402,13 @@ def fetch(mode, source):
     slot_e8 = _source_field(source, "slot_e8")
     is_custom = produce_path(slot_e8) == "custom"
     if is_custom:
+        if not callable(slot_e8):
+            # A non-canonical integer slot is a custom address in
+            # the binary, but the model can only call a callable:
+            # refuse it like call_slot_f0 refuses a non-canonical
+            # slot 0xf0 instead of dying with a raw TypeError.
+            raise ValueError(
+                "slot 0xe8 must be callable or canonical")
         result = slot_e8()
     else:
         result = default_produce(source)

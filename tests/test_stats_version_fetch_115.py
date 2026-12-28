@@ -587,6 +587,15 @@ def test_malformed_source_operands_1745():
     _status, _out = fetch(
         1, FakeSource(slot_e8=lambda: result(b"42")))
     check(_status.is_ok() and _out == 42, "exact source still fetches")
+    # A non-canonical integer slot 0xe8 is a custom address the
+    # model cannot call: refuse with ValueError (as call_slot_f0
+    # refuses a non-canonical slot 0xf0), not a raw TypeError.
+    for bad_slot in (0x1234, 0, CANONICAL_PRODUCE_E8 + 1):
+        try:
+            fetch(1, FakeSource(slot_e8=bad_slot))
+            check(False, "non-callable slot 0xe8 refused")
+        except ValueError:
+            check(True, "non-callable slot 0xe8 refused")
 
 def main():
     test_addresses_and_constants()
