@@ -282,6 +282,8 @@ class NameCache:
         """Model of kClassName(): fast path if the guard is set,
         otherwise guard-acquire + ostringstream build."""
         if self.guard != 0:
+            if self.value != BLOCKS["u64ts"]["name"].encode():
+                raise ValueError("name cache guard set without the built value")
             return self.value
         self.acquires += 1
         if self.value is not None:
