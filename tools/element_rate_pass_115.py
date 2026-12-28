@@ -132,7 +132,10 @@ def make_obj(f88=0, f90=0, f98=0, fa0=0, count=0, groups=None):
     # Exact list/tuple only, as apply_element_rate_pass requires:
     # list(groups) alone laundered a str/dict/set/bytes/generator
     # or list subclass into an exact list, bypassing that guard.
-    if groups is not None and type(groups) not in (list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if groups is not None and type(groups) is not list and type(groups) is not tuple:
         raise ElementRatePassError("groups is not a sequence of groups")
     return {
         "f88": _u64(f88, "+0xf88"),
@@ -193,7 +196,7 @@ def apply_element_rate_pass(obj):
         # so the groups field is not required on this arm.
         return rate
     groups = _obj_field(obj, "groups")
-    if type(groups) not in (list, tuple):
+    if type(groups) is not list and type(groups) is not tuple:
         raise ElementRatePassError("groups is not a sequence of groups")
     if len(groups) < count:
         raise ElementRatePassError(
@@ -205,7 +208,7 @@ def apply_element_rate_pass(obj):
     # native loop, so its other fields stay unread here too.
     pending = []
     for group in groups[:count]:
-        if type(group) not in (list, tuple):
+        if type(group) is not list and type(group) is not tuple:
             raise ElementRatePassError(
                 "group is not an element sequence")
         for element in group:
