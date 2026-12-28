@@ -26,7 +26,9 @@ def mapping(data):
     secs = sections(data)
 
     def read(va, size):
-        matches = [s for s in secs if s['type'] != 8 and
+        # Only an allocated section is loaded at its VA: a
+        # non-allocated alias must not host the read.
+        matches = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and
                    s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(matches) != 1:
             raise ValueError('ambiguous or absent file mapping')
