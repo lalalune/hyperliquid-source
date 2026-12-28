@@ -86,7 +86,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
-    packet = json.loads((HERE / "records.json").read_text())
+    packet = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     data = args.target.read_bytes()
     require(hashlib.sha256(data).hexdigest() == PIN == packet["target_sha256"], "target SHA-256")
     require(capstone.__version__ == "5.0.7", "use recorded Capstone 5.0.7")
