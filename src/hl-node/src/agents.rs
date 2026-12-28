@@ -154,7 +154,7 @@ impl Agents {
             ChainName::Mainnet => Some(ChainKind::Mainnet),
         };
         let allowance = match kind {
-            Some(kind) if is_chain_privileged_address(kind, &owner)? => Allowance::ChainMember,
+            Some(kind) if agent != [0; 20] && is_chain_privileged_address(kind, &owner)? => Allowance::ChainMember,
             _ => Allowance::Volume(volume),
         };
         let now = moment(time_ms, sub_ms_ns).ok_or("block time out of range")?;

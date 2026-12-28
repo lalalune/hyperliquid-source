@@ -858,8 +858,11 @@ impl Plan {
         for (index, action) in self.actions.iter().enumerate() {
             let known = match &action.step {
                 Step::Noop | Step::BigBlocks(_) | Step::DisplayName(_) | Step::ConvertMultiSig(_) | Step::Cancel(_) => true,
-                // A named one needs the volume of the account.
-                Step::ApproveAgent { name, .. } => name.is_none(),
+                // 0x2c75c56 takes a zero key to the erase path before the
+                // volume allowance. Do not admit a new named grant here.
+                Step::ApproveAgent { agent, name } => {
+                    name.is_none() || (*agent == [0; 20] && action.multi_sig.is_none())
+                }
                 _ => false,
             };
             // Cancels inside a `multiSig` were not compared with #115.
@@ -1433,8 +1436,9 @@ fn begin_block(
     }
     for agent in ledgers.agents.begin_block(previous_ms, ledgers.replay.time_ms, clock.nanos % 1_000_000) {
         // The nonces stay if the key has used an account of its own.
-        if !ledgers.replay.usage.contains_key(&agent) {
-            ledgers.replay.rings.remove(&agent);
+        let nonce = !ledgers.replay.usage.contains_key(&agent) && ledgers.replay.rings.remove(&agent).is_some();
+        if let Some(start) = ledgers.started.as_mut() {
+            start.agent_removed(agent, nonce);
         }
     }
     // `0x54bcae1`, which comes after the payouts, also if there are none.
@@ -2018,12 +2022,38 @@ impl Planned {
                 }
             }
             Step::ApproveAgent { agent, name } => {
-                let has_account = state.has_account(&agent)?;
-                let volume = state.sub_accounts.lend(&[signer]).scaled_volume(signer, &state.venue.open_orders.volumes);
-                state
-                    .agents
-                    .approve_at(state.chain, (state.time_ms, clock.nanos % 1_000_000), signer, volume, (agent, has_account), name.as_deref())?
-                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+                // The zero key is an erase, not an account lookup. Neither
+                // the account flag nor the volume enters that writer.
+                let (has_account, volume) = if agent == [0; 20] {
+                    (false, 0)
+                } else {
+                    let known = state.has_account(&agent)?;
+                    let volume = state.sub_accounts.lend(&[signer]).scaled_volume(signer, &state.venue.open_orders.volumes);
+                    (known, volume)
+                };
+                let lengths = |agents: &Agents| {
+                    let t = &agents.0;
+                    (
+                        t.user_to_extra_agents.len(),
+                        t.agents.linked.state.pending.len(),
+                        t.agents.linked.agent_to_user.len(),
+                        t.agents.user_to_main_agent.len(),
+                    )
+                };
+                let before = lengths(state.agents);
+                let result = state.agents.approve_at(
+                    state.chain, (state.time_ms, clock.nanos % 1_000_000), signer, volume, (agent, has_account), name.as_deref(),
+                )?;
+                if let Some(start) = state.started.as_mut() {
+                    let after = lengths(state.agents);
+                    start.agent_changes(
+                        (after.0 > before.0).then_some(signer),
+                        (after.1 > before.1).then_some(signer),
+                        (after.2 > before.2).then_some(agent),
+                        (after.3 != before.3).then_some((signer, after.3 > before.3)),
+                    );
+                }
+                result.map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Leverage(request) => leverage::update(state.venue, signer, request)?
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
@@ -2395,6 +2425,7 @@ mod tests {
     mod set_global;
     mod set_referrer;
     mod spot_orders;
+    mod named_clear;
     mod state_clocks;
     mod state_orders;
 

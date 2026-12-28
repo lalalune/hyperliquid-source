@@ -1,0 +1,61 @@
+Linux x86-64. Python 3.12, Rust 1.95.0. Selected output. Offline.
+The node was read only as data. The test node received synthetic signer
+results. The Rust unit and integration suites ran with isolated loopback.
+
+Diagnostics
+The first cached checkout differed at 25 Windows build files under lz4.
+Replacing those in the private mount gave 20,749 matching source blobs.
+That checkout lacked seven include files, and another cached trial
+reported incremental-cache warnings and stale dependency imports.
+The final runs used 20,749 checked files, 201 research inputs and
+a new in-memory Cargo target with incremental compilation disabled.
+The build reused the previously compiled vendored native librocksdb.a
+SHA-256 b70a82c21b7fe02e9b777c5b748b0cddc390a7f805b88d6da98b2f48a3e08750.
+Unrelated cfg, lifetime, unused import and unused variable warnings remain.
+
+Main with the first test, before the admission change
+called `Result::unwrap()` on an `Err` value: "action 0: it needs more of the state file than hl-node uses"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.02s
+
+Admission change alone, second missing owner
+assertion `left == right` failed: 200	300	C	missing	refused 0x5c	e06243a616fed68b409ed026c459966988dfbade88bd5529cc2a520e8fd1888f
+  left: "6f2fccb6785708a919b2c669868c21080193368429c86b3562348dfb1de8c9d7"
+ right: "e06243a616fed68b409ed026c459966988dfbade88bd5529cc2a520e8fd1888f"
+
+Without primary swap removal
+assertion `left == right` failed: primary	dfe2fd456c38bfbe22bd7915656cba934197c5639a69f61f1b4dcc2db2657c81	100	0	A	valid_forever	done	10a4feac0caea37fc208db087bc8fde2ecef86f3fb5284b72980cc5887621d7d
+  left: "faad9305614d541220574c11d6d9b1b524d5c4d5aefe13fbfbb24bfa87f2c7c4"
+ right: "10a4feac0caea37fc208db087bc8fde2ecef86f3fb5284b72980cc5887621d7d"
+
+Final instruction replay
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+8 sequences 26 checkpoints 6e02e1f22486ea22b3fdf4050d8273e9c78dea82f95c6d9357f84e6cdd6b21f6
+
+Final focused unit tests, no other patches
+test block_actions::tests::named_clear::deadline_is_inclusive_to_the_nanosecond ... ok
+test block_actions::tests::named_clear::keeps_the_nonce_ring_of_an_account ... ok
+test block_actions::tests::named_clear::name_and_deadline_checks_still_run ... ok
+test block_actions::tests::named_clear::name_suffix_selects_primary_removal_if_the_prefix_is_empty ... ok
+test block_actions::tests::named_clear::pending_removals_and_two_swap_removes_survive_restarts ... ok
+test block_actions::tests::named_clear::restores_misses_in_writer_order ... ok
+test block_actions::tests::named_clear::unsupported_grants_and_routes_still_refuse_the_block ... ok
+test state_start::agent_order::tests::removal_positions_and_owner_lists_must_be_canonical ... ok
+test state_start::clock_tests::precise_clocks_keep_the_original_whole_millisecond_format ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 606 filtered out; finished in 0.38s
+
+Integration suites without other patches
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+
+Untouched main, only_the_canonical_classes_decode
+assertion failed: bytes.starts_with(&before)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 606 filtered out; finished in 0.02s
+
+Full hl-node library, this patch only
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 614 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.10s
+
+Same library with the separate test change in #56991 at 03dd41650
+test result: ok. 615 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.14s
