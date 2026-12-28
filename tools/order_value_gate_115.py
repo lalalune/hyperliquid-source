@@ -19,6 +19,27 @@ import re
 import struct
 import sys
 import types
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -738,7 +759,7 @@ class Machine:
         if 0xb8 <= key <= 0xbf:
             reg = (key & 7) | ((insn.rex & 1) << 3)
             size = insn.size - (insn.body - insn.off) - 1
-            value = int.from_bytes(data[insn.off + insn.size - size:insn.off + insn.size], "little")
+            value = _int_from_bytes_strict(data[insn.off + insn.size - size:insn.off + insn.size], "little", _expected_width=((insn.off + insn.size) - (insn.off + insn.size - size)))
             self.put(reg, 64 if size == 8 else 32 if size == 4 else 16, const(value))
             return
         if 0xb0 <= key <= 0xb7:
