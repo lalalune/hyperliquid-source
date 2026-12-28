@@ -720,7 +720,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -790,6 +790,7 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value, width=8):
@@ -958,6 +959,8 @@ class Machine:
         elif op == "neg":
             value = self.add_sub(0, self.get(row.a, width), 0, width, True)
             self.put(row.a, width, value)
+            # NEG is 0-operand: AF is defined (Intel SDM OF/SF/ZF/AF/PF
+            # set according to result); keep AF computed by add_sub.
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "mul":
