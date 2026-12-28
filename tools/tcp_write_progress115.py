@@ -1,4 +1,15 @@
 """Bounded #115 write-progress reconstruction: static original, own Rust only."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import hashlib, itertools, json, subprocess, time, struct
 import evm_amount_scale as engine
@@ -175,7 +186,7 @@ def evaluate(m, args):
     m.reset()
     m.setreg(engine.RSP, engine.STACK_TOP)
     m.store(engine.STACK_TOP, 8, engine.RET_MAGIC)
-    saved = {r: 1234605615003729920 + r for r in (engine.RBX, engine.RBP, engine.R12, engine.R13, engine.R14, engine.R15)}
+    saved = strict_dict_comp(((r), (1234605615003729920 + r)) for r in ((engine.RBX, engine.RBP, engine.R12, engine.R13, engine.R14, engine.R15)))
     for r, v in saved.items():
         m.setreg(r, v)
     for r, v in zip((engine.RDI, engine.RSI, engine.RDX, engine.RCX, engine.R8, engine.R9), (engine.BUFFER, *args)):
