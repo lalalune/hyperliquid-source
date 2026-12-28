@@ -9,7 +9,7 @@ w = Path(sys.argv[2])
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 slots = {}
-for line in (w/'slots').read_text().splitlines():
+for line in (w/'slots').read_text(encoding="utf-8").splitlines():
     addr, _, kind, value, *_ = line.split()
     if kind == 'R_X86_64_RELATIVE':
         slots[int(addr, 16)] = int(value, 16)
@@ -68,7 +68,7 @@ def check(code, rows):
 
 
 code = b[0x2b3ba20:0x2b3bb11]
-rows = [list(map(int, line.split())) for line in (w/'dev.log').read_text().splitlines()]
+rows = [list(map(int, line.split())) for line in (w/'dev.log').read_text(encoding="utf-8").splitlines()]
 check(code, rows)
 print('16/16 spawn and detach traces')
 for pc in (0x2b3ca2d, 0x2b3ca35, 0x2b3ca54, 0x2b3cb09, None):
