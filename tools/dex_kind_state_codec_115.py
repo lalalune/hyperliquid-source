@@ -24,6 +24,17 @@ and must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -573,7 +584,7 @@ def describe_value(ptr):
 
 
 def make_stubs(image, copy, script, grow_target):
-    roles = {copy[r]: r for r in ROLES if copy[r] is not None}
+    roles = strict_dict_comp(((copy[r]), (r)) for r in (ROLES) if (copy[r] is not None))
 
     def grow(m, args):
         vec, length, additional, align, elem = args
@@ -917,7 +928,7 @@ def build(data):
         raise Reject('input is not node #115')
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows, bodies = [], [], {}
     entries = [('serializer', c['entry']) for c in SERIALIZERS] + [('visitor', va) for va in VISITORS]
     for role, va in entries:
@@ -1031,7 +1042,7 @@ def build(data):
     values = value_cases()
     ser_rows, fail_rows = [], []
     ser_ok = ser_total = 0
-    neg = {k: 0 for k in WRONG_SERIALIZERS}
+    neg = strict_dict_comp(((k), (0)) for k in (WRONG_SERIALIZERS))
     path_counts = {}
 
     def compare(c, flag, label, value, cap, length, fail_at, sink):
@@ -1110,7 +1121,7 @@ def build(data):
         visitor_inputs=len(inputs), visitor_cases=vis_total, visitor_matches=vis_ok,
         grow_callees=['0x%x' % grow_of[c['entry']] for c in SERIALIZERS],
         distinct_paths=len(paths),
-        negative_controls={'%s/%s' % (a, b): n for a, b, n, _ in negatives},
+        negative_controls=strict_dict_comp((('%s/%s' % (a, b)), (n)) for a, b, n, _ in (negatives)),
         all_negative_controls_caught=all(n > 0 for _, _, n, _ in negatives),
         reconstruction_matches_all=(ser_ok == ser_total and vis_ok == vis_total),
     )
