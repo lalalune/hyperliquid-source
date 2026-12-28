@@ -1,0 +1,22 @@
+[workspace]
+
+[package]
+name = "log-config-probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "log-config-probe"
+path = "driver.rs"
+
+[dependencies]
+node115-base = { path = "../../../src/node115-base" }
+log = "=0.4.35"
+log4rs = { version = "=1.3.0", default-features = false, features = ["console_appender", "rolling_file_appender", "compound_policy", "fixed_window_roller", "size_trigger", "pattern_encoder", "threshold_filter"] }
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

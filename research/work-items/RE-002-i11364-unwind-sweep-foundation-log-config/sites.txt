@@ -1,0 +1,221 @@
+# 0x15a3b90 live mode and None sentinel
+0x15a3bb7 mov eax, dword ptr [rip + 0x4f4c5fb] -> 0x64f01b8
+0x15a3bbd test eax, eax
+0x15a3bbf jne 0x15a5b40
+0x15a3bc5 cmp byte ptr [rip + 0x4f4c5e4], 0 -> 0x64f01b0
+0x15a3bcc setne al
+0x15a3bcf and al, byte ptr [rip + 0x4f4c5dc] -> 0x64f01b1
+0x15a3bd5 movabs rbp, 0x8000000000000000
+# 0x15a3b90 settings layout, filename capacities and fallback
+0x15a3c1a lea rcx, [rsi + 0x18]
+0x15a3c1e mov qword ptr [rsp + 0x2b0], rcx
+0x15a3c26 mov ecx, dword ptr [rsi + 0x48]
+0x15a3c29 mov dword ptr [rsp + 0x22c], ecx
+0x15a3c30 movzx ecx, byte ptr [rsi + 0x4e]
+0x15a3c34 lea rdx, [rsi + 0x30]
+0x15a3c38 xor edi, edi
+0x15a3c3a cmp rdi, qword ptr [rsi + 0x30]
+0x15a3c3e cmovo rdx, rdi
+0x15a3c42 mov qword ptr [rsp + 0x1a8], rdx
+0x15a3c4a inc rcx
+0x15a3c4d mov qword ptr [rsp + 0x2a8], rcx
+0x15a3c55 mov byte ptr [rsp + 0x16], al
+0x15a3c59 xor al, 1
+0x15a3c5b or al, byte ptr [rsi + 0x4d]
+0x15a3c5e mov byte ptr [rsp + 0x15], al
+0x15a3c62 mov rax, qword ptr [rsi + 0x18]
+0x15a3c66 mov qword ptr [rsp + 0x2a0], rax
+0x15a3c86 mov rax, qword ptr [rsi]
+0x15a3c89 mov qword ptr [rsp + 0x298], rax
+0x15a3cb1 mov rdx, qword ptr [rip + 0x4f3cc60] -> 0x64e0918
+0x15a3cb8 mov r8, qword ptr [rip + 0x4f3ba29] -> 0x64df6e8
+0x15a3cbf mov eax, 1
+0x15a3cc4 xor ecx, ecx
+0x15a3cc6 jmp 0x15a3d14
+# 0x15a3b90 loop and group
+0x15a3cf0 mov rcx, qword ptr [rsp + 0x2c8]
+0x15a3cf8 lea rax, [rcx + 1]
+0x15a3cfc cmp rax, 0xe
+0x15a3d00 mov rdx, qword ptr [rip + 0x4f3cc11] -> 0x64e0918
+0x15a3d07 mov r8, qword ptr [rip + 0x4f3b9da] -> 0x64df6e8
+0x15a3d0e je 0x15a58f2
+0x15a3d14 mov byte ptr [rsp + 0x17], cl
+0x15a3d18 cmp rcx, 5
+0x15a3d1c mov qword ptr [rsp + 0x2c8], rax
+0x15a3d3c sete byte ptr [rsp + 0x1d0]
+0x15a3d44 sete r12b
+0x15a3d61 lea r13, [rdx + 0x18]
+0x15a3d83 mov rax, qword ptr [rip + 0x4f3d16e] -> 0x64e0ef8
+0x15a3d9c mov rax, qword ptr [rip + 0x4f3cdc5] -> 0x64e0b68
+0x15a3db0 lea rsi, [rip - 0x1159486] -> 0x44a931
+0x15a3dd7 mov byte ptr [rsp + 0x190], r12b
+0x15a3e25 mov rax, qword ptr [rip + 0x4f3d0cc] -> 0x64e0ef8
+0x15a3e3e mov rax, qword ptr [rip + 0x4f3cd23] -> 0x64e0b68
+0x15a3e4d lea rsi, [rip - 0x115f482] -> 0x4449d2
+# 0x15a3b90 warn choice
+0x15a3f10 mov byte ptr [rsp + 0x14], 1
+0x15a3f15 cmp qword ptr [rsp + 0x2a0], rbp
+0x15a3f1d jne 0x15a3f80
+0x15a3f1f test byte ptr [rsp + 0x15], 1
+0x15a3f24 je 0x15a3fd2
+0x15a3f2a mov qword ptr [rsp + 0xc0], rbp
+0x15a3f42 mov rsi, qword ptr [rsp + 0x1a8]
+0x15a3f5f call 0x15ae430
+0x15a3f80 cmp byte ptr [rsp + 0x16], 0
+0x15a3f85 jne 0x15a5afb
+0x15a3f8b mov rdi, qword ptr [rsp + 0x200]
+0x15a3fbc mov rdx, r12
+0x15a3fbf call qword ptr [rip + 0x4f3b543] -> 0x64df508
+0x15a3fc5 mov rdi, r12
+0x15a3fc8 lea r12, [rsp + 0x90]
+0x15a3fd0 jmp 0x15a402a
+0x15a3fd2 mov qword ptr [rsp + 0xc0], r14
+0x15a3ff2 lea rdi, [rsp + 0x158]
+0x15a3ffa mov rsi, qword ptr [rsp + 0x1a8]
+0x15a4002 lea rdx, [rsp + 0xc0]
+0x15a400a lea rcx, [rsp + 0x14]
+0x15a400f lea r8, [rsp + 0x13c]
+0x15a4017 mov r14, qword ptr [rip + 0x4f3b482] -> 0x64df4a0
+0x15a401e call 0x15ae430
+# 0x15a3b90 error choice
+0x15a420c mov byte ptr [rsp + 0x14], 0
+0x15a4211 mov r15, qword ptr [rsp + 0x70]
+0x15a4216 cmp qword ptr [rsp + 0x298], rbp
+0x15a421e jne 0x15a4276
+0x15a4220 test byte ptr [rsp + 0x15], 1
+0x15a4225 je 0x15a42c8
+0x15a422b mov qword ptr [rsp + 0xc0], rbp
+0x15a4246 mov rsi, qword ptr [rsp + 0x1a8]
+0x15a4263 call 0x15ae430
+0x15a4276 cmp byte ptr [rsp + 0x16], 0
+0x15a427b jne 0x15a5b17
+0x15a4281 mov rdi, qword ptr [rsp + 0x288]
+0x15a42b2 mov rdx, r12
+0x15a42b5 call qword ptr [rip + 0x4f3b24d] -> 0x64df508
+0x15a42bb mov rdi, r12
+0x15a42be lea r12, [rsp + 0x90]
+0x15a42c6 jmp 0x15a4328
+0x15a42c8 mov rax, qword ptr [rsp + 0x78]
+0x15a42d5 mov qword ptr [rsp + 0xc8], r15
+0x15a42dd mov qword ptr [rsp + 0xd0], rax
+0x15a42e5 mov ebx, 2
+0x15a42ea mov r13d, 1
+0x15a42f0 lea rdi, [rsp + 0x158]
+0x15a42f8 mov rsi, qword ptr [rsp + 0x1a8]
+0x15a4300 lea rdx, [rsp + 0xc0]
+0x15a4308 lea rcx, [rsp + 0x14]
+0x15a430d lea r8, [rsp + 0x13c]
+0x15a4315 mov r14, qword ptr [rip + 0x4f3b184] -> 0x64df4a0
+0x15a431c call 0x15ae430
+# 0x15a3b90 console or rolling file
+0x15a4504 mov word ptr [rsp + 0x1e0], 1
+0x15a45e0 cmp qword ptr [rbx], rbp
+0x15a45e3 jne 0x15a4840
+0x15a45e9 lea rax, [rip - 0x113bb11] -> 0x468adf
+0x15a46fc call qword ptr [rip + 0x4f3cd56] -> 0x64e1458
+0x15a4840 lea rax, [rip - 0x113bd68] -> 0x468adf
+0x15a497c lea rsi, [rip - 0x115f060] -> 0x445923
+0x15a49a4 xor esi, esi
+0x15a49a6 mov rdx, r12
+0x15a49a9 mov r8d, dword ptr [rsp + 0x22c]
+0x15a49b1 call qword ptr [rip + 0x4f3caa9] -> 0x64e1460
+0x15a4a15 mov qword ptr [rax], 0xc800000
+0x15a4ab4 call 0x156f680
+# 0x15a3b90 appender order and names
+0x15a4cbb mov ebx, 1
+0x15a4cfa movzx r8d, byte ptr [rax + rdx + 0xbd]
+0x15a4d03 neg r8
+0x15a4d06 setl r9b
+0x15a4d0a setg r8b
+0x15a4d0e sub r8b, r9b
+0x15a4d6f call 0x156edc0
+0x15a4d74 cmp byte ptr [rsp + 0xc0], 4
+0x15a4d7c je 0x15a5c09
+0x15a4d82 mov rax, qword ptr [rsp + 0xc8]
+0x15a4d8a mov qword ptr [rsp + 0x210], rax
+0x15a4d92 test rax, rax
+0x15a4d95 je 0x15a5c09
+0x15a4d9b mov rax, qword ptr [rsp + 0xd0]
+0x15a4da3 mov qword ptr [rsp + 0x208], rax
+0x15a4dea movzx r8d, byte ptr [rax + rdx + 0xbd]
+0x15a4df3 cmp rbx, r8
+0x15a4df6 setl r9b
+0x15a4dfa setg r8b
+0x15a4dfe sub r8b, r9b
+0x15a4e5f call 0x156edc0
+0x15a4e64 cmp byte ptr [rsp + 0xc0], 4
+0x15a4e6c je 0x15a5c18
+0x15a4e72 mov rax, qword ptr [rsp + 0xc8]
+0x15a4e7a mov qword ptr [rsp + 0x220], rax
+0x15a4e82 test rax, rax
+0x15a4e85 je 0x15a5c18
+0x15a4e8b mov rax, qword ptr [rsp + 0xd0]
+0x15a4e93 mov qword ptr [rsp + 0x218], rax
+0x15a4ea8 mov rax, qword ptr [rip + 0x4f3c061] -> 0x64e0f10
+0x15a4eba lea rsi, [rip - 0x116c585] -> 0x43893c
+0x15a4f05 mov rax, qword ptr [rip + 0x4f3c004] -> 0x64e0f10
+0x15a4f17 lea rsi, [rip - 0x1155d12] -> 0x44f20c
+0x15a4f63 lea rcx, [rip + 0x4e5b2b6] -> 0x6400220
+0x15a4f6a mov rcx, qword ptr [rax + rcx]
+0x15a4f6e lea rdx, [rip - 0x113c115] -> 0x468e60
+0x15a4f75 mov rax, qword ptr [rax + rdx]
+0x15a4f79 mov qword ptr [rsp + 0x90], rcx
+# 0x15a3b90 threshold, additivity, level and root
+0x15a5054 mov qword ptr [rax], 1
+0x15a508e lea rdx, [rip + 0x4e5aae3] -> 0x63ffb78
+0x15a5121 mov rax, qword ptr [rsp + 0x210]
+0x15a51dc mov qword ptr [rsp + 0xc0], 0
+0x15a51e8 mov qword ptr [rsp + 0xc8], 8
+0x15a51f4 mov qword ptr [rsp + 0xd0], 0
+0x15a5261 mov rax, qword ptr [rsp + 0x220]
+0x15a5340 mov byte ptr [rsp + 0xd8], 1
+0x15a543b mov rcx, qword ptr [rsp + 0x2a8]
+0x15a5443 mov qword ptr [rsp + 0x20], rcx
+0x15a58f2 xorps xmm0, xmm0
+0x15a58f5 movaps xmmword ptr [rsp + 0xc0], xmm0
+0x15a58fd mov qword ptr [rsp + 0xd0], 8
+0x15a5909 mov qword ptr [rsp + 0xd8], 0
+0x15a5915 lea rdi, [rsp + 0x20]
+0x15a591a lea rsi, [rsp + 0x240]
+0x15a5922 lea rdx, [rsp + 0xc0]
+0x15a592a call qword ptr [rip + 0x4f3bb50] -> 0x64e1480
+# 0x15a3b90 assertion
+0x15a5afb mov ebx, 1
+0x15a5b00 xor r13d, r13d
+0x15a5b03 jmp 0x15a5b22
+0x15a5b17 mov ebx, 2
+0x15a5b1c mov r13d, 1
+0x15a5b22 lea rdi, [rip - 0x113d01a] -> 0x468b0f
+0x15a5b29 lea rdx, [rip + 0x4e5a088] -> 0x63ffbb8
+0x15a5b30 mov esi, 0x1a
+0x15a5b35 call qword ptr [rip + 0x4f39bf5] -> 0x64df730
+# 0x153d710 name formatter
+0x153d714 movzx eax, byte ptr [rdi]
+0x153d717 shl eax, 3
+0x153d71a lea rcx, [rip + 0x4ec028f] -> 0x63fd9b0
+0x153d721 mov rcx, qword ptr [rax + rcx]
+0x153d725 lea rdx, [rip - 0x10d6afc] -> 0x466c30
+0x153d72c mov rax, qword ptr [rax + rdx]
+# 0x153d770 group formatter
+0x153d777 lea rdx, [rip - 0x10d6c24] -> 0x466b5a
+0x153d77e lea rsi, [rip - 0x10d6c35] -> 0x466b50
+0x153d785 cmp byte ptr [rdi], 0
+0x153d788 cmovne rsi, rdx
+0x153d78c mov rcx, qword ptr [rcx + 0x18]
+0x153d790 mov edx, 5
+# 0x15b49e0 threshold filter
+0x15b49e0 mov ecx, dword ptr [rdi]
+0x15b49e2 xor eax, eax
+0x15b49e4 cmp ecx, dword ptr [rsi + 0x30]
+0x15b49e7 adc al, 1
+0x15b49e9 ret
+# 0x15ae430 stream path
+0x15ae443 test rsi, rsi
+0x15ae446 je 0x15ae53f
+0x15ae459 mov rax, qword ptr [rip + 0x4f33030] -> 0x64e1490
+0x15ae4d8 mov rax, qword ptr [rip + 0x4f32689] -> 0x64e0b68
+0x15ae4e4 lea rsi, [rip - 0x116d6a4] -> 0x440e47
+0x15ae53f mov rax, qword ptr [rbx + 0x10]
+0x15ae543 mov qword ptr [r14 + 0x10], rax
+0x15ae547 movups xmm0, xmmword ptr [rbx]
+0x15ae54a movups xmmword ptr [r14], xmm0

@@ -1,0 +1,57 @@
+RE-001 #3906 and RE-002 #11364. First build on 289d42beebe64ece83bb22b4fec5e071d30f859b, repeat on e25807286bc26e6847d7f6c81083dbe183493424 plus local changes.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2f4b067e2f829c80b8f3b446d9411ccf6eec75e41e6c696336205bfa151e3c1d  src/node115-base/src/lib.rs
+943d02b4baa1e888805376aa34fe16142860287e55dcdefa66c43fa7b24aa004  src/node115-base/src/log_path.rs
+00c6b7b39655eef09b7b44b5bc60c4a02f17edf77322acce497d5bebeaa4dd30  src/node115-base/src/log_config.rs
+c3708258c41b4227573b60a81825bc3f917cc229f245e482308a7eab91c446b8  src/node115-base/tests/log_config.rs
+f845c4cbc5eec7eb31d672528dd1c2dfd89b9aababbec04adea7edae9b73c402  tests/test_foundation_log_config_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+make doctor (excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make reproduce (excerpt)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify test catalogue-check (excerpt)
+Valid signature: artifacts/node/115/hl-node
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml -j4 (excerpt)
+test live_defaults_separate_only_trade ... ok
+test explicit_files_skip_directory_and_preserve_empty_strings ... ok
+test console_needs_no_explicit_file_or_directory ... ok
+test live_mode_rejects_each_explicit_file_before_directory_resolution ... ok
+test custom_directory_applies_to_missing_filenames_even_in_console_mode ... ok
+317 passed, 0 failed, 0 ignored
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml -j4 --features tokio-supervision (excerpt)
+test console_needs_no_explicit_file_or_directory ... ok
+test explicit_files_skip_directory_and_preserve_empty_strings ... ok
+test live_defaults_separate_only_trade ... ok
+test live_mode_rejects_each_explicit_file_before_directory_resolution ... ok
+test custom_directory_applies_to_missing_filenames_even_in_console_mode ... ok
+334 passed, 0 failed, 0 ignored
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-log-config/build.sh <scratch>/repeat (excerpt)
+    Finished `release` profile [optimized] target(s) in 7.08s
+    Finished `release` profile [optimized] target(s) in 22.74s
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-log-config/replay.py --objects <scratch>/repeat
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+stream_path matches 382 bytes and unwind, 15 placed fields
+checked instructions 208 matrix {'loggers': 3120, 'files': 5512, 'consoles': 728, 'sha256': '42ba7739ebe2ac1de35a7541bb8b23970a94d095f6c91c141aa0c3e55d3fc5de'}
+builder {'target_bytes': 10617, 'probe_bytes': 2386, 'equal': False}
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-log-config/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+stream_path matches 382 bytes and unwind, 15 placed fields
+checked instructions 208 matrix {'loggers': 3120, 'files': 5512, 'consoles': 728, 'sha256': '42ba7739ebe2ac1de35a7541bb8b23970a94d095f6c91c141aa0c3e55d3fc5de'}
+builder {'target_bytes': 10617, 'probe_bytes': 2386, 'equal': False}
+python3 -B -m unittest -v tests/test_foundation_log_config_115.py
+test_helper_fields_and_unwind (tests.test_foundation_log_config_115.LogConfig.test_helper_fields_and_unwind) ... ok
+test_label_tables_and_vtable (tests.test_foundation_log_config_115.LogConfig.test_label_tables_and_vtable) ... ok
+test_mode_threshold_and_assertion (tests.test_foundation_log_config_115.LogConfig.test_mode_threshold_and_assertion) ... ok
+test_precedence_and_filter (tests.test_foundation_log_config_115.LogConfig.test_precedence_and_filter) ... ok
+test_replay (tests.test_foundation_log_config_115.LogConfig.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.872s
+
+OK
