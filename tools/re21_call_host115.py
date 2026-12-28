@@ -1095,7 +1095,7 @@ def analyze(data):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--legacy", type=Path, help="optional separately authenticated historical node")
     args = parser.parse_args(argv)
