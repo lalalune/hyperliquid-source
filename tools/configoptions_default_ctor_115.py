@@ -361,6 +361,15 @@ class ConfigOptions:
         delimiter = _field(self, "delimiter")
         if type(delimiter) is not str:
             raise ValueError("delimiter must be exact text")
+        try:
+            delimiter.encode("utf-8")
+        except UnicodeEncodeError:
+            # destroy() refuses a surrogate delimiter, so a
+            # copy that accepted one bumped the registry
+            # use-count for an object that could never be
+            # destroyed and the bump could never be released.
+            raise ValueError(
+                "delimiter must be UTF-8 encodable") from None
         scalar28 = _dword(_field(self, "scalar28"), "scalar +0x28")
         scalar2c = _byte(_field(self, "scalar2c"), "scalar +0x2c")
         scalar30 = _exact(_field(self, "scalar30"), "scalar +0x30")
@@ -391,6 +400,10 @@ class ConfigOptions:
                 raise ValueError("registry control block must be "
                                  "an exact ControlBlock")
             use_count = _dword(_field(cb, "use_count"), "use count")
+            # destroy() validates weak_count too, so a malformed
+            # weak_count copied here could never be destroyed to
+            # release the bump; refuse before bumping.
+            _dword(_field(cb, "weak_count"), "weak count")
             cb_copy = cb
             ptr_copy = ptr
         other = ConfigOptions.__new__(ConfigOptions)
