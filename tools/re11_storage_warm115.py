@@ -19,6 +19,17 @@ programs, the binary is never executed) and compares every case with one pure-Py
 reconstruction.  Negative controls show that wrong reconstructions and corrupted code
 bytes are detected.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -1126,7 +1137,7 @@ def cap_to_buckets(cap):
     if cap < 8:
         return 4 if cap < 4 else 8
     adj = cap * 8 // 7
-    return 1 << (adj - 1).bit_length()
+    return 1 << strict_bit_length((adj - 1))
 
 
 class Table:
