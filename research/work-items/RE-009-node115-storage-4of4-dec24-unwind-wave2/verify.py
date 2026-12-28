@@ -63,8 +63,8 @@ def crate(name, **more):
 
 
 def allocator(folder):
-    text = (WI / 'RE-009-node115-abci-root-node-drop/probe.rs').read_text().split('use std::io')[0]
-    (folder / 'allocator.rs').write_text(text)
+    text = (WI / 'RE-009-node115-abci-root-node-drop/probe.rs').read_text(encoding="utf-8").split('use std::io')[0]
+    (folder / 'allocator.rs').write_text(text, encoding="utf-8")
 
 
 def tables(out, env):
@@ -78,21 +78,21 @@ def tables(out, env):
         folder.mkdir()
     scans = WI / 'RE-009-i3910-checkpoint-scans'
     for folder, probe in zip(folders, (BOX.replace('^', '+'), LEAF)):
-        (folder / 'main.rs').write_text(with_probe((scans / 'main.rs').read_text(), probe))
+        (folder / 'main.rs').write_text(with_probe((scans / 'main.rs').read_text(encoding="utf-8"), probe), encoding="utf-8")
         cfg = ['--cfg', folder.name]
         rustc(folder, env, '--edition=2021', *cfg, *base, '-Ccodegen-units=16', '-Cembed-bitcode=yes',
               '--crate-name=rows', '--crate-type=rlib', scans / 'rows.rs', '-o', folder / 'librows.rlib')
         rustc(folder, env, *final, *cfg, *batch, f'--extern=rows={folder}/librows.rlib', folder / 'main.rs',
               '-o', folder / 'probe')
     folder = out / 'decoder'
-    text = (WI / 'RE-009-i3910-contract-decoder/main.rs').read_text()
-    (folder / 'main.rs').write_text(with_probe(text, BOX))
+    text = (WI / 'RE-009-i3910-contract-decoder/main.rs').read_text(encoding="utf-8")
+    (folder / 'main.rs').write_text(with_probe(text, BOX), encoding="utf-8")
     shutil.copy(WI / 'RE-009-i3910-slot-scan-match/rowerror.rs', folder)
     rustc(folder, env, *final, *batch, folder / 'main.rs', '-o', folder / 'probe')
     folder = out / 'encoder'
     allocator(folder)
-    text = (WI / 'RE-009-i3910-contract-encoder/code.rs').read_text()
-    (folder / 'code.rs').write_text(text + BOX.replace('#[inline(never)]', '#[no_mangle]'))
+    text = (WI / 'RE-009-i3910-contract-encoder/code.rs').read_text(encoding="utf-8")
+    (folder / 'code.rs').write_text(text + BOX.replace('#[inline(never)]', '#[no_mangle]'), encoding="utf-8")
     rustc(folder, env, '--edition=2021', '-Ccodegen-units=16', '-Clto=thin', '-Csave-temps', '--crate-type=staticlib',
           '-Cllvm-args=-inline-threshold=160', '--cfg', 'explicit',
           *externs(deps, 'alloy_primitives', 'revm_bytecode', 'serde', 'rmp_serde'), folder / 'code.rs',
@@ -106,8 +106,8 @@ def frames(out, env):
     source, common = WI / 'RE-009-i3910-journal-frames', ['--edition=2024', '-Ccodegen-units=16']
     folder.mkdir()
     allocator(folder)
-    text = (source / 'frame.rs').read_text()
-    (folder / 'frame.rs').write_text(text + LEAF.replace('#[inline(never)]', '#[unsafe(no_mangle)]'))
+    text = (source / 'frame.rs').read_text(encoding="utf-8")
+    (folder / 'frame.rs').write_text(text + LEAF.replace('#[inline(never)]', '#[unsafe(no_mangle)]'), encoding="utf-8")
     rustc(folder, env, *common, '--crate-type=rlib', '-Clinker-plugin-lto', source / 'lf.rs',
           '-o', folder / 'liblf.rlib')
     rustc(folder, env, *common, '-Clto=thin', '-Csave-temps', '-Cllvm-args=-inline-threshold=160', '--cfg', 'contract',
@@ -120,9 +120,9 @@ def frames(out, env):
 def forward(out, env):
     """build.sh of RE-009-i3910-archive-forward: three 248-byte routes and the 176-byte output writer."""
     deps = closure.cargo(WI / 'RE-004-node115-schedule-request', out / 'deps', env)
-    text = (WI / 'RE-004-event-route-115/forward.rs').read_text()
+    text = (WI / 'RE-004-event-route-115/forward.rs').read_text(encoding="utf-8")
     text = text.replace('[u64; 32]', '[u64; 22]').replace('sink: [0; 32]', 'sink: [0; 22]')
-    (out / 'forward.rs').write_text(with_probe(text, BOX))
+    (out / 'forward.rs').write_text(with_probe(text, BOX), encoding="utf-8")
     rustc(out, env, '--crate-name=route', '--edition=2024', '-Ccodegen-units=16', '-Clto=thin',
           '-Cllvm-args=-threads=1', '-Csave-temps', '-Cembed-bitcode=yes', *externs(deps, 'chrono'), LINK[0],
           out / 'forward.rs', '-o', out / 'route')
@@ -137,13 +137,13 @@ def logic(packet, name, rename=None):
         spec.loader.exec_module(module)
         probe = out / 'probe'
         shutil.copytree(HERE / 'harness/logic', probe)
-        (probe / 'Cargo.toml').write_text(absolute((probe / 'Cargo.toml').read_text()))
+        (probe / 'Cargo.toml').write_text(absolute((probe / 'Cargo.toml').read_text(encoding="utf-8")), encoding="utf-8")
         for part, text in (('base_crate', module.BASE_RS), ('logic', module.LIB_RS), ('app', module.MAIN_RS)):
             text = text.replace(f'{name}::', 'logic::')
             if rename:
                 text = text.replace(*rename)
             (probe / part / 'src').mkdir()
-            (probe / part / 'src' / ('main.rs' if part == 'app' else 'lib.rs')).write_text(text)
+            (probe / part / 'src' / ('main.rs' if part == 'app' else 'lib.rs')).write_text(text, encoding="utf-8")
         return [closure.cargo(probe, out / 'target', env)]
     return build
 
@@ -153,14 +153,14 @@ def archive(patch, strip, probe_packet, features):
     def build(out, env):
         root, source = out / 'probe', ROOT / 'src/node115-db/archive-block'
         shutil.copytree(HERE / 'harness/archive', root)
-        manifest = absolute((root / 'Cargo.toml').read_text())
-        (root / 'Cargo.toml').write_text(manifest.replace('"archive-index"', features))
+        manifest = absolute((root / 'Cargo.toml').read_text(encoding="utf-8"))
+        (root / 'Cargo.toml').write_text(manifest.replace('"archive-index"', features), encoding="utf-8")
         shutil.copytree(source, root / 'archive-block')
         run(['patch', '-s', strip, '-d', root / 'archive-block', '-i', WI / patch], env)
-        text = (root / 'archive-block/Cargo.toml').read_text().split('[patch.crates-io]')[0].replace('[workspace]', '')
+        text = (root / 'archive-block/Cargo.toml').read_text(encoding="utf-8").split('[patch.crates-io]')[0].replace('[workspace]', '')
         text = re.sub(r'path = "(\.\.[^"]*)"', lambda m: f'path = "{(source / m[1]).resolve()}"', text)
-        (root / 'archive-block/Cargo.toml').write_text(text)
-        (root / 'probe.rs').write_text(absolute((WI / probe_packet / 'probe.rs').read_text()))
+        (root / 'archive-block/Cargo.toml').write_text(text, encoding="utf-8")
+        (root / 'probe.rs').write_text(absolute((WI / probe_packet / 'probe.rs').read_text(encoding="utf-8")), encoding="utf-8")
         return [closure.cargo(root, out / 'target', env)]
     return build
 
@@ -169,16 +169,16 @@ def hub_owner(out, env):
     """RE-009-i3910-evm-hub-owners, with the probe in the module of the window and jemalloc only declared."""
     source, root = WI / 'RE-009-i3910-evm-hub-owners', out / 'probe'
     shutil.copytree(HERE / 'harness/hub-owner', root)
-    text = (source / 'Cargo.toml').read_text().replace('path = "owner"', f'path = "{source}/owner"')
+    text = (source / 'Cargo.toml').read_text(encoding="utf-8").replace('path = "owner"', f'path = "{source}/owner"')
     text = re.sub(r'(tikv-jemalloc-sys = .*path = ")[^"]+', rf'\g<1>{WI}/RE-012-node115-tcp-write-polls/sys', text)
-    (root / 'Cargo.toml').write_text(absolute(text))
+    (root / 'Cargo.toml').write_text(absolute(text), encoding="utf-8")
     old = '../../../src/node115-db/src/owned_db_home/evm_directories.rs'
-    text = (source / 'lib.rs').read_text()
+    text = (source / 'lib.rs').read_text(encoding="utf-8")
     closure.require(old in text, 'module path')
-    (root / 'lib.rs').write_text(text.replace(old, 'directories.rs'))
-    (root / 'directories.rs').write_text((ROOT / old.removeprefix('../../../')).read_text() + LEAF)
-    text = with_probe((source / 'main.rs').read_text(), LEAF, 'evm_hub_owners::directories::')
-    (root / 'main.rs').write_text(text)
+    (root / 'lib.rs').write_text(text.replace(old, 'directories.rs'), encoding="utf-8")
+    (root / 'directories.rs').write_text((ROOT / old.removeprefix('../../../')).read_text(encoding="utf-8") + LEAF, encoding="utf-8")
+    text = with_probe((source / 'main.rs').read_text(encoding="utf-8"), LEAF, 'evm_hub_owners::directories::')
+    (root / 'main.rs').write_text(text, encoding="utf-8")
     return [closure.cargo(root, out / 'target', env)]
 
 
@@ -186,9 +186,9 @@ def keys(out, env):
     """The program of RE-009-node115-block-table-keys with a probe."""
     root = out / 'probe'
     shutil.copytree(HERE / 'harness/keys', root)
-    (root / 'Cargo.toml').write_text(absolute((root / 'Cargo.toml').read_text()))
-    text = absolute((WI / 'RE-009-node115-block-table-keys/keys.rs').read_text())
-    (root / 'keys.rs').write_text(with_probe(text, LEAF))
+    (root / 'Cargo.toml').write_text(absolute((root / 'Cargo.toml').read_text(encoding="utf-8")), encoding="utf-8")
+    text = absolute((WI / 'RE-009-node115-block-table-keys/keys.rs').read_text(encoding="utf-8"))
+    (root / 'keys.rs').write_text(with_probe(text, LEAF), encoding="utf-8")
     return [closure.cargo(root, out / 'target', env)]
 
 
@@ -204,11 +204,11 @@ def restore(out, env):
     """RE-009-node115-restore-mode-dispatch with a probe, over the root of the second storage data wave."""
     source, root = WI / 'RE-009-node115-restore-mode-dispatch', out / 'probe'
     shutil.copytree(WI / 'RE-009-node115-storage-4of4-dec24-data-wave2/harness/restore-mode-dispatch', root)
-    text = (root / 'Cargo.toml').read_text().replace('../../../RE-009-node115-restore-mode-dispatch/', '')
-    (root / 'Cargo.toml').write_text(absolute(text))
+    text = (root / 'Cargo.toml').read_text(encoding="utf-8").replace('../../../RE-009-node115-restore-mode-dispatch/', '')
+    (root / 'Cargo.toml').write_text(absolute(text), encoding="utf-8")
     for path in source.glob('*.rs'):
-        text = absolute(path.read_text())
-        (root / path.name).write_text(with_probe(text, BOX) if path.name == 'hub.rs' else text)
+        text = absolute(path.read_text(encoding="utf-8"))
+        (root / path.name).write_text(with_probe(text, BOX) if path.name == 'hub.rs' else text, encoding="utf-8")
     return [closure.cargo(root, out / 'target', env)]
 
 
