@@ -252,7 +252,12 @@ adds four exact unwind records. The node and ABCI readers match one compiler
 object at two addresses. Each calls its own JSON and MessagePack decoders.
 All four decoders check the eight-byte field name `exchange`.
 
-Across the full list, 5,042 unwind records match exactly and 205 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Nine JSON map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-json-keys/)
+add nine exact unwind records. Four readers share one 462-byte loop, but
+each calls a different value decoder. Two growth slots resolve to the same
+helper for 24-byte rows.
+
+Across the full list, 5,051 unwind records match exactly and 196 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
