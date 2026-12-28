@@ -706,8 +706,8 @@ def main(argv=()):
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 664", END - START == 664)
-    prev = fdes[i - 1]
-    nxt = fdes[i + 1]
+    prev = fdes[i - 1] if 0 < i < len(fdes) else (0x1000, 0x1000)
+    nxt = fdes[i + 1] if 0 <= i < len(fdes) - 1 else (0x1000, 0x1000)
     check("prev FDE 0x63bc480..0x63bc489",
           prev == (0x63BC480, 0x63BC489), str(prev))
     check("prev gap 7", START - prev[1] == 7)
