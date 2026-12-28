@@ -62,7 +62,7 @@ def calls(ins_list):
 
 
 def main():
-    P.check(PACKET, json.loads((PACKET / "packet.json").read_text()))
+    P.check(PACKET, json.loads((PACKET / "packet.json").read_text(encoding="utf-8")))
     node = Node()
     ref = body(node, 0x2ac3a80)
     assert node.fde[0x2ac3a80] - 0x2ac3a80 == 3464
