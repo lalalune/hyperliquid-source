@@ -238,7 +238,13 @@ def dispatch(chain_slots, tag, value, owner, target, flag=1,
     record the delivery.  The slot-0x98 handler itself is virtual,
     so its return value is supplied as `value`."""
     _require_fields('SSO_CAPACITY', '_select', 'build_frame',
-                    'build_message')
+                    'build_message', '_qword')
+    # owner/target are the qword pointers the trace delivers to
+    # and returns: True/float/str spellings were recorded as the
+    # delivery owner/target unchecked, unlike every other qword
+    # operand in this file (_qword in _select/build_frame).
+    owner = _qword(owner, "owner")
+    target = _qword(target, "target")
     trace = []
     selected, slot = _select(chain_slots, expected, 4)
     trace.append(("select", selected, slot))
@@ -263,7 +269,8 @@ def caller_once(slot_present, chain_slots, tag, value, owner, target):
     with the slot present it writes the header and skips the
     notify; with the slot null it builds the subobject and then
     runs the dispatch above."""
-    _require_fields('dispatch')
+    _require_fields('dispatch', '_qword')
+    owner = _qword(owner, "owner")
     if type(slot_present) is not bool:
         raise ValueError("slot_present must be an exact bool")
     if slot_present:
