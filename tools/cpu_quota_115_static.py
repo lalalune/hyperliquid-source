@@ -18,6 +18,26 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -228,7 +248,7 @@ def native_bytes(text, start, end):
     for line in text.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
         if m and start <= int(m[1], 16) < end:
-            raw = bytes.fromhex(m[2])
+            raw = _fromhex_strict(m[2])
             rows.append((int(m[1], 16), raw))
     cursor = start
     for va, raw in rows:
@@ -273,14 +293,14 @@ def extract(image):
         bodies.append(row)
         exceptions[name]=exception_sites(image,frame,{i.address for i in ins})
     for name,(va,raw) in ANCHORS.items():
-        require(image.read(va,len(bytes.fromhex(raw))).hex()==raw,'semantic anchor changed: '+name)
+        require(image.read(va,len(_fromhex_strict(raw))).hex()==raw,'semantic anchor changed: '+name)
     relative={0x64bcce0:0x5ba9aa0,0x64bcce8:0x5ba8150,0x64e7858:0x63f08e0,0x64df9f0:0x5c87d50}
     imports={0x64ebfe8:'sched_getaffinity',0x64ebff0:'sysconf'}
     bindings=[unique_slot(image,a,8,v)for a,v in relative.items()]+[unique_slot(image,a,6,v)for a,v in imports.items()]
     constants={0x451210:'0000304300003045',0x450170:'00000000000030430000000000003045',0x459360:'000000000000e043',0x458d58:'ffffffffffffef43',0x4592b0:'000000000000f03f',0x459458:'0000000000000080',0x64bccc8:'000000000000000008000000000000000800000000000000'}
     literals={0x93edfa:b'/proc/self/cgroup',0x93ee0b:b'/proc/self/mountinfo',0x93ee1f:b'cpu.max',0x4531b0:b'cpu.cfs_quota_us',0x93ee26:b'cpu.cfs_period_us'}
     for a,h in constants.items():
-        raw=bytes.fromhex(h);no_writers(image,a,len(raw));require(image.read(a,len(raw))==raw,'constant or vtable changed')
+        raw=_fromhex_strict(h);no_writers(image,a,len(raw));require(image.read(a,len(raw))==raw,'constant or vtable changed')
     for a,raw in literals.items():
         no_writers(image,a,len(raw));require(image.read(a,len(raw))==raw,'literal changed')
     calls=[];references=[]
@@ -336,7 +356,7 @@ def export(binary, output):
                 (output / f'{name}.{label}.stderr').write_bytes(stderr)
                 require(process.returncode == 0, f'{label} export failed: {stderr.decode(errors="replace")}')
                 rows = native_bytes(stdout.decode(), start, end)
-                expected = [(int(i['va'], 16), bytes.fromhex(i['bytes'])) for i in report['instructions'][name]]
+                expected = [(int(i['va'], 16), _fromhex_strict(i['bytes'])) for i in report['instructions'][name]]
                 require(rows == expected, f'{label} {name} instruction boundaries/bytes disagree')
                 exports[f'{name}.{label}.txt'] = stdout
                 commands.append({'provider': label, 'name': name,
