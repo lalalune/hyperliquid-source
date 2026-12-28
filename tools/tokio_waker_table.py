@@ -72,6 +72,25 @@ import subprocess
 import sys
 from bisect import bisect_right
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -172,7 +191,7 @@ def relocations(data: bytes) -> dict:
         rela = secs[name]
         blob = data[rela["offset"]:rela["offset"] + rela["size"]]
         for off in range(0, len(blob), 24):
-            addr, info, addend = struct.unpack_from("<QQq", blob, off)
+            addr, info, addend = _unpack_from_strict("<QQq", blob, off)
             rtype = info & 0xFFFFFFFF
             counts["total"] += 1
             if rtype == 8:
@@ -265,7 +284,7 @@ def lea_refs(data: bytes, target: int) -> list[int]:
                      rb"....", re.S)
     sites = []
     for m in pat.finditer(raw):
-        disp = struct.unpack_from("<i", raw, m.start() + 3)[0]
+        disp = _unpack_from_strict("<i", raw, m.start() + 3)[0]
         if tb + m.start() + 7 + disp == target:
             sites.append(tb + m.start())
     return sites
@@ -315,7 +334,7 @@ def analyze(data: bytes) -> dict:
     require(has(clone, b"\x0f\x0b"), "clone: overflow ud2 not found")
     lea_at = clone.find(b"\x48\x8d\x05")
     require(lea_at >= 0, "clone: lea rax not found")
-    disp = struct.unpack_from("<i", clone, lea_at + 3)[0]
+    disp = _unpack_from_strict("<i", clone, lea_at + 3)[0]
     require(CLONE + lea_at + 7 + disp == WAKER_TABLE,
             "clone: returned vtable pointer is not the table base")
 
