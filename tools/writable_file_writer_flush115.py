@@ -339,6 +339,17 @@ catalogue-check in a tooled environment is still owed upstream.
 """
 
 
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
+
 import hashlib
 import json
 import random
@@ -1692,7 +1703,7 @@ def _gen_bindings(rng):
                       "size": 3255,
                       "sha256": hashes["write_direct_checksum"]})
     census = json.load(open(ROOT / CENSUS_PATH))["records"]
-    by_start = {r["start"]: r for r in census}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (census))
     for addr, fn in ((FLUSH_ADDR, "Flush"), (COLD_ADDR, "Flush.cold")):
         rec = by_start[addr]
         add("census_fn", {"fn": fn, "start": hex(addr),
@@ -1852,7 +1863,7 @@ def _binding_outcome(case):
         data = open(_bin_path(), "rb").read()
         start = int(p["start"], 16)
         rec = json.load(open(ROOT / CENSUS_PATH))["records"]
-        by_start = {r["start"]: r for r in rec}
+        by_start = strict_dict_comp(((r["start"]), (r)) for r in (rec))
         end = by_start[start]["end"]
         body = data[_va_to_off(start):_va_to_off(end)]
         zeroed = bytearray(body)
