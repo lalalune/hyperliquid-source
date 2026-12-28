@@ -23,6 +23,17 @@ record stream and the saved packet each carry an exact identity, so a
 decoy section, a re-spelled encoding, a gapped record stream or an
 aliased packet value cannot attest the index.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import os
@@ -482,7 +493,7 @@ def derive_identity(data):
     need(len(nonzero) == len(fdes), "an FDE carries a zero initial location")
     need(set(starts) == set(nonzero),
          "binary-search table does not exactly cover the FDE starts")
-    by_record = dict((item["record_va"], item) for item in fdes)
+    by_record = strict_dict(((item["record_va"], item) for item in fdes))
     need(len(by_record) == len(fdes), "duplicate FDE record addresses")
     for entry in entries:
         record = by_record.get(entry["fde"])
