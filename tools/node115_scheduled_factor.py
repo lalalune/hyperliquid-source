@@ -364,6 +364,9 @@ def lookup_thresholds(image):
 def lookup_length_bucket(length, thresholds):
     need(type(length) is int, 'invalid key length')
     length &= (1 << 64) - 1  # qword length compared against imm8 thresholds
+    need(type(thresholds) is tuple and len(thresholds) == 3 and
+         all(type(t) is int for t in thresholds) and thresholds == (17, 7, 3),
+         'lookup thresholds must be the pinned (17, 7, 3)')
     upper, middle, lower = thresholds
     if length >= upper:
         return 'at_least_17'
