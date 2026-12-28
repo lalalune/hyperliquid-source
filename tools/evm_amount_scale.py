@@ -2,6 +2,17 @@
 
 Extracted from the historical research module; no retired-target entry point.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 
 
@@ -63,7 +74,7 @@ RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI = range(8)
 R8, R9, R10, R11, R12, R13, R14, R15 = range(8, 16)
 
 
-REGS = {name: (i, 8) for i, name in enumerate(REG64)}
+REGS = strict_dict_comp(((name), ((i, 8))) for i, name in (enumerate(REG64)))
 
 
 for i, name in enumerate(['eax', 'ecx', 'edx', 'ebx', 'esp', 'ebp', 'esi', 'edi',
@@ -250,7 +261,7 @@ class Machine:
     def __init__(self, insns, img, slots):
         self.img = img
         self.slots = slots
-        table = {name[2:]: getattr(self, name) for name in dir(self) if name.startswith('i_')}
+        table = strict_dict_comp(((name[2:]), (getattr(self, name))) for name in (dir(self)) if (name.startswith('i_')))
         for cc in self.CC:
             table['j' + cc] = partial(self.jcc, cc)
             table['cmov' + cc] = partial(self.cmov, cc)
