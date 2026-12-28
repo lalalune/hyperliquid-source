@@ -10,6 +10,14 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Map quorum check at 0x56471b0
+
+The [placement](../RE-012-i3927-map-quorum-placement/README.md) adds
+nine sites. The five new destinations at 0x51dda90, 0x5346790, 0x5624e60,
+0x5644440 and 0x5acb4f0 already have windows. [Both decoders](map-quorum.log)
+agree on 8,682 sites in 899 counted functions. Of 2,382 destinations,
+433 are counted, 1,947 have other windows and two still lack windows.
+
 ## Request builder at 0x38d9c60
 
 The [placement](../RE-012-i3927-request-builder/README.md) adds a direct

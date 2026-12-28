@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-runtime-map-quorum-56471b0",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 90468784,
+      "end": 90470164,
+      "label": "Gossip map quorum and ordered cleanup at 0x56471b0",
+      "source_kind": "Rust 1.95.0, scheduled LLVM IR, one tied operand, placed RELA fields",
+      "boundary_basis": "Full FDE, four calls through GOT, normalized unwind and two map destructors",
+      "target_body_sha256": "458274528db7387bc870ba3af76ab3740be7adaa9f6a1c5352c5589bb0c5f0ad",
+      "evidence": "research/work-items/RE-012-i3927-map-quorum-placement/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-map-quorum-placement/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1380,
+        "body_sha256": "458274528db7387bc870ba3af76ab3740be7adaa9f6a1c5352c5589bb0c5f0ad"
+      }
+    }
+  ]
+}

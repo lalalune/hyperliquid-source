@@ -1,0 +1,12 @@
+RE-012 #3927 map quorum. Linux x86-64, node #115, static only. Base 3fbf9e2bd91332ace886f9dc06469bef8f531c43
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 695546, different bytes in fields 0, filled rows 2801, rebuild equal to the target 870, recorded addresses 4293, rows 17249, rows without a type 1206, windows 870, windows without a finding 870
+types: 2 4918, 22 18, 23 8, 4 5774, 41 442, 42 3, 9 4880, None 1206
+reached: .bss 14, .data 328, .data.rel.ro 1767, .plt 693, .rodata 2478, .text 11572, import 371, thread-local 26
+global symbols: 126, at two addresses: none
+functions reached: 2066, without a window at the snapshot: 5 (53956 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 517, .data.rel.ro without a data window 3, .rodata with a data window 966
+rebuilt with another size: 0
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed
