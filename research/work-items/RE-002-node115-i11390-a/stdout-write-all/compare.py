@@ -13,7 +13,7 @@ require, digest, record, word, delta, compare, body, symbol, section = (
     env[k] for k in 'require digest record word delta compare body symbol section'.split())
 elf, node, slots, frames, sections, refs, buf, rel, writers = (
     env[k] for k in 'elf node slots frames sections refs buf rel writers'.split())
-require(log.getvalue() == (prior/'offline.log').read_text())
+require(log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',digest(node),'baseline',digest(log.getvalue().encode()))
 print('libstd',digest(env['ctx']['env']['data']))
 got = elf.get_section_by_name('.got')
