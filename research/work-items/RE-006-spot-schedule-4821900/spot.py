@@ -27,15 +27,15 @@ ADDR = {0x1f: 0x6499ac8, 0x26: 0x64978f8, 0x33: 0x47d2d20,
 
 
 def source():
-    old = (BASE/'state/l/src/exch.rs').read_text()
+    old = (BASE/'state/l/src/exch.rs').read_text(encoding="utf-8")
     equal(old.count(', Perp, Spot);'), 1)
-    return old.replace(', Perp, Spot);', ', Perp);\n'+(HERE/'spot.rs').read_text())
+    return old.replace(', Perp, Spot);', ', Perp);\n'+(HERE/'spot.rs').read_text(encoding="utf-8"))
 
 
 def prepare():
     dst = ROOT/'work/i29/spot/state'
     shutil.copytree(BASE/'state', dst)
-    (dst/'l/src/exch.rs').write_text(source())
+    (dst/'l/src/exch.rs').write_text(source(), encoding="utf-8")
 
 
 def expected(t, sym, dest):
