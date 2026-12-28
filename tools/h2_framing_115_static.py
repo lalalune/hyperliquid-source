@@ -187,6 +187,8 @@ def load_json(path):
 def selected_writer(image, address, size):
     require_exact_int(address, 'address')
     require_exact_int(size, 'size')
+    require(0 <= address and 0 <= size and address + size <= 1 << 64,
+            'selected writer span must be a non-negative qword span')
     rows=[]
     for destination,row in image.relocations.items():
         # All selected writers in this ELF are 8-byte RELATIVE/GLOB_DAT/JUMP_SLOT.
