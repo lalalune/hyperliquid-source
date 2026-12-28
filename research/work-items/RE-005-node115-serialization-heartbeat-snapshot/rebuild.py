@@ -97,12 +97,12 @@ def build(default=False, separate=False):
         cfg = [] if default else ['-Cllvm-args=-import-instr-limit=70']
         if separate:
             src = tmp / 'snapshot.rs'
-            text = src.read_text()
+            text = src.read_text(encoding="utf-8")
             start = text.index('#[inline]\nfn tag')
             end = text.index('impl Decode for Prefix')
             helpers = text[start:end].replace('fn maybe', 'pub fn maybe')
-            (tmp / 'options.rs').write_text('use bincode_fork::*;\n' + helpers)
-            src.write_text(text[:start] + 'use options::maybe;\n' + text[end:])
+            (tmp / 'options.rs').write_text('use bincode_fork::*;\n' + helpers, encoding="utf-8")
+            src.write_text(text[:start] + 'use options::maybe;\n' + text[end:], encoding="utf-8")
             rustc('--crate-type=rlib', '--crate-name=options', '-Cembed-bitcode=yes',
                   '--extern', 'bincode_fork=libbincode_fork.rlib', 'options.rs')
             cfg = ['--extern', 'options=liboptions.rlib']
@@ -288,9 +288,9 @@ def main():
         print('unwind corruptions rejected', frame['run_controls'](rec, t))
         print('two builds identical,', rejected, 'corruptions rejected')
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           blob == (HERE/'bodies.bin').read_bytes(), 'committed outputs differ')
     if args.register:
         register(rec, blob)
