@@ -483,6 +483,20 @@ def dispatch(registry, name, out_slot, invokers,
                            "Cannot make a shared " + type_name
                            + " from unguarded one ", name)),
                 out_slot)
+    if raw is not raw_slot[0]:
+        # The creator stores the new object in the slot and
+        # returns that same pointer: a creator returning a
+        # different live object than it stored had the stored
+        # object adopted into the shared slot while the
+        # returned object was neither adopted nor destroyed.
+        # Destroy both distinct objects, as the null-return
+        # epilogue destroys a leftover, and refuse.
+        for leftover in (raw_slot[0], raw):
+            if hasattr(leftover, "destroy") and \
+                    callable(leftover.destroy):
+                leftover.destroy()
+        raise ValueError(
+            "factory returned a different object than it stored")
     control = ControlBlock(raw_slot[0],
                            CTRL_VTABLE_BY_TYPE.get(type_name, CTRL_VTABLE))
     out_slot.store(raw_slot[0], control)
