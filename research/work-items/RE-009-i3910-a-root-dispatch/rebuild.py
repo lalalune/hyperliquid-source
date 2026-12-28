@@ -45,18 +45,18 @@ def loop_control():
     with tempfile.TemporaryDirectory(dir=OUT.parent) as tmp:
         base = Path(tmp)
         for file in ("Cargo.toml", "Cargo.lock", "probe.rs"):
-            data = (m.HERE / file).read_text().replace(
+            data = (m.HERE / file).read_text(encoding="utf-8").replace(
                 '[[bin]]\nname = "snapshot-dispatch"', '[[bin]]\nname = "loop-control"'
             ).replace("../../../src/node115-db/src/root_dispatch.rs", "root_dispatch.rs")
-            (base / file).write_text(data)
-        module = (m.ROOT / "src/node115-db/src/root_dispatch.rs").read_text()
+            (base / file).write_text(data, encoding="utf-8")
+        module = (m.ROOT / "src/node115-db/src/root_dispatch.rs").read_text(encoding="utf-8")
         start = module.index("    group\n")
         end = module.index("\n}", start)
         (base / "root_dispatch.rs").write_text(module[:start] + """
     for input in group {
         input.visit(slot.get_or_insert_with(|| input.create()))?;
     }
-    Ok(())""" + module[end:])
+    Ok(())""" + module[end:], encoding="utf-8")
         _, _, control = compile_worker(base, "loop-control")
         print("plain loop control", len(control), "bytes")
         m.check(len(control) == 378, "loop control")
@@ -101,9 +101,9 @@ def main():
         m.check(not SHARD.exists(), "shard exists")
     for path, data in files.items():
         if args.write:
-            path.write_text(data)
+            path.write_text(data, encoding="utf-8")
         else:
-            m.check(path.read_text() == data, str(path))
+            m.check(path.read_text(encoding="utf-8") == data, str(path))
     print(m.HERE.name, m.SHA)
     print(report["worker"])
     print("59 descriptors at", len({r["table"] for r in report["rows"]}), "addresses")
