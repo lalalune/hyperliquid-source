@@ -98,6 +98,17 @@ Section mapping: .rodata identity, .text VA-0x1000,
 .data.rel.ro VA-0x2000 (via the section table).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -428,7 +439,7 @@ def disasm_rows(data, start, end):
 def relocations(data):
     """(offset -> (type, sym_index, addend)) for both rela
     sections, plus the dynsym name resolver."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
         sec = secs[name]
@@ -596,8 +607,7 @@ def _verified_sites(data, candidates, want_in_text):
         if body is None:
             continue
         if body not in cache:
-            cache[body] = {rva: txt for rva, txt
-                           in disasm_rows(data, *body)}
+            cache[body] = strict_dict_comp(((rva), (txt)) for rva, txt in (disasm_rows(data, *body)))
         rows = cache[body]
         if va not in rows:
             continue
@@ -614,7 +624,7 @@ def _verified_sites(data, candidates, want_in_text):
 def rel32_census(data, target):
     """Whole-.text rel32 scan for E8/E9 to `target`,
     every candidate boundary-verified."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
     va0 = sec['address']
@@ -638,7 +648,7 @@ def rel32_census(data, target):
 def slot_ref_census(data, slot):
     """Whole-.text scan for FF 15 / FF 25 references to
     a GOT slot, every candidate boundary-verified."""
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
     va0 = sec['address']
@@ -697,7 +707,7 @@ def body_structure(data, start, end):
         'rets': [hex(v) for v in rets],
         'backward_targets': [hex(v) for v in sorted(backward)],
         'lock_sites': [hex(v) for v in locks],
-        'slot_calls': {hex(k): v for k, v in slot_calls.items()},
+        'slot_calls': strict_dict_comp(((hex(k)), (v)) for k, v in (slot_calls.items())),
         'direct_calls': [hex(v) for v in direct_calls],
         'stores': [hex(v) for v in stores],
     }
@@ -735,7 +745,7 @@ DISPATCHER_ROW_VAS = [
 
 def dispatcher_rows(data):
     start, end, _sha = PINNED_BODIES['dispatcher']
-    rows = {va: txt for va, txt in disasm_rows(data, start, end)}
+    rows = strict_dict_comp(((va), (txt)) for va, txt in (disasm_rows(data, start, end)))
     out = {}
     for va in DISPATCHER_ROW_VAS:
         check(va in rows, f'dispatcher row {va:#x} lost')
