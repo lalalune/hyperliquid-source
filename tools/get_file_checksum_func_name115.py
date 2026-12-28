@@ -191,6 +191,18 @@ def get_file_checksum_func_name(writer, gen_name=None,
     if type(gen_name) is not str:
         raise ValueError(
             "gen_name must be an exact str: %r" % (gen_name,))
+    # Name() returns a const char* the direct callers strlen():
+    # an embedded NUL would truncate there, so the full spelling
+    # is never the returned name, and a lone surrogate is not
+    # bytes a const char* can point at.
+    try:
+        gen_name.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(
+            "gen_name must be UTF-8 const char* text: %r" % (gen_name,)) from None
+    if "\x00" in gen_name:
+        raise ValueError(
+            "gen_name must not contain NUL: %r" % (gen_name,))
     return {"func_name": gen_name}
 
 
