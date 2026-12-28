@@ -360,6 +360,103 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x91 and window[pos + 1] & 0x87 == 0x04 and window[pos + 2] & 0xF0 == 0x00 and window[pos + 2] & 0x07 and window[pos + 3] == 0xC2:
+        # AVX512F/VL VCMPPS, the masked
+        # EVEX.128 form (EVEX.128.0F.W0 C2
+        # /r ib with writemask aaa=k1-k7,
+        # pp=none, m-mmmm=0F; P0 mask 0x9F
+        # == 0x91 fixes EVEX.R=1 and
+        # EVEX.R'=1 (both reserved for the
+        # k destination, native #UD when
+        # either is 0), the reserved bits
+        # and m-mmmm=0F, P1 mask 0x87 ==
+        # 0x04 fixes W=0, EVEX.U=1 and
+        # pp=none with EVEX.vvvv the first
+        # source, P2 high nibble 0000 fixes
+        # z=0 (zeroing is native #UD for a
+        # k destination), L'L=00 and
+        # EVEX.b=0, V' extends the first
+        # source, aaa=1-7): the destination
+        # is the ModRM reg field (k0-k7),
+        # the first source EVEX.vvvv (xmm)
+        # and the second source the r/m
+        # field, an xmm register or mem128
+        # (disp8 scaled by 16), followed by
+        # imm8 whose low 5 bits are the
+        # predicate (bits 7:5 ignored
+        # natively). aaa, the first source
+        # and the predicate pack into cc as
+        # aaa << 12 | src1 << 5 | predicate.
+        # Sources above xmm15 (V'=0 for the
+        # first source, B/X extension for
+        # the second) are rejected, as only
+        # xmm0-15 are modelled. The
+        # unmasked form (aaa=0), EVEX.256/
+        # 512, memory broadcast (EVEX.b
+        # with mem128, dword {1to4}),
+        # EVEX.b with a register source,
+        # pp=66 with W=1 (vcmppd), pp=F3
+        # with W=0 (vcmpss), pp=F2 with W=1
+        # (vcmpsd) and xmm16-31 source
+        # forms execute natively as
+        # separate variants; z (with or
+        # without a mask), L'L=11, R=0 or
+        # R'=0, pp=66 with W=0, pp=F2 with
+        # W=0, pp=F3 with W=1, W=1 with
+        # pp=none, EVEX.U=0, m-mmmm 00,
+        # 0F38 or 0F3A, another opcode, the
+        # reserved EVEX P0 bit, and a
+        # legacy prefix or REX before the
+        # EVEX prefix are native #UD.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        if src1 > 15:
+            raise EvidenceError("vcmpps register at %#x" % va)
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcmpps register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        predicate = window[pos] & 31
+        pos += 1
+        return finish("vcmpps", ("k", reg), operand, 16,
+                      cc=aaa << 12 | src1 << 5 | predicate)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -777,6 +874,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1478,6 +1576,74 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcmpps":
+            # AVX512F/VL VCMPPS
+            # (EVEX.128.0F.W0 C2 /r ib, masked
+            # EVEX.128 packed single-precision
+            # compare to a writemask
+            # register): each of the 4 lanes
+            # compares the first source
+            # (EVEX.vvvv, packed in row.cc
+            # bits 8:5) against the second
+            # source (row.b, the r/m operand)
+            # under the imm8 predicate
+            # (row.cc bits 4:0; imm8 bits 7:5
+            # are ignored), and the
+            # destination k register (row.a)
+            # bit for a lane is set only when
+            # the predicate holds and the
+            # writemask register aaa (row.cc
+            # bits 14:12) bit for that lane is
+            # set; every other destination bit
+            # is cleared (there is no merging
+            # or zeroing form for a k
+            # destination, and mask bits above
+            # lane 3 are ignored). The
+            # predicate table below is indexed
+            # by predicate and holds a mask
+            # over the lane relation (equal=1,
+            # less=2, greater=4, unordered=8):
+            # EQ_OQ, LT_OS, LE_OS, UNORD_Q,
+            # NEQ_UQ, NLT_US, NLE_US, ORD_Q,
+            # EQ_UQ, NGE_US, NGT_US,
+            # FALSE_OQ, NEQ_OQ, GE_OS, GT_OS,
+            # TRUE_UQ, then the signalling
+            # spellings EQ_OS..TRUE_US, which
+            # differ only in the invalid
+            # exception, not modelled here.
+            # -0.0 equals +0.0; a NaN lane on
+            # either side is unordered. The
+            # writemask and both sources are
+            # read before the destination
+            # write, so the destination may
+            # be the writemask register
+            # itself. Native-verified.
+            src1 = self.xmm[(row.cc >> 5) & 15]
+            src2 = self.vector(row.b)
+            writemask = self.k[(row.cc >> 12) & 7]
+            table = (1, 2, 3, 8, 14, 13, 12, 7,
+                     9, 10, 11, 0, 6, 5, 4, 15) * 2
+            wanted = table[row.cc & 31]
+            result = 0
+            for lane in range(4):
+                if not (writemask >> lane) & 1:
+                    continue
+                bits1 = (src1 >> (32 * lane)) & 0xFFFFFFFF
+                bits2 = (src2 >> (32 * lane)) & 0xFFFFFFFF
+                if (bits1 & 0x7F800000) == 0x7F800000 and bits1 & 0x007FFFFF or (bits2 & 0x7F800000) == 0x7F800000 and bits2 & 0x007FFFFF:
+                    relation = 8
+                else:
+                    value1 = struct.unpack("<f", struct.pack("<I", bits1))[0]
+                    value2 = struct.unpack("<f", struct.pack("<I", bits2))[0]
+                    if value1 == value2:
+                        relation = 1
+                    elif value1 < value2:
+                        relation = 2
+                    else:
+                        relation = 4
+                if wanted & relation:
+                    result |= 1 << lane
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
