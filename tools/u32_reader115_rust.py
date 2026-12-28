@@ -131,18 +131,24 @@ def native_record(data):
     owners = {}
     for role, (start, end, digest) in native.OWNERS.items():
         found = [f for f in frames if f['start'] == start]
-        assert len(found) == 1 and found[0]['end'] == end
+        if not (len(found) == 1 and found[0]['end'] == end):
+            raise AssertionError
         body = native.read(data, start, end - start)[1]
-        assert hashlib.sha256(body).hexdigest() == digest
+        if not (hashlib.sha256(body).hexdigest() == digest):
+            raise AssertionError
         instructions = list(decoder.disasm(body, start))
-        assert sum(i.size for i in instructions) == len(body)
+        if not (sum(i.size for i in instructions) == len(body)):
+            raise AssertionError
         owners[role] = dict(start=hex(start), end=hex(end), sha256=digest,
                             capstone=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip()
                                       for i in instructions])
     relocs = native.relocations(data)
-    assert relocs[native.SLOW_SLOT] == [(8, native.SLOW)]
-    assert relocs[native.CTOR_SLOT] == [(8, native.CTOR)]
-    assert native.read(data, native.CTOR, len(native.CTOR_BODY))[1] == native.CTOR_BODY
+    if not (relocs[native.SLOW_SLOT] == [(8, native.SLOW)]):
+        raise AssertionError
+    if not (relocs[native.CTOR_SLOT] == [(8, native.CTOR)]):
+        raise AssertionError
+    if not (native.read(data, native.CTOR, len(native.CTOR_BODY))[1] == native.CTOR_BODY):
+        raise AssertionError
     copies = {
         role: native.copy_semantics(data, role, native.OWNERS[role][0], table)
         for role, table in native.COPY_TABLES.items()
