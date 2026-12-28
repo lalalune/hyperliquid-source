@@ -25,12 +25,12 @@ HITS = {'digest': [0x532e3b0, 0x532e4f0], 'value': [0x532e630],
 
 def build(change=None):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        text = (HERE / 'visitor.rs').read_text()
+        text = (HERE / 'visitor.rs').read_text(encoding="utf-8")
         if change:
             require(text.count(change[0]) == 1, change)
             text = text.replace(*change)
         src = Path(tmp) / 'visitor.rs'
-        src.write_text(text)
+        src.write_text(text, encoding="utf-8")
         path = src.with_suffix('.o')
         cmd = ['rustc', '+1.95.0', '--edition=2024', '--target', 'x86_64-unknown-linux-gnu',
                '-O', '-Coverflow-checks=yes', '--crate-type=lib', '--emit=obj', '-o', str(path), str(src)]
