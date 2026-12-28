@@ -269,11 +269,11 @@ impl HttpClient {
 async fn dial_each(addrs: &[SocketAddr]) -> Result<TcpStream, HttpClientError> {
     let mut failed = "Network unreachable".to_owned();
     for addr in addrs {
-        // Rule of this build, not of #115.
+        // Rule of this build, not of #115. A name can resolve to a mix, so a
+        // non-loopback address only rules itself out, not the rest.
         if !addr.ip().is_loopback() {
-            return Err(HttpClientError::Connect(format!(
-                "{addr} is not a loopback address (offline build)"
-            )));
+            failed = format!("{addr} is not a loopback address (offline build)");
+            continue;
         }
         match TcpStream::connect(addr).await {
             Ok(stream) => return Ok(stream),
@@ -560,4 +560,29 @@ fn parse_head(head: &[u8]) -> Result<Option<(u16, Framing)>, &'static str> {
         (_, None, Some(length)) => Framing::Length(length),
     };
     Ok(Some((status, framing)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_non_loopback_address_does_not_block_a_later_loopback_one() {
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let loopback = listener.local_addr().unwrap();
+        let public: SocketAddr = (Ipv4Addr::new(192, 0, 2, 1), loopback.port()).into();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        // The public address comes first, as a mixed resolver answer can.
+        let stream = runtime.block_on(dial_each(&[public, loopback])).unwrap();
+        assert_eq!(stream.peer_addr().unwrap(), loopback);
+        // With no loopback address to fall back to, the refusal stays.
+        let refused = runtime.block_on(dial_each(&[public])).unwrap_err();
+        assert!(
+            refused.to_string().contains("is not a loopback address"),
+            "{refused}"
+        );
+    }
 }
