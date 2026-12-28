@@ -1766,7 +1766,7 @@ def remove_model(cap, rows, head, length, key):
     """Pure model of remove-by-key for the ring representation: returns (option, rows, head, length)."""
     found, index = search_model(cap, [r[0] for r in rows], head, length, key)
     if found:
-        return None, rows, head, length
+        return None, list(rows), head, length
     rows = list(rows)
     p = phys(cap, head, index)
     removed = rows[p]
