@@ -185,7 +185,14 @@ def call_target(data, va):
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
-    return va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    target = va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    # The target is a native qword address: a displacement that
+    # lands below zero (or past 2**64) spells no address in the
+    # image and must not be returned as a negative/over-wide int
+    # for callers to compare or record as a call target.
+    if not 0 <= target < (1 << 64):
+        raise ValueError(f'call target at {va:#x} is outside the qword address space')
+    return target
 
 
 def bind(data, fdes):
