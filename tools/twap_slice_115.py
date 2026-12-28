@@ -2311,7 +2311,7 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=2800, help="cases per slice copy")
     parser.add_argument("--sample", type=int, default=3, help="keep every Nth case in cases.tsv")
