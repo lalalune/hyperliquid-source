@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import byte_progress
 class EvidenceSnapshotTests(unittest.TestCase):
  def fixture(self,root):
-  registry=json.loads((ROOT/'research/byte-windows.json').read_text())
+  registry=json.loads((ROOT/'research/byte-windows.json').read_text(encoding="utf-8"))
   source=Counter(w['source']['path'] for w in registry['windows']).most_common(1)[0][0]
   if source.startswith('artifacts/'):raise ValueError('snapshot fixture must mutate a copied source, never a linked capture')
   windows=[w for w in registry['windows'] if w['source']['path']==source][:2]
@@ -22,8 +22,8 @@ class EvidenceSnapshotTests(unittest.TestCase):
      if e.errno!=errno.EXDEV:raise
      shutil.copyfile(ROOT/name,dest)
    else:shutil.copyfile(ROOT/name,dest)
-  p=root/'research/byte-windows.json';p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(registry))
-  components=json.loads((ROOT/'research/components.json').read_text())['components']
+  p=root/'research/byte-windows.json';p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(registry), encoding="utf-8")
+  components=json.loads((ROOT/'research/components.json').read_text(encoding="utf-8"))['components']
   return components,(root/source).resolve()
  def test_repeated_source_is_authenticated_once_in_one_invocation(self):
   with tempfile.TemporaryDirectory() as folder:
