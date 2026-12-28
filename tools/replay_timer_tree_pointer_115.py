@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Check node #115 tree-route propagation of the replay timer delay pointer."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -129,7 +140,7 @@ def verify(data, authenticate=True):
             raise ValueError(f'exact {name} FDE missing')
         body, offset, insns = decode(data, start, end, secs)
         windows[name] = {'start': start, 'end': end, 'offset': offset,
-                         'body': body, 'insns': {i.address: i for i in insns},
+                         'body': body, 'insns': strict_dict_comp(((i.address), (i)) for i in (insns)),
                          'fde': matches[0]}
 
     def read_va(va, size):
