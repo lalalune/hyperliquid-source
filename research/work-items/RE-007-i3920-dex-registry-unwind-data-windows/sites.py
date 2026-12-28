@@ -25,7 +25,7 @@ def nops(cfa):
 def main():
     target = E.unwind.load_target()
     wanted = set(E.wanted_starts(target))
-    rows = json.loads((E.WI / PACKET / "records.json").read_text())["records"]
+    rows = json.loads((E.WI / PACKET / "records.json").read_text(encoding="utf-8"))["records"]
     blobs = [Path(p).read_bytes() for p in sorted(glob.glob(str(Path(sys.argv[1]) / PACKET / "*.o")))]
     for row in rows:
         start = row["start"]
