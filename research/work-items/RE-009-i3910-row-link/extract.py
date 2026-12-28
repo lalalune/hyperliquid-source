@@ -195,7 +195,7 @@ if __name__ == "__main__":
     doc = json.dumps(inputs, indent=2)+"\n"
     dest = HERE/"objects.json"
     if opts.record:
-        dest.write_text(doc)
+        dest.write_text(doc, encoding="utf-8")
     original = json.loads(dest.read_bytes())
     # A different section order changes only the CIE back-reference. section()
     # checks its actual referent before an object can reach this comparison.
