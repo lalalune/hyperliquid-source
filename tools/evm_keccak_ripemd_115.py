@@ -11,6 +11,17 @@ Standard library plus the shared elf_index and fde_extents parsers. The interpre
 interpreter skeleton, trimmed of its unused members.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import hashlib
@@ -68,7 +79,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -109,7 +120,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -909,7 +920,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2557,7 +2568,7 @@ def constants_report(binary, rc):
                 immediates32.add(value)
         rol_counts[name] = dict(sorted(counts.items()))
     expected_k = [k for k in K_LEFT + K_RIGHT if k]
-    found = {("%#010x" % k): (k in immediates32) for k in expected_k}
+    found = strict_dict_comp((("%#010x" % k), (k in immediates32)) for k in (expected_k))
     return {
         "round_constant_table_va": "%#x" % RC_TABLE,
         "round_constants": ["%#018x" % c for c in rc],
@@ -2602,7 +2613,7 @@ def generate(out_dir):
     rc = binary.rc_table()
     report = check_reconstruction_tables(binary, rc)
     machine = make_machine(binary)
-    kept = {name: [] for name, _ in CASE_PLAN}
+    kept = strict_dict_comp(((name), ([])) for name, _ in (CASE_PLAN))
     totals = {}
     panics = {}
     with open(out / "cases.tsv", "w", newline="\n") as cases_file:
@@ -2639,7 +2650,7 @@ def generate(out_dir):
         slots[name] = ["%#x" % s for s in sorted(set(slot_targets(binary.rows[name])))]
     summary = {
         "target_sha256": SHA256,
-        "functions": {name: {"start": "%#x" % start, "end": "%#x" % binary.extent(name)[1]} for name, start, _ in FUNCTIONS},
+        "functions": strict_dict_comp(((name), ({"start": "%#x" % start, "end": "%#x" % binary.extent(name)[1]})) for name, start, _ in (FUNCTIONS)),
         "cases_by_family": totals,
         "stops_agreed_by_family": panics,
         "decoded_instructions": rows,
