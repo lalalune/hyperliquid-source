@@ -23,6 +23,31 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -445,8 +470,8 @@ def slot_bindings(data):
     out = {}
     for name, slot in wanted.items():
         entry = rel[slot]
-        row = {'slot': hex(slot), 'type': entry['type'],
-               'addend': hex(entry['addend'])}
+        row = {'slot': _hex_strict(slot), 'type': entry['type'],
+               'addend': _hex_strict(entry['addend'])}
         if entry['type'] == 6:
             row['symbol'] = _dynsym_name(data, entry['symbol'])
         out[name] = row
@@ -461,20 +486,20 @@ def descriptors(data):
         entry = rel.get(va)
         drop = entry['addend'] if entry and entry['type'] == 8 \
             else words[0]
-        out[hex(va)] = {
-            'file_drop_word': hex(words[0]),
-            'drop': hex(drop),
+        out[_hex_strict(va)] = {
+            'file_drop_word': _hex_strict(words[0]),
+            'drop': _hex_strict(drop),
             'drop_source': 'rela_relative' if entry else 'file_word',
-            'size': hex(words[1]), 'align': hex(words[2])}
+            'size': _hex_strict(words[1]), 'align': _hex_strict(words[2])}
     for va in PANIC_STATICS:
         words = struct.unpack('<QQQ', read(data, va, 0x18)[1])
         entry = rel.get(va)
-        out[hex(va)] = {
+        out[_hex_strict(va)] = {
             'kind': 'panic_location',
-            'file_word': hex(words[0]),
-            'file_target': hex(entry['addend']) if entry else None,
-            'path_len': hex(words[1]),
-            'line_col': hex(words[2])}
+            'file_word': _hex_strict(words[0]),
+            'file_target': _hex_strict(entry['addend']) if entry else None,
+            'path_len': _hex_strict(words[1]),
+            'line_col': _hex_strict(words[2])}
     return out
 
 
@@ -518,13 +543,13 @@ def stack_census(textmap):
     vec_slots = ['0x90', '0x98', '0xa0']
     handle, vec = {}, {}
     for slot in handle_slots:
-        rows = [{'site': hex(s), 'region': _region(s),
+        rows = [{'site': _hex_strict(s), 'region': _region(s),
                  'kind': _access_kind(t), 'text': t}
                 for s, (_, t) in sorted(textmap.items())
                 if f'[rsp+{slot}]' in t]
         handle[slot] = rows
     for slot in vec_slots:
-        rows = [{'site': hex(s), 'region': _region(s),
+        rows = [{'site': _hex_strict(s), 'region': _region(s),
                  'kind': _access_kind(t), 'text': t}
                 for s, (_, t) in sorted(textmap.items())
                 if f'[rsp+{slot}]' in t]
@@ -551,11 +576,11 @@ def direct_call_census(data):
                 if j >= 0:
                     f = by_start[starts[j]]
                     if f['start'] <= base + i < f['end']:
-                        owner = [hex(f['start']), hex(f['end'])]
+                        owner = [_hex_strict(f['start']), _hex_strict(f['end'])]
                 found[wanted[target]].append(
-                    {'site': hex(base + i), 'owner_fde': owner})
+                    {'site': _hex_strict(base + i), 'owner_fde': owner})
         i = raw.find(b'\xe8', i + 1)
-    return {name: {'target': hex(CALL_CENSUS_TARGETS[name]),
+    return {name: {'target': _hex_strict(CALL_CENSUS_TARGETS[name]),
                    'sites': [r['site'] for r in rows], 'rows': rows}
             for name, rows in found.items()}
 
@@ -586,13 +611,13 @@ def rip_ref_census(data):
         disp = unpack_from('<i', raw, i)[0]
         target = base + i + 4 + disp
         if target in tag_set:
-            by_key[(target, 0)].append({'disp_field': hex(base + i),
+            by_key[(target, 0)].append({'disp_field': _hex_strict(base + i),
                                         'end_delta': 0})
         if target + 1 in tag_set:
-            by_key[(target + 1, 1)].append({'disp_field': hex(base + i),
+            by_key[(target + 1, 1)].append({'disp_field': _hex_strict(base + i),
                                             'end_delta': 1})
         if target + 4 in tag_set:
-            by_key[(target + 4, 4)].append({'disp_field': hex(base + i),
+            by_key[(target + 4, 4)].append({'disp_field': _hex_strict(base + i),
                                             'end_delta': 4})
     out = {}
     for tag in tags:
@@ -603,9 +628,9 @@ def rip_ref_census(data):
         pat = struct.pack('<Q', tag)
         i = raw.find(pat)
         while i != -1:
-            imm.append(hex(base + i))
+            imm.append(_hex_strict(base + i))
             i = raw.find(pat, i + 1)
-        out[hex(tag)] = {'rip_candidates': rows, 'imm64_sites': imm}
+        out[_hex_strict(tag)] = {'rip_candidates': rows, 'imm64_sites': imm}
     return out
 
 
@@ -645,14 +670,14 @@ def analyze(data):
     for role, table in HELPER_PIN_TABLES.items():
         _pins(data, table, role)
     _pins(data, REMOVE_EXTRACT_PINS, 'remove_extract')
-    if desc[hex(TAG_A)]['size'] != '0x30' or \
-            desc[hex(TAG_A)]['drop'] != '0x15ac880':
+    if desc[_hex_strict(TAG_A)]['size'] != '0x30' or \
+            desc[_hex_strict(TAG_A)]['drop'] != '0x15ac880':
         raise ValueError('tag A descriptor changed')
-    if desc[hex(TAG_B)]['size'] != '0x70' or \
-            desc[hex(TAG_B)]['drop'] != '0x15acde0':
+    if desc[_hex_strict(TAG_B)]['size'] != '0x70' or \
+            desc[_hex_strict(TAG_B)]['drop'] != '0x15acde0':
         raise ValueError('tag B descriptor changed')
-    if desc[hex(TAG_REC)]['size'] != '0x30' or \
-            desc[hex(TAG_REC)]['drop'] != '0x15ac780':
+    if desc[_hex_strict(TAG_REC)]['size'] != '0x30' or \
+            desc[_hex_strict(TAG_REC)]['drop'] != '0x15ac780':
         raise ValueError('second-record descriptor changed')
     if bindings['close'].get('symbol') != 'close':
         raise ValueError('close slot binding changed')
@@ -679,14 +704,14 @@ def analyze(data):
                 start = ins_ends.get(field + 4)
                 if start is None or not (CONSUMER <= start < CONSUMER_END):
                     raise ValueError(f'unvalidated RIP candidate for {tag}')
-                cand['instruction'] = hex(start)
-    if [c['instruction'] for c in rip[hex(TAG_A)]['rip_candidates']] != \
+                cand['instruction'] = _hex_strict(start)
+    if [c['instruction'] for c in rip[_hex_strict(TAG_A)]['rip_candidates']] != \
             ['0x15a4730']:
         raise ValueError('tag A reference census changed')
-    if [c['instruction'] for c in rip[hex(TAG_B)]['rip_candidates']] != \
+    if [c['instruction'] for c in rip[_hex_strict(TAG_B)]['rip_candidates']] != \
             ['0x15a4b8f']:
         raise ValueError('tag B reference census changed')
-    if [c['instruction'] for c in rip[hex(TAG_REC)]['rip_candidates']] != \
+    if [c['instruction'] for c in rip[_hex_strict(TAG_REC)]['rip_candidates']] != \
             ['0x15a46d8', '0x15a4932']:
         raise ValueError('second-record tag reference census changed')
     # Stack census negatives for question 2.
@@ -721,10 +746,10 @@ def analyze(data):
         for kind in ['fde', 'cie']:
             va = fdes[(a, b)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(data, va, n)[1].hex()}
-        return {'role': role, 'start': hex(a), 'end': hex(b),
-                'file_offset': hex(offset), 'bytes': b - a,
+        return {'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b),
+                'file_offset': _hex_strict(offset), 'bytes': b - a,
                 'sha256': sha, 'frames': records}
 
     owners = [frame_records(a, b, sha, role)
@@ -948,8 +973,8 @@ def generate(binary, output):
                   for name in ('second_tree_drop', 'entry_take',
                                'payload_drop_70', 'second_record_drop')
                   for row in report['direct_calls'][name]['rows']
-                  if row['owner_fde'] == [hex(CONSUMER),
-                                          hex(CONSUMER_END)]}
+                  if row['owner_fde'] == [_hex_strict(CONSUMER),
+                                          _hex_strict(CONSUMER_END)]}
         if not sites <= set(ins):
             raise ValueError('consumer evidence site not native '
                              'instruction start')
