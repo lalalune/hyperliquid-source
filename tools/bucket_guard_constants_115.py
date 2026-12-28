@@ -29,6 +29,31 @@ import math
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item
@@ -238,11 +263,11 @@ def bind_getter(data, fdes, row):
         raise ValueError(f'constructor call at {ctor:#x} changed')
     if rip(data, (ctor + 0x2c, 'ff15' + read_va(data, ctor + 0x2e, 4)[1].hex())) != MEMCPY_GOT:
         raise ValueError(f'memcpy call at {ctor + 0x2c:#x} changed')
-    return {'getter': hex(getter), 'constructed_at': f'rsp+{x:#x}', 'stored_at': f'rsp+{d:#x}',
-            'a_to_constructor': hex(reload), 'b_register': breg,
+    return {'getter': _hex_strict(getter), 'constructed_at': f'rsp+{x:#x}', 'stored_at': f'rsp+{d:#x}',
+            'a_to_constructor': _hex_strict(reload), 'b_register': breg,
             'writes': {'+0x0': 1, '+0x8': 'b', '+0x238': 10},
             'copied': ['+0x0..+0x237 after the +0x0 and +0x8 writes', '+0x240..+0x25f'],
-            'pins': [hex(p[0]) for p in pins] + [hex(ctor), hex(ctor + 0x2c)]}
+            'pins': [_hex_strict(p[0]) for p in pins] + [_hex_strict(ctor), _hex_strict(ctor + 0x2c)]}
 
 
 def bind(data, fdes):
@@ -267,7 +292,7 @@ def bind(data, fdes):
         raise ValueError('writer call changed')
 
     _, rec = read_va(data, RECORD[0], RECORD[1] - RECORD[0])
-    scan = {f'{d:#x}': [hex(RECORD[0] + i) for i in base_operands(rec, 3, {d})] for d in (0x8, 0x218, 0x238)}
+    scan = {f'{d:#x}': [_hex_strict(RECORD[0] + i) for i in base_operands(rec, 3, {d})] for d in (0x8, 0x218, 0x238)}
     if scan != {'0x8': [], '0x218': [], '0x238': ['0x15486f0']}:
         raise ValueError(f'record operand scan changed: {scan}')
     _, gap = read_va(data, DEAD[0], DEAD[1] - DEAD[0])
@@ -289,30 +314,30 @@ def bind(data, fdes):
             before = window[:at]
             if b'\xbe\x01\x00\x00\x00' not in before or b'\x48\x89\xc7' not in before:
                 raise ValueError(f'record call after {call:#x} lost rdi = getter result or esi = 1')
-            records.append({'getter_call': hex(call), 'record_call': hex(call + 5 + at), 'count': 1})
+            records.append({'getter_call': _hex_strict(call), 'record_call': _hex_strict(call + 5 + at), 'count': 1})
     return {
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'slots': {hex(k): hex(v) for k, v in SLOTS.items()},
+        'slots': {_hex_strict(k): _hex_strict(v) for k, v in SLOTS.items()},
         'getters': getters,
-        'constructor': {'fde': [hex(CTOR[0]), hex(CTOR[1])], 'a_times_factor_at': '+0x218',
-                        'factor': {'selector': hex(SELECT), 'config_byte': '+0x48', 'table': hex(TABLE),
+        'constructor': {'fde': [_hex_strict(CTOR[0]), _hex_strict(CTOR[1])], 'a_times_factor_at': '+0x218',
+                        'factor': {'selector': _hex_strict(SELECT), 'config_byte': '+0x48', 'table': _hex_strict(TABLE),
                                    'mapped_in': 'RE-015-scheduled-observer-115'},
                         'zero_at': '+0x0', 'limit_default': {'+0x238': 1000},
-                        'pins': [hex(p[0]) for p in CTOR_PINS]},
-        'record': {'fde': [hex(RECORD[0]), hex(RECORD[1])], 'observer_register': 'rbx',
+                        'pins': [_hex_strict(p[0]) for p in CTOR_PINS]},
+        'record': {'fde': [_hex_strict(RECORD[0]), _hex_strict(RECORD[1])], 'observer_register': 'rbx',
                    'rbx_operand_modrm_bytes': scan,
                    'count_gate': {'count': '+0x58', 'minimum': 10, 'at': '0x1547f4b', 'skip_to': '0x1548657'},
                    'limit_compare': {'at': '0x15486ee', 'call_when_count_above': '+0x238',
-                                     'callee': hex(ROLL[0]), 'seconds': 600.0, 'result': 'rsp+0xd8',
+                                     'callee': _hex_strict(ROLL[0]), 'seconds': 600.0, 'result': 'rsp+0xd8',
                                      'overwritten_at': ['0x1548764', '0x1548771'],
-                                     'no_read_between': [hex(DEAD[0]), hex(DEAD[1])],
+                                     'no_read_between': [_hex_strict(DEAD[0]), _hex_strict(DEAD[1])],
                                      'writer_call': '0x15489bb'},
-                   'pins': [hex(p[0]) for p in RECORD_PINS]},
-        'rollover_helper': {'fde': [hex(ROLL[0]), hex(ROLL[1])], 'stores': {'0x157103a': 'dword [rdi+0x8]', '0x1571040': 'qword [rdi]'},
+                   'pins': [_hex_strict(p[0]) for p in RECORD_PINS]},
+        'rollover_helper': {'fde': [_hex_strict(ROLL[0]), _hex_strict(ROLL[1])], 'stores': {'0x157103a': 'dword [rdi+0x8]', '0x1571040': 'qword [rdi]'},
                             'bytes_written': 12},
-        'record_calls': {'total': len(records), 'by_getter': {hex(g): len(c) for g, c in sorted(census.items())},
+        'record_calls': {'total': len(records), 'by_getter': {_hex_strict(g): len(c) for g, c in sorted(census.items())},
                          'count_argument': sorted({r['count'] for r in records}), 'sites': records},
         'gates_changed': False,
     }
