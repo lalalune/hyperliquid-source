@@ -59,8 +59,9 @@ def _is_null_pointer(value):
     if isinstance(value, (int, float, complex, Decimal, Fraction)) \
             and type(value) is not int:
         raise ValueError("record is not a pointer value")
-    return value is None or (type(value) is int
-                             and value & MASK64 == 0)
+    if type(value) is int and not 0 <= value <= MASK64:
+        raise ValueError("record is not a pointer value")
+    return value is None or (type(value) is int and value == 0)
 
 
 def _bytes_like(value, name):
@@ -86,9 +87,9 @@ def _exact_list(value, name):
 
 
 def _qword(value, name):
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & 0xFFFFFFFFFFFFFFFF
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("%s must be an exact integer in native width" % name)
+    return value
 
 
 class Out:
@@ -111,9 +112,9 @@ class Out:
             raise ValueError("out writes must be an exact dict")
         if type(offset) is not int or offset < 0:
             raise ValueError("out offset must be an exact non-negative int")
-        if type(value) is not int:
-            raise ValueError("%s value must be an exact integer" % kind)
-        writes[offset] = (kind, value & ((1 << bits) - 1))
+        if type(value) is not int or not 0 <= value < (1 << bits):
+            raise ValueError("%s value must be an exact integer in native width" % kind)
+        writes[offset] = (kind, value)
 
     def write_dword(self, offset, value):
         self._write("dword", 32, offset, value)
