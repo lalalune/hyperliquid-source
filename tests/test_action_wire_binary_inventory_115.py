@@ -181,6 +181,19 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('iii and ppp', r['evidence'])
         self.assertIn('pmpo or pmep', r['evidence'])
 
+    def test_json_order_settings(self):
+        settings = {
+            '0x46af290': ('TrailingStopSettings', 'mmm', '126'),
+            '0x46b79c0': ('TwapSettings', 'kkk', '124'),
+        }
+        for start, terms in settings.items():
+            row, = [r for r in self.table if r['start'] == start]
+            self.assertEqual((row['basis'], row['bytes'], row['window']), ('anchor', '805', 'raw-equal'))
+            self.assertEqual(row['registered_id'], 'node115-i3912-json-settings-' + start[2:])
+            self.assertEqual(row['counted'], 'yes')
+            for term in terms:
+                self.assertIn(term, row['evidence'])
+
     def test_functions_without_a_body(self):
         executors = ['0x28cd7a0', '0x538cd30', '0x5397b50']
         validators = {
@@ -188,12 +201,8 @@ class ActionWireBinaryInventory(unittest.TestCase):
             '0x53c3830': '0x5397b50',
             '0x53c3c00': '0x538cd30',
         }
-        settings = {
-            '0x46af290': ('TrailingStopSettings', 'mmm', '126'),
-            '0x46b79c0': ('TwapSettings', 'kkk', '124'),
-        }
         self.assertEqual([r['start'] for r in self.match],
-                         executors + list(validators) + list(settings) + ['0x46c83b0'])
+                         executors + list(validators) + ['0x46c83b0'])
         gas, = [r for r in self.table if r['start'] == '0x46c6460']
         self.assertEqual((gas['window'], gas['registered_id']), ('raw-equal', 'node115-i3912-gas-auction-json-46c6460'))
         order, = [r for r in self.table if r['start'] == '0x2893980']
@@ -208,10 +217,6 @@ class ActionWireBinaryInventory(unittest.TestCase):
         for r in self.match:
             if r['start'] in executors:
                 self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
-            elif r['start'] in settings:
-                self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '805', 'none'))
-                for term in settings[r['start']]:
-                    self.assertIn(term, r['evidence'])
             elif r['start'] == '0x46c83b0':
                 self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '701', 'none'))
                 self.assertIn('UnvalidatedReferenceOracleConfigChange', r['evidence'])
