@@ -31,11 +31,11 @@ def rebuild(tmp):
     root = harness / "lib_coll/src"
     lib = root / "lib.rs"
     lib.write_text(re.sub(r"^(pub mod (sort|btree);|    (sort|btree)::run_.*)\n", "",
-                          lib.read_text(), flags=re.MULTILINE))
+                          lib.read_text(encoding="utf-8"), flags=re.MULTILINE), encoding="utf-8")
     vd = root / "vd.rs"
     entry = "pub fn run_vd(n: usize) {\n"
     extra = "".join(f"    ex_vd::<CopyU32<{n}>>(n);\n" for n in (2, 8, 12, 14))
-    vd.write_text(vd.read_text().replace(entry, entry + extra))
+    vd.write_text(vd.read_text(encoding="utf-8").replace(entry, entry + extra), encoding="utf-8")
     env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(tmp / "build"))
     env.setdefault("CARGO_BUILD_JOBS", "4")
     subprocess.run(["cargo", "+1.95.0", "build", "--manifest-path", harness / "Cargo.toml",
