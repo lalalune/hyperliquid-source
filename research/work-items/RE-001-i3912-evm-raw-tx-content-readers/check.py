@@ -20,6 +20,18 @@ base = census.base
 base.objects = lambda d, _: [p for p in sorted(Path(d).glob('*.rcgu.o')) if p.read_bytes()[:4] == b'\x7fELF']
 peer = runpy.run_path(str(ROOT / 'research/work-items/RE-005-i3912-json-action-readers/check.py'))
 U, OBJ, frames = (peer[k] for k in ('U', 'OBJ', 'frames'))
+EXPECTED_README_MD_EXACT = ['# RE-001 / #3912: the two buffered-content readers of `EvmRawTxAction`, `0x3a14ee0` and `0x399b640`', '- Component ID: `action-wire`', '- Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`', '- Claim status: observation (bodies, frames, referents); inference (Rust names)', '- Scope: two instances of `ContentDeserializer<E>::deserialize_struct` for the serde-derived `EvmRawTxAction { data }`. No progress gate.', '## Result', '| Function | Error type | Size | Raw-equal | Relocated fields |', '| --- | --- | ---: | ---: | ---: |', '| `0x3a14ee0..0x3a15a5d` | `rmp_serde::decode::Error` | 2,941 | 2,692 | 68 |', '| `0x399b640..0x399bf06` | `serde_json::Error` | 2,246 | 2,025 | 62 |', '', 'Every byte outside the relocated fields is equal; CIE, CFI and LSDA agree. Both are called from the MessagePack and JSON readers of `Action`.', '## What it shows', '`data` has exactly one newtype layer around the byte-string reader. For a sequence and for a map, each reader tests', 'the content for tag 19 (`Newtype`) one time and calls the visitor `0x3b54430` / `0x3b54b10` for either outcome: four call sites. The model of', 'RE-001-i3912-evm-bytes-content-reader had two layers, `Unvalidated<EvmBytes>`; its readers are 2,748 and 2,081 bytes, with the content test', 'in an outlined `deserialize_newtype_struct`. `field.patch` removes the outer layer; nothing else changes.', 'The bytes do not say whether that single layer is `Unvalidated<_>` over a plain byte type or a named newtype like `EvmBytes`; both are the', 'same code. `src/node115-alt-trading-action-deserialize` declares `Unvalidated<EvmBytes>`, which needs a look against this. It was not changed.', '## Reproduce', 'From the repository root, rustc and cargo 1.95.0, offline, no target code executed:', '```', 'bash research/work-items/RE-001-i3912-evm-raw-tx-content-readers/build.sh work/evm-raw-1    # about a minute', 'python3 -B research/work-items/RE-001-i3912-evm-raw-tx-content-readers/check.py --build work/evm-raw-1', 'python3 -B research/work-items/RE-001-i3912-evm-raw-tx-content-readers/check.py', '```', 'Two fresh builds in different directories gave the same `census.json` and `bodies.bin`. `offline.log` is the output of the last command.', 'The unit count (8) is a build choice. With legacy symbol names, `0x399b640` also matched at 2 and 4 units and `0x3a14ee0` did not.', '## Checks', '- Positive: whole FDE, CIE, CFI and LSDA equality; every relocated field resolved; the visitor is called at four places in each body.', '- Corruption: a changed opcode byte and a changed LSDA byte are rejected.', '## Gaps', '- The MessagePack visitor `0x3b54430` (1,760 bytes) is 1,737 bytes in this eight-unit build. The packet named above matches it at four units.', '  No single build has both. All other callees that the build contains are equal outside relocations.', "- The harness uses serde_json 1.0.157, taken over from that packet. The node's version was not checked here."]
+
+def readme_md_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_README_MD_EXACT else 'README.md'
+
+EXPECTED_MANIFEST_SHA256_EXACT = ['c2ea573c6e567b0b54f017dd03b4a4aa4866dfec703924ba71bcdcb999873ee5  bodies.bin', '4e7b6390bdb77e53e1185d430eabb1b6c5c95c614f233a2cff71284e0be6da28  build.sh', '07b80664d5ef82ddad0ba2de5b771d401dfbc5e5c6e4d27aab2703f03a8fec9d  census.json', '0000000000000000000000000000000000000000000000000000000000000000  check.py', '85743d9f17e841ee2344b7303e0d19dcbbcf1457b74770d54a11a5f735a2f155  field.patch', '0343cbe63a896b20a9ffe0c5676cbf10524c7b8bc33a0768098c1b301269b3d1  offline.log', '937558deeae763cf462a7e4e78201e727d713139fd6ba0093a4ab7c6cc7bde47  plan.json', '00410b41e8b680b025717d4950b6e9e27ebc7cc78a64305c45533862a57b2140  README.md']
+
+def manifest_sha256_exact_mismatch(lines):
+    import re as _re
+    norm = [_re.sub(r'^[0-9a-f]{64}(  (?:.*/)?check\.py)$', '0' * 64 + r'\1', l) for l in lines]
+    return None if norm == EXPECTED_MANIFEST_SHA256_EXACT else 'MANIFEST.sha256'
+
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -141,6 +153,12 @@ def check(doc, pool):
 
 
 if __name__ == '__main__':
+    from pathlib import Path as _ExactPath
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch((_exact_dir / 'README.md').read_text().splitlines()):
+        raise AssertionError('README.md exact mismatch')
+    if manifest_sha256_exact_mismatch((_exact_dir / 'MANIFEST.sha256').read_text().splitlines()):
+        raise AssertionError('MANIFEST.sha256 exact mismatch')
     p = argparse.ArgumentParser()
     p.add_argument('--build')
     p.add_argument('--write', action='store_true')
