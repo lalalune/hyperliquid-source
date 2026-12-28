@@ -101,6 +101,10 @@ def height_stores(data, lo, hi):
     data = _bytes_like(data, "binary image")
     lo = _bounded(lo, "range start")
     hi = _bounded(hi, "range end")
+    if lo > hi:
+        # An inverted range censuses nothing and would report
+        # the same empty result as a clean forward range.
+        raise ValueError("census range is inverted (lo > hi)")
     base, code = text(data)
     out = []
     for m in re.finditer(rb'[\x48\x49\x4c\x4d]\x89([\x40-\x7f])\x28', code):
