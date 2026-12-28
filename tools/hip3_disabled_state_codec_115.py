@@ -893,6 +893,8 @@ def run_writer(image, entry, roles, tag, cap, prefix):
 def recon_writer(tag, cap, prefix, names=NAMES, quote=b'"', grow_when_free=0, close=True):
     """Observable effect of one unit-variant writer: (bytes, events, final cap).
     Keyword arguments only exist for the negative controls."""
+    if type(tag) is not int or not 0 <= tag < len(names):
+        raise Reject('recon_writer tag outside the modelled domain')
     buf = bytearray(prefix)
     events = []
 
