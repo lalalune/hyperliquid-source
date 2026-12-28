@@ -17,7 +17,7 @@ QUESTION_ID = re.compile(r"^qcp-[a-z0-9]+(?:-[a-z0-9]+)*$")
 PR_REF = re.compile(r"^https://github\.com/lalalune/hyperliquid-source/pull/(\d+)$")
 ISSUE_REF = re.compile(r"^https://github\.com/lalalune/hyperliquid-source/issues/(\d+)$")
 GITHUB_WORK_REF = re.compile(
-    r"^https://github\.com/lalalune/hyperliquid-source/(?:issues|pull)/(\d+)(?:#[A-Za-z0-9_-]+)?$"
+    r"^https://github\.com/lalalune/hyperliquid-source/(?:issues|pull)/([1-9]\d*)(?:#[A-Za-z0-9_-]+)?$"
 )
 HEX_ADDR = re.compile(r"^0x[0-9a-f]+$")
 READINESS = {"ready", "in-progress", "blocked", "recorded"}
