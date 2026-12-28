@@ -19,7 +19,7 @@ ROOT = next(p for p in HERE.parents if (p / "research/byte-windows.json").is_fil
 sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-relocation-engine"))
 import engine  # noqa: E402
 
-CASES = json.loads((HERE / "cases.json").read_text())
+CASES = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
 sha = engine.sha
 WIDTH = {2: 4, 4: 4, 9: 4}
 
@@ -122,7 +122,7 @@ def gather(args):
 
 
 def load():
-    index, blob = json.loads((HERE / "compiled.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    index, blob = json.loads((HERE / "compiled.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
     for part in index.values():
         for v in [*part["functions"].values(), *part["operands"].values()]:
             if "size" in v:
@@ -267,11 +267,11 @@ WHERE = dict(votes="no added flag", vectors="one LLVM option -import-instr-evolu
 def apply():
     rel = HERE.relative_to(ROOT).as_posix()
     assert rel == "research/work-items/" + HERE.name, "apply only from research/work-items"
-    records = {int(r["address"], 16): r for r in json.loads((HERE / "records.json").read_text())["functions"]}
-    top = json.loads((ROOT / engine.INDEX).read_text())
+    records = {int(r["address"], 16): r for r in json.loads((HERE / "records.json").read_text(encoding="utf-8"))["functions"]}
+    top = json.loads((ROOT / engine.INDEX).read_text(encoding="utf-8"))
     docs, seen = {}, set()
-    for path in sorted((HERE / "shards.txt").read_text().split()):
-        text = (ROOT / path).read_text()
+    for path in sorted((HERE / "shards.txt").read_text(encoding="utf-8").split()):
+        text = (ROOT / path).read_text(encoding="utf-8")
         doc = json.loads(text)
         for i, w in enumerate(doc["windows"]):
             r = records.get(w["start"])
@@ -290,7 +290,7 @@ def apply():
     pins = top["evidence_sha256"]
     for name in ("placed.bin", "records.json"):
         pins[rel + "/" + name] = sha((HERE / name).read_bytes())
-    docs[engine.INDEX] = top, (ROOT / engine.INDEX).read_text()
+    docs[engine.INDEX] = top, (ROOT / engine.INDEX).read_text(encoding="utf-8")
     for path in sorted(docs, key=lambda p: p == engine.INDEX):
         doc, text = docs[path]
         assert path == engine.INDEX or path not in pins or pins[path] == sha(text.encode()), path + ": other bytes are pinned"
@@ -298,7 +298,7 @@ def apply():
         indent = len(lines[1]) - len(lines[1].lstrip()) if len(lines) > 1 else None
         style = dict(indent=indent) if indent else dict(separators=(",", ":"))
         new = json.dumps(doc, ensure_ascii=text.isascii(), **style) + ("\n" if text.endswith("\n") else "")
-        (ROOT / path).write_text(new)
+        (ROOT / path).write_text(new, encoding="utf-8")
         if path in pins:
             pins[path] = sha(new.encode())
     print("registry: %d rows in %d files point at %s" % (len(seen), len(docs) - 1, rel))
@@ -308,20 +308,20 @@ def main(argv):
     if argv[:1] in (["--collect"], ["--compare"]):
         index, blob = gather(argv[1:])
         if argv[0] == "--compare":
-            old = json.loads((HERE / "compiled.json").read_text())
+            old = json.loads((HERE / "compiled.json").read_text(encoding="utf-8"))
             assert blob == (HERE / "bodies.bin").read_bytes() and json.loads(json.dumps(index)) == old, "the builds differ"
             print("compare: %d functions, %d bytes with operands, fields and names equal to the recorded build" % (sum(len(p["functions"]) for p in index.values()), len(blob)))
             return
-        (HERE / "compiled.json").write_text(json.dumps(index, indent=1) + "\n")
+        (HERE / "compiled.json").write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
         (HERE / "bodies.bin").write_bytes(blob)
         print("collect: %d functions" % sum(len(p["functions"]) for p in index.values()))
     elif argv in (["--write"], ["--check"]):
         records, blob = place(load(), engine_image())
         doc = dict(target_sha256=engine.SHA256, functions=records)
         if argv == ["--write"]:
-            (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
             (HERE / "placed.bin").write_bytes(blob)
-        assert json.loads((HERE / "records.json").read_text()) == json.loads(json.dumps(doc)), "records.json differs"
+        assert json.loads((HERE / "records.json").read_text(encoding="utf-8")) == json.loads(json.dumps(doc)), "records.json differs"
         assert (HERE / "placed.bin").read_bytes() == blob, "placed.bin differs"
         report(records)
     elif argv == ["--self-test"]:
