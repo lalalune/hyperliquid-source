@@ -153,6 +153,11 @@ def parse_version_str(s):
         return Status(K_CORRUPTION, MSG_VERSION_FORMAT), None
     if first == s.rfind(b"."):
         return Status(K_CORRUPTION, MSG_VERSION_FORMAT_NOPERIOD), None
+    if any(not part.isdigit() for part in s.split(b".")):
+        # Empty components ('..', '1..2', '.1.2') concatenated
+        # to a version no producer spelling denotes, aliasing
+        # a real x.y.z value instead of reporting corruption.
+        return Status(K_CORRUPTION, MSG_VERSION_FORMAT_NOPERIOD), None
     value = 0
     for ch in s:
         if ch == 0x2E:  # '.'
