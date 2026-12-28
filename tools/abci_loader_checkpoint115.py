@@ -12,6 +12,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -525,7 +550,7 @@ def location_rows(data, secs, relocs):
         path_off, path = read_va(data, secs, path_va, length)
         if path != b'l1/src/abci/state.rs':
             raise ValueError('selected Location suffix differs')
-        rows.append([label, hex(address), hex(off), raw.hex(), hex(path_va), hex(path_off),
+        rows.append([label, _hex_strict(address), _hex_strict(off), raw.hex(), _hex_strict(path_va), _hex_strict(path_off),
                      path.decode('ascii'), length, line, column, hex(rel_off), rel_raw.hex()])
     return rows
 
@@ -654,28 +679,28 @@ def make_joins(data, secs):
     for source, destination, length in copies:
         height = map_copy(height, source, destination, length, 8)
         flag = map_copy(flag, source, destination, length, 1)
-        projections.append({'source': hex(source), 'destination': hex(destination),
-                            'length': hex(length), 'height': hex(height), 'flag': hex(flag)})
+        projections.append({'source': _hex_strict(source), 'destination': _hex_strict(destination),
+                            'length': _hex_strict(length), 'height': _hex_strict(height), 'flag': _hex_strict(flag)})
     return {
-        'prior_parent_result_prefix_base': hex(output_base),
-        'pointer_word_relative_to_parent_result': hex(saved - output_base),
-        'parent_pointer_stack_slot': hex(pointer_slot), 'parent_result_stack_base': hex(out_start),
-        'parent_mode_source_offset': hex(mode_source), 'parent_mode_saved_offset': hex(mode_saved),
-        'compact_mismatch_context_cell_offset': hex(mismatch_context_cell),
-        'compact_mismatch_cell_stack_offset': hex(mismatch_cell_saved),
+        'prior_parent_result_prefix_base': _hex_strict(output_base),
+        'pointer_word_relative_to_parent_result': _hex_strict(saved - output_base),
+        'parent_pointer_stack_slot': _hex_strict(pointer_slot), 'parent_result_stack_base': _hex_strict(out_start),
+        'parent_mode_source_offset': _hex_strict(mode_source), 'parent_mode_saved_offset': _hex_strict(mode_saved),
+        'compact_mismatch_context_cell_offset': _hex_strict(mismatch_context_cell),
+        'compact_mismatch_cell_stack_offset': _hex_strict(mismatch_cell_saved),
         'loader_context_comparison': loader_comparison,
-        'config_marker_offset': hex(config_marker_offset), 'config_pointer_offset': hex(config_pointer_offset),
-        'config_length_offset': hex(config_length_offset),
-        'capture_height_offset': hex(capture_height), 'capture_member_offset': hex(capture_member),
-        'expanded_capture_height_offset': hex(expanded_height),
-        'expanded_capture_member_offset': hex(expanded_member),
-        'snapshot_input_cell_offset': hex(0), 'snapshot_destination_pair_offset': hex(destination_pair_offset),
+        'config_marker_offset': _hex_strict(config_marker_offset), 'config_pointer_offset': _hex_strict(config_pointer_offset),
+        'config_length_offset': _hex_strict(config_length_offset),
+        'capture_height_offset': _hex_strict(capture_height), 'capture_member_offset': _hex_strict(capture_member),
+        'expanded_capture_height_offset': _hex_strict(expanded_height),
+        'expanded_capture_member_offset': _hex_strict(expanded_member),
+        'snapshot_input_cell_offset': hex(0), 'snapshot_destination_pair_offset': _hex_strict(destination_pair_offset),
         'snapshot_pointer_chain': 'startup input cell -> dispatch input -> capture cell -> writer cell -> binary serializer input',
-        'result_height_offset': hex(result_height), 'result_record_height_offset': hex(height_field),
-        'result_record_flag_offset': hex(flag_field), 'record_callee_frame_size': hex(frame),
-        'record_stack_argument_offset': hex(flag_stack), 'record_r9_save_stack_offset': hex(result_saved),
-        'parent_lane_source': hex(lane_src), 'parent_lane_destination': hex(lane_dst),
-        'parent_flag_source': hex(q_src), 'parent_flag_destination': hex(q_dst),
+        'result_height_offset': _hex_strict(result_height), 'result_record_height_offset': _hex_strict(height_field),
+        'result_record_flag_offset': _hex_strict(flag_field), 'record_callee_frame_size': _hex_strict(frame),
+        'record_stack_argument_offset': _hex_strict(flag_stack), 'record_r9_save_stack_offset': _hex_strict(result_saved),
+        'parent_lane_source': _hex_strict(lane_src), 'parent_lane_destination': _hex_strict(lane_dst),
+        'parent_flag_source': _hex_strict(q_src), 'parent_flag_destination': _hex_strict(q_dst),
         'later_copy_stages': projections,
         'limits': 'Conditional static projection: normal calls, the selected no-suspension continuation, stable pointer identity, and no interfering alias writes are required. Only the flag byte is semantically identified.',
     }
@@ -727,8 +752,8 @@ def collect(data):
         role, f, entry, body = selected[start]
         offset, _ = read_va(data, secs, start, len(body))
         lsda_by_start[start] = parse_lsda(data, secs, f)
-        function_rows.append([role, hex(start), hex(f['end']), hex(offset), len(body),
-                              hex(f['fde']), hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']),
+        function_rows.append([role, _hex_strict(start), _hex_strict(f['end']), _hex_strict(offset), len(body),
+                              _hex_strict(f['fde']), _hex_strict(f['cie']), '' if f['lsda'] is None else _hex_strict(f['lsda']),
                               entry['index'], hashlib.sha256(body).hexdigest()])
     window_rows = []
     for label, begin, end, ownership, expected in WINDOWS:
@@ -738,7 +763,7 @@ def collect(data):
             raise ValueError('new window is outside selected FDEs')
         if ownership not in ('new', 'context'):
             raise ValueError('invalid window ownership')
-        window_rows.append([label, ownership, hex(begin), hex(end), hex(off), len(raw), expected, raw.hex()])
+        window_rows.append([label, ownership, _hex_strict(begin), _hex_strict(end), _hex_strict(off), len(raw), expected, raw.hex()])
     edge_rows, decoded_edges = [], []
     for label, site in TRANSFERS:
         _, raw = read_va(data, secs, site, 6)
@@ -748,7 +773,7 @@ def collect(data):
             raise ValueError('selected transfer not in a pinned window: ' + label)
         ownership = 'new' if any(w[3] == 'new' for w in covers) else 'context'
         off, insn = read_va(data, secs, site, length)
-        edge_rows.append([label, ownership, hex(site), hex(off), insn.hex(), kind, hex(target)])
+        edge_rows.append([label, ownership, _hex_strict(site), _hex_strict(off), insn.hex(), kind, _hex_strict(target)])
         decoded_edges.append((label, site, length, kind, ownership))
     needed = set(ANCHOR_SLOTS) | {loc[1] for loc in LOCATIONS}
     relocs = relative_relocations(data, unique_section(secs, '.rela.dyn', 4), needed)
@@ -759,8 +784,8 @@ def collect(data):
             raise ValueError('selected boundary relocation differs')
         slot_off, slot_raw = read_va(data, secs, slot, 8)
         role = {0x64e1050: 'new_config', 0x64e7438: 'context_parent', 0x64ebf70: 'new_result'}[slot]
-        reloc_rows.append([role, hex(slot),
-                           hex(slot_off), slot_raw.hex(), hex(off), raw.hex(), 8, hex(addend)])
+        reloc_rows.append([role, _hex_strict(slot),
+                           _hex_strict(slot_off), slot_raw.hex(), _hex_strict(off), raw.hex(), 8, _hex_strict(addend)])
     refs = []
     for label, va, expected in [('loader_context', 0x3c1352f, 0x64767a8),
                                 ('compact_writer_call', 0x4e4a99b, 0x649d9c8),
@@ -770,7 +795,7 @@ def collect(data):
         off, raw, target = lea_target(data, secs, va, (bytes.fromhex('488d0d'), bytes.fromhex('488d15'), bytes.fromhex('4c8d05')))
         if target != expected:
             raise ValueError('Location reference target differs')
-        refs.append([label, hex(va), hex(off), raw.hex(), hex(target)])
+        refs.append([label, _hex_strict(va), _hex_strict(off), raw.hex(), _hex_strict(target)])
     literal_rows = []
     for label, va, size, reference in LITERALS:
         ref_off, ref_raw, ref_target = lea_target(data, secs, reference,
@@ -778,22 +803,22 @@ def collect(data):
         if ref_target != va:
             raise ValueError('literal reference target differs')
         off, raw = read_va(data, secs, va, size)
-        literal_rows.append([label, hex(va), hex(off), len(raw), raw.hex(), hashlib.sha256(raw).hexdigest(),
-                             hex(reference), hex(ref_off), ref_raw.hex()])
+        literal_rows.append([label, _hex_strict(va), _hex_strict(off), len(raw), raw.hex(), hashlib.sha256(raw).hexdigest(),
+                             _hex_strict(reference), _hex_strict(ref_off), ref_raw.hex()])
     lsda_rows, links = [], []
     for start in sorted(selected):
         role, f, _, _ = selected[start]
         rows = lsda_by_start[start]
         for off, begin, end, landing, action, raw in rows:
-            lsda_rows.append([role, hex(off), raw.hex(), hex(begin), hex(end),
-                              '' if landing is None else hex(landing), action])
+            lsda_rows.append([role, _hex_strict(off), raw.hex(), _hex_strict(begin), _hex_strict(end),
+                              '' if landing is None else _hex_strict(landing), action])
         for label, site, length, kind, ownership in decoded_edges:
             if not kind.startswith('call') or not start <= site < f['end']:
                 continue
             hit = select_callsite(rows, site, length)
             status = 'no_lsda' if f['lsda'] is None else ('covered' if hit else 'not_in_table')
-            links.append([label, role, hex(site), status,
-                          '' if hit is None or hit[3] is None else hex(hit[3]),
+            links.append([label, role, _hex_strict(site), status,
+                          '' if hit is None or hit[3] is None else _hex_strict(hit[3]),
                           '' if hit is None else hit[4]])
     joins = make_joins(data, secs)
     output = {
@@ -843,7 +868,7 @@ def verify_historical(data):
     if target != address:
         raise ValueError('historical Location reference differs')
     checked_instruction(data, secs, 0x3273871, bytes.fromhex('4983fd02'))
-    return {'release': 94, 'sha256': HISTORICAL_SHA, 'location_va': hex(address),
+    return {'release': 94, 'sha256': HISTORICAL_SHA, 'location_va': _hex_strict(address),
             'line': line, 'column': col, 'reference_va': hex(0x3273856),
             'comparison_va': hex(0x3273871), 'comparison_immediate': 2}
 
