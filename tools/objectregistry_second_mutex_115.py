@@ -221,6 +221,8 @@ class Registry:
         _exact_int(addr, "registry address")
         self.mem = mem
         self.addr = addr
+        # Zeroing must reset the modelled containers too, else
+        # stale registrations survive a re-ctor/clone.
         self.libraries = []
         self.names = []
         self.managed = {}
@@ -232,6 +234,11 @@ class Registry:
         self.disposed = False
 
     def _zero_fields(self):
+        self.libraries = []
+        self.names = []
+        self.managed = {}
+        self.parent = None
+        self.disposed = False
         mem = self.mem
         for off, size in ((LIBRARIES, 24), (NAMES, 24)):
             mem.put(self.addr, off, 0)
