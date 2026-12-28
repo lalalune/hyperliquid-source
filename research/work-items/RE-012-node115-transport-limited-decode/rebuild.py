@@ -127,7 +127,7 @@ def predict(im, source, obj):
     symbols[SCHEDULER] = leftover(im, schedulers)
 
     # The decoder body was placed and registered in an earlier packet.
-    row = bytes.fromhex((DECODER / "placed-decoder/placed.hex").read_text())[:414]
+    row = bytes.fromhex((DECODER / "placed-decoder/placed.hex").read_text(encoding="utf-8"))[:414]
     hits = [a for a, e in im.fde_ends.items() if e - a == 414 and im.read(a, 414) == row]
     require(len(hits) == 1, "greeting decoder")
     for off in DECODE:
@@ -177,15 +177,15 @@ def replay(directory=None, write=False):
     if directory:
         source, obj = capture(directory)
     else:
-        source, obj = bytes.fromhex(paths[0].read_text()), json.loads(paths[2].read_text())["object"]
+        source, obj = bytes.fromhex(paths[0].read_text(encoding="utf-8")), json.loads(paths[2].read_text(encoding="utf-8"))["object"]
     placed, row = build(image(), source, obj)
     if write:
         require(directory is not None, "writing requires a rebuild")
-        paths[0].write_text(source.hex() + "\n")
-        paths[1].write_text(placed.hex() + "\n")
-        paths[2].write_text(json.dumps(row, indent=1) + "\n")
-    require(row == json.loads(paths[2].read_text()) and placed == bytes.fromhex(paths[1].read_text())
-            and source == bytes.fromhex(paths[0].read_text()), "replay drift")
+        paths[0].write_text(source.hex() + "\n", encoding="utf-8")
+        paths[1].write_text(placed.hex() + "\n", encoding="utf-8")
+        paths[2].write_text(json.dumps(row, indent=1) + "\n", encoding="utf-8")
+    require(row == json.loads(paths[2].read_text(encoding="utf-8")) and placed == bytes.fromhex(paths[1].read_text(encoding="utf-8"))
+            and source == bytes.fromhex(paths[0].read_text(encoding="utf-8")), "replay drift")
     require(row["comparison"]["raw_equal"], "placed code")
     return row
 
