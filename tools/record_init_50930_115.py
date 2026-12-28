@@ -86,6 +86,7 @@ def initialize_record(record):
             globals().get("RECORD_SIZE") != 0x100 or \
             type(globals().get("RETURN_RAX")) is not int or \
             globals().get("RETURN_RAX") != 0x00FFFFFFFFFFFFFF or \
+            globals().get("UNTOUCHED") != ((0x0B, 0x0C), (0x11, 0x18), (0x52, 0x58), (0x6E, 0x70), (0x7E, 0x80), (0x88, 0xF0)) or \
             type(writes) is not tuple or \
             any(type(entry) is not tuple or len(entry) != 3 or
                 any(type(part) is not int for part in entry)
