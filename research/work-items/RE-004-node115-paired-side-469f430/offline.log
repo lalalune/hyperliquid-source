@@ -1,0 +1,12 @@
+tests test result: ok. 5 passed
+2 independent builds identical (7184 B object, sha256=bd2477ddc1aabb32)
+0x469f430 paired-side-bbo: 991 bytes, raw-equal 960, outside fields 959/959, 8 operands, exception table none in both, 61 bytes of unwind instructions equal, 959 bit flips rejected
+  +0x197 -> 0x37c5dd0 direct call -> FDE 0x37c5dd0 (btree_map::Iter::next, node115-w20-sysroot-mono-37c5dd0)
+  +0x2d0 -> 0x37c5dd0 direct call -> FDE 0x37c5dd0 (btree_map::Iter::next, node115-w20-sysroot-mono-37c5dd0)
+  +0x329 -> 0x64e4ee8 GOT 0x64e4ee8 -> FDE 0x3c06980 (opposite complement price, RE-004-paired-quote-115)
+  +0x35b -> 0x64e4ee8 GOT 0x64e4ee8 -> FDE 0x3c06980 (opposite complement price, RE-004-paired-quote-115)
+  +0x3c8 -> 0x64768d8 Location 0x64768d8 -> l1/src/spot_meta.rs:119:33
+  +0x3ce -> 0x64df830 GOT 0x64df830 -> FDE 0x1680c10 (core::option::unwrap_failed)
+  +0x3d5 -> 0x647dc08 Location 0x647dc08 -> l1/src/books.rs:14:16
+  +0x3db -> 0x64df620 GOT 0x64df620 -> FDE 0x1680cbf (core::panicking::panic_bounds_check)
+packet reproduced
