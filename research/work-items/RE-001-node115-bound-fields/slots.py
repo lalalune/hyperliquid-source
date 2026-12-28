@@ -50,7 +50,7 @@ def main():
     row = ROOTS["0x4426b20"]["fields"]
     assert row[2][2:5] == row[3][2:5] and row[2][5:] != row[3][5:]
     assert row[9][:2] == [96, "0x648a270"]
-    leaf = json.loads((HERE / "layout.json").read_text())
+    leaf = json.loads((HERE / "layout.json").read_text(encoding="utf-8"))
     leaf["0x4426b20"]["fields"][2][1] = row[3][1]
     assert recover(t, 0x4426b20) != [(r[0], r[1]) for r in leaf["0x4426b20"]["fields"]]
     print("equal-layout redirect rejected", row[2][1], row[3][1])
