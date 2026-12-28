@@ -29,7 +29,7 @@ SAME = {
 
 
 def body(path, *args):
-    out = subprocess.run(["objdump", "-dr", "--no-show-raw-insn", *args, str(path)], capture_output=True, text=True).stdout
+    out = subprocess.run(["objdump", "-dr", "--no-show-raw-insn", *args, str(path)], capture_output=True, text=True, check=True).stdout
     return [m[2] for m in re.finditer(r"^\s*([0-9a-f]+):\s(.*)$", out, re.M)]
 
 
@@ -68,7 +68,7 @@ def main():
                    check=True, stderr=subprocess.DEVNULL)
     hit = []
     for obj in (target / "release/deps").glob("round_scan*.rcgu.o"):
-        for line in subprocess.run(["readelf", "-sW", obj], capture_output=True, text=True).stdout.splitlines():
+        for line in subprocess.run(["readelf", "-sW", obj], capture_output=True, text=True, check=True).stdout.splitlines():
             f = line.split()
             if len(f) > 7 and f[3] == "FUNC" and re.search(r"btree\.\.map\.\.ExtractIf.*4next17h", f[7]):
                 hit.append((obj, f[7], int(f[2])))
