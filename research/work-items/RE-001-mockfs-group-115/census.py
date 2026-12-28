@@ -144,7 +144,7 @@ def main() -> None:
         s, e = enclosing(site)
         note = ANALYSED.get(site, PRIOR.get(site, "not individually analysed"))
         rows.append(f"{site:#x}\t{TARGET:#x}\t{s:#x}..{e:#x}\t{note}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     lea = {t: scan_lea(data, t) for t in LEA_TARGETS}
     assert lea[0x65058E0] == [0x6028B16, 0x602A17B], \
@@ -172,7 +172,7 @@ def main() -> None:
         "0x6505960\t-\ttime_elapse_only_sleep map (open PR #4528); lea sites 0x602942b (EmulatedSystemClock ctor 0x6029390, RegisterOptions arg) and 0x6029e50 (initializer, insert arg)",
         "0x6505920\t-\tmock_sleep map (open PR #4528); lea sites 0x6029471 (EmulatedSystemClock ctor 0x6029390, RegisterOptions arg) and 0x6029fe0 (initializer, insert arg)",
     ]
-    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n", encoding="utf-8")
 
     # MockFileSystem vtable slots from .rela.dyn RELATIVE relocations.
     relocs = load_relocs(data)
@@ -196,7 +196,7 @@ def main() -> None:
     for i, (addr, target) in enumerate(slots):
         assert target in fde_starts, f"slot {i} target {target:#x} is no FDE start"
         vrows.append(f"{i}\t{addr:#x}\t{target:#x}\t{target in fde_starts}")
-    (HERE / "vtables.tsv").write_text("\n".join(vrows) + "\n")
+    (HERE / "vtables.tsv").write_text("\n".join(vrows) + "\n", encoding="utf-8")
 
     frames_out = [
         "function\tfde_start\tfde_end",
@@ -229,7 +229,7 @@ def main() -> None:
     for row in frames_out[1:]:
         _, s, e = row.split("\t")
         assert (int(s, 16), int(e, 16)) in fdes, f"FDE mismatch: {row}"
-    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
+    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n", encoding="utf-8")
     print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, "
           f"vtables.tsv ({len(slots)} slots), frames.txt")
     for t, ss in lea.items():
