@@ -61,7 +61,7 @@ def harnesses():
     feature no-default turns the default features off. PACKAGE=N in that list sets the units of one package. case:NAME is the
     build of that name in the cases.json of the work item, or of another one (case:ITEM/NAME), with the settings that its
     verify.py uses."""
-    return [tuple(line.split('\t')[1:]) for line in (HERE / 'harnesses.tsv').read_text().splitlines()[1:]]
+    return [tuple(line.split('\t')[1:]) for line in (HERE / 'harnesses.tsv').read_text(encoding="utf-8").splitlines()[1:]]
 
 
 def fixed():
@@ -80,7 +80,7 @@ def vendored():
     out = {}
     places = 'src/*/vendor/*', 'research/work-items/*/vendor/*', 'research/work-items/*/*/vendor/*'
     for path in (p for place in places for p in sorted(ROOT.glob(f'{place}/Cargo.toml'))):
-        head = re.search(r'\[package\](.*?)(?=\n\[|\Z)', path.read_text(), re.S)
+        head = re.search(r'\[package\](.*?)(?=\n\[|\Z)', path.read_text(encoding="utf-8"), re.S)
         pair = [re.search(rf'^{key}\s*=\s*"([^"]+)"', head[1], re.M) for key in ('name', 'version')] if head else [None]
         if all(pair):
             out.setdefault((pair[0][1], pair[1][1]), path.parent.relative_to(ROOT))
@@ -91,7 +91,7 @@ def vendored():
 
 def registry(crate):
     """(name, version) of every crate that the committed lock file takes from the registry."""
-    text = (ROOT / crate / 'Cargo.lock').read_text()
+    text = (ROOT / crate / 'Cargo.lock').read_text(encoding="utf-8")
     return [(name, version) for name, version, source in PACKAGE.findall(text) if source.startswith('registry+')]
 
 
@@ -111,22 +111,22 @@ def mirror(crate, index):
             if not (place / path.name).exists() and path.name not in (item, '.git', 'work'):
                 (place / path.name).symlink_to(path)
     shutil.copytree(ROOT / 'research' / 'work-items' / item, items / item, ignore=shutil.ignore_patterns('target'))
-    old = PACKAGE.findall((ROOT / crate / 'Cargo.lock').read_text())
+    old = PACKAGE.findall((ROOT / crate / 'Cargo.lock').read_text(encoding="utf-8"))
     copies, lines = vendored(), ''
     for name, version in registry(crate):
         unwind.require((name, version) in copies, f'{crate}: {name} {version} is not vendored')
         key = f'{name}-{re.sub("[^0-9A-Za-z]", "_", version)}'
         lines += f'{key} = {{ package = "{name}", path = "{FIXED / copies[name, version]}" }}\n'
     manifest, title = tree / crate / 'Cargo.toml', '[patch.crates-io]\n'
-    text = manifest.read_text()
-    manifest.write_text(text.replace(title, title + lines, 1) if title in text else f'{text}\n{title}{lines}')
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(text.replace(title, title + lines, 1) if title in text else f'{text}\n{title}{lines}', encoding="utf-8")
     (tree / crate / 'Cargo.lock').unlink()
     home = tree / 'home'
     home.mkdir()
     run = subprocess.run(['cargo', '+1.95.0', 'generate-lockfile', '--offline', '--manifest-path', str(manifest)], cwd=tree / crate,
                          env=dict(os.environ, CARGO_HOME=str(home)), capture_output=True, text=True, timeout=600)
     unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')
-    new = PACKAGE.findall((tree / crate / 'Cargo.lock').read_text())
+    new = PACKAGE.findall((tree / crate / 'Cargo.lock').read_text(encoding="utf-8"))
     unwind.require(not any(source for _, _, source in new), f'{crate}: the new lock file names a source')
     allowed = {p[:2] for p in old} | {STAND_INS[p[:2]] for p in old if p[:2] in STAND_INS}
     unwind.require({p[:2] for p in new} <= allowed, f'{crate}: other versions than in the committed lock file')
@@ -137,7 +137,7 @@ def build(crate, units, slot):
     """Objects of one offline release build with an empty CARGO_HOME, by digest."""
     if crate.endswith('.rs'):
         return build_source(crate, units, slot)
-    unwind.require('registry+' not in (ROOT / crate / 'Cargo.lock').read_text(), f'{crate}: registry dependency')
+    unwind.require('registry+' not in (ROOT / crate / 'Cargo.lock').read_text(encoding="utf-8"), f'{crate}: registry dependency')
     base = WORK / 'build' / str(slot)
     shutil.rmtree(base, ignore_errors=True)
     (base / 'home').mkdir(parents=True)
@@ -163,13 +163,13 @@ def build_case(crate, name, base, env):
     """Objects of the final crate of a build that cases.json describes; only that crate keeps its objects."""
     owner, _, name = name.rpartition('/')
     item = Path('research/work-items') / (owner or Path(crate).parts[Path(crate).parts.index('work-items') + 1])
-    doc = json.loads((ROOT / item / 'cases.json').read_text())
+    doc = json.loads((ROOT / item / 'cases.json').read_text(encoding="utf-8"))
     case = (doc.get('builds') or {'main': doc.get('build', {})})[name]
     unwind.require(not set(case) - {'manifest', 'package', 'target', 'cargo', 'units', 'all_units', 'flags', 'rustflags'},
                    f'{crate}: unknown build setting')
     place = os.path.normpath(item / Path(case.get('manifest', 'harness/Cargo.toml')).parent)
     unwind.require(crate.endswith(place), f'{crate}: another manifest')
-    manifest = tomllib.loads((ROOT / crate / 'Cargo.toml').read_text())
+    manifest = tomllib.loads((ROOT / crate / 'Cargo.toml').read_text(encoding="utf-8"))
     package = case.get('package') or manifest['package']['name']
     env = {key: value for key, value in env.items() if key != 'RUSTFLAGS'}
     if case.get('rustflags'):
@@ -201,7 +201,7 @@ def build_source(source, units, slot):
     base = WORK / 'build' / str(slot)
     shutil.rmtree(base, ignore_errors=True)
     (base / 't').mkdir(parents=True)
-    text = (ROOT / source).read_text()
+    text = (ROOT / source).read_text(encoding="utf-8")
     program = re.search(r'^\s*(?:pub )?fn main\s*\(', text, re.M) or '#![no_main]' in text
     kind = ['--crate-type=bin', '-Clto=thin', '-Clinker=/usr/bin/true'] if program else ['--crate-type=lib', '--emit=obj']
     run = subprocess.run(['nice', 'rustc', '+1.95.0', '--edition=2021', '--crate-name', 'probe', '--target', TRIPLE, '-Copt-level=3',
@@ -235,7 +235,7 @@ def match(index, node, first):
                found=[[address, kind, blob.hex(), function, field, extra]
                       for (address, _), (kind, blob, function, field, extra) in sorted(got.found.items())])
     WORK.mkdir(parents=True, exist_ok=True)
-    (WORK / f'{index}.json').write_text(json.dumps(doc) + '\n')
+    (WORK / f'{index}.json').write_text(json.dumps(doc) + '\n', encoding="utf-8")
     print(f'{index} {crate} ({units}): two equal builds, {len(first)} objects, {len(got.bound)} functions bound, '
           f'{len(got.found)} data ranges, {sum(size for _, size in got.found)} bytes', flush=True)
 
