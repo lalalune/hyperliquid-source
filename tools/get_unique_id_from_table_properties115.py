@@ -53,6 +53,17 @@ No binary is executed by this tool; the models below are checked
 against each other and against the binary's bytes.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -824,7 +835,7 @@ def census_targets():
     _require_fields('CENSUS_PATH', 'Path', 'json')
     root = Path(__file__).resolve().parents[1]
     census = json.loads((root / CENSUS_PATH).read_text())
-    return {r["start"]: r["target_body_sha256"] for r in census["records"]}
+    return strict_dict_comp(((r["start"]), (r["target_body_sha256"])) for r in (census["records"]))
 
 
 # --- Deterministic cases (2,400). ---
