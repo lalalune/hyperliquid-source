@@ -275,10 +275,18 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
         if marker is not HEAD:
             _node(marker)
         cur = _deref(marker, table.head)
+        seen = set()
         while True:
             if _is_null_qword(cur):
                 break
             _node(cur)
+            # A same-bucket cycle never reaches a null or
+            # foreign-bucket next, so the walk would spin
+            # forever; nodes_in_order and the rehash bridge
+            # already refuse a non-terminating list.
+            if id(cur) in seen:
+                raise ValueError("node list does not terminate")
+            seen.add(id(cur))
             if _qword("node hash_code", cur.hash_code) != hash_code:
                 pass  # advance below
             elif type(cur.key) is not bytes:
