@@ -15,18 +15,18 @@ def build(work, out, control=False, source=None):
     out.mkdir()
     runpy.run_path(str(FRAME / 'build.py'))['sources'](out, None)
     # Pinned copy of src/net-utils/src/rw_lock/report.rs before 043376195c (collect_map form).
-    source = source or (HERE / 'delay_report.rs').read_text()
-    stats = RW.with_suffix('.rs').read_text()
+    source = source or (HERE / 'delay_report.rs').read_text(encoding="utf-8")
+    stats = RW.with_suffix('.rs').read_text(encoding="utf-8")
     fields = stats[stats.index('pub struct WriterDelay'):stats.index('impl WriterDelay {')]
     impl = source[source.index('impl Serialize for WriterDelay'):source.index('fn line(')]
     if control:
         impl = impl.replace('"total"', '"Total"')
-    frame = (FRAME / 'frame.rs').read_text().replace('../../../src/', str(ROOT / 'src') + '/')
+    frame = (FRAME / 'frame.rs').read_text(encoding="utf-8").replace('../../../src/', str(ROOT / 'src') + '/')
     marker = '    include!(env!("PRODUCTION_LOGS"));'
     assert frame.count(marker) == frame.count('black_box((\n') == 1
     frame = frame.replace(marker, marker + '\nuse source_base::l1_map::{L1Map, Iter};\n' + fields + impl)
     frame = frame.replace('black_box((\n', 'black_box((\n            write::<DelayReport> as Writer<DelayReport>,\n')
-    (out / 'driver.rs').write_text(frame)
+    (out / 'driver.rs').write_text(frame, encoding="utf-8")
     deps = work / 'locked/release/deps'
     args = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-checks=yes',
             '--crate-name=line', '--crate-type=bin', '--emit=obj', '-Crelocation-model=pie',
