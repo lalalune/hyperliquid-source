@@ -121,7 +121,7 @@ def packet():
     good = table["tables"]["positive"]
     assert good["5-7-128"]["blocks"]["dict"] == [80,128]
     seen = set()
-    for row in (TABLE/"fixtures.txt").read_text().splitlines():
+    for row in (TABLE/"fixtures.txt").read_text(encoding="utf-8").splitlines():
         _, v, tag, start, n, raw, plain, d = row.split()
         if tag in ("7","64"):
             key = (int(v), int(tag), 0 if d=="-" else len(bytes.fromhex(d)))
@@ -132,18 +132,18 @@ def packet():
                 assert bytes.fromhex(raw)[pos:pos+length] == bytes.fromhex(d)
             seen.add(key)
     assert seen == {(v,tag,n) for v in range(6) for tag in (7,64) for n in (0,128)}
-    build = (HERE/"build.log").read_text()
+    build = (HERE/"build.log").read_text(encoding="utf-8")
     for digest in RAW.values():
         assert digest in build
     for f in ("harness.rs", "reference.cc"):
         assert sha256((HERE/f).read_bytes()).hexdigest() in build
     assert "8 passed; 0 failed" in build
     assert sha256((MODERN/"tables.tsv").read_bytes()).hexdigest() in build
-    initial = (HERE/"initial.log").read_text()
+    initial = (HERE/"initial.log").read_text(encoding="utf-8")
     assert "('frame-reset', (1, 131072), 'native disagreement')" in initial
     log = bound(HERE/"dictionary.log", "1d438f5356a879cb7add8dff9ac6bcc76d889c8dc4cf408668f14d032dbfa877").decode()
-    replay = (HERE/"replay.log").read_text()
-    roundtrip = (HERE/"roundtrip.log").read_text()
+    replay = (HERE/"replay.log").read_text(encoding="utf-8")
+    roundtrip = (HERE/"roundtrip.log").read_text(encoding="utf-8")
     for file in (HERE/"raw.patch",HERE/"dictionary.log",HERE/"replay.log",
                  MODERN/"tables.tsv",MODERN/"gaps.tsv"):
         assert sha256(file.read_bytes()).hexdigest() in roundtrip
@@ -151,7 +151,7 @@ def packet():
         assert f"{digest}  restored/{PATH}/{name}" in roundtrip
         assert f"{RAW[name]}  roundtrip/{PATH}/{name}" in roundtrip
     for name in ("post","fast-initial","scalar-initial"):
-        line, = (line for line in (MODERN/(name+".log")).read_text().splitlines()
+        line, = (line for line in (MODERN/(name+".log")).read_text(encoding="utf-8").splitlines()
                  if line.startswith("count "))
         assert line in replay
     assert sha256((MODERN/"gaps.tsv").read_bytes()).hexdigest() in replay
