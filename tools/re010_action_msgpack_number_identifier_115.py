@@ -26,6 +26,17 @@ N = 92 copy. This tool:
 5. proves full instruction coverage and that wrong reconstructions and
    corrupted images are rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -86,7 +97,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -473,7 +484,7 @@ def slot_call_sites(img, slots):
     tb = img.data[t['offset']:t['offset'] + t['size']]
     fdes = sorted((f['start'], f['end']) for rows in img.fde.values() for f in rows)
     starts = [s for s, _ in fdes]
-    out = {s: [] for s in slots}
+    out = strict_dict_comp(((s), ([])) for s in (slots))
     i = tb.find(b'\xff\x15')
     while i >= 0:
         va = t['address'] + i
