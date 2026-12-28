@@ -42,6 +42,8 @@ class RustVendorWave8Census115Tests(unittest.TestCase):
 
     def test_packet_verifies_and_manifest_sha256(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-rust-vendor-wave8-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'w8a_sort_grid/Cargo.lock', 'w8a_sort_grid/Cargo.toml', 'w8a_sort_grid/src/main.rs', 'w8b_btree_layout_copy/Cargo.lock', 'w8b_btree_layout_copy/Cargo.toml', 'w8b_btree_layout_copy/src/main.rs', 'w8c_btree_layout_drop_and_deque/Cargo.lock', 'w8c_btree_layout_drop_and_deque/Cargo.toml', 'w8c_btree_layout_drop_and_deque/src/main.rs', 'w8d_hashbrown_indexmap_foldhash/Cargo.lock', 'w8d_hashbrown_indexmap_foldhash/Cargo.toml', 'w8d_hashbrown_indexmap_foldhash/src/main.rs', 'w8e_btree_from_iter_mega/Cargo.lock', 'w8e_btree_from_iter_mega/Cargo.toml', 'w8e_btree_from_iter_mega/src/main.rs'])
         entries = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
         self.assertGreaterEqual(len(entries), 20)
         for digest, rel in entries:
