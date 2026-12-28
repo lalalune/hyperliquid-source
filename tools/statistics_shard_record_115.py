@@ -434,12 +434,19 @@ class StatisticsImpl:
         if not _is_null_qword(self.delegate) and not callable(
                 getattr(self.delegate, "record_ticker", None)):
             raise ValueError("delegate has no record_ticker slot")
+        seed_state = seed._cached if isinstance(seed, ThreadSeed) else None
         shard_index, _ = self._shard_for(cpu_count, seed)
         shard = self.shards[shard_index]
         counter = _exact(shard.tickers[ticker_id], "ticker counter")
         shard.tickers[ticker_id] = (counter + value) & MASK64
         if not _is_null_qword(self.delegate):
-            self.delegate.record_ticker(ticker_id, value, cpu_count, seed)
+            try:
+                self.delegate.record_ticker(ticker_id, value, cpu_count, seed)
+            except Exception:
+                shard.tickers[ticker_id] = counter
+                if isinstance(seed, ThreadSeed):
+                    seed._cached = seed_state
+                raise
         return True
 
     def record_histogram(self, hist_id, value, cpu_count, seed):
