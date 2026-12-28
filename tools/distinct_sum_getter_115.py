@@ -183,5 +183,24 @@ def distinct_sum_getter(outer, out):
     if len(out) != 1:
         raise ValueError("out must be a one-element list")
     member = _field(_exact_dict(outer, "outer"), "field788")
+    # out is a separate store target: spelling it as the
+    # chain (or a group table/group) the sum walks overwrote
+    # the node record with the sum, destroying the input
+    # structure for any re-read. Refuse that identity before
+    # the sum runs; malformed shapes keep their own refusals.
+    _lists = []
+    if type(member) is dict:
+        _head = member.get("field28")
+        if type(_head) is dict and type(_head.get("chain")) is list:
+            _lists.append(_head["chain"])
+            for _node in _head["chain"]:
+                if type(_node) is dict and \
+                        type(_node.get("groups")) is list:
+                    _lists.append(_node["groups"])
+                    _lists.extend(
+                        _group for _group in _node["groups"]
+                        if type(_group) is list)
+    if any(out is _lst for _lst in _lists):
+        raise ValueError("out aliases the summed chain")
     out[0] = forwarding_stub(member)
     return 1
