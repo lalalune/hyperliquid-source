@@ -133,9 +133,11 @@ class Image:
     def fde(self, va):
         _require_fields(self, "starts", "fde_ends")
         index = bisect.bisect_right(self.starts, va) - 1
-        if index < 0 or va >= self.fde_ends[self.starts[index]]:
-            raise EvidenceError("address outside every FDE: %#x" % va)
-        return self.starts[index], self.fde_ends[self.starts[index]]
+        while index >= 0:
+            if va < self.fde_ends[self.starts[index]]:
+                return self.starts[index], self.fde_ends[self.starts[index]]
+            index -= 1
+        raise EvidenceError("address outside every FDE: %#x" % va)
 
     def exact_fde(self, va):
         start, end = self.fde(va)
