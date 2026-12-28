@@ -125,7 +125,7 @@ def main():
         command=['rustc','+1.95.0',str(P.relative_to(ROOT)/'candidates.rs'),*flags,'--out-dir',str(dest.relative_to(ROOT))]
         commands.append(command)
         result=subprocess.run(command,cwd=ROOT,text=True,capture_output=True)
-        (out/(label+'.log')).write_text(result.stdout+result.stderr)
+        (out/(label+'.log')).write_text(result.stdout+result.stderr, encoding="utf-8")
         assert result.returncode==0, result.stderr
         image=(dest/'libr6w06_candidates.so').read_bytes(); images.append(image)
         texts.append(ELFFile(io.BytesIO(image)).get_section_by_name('.text').data())
@@ -168,16 +168,16 @@ def main():
                         'capstone':capstone.__version__,'pyelftools':elftools.__version__,
                         'objdump':run(['objdump','--version']).splitlines()[0]}}
     # Destination is work/ by default. Record is explicit and only modifies this packet.
-    data=json.dumps(result,indent=2,sort_keys=True)+'\n'; (out/'measurements.json').write_text(data)
+    data=json.dumps(result,indent=2,sort_keys=True)+'\n'; (out/'measurements.json').write_text(data, encoding="utf-8")
     raw='\n'.join(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
-    (out/'callers.asm').write_text('\n'.join(caller_raw)+'\n')
-    (out/'target.asm').write_text(raw); (out/'candidate-excerpts.asm').write_text('\n'.join(excerpts)+'\n')
+    (out/'callers.asm').write_text('\n'.join(caller_raw)+'\n', encoding="utf-8")
+    (out/'target.asm').write_text(raw, encoding="utf-8"); (out/'candidate-excerpts.asm').write_text('\n'.join(excerpts)+'\n', encoding="utf-8")
     if args.record:
-        (P/'callers.asm').write_text('\n'.join(caller_raw)+'\n')
-        (P/'measurements.json').write_text(data); (P/'target.asm').write_text(raw)
-        (P/'candidate-excerpts.asm').write_text('\n'.join(excerpts)+'\n')
+        (P/'callers.asm').write_text('\n'.join(caller_raw)+'\n', encoding="utf-8")
+        (P/'measurements.json').write_text(data, encoding="utf-8"); (P/'target.asm').write_text(raw, encoding="utf-8")
+        (P/'candidate-excerpts.asm').write_text('\n'.join(excerpts)+'\n', encoding="utf-8")
     else:
-        assert json.loads((P/'measurements.json').read_text())==result,'recorded measurements drift'
+        assert json.loads((P/'measurements.json').read_text(encoding="utf-8"))==result,'recorded measurements drift'
         for name in ('target.asm','callers.asm','candidate-excerpts.asm'):
             assert (P/name).read_bytes()==(out/name).read_bytes(), name+' drift'
     print(json.dumps({'fde_bytes':SIZE,'direct_callers':callers,'same_size_fdes':twins,
