@@ -84,19 +84,19 @@ def build():
               "relocations": relocs,
               "relocation_kinds": sorted({KINDS.get(r["type"], str(r["type"])) for r in relocs}),
               "comparison": cmp}
-    (HERE / "rebuilt.hex").write_text(body.hex() + "\n")
+    (HERE / "rebuilt.hex").write_text(body.hex() + "\n", encoding="utf-8")
     version = subprocess.run(["rustc", "+1.95.0", "-V"], capture_output=True, text=True).stdout.strip()
     doc = {"target_sha256": TARGET_SHA256, "component": "consensus", "toolchain": version,
            "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, "
                     "explicit codegen-units=16, tikv-jemallocator 0.6.0 global allocator, "
                     "-Wl,--emit-relocs link argument (link-time only)",
            "records": [record]}
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
 
 
 def check():
-    doc = json.loads((HERE / "records.json").read_text())
-    body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding="utf-8"))
     rec = doc["records"][0]
     tgt = target_body()
     assert hashlib.sha256(body).hexdigest() == rec["source_body_sha256"]
