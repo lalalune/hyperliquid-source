@@ -74,7 +74,14 @@ def leaf_a(arg):
     _exact_shape(arg, dict, "arg", {"field8"})
     inner = _exact_shape(arg["field8"], dict, "inner",
                          {"field10", "field28"})
-    return _signed32(inner["field10"], "field10")
+    # Inline the signed32 read: resolving it through the
+    # module-level _signed32 helper let a rebound helper return
+    # an arbitrary value instead of the sign-extended dword.
+    _raw = inner["field10"]
+    if type(_raw) is not int:
+        raise ValueError("field10 is not an exact integer")
+    _raw &= 0xFFFFFFFF
+    return _raw - (1 << 32) if _raw >= (1 << 31) else _raw
 
 
 def leaf_b(arg):
@@ -82,7 +89,11 @@ def leaf_b(arg):
     _exact_shape(arg, dict, "arg", {"field8"})
     inner = _exact_shape(arg["field8"], dict, "inner",
                          {"field10", "field28"})
-    return _signed32(inner["field28"], "field28")
+    _raw = inner["field28"]
+    if type(_raw) is not int:
+        raise ValueError("field28 is not an exact integer")
+    _raw &= 0xFFFFFFFF
+    return _raw - (1 << 32) if _raw >= (1 << 31) else _raw
 
 
 def getter_a(outer, out):
