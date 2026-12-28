@@ -388,8 +388,12 @@ class ObjectRegistry:
         self.lock()
         self.libraries.append(temp)
         self.unlock()
-        result = creator(library, name)
-        temp.release()
+        try:
+            result = creator(library, name)
+        finally:
+            # A raising creator must not strand the temp
+            # reference on the already-registered library.
+            temp.release()
         # 0x61f8f68 -> 0x61f8fd0 (saved/restored across temp.release at
         # 0x61f9083/0x61f909e and 0x61f90b3/0x61f90bc): return creator's %eax.
         if type(result) is int:
@@ -531,6 +535,8 @@ def register_ttl(creator):
     registry.lock()
     registry.libraries.append(temp)
     registry.unlock()
-    creator(library, "")
-    temp.release()
+    try:
+        creator(library, "")
+    finally:
+        temp.release()
     return library
