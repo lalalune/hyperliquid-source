@@ -62,8 +62,8 @@ def variant(original, mode):
 
 def sweep(folder):
     root = folder / "graph" / ROOT
-    files = {f: (root / f).read_text() for f in (BASE, DB)}
-    if files != {f: (ROOT / f).read_text() for f in files}:
+    files = {f: (root / f).read_text(encoding="utf-8") for f in (BASE, DB)}
+    if files != {f: (ROOT / f).read_text(encoding="utf-8") for f in files}:
         raise ValueError("expected natural inputs")
     if folder == Path.cwd() or not folder.is_dir() or (root / BASE).samefile(ROOT / BASE):
         raise ValueError("requires private sources")
@@ -71,15 +71,15 @@ def sweep(folder):
         for mode in [*MODES, "repeat"]:
             revised = variant(files, mode)
             for f, text in revised.items():
-                if text != (root / f).read_text():
-                    (root / f).write_text(text)
+                if text != (root / f).read_text(encoding="utf-8"):
+                    (root / f).write_text(text, encoding="utf-8")
             print(mode, *[sha256(v.encode()).hexdigest() for v in revised.values()], flush=True)
             subprocess.run(["bash", str(Path(__file__).with_name("compile.sh")), str(folder), mode],
                            check=True)
     finally:
         for f, text in files.items():
-            if text != (root / f).read_text():
-                (root / f).write_text(text)
+            if text != (root / f).read_text(encoding="utf-8"):
+                (root / f).write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
