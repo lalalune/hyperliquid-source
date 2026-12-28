@@ -28,6 +28,27 @@ import pathlib
 import struct
 
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -306,7 +327,7 @@ def decode(code, va):
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
         n = 8 if rex & 8 else 2 if opsize == 16 else 4
-        form["imm"] = int.from_bytes(code[p:p + n], "little")
+        form["imm"] = _int_from_bytes_strict(code[p:p + n], "little", _expected_width=(n))
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
         form["rel"] = struct.unpack_from("<b", code, p)[0]
@@ -367,7 +388,7 @@ class Machine:
             return self.words[at]
         for lo, hi, buf in self.regions:
             if lo <= at and at + size <= hi:
-                return int.from_bytes(buf[at - lo:at - lo + size], "little")
+                return _int_from_bytes_strict(buf[at - lo:at - lo + size], "little", _expected_width=(size))
         if size == 16 and self.image.section_of(at)[0] is not None:  # two relocated words
             return self.load(at, 8) | self.load(at + 8, 8) << 64
         if any(at <= w < at + size for w in self.words):
@@ -1113,7 +1134,7 @@ def put(buf, off, size, value):
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 def u(buf, off, size):
-    return int.from_bytes(buf[off:off + size], "little")
+    return _int_from_bytes_strict(buf[off:off + size], "little", _expected_width=(size))
 
 
 # ---------------------------------------------------------------- shared MessagePack rules and case layout
@@ -1280,7 +1301,7 @@ def sa_hex_uint(v):
 def sa_field_value(kind, off, st, strs, mut):
     """Bytes the value callee(s) of one field write, or None for a stub (it writes nothing here)."""
     if kind == "u256":
-        v = int.from_bytes(st[off:off + 32], "little")
+        v = _int_from_bytes_strict(st[off:off + 32], "little", _expected_width=(32))
         if "uint-pad" in mut:
             return mp_str(b"0x" + (b"%064x" % v))
         return mp_str(b"0x0" if v == 0 and "uint-zero" not in mut else sa_hex_uint(v) if v else b"0x")
@@ -1288,17 +1309,17 @@ def sa_field_value(kind, off, st, strs, mut):
         names = sa_CHAIN_NAMES[::-1] if "chain-order" in mut else sa_CHAIN_NAMES
         return mp_str(names[st[off]])
     if kind in ("u64", "hu64"):
-        v = int.from_bytes(st[off:off + 8], "little")
+        v = _int_from_bytes_strict(st[off:off + 8], "little", _expected_width=(8))
         if "uint-fixint" in mut and v == 0x80:
             return bytes([v])
         if "uint-u16" in mut and 0x100 <= v < 0x10000:
             return b"\xce" + v.to_bytes(4, "big")
         return mp_uint(v)
-    if kind == "ostr" and int.from_bytes(st[off:off + 8], "little") == sa_NONE_CAP:
+    if kind == "ostr" and _int_from_bytes_strict(st[off:off + 8], "little", _expected_width=(8)) == sa_NONE_CAP:
         return b"\xa0" if "none-as-empty" in mut else b"\xc0"
     if kind in ("str", "hstr", "ostr"):
-        n = int.from_bytes(st[off + 0x10:off + 0x18], "little")
-        p = int.from_bytes(st[off + 8:off + 16], "little") - STR_AT
+        n = _int_from_bytes_strict(st[off + 0x10:off + 0x18], "little", _expected_width=((off + 0x18) - (off + 0x10)))
+        p = _int_from_bytes_strict(st[off + 8:off + 16], "little", _expected_width=((off + 16) - (off + 8))) - STR_AT
         b = bytes(strs[p:p + n])
         if "str-fix32" in mut and n == 32:
             return bytes([0xa0 | 31]) + b
@@ -1333,9 +1354,9 @@ def sa_stub_args(target, st):
     out = []
     for reg, kind, x in sa_STUBS[target]:
         if kind == "u64":
-            out.append(int.from_bytes(st[x:x + 8], "little"))
+            out.append(_int_from_bytes_strict(st[x:x + 8], "little", _expected_width=(8)))
         elif kind == "u32":
-            out.append(int.from_bytes(st[x:x + 4], "little"))
+            out.append(_int_from_bytes_strict(st[x:x + 4], "little", _expected_width=(4)))
         elif kind == "u8":
             out.append(st[x])
         elif kind == "ptr":
@@ -1369,7 +1390,7 @@ def sa_segments(c, mut=frozenset()):
             segs.append(("bytes", mp_str(k)) if mode == "i" else ("call", sa_WS, mp_str(k), None))
         value = sa_field_value(kind, off, st, strs, mut)
         calls = sa_KIND_CALLS[kind]
-        if kind == "ostr" and int.from_bytes(st[off:off + 8], "little") == sa_NONE_CAP:
+        if kind == "ostr" and _int_from_bytes_strict(st[off:off + 8], "little", _expected_width=(8)) == sa_NONE_CAP:
             calls = (sa_NIL,)
         calls = [t for t in calls if t != sa_TOHEX]
         if not calls:
@@ -2658,7 +2679,7 @@ def nt_direct_calls(image, va, end):
 def nt_static_rows(image, ext):
     """Per body: callees, ext-name immediates, ext-arm message and flag offset, all from the bytes."""
     rows = []
-    name_lo = int.from_bytes(nt_EXT_NAME[:8], "little")
+    name_lo = _int_from_bytes_strict(nt_EXT_NAME[:8], "little", _expected_width=(8))
     name_hi = int.from_bytes(nt_EXT_NAME[8:], "little")
     for va in sorted(nt_BODIES):
         layout, kind, header = nt_BODIES[va]
