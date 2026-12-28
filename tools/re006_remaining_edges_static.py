@@ -26,6 +26,17 @@ each candidate validated against the decoded rows of its
 containing FDE, so the branchless subset and the flag-site
 uniqueness are exact, not sampled.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import json
 import re
@@ -114,7 +125,7 @@ def _norm(text):
 
 
 def _pins(mapping):
-    return {int(a): tuple(v) for a, v in mapping.items()}
+    return strict_dict_comp(((int(a)), (tuple(v))) for a, v in (mapping.items()))
 
 
 def _check_rows(rows, pins, what):
@@ -512,8 +523,7 @@ def analyze(data):
                      if rows[a][1] == 'ret'],
             'stores': _stores(rows),
             'mem_reads': len(_mem_reads(rows)),
-            'slot_calls': {_hx(a): _hx(t) for a, (k, t)
-                           in sorted(refs.items()) if k == 'call'},
+            'slot_calls': strict_dict_comp(((_hx(a)), (_hx(t))) for a, (k, t) in (sorted(refs.items())) if (k == 'call')),
             'direct_calls': _direct_calls(rows),
             'byte_after': _section_bytes(data, secs, end, end + 1).hex(),
         }
@@ -903,11 +913,9 @@ def _verify():
     with tempfile.TemporaryDirectory() as tmp:
         generate((ROOT / 'artifacts/node/115/hl-node').read_bytes(),
                  tmp)
-        generated = {p.name: p.read_bytes()
-                     for p in Path(tmp).iterdir()}
-    committed = {p.name: p.read_bytes() for p in PACKET_DIR.iterdir()
-                 if p.name != 'README.md'
-                 and p.name != 'MANIFEST.sha256'}
+        generated = strict_dict_comp(((p.name), (p.read_bytes())) for p in (Path(tmp).iterdir()))
+    committed = strict_dict_comp(((p.name), (p.read_bytes())) for p in (PACKET_DIR.iterdir()) if (p.name != 'README.md'
+                 and p.name != 'MANIFEST.sha256'))
     ok = generated == committed
     print(json.dumps({'matches': ok,
                       'packet': 'RE-006-node115-remaining-edges'}))
