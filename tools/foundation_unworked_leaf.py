@@ -22,6 +22,38 @@ import json
 import os
 import re
 import struct
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 TARGET_REL = os.path.join("artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -602,7 +634,7 @@ def verify_objdump(text, data, sections):
         raise ValueError("target bytes are not exact bytes")
     checked = 0
     previous_end = None
-    for line in text.splitlines():
+    for line in _splitlines_strict(text):
         match = ADDR_LINE.match(line)
         if match is None:
             raise ValueError("window.txt line is not an objdump row: %r" % line)
@@ -688,7 +720,7 @@ def _verify_manifest(packet):
     with open(manifest_path, "rb") as handle:
         raw = handle.read()
     try:
-        lines = raw.decode("utf-8").splitlines()
+        lines = _splitlines_strict(raw.decode("utf-8"))
     except UnicodeDecodeError as error:
         raise AssertionError("MANIFEST.sha256 is not UTF-8: %s" % error)
     listed = []
@@ -735,8 +767,8 @@ def verify_packet(root):
     with open(frames_path, "rb") as handle:
         saved_frames = handle.read()
     if saved_frames != expected_frames.encode("ascii"):
-        saved_lines = saved_frames.decode("utf-8", "replace").splitlines()
-        expected_lines = expected_frames.splitlines()
+        saved_lines = _splitlines_strict(saved_frames.decode("utf-8", "replace"))
+        expected_lines = _splitlines_strict(expected_frames)
         shown = False
         for index in range(min(len(saved_lines), len(expected_lines))):
             if saved_lines[index] != expected_lines[index]:
