@@ -395,6 +395,14 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] in (0x2B, 0xE7)):
+        name = "movntpd" if window[pos] == 0x2B else "movntdq"
+        pos += 1
+        reg, rm = modrm(vector=True)
+        if rm[0] == "x":
+            raise EvidenceError("%s register operand at %#x" % (name, va))
+        return finish(name, rm, ("x", reg), w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1198,6 +1206,8 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("movntdq", "movntpd"):
+            self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
         else:
             self.step_vector(row, op)
         return row.next
