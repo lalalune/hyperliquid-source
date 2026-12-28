@@ -142,14 +142,14 @@ def insert(holder, producer, resolver, consumer, events):
         raise ValueError(
             "producer must return an exact (heap, length) pair")
     heap, length = produced
-    # Validate the shared length qword before the free/resolver
-    # steps, so a refused spelling leaves both unrun.
-    length = _qword(length)
     # Opaque non-integer tokens also represent non-null test allocations.
     if isinstance(heap, int):
         heap = _qword(heap) or None
     if heap is not None:
         events.append(("free", heap))
+    # Free the heap token before validating length, so a refused
+    # length spelling cannot leak the produced allocation.
+    length = _qword(length)
     r13 = resolve_value(holder, resolver, events)
     events.append(("acquire",))
     try:
