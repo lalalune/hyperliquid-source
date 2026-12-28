@@ -327,5 +327,5 @@ if __name__ == "__main__":
     report, raw = rebuild(load_image(), args.directory)
     for path, data in [(HERE/"records.json", json.dumps(report, indent=2)+"\n"), (HERE/"rebuilt.hex",raw)]:
         if args.write:
-            path.write_text(data)
-        require(path.read_text() == data, path.name)
+            path.write_text(data, encoding="utf-8")
+        require(path.read_text(encoding="utf-8") == data, path.name)
