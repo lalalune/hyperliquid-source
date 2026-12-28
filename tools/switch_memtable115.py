@@ -113,6 +113,17 @@ target binary is never executed. Status state_ buffers are
 deterministic heap ids, not real pointers.
 """
 
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
+
 import copy
 import hashlib
 import json
@@ -2059,7 +2070,7 @@ def verify_cases():
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
         for line in fh:
-            rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
+            rows.append(strict_dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
         inputs = json.loads(row["inputs_json"])
