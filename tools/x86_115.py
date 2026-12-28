@@ -162,12 +162,43 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+def sse_sqrt_double(bits):
+    """Square root of one double lane on raw bits: SNaN is quieted, -0.0 stays -0.0,
+    a negative input (other than -0.0) gives the indefinite NaN, inf is unchanged."""
+    if (bits >> 52) & 0x7FF == 0x7FF:
+        return bits | QUIET_BIT if bits & ((1 << 52) - 1) else bits
+    if bits & SIGN[8]:
+        if bits & ~SIGN[8] == 0:
+            return bits
+        return 0xFFF8000000000000
+    return to_bits(math.sqrt(to_float(bits)))
+
+
+def sse_sqrt_single(bits):
+    """Square root of one single lane on raw bits, same rules as sse_sqrt_double."""
+    if (bits >> 23) & 0xFF == 0xFF:
+        return bits | (1 << 22) if bits & ((1 << 23) - 1) else bits
+    if bits & SIGN[4]:
+        if bits & ~SIGN[4] == 0:
+            return bits
+        return 0xFFC00000
+    return to_bits32(math.sqrt(to_float32(bits)))
+
+
 def to_float(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
+def to_float32(bits):
+    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+
+def to_bits32(value):
+    return struct.unpack("<I", struct.pack("<f", value))[0]
 
 
 class Insn:
@@ -500,6 +531,19 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskps memory operand at %#x" % va)
             return finish("movmskps", ("r", reg), rm, 4)
+        if two == 0x51:
+            # 0F 51 SQRTPS, 66 0F 51 SQRTPD, F3 0F 51 SQRTSS, F2 0F 51 SQRTSD.
+            # The rounding mode comes from MXCSR, so the result is the correctly
+            # rounded square root of each lane; the destination keeps the lanes
+            # a scalar form does not write.
+            if rep and repne:
+                raise EvidenceError("sqrt with both F2 and F3 at %#x" % va)
+            reg, rm = modrm(True)
+            if repne:
+                return finish("sqrtsd", ("x", reg), rm, 8)
+            if rep:
+                return finish("sqrtss", ("x", reg), rm, 4)
+            return finish("sqrtpd" if opsize else "sqrtps", ("x", reg), rm, 16)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1720,6 +1764,24 @@ class Machine:
                                   | (((value >> 64) << row.b[1]) & MASK[8]) << 64) if row.b[1] < 64 else 0
         elif op == "psrldq":
             self.xmm[row.a[1]] = 0 if row.b[1] > 15 else self.xmm[row.a[1]] >> (8 * row.b[1])
+        elif op in ("sqrtps", "sqrtpd", "sqrtss", "sqrtsd"):
+            if op in ("sqrtpd", "sqrtsd"):
+                source = self.low(row.b) if op == "sqrtsd" else self.vector(row.b)
+                lanes = [source & MASK[8], source >> 64] if op == "sqrtpd" else [source]
+                result = [sse_sqrt_double(bits) for bits in lanes]
+                if op == "sqrtsd":
+                    self.set_low(row.a[1], result[0])
+                else:
+                    self.xmm[row.a[1]] = result[0] | result[1] << 64
+            else:
+                source = self.low(row.b) & MASK[4] if op == "sqrtss" else self.vector(row.b)
+                lanes = [source & MASK[4], (source >> 32) & MASK[4]] if op == "sqrtss" else [
+                    (source >> (32 * index)) & MASK[4] for index in range(4)]
+                result = [sse_sqrt_single(bits) for bits in lanes]
+                if op == "sqrtss":
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result[0]
+                else:
+                    self.xmm[row.a[1]] = sum(bits << (32 * index) for index, bits in enumerate(result))
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
