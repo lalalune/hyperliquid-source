@@ -709,8 +709,8 @@ def main(argv=()):
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 1112", END - START == 1112)
-    prev = fdes[i - 1]
-    nxt = fdes[i + 1]
+    prev = fdes[i - 1] if 0 < i < len(fdes) else (0x1000, 0x1000)
+    nxt = fdes[i + 1] if 0 <= i < len(fdes) - 1 else (0x1000, 0x1000)
     check("prev FDE 0x6386eb0..0x6387420",
           prev == (0x6386EB0, 0x6387420), str(prev))
     check("prev gap 0", START - prev[1] == 0)
