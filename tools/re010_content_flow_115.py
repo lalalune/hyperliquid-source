@@ -1673,7 +1673,7 @@ def generate(out_dir, data=None, rows_every=None):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     s = generate(a.out)
