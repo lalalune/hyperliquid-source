@@ -204,8 +204,9 @@ def _exact_scaler_args(flags, hi, lo, mid, mode, digits):
     _exact_word(hi, "hi")
     _exact_word(lo, "lo")
     _exact_word(mid, "mid")
-    _exact_count(mode, "mode")
-    _exact_count(digits, "digits")
+    for _name, _byte in (("mode", mode), ("digits", digits)):
+        if type(_byte) is not int or not 0 <= _byte < 256:
+            raise cpu.ToolError("%s must be an exact byte" % _name)
 
 def run_scaler(image, flags, hi, lo, mid, mode, digits, stats=None, first_bad=None):
     """Execute 0x421e9d0 once: returns (outcome, touches, steps, reached addresses)."""
