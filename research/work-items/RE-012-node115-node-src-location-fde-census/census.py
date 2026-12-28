@@ -208,8 +208,8 @@ def main():
     if args.write:
         rec = derive(data)
         rec['matched_window_overlap'] = matched_overlap(rec)
-        RECORDS.write_text(json.dumps(rec, indent=1) + '\n')
-    expected = json.loads(RECORDS.read_text())
+        RECORDS.write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
+    expected = json.loads(RECORDS.read_text(encoding="utf-8"))
     overlap = expected.pop('matched_window_overlap')
     if args.self_test:
         self_test(data, expected)
