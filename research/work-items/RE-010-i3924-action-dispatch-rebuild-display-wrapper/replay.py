@@ -86,10 +86,10 @@ def main():
     fn=[s for s in obj.get_section_by_name('.symtab').iter_symbols() if s.name=='display_wrapper']; assert len(fn)==1 and fn[0]['st_value']==0 and fn[0]['st_size']==len(candidate)
     assert len(candidate)!=len(raw),'review comparison if compiler extent changes'
     # No resizing, placement, transplantation, or masking is performed.
-    (HERE/'candidate.hex').write_text(candidate.hex()+'\n')
-    (HERE/'original.tsv').write_text('address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins))
-    (HERE/'compiler.txt').write_text(run(['objdump','-dr','-Mintel',str(WORK/'a.o')]).replace(str(WORK),'work/worker18/replay'))
-    listing=HERE/'compiler.txt'; listing.write_text('\n'.join(line.rstrip() for line in listing.read_text().splitlines())+'\n')
+    (HERE/'candidate.hex').write_text(candidate.hex()+'\n', encoding="utf-8")
+    (HERE/'original.tsv').write_text('address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins), encoding="utf-8")
+    (HERE/'compiler.txt').write_text(run(['objdump','-dr','-Mintel',str(WORK/'a.o')]).replace(str(WORK),'work/worker18/replay'), encoding="utf-8")
+    listing=HERE/'compiler.txt'; listing.write_text('\n'.join(line.rstrip() for line in listing.read_text(encoding="utf-8").splitlines())+'\n', encoding="utf-8")
     testobj=WORK/'test-profile.o'
     run(['rustc','--edition=2024','--crate-type=lib','--emit=obj','-C','opt-level=3',str(HERE/'probe.rs'),'-o',str(testobj)])
     testelf=ELFFile(io.BytesIO(testobj.read_bytes()))
@@ -99,6 +99,6 @@ def main():
     run(['rustc','--edition=2024','--test',str(HERE/'check.rs'),'--extern',f'probe={rlib}','-o',str(WORK/'check')])
     testlog=run([str(WORK/'check'),'--test-threads=1'])
     result={'target_sha256':PIN,'source_sha256':sha((HERE/'probe.rs').read_bytes()),'fde':[hex(START),hex(END)],'caller':hex(caller.address),'original_sha256':sha(raw),'target_length':len(raw),'source_length':len(candidate),'source_body_sha256':sha(candidate),'comparison':'extent-mismatch','raw_equal':False,'normalization_masks':[],'two_build_objects_equal':True,'test_profile_body_equal':True,'target_calls':calls,'source_relocations':source_relocations,'static_facts':len(FACTS),'corruptions_rejected':rejected,'synthetic_wrapper_vectors':413,'tools':{'rustc':run(['rustc','--version']).strip(),'objdump':run(['objdump','--version']).splitlines()[0],'capstone':capstone.__version__},'limits':'Unplaced external core/allocator, unmatched complete bodies; no target execution or full action identity.'}
-    (HERE/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (HERE/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     print(json.dumps(result,indent=2));print(testlog)
 if __name__=='__main__':main()
