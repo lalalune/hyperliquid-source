@@ -128,7 +128,7 @@ def main():
     img = X.load_image()
     functions = inventory()
     code = layout(img, functions)
-    lines = (HERE / "executed.tsv").read_text().splitlines()[1:]
+    lines = (HERE / "executed.tsv").read_text(encoding="utf-8").splitlines()[1:]
     if "--add" in sys.argv:
         for script in sys.argv[sys.argv.index("--add") + 1:]:
             with tempfile.TemporaryDirectory() as tmp:
@@ -137,8 +137,8 @@ def main():
                 got = recorded(script, pcs_of(tmp + "/pcs"), functions, code)
             lines = [line for line in lines if line.split("\t")[0] != script] + got
         lines.sort(key=lambda line: line.split("\t")[0])
-        (HERE / "executed.tsv").write_text("\n".join(["verifier\tfunction\texecuted", *lines]) + "\n")
-        (HERE / "functions.tsv").write_text("\n".join([FUNCTIONS_HEADER, *table(lines, functions, code)]) + "\n")
+        (HERE / "executed.tsv").write_text("\n".join(["verifier\tfunction\texecuted", *lines]) + "\n", encoding="utf-8")
+        (HERE / "functions.tsv").write_text("\n".join([FUNCTIONS_HEADER, *table(lines, functions, code)]) + "\n", encoding="utf-8")
     if "--trace" in sys.argv:
         script = sys.argv[sys.argv.index("--trace") + 1]
         want = [line for line in lines if line.split("\t")[0] == script]
@@ -152,7 +152,7 @@ def main():
         print("OK: %s executes the %d recorded functions as recorded" % (script, len(got)))
         return 0
     rows = table(lines, functions, code)
-    if (HERE / "functions.tsv").read_text().splitlines() != [FUNCTIONS_HEADER, *rows]:
+    if (HERE / "functions.tsv").read_text(encoding="utf-8").splitlines() != [FUNCTIONS_HEADER, *rows]:
         print("MISMATCH: functions.tsv", file=sys.stderr)
         return 1
     # A changed run must be noticed.
@@ -169,7 +169,7 @@ def main():
     done = sum(int(r.split("\t")[6]) for r in rows), sum(int(r.split("\t")[5]) for r in rows)
     print("OK: %d functions, %d of %d instructions executed by %d verifiers; %d verifiers not counted"
           % (len(rows), *done, len({line.split("\t")[0] for line in lines}),
-             len((HERE / "not_counted.tsv").read_text().splitlines()) - 1))
+             len((HERE / "not_counted.tsv").read_text(encoding="utf-8").splitlines()) - 1))
     return 0
 
 
