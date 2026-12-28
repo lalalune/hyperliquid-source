@@ -39,7 +39,7 @@ def build_quorum(probe, folder, out):
     shutil.copytree(folder / "harness", harness)
 
     def packages():
-        return tomllib.loads((harness / "Cargo.lock").read_text())["package"]
+        return tomllib.loads((harness / "Cargo.lock").read_text(encoding="utf-8"))["package"]
 
     def graph():
         return sorted((p["name"], p["version"], sorted(p.get("dependencies", []))) for p in packages())
@@ -170,6 +170,6 @@ if __name__ == "__main__":
     if args.stdout:
         print(data, end="")
     elif args.write:
-        (HERE / "frames.json").write_text(data)
+        (HERE / "frames.json").write_text(data, encoding="utf-8")
     else:
-        require(data == (HERE / "frames.json").read_text(), "frame replay")
+        require(data == (HERE / "frames.json").read_text(encoding="utf-8"), "frame replay")
