@@ -382,7 +382,10 @@ def portable_packet(raw):
     def rewrite(match):
         try:
             return b'"' + portable_name(match[0][1:-1].decode()).encode() + b'"'
-        except (ValueError, UnicodeDecodeError):
+        except (ValueError, UnicodeDecodeError, RecursionError):
+            # A name nested past the reader's recursion limit is the
+            # same unparseable-as-a-symbol data as a malformed one:
+            # keep it byte for byte instead of crashing the comparison.
             return match[0]
 
     return _QUOTED.sub(rewrite, raw)

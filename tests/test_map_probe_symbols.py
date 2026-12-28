@@ -34,6 +34,13 @@ class MapProbeSymbols(unittest.TestCase):
         for part in (b'37', b'2', b'-4', b'app'):
             self.assertNotEqual(portable_packet(packet), portable_packet(packet.replace(part, b'0')))
 
+    def test_deeply_nested_name_is_kept_not_a_crash(self):
+        # A quoted v0 name nested past the reader's recursion limit
+        # is unparseable data, like a malformed name: portable_packet
+        # keeps it byte for byte instead of raising RecursionError.
+        packet = b'"_RINvCs1_3foo3bar' + b"P" * 5000 + b'hE"'
+        self.assertEqual(portable_packet(packet), packet)
+
     def test_rebuilds(self):
         for slug in ("json-map-row48", "map-drop-table56", "wide-map-iterator"):
             with self.subTest(slug=slug):
