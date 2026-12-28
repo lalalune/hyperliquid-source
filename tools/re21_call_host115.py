@@ -7,6 +7,17 @@ described by FDEs are unwind extents, not a complete function census.
 """
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -499,7 +510,7 @@ def frame_rows(data, secs):
 
 
 def handler_gate_rows(data, secs):
-    extents = {label: (start, end) for label, start, end in FUNCTIONS}
+    extents = strict_dict_comp(((label), ((start, end))) for label, start, end in (FUNCTIONS))
     rows = []
     for label, stack_va, range_va, allocation_va, revision_va, static_va in HANDLER_GATES:
         start, end = extents[label]
@@ -610,7 +621,7 @@ def edge_rows(data, secs):
 def selected_fdes(data, secs):
     cies, fdes = eh_frame_records(data, secs)
     selected = {}
-    wanted = {start: (label, end) for label, start, end in FUNCTIONS}
+    wanted = strict_dict_comp(((start), ((label, end))) for label, start, end in (FUNCTIONS))
     for fde in fdes:
         if fde["start"] not in wanted:
             continue
@@ -623,7 +634,7 @@ def selected_fdes(data, secs):
     del fdes
     _, rows = unwind_index(data)
     selected_rows = [r for r in rows if r["start"] in wanted]
-    indexed = {r["start"]: r["fde"] for r in selected_rows}
+    indexed = strict_dict_comp(((r["start"]), (r["fde"])) for r in (selected_rows))
     del rows
     if len(selected_rows) != len(wanted) or len(indexed) != len(wanted) or any(indexed[a] != selected[a]["fde"] for a in wanted):
         raise ValueError("selected FDE is not uniquely indexed")
@@ -914,7 +925,7 @@ def analyze(data):
     frames = frame_rows(data, secs)
     gates = handler_gate_rows(data, secs)
     functions, selected = selected_fdes(data, secs)
-    ends = {start: end for _, start, end in FUNCTIONS}
+    ends = strict_dict_comp(((start), (end)) for _, start, end in (FUNCTIONS))
     pair_results = [compare_pair(data, secs, *pair, ends) for pair in PAIRS]
     classification = classification_pair(data, secs)
 
