@@ -296,10 +296,10 @@ def main():
     print("controls: every unmasked bit-0 flip and a one-byte VA shift rejected")
     print("totals", doc["totals"])
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
         (HERE / "bodies.bin").write_bytes(code)
     else:
-        assert json.loads((HERE / "records.json").read_text()) == doc
+        assert json.loads((HERE / "records.json").read_text(encoding="utf-8")) == doc
         assert (HERE / "bodies.bin").read_bytes() == code
         print("records.json and bodies.bin reproduce")
 
