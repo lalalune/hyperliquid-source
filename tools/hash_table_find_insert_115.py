@@ -335,6 +335,26 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     marker = table.buckets[bucket]
     if not _is_null_qword(marker) and marker is not HEAD:
         _node(marker)
+    # The policy/rehash callbacks ran after the miss walk: a
+    # re-entrant insert of this same key meanwhile must not be
+    # duplicated by splicing the pending node as well.
+    if not _is_null_qword(marker):
+        cur = _deref(marker, table.head)
+        seen_recheck = set()
+        while not _is_null_qword(cur):
+            _node(cur)
+            if id(cur) in seen_recheck:
+                raise ValueError("node list does not terminate")
+            seen_recheck.add(id(cur))
+            if _qword("node hash_code", cur.hash_code) == hash_code \
+                    and type(cur.key) is bytes and cur.key == key:
+                return cur, False
+            nxt = cur.next
+            if _is_null_qword(nxt) or _qword(
+                    "node hash_code", nxt.hash_code) \
+                    % len(table.buckets) != bucket:
+                break
+            cur = nxt
     # 0x5f0e7c5: addq $0x1,0x18(%r12) increments the current element count
     # after _M_need_rehash / rehash rather than the pre-policy snapshot.
     post_size = _qword("element_count", table.size)
