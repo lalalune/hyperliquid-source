@@ -31,6 +31,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -211,7 +231,7 @@ def rip_target(data, va, prefix, length):
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
-    if read_va(data, va, len(expect) // 2)[1] != bytes.fromhex(expect):
+    if read_va(data, va, len(expect) // 2)[1] != _fromhex_strict(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
@@ -317,7 +337,7 @@ def bind(data, fdes):
     fixed(data, *FLAG_FIELD['len'])
     if read_va(data, rip_target(data, FLAG_FIELD['name_lea'], b'\x48\x8d\x35', 7), 13)[1] != FLAG_FIELD['name']:
         raise ValueError('flag field name changed')
-    flag_offset = struct.unpack('<I', bytes.fromhex(FLAG_FIELD['add'][1])[3:])[0]
+    flag_offset = struct.unpack('<I', _fromhex_strict(FLAG_FIELD['add'][1])[3:])[0]
     if RECORD_BASE + flag_offset != FLAG_FRAME:
         raise ValueError('flag offset does not match the observer store')
     fields.append({'name': 'is_subsampled', 'record_offset': hex(flag_offset), 'helper': hex(BOOL_FIELD[0]),
