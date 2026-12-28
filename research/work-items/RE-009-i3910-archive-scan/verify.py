@@ -454,13 +454,13 @@ def main():
     text = "# start\tend\treverse\tlimit\trows (block numbers; target 0x2698000 = reference)\n" + "\n".join(lines) + "\n"
     out = PACKET / "vectors.tsv"
     if args.write:
-        out.write_text(text)
-    assert out.read_text() == text, "vectors.tsv differs"
+        out.write_text(text, encoding="utf-8")
+    assert out.read_text(encoding="utf-8") == text, "vectors.tsv differs"
     print("queries", len(lines), "non-empty", nonempty, "decoder errors dropped", errors_seen,
           "target instructions covered", len(run.m.seen))
     rust = PACKET / "rust-scan.tsv"
-    model = [line for line in rust.read_text().splitlines() if not line.startswith("#")]
-    stored = [line.split()[2:] for line in rust.read_text().splitlines() if line.startswith("# store ")]
+    model = [line for line in rust.read_text(encoding="utf-8").splitlines() if not line.startswith("#")]
+    stored = [line.split()[2:] for line in rust.read_text(encoding="utf-8").splitlines() if line.startswith("# store ")]
     assert stored == [[k.hex(), kind] + ([str(v)] if kind == "ok" else []) for k, (kind, v) in STORE], \
         "probe store differs from STORE"
     assert model == lines, "Rust model output differs from the target vectors"
