@@ -389,6 +389,17 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        vex_pp = window[pos] & 3
+        vex_op = window[pos + 1]
+        if not vex_l and vex_op == 0xD0 and vex_pp in (1, 3):
+            rex = 4 if not window[pos] & 0x80 else 0
+            pos += 2
+            reg, rm = modrm(True)
+            name = "vaddsubpd" if vex_pp == 1 else "vaddsubps"
+            return finish(name, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1221,6 +1232,27 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vaddsubps", "vaddsubpd"):
+            double = op == "vaddsubpd"
+            size = 8 if double else 4
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            result = 0
+            for lane in range(16 // size):
+                a_raw = (left >> (8 * size * lane)) & MASK[size]
+                b_raw = (right >> (8 * size * lane)) & MASK[size]
+                if double:
+                    a = struct.unpack("<d", struct.pack("<Q", a_raw))[0]
+                    b = struct.unpack("<d", struct.pack("<Q", b_raw))[0]
+                else:
+                    a = struct.unpack("<f", struct.pack("<I", a_raw))[0]
+                    b = struct.unpack("<f", struct.pack("<I", b_raw))[0]
+                value = a + b if lane & 1 else a - b
+                if double:
+                    bits = struct.unpack("<Q", struct.pack("<d", value))[0]
+                else:
+                    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+                result |= bits << (8 * size * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
