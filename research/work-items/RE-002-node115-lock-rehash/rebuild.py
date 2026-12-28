@@ -164,7 +164,7 @@ def run(out):
                   lockfile_sha256=sha((NAME["HERE"] / "Cargo.lock").read_bytes()),
                   compiler=subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
     (out / "bodies.bin").write_bytes(bodies)
-    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("Rejected rotation 26 and shifted landing pad. Three distinct FDEs.")
     return report
 
