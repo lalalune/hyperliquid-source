@@ -87,6 +87,17 @@ def record_loop_teardown(holder):
         raise ValueError("records is not a list: %r" % (holder["records"],))
     if holder["buffer_size"] is None and holder["records"]:
         raise ValueError("null buffer with a non-empty range")
+    # One record list models one record slot: the same list filed
+    # in two slots ran every field disposal twice, freeing the
+    # same heap string twice (the sibling record-vector and
+    # object-teardown models census record identity for exactly
+    # this). Census before emitting any op.
+    seen_records = set()
+    for record in holder["records"]:
+        if type(record) is list:
+            if id(record) in seen_records:
+                raise ValueError("record aliased into two slots")
+            seen_records.add(id(record))
     ops = []
     for index, record in enumerate(holder["records"]):
         if type(record) is not list:
