@@ -33,10 +33,10 @@ def build(lib, negative=False):
     check(sha(attachment) == '2084794e58f2f444e7c3355cc9ba1eb2c4fa947b5ea79ad972ac336b59988996',
           'attachment input')
     definitions = attachment.decode().split('type Callback', 1)[1].split('#[global_allocator]')[0]
-    unit = (HERE/'client.rs').read_text().replace('mod vecs {', 'type Callback' + definitions + 'mod vecs {')
+    unit = (HERE/'client.rs').read_text(encoding="utf-8").replace('mod vecs {', 'type Callback' + definitions + 'mod vecs {')
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as directory:
         tmp = Path(directory)
-        (tmp/'client.rs').write_text(unit)
+        (tmp/'client.rs').write_text(unit, encoding="utf-8")
         cmd = ['rustc', '+1.95.0', *base['FLAGS']]
         subprocess.run(cmd + ['--crate-name=bincode_fork', '--crate-type=rlib',
                               '-Cembed-bitcode=yes', base['FORK']], cwd=tmp, check=True)
@@ -238,9 +238,9 @@ def main():
                 raise ValueError('unwind control accepted')
         print('two builds identical,', rejected, 'corruptions rejected')
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           blob == (HERE/'bodies.bin').read_bytes(), 'committed outputs differ')
     if args.register:
         register(rec, blob)
