@@ -291,7 +291,13 @@ def test_command(python, start, path):
                          and node.value.func.value.id == 'sys'
                          and node.value.func.attr == 'exit')))
             for node in nodes)
-        script = any(isinstance(node, ast.If) and _main_guard(node.test)
+        # The else branch of a negated guard is the __main__ suite too:
+        # `if __name__ != '__main__': ... else: check()` is a script suite,
+        # but _main_guard returns False for it, so it routed to unittest
+        # discovery, which finds no tests and passes without running it.
+        script = any(isinstance(node, ast.If)
+                     and (_main_guard(node.test) is True
+                          or (_main_guard(node.test) is False and node.orelse))
                      for node in nodes)
         if not methods and (script or any(isinstance(node, ast.Assert)
                                           for node in nodes)
