@@ -123,7 +123,7 @@ def check_digest():
 def check_manifest():
     manifest = PACKET / "MANIFEST.sha256"
     listed = {}
-    for line in manifest.read_text().splitlines():
+    for line in manifest.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         parts = line.split(None, 1)
@@ -151,7 +151,7 @@ def check_excerpts_regenerate():
                     "--start-address=%#x" % start,
                     "--stop-address=%#x" % stop,
                     "work/hl-node-115.bin"])
-        if (PACKET / "excerpts" / name).read_text() != text:
+        if (PACKET / "excerpts" / name).read_text(encoding="utf-8") != text:
             bad.append(name)
     check("excerpts-regenerate", not bad, "bad=%s" % bad)
 
@@ -162,7 +162,7 @@ def check_excerpts_regenerate():
 def excerpt_lines():
     lines = []
     for name, _s, stop in WINDOWS:
-        file_lines = (PACKET / "excerpts" / name).read_text().splitlines()
+        file_lines = (PACKET / "excerpts" / name).read_text(encoding="utf-8").splitlines()
         parsed = []
         for line in file_lines:
             m = re.match(r"\s+([0-9a-f]+):\t([0-9a-f ]+)\t", line)
@@ -213,7 +213,7 @@ def check_random_spots():
 
 
 def check_fdes():
-    frames = (PACKET / "frames.txt").read_text()
+    frames = (PACKET / "frames.txt").read_text(encoding="utf-8")
     missing = []
     for name, start, stop in WINDOWS:
         if "pc=%016x..%016x" % (start, stop) not in frames:
@@ -226,7 +226,7 @@ def check_fdes():
 
 
 def check_relocations():
-    reloc = (PACKET / "relocations.txt").read_text()
+    reloc = (PACKET / "relocations.txt").read_text(encoding="utf-8")
     dyn = run(["readelf", "-r", "-W", str(BINARY)])
     ok = "0x64ed5d8" in reloc and "R_X86_64_GLOB_DAT" in reloc
     ok = ok and "0x63f3b30" in reloc and "61d2970" in reloc
@@ -333,7 +333,7 @@ def check_model_constants():
     # in the two holder-map loads, 0x630 in A and 0x90 in B.
     def instr_lines(path, start, stop):
         out = []
-        for line in Path(path).read_text().splitlines():
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
             parts = line.split("\t")
             if len(parts) >= 3 and re.match(r"\s*[0-9a-f]+:", parts[0]):
                 insn = parts[2]
