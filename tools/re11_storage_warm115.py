@@ -19,6 +19,17 @@ programs, the binary is never executed) and compares every case with one pure-Py
 reconstruction.  Negative controls show that wrong reconstructions and corrupted code
 bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1217,9 +1228,9 @@ class World:
 
     def __init__(self, c, mut=frozenset()):
         self.g, self.mut, self.txid = list(c["g"]), mut, c["txid"]
-        self.accounts = {a["addr"]: a for a in c["accounts"]}
-        self.status = {a["addr"]: a["status"] for a in c["accounts"]}
-        self.storage = {a["addr"]: clone_table(a["storage"], mut) for a in c["accounts"]}
+        self.accounts = strict_dict_comp(((a["addr"]), (a)) for a in (c["accounts"]))
+        self.status = strict_dict_comp(((a["addr"]), (a["status"])) for a in (c["accounts"]))
+        self.storage = strict_dict_comp(((a["addr"]), (clone_table(a["storage"], mut))) for a in (c["accounts"]))
         self.warm = c["warm"]
         self.journal = [bytes(e) for e in c["journal"]]
         self.events = []
@@ -1538,7 +1549,7 @@ def setup(m, c):
 def run_case(m, c, entry):
     m.reset()
     ctx, events, acct_at = setup(m, c)
-    before = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (CTX_AT, ARG_AT)}
+    before = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in (CTX_AT, ARG_AT)))
     a = c["target"]
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
@@ -1586,7 +1597,7 @@ def run_case(m, c, entry):
     else:
         got["status"], got["storage"] = None, None
     # every other context byte and every input byte is unchanged
-    now = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (CTX_AT, ARG_AT)}
+    now = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in (CTX_AT, ARG_AT)))
     rest_c, was_c = bytearray(now[CTX_AT]), bytearray(before[CTX_AT])
     rest_c[J_CAP:J_LEN + 8] = was_c[J_CAP:J_LEN + 8]
     got["rest_ok"] = rest_c == was_c and now[ARG_AT] == before[ARG_AT]
