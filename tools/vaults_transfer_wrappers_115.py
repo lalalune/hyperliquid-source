@@ -9,6 +9,17 @@ be refused.
     python3 tools/vaults_transfer_wrappers_115.py --out research/work-items/vaults-transfer-wrappers-115
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import bisect
 import hashlib
 import math
@@ -1167,11 +1178,11 @@ class Machine:
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
-                self.put(row.a, width, source.bit_length() - 1)
+                self.put(row.a, width, strict_bit_length((source)) - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             bits = 8 * width
-            count = bits - source.bit_length() if source else bits
+            count = bits - strict_bit_length((source)) if source else bits
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
