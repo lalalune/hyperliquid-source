@@ -22,15 +22,15 @@ def provenance(native):
         require(digest(Path(path).read_bytes())==sha,"source "+path)
     run = (HERE/"logs/native.log").read_bytes()
     build = (HERE/"logs/codec.log").read_bytes()
-    repeat = (HERE/"logs/repeat.log").read_text().splitlines()
+    repeat = (HERE/"logs/repeat.log").read_text(encoding="utf-8").splitlines()
     require(digest(run)==NATIVE and digest(build)==CODEC,"raw logs")
     log = run.decode().splitlines()
     for k in ["reference.cc","codec.sh","native.sh"]:
         require(f"{digest((HERE/k).read_bytes())}  {k}" in log,k)
     for sha,path in entries[:11]:
         require(f"{sha}  {Path(path).relative_to(VENDOR)}" in log,path)
-    prior = (ROOT/"RE-009-i3910-blocks41/native.log").read_text().splitlines()
-    old = (ZSTD/"logs/native.log").read_text().splitlines()
+    prior = (ROOT/"RE-009-i3910-blocks41/native.log").read_text(encoding="utf-8").splitlines()
+    old = (ZSTD/"logs/native.log").read_text(encoding="utf-8").splitlines()
     libs = [line for line in log if line.endswith(".a")]
     require(len(libs)==6 and all(x in prior and x in old for x in libs),"library agreement")
     rows = build.decode().splitlines()
