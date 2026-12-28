@@ -119,6 +119,11 @@ class GroupVector:
                 type(group) is not OptionGroup
                 for group in groups):
             raise ValueError("groups is not a plain list of OptionGroup")
+        # One OptionGroup in two slots is one 0x30-byte record
+        # spelled twice: size/byte_size and the growth rule
+        # counted an element nobody registered.
+        if len({id(group) for group in groups}) != len(groups):
+            raise ValueError("groups holds the same OptionGroup twice")
         return groups
 
     @property
