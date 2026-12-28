@@ -1146,6 +1146,7 @@ def setup(m, c):
     put(it, I_STACK_LEN, 8, c["n"])
     it[I_SPEC] = c["spec"]
     it[I_STATIC] = c["static"]
+    if len(c['addr']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     it[I_ADDR:I_ADDR + 20] = c["addr"]
     host = m.add_region(HOST_AT, HOST_SIZE, bytes([HOST_FILL]) * HOST_SIZE)
     regions, ctrl = build_maps(c, c.get("fixture_mut", frozenset()))
