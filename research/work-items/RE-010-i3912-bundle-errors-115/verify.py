@@ -124,8 +124,8 @@ def main():
     text='\n'.join(lines)+'\n'
     path=Path(__file__).with_name('cases.tsv')
     if sys.argv[1:] == ['--write']:
-        path.write_text(text)
-    W.need(text == path.read_text(), 'changed bundle results')
+        path.write_text(text, encoding="utf-8")
+    W.need(text == path.read_text(encoding="utf-8"), 'changed bundle results')
     print(len(lines)-1,sorted(counts.items()))
 
 
