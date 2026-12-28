@@ -40,12 +40,12 @@ def prepare(d):
     print("inputs child", sha(child), "book", sha(book))
     (d / "median").mkdir()
     for name in ["median/Cargo.toml", "Cargo.lock", "Cargo.toml"]:
-        data = (ROOT / name).read_text()
+        data = (ROOT / name).read_text(encoding="utf-8")
         if name == "Cargo.toml":
             data = data.replace('path = "../', f'path = "{ROOT.resolve().parent}/')
-        (d / name).write_text(data)
-    host = (ROOT / "main.rs").read_text().split("fn main()")[0]
-    (d / "main.rs").write_text(host + "fn main() { median::exercise(std::env::args().len()); }\n")
+        (d / name).write_text(data, encoding="utf-8")
+    host = (ROOT / "main.rs").read_text(encoding="utf-8").split("fn main()")[0]
+    (d / "main.rs").write_text(host + "fn main() { median::exercise(std::env::args().len()); }\n", encoding="utf-8")
     return (child + b"\n" + book[book.index(b"macro_rules! bulk"):book.index(b"fn median")]
             + book[book.index(b"#[inline]"):])
 
@@ -237,7 +237,7 @@ def dynamic(elf):
 def main():
     assert sha(NODE.read_bytes()) == DIGEST
     print("RE-007 #3916 node #115", DIGEST)
-    prior = json.loads((BOOK / "comparison.json").read_text())["records"]
+    prior = json.loads((BOOK / "comparison.json").read_text(encoding="utf-8"))["records"]
     with tempfile.TemporaryDirectory(dir="work") as tmp, NODE.open("rb") as f:
         elf = ELFFile(f)
         dynamic(elf)
