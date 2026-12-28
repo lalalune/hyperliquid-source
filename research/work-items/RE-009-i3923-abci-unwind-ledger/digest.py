@@ -18,14 +18,14 @@ def build(folder, out, *, neighbor=False):
     lib = out / "blake3"
     lib.mkdir()
     shutil.copytree(vendor / "blake3-1.7.0/src", lib / "src")
-    manifest = (vendor / "blake3-1.7.0/Cargo.toml").read_text()
+    manifest = (vendor / "blake3-1.7.0/Cargo.toml").read_text(encoding="utf-8")
     deps = manifest[manifest.index("[dependencies.arrayref]"):manifest.index("[dependencies.digest]")]
     (lib / "Cargo.toml").write_text('[package]\nname="blake3"\nversion="1.7.0"\nedition="2021"\n'
-                                    '[features]\ndefault=["std"]\nstd=[]\n' + deps)
+                                    '[features]\ndefault=["std"]\nstd=[]\n' + deps, encoding="utf-8")
     # The tables packet supplies these x86-64 cfgs. The probe stops before the native link.
     cfgs = ("blake3_sse2_ffi", "blake3_sse41_ffi", "blake3_avx2_ffi", "blake3_avx512_ffi")
     (lib / "build.rs").write_text("fn main() {\n" + "".join(
-        f'    println!("cargo:rustc-cfg={cfg}");\n' for cfg in cfgs) + "}\n")
+        f'    println!("cargo:rustc-cfg={cfg}");\n' for cfg in cfgs) + "}\n", encoding="utf-8")
     with (h / "Cargo.toml").open("a") as manifest:
         manifest.write("\n[patch.crates-io]\n")
         for path in (vendor / "arrayvec-0.7.8", vendor / "constant_time_eq-0.3.1",
@@ -35,10 +35,10 @@ def build(folder, out, *, neighbor=False):
             manifest.write(f'{path.name.rsplit("-", 1)[0]} = {{ path = "{path}" }}\n')
     if neighbor:
         src = h / "src/main.rs"
-        code = src.read_text()
+        code = src.read_text(encoding="utf-8")
         require(code.count("fn main() {") == 1, "digest main")
         src.write_text(code.replace("fn main() {", "fn main() {\n    std::hint::black_box(next_height as fn(u64) -> u64);")
-                       + "\n#[inline(never)]\nfn next_height(n: u64) -> u64 { n.saturating_add(1) }\n")
+                       + "\n#[inline(never)]\nfn next_height(n: u64) -> u64 { n.saturating_add(1) }\n", encoding="utf-8")
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--target-dir", out / "target",
                     "-p", "linked_digest", "--", "-Csave-temps", "-Csymbol-mangling-version=v0",
                     "-Clinker=true", "-Ccodegen-units=16"], cwd=h, env=dict(os.environ, CARGO_INCREMENTAL="0"), check=True)
@@ -59,7 +59,7 @@ def main():
     if args.stdout:
         print(data, end="")
     else:
-        require(data == (HERE / "digest.json").read_text(), "digest replay")
+        require(data == (HERE / "digest.json").read_text(encoding="utf-8"), "digest replay")
 
 
 if __name__ == "__main__":
