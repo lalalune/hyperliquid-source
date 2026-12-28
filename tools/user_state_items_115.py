@@ -25,6 +25,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -189,20 +214,20 @@ def bind(data):
         'task': 'RE-008',
         'component': 'abci',
         'p_p_item': {
-            'writer': hex(PP_ITEMS),
+            'writer': _hex_strict(PP_ITEMS),
             'size': '0x48',
             'shape': '[key, value]',
-            'key': {'offset': '+0x0', 'type': 'u64', 'writer': hex(U64_KEY)},
-            'value': {'offset': '+0x8', 'writer': hex(PP_VALUE)},
+            'key': {'offset': '+0x0', 'type': 'u64', 'writer': _hex_strict(U64_KEY)},
+            'value': {'offset': '+0x8', 'writer': _hex_strict(PP_VALUE)},
         },
         'p_p_value_fields': {
-            's': {'offset': '+0x10', 'type': 'i64', 'writer': hex(I64_WRITER), 'skip': 'value == 0'},
+            's': {'offset': '+0x10', 'type': 'i64', 'writer': _hex_strict(I64_WRITER), 'skip': 'value == 0'},
             'l': {'offset': '+0x0', 'type': 'tagged (dword tag +0x0, payload +0x4)', 'writer': '0x420a0d0',
                   'skip': 'dword +0x0 == 0 and dword +0x4 == 0x14'},
-            'M': {'offset': '+0x38', 'type': 'u32', 'writer': '0x4648d30 -> ' + hex(U32_M), 'skip': 'value == 0x14'},
-            'f': {'offset': '+0x18', 'type': 'struct {a, o, c}', 'writer': hex(F_STRUCT),
+            'M': {'offset': '+0x38', 'type': 'u32', 'writer': '0x4648d30 -> ' + _hex_strict(U32_M), 'skip': 'value == 0x14'},
+            'f': {'offset': '+0x18', 'type': 'struct {a, o, c}', 'writer': _hex_strict(F_STRUCT),
                   'skip': '+0x18, +0x20 and +0x28 all 0'},
-            'e': {'offset': '+0x30', 'type': 'u64', 'writer': '0x4649110 -> ' + hex(U64_E), 'skip': 'value == 0'},
+            'e': {'offset': '+0x30', 'type': 'u64', 'writer': '0x4649110 -> ' + _hex_strict(U64_E), 'skip': 'value == 0'},
         },
         'f_fields': {
             'a': {'offset': '+0x0', 'type': 'i64', 'skip': 'value == 0'},
@@ -210,22 +235,22 @@ def bind(data):
             'c': {'offset': '+0x10', 'type': 'i64', 'skip': 'value == 0'},
         },
         'd_item': {
-            'writer': hex(D_ITEMS),
+            'writer': _hex_strict(D_ITEMS),
             'size': '0x18',
             'shape': '[key, value]',
             'key': {'offset': '+0x0', 'type': 'quoted string from Display 0x44dbf10 (date slot 0x64e1158)',
-                    'writer': hex(D_KEY)},
-            'value': {'offset': '+0x8', 'writer': hex(D_VALUE)},
+                    'writer': _hex_strict(D_KEY)},
+            'value': {'offset': '+0x8', 'writer': _hex_strict(D_VALUE)},
         },
         'd_value_fields': {
             'a': {'offset': '+0x0', 'type': 'u64', 'writer': '0x465f980', 'skip': 'value == 0'},
             'c': {'offset': '+0x8', 'type': 'u64', 'writer': '0x465f980', 'skip': 'value == 0'},
         },
         'integer_writers': {
-            hex(U64_KEY): 'unsigned 20-digit (u64)',
-            hex(U64_E): 'unsigned 20-digit (u64)',
-            hex(U32_M): 'unsigned 10-digit (u32)',
-            hex(I64_WRITER): 'signed (i64), from #6223',
+            _hex_strict(U64_KEY): 'unsigned 20-digit (u64)',
+            _hex_strict(U64_E): 'unsigned 20-digit (u64)',
+            _hex_strict(U32_M): 'unsigned 10-digit (u32)',
+            _hex_strict(I64_WRITER): 'signed (i64), from #6223',
         },
         'gates_changed': False,
     }
