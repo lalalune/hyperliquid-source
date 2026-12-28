@@ -245,6 +245,14 @@ def update_range_tombstone_seqnums(levels, skip_mask, slot_0x18,
             raise ValueError("level state must be exact cached state")
         if type(level_key) is not int:
             raise ValueError("level_key must be an exact integer")
+    for level_index, state, level_key in levels:
+        if (skip_mask >> level_index) & 1:
+            continue
+        _qword(state.max_seqnum, "max_seqnum")
+        if not _is_null_qword(state.covering_key) and type(state.covering_key) is not bytes:
+            raise ValueError("covering_key must be bytes or None")
+        if type(state.has_covering_key) is not bool:
+            raise ValueError("has_covering_key must be an exact bool")
     iterator = build_iterator(slot_0x18, receiver, options)
     if iterator is None:
         return (0, False)
