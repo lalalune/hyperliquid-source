@@ -1279,7 +1279,9 @@ class World:
                 value = db_value(self.db, addr, key)
                 pad = key[:3]
             p = bytearray(SLOT_SIZE)
+            if len(key) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             p[0:32] = key
+            if len(value) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             p[32:64] = value
             p[64:96] = value if "present_zero" not in mut else bytes(32)
             p[0x60:0x64] = txid.to_bytes(4, "little")
@@ -1289,8 +1291,11 @@ class World:
         if cold:
             e = bytearray([JOURNAL_FILL]) * ENTRY
             e[0] = TAG_WARM
+            if len(addr) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
             e[1:0x15] = addr
+            if len(pad) != 3: raise ValueError('strict-slice-assign: value must be exactly 3 bytes')
             e[0x15:0x18] = pad
+            if len(key) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             e[0x18:0x38] = key
             self.push(e)
             return 1, i
@@ -1307,6 +1312,7 @@ class World:
             self.status[addr] = st | 4
             e = bytearray([JOURNAL_FILL]) * ENTRY
             e[0] = TAG_TOUCH
+            if len(addr) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
             e[1:0x15] = addr
             self.push(e)
         dl, i = self.sload(addr, key, skip, self.status[addr] & 1)
@@ -1316,12 +1322,17 @@ class World:
         res = bytes(p[0x20:0x60]) + bytes(new)
         if p[0x40:0x60] != new or "always_journal" in mut:
             old = bytes(p[0x40:0x60])
+            if len(new) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             p[0x40:0x60] = new
             e = bytearray([JOURNAL_FILL]) * ENTRY
             e[0] = TAG_CHANGE
+            if len(addr) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
             e[1:0x15] = addr
+            if len(key[:3]) != 3: raise ValueError('strict-slice-assign: value must be exactly 3 bytes')
             e[0x15:0x18] = key[:3]
+            if len(key) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             e[0x18:0x38] = key
+            if len(old) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             e[0x38:0x58] = old
             self.push(e)
         for k, b in enumerate(res):
@@ -1428,9 +1439,12 @@ def setup(m, c):
     ctx = m.add_region(CTX_AT, CTX_SIZE, c["ctx"])
     m.add_region(OUT_AT, 0x80, bytes([OUT_FILL]) * 0x80)
     args = m.add_region(ARG_AT, 0x100, bytes([0x44]) * 0x100)
+    if len(c['target']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
     args[0:20] = c["target"]
+    if len(c['key']) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
     args[0x20:0x40] = c["key"]
     if c["fn"] == "sstore":
+        if len(c['new']) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         args[0x40:0x60] = c["new"]
     seeds = m.add_region(SEED_AT, 0x40)
     for k in range(6):
@@ -1443,6 +1457,7 @@ def setup(m, c):
 
     def acct_bytes(a):
         raw = bytearray(a["filler"])
+        if len(a['addr']) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         raw[0:20] = a["addr"]
         raw[STATUS] = a["status"]
         return raw
@@ -1549,6 +1564,7 @@ def run_case(m, c, entry):
         put(fr, 0x10, 8, CTX_AT + WARM_AT)
         put(fr, 0x18, 8, CTX_AT + DB_AT)
         put(fr, 0x20, 4, c["txid"])
+        if len(a) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         fr[0x24:0x38] = a
         m.regs[7], m.regs[6], m.regs[2] = FRAME_AT, ARG_AT + 0x20, c["skip_reg"]
         start = SLOAD
@@ -1669,6 +1685,7 @@ def make_case(s, fn, mode):
                 continue
             used.add(k)
             p = bytearray(SLOT_SIZE)
+            if len(k) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
             p[0:32] = k
             p[32:64] = s.take(32)
             p[64:96] = p[32:64] if s.below(3) == 0 else s.take(32)
