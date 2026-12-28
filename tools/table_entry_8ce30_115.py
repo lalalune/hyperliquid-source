@@ -100,6 +100,11 @@ def table_entry(owner, index):
         return None
     if begin is None:
         raise ValueError("null table base with a non-equal end")
+    if end is None:
+        # Mirror of the null-base case: a null end pointer with a
+        # live begin is not a range the binary can hold, yet the
+        # entry loaded as if the table were non-empty.
+        raise ValueError("null table end with a non-equal begin")
     # The base is the documented list of entry qwords. Indexing
     # alone aliases other shapes: a str base returns a character,
     # bytes a byte value, and a dict its value at the index key --
