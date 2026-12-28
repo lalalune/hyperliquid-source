@@ -37,6 +37,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -253,23 +278,23 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'global_byte': {
-            'address': hex(GLOBAL) + ' (.bss, zero at load)',
-            'got_slot': hex(GLOBAL_SLOT),
+            'address': _hex_strict(GLOBAL) + ' (.bss, zero at load)',
+            'got_slot': _hex_strict(GLOBAL_SLOT),
             'slot_loads': len(loads),
             'reads_movzx_byte': len(reads),
             'read_functions': len({frame(v) for v in reads}),
-            'writes': [hex(v) + ' slot load, ' + hex(v + 7) + ' mov byte [rsi], 1' for v in writes],
+            'writes': [_hex_strict(v) + ' slot load, ' + _hex_strict(v + 7) + ' mov byte [rsi], 1' for v in writes],
         },
         'setter': {
-            'fn': hex(SETTER),
-            'slot': hex(SETTER_SLOT),
-            'calls': [hex(v) for v in setter_calls],
+            'fn': _hex_strict(SETTER),
+            'slot': _hex_strict(SETTER_SLOT),
+            'calls': [_hex_strict(v) for v in setter_calls],
             'store_condition': 'argument byte +0x20 != 0 (0x51cf3da)',
             'both_flags_panic': 'argument bytes +0x21 and +0x22 both set -> %s %r (len 0x73 passed)'
-                                % (hex(PANIC[0]), PANIC[1].decode()),
+                                % (_hex_strict(PANIC[0]), PANIC[1].decode()),
         },
         'poll_path': {
-            'fn': hex(POLL),
+            'fn': _hex_strict(POLL),
             'store': 'r12d != 1 -> pair (rcx, rax) to future +0x190/+0x198, copied to +0x2d60/+0x2d68',
             'select': '+0x2d60 == 0 -> 0x5a8869d, r15 = [future+0x2d68]',
             'input': 'bytes [r15+0x18], length [r15+0x20]',
