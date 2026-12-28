@@ -48,7 +48,10 @@ def _is_null_pointer(value, name):
     if value is None:
         return True
     if type(value) is int:
-        return value & _MASK64 == 0
+        # The qword width is a literal, not a re-read module
+        # global: hooks run mid-teardown and can rebind
+        # _MASK64 between the snapshot and a later visit.
+        return value & ((1 << 64) - 1) == 0
     if isinstance(value, (bool, int, float)):
         # Bool/float spellings hash-equal a qword, and an int
         # subclass can override __and__ to spell a non-null
@@ -111,6 +114,24 @@ def destroy_chain(head):
     per-node sequence. Nodes with a null hook slot produce no hook
     event.
     """
+    # Snapshot the pinned constants before any hook runs: a
+    # hook is arbitrary caller code invoked mid-teardown, and
+    # rebinding _HOOK_THIRD_ARG/_DELETED_SIZE from inside the
+    # first hook used to change the third argument later hooks
+    # were actually called with, falsify the recorded hook
+    # event for the hook that was called with 3, and spell
+    # every later node delete at the rebound size instead of
+    # 0x48. A rebound constant at entry refuses, as in the
+    # sibling models.
+    if type(globals().get("_DELETED_SIZE")) is not int or \
+            globals().get("_DELETED_SIZE") != 0x48 or \
+            type(globals().get("_HOOK_THIRD_ARG")) is not int or \
+            globals().get("_HOOK_THIRD_ARG") != 3 or \
+            type(globals().get("_MASK64")) is not int or \
+            globals().get("_MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown constants are not the pinned values")
+    deleted_size = _DELETED_SIZE
+    hook_third_arg = _HOOK_THIRD_ARG
     # Validate and snapshot the whole tree before any hook
     # runs, so a malformed later sibling cannot leave earlier
     # hooks already called behind it.
@@ -144,9 +165,9 @@ def destroy_chain(head):
         if kind == "exit":
             name, hook, _child, _nxt = snapshots[id(node)]
             if not _is_null_pointer(hook, "hook"):
-                hook(node, node, _HOOK_THIRD_ARG)
-                events.append(("hook", name, _HOOK_THIRD_ARG))
-            events.append(("node", name, _DELETED_SIZE))
+                hook(node, node, hook_third_arg)
+                events.append(("hook", name, hook_third_arg))
+            events.append(("node", name, deleted_size))
             continue
         if _is_null_pointer(node, "next"):
             continue
