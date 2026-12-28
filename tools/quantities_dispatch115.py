@@ -836,6 +836,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code >> 1 in (2, 3, 4, 5, 6, 7) and None in (self.sf, self.zf, self.pf):
+            raise Halt("status flag read after mul/imul, which leaves SF/ZF/PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -948,6 +950,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
+            if None in (self.sf, self.zf, self.pf):
+                raise Halt("pushf after mul/imul, which leaves SF/ZF/PF undefined")
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
@@ -1096,17 +1100,20 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> bits)
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
         elif op == "mul":
             if width == 1:
                 # Byte mul is AX = AL * src; RDX plays no part.
                 product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
+                self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
             else:
                 product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
@@ -1114,6 +1121,7 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
             self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
@@ -1192,6 +1200,7 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul (Intel SDM)
             self.put(row.a, width, product)
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
