@@ -39,7 +39,7 @@ def stage(tmp):
     hashes = {}
     for source in sorted((PRIOR / "probe").rglob("*")):
         if source.is_file():
-            data = source.read_text()
+            data = source.read_text(encoding="utf-8")
             hashes[str(source.relative_to(ROOT))] = sha(data.encode())
             out = tmp / source.relative_to(PRIOR)
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -47,25 +47,25 @@ def stage(tmp):
                 data = data.replace("../../../../src/", f"{ROOT}/src/")
             if out == tmp / "probe/base/src/lib.rs":
                 data = data.replace("../../../../RE-", f"{HERE.parent}/RE-")
-            out.write_text(data)
+            out.write_text(data, encoding="utf-8")
     hashes[str(SUPPORT.relative_to(ROOT))] = sha(SUPPORT.read_bytes())
     for name in ("indexmap-2.10.0", "hashbrown-0.15.4", "equivalent-1.0.2"):
         crate = VENDOR / name
         files = [crate / "Cargo.toml", *sorted((crate / "src").rglob("*.rs"))]
         hashes[name] = sha("".join(f"{sha(f.read_bytes())}  {f.relative_to(crate)}\n" for f in files).encode())
     source = tmp / "probe/exch/src/lib.rs"
-    old = source.read_text()
+    old = source.read_text(encoding="utf-8")
     head = old[:old.index("const MAX_TEXT")]
     tail = old[old.index("#[unsafe(no_mangle)]\npub fn has_question"):]
-    edited = head + (HERE / "setters.rs").read_text() + "\n" + tail
+    edited = head + (HERE / "setters.rs").read_text(encoding="utf-8") + "\n" + tail
     hashes["assembled_lib.rs"] = sha(edited.encode())
     path = str((PRIOR / "probe/exch/src/lib.rs").relative_to(ROOT))
     patch = difflib.unified_diff(old.splitlines(True), edited.splitlines(True), "a/" + path, "b/" + path)
-    (WORK / "proposed.patch").write_text("".join(patch))
+    (WORK / "proposed.patch").write_text("".join(patch), encoding="utf-8")
     # The native cases omit only the allocator fixture and unrelated exports.
-    model = head.replace("extern crate base;\n", "") + (HERE / "setters.rs").read_text()
-    model += (HERE / "cases.rs").read_text()
-    (tmp / "model.rs").write_text(model)
+    model = head.replace("extern crate base;\n", "") + (HERE / "setters.rs").read_text(encoding="utf-8")
+    model += (HERE / "cases.rs").read_text(encoding="utf-8")
+    (tmp / "model.rs").write_text(model, encoding="utf-8")
     hashes["model.rs"] = sha(model.encode())
     return hashes, source, edited
 
@@ -115,7 +115,7 @@ def builds(tmp):
     results = []
     for label, folder in (("baseline", "a"), ("revision A", "a"), ("revision B", "b")):
         if label == "revision A":
-            source.write_text(edited)
+            source.write_text(edited, encoding="utf-8")
         dest = tmp / folder
         env["CARGO_TARGET_DIR"] = str(dest)
         subprocess.run(cmd, cwd=tmp / "probe", env=env, check=True)
