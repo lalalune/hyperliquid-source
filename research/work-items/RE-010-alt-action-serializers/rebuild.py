@@ -349,9 +349,9 @@ def reuse_withdrawn(stored):
     own names and keys identify the type, only the serializer they write to is another one. Their label says so.
     """
     home = ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit'
-    document = json.loads((home / 'table.json').read_text())
+    document = json.loads((home / 'table.json').read_text(encoding="utf-8"))
     out = set(int(r['start'], 16) for r in document['rows'] if r['verdict'] in document['fail'])
-    judged = {r['start'] for r in json.loads((home / 'snapshot/first-serializer-record.json').read_text())['records']}
+    judged = {r['start'] for r in json.loads((home / 'snapshot/first-serializer-record.json').read_text(encoding="utf-8"))['records']}
     spec = importlib.util.spec_from_file_location('reuse_callee_audit', home / 'audit.py')
     audit = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(audit)
@@ -374,13 +374,13 @@ def callee_identity():
     at the #115 destination; its verify.py rechecks it. Returns the records left out and the first-party payload
     serializers that stay, labelled, because their own literals name them (as reuse_withdrawn() keeps such copies).
     """
-    rows = json.loads(CALLEES.read_text())['rows']
+    rows = json.loads(CALLEES.read_text(encoding="utf-8"))['rows']
     return ({int(r['start'], 16) for r in rows if r['verdict'] == 'withdrawn'},
             {int(r['start'], 16) for r in rows if r['verdict'] == 'kept-callee-differs'})
 
 
 def register(image, stored):
-    shard = json.loads(SHARD.read_text())
+    shard = json.loads(SHARD.read_text(encoding="utf-8"))
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
@@ -398,7 +398,7 @@ def register(image, stored):
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
             added.append(window(index, record, image, called, again, other, differs))
     shard['windows'] += added
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -478,7 +478,7 @@ def main():
         found, data = records(image, search(image, functions), bodies.read_bytes())
         text = json.dumps(dict(target_sha256=SHA, records=found), separators=(',', ':')) + '\n'
         if args.write:
-            document.write_text(text)
+            document.write_text(text, encoding="utf-8")
             bodies.write_bytes(data)
         else:
             delta = (HERE / 'order-wire/delta.json.gz').read_bytes()
@@ -486,7 +486,7 @@ def main():
             restored = restore_separate_unit(projected, document.read_bytes())
             require_current(text, data, restored)
             print('current source', json.dumps(measure(image, found, data)))
-    stored = json.loads(document.read_text())['records']
+    stored = json.loads(document.read_text(encoding="utf-8"))['records']
     print(json.dumps(measure(image, stored, bodies.read_bytes())))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
