@@ -34,15 +34,40 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 858 | 677,473 | 855 (855 raw-equal), 669,776 B |
+| A registered | 864 | 685,183 | 861 (861 raw-equal), 677,486 B |
 | B own-location | 14 | 137,934 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
-| C private callee | 1 | 1,710 | 0 |
+| C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **890** | **1,064,610** | **855** |
+| **Counted** | **895** | **1,070,610** | **861** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [CLI future destructor](../RE-012-i3927-cli-drop-glue/README.md)
+at 0x2a9ae10 moves the last C row into A. The [recount](cli-drop.log)
+adds 1,710 compared bytes without changing the denominator or resolving
+the 15 ownership disputes. With no C rows, verification stopped at
+`next()` while selecting a B caller for the negative control. The verifier
+now replays the former C classification in a temporary copy for those
+controls. It checks that the original caller rule holds before dropping
+the B caller or shifting the start. The measured rows stay unchanged.
+
+The [connection work cleanups](../RE-012-i3927-connection-work-drop/README.md)
+at 0x2aa59f0 and 0x2aa7750 add 2,412 bytes to A. The two connection
+polls each reach one specialization twice. The [checks](connection-work.log)
+leave both polls among 35 unmatched functions and retain 15 disputed
+registrations.
+
+The [suspended startup cleanups](../RE-012-i3927-suspended-startup/README.md)
+at 0x2aa1170 and 0x2c8d400 add 2,084 bytes to A. Each has two counted
+startup callers and a separate wrapper. The [inventory checks](suspended-startup.log)
+still leave 35 unmatched functions and 15 disputed registrations.
+
+The [boxed startup cleanup](../RE-012-i3927-nested-startup-drop/README.md)
+at 0x2c85400 adds 1,504 bytes to A. It has two counted callers and a third
+wrapper registered under consensus. The [new comparison](nested-startup.log)
+leaves 35 unmatched functions and all 15 disputed registrations open.
 
 The [outcome metadata lock](../RE-012-i3927-outcome-lock-placement/README.md)
 at 0x25034f0 moves from open to A. [Recounting](outcome-lock.log) adds
@@ -84,8 +109,7 @@ from B to A. These add 4,391 bytes of placed comparisons. No helper or
 independent link equivalence follows from those placements.
 
 Three registered functions have different rebuilt extents. The 31 B rows
-and the one private callee have no window. Together these 35 functions span
-394,834 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
+have no window. Together these 34 functions span 393,124 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
 remain in B. See [the replay](refresh.log) for binary and ownership checks.
 
 ## Earlier inventories
@@ -195,7 +219,7 @@ The earlier review is recorded in [offline.log](offline.log).
 - Not searched: node-runtime code inlined completely into another component's function, and node-runtime
   functions without a Location that are called from outside the set (shared helpers). Both would raise the count.
 - C admits generic instantiations over other components' types when only node-runtime calls them and they carry
-  no Location. The one current C row, `0x2a9ae10`, has a node-runtime lead in the owner table
+  no Location. The former C row, `0x2a9ae10`, has a node-runtime lead in the owner table
   because its only caller is `0x2ae1690`. This inference is provisional.
 - The registered set follows the registry at the revision in [refresh.log](refresh.log).
   Rerun `inventory.py --write` after owner moves.

@@ -1,0 +1,89 @@
+RE-001 #3906 node 115 Linux x86-64 offline
+Base 77e6132c5b100af89876d7e71e20c7141937b00e, tests at 41ba0f1e754, integrated 2c6e9222e13a505146a91d6c6e06c4d4ebcac4d4 plus this change
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU readelf (GNU Binutils) 2.47
+$ make doctor
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+$ make reproduce
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ readelf -rW artifacts/node/115/hl-node | grep -Ei "^0*64e(11e8|1248)"
+00000000064e11e8  0000002e00000006 R_X86_64_GLOB_DAT      0000000000000000 clock_nanosleep@GLIBC_2.17 + 0
+00000000064e1248  0000003000000006 R_X86_64_GLOB_DAT      0000000000000000 clock_gettime@GLIBC_2.17 + 0
+$ bash research/work-items/RE-001-i3906-foundation-client-monitor/build.sh
+    Finished `release` profile [optimized] target(s) in 17.22s
+    Finished `release` profile [optimized] target(s) in 9.54s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 287 target instructions
+bound {'monitor': {'fields': 185, 'first_difference': '0x11', 'node_size': 6334, 'object_size': 6351, 'pc': '0x1565f40', 'same_code': False, 'unwind_diff': ['range', 'lsda']}, 'start': {'fields': 105, 'first_difference': None, 'node_size': 2533, 'object_size': 2533, 'pc': '0x1565460', 'same_code': True, 'unwind_diff': []}, 'start_calls': [['0x52', 0], ['0x1015', 3], ['0x10b2', 2], ['0x1137', 1]]}
+wildcard {'monitor': {'fields': 183, 'first_difference': '0x11', 'node_size': 6334, 'object_size': 6351, 'pc': '0x1565f40', 'same_code': False, 'unwind_diff': ['range', 'lsda']}, 'start': {'fields': 105, 'first_difference': None, 'node_size': 2533, 'object_size': 2533, 'pc': '0x1565460', 'same_code': True, 'unwind_diff': []}, 'start_calls': [['0x52', 0], ['0x100a', 3], ['0x1102', 'bl']]}
+Fresh build directories both replayed against the extended clock extracts below.
+$ python3 -B research/work-items/RE-001-i3906-foundation-client-monitor/replay.py --objects <build directory>
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 336 target instructions
+bound {'monitor': {'fields': 185, 'first_difference': '0x11', 'node_size': 6334, 'object_size': 6351, 'pc': '0x1565f40', 'same_code': False, 'unwind_diff': ['range', 'lsda']}, 'start': {'fields': 105, 'first_difference': None, 'node_size': 2533, 'object_size': 2533, 'pc': '0x1565460', 'same_code': True, 'unwind_diff': []}, 'start_calls': [['0x52', 0], ['0x1015', 3], ['0x10b2', 2], ['0x1137', 1]]}
+wildcard {'monitor': {'fields': 183, 'first_difference': '0x11', 'node_size': 6334, 'object_size': 6351, 'pc': '0x1565f40', 'same_code': False, 'unwind_diff': ['range', 'lsda']}, 'start': {'fields': 105, 'first_difference': None, 'node_size': 2533, 'object_size': 2533, 'pc': '0x1565460', 'same_code': True, 'unwind_diff': []}, 'start_calls': [['0x52', 0], ['0x100a', 3], ['0x1102', 'bl']]}
+$ python3 -B research/work-items/RE-001-i3906-foundation-client-monitor/replay.py --objects <build directory>
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 336 target instructions
+bound {'monitor': {'fields': 185, 'first_difference': '0x11', 'node_size': 6334, 'object_size': 6351, 'pc': '0x1565f40', 'same_code': False, 'unwind_diff': ['range', 'lsda']}, 'start': {'fields': 105, 'first_difference': None, 'node_size': 2533, 'object_size': 2533, 'pc': '0x1565460', 'same_code': True, 'unwind_diff': []}, 'start_calls': [['0x52', 0], ['0x1015', 3], ['0x10b2', 2], ['0x1137', 1]]}
+wildcard {'monitor': {'fields': 183, 'first_difference': '0x11', 'node_size': 6334, 'object_size': 6351, 'pc': '0x1565f40', 'same_code': False, 'unwind_diff': ['range', 'lsda']}, 'start': {'fields': 105, 'first_difference': None, 'node_size': 2533, 'object_size': 2533, 'pc': '0x1565460', 'same_code': True, 'unwind_diff': []}, 'start_calls': [['0x52', 0], ['0x100a', 3], ['0x1102', 'bl']]}
+$ python3 -B research/work-items/RE-001-i3906-foundation-client-monitor/replay.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 336 target instructions
+bound {'monitor': {'fields': 185, 'first_difference': '0x11', 'node_size': 6334, 'object_size': 6351, 'pc': '0x1565f40', 'same_code': False, 'unwind_diff': ['range', 'lsda']}, 'start': {'fields': 105, 'first_difference': None, 'node_size': 2533, 'object_size': 2533, 'pc': '0x1565460', 'same_code': True, 'unwind_diff': []}, 'start_calls': [['0x52', 0], ['0x1015', 3], ['0x10b2', 2], ['0x1137', 1]]}
+wildcard {'monitor': {'fields': 183, 'first_difference': '0x11', 'node_size': 6334, 'object_size': 6351, 'pc': '0x1565f40', 'same_code': False, 'unwind_diff': ['range', 'lsda']}, 'start': {'fields': 105, 'first_difference': None, 'node_size': 2533, 'object_size': 2533, 'pc': '0x1565460', 'same_code': True, 'unwind_diff': []}, 'start_calls': [['0x52', 0], ['0x100a', 3], ['0x1102', 'bl']]}
+$ python3 -B -m unittest -v tests/test_foundation_client_monitor_115.py
+test_bad_object (tests.test_foundation_client_monitor_115.ClientMonitor.test_bad_object) ... ok
+test_compiler_control (tests.test_foundation_client_monitor_115.ClientMonitor.test_compiler_control) ... ok
+test_dispatch (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch) ... ok
+test_dispatch_controls (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.346s
+
+OK
+$ export CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --target-dir work/f28m/tests-rs -j4 --test client_monitor
+running 5 tests
+test only_age_restarts_advance_the_same_day_count ... ok
+test next_midnight_is_selected_independently_of_start ... ok
+test delay_expiry_precedes_minute_zero_and_is_strict ... ok
+test independent_hour_and_elapsed_reads ... ok
+test delay_uses_the_cap_on_large_clock_rollbacks ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --target-dir work/f28m/tests-rs -j4
+test client_monitor::tests::count_saturates_and_resets_before_increment ... ok
+305 passed 0 failed 0 ignored
+$ PYTHONPATH=tests:tools python3 -B -m unittest -v tests/test_foundation_{absorb_frames,critical_count,report_frames,reader_frames,padding_frames,alert_frames,map_unwind,slot_collect,binary_inventory,rmp_key_flow,map_reader_operands,map_visitors,parallel_frames,range_frames,insert_frames,vote_frames,vote_upload_placement,json_map_frames,margin_frames,critical_locks,crit_msg_lazy_init,crit_msg_trackers,critical_builder,i3906_dec24_crit_msg_payload,lazy_tables,lazy_thinlto,lock_shared_drop}_115.py tests/test_l1map_absorb_115.py tests/test_abci_history_split_off_115.py tests/test_l1map_address_inserts_115.py tests/test_vote_map_from_unique_115.py tests/test_node115_alt_vote_{maps,ordering}.py tests/test_node115_p06_l1map_readers_prealloc.py tests/test_critical_rules_reload_115.py tests/test_foundation_metric_frames_115.py tests/test_node_runtime_json_line_writer_115.py tests/test_node115_alt_line_writer_placements.py tests/test_line_writer_consumer_115.py tests/test_line_writer_owners_115.py tests/test_foundation_tracker_frames_115.py tests/test_foundation_smallmap_frames_115.py tests/test_foundation_small_map_{drop_bool_rows,drop_strides,role_labels}_115.py tests/test_foundation_smallmap_readers_115.py tests/test_foundation_next_back_115.py tests/test_foundation_monitor_frames_115.py tests/test_foundation_{worker_paths,production_periodic,i3906_dec25_production_watched}_115.py tests/test_foundation_client_monitor_115.py tests/test_foundation_run_client_115.py
+First run loaded the previous 287-instruction extract before target.tsv was extended.
+FAIL: test_dispatch (tests.test_foundation_client_monitor_115.ClientMonitor.test_dispatch)
+Ran 325 tests in 110.308s
+FAILED (failures=1)
+Rerun with the 336-instruction extract and updated reader together
+Ran 325 tests in 104.109s
+OK
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make verify test catalogue-check
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+Exit 2 at verify, remaining targets skipped. Initial baseline verification:
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1

@@ -172,3 +172,7 @@ mod publisher;
 mod publication;
 #[path = "nv_execution/ips.rs"]
 mod ips;
+#[path = "nv_execution/conversions.rs"]
+mod conversions;
+#[path = "nv_execution/nested.rs"]
+mod nested;

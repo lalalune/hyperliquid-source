@@ -1,6 +1,9 @@
 //! Rows interpreted from the node #115 instructions by
 //! research/work-items/RE-010-node115-set-bole-votes/verify.py.
 
+#[path = "support/bole_wire.rs"]
+mod bole_wire;
+use action_wire::user::nested::global::{BorrowLend, DdBtp, DdRl, DdT, GlobalVote};
 use std::collections::BTreeMap;
 use std::num::NonZeroU64;
 
@@ -98,33 +101,45 @@ fn vote<'a>(variant: &str, fields: &'a str) -> SetBole<'a> {
     let word = || f[0].parse().unwrap();
     let flag = || f[0] == "1";
     let period = |at: usize| optional(f[at]).map(|value| NonZeroU64::new(value).unwrap());
-    match variant {
-        "2" => SetBole::Enabled(flag()),
-        "5" => SetBole::BackstopLiquidatorTokenParams {
-            token: f[3].parse().unwrap(),
-            min_px: string(f[1]),
-            max_px: string(f[2]),
-            cap: optional(f[0]),
-        },
-        "6" => SetBole::BlockBorrow(flag()),
-        "7" => SetBole::RequireSupplyLiquidity(flag()),
-        "8" => SetBole::Flag6f0(flag()),
-        "9" => SetBole::Fraction6e8(string(fields).unwrap()),
-        "11" => SetBole::Flag7b8(flag()),
-        "12" => SetBole::Flag7b9(flag()),
-        "13" => SetBole::Amount790(word()),
-        "14" => SetBole::Amount798(word()),
-        "15" => SetBole::Amount788(word()),
-        "16" => SetBole::RateLimit(RateLimit {
-            account_maxima: [optional(f[0]), optional(f[1])],
-            global_maximum: optional(f[2]),
-            user_maximum: optional(f[3]),
-            account_second_period_ms: period(4),
-            global_period_ms: period(5),
-            user_period_ms: period(6),
+    let wire = match variant {
+        "2" => GlobalVote::DD_e(flag()),
+        "5" => GlobalVote::DD_btp(DdBtp {
+            t: f[3].parse().unwrap(),
+            p: string(f[1]),
+            upper_p: string(f[2]),
+            c: optional(f[0]),
         }),
-        "17" => SetBole::Amount7b0(word()),
+        "6" => GlobalVote::DD_P(flag()),
+        "7" => GlobalVote::DD_Ps(flag()),
+        "8" => GlobalVote::DD_mu(flag()),
+        "9" => GlobalVote::DD_f(string(fields).unwrap()),
+        "11" => GlobalVote::DD_dp(flag()),
+        "12" => GlobalVote::DD_du(flag()),
+        "13" => GlobalVote::DD_pmv(word()),
+        "14" => GlobalVote::DD_pma(word()),
+        "15" => GlobalVote::DD_pmu(word()),
+        "16" => GlobalVote::DD_rl(DdRl {
+            pmdl: optional(f[0]),
+            pmln: optional(f[1]),
+            pmbm: period(4),
+            ubgln: optional(f[2]),
+            ubglm: period(5),
+            ubuln: optional(f[3]),
+            ubulm: period(6),
+        }),
+        "17" => GlobalVote::DD_mbs(word()),
         other => panic!("unexpected variant {other}"),
+    };
+    let BoleVote::Set(vote) = bole_wire::project(&wire) else {
+        panic!("unexpected route")
+    };
+    vote
+}
+
+#[test]
+fn unrelated_votes_have_no_bole_effect() {
+    for vote in [GlobalVote::k(true), GlobalVote::b(9)] {
+        assert_eq!(BoleVote::from_global(&vote), None);
     }
 }
 
@@ -297,7 +312,9 @@ fn time_constants_match_the_target() {
     {
         let f: Vec<_> = line.split('\t').collect();
         let mut after = settings(false);
-        let vote = SetBole::TimeConstant(quoted(f[0]));
+        let BoleVote::Set(vote) = bole_wire::project(&GlobalVote::DD_b(quoted(f[0]))) else {
+            panic!("unexpected route")
+        };
         let result = vote.apply(&mut after, &spot, &mut reserves(), &mut BTreeMap::new());
         let stored = match after.time_constant {
             Some(value) if value == UNSET as f64 => "=".into(),
@@ -329,16 +346,24 @@ fn testnet_actions_match_the_target() {
     {
         let f: Vec<_> = line.split('\t').collect();
         let operations = [Borrow, Supply, Repay, Withdraw];
-        let action = TestnetAction {
-            user: [7; 20],
-            amount: quoted(f[2]),
-            token: f[1].parse().unwrap(),
-            operation: operations[f[3].parse::<usize>().unwrap()],
+        let wire = GlobalVote::DD_t(DdT {
+            u: [7; 20],
+            a: BorrowLend {
+                amount: quoted(f[2]),
+                token: f[1].parse().unwrap(),
+                operation: operations[f[3].parse::<usize>().unwrap()],
+            },
+        });
+        let BoleVote::Testnet(action) = bole_wire::project(&wire) else {
+            panic!("unexpected route")
         };
         let (result, call) = match action.call(f[0].parse().unwrap(), &spot) {
             Err(error) => (failure(&error), "-".into()),
             Ok(call) => {
-                assert_eq!((call.user, call.operation), (action.user, action.operation));
+                assert_eq!(
+                    (call.user, call.operation),
+                    ([7; 20], operations[f[3].parse::<usize>().unwrap()])
+                );
                 let amount = call.amount.map_or("-".into(), |amount| amount.to_string());
                 ("called".into(), format!("{amount}:{}:{}", call.token, f[3]))
             }

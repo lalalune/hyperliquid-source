@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-cli-drop-switch-603404",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "CLI cancellation switch for 0x2a9ae10",
+      "section": ".rodata",
+      "address": 6304772,
+      "size": 44,
+      "target_body_sha256": "6fc0384994b10fb40356419f8127068ab14ca68a6caac0b26cdf58e0e586a9cc",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-cli-drop-glue/tables.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 44,
+        "body_sha256": "6fc0384994b10fb40356419f8127068ab14ca68a6caac0b26cdf58e0e586a9cc"
+      },
+      "source_kind": "Rust 1.95.0 compiled case offsets placed relative to the dispatch table",
+      "boundary_basis": "Eleven local PC32 cells, states 3 through 13 and complete drop FDE decode",
+      "evidence": "research/work-items/RE-012-i3927-cli-drop-glue/records.json",
+      "relocations": null
+    }
+  ]
+}

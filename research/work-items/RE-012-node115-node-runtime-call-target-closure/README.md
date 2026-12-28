@@ -10,6 +10,36 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## CLI future destructor at 0x2a9ae10
+
+The [compiler comparison](../RE-012-i3927-cli-drop-glue/README.md)
+moves an already counted body from C to A. Its five direct helper targets
+each gain a compared caller. Both [decoders](cli-drop.log) still agree on
+8,648 sites in 895 functions. Four of the 2,363 targets lack windows.
+
+## Connection work at 0x2aa59f0 and 0x2aa7750
+
+The [two specializations](../RE-012-i3927-connection-work-drop/README.md)
+add 46 direct sites. Both [decoders](connection-work.log) agree on
+8,648 sites in 895 functions. Of 2,363 targets, 431 are counted,
+1,928 have other registrations and four lack windows (51,545 bytes).
+The four are 0x2e1b6b0, 0x55ea030, 0x5acfd40 and 0x5ad0110.
+
+## Suspended startup at 0x2aa1170 and 0x2c8d400
+
+The [two placements](../RE-012-i3927-suspended-startup/README.md)
+add 58 direct sites and no new destinations. The [two decoders](suspended-startup.log)
+agree on 8,602 sites in 893 functions. Of 2,363 targets, 429 are counted,
+1,928 have other registrations and six lack windows (53,957 bytes).
+
+## Boxed startup cleanup at 0x2c85400
+
+The [inlined join](../RE-012-i3927-nested-startup-drop/README.md)
+accounts for 14 more direct references to seven previously registered
+targets. The [two decoders](nested-startup.log) agree on 8,544 sites
+in 891 functions. Of 2,363 targets, 427 are counted, 1,928 have other
+registrations and eight lack windows (56,041 bytes).
+
 ## Outcome metadata cache lock at 0x25034f0
 
 Both callers now reach a [compared constructor](../RE-012-i3927-outcome-lock-placement/README.md).

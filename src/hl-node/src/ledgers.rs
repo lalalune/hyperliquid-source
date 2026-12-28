@@ -696,6 +696,9 @@ impl Ledgers {
             sections.push(order_builders);
             sections.push(spot_trades);
             sections.push(self.vaults.encode_relationships());
+            if let Some(state) = self.l1_to_evm.as_ref().filter(|s| !s.failed.is_empty()) {
+                sections.push(state.encode_failed());
+            }
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -979,6 +982,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.vaults.decode_relationships(input)?;
+        }
+        if !input.is_empty() {
+            out.l1_to_evm.as_mut().ok_or("failed transfers without EVM state")?.decode_failed(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

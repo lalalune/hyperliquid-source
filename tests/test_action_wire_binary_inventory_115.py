@@ -72,6 +72,20 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('research/work-items/RE-010-node115-action-wire-binary-inventory/README.md', row['evidence'])
         self.assertFalse(row['gates']['identity'])
 
+    def test_pretty_set_bole(self):
+        r, = [r for r in self.table if r['start'] == '0x46b68e0']
+        self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '2683', 'raw-equal'))
+        self.assertEqual(r['registered_id'], 'node115-i3912-set-bole-pretty-46b68e0')
+        self.assertIn('18 DD branches', r['evidence'])
+        self.assertIn('adl.w', r['evidence'])
+
+    def test_pretty_reference_oracle_change(self):
+        r, = [r for r in self.table if r['start'] == '0x46b4230']
+        self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '899', 'raw-equal'))
+        self.assertEqual(r['registered_id'], 'node115-i3912-oracle-pretty-46b4230')
+        self.assertIn('UnvalidatedReferenceOracleConfigChange', r['evidence'])
+        self.assertIn('0x28e1150', r['evidence'])
+
     def test_oracle_price_validator(self):
         r, = [r for r in self.table if r['start'] == '0x46c73f0']
         self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '2906', 'raw-equal'))
@@ -86,7 +100,12 @@ class ActionWireBinaryInventory(unittest.TestCase):
             '0x53c3830': '0x5397b50',
             '0x53c3c00': '0x538cd30',
         }
-        self.assertEqual([r['start'] for r in self.match], executors + list(validators) + ['0x46c83b0'])
+        settings = {
+            '0x46af290': ('TrailingStopSettings', 'mmm', '126'),
+            '0x46b79c0': ('TwapSettings', 'kkk', '124'),
+        }
+        self.assertEqual([r['start'] for r in self.match],
+                         executors + list(validators) + list(settings) + ['0x46c83b0'])
         gas, = [r for r in self.table if r['start'] == '0x46c6460']
         self.assertEqual((gas['window'], gas['registered_id']), ('raw-equal', 'node115-i3912-gas-auction-json-46c6460'))
         order, = [r for r in self.table if r['start'] == '0x2893980']
@@ -101,6 +120,10 @@ class ActionWireBinaryInventory(unittest.TestCase):
         for r in self.match:
             if r['start'] in executors:
                 self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
+            elif r['start'] in settings:
+                self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '805', 'none'))
+                for term in settings[r['start']]:
+                    self.assertIn(term, r['evidence'])
             elif r['start'] == '0x46c83b0':
                 self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '701', 'none'))
                 self.assertIn('UnvalidatedReferenceOracleConfigChange', r['evidence'])

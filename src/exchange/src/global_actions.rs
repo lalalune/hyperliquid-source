@@ -10,8 +10,9 @@ use crate::{
 };
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
 use action_wire::user::nested::global::{
-    FKey, FValue, GlobalVote, UpperBb, UpperUu, VoteF, VoteFff, VoteQqq,
+    FKey, FValue, GlobalVote, UpperBb, UpperUu, VoteF, VoteFff, VoteKkk, VoteQqq,
 };
+use dex_registry::sweep::{Outcome, Sweep, SweepState};
 use node115_assets::PerpAsset;
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
@@ -19,6 +20,8 @@ use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
 mod oracle_map;
 mod quote_flags;
 mod reference_oracle;
+mod usdc_contract;
+pub use usdc_contract::UsdcContractState;
 pub use reference_oracle::ReferenceOracleSettings;
 
 const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
@@ -132,6 +135,9 @@ impl OutcomeConstants {
 /// Outcome conversions and end-block fields have their own stores.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
+    /// TWAP (kkk, pool) and trailing stop (mmm, items) controls.
+    pub order_settings: SweepState,
+    pub usdc: UsdcContractState,
     pub outcome_constants: OutcomeConstants,
     /// ww updates the extra set of quote tokens at owner +0x3b8.
     pub ww: BTreeSet<u64>,
@@ -193,6 +199,10 @@ pub enum GlobalActionError {
         status: u16,
         detail: Option<u64>,
     },
+    /// Static message with status 0xee at result +8/+16.
+    Static(&'static str),
+    /// Missing first token at spot_meta.rs:119 would panic.
+    MissingTokenZero,
     /// The native unsigned division would fault. No return tag was observed.
     DivisionByZero,
     /// The main row lookup at 0x446b3f0 would fail its unwrap.
@@ -206,7 +216,8 @@ impl GlobalActionError {
         match self {
             Self::Vote(error) => error.status(),
             Self::Rejected { status, .. } => Some(*status),
-            Self::DivisionByZero | Self::MissingMain | Self::Unsupported => None,
+            Self::Static(_) => Some(0xee),
+            Self::MissingTokenZero | Self::DivisionByZero | Self::MissingMain | Self::Unsupported => None,
         }
     }
 }
@@ -278,6 +289,45 @@ fn seconds(text: &str) -> Result<f64, GlobalActionError> {
         Err(DispatchError::Rejected(status)) => Err(reject(status)),
         Err(other) => unreachable!("decimal_f64 returned {other:?}"),
     }
+}
+
+impl crate::end_block::EndBlockState {
+    /// BB(i) at 0x28d4578 consumes the ordered vote and updates Exchange +0x3780.
+    /// The return value counts saturating subtraction reports, as in end_block.
+    pub fn subtract_held(
+        &mut self,
+        rows: &[(Address, u64)],
+    ) -> Result<usize, GlobalActionError> {
+        subtract_held(&mut self.held, rows)
+    }
+}
+
+/// Apply a selected BB(i) to HyperEvm.put in either ledger representation.
+pub fn subtract_held(
+    balances: &mut std::collections::BTreeMap<Address, u64>,
+    rows: &[(Address, u64)],
+) -> Result<usize, GlobalActionError> {
+    let mut staged = std::collections::BTreeMap::new();
+    let mut previous = None;
+    for &(address, amount) in rows {
+        if amount >= LIMIT {
+            // 0x28d5929 stores the preceding amount. At the first row
+            // the register is unrelated to the amount and varies by build.
+            return Err(GlobalActionError::Rejected {
+                status: 0x154,
+                detail: previous,
+            });
+        }
+        staged.insert(address, amount);
+        previous = Some(amount);
+    }
+    let mut reports = 0;
+    for (address, amount) in staged {
+        let held = balances.entry(address).or_default();
+        reports += usize::from(*held < amount);
+        *held = held.saturating_sub(amount);
+    }
+    Ok(reports)
 }
 
 /// Where a node keeps what the bridge votes change.
@@ -423,6 +473,46 @@ impl Exchange {
             .map_err(|_| GlobalActionError::MissingMain)
     }
 
+    /// #3912. Apply a selected kkk or mmm vote. The t variant requires
+    /// the caller's DEX sweep, even if the flag was already clear.
+    /// Without a sweep handler this variant leaves the state untouched.
+    pub fn apply_order_setting(
+        &mut self,
+        action: &GlobalVote<'_>,
+        sweep: Option<&mut dyn FnMut(&mut Self, Sweep)>,
+    ) -> Result<(), GlobalActionError> {
+        let (tag, mode) = match action {
+            GlobalVote::kkk(mode) => (124, mode),
+            GlobalVote::mmm(mode) => (126, mode),
+            _ => return Err(GlobalActionError::Unsupported),
+        };
+        let (selector, value) = match mode {
+            VoteKkk::E => (0, 0),
+            VoteKkk::N => (1, 0),
+            VoteKkk::T if sweep.is_some() => (2, 0),
+            VoteKkk::T => return Err(GlobalActionError::Unsupported),
+            VoteKkk::M(value) => (3, *value),
+        };
+        // End the borrow of the controls before handing over the full state.
+        let mut requested = None;
+        let result = self.global_settings.order_settings.dispatch(
+            tag, selector, value, |kind, _| requested = Some(kind),
+        );
+        match result {
+            Some(Outcome::Rejected(word)) => Err(GlobalActionError::Rejected {
+                status: 0x154,
+                detail: Some(word),
+            }),
+            Some(Outcome::Applied) => {
+                if let Some(kind) = requested {
+                    sweep.expect("sweep checked before dispatch")(self, kind);
+                }
+                Ok(())
+            }
+            None => Err(GlobalActionError::Unsupported),
+        }
+    }
+
     /// Apply an already selected action at 0x28cd7a0. The spot metadata
     /// projection stores decimals only. Supply the name from the same row
     /// (+0x38/+0x40) on demand. ggg scans names from row zero for each
@@ -447,6 +537,25 @@ impl Exchange {
             return applied;
         }
         match *action {
+            // 0x28d455b clears both halves of the end-block comparison value.
+            V::BB(UpperBb::B) => self.end_state.high_water = [0; 4],
+            // A live comparison requires the two callbacks in release_held_usdc.
+            V::BB(UpperBb::D) => {
+                if self.needs_usdc_comparison() {
+                    return Err(GlobalActionError::Unsupported);
+                }
+            }
+            V::BB(UpperBb::I(ref rows)) => {
+                self.end_state.subtract_held(rows)?;
+            }
+            V::BB(UpperBb::LowerL(ref vote)) => {
+                return settings.usdc.apply(
+                    vote.a,
+                    self.spot_meta.tokens.len(),
+                    self.end_state.special_token,
+                    &mut node115_assets::NoopSpotCreditOverflowSink,
+                );
+            }
             V::F(VoteF(ref key, ref change)) => {
                 let slot = match key {
                     FKey::H => 1,
@@ -535,6 +644,7 @@ impl Exchange {
             V::UU(ref change) => settings.outcome_constants.apply(change)?,
             V::VV(v) => settings.upper_vv = v,
             V::jjj(v) => settings.tde = v,
+            V::kkk(_) | V::mmm(_) => return self.apply_order_setting(action, None),
             V::rrr(v) => settings.rrr = v,
             V::sss(v) => self.end_state.wrap_sends = v,
             V::A((who, present)) => membership(&mut self.outcome.affected, who, present),

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-nested-startup-switch-60afe0",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "Startup cleanup switch at 0x2c85400+0x19",
+      "section": ".rodata",
+      "address": 6336480,
+      "size": 24,
+      "target_body_sha256": "d866e98a590912489ad59bdf5505ffca7a73e3e7d233ff8c118fea40d9b7f1c5",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-nested-startup-drop/tables.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 24,
+        "body_sha256": "d866e98a590912489ad59bdf5505ffca7a73e3e7d233ff8c118fea40d9b7f1c5"
+      },
+      "source_kind": "Rust 1.95.0 compiled case offsets placed relative to the dispatch table",
+      "boundary_basis": "Six local PC32 cells, tag upper bound 5 and complete drop FDE decode",
+      "evidence": "research/work-items/RE-012-i3927-nested-startup-drop/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-nested-startup-switch-60aff8",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "Startup cleanup switch at 0x2c85400+0x6f",
+      "section": ".rodata",
+      "address": 6336504,
+      "size": 24,
+      "target_body_sha256": "4118ab81b5e5effc08f398bc48a290bf39a4794931143d74f57c7e48408afc51",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-nested-startup-drop/tables.bin",
+        "encoding": "binary",
+        "offset": 24,
+        "length": 24,
+        "body_sha256": "4118ab81b5e5effc08f398bc48a290bf39a4794931143d74f57c7e48408afc51"
+      },
+      "source_kind": "Rust 1.95.0 compiled case offsets placed relative to the dispatch table",
+      "boundary_basis": "Six local PC32 cells, tag upper bound 5 and complete drop FDE decode",
+      "evidence": "research/work-items/RE-012-i3927-nested-startup-drop/records.json",
+      "relocations": null
+    }
+  ]
+}

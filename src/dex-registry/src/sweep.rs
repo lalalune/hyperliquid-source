@@ -1,5 +1,7 @@
 //! Two nested dispatch tables in #115 FDE 0x28cd7a0. These tags are the
-//! in-memory words at +0 and +8. Wire names and units remain unresolved.
+//! in-memory words at +0 and +8. See RE-010-i3912-order-setting-votes-115 for
+//! the kkk (Pool) and mmm (Items) bindings.
+//! Value units remain unresolved.
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Sweep {
@@ -8,13 +10,13 @@ pub enum Sweep {
 }
 
 /// Only the fields touched directly by the dispatcher are projected here.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub struct Controls {
     pub flag: bool,
     pub value: u64,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub struct SweepState {
     /// Flag at +0xa71, value at +0xa60.
     pub items: Controls,
