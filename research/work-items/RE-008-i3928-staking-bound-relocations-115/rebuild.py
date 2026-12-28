@@ -102,10 +102,10 @@ class Node:
 
 
 def load(root):
-    main = json.loads((root / 'research/byte-windows.json').read_text())
+    main = json.loads((root / 'research/byte-windows.json').read_text(encoding="utf-8"))
     rows = {}
     for path in ['research/byte-windows.json'] + main['shards']:
-        for w in json.loads((root / path).read_text()).get('windows', []):
+        for w in json.loads((root / path).read_text(encoding="utf-8")).get('windows', []):
             if w['target'] == 'node115':
                 rows[w['start']] = w
     return rows
@@ -121,7 +121,7 @@ def original(row):
 def pointed(documents, root, ref):
     """(owner, value) of a path and pointer reference."""
     if ref['path'] not in documents:
-        documents[ref['path']] = json.loads((root / ref['path']).read_text())
+        documents[ref['path']] = json.loads((root / ref['path']).read_text(encoding="utf-8"))
     owner, value = None, documents[ref['path']]
     for key in ref['pointer']:
         owner, value = value, value[key]
@@ -276,10 +276,10 @@ def main():
     text = json.dumps(report, indent=1) + '\n'
     if a.write:
         (HERE / 'placed.bin').write_bytes(blob)
-        (HERE / 'comparison.json').write_text(text)
+        (HERE / 'comparison.json').write_text(text, encoding="utf-8")
     else:
         assert (HERE / 'placed.bin').read_bytes() == blob, 'placed.bin differs'
-        assert (HERE / 'comparison.json').read_text() == text, 'comparison.json differs'
+        assert (HERE / 'comparison.json').read_text(encoding="utf-8") == text, 'comparison.json differs'
     print(json.dumps({k: v for k, v in report.items() if k != 'records'}, indent=1))
 
 
