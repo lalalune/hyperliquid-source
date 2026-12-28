@@ -13,23 +13,23 @@ retry = src / "RE-009-node115-checkpoint-retries"
 shutil.copytree(gate, dst)
 for name, crate in [("cadence", "util"), ("limited_display", "store")]:
     shutil.copyfile(f"src/node115-base/src/{name}.rs", dst / f"{crate}/src/{name}.rs")
-(dst / "util/src/lib.rs").write_text((retry / "time.rs").read_text().replace(
-    '#[path = "../../../src/node115-base/src/cadence.rs"]\n', ''))
+(dst / "util/src/lib.rs").write_text((retry / "time.rs").read_text(encoding="utf-8").replace(
+    '#[path = "../../../src/node115-base/src/cadence.rs"]\n', ''), encoding="utf-8")
 with open(dst / "util/Cargo.toml", "a") as st:
-    st.write(next(x for x in (retry / "Cargo.toml").read_text().splitlines(True) if x.startswith("chrono = ")))
-(dst / "store/Cargo.toml").write_text((gate / "store/Cargo.toml").read_text().split("anyhow = ")[0]
-                                       + 'anyhow = "=1.0.86"\n')
+    st.write(next(x for x in (retry / "Cargo.toml").read_text(encoding="utf-8").splitlines(True) if x.startswith("chrono = ")))
+(dst / "store/Cargo.toml").write_text((gate / "store/Cargo.toml").read_text(encoding="utf-8").split("anyhow = ")[0]
+                                       + 'anyhow = "=1.0.86"\n', encoding="utf-8")
 # Preserve both pinned graphs. Use the registry anyhow and exact build dependencies of the retry program.
-pre, *crates = (retry / "Cargo.lock").read_text().split("[[package]]")
+pre, *crates = (retry / "Cargo.lock").read_text(encoding="utf-8").split("[[package]]")
 keep = [c for c in crates if not c.startswith('\nname = "checkpoint-retries"')]
-for c in (gate / "Cargo.lock").read_text().split("[[package]]")[1:]:
+for c in (gate / "Cargo.lock").read_text(encoding="utf-8").split("[[package]]")[1:]:
     name = c.split('"')[1]
     if name in ("gc", "store", "app", "util"):
         keep.append(c.rstrip() + ('\ndependencies = [\n "chrono",\n]' if name == "util" else '') + "\n\n")
-(dst / "Cargo.lock").write_text(pre + "".join("[[package]]"+c.rstrip()+"\n\n" for c in sorted(keep)).rstrip()+"\n")
+(dst / "Cargo.lock").write_text(pre + "".join("[[package]]"+c.rstrip()+"\n\n" for c in sorted(keep)).rstrip()+"\n", encoding="utf-8")
 
-old = (gate / "store/src/lib.rs").read_text()
-body = (retry / "main.rs").read_text()
+old = (gate / "store/src/lib.rs").read_text(encoding="utf-8")
+body = (retry / "main.rs").read_text(encoding="utf-8")
 out = """#![forbid(unsafe_code)]
 use std::{fs, hint::black_box, thread};
 use anyhow::Result;
@@ -61,7 +61,7 @@ pub fn remove_other(p: &String, n: u64) -> bool {
 """
 out += old[old.index("#[inline(never)]\npub fn cleanup"):].replace(
     'retry(&dir.as_str(), "remove_dir", 0)', 'remove(dir.as_str(), "remove_dir", None, true)')
-app = (gate / "app/src/main.rs").read_text()
+app = (gate / "app/src/main.rs").read_text(encoding="utf-8")
 app = app.replace("    store::cleanup", """    std::hint::black_box(store::copy_file as fn(&str, &str) -> _);
     store::cleanup""")
 
@@ -72,10 +72,10 @@ out = out.replace("use gc::{AwsName, STATIC_CONFIG};", "use gc::AwsName;").repla
     "STATIC_CONFIG.aws_name,", "gc::aws_name(),")
 # Use the linked metadata predicate and a second lazy argument cell from the established base model.
 base = src / "RE-009-i3910-storage-reference-fixes/harness/base/src"
-fu = (base / "fu.rs").read_text()
+fu = (base / "fu.rs").read_text(encoding="utf-8")
 fu = "use std::path::Path;\n" + fu[fu.index("#[inline(never)]"):fu.index("fn parent_dir")]
-mode = (base / "build_mode.rs").read_text().replace("pub static BUILD_MODE:", "pub(crate) static BUILD_MODE:")
-(dst / "store/src/build_mode.rs").write_text(mode)
+mode = (base / "build_mode.rs").read_text(encoding="utf-8").replace("pub static BUILD_MODE:", "pub(crate) static BUILD_MODE:")
+(dst / "store/src/build_mode.rs").write_text(mode, encoding="utf-8")
 out = out.replace("use util::{duration_from_seconds, is_file, is_dir};", """use util::duration_from_seconds;
 pub mod fu;
 mod build_mode;
@@ -129,6 +129,6 @@ pub fn keep_glue() {
 }
 """
     app = app.replace("    store::retain_errors();", "    store::fu::keep_glue();\n    store::retain_errors();")
-(dst / "store/src/lib.rs").write_text(out)
-(dst / "store/src/fu.rs").write_text(fu)
-(dst / "app/src/main.rs").write_text(app)
+(dst / "store/src/lib.rs").write_text(out, encoding="utf-8")
+(dst / "store/src/fu.rs").write_text(fu, encoding="utf-8")
+(dst / "app/src/main.rs").write_text(app, encoding="utf-8")
