@@ -46,7 +46,10 @@ def check(name, cond, detail=""):
 
 def normalize_objdump_label(text):
     """Ignore only the invoked filename, preserving format and instructions."""
-    return re.sub(r"(?m)^.+(?=: +file format )", "<binary>", text)
+    if type(text) is not str:
+        raise ValueError('normalize_objdump_label requires exact str text')
+    return re.sub(r"\A(\n*)[^\n]+(?=: +file format )", r"\1<binary>",
+                  text, count=1)
 
 
 def toff(va):
