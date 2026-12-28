@@ -34,6 +34,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -150,26 +175,26 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'line_count': {
-            'fn': hex(LINE_COUNT),
-            'direct_calls': [hex(v) for v in calls[LINE_COUNT]],
-            'reached_via': 'slot %s (R_X86_64_RELATIVE) from the stage 73 mapper at %s' % (hex(LINE_COUNT_SLOT), hex(0x595bb9c)),
+            'fn': _hex_strict(LINE_COUNT),
+            'direct_calls': [_hex_strict(v) for v in calls[LINE_COUNT]],
+            'reached_via': 'slot %s (R_X86_64_RELATIVE) from the stage 73 mapper at %s' % (_hex_strict(LINE_COUNT_SLOT), hex(0x595bb9c)),
             'lz4_suffix_test': hex(0x1500e71) + " cmp dword [rdi+rsi-4], 0x347a6c2e ('.lz4')",
             'lz4_path': 'Once on lazy cell %s (value word -> %s, state %s), then jmp %s: same command'
-                        % (hex(LAZY_CELL), hex(LAZY_INIT), hex(LAZY_CELL + 0x18), hex(0x1500e89)),
+                        % (_hex_strict(LAZY_CELL), _hex_strict(LAZY_INIT), _hex_strict(LAZY_CELL + 0x18), hex(0x1500e89)),
             'argv': ['wc (0x4659f2, 2)', '-l (0x4659f4, 2)', 'path (rdi, rsi)'],
-            'join': '%s joins argv with %s via %s' % (hex(JOIN), "0x468cca ' '", hex(0x150d100)),
+            'join': '%s joins argv with %s via %s' % (_hex_strict(JOIN), "0x468cca ' '", hex(0x150d100)),
             'join_direct_calls': len(calls[JOIN]),
             'runner': 'slot %s -> %s: "/bin/sh" (0x466adc, 7) "-c" (0x466ada, 2) + joined string; '
-                      'error "Shell::output() failed. cmd: ..." (0x442e16)' % (hex(SHELL_SLOT), hex(SHELL)),
+                      'error "Shell::output() failed. cmd: ..." (0x442e16)' % (_hex_strict(SHELL_SLOT), _hex_strict(SHELL)),
             'parse': 'base-10 loop (mov edi, 10 at 0x15011a8); empty output -> "file_n_lines empty wc output {}" (0x442df6)',
         },
         'startup_flag': {
             'test': hex(0x2b41d32) + ' cmp r12b, 1 on future byte +0x1 (0x2b41bae), else skip slot 0x64e7720',
-            'startup_direct_calls': [hex(v) for v in calls[STARTUP]],
+            'startup_direct_calls': [_hex_strict(v) for v in calls[STARTUP]],
             'future_source': '0x2af0660 state +0x0..+0x10 -> state +0x28 (0x2af07ef, 0x2af082f) -> rsp+0x5a0 '
                              '(0x2af087d) -> future +0x0 (0x2af09f0)',
             'state_source': 'poller 0x2aeaef0 rsp+0x320 -> state +0x1728 (0x2aec10d, 0x2aec116); call 0x2aec151',
-            'caller_direct_calls': [hex(v) for v in calls[STARTUP_CALLER]],
+            'caller_direct_calls': [_hex_strict(v) for v in calls[STARTUP_CALLER]],
         },
         'gates_changed': False,
     }
