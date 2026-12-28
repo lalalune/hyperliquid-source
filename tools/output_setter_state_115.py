@@ -22,6 +22,17 @@ at +0x7c0 of a new 0x4e38-byte allocation (the box) and returns it to
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -190,7 +201,7 @@ def bind(data):
         if read_va(data, va, len(text)) != text:
             raise ValueError(f'string at {va:#x} changed')
     rel = relative_relocations(data)
-    locs = {va: location(data, rel, va) for va in LOCATIONS}
+    locs = strict_dict_comp(((va), (location(data, rel, va))) for va in (LOCATIONS))
     if locs != LOCATIONS:
         raise ValueError('Location line or column changed')
     n = divisor(MAGIC, LIMIT)
@@ -213,7 +224,7 @@ def bind(data):
             'fields': {'+0x450': 'box', '+0x458': '{1, 1, box+0x28} block', '+0x460': hex(0xf6401a),
                        '+0x468': 'dword 0', '+0x46c': 'byte 0', '+0x46d': 'byte 0'},
             'check': '0x5a08720 reloads the box from +0x450 (0x5a08737) and tests box +0x28 %% %d == 0' % n,
-            'divisibility_samples': {str(k): v for k, v in samples.items()},
+            'divisibility_samples': strict_dict_comp(((str(k)), (v)) for k, v in (samples.items())),
         },
         'runner': {
             'builder': '0x567bd50',
