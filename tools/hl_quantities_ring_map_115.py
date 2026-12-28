@@ -368,6 +368,93 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x45:
+        # AVX512F/VL VPSLLVD (66 0F38
+        # 45 /r, EVEX.W=0) and
+        # VPSLLVQ (66 0F38 45 /r,
+        # EVEX.W=1), variable per-lane
+        # count form, unmasked
+        # EVEX.128, pp=66, m-mmmm=0F38.
+        # Dest xmm is ModRM reg
+        # (EVEX.R inverted; EVEX.R'
+        # must be 1, checked in the
+        # guard mask, so dest stays in
+        # xmm0-15), src xmm is
+        # EVEX.vvvv inverted (carried
+        # in cc; EVEX.V' must be 1 so
+        # src stays in xmm0-15), and
+        # the per-lane counts operand
+        # is ModRM r/m: xmm (EVEX.B
+        # inverted, EVEX.X must be 1
+        # for a register count or it
+        # is xmm16-31) or mem128
+        # (EVEX.X/B extend a SIB
+        # index/base, disp8 scaled by
+        # 16, objdump and native
+        # verified).  Only unmasked
+        # accepted: writemask aaa != 0
+        # (native-valid masked,
+        # unmodelled), L'L != 00
+        # (ymm/zmm native-valid, 11
+        # native #UD), R'=0/V'=0/X=0
+        # with register count
+        # (xmm16-31), z with aaa=0
+        # (#UD), EVEX.b (native #UD
+        # with a register operand;
+        # with memory it is the
+        # native-valid broadcast form,
+        # unmodelled), pp != 66 (#UD),
+        # m-mmmm != 0F38 (0F and 0F3A
+        # #UD), another opcode,
+        # legacy prefix or REX before
+        # EVEX (#UD), and the VEX form
+        # (native-valid, separate
+        # variant) are all rejected.
+        wide = window[pos + 1] & 0x80
+        vvvv = (~(window[pos + 1] >> 3)) & 0xF
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpsrlvd/vpsrlvq count xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpsrlvq" if wide else "vpsrlvd", ("x", reg | vex_r), operand, 16, cc=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1440,6 +1527,61 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpsrlvd", "vpsrlvq"):
+            # AVX512F/VL VPSLLVD (66
+            # 0F38 45 /r, EVEX.W=0) and
+            # VPSLLVQ (66 0F38 45 /r,
+            # EVEX.W=1), variable
+            # per-lane count form,
+            # EVEX.128 unmasked: dest
+            # row.a xmm gets each
+            # dword/qword lane of src
+            # xmm[row.cc] shifted right logically
+            # by the count in the
+            # corresponding lane of the
+            # counts operand row.b (xmm
+            # or mem128); counts are
+            # not masked to the lane
+            # width, a count at or
+            # above the width gives
+            # zero in that lane only
+            # (native: dword counts 32,
+            # 33, 37 and 2^32-1, qword
+            # counts 64, 65 and
+            # 2^64-1).  Src and counts
+            # are read before dest is
+            # written, so dest may
+            # alias either.  Native-
+            # verified incl. per-lane
+            # counts 0, 1, 5, 31/63 and
+            # at/above width, mem128
+            # counts, disp8 scaling by
+            # 16, SIB index, high
+            # registers, aliasing, and
+            # #UD for EVEX.b register,
+            # z with aaa=0, L'L=11,
+            # wrong pp, m-mmmm 0F/0F3A,
+            # opcodes 44/48 and legacy
+            # prefix or REX before
+            # EVEX; aaa != 0, L'L=01/10,
+            # EVEX.b broadcast memory,
+            # xmm16-31 forms and the
+            # VEX form execute natively
+            # as separate variants and
+            # are rejected at decode.
+            src = self.xmm[row.cc]
+            if row.b[0] == "x":
+                counts = self.xmm[row.b[1]]
+            else:
+                counts = self.get(row.b, 16)
+            bits = 32 if op == "vpsrlvd" else 64
+            mask = (1 << bits) - 1
+            result = 0
+            for lane in range(128 // bits):
+                count = (counts >> (bits * lane)) & mask
+                if count < bits:
+                    result |= (((src >> (bits * lane)) & mask) >> count) << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
