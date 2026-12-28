@@ -98,6 +98,8 @@ def read_variants(path=VARIANTS):
 
 
 def target_for_index(image, table_base, index):
+    if type(table_base) is not int or type(index) is not int or index < 0:
+        raise ValueError('target_for_index requires an exact non-negative index')
     entry = table_base + index * 4
     displacement = struct.unpack("<i", image.read(entry, 4))[0]
     return entry, table_base + displacement
