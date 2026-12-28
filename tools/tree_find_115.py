@@ -168,6 +168,11 @@ class Tree:
             raise ValueError("node id must not be the header itself")
         if type(node) is not Node:
             raise ValueError("node must be an exact Node")
+        # A registered id already names a node: overwriting it
+        # fabricated hits for the replacement key and hid the
+        # originally registered one.
+        if node_id in self.nodes:
+            raise ValueError("node id is already registered")
         self.nodes[node_id] = node
 
 
