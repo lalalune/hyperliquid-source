@@ -155,7 +155,7 @@ def model(byte):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--target', default=TARGET, type=Path)
     args = parser.parse_args()
