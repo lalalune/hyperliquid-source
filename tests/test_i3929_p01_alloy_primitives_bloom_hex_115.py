@@ -12,6 +12,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class P01AlloyPrimitivesBloomHex115Test(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'addresses.txt', 'build.sh', 'extract.py', 'link.py', 'objects.bin', 'objects.json', 'offline.log', 'records.json', 'src/lib.rs', 'src/main.rs', 'target.py', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
