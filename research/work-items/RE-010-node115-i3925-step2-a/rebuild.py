@@ -57,9 +57,9 @@ def prepare(d, expression):
                   'a2366a83658cd1f5b727615dcf1847e5768205b4bdc540db5491ec956d34aace',
                   'wrong pre-projection Rust')
     main = d / 'main.rs'
-    text = main.read_text()
+    text = main.read_text(encoding="utf-8")
     check(text.count('z.as_str().to_owned()') == 1, 'name expression')
-    main.write_text(text.replace('z.as_str().to_owned()', expression))
+    main.write_text(text.replace('z.as_str().to_owned()', expression), encoding="utf-8")
     return {f.name: sha(f.read_bytes()) for f in sorted(d.glob('*.rs'))}
 
 
@@ -126,11 +126,11 @@ def location(d, fields):
 
 
 def tests(d, cmd):
-    text = (d / 'main.rs').read_text()
+    text = (d / 'main.rs').read_text(encoding="utf-8")
     begin = text.index('Exchange {', text.index('fn main()'))
     end = text.index(';', text.index('links: 0', begin))
     body = text + '\nfn fresh() -> Exchange {\n    ' + text[begin:end] + '\n}\nmod cases;\n'
-    (d / 'tests.rs').write_text(body)
+    (d / 'tests.rs').write_text(body, encoding="utf-8")
     subprocess.run(cmd + ['--test', 'tests.rs'], cwd=d, check=True)
     subprocess.run(['./tests', 'cases::', '--test-threads=1'], cwd=d, check=True)
     # Misroute the write to the effective user after successful admission.
@@ -138,7 +138,7 @@ def tests(d, cmd):
     mutant = body[:start] + body[start:].replace(
         'let sender = *user;', 'let sender = ex.alias_table.get(user).copied().unwrap_or(*user);', 1)
     check(mutant != body, 'sender control')
-    (d / 'mutant.rs').write_text(mutant)
+    (d / 'mutant.rs').write_text(mutant, encoding="utf-8")
     subprocess.run(cmd + ['--test', 'mutant.rs'], cwd=d, check=True)
     case = 'cases::distinct_sender_and_effective_user'
     result = subprocess.run(['./mutant', '--exact', case, '--test-threads=1'],
