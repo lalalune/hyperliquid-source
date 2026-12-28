@@ -75,7 +75,7 @@ def corpus(image):
 
 def verify():
  import hashlib,json
- image=Image();record=json.loads((PACKET/'FREEZE.json').read_text())
+ image=Image();record=json.loads((PACKET/'FREEZE.json').read_text(encoding="utf-8"))
  if hashlib.sha256(image.data).hexdigest()!=SHA or record['target_sha256']!=SHA:raise ValueError('node115 identity mismatch')
  inputs,expected,seen=corpus(image)
  if hashlib.sha256(inputs).hexdigest()!=record['input_sha256'] or hashlib.sha256(expected).hexdigest()!=record['expected_sha256'] or sorted(seen)!=record['visited_addresses']:raise ValueError('frozen corpus changed')
