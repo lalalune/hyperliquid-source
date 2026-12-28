@@ -22,11 +22,11 @@ def transfers(raw,start):
             out.append([hex(i.address),i.mnemonic,hex(dest) if dest is not None else i.op_str])
     return out,ins
 if '--record' not in sys.argv:
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
-inputs=json.loads((P/'inputs.json').read_text())
+inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
 assert sha((P/'estimator.rs').read_bytes())==inputs['reused_estimator']['sha256']
-r=json.loads((P/'target.json').read_text())
+r=json.loads((P/'target.json').read_text(encoding="utf-8"))
 data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==r['target_sha256']
 e=ELFFile(io.BytesIO(data))
 def read(va,n):
@@ -88,10 +88,10 @@ with tempfile.TemporaryDirectory(prefix='flush-decision-',dir=work) as tmp:
     body,reloc=objects[0];src_edges,source_ins=transfers(body,0)
     # Compiled behavioral mutants must fail the unchanged boundary suite.
     mutations=[('b.buffer_len == 0','b.buffer_len == 1'),('current >= p.target','current > p.target'),('p.deviation == 0','p.deviation == 1'),('current > p.deviation','current >= p.deviation'),('next > p.target','next >= p.target'),('wrapping_add(5)','wrapping_add(4)'),('else { b.annex }','else { 1 }'),('b.utilization > 0.0','b.utilization >= 0.0')]
-    original=(P/'recovered.rs').read_text()
+    original=(P/'recovered.rs').read_text(encoding="utf-8")
     for i,(old,new) in enumerate(mutations):
         assert old in original
-        (w/'estimator.rs').write_bytes((P/'estimator.rs').read_bytes());(w/'recovered.rs').write_text(original.replace(old,new));(w/'checks.rs').write_text((P/'checks.rs').read_text())
+        (w/'estimator.rs').write_bytes((P/'estimator.rs').read_bytes());(w/'recovered.rs').write_text(original.replace(old,new), encoding="utf-8");(w/'checks.rs').write_text((P/'checks.rs').read_text(encoding="utf-8"), encoding="utf-8")
         command(['rustc','+1.95.0','--edition=2024','--test',str(w/'checks.rs'),'-C','opt-level=3','-o',str(w/'mutant')])
         run=subprocess.run([str(w/'mutant')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         assert run.returncode!=0, f'mutant {i} survived'
@@ -99,8 +99,8 @@ with tempfile.TemporaryDirectory(prefix='flush-decision-',dir=work) as tmp:
     report={'target_sha256':r['target_sha256'],'rustc':command(['rustc','+1.95.0','--version']).strip(),'source_sha256':sha((P/'recovered.rs').read_bytes()),'target_extent':len(target),'source_extent':len(body),'source_body_sha256':sha(body),'raw_equal':body==target,'comparison':'raw-equal' if body==target else 'unmatched','masks':[],'two_build_bodies_equal':True,'target_control_transfers':edges,'source_control_transfers':src_edges,'source_relocations':reloc,'target_dynamic_relocations_in_body':target_relocations,'tests_per_mode':6,'cartesian_cases_per_mode':6720,'compiled_mutants_rejected':len(mutations),'target_byte_corruptions_rejected':len(target)}
     output=json.dumps(report,indent=2)+'\n'
     if '--record' in sys.argv:
-        (P/'comparison.json').write_text(output)
-        (P/'source.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in source_ins)+'\n')
-        (P/'target.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n')
-    else:assert (P/'comparison.json').read_text()==output
+        (P/'comparison.json').write_text(output, encoding="utf-8")
+        (P/'source.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in source_ins)+'\n', encoding="utf-8")
+        (P/'target.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n', encoding="utf-8")
+    else:assert (P/'comparison.json').read_text(encoding="utf-8")==output
     print(output)
