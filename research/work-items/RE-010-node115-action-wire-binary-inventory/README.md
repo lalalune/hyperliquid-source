@@ -9,6 +9,21 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Buffered sub-deployer and vote inputs, #3912
+
+[The eighteen typed readers](../RE-010-i3912-nested-action-readers-115/)
+resolve earlier holds on ten SetSubDeployerInput, three
+VoteGlobalVaultModification and five GossipPriorityGasAuctionChange
+readers. The [owner decisions](../RE-001-node115-ownership-rules/answers.tsv)
+agree on R1 probable for each. With the holds removed, the type rule
+identifies all eighteen from #115. The placed records add 63,423 bytes.
+The registry preserves the normalized candidates. The owner ledger also
+records the four earlier moves from the JSON dispatch comparison below.
+
+The inventory counts 5,937 functions, 5,928 placed matches, nine missing
+(140,206 bytes), and 292 undecided outside that count, including 43
+without a window. No change to acceptance gates.
+
 ## Global vote JSON dispatch, #3912
 
 [Two dispatchers and their settings readers](../RE-010-i3912-vote-json-dispatch-115/)
