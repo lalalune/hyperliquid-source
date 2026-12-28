@@ -80,6 +80,17 @@ then it reads the same packet's result fat pointer at +0x20 /
 std/src/thread/lifecycle.rs (247:14 and 251:14, cells 0x6400550
 and 0x6400568, immediately after the vtable table).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -409,7 +420,7 @@ def slot_records(data, rel):
 
 def body_map(data):
     _, rows, _ = fde_extents(data)
-    return {f['start']: f for f in rows}
+    return strict_dict_comp(((f['start']), (f)) for f in (rows))
 
 
 def bodies(data, fdes):
