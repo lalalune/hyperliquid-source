@@ -179,7 +179,7 @@ def main():
         println!("{:?}", offset::select_row(*words));
     }
 }
-''')
+''', encoding="utf-8")
         rust = ['rustc', '+1.95.0', '--edition=2021', '-O']
         subprocess.run(rust + ['--crate-name=offset', '--crate-type=rlib',
                               'src/node115-bounded-offset/lib.rs', '-o', lib], check=True)
