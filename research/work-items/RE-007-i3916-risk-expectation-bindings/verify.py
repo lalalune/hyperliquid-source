@@ -140,7 +140,7 @@ def main():
     require(rust == 'rustc 1.95.0 (59807616e 2026-04-14)', 'compiler identity')
     print(HERE.name, SHA, rust, 'Python', sys.version.split()[0], 'pyelftools', elftools.__version__)
     target = Target()
-    pins = json.loads((HERE / 'pins.json').read_text())
+    pins = json.loads((HERE / 'pins.json').read_text(encoding="utf-8"))
     source, edges = build()
     require((source, edges) == build(), 'two clean builds differ')
     print('unplaced compiler body:', source.hex())
