@@ -240,7 +240,7 @@ def demangle(names):
 
 
 def run(only=()):
-    harnesses = [json.loads(p.read_text()) for p in sorted((HERE / 'harnesses').glob('*/HARNESS.json'))]
+    harnesses = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((HERE / 'harnesses').glob('*/HARNESS.json'))]
     if only:
         harnesses = [h for h in harnesses if h['name'] in only]
     node_data = (ROOT / V.TARGET).read_bytes()
@@ -249,10 +249,10 @@ def run(only=()):
     sysroot = Path(subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], capture_output=True,
                                   text=True, check=True).stdout.strip()) / 'lib/rustlib/x86_64-unknown-linux-gnu/lib'
     locs = R.locations(node_data, node)
-    reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     intervals = sorted((w['start'], w['end']) for w in reg['windows']
                        if w['target'] == 'node115' and not w['id'].startswith(PREFIX))
-    sib = json.loads((BASE / 'sibling-claims.json').read_text())
+    sib = json.loads((BASE / 'sibling-claims.json').read_text(encoding="utf-8"))
     intervals = sorted(intervals + [(w['start'], w['end']) for w in sib['windows'] if w['target'] == 'node115'])
     starts = [a for a, _ in intervals]
 
@@ -496,7 +496,7 @@ def main():
         raise SystemExit(__doc__.rsplit('Usage', 1)[1].strip())
     out, blob = run(only)
     if check:
-        saved = json.loads((HERE / 'census.json').read_text())
+        saved = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
         if json.loads(json.dumps(out)) != saved or (HERE / 'bodies.bin').read_bytes() != blob:
             raise SystemExit('census differs from a fresh match')
         print('census reproduced')
@@ -505,7 +505,7 @@ def main():
         print(json.dumps(out['summary'], indent=1))
         return
     (HERE / 'bodies.bin').write_bytes(blob)
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(out['summary'], indent=1))
 
 
