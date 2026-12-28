@@ -46,6 +46,23 @@ class RegistryLoss(unittest.TestCase):
         sup, real = rl.superseded(["old-x", "gone"], [{"old-x": a, "gone": c}], {"new-x": b})
         self.assertEqual((sup, real), (["old-x"], ["gone"]))
 
+    def test_incomplete_extent_is_a_real_loss_not_superseded(self):
+        # Rows need not carry an extent; an extent-less, partial,
+        # bool-bounded or empty span must not match an equally
+        # incomplete merged row and hide the loss.
+        incomplete = [
+            {"id": "lost"},
+            {"id": "lost", "target": "node115", "start": 16},
+            {"id": "lost", "target": "node115", "start": True, "end": 32},
+            {"id": "lost", "target": "node115", "start": 16, "end": 16},
+        ]
+        for lost in incomplete:
+            merged = {**lost, "id": "other"}
+            if lost.get("start") is True:
+                merged = {"id": "other", "target": "node115", "start": 1, "end": 32}
+            sup, real = rl.superseded(["lost"], [{"lost": lost}], {"other": merged})
+            self.assertEqual((sup, real), ([], ["lost"]), lost)
+
     def test_data_windows_are_merge_guarded_with_normalized_extents(self):
         top = {"windows": [{"id": "code", "target": "node115", "start": 1, "end": 2}],
                "shards": ["shard.json"]}
