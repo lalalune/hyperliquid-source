@@ -39,6 +39,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -242,29 +267,29 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'cell': {
-            'cell': hex(CELL),
-            'initializer': hex(INIT) + ' (R_X86_64_RELATIVE value word; no direct calls)',
+            'cell': _hex_strict(CELL),
+            'initializer': _hex_strict(INIT) + ' (R_X86_64_RELATIVE value word; no direct calls)',
             'state_dword_at_rest': '+0x270 = %d' % state,
             'layout': '+0x0 lock byte; +0x8..+0x268 observer; +0x268 N (initial 1)',
             'observer_ctor': 'slot %s -> %s, name %r, a = %r, selector 0' % (
-                hex(CTOR_SLOT), hex(CTOR), NAME[1].decode(), a_value),
+                _hex_strict(CTOR_SLOT), _hex_strict(CTOR), NAME[1].decode(), a_value),
             'after_ctor': 'observer +0x0 = 1, +0x8 = 2.0, +0x1f8 = 6000',
         },
         'users': {
-            'cell_slot': hex(CELL_SLOT) + ' (the only relocation into the cell)',
-            'cell_slot_loads': [hex(v) for v in cell_loads],
-            'functions': [hex(v) for v in load_frames],
-            'wrapper_calls': [hex(v) for v in wrapper_calls],
+            'cell_slot': _hex_strict(CELL_SLOT) + ' (the only relocation into the cell)',
+            'cell_slot_loads': [_hex_strict(v) for v in cell_loads],
+            'functions': [_hex_strict(v) for v in load_frames],
+            'wrapper_calls': [_hex_strict(v) for v in wrapper_calls],
             'value': 'f64 from 0x5c842e0 (edi = 1) then 0x5c84210 at 0x2e3fc63 / 0x2e3fca2',
             'wrapper_result': 'unused: 0x2e3fd51 tests bpl after the call',
         },
         'wrapper': {
-            'fn': hex(WRAPPER),
-            'stride': 'k = 1 if N < 2000 else N / 2000 (magic %s)' % hex(MAGIC),
+            'fn': _hex_strict(WRAPPER),
+            'stride': 'k = 1 if N < 2000 else N / 2000 (magic %s)' % _hex_strict(MAGIC),
             'stride_samples': model,
-            'sample': 'slot %s -> %s: thread-local random value %% k == 0' % (hex(SAMPLE_SLOT), hex(SAMPLE)),
+            'sample': 'slot %s -> %s: thread-local random value %% k == 0' % (_hex_strict(SAMPLE_SLOT), _hex_strict(SAMPLE)),
             'record': 'lock byte cmpxchg 0 -> 1; slot %s -> %s (observer, value, count = k)'
-                      % (hex(RECORD_SLOT), hex(RECORD)),
+                      % (_hex_strict(RECORD_SLOT), _hex_strict(RECORD)),
             'rollover': 'if observer +0x10 == 1: clear it; N = observer +0x18; '
                         'N >= 2001 && calls < 200, or calls > 20000, only moves the store after the unlock',
         },
