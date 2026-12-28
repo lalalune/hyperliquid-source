@@ -2,6 +2,17 @@
 
 Extracted from the historical research module; no retired-target entry point.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 
 
@@ -597,7 +608,7 @@ class Machine:
             return
         self.zf = False
         self.cf = self.of = self.sf = self.pf = None
-        self.wr(ops[0], src.bit_length() - 1)
+        self.wr(ops[0], strict_bit_length((src)) - 1)
 
     def i_mul(self, ops):
         size = self.size(ops[0])
