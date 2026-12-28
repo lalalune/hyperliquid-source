@@ -207,14 +207,35 @@ def blobs(rev):
     return res
 
 
+def _extent(window):
+    """The exact (target, start, end) extent of a window, or None.
+
+    Only a complete extent can supersede a lost id: rows are not
+    required to carry one (add() validates the id, and address/size
+    for data windows, but not target/start/end), so an extent-less or
+    partial row spelled (None, None, None) / (target, start, None)
+    and matched any equally incomplete merged row, reporting a real
+    loss as superseded. Bool/float bounds and empty or reversed
+    spans are not extents either -- True == 1 would let a bool start
+    match the integer extent it does not spell.
+    """
+    target, start, end = window.get("target"), window.get("start"), window.get("end")
+    if (type(target) is str and target
+            and type(start) is int and type(end) is int
+            and 0 <= start < end):
+        return (target, start, end)
+    return None
+
+
 def superseded(lost, parents, merged):
     """Split lost ids into those whose exact extent the merge holds under another id (a
     duplicate-extent resolution, one candidate per interval) and the rest (real losses)."""
-    held = {(w.get("target"), w.get("start"), w.get("end")) for w in merged.values()}
+    held = {extent for w in merged.values() if (extent := _extent(w)) is not None}
     sup, real = [], []
     for wid in lost:
         w = next(p[wid] for p in parents if wid in p)
-        (sup if (w.get("target"), w.get("start"), w.get("end")) in held else real).append(wid)
+        extent = _extent(w)
+        (sup if extent is not None and extent in held else real).append(wid)
     return sup, real
 
 
