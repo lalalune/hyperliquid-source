@@ -68,6 +68,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+import re
 
 
 def _require_fields(*names):
@@ -758,8 +759,8 @@ def _engine_calls(data, secs):
     dis = _disasm(data, secs, START, END)
     counts = [
         ("status ctor 0x61cf670 x1",
-         dis.count("call   61cf670") == 1,
-         dis.count("call   61cf670")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 61cf670(?![0-9a-fA-F])", dis)) == 1,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 61cf670(?![0-9a-fA-F])", dis))),
         ("virtual call *0xa8(%rax) x1 (IsInsertConcurrentlySupported)",
          dis.count("call   *0xa8(%rax)") == 1,
          dis.count("call   *0xa8(%rax)")),
@@ -767,11 +768,11 @@ def _engine_calls(data, secs):
          dis.count("<__stack_chk_fail@plt>") == 1,
          dis.count("<__stack_chk_fail@plt>")),
         ("endbr64 x1",
-         dis.count("endbr64") == 1, dis.count("endbr64")),
+         len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis)) == 1, len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis))),
         ("canary refs %fs:0x28 x2 (store + epilogue check)",
-         dis.count("%fs:0x28") == 2, dis.count("%fs:0x28")),
+         len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis)) == 2, len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis))),
         ("msg2 lea 0x4376fd x2 (one per error path)",
-         dis.count("# 4376fd") == 2, dis.count("# 4376fd")),
+         len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4376fd(?![0-9a-fA-F])", dis)) == 2, len(re.findall(r"(?<![A-Za-z0-9_])\#\ 4376fd(?![0-9a-fA-F])", dis))),
         ("total call lines 3",
          sum(1 for l in dis.splitlines() if "\tcall" in l) == 3,
          sum(1 for l in dis.splitlines() if "\tcall" in l)),
