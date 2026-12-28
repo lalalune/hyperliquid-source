@@ -437,7 +437,8 @@ class NameCache:
         for _addr, frag, off in NAMES["u64ts"]["fragments"]:
             out[off:off + len(frag)] = frag
         self.value = bytes(out)
-        assert self.value == NAMES["u64ts"]["name"].encode()
+        if not (self.value == NAMES["u64ts"]["name"].encode()):
+            raise AssertionError
         self.atexit = True
         self.guard = 1
         self.builds += 1
@@ -537,7 +538,8 @@ def build_literal_name(family):
         out[off:off + len(frag)] = frag
     if "tail_byte" in spec:
         out[spec["tail_off"]] = spec["tail_byte"]
-    assert bytes(out).decode() == spec["name"], family
+    if not (bytes(out).decode() == spec["name"]):
+        raise AssertionError(family)
     return bytes(out)
 
 
@@ -739,7 +741,8 @@ def generate_cases(seed=115):
     rng.shuffle(cases)
     for i, c in enumerate(cases):
         c["id"] = f"case-{i:04d}"
-    assert len(cases) == 2400
+    if not (len(cases) == 2400):
+        raise AssertionError
     return cases
 
 
@@ -835,102 +838,141 @@ def replay_case(case):
         status = create_from_string(config, value, result, cache, once,
                                      parse)
         if kind == "dispatch-bytewise":
-            assert status.is_ok() and result[0] is not None
-            assert "BytewiseComparator@0x61be810" in result[0]
+            if not (status.is_ok() and result[0] is not None):
+                raise AssertionError
+            if not ("BytewiseComparator@0x61be810" in result[0]):
+                raise AssertionError
             return [("dispatch", "bytewise")], "bytewise-factory-ok"
         if kind == "dispatch-reverse":
-            assert status.is_ok() and result[0] is not None
-            assert "ReverseBytewiseComparator@0x61be8f0" in result[0]
+            if not (status.is_ok() and result[0] is not None):
+                raise AssertionError
+            if not ("ReverseBytewiseComparator@0x61be8f0" in result[0]):
+                raise AssertionError
             return [("dispatch", "reverse")], "reverse-factory-ok"
         if kind == "dispatch-u64ts":
-            assert status.is_ok() and result[0] is not None
-            assert "BytewiseComparatorWithU64Ts@0x61be9d0" in result[0]
+            if not (status.is_ok() and result[0] is not None):
+                raise AssertionError
+            if not ("BytewiseComparatorWithU64Ts@0x61be9d0" in result[0]):
+                raise AssertionError
             return [("dispatch", "u64ts")], "u64ts-factory-ok"
         if kind == "dispatch-empty-value":
-            assert status.is_ok() and result[0] is None
+            if not (status.is_ok() and result[0] is None):
+                raise AssertionError
             return [("dispatch", "empty")], "nullptr-ok"
         if kind == "dispatch-empty-id":
-            assert not status.is_ok()
-            assert status.code == STATUS_NOT_SUPPORTED
-            assert status.state == ERROR_MSG
+            if not (not status.is_ok()):
+                raise AssertionError
+            if not (status.code == STATUS_NOT_SUPPORTED):
+                raise AssertionError
+            if not (status.state == ERROR_MSG):
+                raise AssertionError
             return [("dispatch", "empty-id")], \
                 "not-supported-cannot-reset-object"
         if kind == "dispatch-registry-hit":
-            assert status.is_ok() and result[0] is not None
-            assert registry.configure_calls, "configure called"
+            if not (status.is_ok() and result[0] is not None):
+                raise AssertionError
+            if not (registry.configure_calls):
+                raise AssertionError("configure called")
             return [("dispatch", "registry-hit")], \
                 "registry-create-configure-ok"
         if kind == "dispatch-registry-miss-swallow":
-            assert status.is_ok() and result[0] is None
+            if not (status.is_ok() and result[0] is None):
+                raise AssertionError
             return [("dispatch", "miss-swallow")], \
                 "not-supported-swallowed-ok"
         if kind == "dispatch-registry-miss-propagate":
-            assert not status.is_ok()
-            assert status.code == STATUS_NOT_SUPPORTED
+            if not (not status.is_ok()):
+                raise AssertionError
+            if not (status.code == STATUS_NOT_SUPPORTED):
+                raise AssertionError
             return [("dispatch", "miss-propagate")], \
                 "not-supported-propagated"
         raise ValueError(kind)
     if kind == "frag-bytewise":
         name = build_literal_name("bytewise")
-        assert name == b"leveldb.BytewiseComparator"
+        if not (name == b"leveldb.BytewiseComparator"):
+            raise AssertionError
         return [("frag", "bytewise")], "leveldb.BytewiseComparator"
     if kind == "frag-reverse":
         name = build_literal_name("reverse")
-        assert name == b"rocksdb.ReverseBytewiseComparator"
+        if not (name == b"rocksdb.ReverseBytewiseComparator"):
+            raise AssertionError
         return [("frag", "reverse")], "rocksdb.ReverseBytewiseComparator"
     if kind == "u64ts-compare":
         cache = NameCache(pre_built=True)
         cached = cache.u64ts_name()
-        assert match_name("u64ts", cached)
-        assert not match_name("u64ts", b"leveldb.BytewiseComparator")
-        assert not match_name("u64ts", b"leveldb.BytewiseComparator.u64tX")
-        assert match_name("u64ts", b"") is False
+        if not (match_name("u64ts", cached)):
+            raise AssertionError
+        if not (not match_name("u64ts", b"leveldb.BytewiseComparator")):
+            raise AssertionError
+        if not (not match_name("u64ts", b"leveldb.BytewiseComparator.u64tX")):
+            raise AssertionError
+        if not (match_name("u64ts", b"") is False):
+            raise AssertionError
         # Zero-length id vs an empty cached name is the degenerate
         # memcmp edge (equal by definition); the real cached name
         # is 32 chars, so a zero-length id never matches it.
         return [("u64ts", "compare")], "cached-name-match-rules"
     if kind == "len-boundary":
         for n, fam in ((26, "bytewise"), (33, "reverse"), (32, "u64ts")):
-            assert len(NAMES[fam]["name"]) == n
-            assert match_name(fam, NAMES[fam]["name"].encode())
-        assert not match_name("bytewise", b"leveldb.BytewiseComparato")
-        assert not match_name("bytewise",
-                              b"leveldb.BytewiseComparatorX")
-        assert not match_name("reverse", b"rocksdb.ReverseBytewiseComparato")
-        assert not match_name("u64ts", b"leveldb.BytewiseComparator.u64t")
+            if not (len(NAMES[fam]["name"]) == n):
+                raise AssertionError
+            if not (match_name(fam, NAMES[fam]["name"].encode())):
+                raise AssertionError
+        if not (not match_name("bytewise", b"leveldb.BytewiseComparato")):
+            raise AssertionError
+        if not (not match_name("bytewise",
+                              b"leveldb.BytewiseComparatorX")):
+            raise AssertionError
+        if not (not match_name("reverse", b"rocksdb.ReverseBytewiseComparato")):
+            raise AssertionError
+        if not (not match_name("u64ts", b"leveldb.BytewiseComparator.u64t")):
+            raise AssertionError
         return [("len", "boundaries")], "length-dispatch-rules"
     if kind == "copy-rules":
         for n, want in ((0, "sso"), (1, "sso"), (2, "sso"), (15, "sso"),
                         (16, "heap"), (26, "heap"), (32, "heap"),
                         (33, "heap")):
             storage, _b, heap = copy_string(b"x" * n)
-            assert storage == want, (n, storage)
-            assert heap == (want == "heap"), n
+            if not (storage == want):
+                raise AssertionError((n, storage))
+            if not (heap == (want == "heap")):
+                raise AssertionError(n)
         for family in NAME_ORDER:
             _s, _b, heap = copy_string(NAMES[family]["name"].encode())
-            assert heap, family
+            if not (heap):
+                raise AssertionError(family)
         return [("copy", "rules")], "sso-heap-rules"
     if kind == "rodata-literal":
         data = (ROOT / "artifacts" / "node" / "115" / "hl-node").read_bytes()
         for _addr, frag, _off in NAMES["u64ts"]["fragments"]:
-            assert data[_va_to_off(_addr):_va_to_off(_addr) + len(frag)] \
-                == frag
-        assert data[_va_to_off(ERROR_MSG_ADDR):
-                    _va_to_off(ERROR_MSG_ADDR) + ERROR_MSG_LEN] == ERROR_MSG
+            if not (data[_va_to_off(_addr):_va_to_off(_addr) + len(frag)] \
+                == frag):
+                raise AssertionError
+        if not (data[_va_to_off(ERROR_MSG_ADDR):
+                    _va_to_off(ERROR_MSG_ADDR) + ERROR_MSG_LEN] == ERROR_MSG):
+            raise AssertionError
         return [("rodata", "literals")], "literals-match-rodata"
     if kind == "status-layout":
         s = Status.ok()
-        assert s.is_ok() and s.encode() == bytes(16)
+        if not (s.is_ok() and s.encode() == bytes(16)):
+            raise AssertionError
         s = Status(3, 0, 0, state=b"msg")
-        assert s.encode()[:3] == bytes([3, 0, 0])
-        assert s.encode()[3:8] == bytes(5)
-        assert s.state == b"msg"
+        if not (s.encode()[:3] == bytes([3, 0, 0])):
+            raise AssertionError
+        if not (s.encode()[3:8] == bytes(5)):
+            raise AssertionError
+        if not (s.state == b"msg"):
+            raise AssertionError
         return [("status", "layout")], "16-byte-status-layout"
     if kind == "status-error":
         s = Status.not_supported(ERROR_MSG)
-        assert s.code == STATUS_NOT_SUPPORTED
-        assert s.subcode == 0 and s.severity == 0
-        assert s.state == ERROR_MSG and len(s.state) == 20
+        if not (s.code == STATUS_NOT_SUPPORTED):
+            raise AssertionError
+        if not (s.subcode == 0 and s.severity == 0):
+            raise AssertionError
+        if not (s.state == ERROR_MSG and len(s.state) == 20):
+            raise AssertionError
         return [("status", "error")], "cannot-reset-object-status"
     if kind == "status-parse-error":
         parse_err = Status(5, 0, 0, state=b"parse failed")
@@ -939,7 +981,8 @@ def replay_case(case):
         status = create_from_string(
             config, b"bad{", result, NameCache(),
             OnceFlag(), (parse_err, b"", {}))
-        assert status is parse_err and result[0] is None
+        if not (status is parse_err and result[0] is None):
+            raise AssertionError
         return [("status", "parse-error")], "parse-error-returned-as-is"
     if kind == "status-swallow":
         # The swallow needs the flag set AND code 3 (NotSupported).
@@ -956,9 +999,11 @@ def replay_case(case):
             status = create_from_string(
                 config, b"x", result, NameCache(),
                 OnceFlag(), (Status.ok(), b"unknown.Comparator", {}))
-            assert status.is_ok() == want_ok, ignore
+            if not (status.is_ok() == want_ok):
+                raise AssertionError(ignore)
             if not want_ok:
-                assert status.code == STATUS_NOT_SUPPORTED
+                if not (status.code == STATUS_NOT_SUPPORTED):
+                    raise AssertionError
         # Code 4 is never swallowed, even with the flag set.
         config = ConfigOptions(ignore_unsupported=True,
                                registry=_default_registry())
@@ -966,20 +1011,25 @@ def replay_case(case):
         status = create_from_string(
             config, b"x", result, NameCache(),
             OnceFlag(), (Status.ok(), b"custom.Guarded", {}))
-        assert not status.is_ok()
-        assert status.code == STATUS_INVALID_ARGUMENT
+        if not (not status.is_ok()):
+            raise AssertionError
+        if not (status.code == STATUS_INVALID_ARGUMENT):
+            raise AssertionError
         return [("status", "swallow")], "swallow-rule"
     if kind == "status-move":
         cur = Status.ok()
         nxt = Status(3, 0, 0, state=b"err")
         cur.move_from(nxt)
-        assert cur.code == 3 and cur.state == b"err"
-        assert nxt.is_ok() and nxt.state == b""
+        if not (cur.code == 3 and cur.state == b"err"):
+            raise AssertionError
+        if not (nxt.is_ok() and nxt.state == b""):
+            raise AssertionError
         old = Status(5, 0, 0, state=b"old")
         cur2 = Status.ok()
         cur2.state = b"prev"
         cur2.move_from(old)
-        assert cur2.freed_states == 1 and cur2.state == b"old"
+        if not (cur2.freed_states == 1 and cur2.state == b"old"):
+            raise AssertionError
         return [("status", "move")], "move-transfers-frees-old"
     if kind == "once-runs-once":
         once = OnceFlag()
@@ -990,7 +1040,8 @@ def replay_case(case):
                 config, b"leveldb.BytewiseComparator", [None],
                 NameCache(), once,
                 (Status.ok(), b"leveldb.BytewiseComparator", {}))
-        assert once.runs == 1 and once.done
+        if not (once.runs == 1 and once.done):
+            raise AssertionError
         return [("once", "runs-once")], "registration-runs-once"
     if kind == "once-error":
         once = OnceFlag()
@@ -1007,14 +1058,19 @@ def replay_case(case):
         result = [None]
         status, _c = registry.new_static_object(
             b"custom.Comparator", result)
-        assert status.is_ok() and result[0] is not None
-        assert registry.find_calls == [b"custom.Comparator"]
-        assert registry.create_calls == [(b"custom.Comparator",
-                                          b"custom.Comparator")]
+        if not (status.is_ok() and result[0] is not None):
+            raise AssertionError
+        if not (registry.find_calls == [b"custom.Comparator"]):
+            raise AssertionError
+        if not (registry.create_calls == [(b"custom.Comparator",
+                                          b"custom.Comparator")]):
+            raise AssertionError
         status, _c = registry.new_static_object(
             b"unknown.Comparator", [None])
-        assert not status.is_ok()
-        assert status.code == STATUS_NOT_SUPPORTED
+        if not (not status.is_ok()):
+            raise AssertionError
+        if not (status.code == STATUS_NOT_SUPPORTED):
+            raise AssertionError
         return [("nso", "find-invoke")], "find-by-target-invoke-factory"
     if kind == "configure":
         # ConfigureNewObject runs only when NewStaticObject
@@ -1025,25 +1081,34 @@ def replay_case(case):
         status = create_from_string(
             config, b"x", result, NameCache(), OnceFlag(),
             (Status.ok(), b"custom.Failing", {"bad": "1"}))
-        assert not status.is_ok()
-        assert status.code == STATUS_INVALID_ARGUMENT
-        assert registry.configure_calls, "configure ran"
+        if not (not status.is_ok()):
+            raise AssertionError
+        if not (status.code == STATUS_INVALID_ARGUMENT):
+            raise AssertionError
+        if not (registry.configure_calls):
+            raise AssertionError("configure ran")
         # ... and not at all when creation failed.
         registry2 = _default_registry()
         status2 = create_from_string(
             ConfigOptions(registry=registry2), b"x",
             [None], NameCache(), OnceFlag(),
             (Status.ok(), b"unknown.Comparator", {}))
-        assert not status2.is_ok()
-        assert not registry2.configure_calls, "configure skipped"
+        if not (not status2.is_ok()):
+            raise AssertionError
+        if not (not registry2.configure_calls):
+            raise AssertionError("configure skipped")
         return [("configure", "only-on-ok")], "configure-only-on-create-ok"
     if kind == "caller-id-case":
         result = [None]
-        assert caller_id_special_case(b"id", b"", result) is True
-        assert result[0] is None
+        if not (caller_id_special_case(b"id", b"", result) is True):
+            raise AssertionError
+        if not (result[0] is None):
+            raise AssertionError
         result = [None]
-        assert caller_id_special_case(b"id", b"x", result) is False
-        assert caller_id_special_case(b"comparator", b"", result) is False
+        if not (caller_id_special_case(b"id", b"x", result) is False):
+            raise AssertionError
+        if not (caller_id_special_case(b"comparator", b"", result) is False):
+            raise AssertionError
         return [("caller", "id-case")], "caller-handles-id-empty"
     raise ValueError(case)
 
