@@ -1250,14 +1250,14 @@ def generate(out):
               "balance_bucket": {"stride": BUCKET, "key": "0x0", "balance": "0x40", "flags": "0xa4"},
               "journal_entry": {"stride": "0x58", "kinds": {"1": "destruct", "2": "touch", "4": "balance-only transfer"}},
               "results": {"success": 3, "static_call": 0x28, "underflow": 0x2c, "out_of_gas": 0x20, "invalid": 0x24}}
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": count, "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": len(classes), "negative_controls": {"total": len(ctl), "detected": detected}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (out / "measure.json").write_text(json.dumps({"cases": count, "negative_controls": len(ctl),
                                                    "negative_detected": detected, "mismatches": bad},
-                                                  indent=2, sort_keys=True) + "\n")
+                                                  indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return summary
 
 
