@@ -37,6 +37,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -237,7 +262,7 @@ def bind(data, fdes):
     if read_va(data, NAME[0], len(NAME[1])) != NAME[1]:
         raise ValueError('command name changed')
 
-    frames = {hex(a): [hex(v) for v in frame_of(fdes, a)] for a in FRAMES}
+    frames = {_hex_strict(a): [_hex_strict(v) for v in frame_of(fdes, a)] for a in FRAMES}
     for a in FRAMES:
         if frame_of(fdes, a)[0] != a:
             raise ValueError(f'{a:#x} is not an FDE start')
@@ -248,9 +273,9 @@ def bind(data, fdes):
         target = TABLE + struct.unpack('<i', read_va(data, TABLE + 4 * (tag - 2), 4))[0]
         if target != expect or frame_of(fdes, target)[0] != PARENT:
             raise ValueError('parent switch changed')
-        cases[str(tag)] = hex(target)
+        cases[str(tag)] = _hex_strict(target)
 
-    box = {name: hex(BLOCK_OFFSET + off) for name, off in zip(('first', 'second'), OPTION_OFFSETS)}
+    box = {name: _hex_strict(BLOCK_OFFSET + off) for name, off in zip(('first', 'second'), OPTION_OFFSETS)}
     return {
         'target': RELATIVE,
         'sha256': SHA256,
@@ -261,32 +286,32 @@ def bind(data, fdes):
             'setter_call': {'0x2aec025': 'rdi = state+0xb30', '0x2cb7645': 'rdi = state+0xb30'},
             'handoff': {
                 '0x2aec3c2': 'r12 = state (0x2aec369); 0xb70 bytes from state+0xb30 to rsp+0x3e0; '
-                             'slot %s -> %s, rsi = rsp+0x3e0' % (hex(HANDOFF_SLOT), hex(HANDOFF)),
+                             'slot %s -> %s, rsi = rsp+0x3e0' % (_hex_strict(HANDOFF_SLOT), _hex_strict(HANDOFF)),
                 '0x2cb79e2': 'r12 = state (0x2cb7989); 0xb70 bytes from state+0xb30 to rsp+0x730; '
-                             'slot %s -> %s, rsi = rsp+0x730' % (hex(HANDOFF_SLOT), hex(HANDOFF)),
+                             'slot %s -> %s, rsi = rsp+0x730' % (_hex_strict(HANDOFF_SLOT), _hex_strict(HANDOFF)),
             },
-            'in_0x5a6bfb0': 'r14 = rsi; 0xb70 bytes to rsp+0x1240; call %s with rsi = rsp+0x1240' % hex(CONSUMER),
+            'in_0x5a6bfb0': 'r14 = rsi; 0xb70 bytes to rsp+0x1240; call %s with rsi = rsp+0x1240' % _hex_strict(CONSUMER),
             'in_0x548ce30': 'r14 = rsi; 0xb70 bytes to rsp+0x7e0 (= block rsp+0x20 + %s); 0x1700-byte block to '
                             'rsp+0x1720; 0x4e38 bytes from rsp+0x1720 into a new allocation (returned)'
-                            % hex(BLOCK_OFFSET),
+                            % _hex_strict(BLOCK_OFFSET),
             'setter_offsets_in_box': box,
         },
         'parent_0x2cde430': {
-            'cli_value': 'call %s with rdi = rsp+0x410; tag 0x10 -> 0x2ce00c2' % hex(CLI),
+            'cli_value': 'call %s with rdi = rsp+0x410; tag 0x10 -> 0x2ce00c2' % _hex_strict(CLI),
             'copy': 'rsp+0x410..+0x450 -> +0xc0..+0x100',
-            'switch': 'qword [+0xc0] - 2 (else 12) indexes %s' % hex(TABLE),
+            'switch': 'qword [+0xc0] - 2 (else 12) indexes %s' % _hex_strict(TABLE),
             'cases': cases,
             'per_case': '+0xc8..+0xf0 -> +0x220..+0x248; mode byte +0x248 = 2 (tag 2) or 1 (tag 3); '
-                        'call %s with rdi = +0x220' % hex(POLLER),
+                        'call %s with rdi = +0x220' % _hex_strict(POLLER),
         },
         'tag_origin': {
             '0x2b7b640': 'command name %r at %s; result 0x8000000000000001 -> [rbx] = 0x10; else slot %s -> %s '
                          'with rdi = rsp+0x2a0, then 0x98 bytes to rbx'
-                         % (NAME[1].decode(), hex(NAME[0]), hex(CONVERT_SLOT), hex(CONVERT)),
+                         % (NAME[1].decode(), _hex_strict(NAME[0]), _hex_strict(CONVERT_SLOT), _hex_strict(CONVERT)),
             '0x564cce0': 'slot %s -> %s with rdi = rsp+0x20; tag 0x10 rejected; rsp+0x20.. -> rbx+0x0..'
-                         % (hex(MATCHER_SLOT), hex(MATCHER)),
+                         % (_hex_strict(MATCHER_SLOT), _hex_strict(MATCHER)),
             'matcher': 'rbx = rdi (0x5654c01); reader slot %s with rdi = rbx+0x8; tag 2 (0x56550e4), tag 3 (0x56551ef)'
-                       % hex(READER_SLOT),
+                       % _hex_strict(READER_SLOT),
         },
         'gates_changed': False,
     }
