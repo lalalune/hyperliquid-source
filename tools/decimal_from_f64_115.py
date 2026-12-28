@@ -153,6 +153,12 @@ def run_kernel(image, lo, mid, hi, e2, positive, is64, rounding):
 # Independent specification, written from the listing.
 # ---------------------------------------------------------------------------
 def div10_round(x, mut=()):
+    if type(x) is not int or x < 0:
+        # Only a non-negative integer magnitude is trimmed: a
+        # negative spelling rounded through divmod's floor
+        # semantics (-15 -> -1) and a float leaked float
+        # arithmetic into the mantissa.
+        raise cpu.ToolError("div10_round trims an exact non-negative integer")
     q, r = divmod(x, 10)
     if "floor_trim" in mut:
         return q
