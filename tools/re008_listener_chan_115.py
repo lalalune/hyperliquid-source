@@ -1967,6 +1967,7 @@ def compare_run(rig, op, data, brk, message=None):
     """Run one operation through the machine code and the model on the same image; return (agree, row)."""
     pre = bytes(data)
     if message is not None:
+        if len(message) != 64: raise ValueError('strict-slice-assign: value must be exactly 64 bytes')
         data[MSG - HEAP_BASE:MSG - HEAP_BASE + 64] = message
     rig.load(data, brk)
     model_mem = Image2(data)
