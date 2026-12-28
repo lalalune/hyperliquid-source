@@ -9,6 +9,17 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Validator and signer selectors, #3912
+
+[Thirteen R1 probable readers](../RE-010-i3912-validator-signer-selectors-115/)
+use the complete variant tables for CValidatorAction and CSignerAction.
+Their 4,603 bytes were already placed under staking. The transfer resolves
+13 undecided entries and adds no matched bytes to the whole node.
+
+The inventory counts 5,954 functions, 5,945 placed. Nine bodies
+(140,206 bytes) remain unmatched. The 279 undecided entries outside the
+count include 43 without windows. The identity gate remains open.
+
 ## List, item and two vote readers, #3912
 
 [Four more readers](../RE-010-i3912-four-action-readers-115/) resolve the

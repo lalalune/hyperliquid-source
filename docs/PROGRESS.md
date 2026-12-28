@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 376,267 | 759 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 689,011 | 865 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,087,461 | 2,359 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,129,259 | 5,932 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,133,862 | 5,945 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 790,653 | 755 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,302,382 | 1,212 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,236,143 | 1,700 |
@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 386,587 | 262 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 487,350 | 388 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,075,830 | 616 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,239,614 | 768 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,235,011 | 755 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 797,082 | 631 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 1,498,426 | 856 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 397,770 | 667 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17943 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17944 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -59,7 +59,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 134,517/135,313 | 99.41173% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,841/17,943 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,842/17,944 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -122414,9 +122414,9 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
-| [l1/c_staking CValidatorAction (3-variant) RMP visit_str (0x2879540)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x2879540..0x28795d4` | first-party clean-room rebuild | 148/148 (100.00%) |
-| [l1/c_staking CValidatorAction (3-variant) RMP visit_str (0x4454fb0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4454fb0..0x4455044` | first-party clean-room rebuild | 148/148 (100.00%) |
-| [l1/c_staking CValidatorAction (3-variant) RMP visit_str (0x5356510)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5356510..0x53565a4` | first-party clean-room rebuild | 148/148 (100.00%) |
+| [CValidatorAction visit_str selector for register, changeProfile, unregister (0x2879540)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x2879540..0x28795d4` | first-party clean-room rebuild | 148/148 (100.00%) |
+| [CValidatorAction visit_str selector for register, changeProfile, unregister (0x4454fb0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4454fb0..0x4455044` | first-party clean-room rebuild | 148/148 (100.00%) |
+| [CValidatorAction visit_str selector for register, changeProfile, unregister (0x5356510)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5356510..0x53565a4` | first-party clean-room rebuild | 148/148 (100.00%) |
 | [l1/c_staking StakerRoleKind (2-variant) RMP visit_str (0x299ec70)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x299ec70..0x299ecd2` | first-party clean-room rebuild | 98/98 (100.00%) |
 | [l1/c_staking StakerRoleKind (2-variant) RMP visit_str (0x46938c0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x46938c0..0x4693922` | first-party clean-room rebuild | 98/98 (100.00%) |
 | [l1/c_staking StakerRoleKind (2-variant) RMP visit_str (0x50b8010)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x50b8010..0x50b8072` | first-party clean-room rebuild | 98/98 (100.00%) |
@@ -122479,7 +122479,7 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [action-wire GovProposeAction struct visit_bytes [signatureChainId, hyperliquidChain, title, ... (6 total)] (0x23c22b0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x23c22b0..0x23c25cc` | first-party clean-room rebuild | 796/796 (100.00%) |
 | [action-wire TokenDelegateAction struct visit_bytes [signatureChainId, hyperliquidChain, validator, ... (6 total)] (0x23c3830)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x23c3830..0x23c3b49` | first-party clean-room rebuild | 793/793 (100.00%) |
 | [staking enum visit_bytes [Requested, TradingUser, StakingUser] (0x25d1ce0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x25d1ce0..0x25d1e97` | first-party clean-room rebuild | 439/439 (100.00%) |
-| [staking enum visit_bytes [register, changeProfile, unregister] (0x2879370)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2879370..0x2879532` | first-party clean-room rebuild | 450/450 (100.00%) |
+| [CValidatorAction visit_bytes selector for register, changeProfile, unregister (0x2879370)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2879370..0x2879532` | first-party clean-room rebuild | 450/450 (100.00%) |
 | [staking struct visit_bytes [node_ip, name, description, ... (7 total)] (0x288fed0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x288fed0..0x2890246` | first-party clean-room rebuild | 886/886 (100.00%) |
 | [staking struct visit_bytes [profile, unjailed, initial_wei] (0x2890250)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2890250..0x28903dc` | first-party clean-room rebuild | 396/396 (100.00%) |
 | [staking struct visit_bytes [token, technicalStaker, treasuryStaker, ... (5 total)] (0x2890fe0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2890fe0..0x289134c` | first-party clean-room rebuild | 876/876 (100.00%) |
@@ -122490,7 +122490,7 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [action-wire StakingLinkDisableTradingUserAction struct visit_bytes [signatureChainId, hyperliquidChain, tradingUser, ... (4 total)] (0x2d154b0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2d154b0..0x2d1572f` | first-party clean-room rebuild | 639/639 (100.00%) |
 | [action-wire GovVoteAction struct visit_bytes [signatureChainId, hyperliquidChain, id, ... (5 total)] (0x4451b70)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4451b70..0x4451ddd` | first-party clean-room rebuild | 621/621 (100.00%) |
 | [action-wire CDepositAction/CWithdrawAction struct visit_bytes [signatureChainId, hyperliquidChain, wei, ... (4 total)] (0x4452ba0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4452ba0..0x4452dcf` | first-party clean-room rebuild | 559/559 (100.00%) |
-| [staking enum visit_bytes [register, changeProfile, unregister] (0x4454de0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4454de0..0x4454fa2` | first-party clean-room rebuild | 450/450 (100.00%) |
+| [CValidatorAction visit_bytes selector for register, changeProfile, unregister (0x4454de0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4454de0..0x4454fa2` | first-party clean-room rebuild | 450/450 (100.00%) |
 | [action-wire GovProposeAction struct visit_bytes [signatureChainId, hyperliquidChain, title, ... (6 total)] (0x4455050)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4455050..0x445536c` | first-party clean-room rebuild | 796/796 (100.00%) |
 | [action-wire CUserModifyAction struct visit_bytes [signatureChainId, hyperliquidChain, extendLongTermStaking, ... (4 total)] (0x4456390)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4456390..0x4456673` | first-party clean-room rebuild | 739/739 (100.00%) |
 | [action-wire TokenDelegateAction struct visit_bytes [signatureChainId, hyperliquidChain, validator, ... (6 total)] (0x4459770)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4459770..0x4459a89` | first-party clean-room rebuild | 793/793 (100.00%) |
@@ -122506,7 +122506,7 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [staking struct visit_bytes [token, technicalStaker, treasuryStaker, ... (5 total)] (0x50ba3e0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x50ba3e0..0x50ba74c` | first-party clean-room rebuild | 876/876 (100.00%) |
 | [action-wire CWithdrawAction struct visit_bytes [signatureChainId, hyperliquidChain, wei, ... (4 total)] (0x5354340)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x5354340..0x535456f` | first-party clean-room rebuild | 559/559 (100.00%) |
 | [staking enum visit_bytes [Requested, TradingUser, StakingUser] (0x53553c0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x53553c0..0x5355577` | first-party clean-room rebuild | 439/439 (100.00%) |
-| [staking enum visit_bytes [register, changeProfile, unregister] (0x5356340)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x5356340..0x5356502` | first-party clean-room rebuild | 450/450 (100.00%) |
+| [CValidatorAction visit_bytes selector for register, changeProfile, unregister (0x5356340)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x5356340..0x5356502` | first-party clean-room rebuild | 450/450 (100.00%) |
 | [action-wire TokenDelegateAction struct visit_bytes [signatureChainId, hyperliquidChain, validator, ... (6 total)] (0x535a030)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x535a030..0x535a349` | first-party clean-room rebuild | 793/793 (100.00%) |
 | [staking struct visit_bytes [profile, unjailed, initial_wei] (0x535dcf0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x535dcf0..0x535de7c` | first-party clean-room rebuild | 396/396 (100.00%) |
 | [staking struct visit_bytes [node_ip, name, description, ... (7 total)] (0x535de80)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x535de80..0x535e1f6` | first-party clean-room rebuild | 886/886 (100.00%) |
@@ -122689,22 +122689,22 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [staking <&CValidator as Debug>::fmt@0x241fce0 (RE-008-node115-consensus-staking-logic-byte-matches)](../research/work-items/RE-008-node115-agy-staking-relocation-fields/records.json) | `0x241fce0..0x241fd27` | first-party clean-room rebuild | 71/71 (100.00%) |
 | [staking <&CValidator as Debug>::fmt@0x53d52c0 (RE-008-node115-consensus-staking-logic-byte-matches)](../research/work-items/RE-008-node115-agy-staking-relocation-fields/records.json) | `0x53d52c0..0x53d5307` | first-party clean-room rebuild | 71/71 (100.00%) |
 | [staking <&CSigner as Debug>::fmt@0x53d5310 (RE-008-node115-consensus-staking-logic-byte-matches)](../research/work-items/RE-008-node115-agy-staking-relocation-fields/records.json) | `0x53d5310..0x53d5357` | first-party clean-room rebuild | 71/71 (100.00%) |
-| [staking staking enum visit_bytes [unjailSelf, jailSelf, voteJail] (0x2a6d260)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2a6d260..0x2a6d3e9` | first-party clean-room rebuild | 393/393 (100.00%) |
+| [CSignerAction visit_bytes selector for unjailSelf, jailSelf, voteJail (0x2a6d260)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2a6d260..0x2a6d3e9` | first-party clean-room rebuild | 393/393 (100.00%) |
 | [staking staking struct visit_bytes [signer, jail_until] (0x2a6dc20)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2a6dc20..0x2a6dd36` | first-party clean-room rebuild | 278/278 (100.00%) |
-| [staking staking enum visit_bytes [unjailSelf, jailSelf, voteJail] (0x4682780)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4682780..0x4682909` | first-party clean-room rebuild | 393/393 (100.00%) |
+| [CSignerAction visit_bytes selector for unjailSelf, jailSelf, voteJail (0x4682780)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4682780..0x4682909` | first-party clean-room rebuild | 393/393 (100.00%) |
 | [staking staking struct visit_bytes [signer, jail_until] (0x46981b0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x46981b0..0x46982c6` | first-party clean-room rebuild | 278/278 (100.00%) |
-| [staking staking enum visit_bytes [unjailSelf, jailSelf, voteJail] (0x59fee30)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x59fee30..0x59fefb9` | first-party clean-room rebuild | 393/393 (100.00%) |
+| [CSignerAction visit_bytes selector for unjailSelf, jailSelf, voteJail (0x59fee30)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x59fee30..0x59fefb9` | first-party clean-room rebuild | 393/393 (100.00%) |
 | [staking staking struct visit_bytes [signer, jail_until] (0x59ff840)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x59ff840..0x59ff956` | first-party clean-room rebuild | 278/278 (100.00%) |
 | [action-wire GovVoteAction struct visit_bytes [signatureChainId, hyperliquidChain, id, ... (5 total)] (0x23be450)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x23be450..0x23be6af` | first-party clean-room rebuild | 607/607 (100.00%) |
 | [action-wire CDepositAction/CWithdrawAction struct visit_bytes [signatureChainId, hyperliquidChain, wei, ... (4 total)] (0x23bf7e0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x23bf7e0..0x23bfa01` | first-party clean-room rebuild | 545/545 (100.00%) |
 | [action-wire GovProposeAction struct visit_bytes [signatureChainId, hyperliquidChain, title, ... (6 total)] (0x23c1fa0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x23c1fa0..0x23c22ae` | first-party clean-room rebuild | 782/782 (100.00%) |
 | [action-wire TokenDelegateAction struct visit_bytes [signatureChainId, hyperliquidChain, validator, ... (6 total)] (0x23c3b50)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x23c3b50..0x23c3e5b` | first-party clean-room rebuild | 779/779 (100.00%) |
-| [staking staking enum visit_bytes [register, changeProfile, unregister] (0x28791b0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x28791b0..0x2879364` | first-party clean-room rebuild | 436/436 (100.00%) |
+| [CValidatorAction visit_bytes selector for register, changeProfile, unregister (0x28791b0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x28791b0..0x2879364` | first-party clean-room rebuild | 436/436 (100.00%) |
 | [staking staking struct visit_bytes [node_ip, name, description, ... (7 total)] (0x288fb60)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x288fb60..0x288fec8` | first-party clean-room rebuild | 872/872 (100.00%) |
 | [staking staking struct visit_bytes [profile, unjailed, initial_wei] (0x28903e0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x28903e0..0x289055e` | first-party clean-room rebuild | 382/382 (100.00%) |
 | [staking staking struct visit_bytes [token, technicalStaker, treasuryStaker, ... (5 total)] (0x2891350)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2891350..0x28916ae` | first-party clean-room rebuild | 862/862 (100.00%) |
 | [staking staking enum visit_bytes [technical, treasury] (0x299eb60)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x299eb60..0x299ec6e` | first-party clean-room rebuild | 270/270 (100.00%) |
-| [staking staking enum visit_bytes [unjailSelf, jailSelf, voteJail] (0x2a6d3f0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2a6d3f0..0x2a6d56b` | first-party clean-room rebuild | 379/379 (100.00%) |
+| [CSignerAction visit_bytes selector for unjailSelf, jailSelf, voteJail (0x2a6d3f0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2a6d3f0..0x2a6d56b` | first-party clean-room rebuild | 379/379 (100.00%) |
 | [staking staking struct visit_bytes [signer, jail_until] (0x2a6db10)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2a6db10..0x2a6dc18` | first-party clean-room rebuild | 264/264 (100.00%) |
 | [action-wire CUserModifyAction struct visit_bytes [signatureChainId, hyperliquidChain, extendLongTermStaking, ... (4 total)] (0x2d132f0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2d132f0..0x2d135c5` | first-party clean-room rebuild | 725/725 (100.00%) |
 | [action-wire LinkStakingUserAction struct visit_bytes [signatureChainId, hyperliquidChain, user, ... (5 total)] (0x2d144f0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2d144f0..0x2d1478b` | first-party clean-room rebuild | 667/667 (100.00%) |
@@ -122712,7 +122712,7 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [action-wire StakingLinkDisableTradingUserAction struct visit_bytes [signatureChainId, hyperliquidChain, tradingUser, ... (4 total)] (0x2d15730)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x2d15730..0x2d159a1` | first-party clean-room rebuild | 625/625 (100.00%) |
 | [action-wire GovVoteAction struct visit_bytes [signatureChainId, hyperliquidChain, id, ... (5 total)] (0x4451de0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4451de0..0x445203f` | first-party clean-room rebuild | 607/607 (100.00%) |
 | [action-wire CDepositAction/CWithdrawAction struct visit_bytes [signatureChainId, hyperliquidChain, wei, ... (4 total)] (0x4452970)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4452970..0x4452b91` | first-party clean-room rebuild | 545/545 (100.00%) |
-| [staking staking enum visit_bytes [register, changeProfile, unregister] (0x4454c20)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4454c20..0x4454dd4` | first-party clean-room rebuild | 436/436 (100.00%) |
+| [CValidatorAction visit_bytes selector for register, changeProfile, unregister (0x4454c20)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4454c20..0x4454dd4` | first-party clean-room rebuild | 436/436 (100.00%) |
 | [action-wire GovProposeAction struct visit_bytes [signatureChainId, hyperliquidChain, title, ... (6 total)] (0x4455370)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4455370..0x445567e` | first-party clean-room rebuild | 782/782 (100.00%) |
 | [action-wire CUserModifyAction struct visit_bytes [signatureChainId, hyperliquidChain, extendLongTermStaking, ... (4 total)] (0x4456680)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4456680..0x4456955` | first-party clean-room rebuild | 725/725 (100.00%) |
 | [action-wire TokenDelegateAction struct visit_bytes [signatureChainId, hyperliquidChain, validator, ... (6 total)] (0x4459460)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4459460..0x445976b` | first-party clean-room rebuild | 779/779 (100.00%) |
@@ -122721,7 +122721,7 @@ Of 135,313 node #115 unwind-index entries, 134,517 start at the address of a com
 | [action-wire StakingLinkDisableTradingUserAction struct visit_bytes [signatureChainId, hyperliquidChain, tradingUser, ... (4 total)] (0x4466cb0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4466cb0..0x4466f21` | first-party clean-room rebuild | 625/625 (100.00%) |
 | [staking staking struct visit_bytes [node_ip, name, description, ... (7 total)] (0x44670e0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x44670e0..0x4467448` | first-party clean-room rebuild | 872/872 (100.00%) |
 | [staking staking struct visit_bytes [profile, unjailed, initial_wei] (0x44675e0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x44675e0..0x446775e` | first-party clean-room rebuild | 382/382 (100.00%) |
-| [staking staking enum visit_bytes [unjailSelf, jailSelf, voteJail] (0x4682910)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4682910..0x4682a8b` | first-party clean-room rebuild | 379/379 (100.00%) |
+| [CSignerAction visit_bytes selector for unjailSelf, jailSelf, voteJail (0x4682910)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4682910..0x4682a8b` | first-party clean-room rebuild | 379/379 (100.00%) |
 | [staking staking enum visit_bytes [technical, treasury] (0x46937b0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x46937b0..0x46938be` | first-party clean-room rebuild | 270/270 (100.00%) |
 | [staking staking struct visit_bytes [signer, jail_until] (0x46982d0)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x46982d0..0x46983d8` | first-party clean-room rebuild | 264/264 (100.00%) |
 | [staking staking struct visit_bytes [token, technicalStaker, treasuryStaker, ... (5 total)] (0x4699b20)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x4699b20..0x4699e7e` | first-party clean-room rebuild | 862/862 (100.00%) |

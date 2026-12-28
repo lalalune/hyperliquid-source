@@ -23,6 +23,29 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
     let mut r = Reader::body(bytes, None);
     let (variant, fields) = r.header()?;
     match variant.index {
+        // Buffered CValidatorAction and CSignerAction use Serde variant
+        // indices, which differ from the in-memory discriminants.
+        17 | 60
+            if fields == 1 && r.mode == ContainerMode::Map && !matches!(r.peek()?, 0xa0..=0xbf) =>
+        {
+            let names = if variant.index == 17 {
+                ["register", "changeProfile", "unregister"]
+            } else {
+                ["unjailSelf", "jailSelf", "voteJail"]
+            };
+            let mut input = Pack(r.remaining());
+            // #115 accepts positive fixint, U8 and U64 indices here.
+            // U16 and U32 are distinct buffered values and reach error 0xc0.
+            if matches!(r.peek()?, 0xcd | 0xce) {
+                return None;
+            }
+            let key = names[input.field(&names)??];
+            let prefix = &bytes[..bytes.len() - r.remaining().len()];
+            // Replace just the key. The normal typed reader still checks the
+            // entire payload and the named-action parser stays canonical.
+            let canonical = [prefix, &[0xa0 | key.len() as u8], key.as_bytes(), input.0].concat();
+            named::rewrite(&canonical, mode, DataMode::Binary, &mut [], false)
+        }
         20 if fields == 1 && r.mode == ContainerMode::Map => {
             votes::read(bytes, &mut r)?.encode(mode).ok()
         }
