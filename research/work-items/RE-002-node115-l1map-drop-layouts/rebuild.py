@@ -231,7 +231,7 @@ def run(out):
                   iterators=iterators, records=records, operand_controls=controls)
     (out / "unlinked.bin").write_bytes(original)
     (out / "placed.bin").write_bytes(placed)
-    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
