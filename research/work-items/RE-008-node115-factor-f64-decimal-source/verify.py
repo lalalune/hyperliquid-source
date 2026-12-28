@@ -23,7 +23,7 @@ def check_facts(rows, expected):
 
 
 def verify(target):
-    packet = json.loads(Path(__file__).with_name('records.json').read_text())
+    packet = json.loads(Path(__file__).with_name('records.json').read_text(encoding="utf-8"))
     data = target.read_bytes()
     def check_target(candidate):
         require(len(candidate) == packet['target_size'], 'wrong target size')
