@@ -429,7 +429,13 @@ def parse_range(text):
     if len(parts) != 2:
         raise ValueError('parse_range requires a lo..hi range')
     lo, hi = parts
-    return int(lo, 16), int(hi, 16)
+    if not (re.fullmatch(r'(?:0x)?[0-9a-fA-F]+', lo)
+            and re.fullmatch(r'(?:0x)?[0-9a-fA-F]+', hi)):
+        raise ValueError('parse_range requires canonical hex bounds')
+    lo, hi = int(lo, 16), int(hi, 16)
+    if lo > hi:
+        raise ValueError('parse_range requires lo <= hi')
+    return lo, hi
 
 
 def load_tip_records():
