@@ -425,6 +425,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x38 and window[pos + 1] == 0x41):
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("phminposuw", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1236,6 +1241,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "phminposuw":
+            src = self.vector(row.b)
+            words = [(src >> (16 * index)) & 0xFFFF for index in range(8)]
+            smallest = min(words)
+            self.xmm[row.a[1]] = smallest | words.index(smallest) << 16
         else:
             self.step_vector(row, op)
         return row.next
