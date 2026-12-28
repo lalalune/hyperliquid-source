@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Replay a static node115 sibling-gate release evidence packet; never execute it."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -57,7 +68,7 @@ def check_body(body):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
-    decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
+    decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (instructions))
     anchors = {
         0x5a52790: ('push', 'r14'),
         0x5a52792: ('push', 'rbx'),
@@ -114,7 +125,7 @@ def check_window(body, start, site, register):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in instructions) != len(body):
         raise ValueError(f'Incomplete caller window decode at {start:#x}')
-    decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
+    decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (instructions))
     # The excerpt must end in the setup/call pair itself. Any
     # earlier mov rdi, <register> spells a setup the native
     # caller may not have: a later instruction can overwrite
@@ -137,7 +148,7 @@ def produce(data=None):
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
     secs = sections(data)
-    secmap = {s['name']: s for s in secs}
+    secmap = strict_dict_comp(((s['name']), (s)) for s in (secs))
 
     def read(va, count):
         mapping = [s for s in secs if s['type'] != 8 and s['address'] <= va
@@ -189,7 +200,7 @@ def produce(data=None):
     # The cleanup shim loads the pinned panic string with length 0x24.
     shim_body, shim_offset = read(CLEANUP_SHIM, 0x14)
     shim = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(shim_body, CLEANUP_SHIM))
-    shim_decoded = {i.address: (i.mnemonic, i.op_str) for i in shim}
+    shim_decoded = strict_dict_comp(((i.address), ((i.mnemonic, i.op_str))) for i in (shim))
     if shim_decoded.get(0x1680caf) != ('lea', 'rdi, [rip - 0x12122f9]'):
         raise ValueError('Cleanup shim string LEA changed')
     lea = shim[2]
