@@ -606,7 +606,7 @@ class RegistryMap:
 
     def find(self, key):
         node = self._find_node(key)
-        return None if node is None else node["value"]
+        return None if node is None else list(node["value"])
 
     def insert(self, key, value):
         """Insert mirroring the binary's node build: a 0x48-byte
