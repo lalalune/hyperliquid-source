@@ -9,7 +9,7 @@ SRC = HERE.parents[2] / 'src/net-utils/src'
 
 
 def build(messages, directory, control):
-    rows = [json.loads(line) for line in messages.read_text().splitlines()]
+    rows = [json.loads(line) for line in messages.read_text(encoding="utf-8").splitlines()]
     args = ['rustc', '+1.95.0', '--edition=2024', '-Copt-level=3', '-Coverflow-checks=yes',
             '-Ccodegen-units=16', '--cfg', 'feature="tcp-reports"']
     deps = set()
@@ -24,19 +24,19 @@ def build(messages, directory, control):
     directory = directory.resolve()
     args += ['-L', 'dependency='+str(root), '--out-dir', str(directory)]
     # Preserve the external calls to the shared draw, constructor and update.
-    ip = (SRC/'ip_semaphore.rs').read_text()
+    ip = (SRC/'ip_semaphore.rs').read_text(encoding="utf-8")
     draw = ip[ip.index('    #[inline(never)]\n    pub fn sample_one_in'):
               ip.index('    // 0x154ce40 compares')]
-    (directory/'observer.rs').write_text((SRC/'ip_semaphore/observer.rs').read_text() + '\n' + draw)
+    (directory/'observer.rs').write_text((SRC/'ip_semaphore/observer.rs').read_text(encoding="utf-8") + '\n' + draw, encoding="utf-8")
     library = ['--crate-type=rlib', '-Crelocation-model=pic', '-Clinker-plugin-lto']
     subprocess.run(args + library + [str(directory/'observer.rs')], check=True)
 
-    stream = (SRC/'tcp/asynchronous.rs').read_text()
+    stream = (SRC/'tcp/asynchronous.rs').read_text(encoding="utf-8")
     start = stream.index('#[derive(Clone)]\nstruct Compression {')
     counter = stream[start:stream.index('#[cfg(all(target_os', start)]
     methods = stream[stream.index('    fn record(&self, raw:'):stream.index('/// Individual atomic totals.')]
-    (directory/'compression.rs').write_text(counter+'impl Compression {\n'+methods)
-    timing = (SRC/'tcp/lz4_stats.rs').read_text()
+    (directory/'compression.rs').write_text(counter+'impl Compression {\n'+methods, encoding="utf-8")
+    timing = (SRC/'tcp/lz4_stats.rs').read_text(encoding="utf-8")
     if control:
         # Keep the caller coordinates unchanged while changing one operation.
         if control == 'port':
@@ -47,8 +47,8 @@ def build(messages, directory, control):
                                     '.with_secondary(0.5)\n                .with_sampling()')
     if timing.splitlines()[67].index('record(') != 17:
         raise ValueError('LZ4 call site moved')
-    (directory/'lz4_stats.rs').write_text(timing)
-    (directory/'lz4.rs').write_text((HERE/'lz4.rs').read_text())
+    (directory/'lz4_stats.rs').write_text(timing, encoding="utf-8")
+    (directory/'lz4.rs').write_text((HERE/'lz4.rs').read_text(encoding="utf-8"), encoding="utf-8")
     subprocess.run(args + library + ['--extern', 'observer='+str(directory/'libobserver.rlib'),
                                      '--remap-path-prefix='+str(directory)+'=net_utils/src/tcp',
                                      str(directory/'lz4.rs')], check=True)
