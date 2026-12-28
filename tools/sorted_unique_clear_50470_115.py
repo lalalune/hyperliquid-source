@@ -163,6 +163,19 @@ def clear_container(obj, tracker):
             validated.append((_qword(p[0]), _qword(p[1])))
         pairs = sorted(validated, key=lambda p: (p[0], p[1]))
         _validate_disposal_tracker(tracker)
+        head = _field(obj, "head")
+        if not _is_null_pointer(head):
+            _validate_virtual_tracker(tracker)
+            _args_pair(_field(obj, "head_args"), "head_args")
+            chain = _field(obj, "chain")
+            if type(chain) not in (list, tuple):
+                raise ValueError("chain must be a list of node dicts")
+            for node in chain:
+                if type(node) is not dict or set(node) != {
+                        "func", "args"} or any(
+                        type(key) is not str for key in node):
+                    raise ValueError("chain node must be an exact dict with 'func'/'args'")
+                _args_pair(node["args"], "chain node args")
         obj["flag"] = False
         kept = []
         for pair in pairs:
