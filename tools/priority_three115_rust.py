@@ -70,7 +70,10 @@ def evaluate(m,cursor,count,values):
     return [m.load(engine.BUFFER+8*i,8) for i in range(9)] if flag else [0]
 
 def own_expected(cursor,count,values):
-    if cursor==0 or cursor>engine.MASK-3 or count>engine.MASK-3:return [0]
+    # The qualified cut is 1<=cursor and 0<=count (see
+    # native_projection): a negative cursor/count slipped past the
+    # upper-bound checks and emitted probe words at/below zero.
+    if cursor<1 or cursor>engine.MASK-3 or count<0 or count>engine.MASK-3:return [0]
     bits=[int.from_bytes(struct.pack('<d',value),'little') for value in values]
     return [1,cursor+3,count+3,0,0,*bits,0]
 
