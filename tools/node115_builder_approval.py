@@ -934,7 +934,7 @@ def generate(data, out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     summary = generate(TARGET.read_bytes(), args.out)
