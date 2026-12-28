@@ -1606,7 +1606,7 @@ def analyse(data):
     for record in bit9_records:
         pairs = sorted({arm_pair_key(seq)
                         for seq in record["sequences"]})
-        key = json.dumps(pairs)
+        key = json.dumps(pairs, sort_keys=True)
         body_members.setdefault(key, []).append(record["range"])
     body_groups = [
         {"pairs": [list(p) for p in json.loads(key)],
@@ -1771,7 +1771,7 @@ def generate(binary, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     (output / "records.json").write_text(
-        json.dumps(records, indent=2) + "\n", encoding="utf-8")
+        json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (output / "frames.txt").write_text(frames_text, encoding="utf-8")
     (output / "consumers.objdump.txt").write_text(
         consumers_text, encoding="utf-8")
