@@ -96,7 +96,7 @@ def _decode(data, secs, start, end):
     _foundation_decode(out, start, end, body)
     rows = {}
     for line in out.splitlines():
-        match = _LINE_RE.match(line)
+        match = _LINE_RE.fullmatch(line)
         if match:
             rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
                                              match.group(3).strip())
@@ -137,7 +137,7 @@ def _slot_reads(rows, slot):
     return [address for address in sorted(rows)
             if needle in rows[address][1]
             and not rows[address][1].startswith('lea')
-            and not _STORE_RE.match(rows[address][1])]
+            and not _STORE_RE.fullmatch(rows[address][1])]
 
 
 def _scale_factor(text, current):
