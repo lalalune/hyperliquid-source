@@ -107,6 +107,14 @@ def resolve(obj, obj_id, value_lookup):
     _check_slot_keys(obj)
     if type(subobject) is not dict:
         raise ValueError("subobject must be an exact dict")
+    # Exact modelled shapes: a foreign key hid beside the
+    # documented fields on either dict and resolved anyway.
+    if any(type(key) is not str or key not in
+           ("sub", "slot_0x10", "slot_0x38") for key in obj):
+        raise ValueError("object carries undocumented keys")
+    if any(type(key) is not str or key != "default"
+           for key in subobject):
+        raise ValueError("subobject carries undocumented keys")
     id_dword = _exact_int(obj_id, "id dword") & MASK32
     if id_dword == 0:
         result = default_leaf(subobject)
