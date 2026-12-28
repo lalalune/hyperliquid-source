@@ -65,7 +65,7 @@ def extract(path,aliases=None):
 
 def capture(folder):
     out={}
-    mapping=json.loads((HERE/'map.json').read_text())
+    mapping=json.loads((HERE/'map.json').read_text(encoding="utf-8"))
     for mode in ('selected','control'):
         rows={}
         values={}
@@ -78,8 +78,8 @@ def capture(folder):
             (name,value,row),=extract(folder/'libstd.o')
             values[name]=value
             rows[name]=[row]
-            row['member']=(folder/'member.txt').read_text().strip()
-            row['rlib_sha256']=(folder/'libstd.sha256').read_text().strip()
+            row['member']=(folder/'member.txt').read_text(encoding="utf-8").strip()
+            row['rlib_sha256']=(folder/'libstd.sha256').read_text(encoding="utf-8").strip()
         out[mode]={k:dict(raw=values[k].hex(),refs=rows[k]) for k in ORDER if k in values}
     return out
 
@@ -93,7 +93,7 @@ if __name__=='__main__':
     opts.output.mkdir()
     payload=b''.join(bytes.fromhex(doc['selected'][name]['raw']) for name in ORDER)
     (opts.output/'compiled.bin').write_bytes(payload)
-    (opts.output/'compiler.json').write_text(json.dumps(doc,indent=2)+'\n')
+    (opts.output/'compiler.json').write_text(json.dumps(doc,indent=2)+'\n', encoding="utf-8")
     for mode,records in doc.items():
         for name,spec in records.items():
             print(mode,name,len(spec['refs']),'parent(s)',spec['refs'][0]['length'],'logical bytes',
