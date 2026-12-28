@@ -303,7 +303,7 @@ def branch_edges(asm,start):
     """Explicit direct-branch edges of one caller, parsed from objdump text."""
     edges={}
     for line in asm.splitlines():
-        m=re.match(r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\s*\t(.*)$',line)
+        m=re.fullmatch(r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\s*\t(.*)$',line)
         if not m:
             continue
         site=int(m.group(1),16);text=m.group(3).strip()
