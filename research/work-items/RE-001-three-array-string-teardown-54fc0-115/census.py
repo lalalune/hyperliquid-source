@@ -49,7 +49,7 @@ def confirmed(raw, target):
         text = subprocess.run(
             ["objdump", "-d", f"--start-address={va}",
              f"--stop-address={va + 8}", str(BIN)],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, check=True).stdout
         m = re.search(
             r"^\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)\s+([0-9a-f]+)",
             text, re.M)
