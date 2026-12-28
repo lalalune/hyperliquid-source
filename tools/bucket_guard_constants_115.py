@@ -23,6 +23,17 @@ a closure with a name and two f64 pointers, a and b. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; FDE ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import math
@@ -163,7 +174,7 @@ def direct_calls(data, targets):
         raise ValueError('direct calls requires exact bytes data and set of int targets')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
-    out, start = {t: [] for t in targets}, 0
+    out, start = strict_dict_comp(((t), ([])) for t in (targets)), 0
     while True:
         i = raw.find(b'\xe8', start)
         if i < 0 or i + 5 > len(raw):
@@ -267,7 +278,7 @@ def bind(data, fdes):
         raise ValueError('writer call changed')
 
     _, rec = read_va(data, RECORD[0], RECORD[1] - RECORD[0])
-    scan = {f'{d:#x}': [hex(RECORD[0] + i) for i in base_operands(rec, 3, {d})] for d in (0x8, 0x218, 0x238)}
+    scan = strict_dict_comp(((f'{d:#x}'), ([hex(RECORD[0] + i) for i in base_operands(rec, 3, {d})])) for d in ((0x8, 0x218, 0x238)))
     if scan != {'0x8': [], '0x218': [], '0x238': ['0x15486f0']}:
         raise ValueError(f'record operand scan changed: {scan}')
     _, gap = read_va(data, DEAD[0], DEAD[1] - DEAD[0])
@@ -294,7 +305,7 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'slots': {hex(k): hex(v) for k, v in SLOTS.items()},
+        'slots': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (SLOTS.items())),
         'getters': getters,
         'constructor': {'fde': [hex(CTOR[0]), hex(CTOR[1])], 'a_times_factor_at': '+0x218',
                         'factor': {'selector': hex(SELECT), 'config_byte': '+0x48', 'table': hex(TABLE),
@@ -312,7 +323,7 @@ def bind(data, fdes):
                    'pins': [hex(p[0]) for p in RECORD_PINS]},
         'rollover_helper': {'fde': [hex(ROLL[0]), hex(ROLL[1])], 'stores': {'0x157103a': 'dword [rdi+0x8]', '0x1571040': 'qword [rdi]'},
                             'bytes_written': 12},
-        'record_calls': {'total': len(records), 'by_getter': {hex(g): len(c) for g, c in sorted(census.items())},
+        'record_calls': {'total': len(records), 'by_getter': strict_dict_comp(((hex(g)), (len(c))) for g, c in (sorted(census.items()))),
                          'count_argument': sorted({r['count'] for r in records}), 'sites': records},
         'gates_changed': False,
     }
