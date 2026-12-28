@@ -25,6 +25,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -565,7 +585,7 @@ def pair_sites(rel, data, fdes, bset, body, entry) -> tuple:
             and all(body <= site < fdes[body]["end"] for site in sites),
             f"pair body/sites changed at {hx(body)}")
     require_io_vtable(rel, data, bset, vtable)
-    mov = bytes.fromhex(store)
+    mov = _fromhex_strict(store)
     for site in sites:
         require_lea(data, site, b"\x48\x8d\x05", vtable)
         require(read(data, site + 7, len(mov)) == mov,
