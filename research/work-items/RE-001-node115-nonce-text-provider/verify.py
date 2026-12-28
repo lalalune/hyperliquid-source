@@ -34,7 +34,18 @@ def compare_tree(first, second):
     c.demand(a == b, 'retained/regenerated evidence differs')
 
 
+EXPECTED_OFFLINE_EVIDENCE_MD_EXACT = ['# Offline evidence storage', '', 'The repository-wide `*.gz` rule originally stored these small evidence files', 'as Git LFS pointers. A checkout or Git archive without LFS hydration therefore', 'contained text beginning `version`, causing manifest failures and', '`gzip.BadGzipFile`, even though the uploaded LFS payloads were valid.', '', 'This packet overrides that rule locally and stores its gzip evidence as', 'ordinary Git blobs. The compressed bytes, decompressed bytes, target bindings,', 'frozen expectations and checker logic are unchanged. Large captured binaries', "retain the repository's original LFS policy and still need to be materialized", 'before native regeneration.', '', 'The coordinator verified every staged packet file against MANIFEST.sha256,', 'decompressed every retained gzip blob, exported the staged Git tree with', '`git archive`, and repeated those checks using only archive bytes. No network,', 'LFS hydration, captured execution or instruction evaluator is needed for this', 'packet-storage check. Native regeneration remains subject to the tool versions', 'and target prerequisites documented in README.', '', 'From an exported packet directory:', '', '```sh', 'shasum -a 256 -c MANIFEST.sha256', '```', '', 'This is a delivery correction to the existing contribution, not a new native', 'finding or a claim that the entire repository can run offline.']
+
+def offline_evidence_md_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EVIDENCE_MD_EXACT else 'OFFLINE_EVIDENCE.md'
+
+
 def main(gnu, llvm):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_evidence_md_exact_mismatch(open(_exact_dir / 'OFFLINE_EVIDENCE.md').read().splitlines()):
+        raise AssertionError('OFFLINE_EVIDENCE.md exact mismatch')
     dependencies = json.loads((HERE / 'dependencies.json').read_text())
     for path, digest in dependencies['files'].items():
         c.demand(hashlib.sha256((c.ROOT / path).read_bytes()).hexdigest() == digest,
