@@ -96,12 +96,22 @@ def _pointer(value, name):
     return value
 
 
+def _temp_field(temp, name):
+    # A deleted field crashed raw with AttributeError; the fields
+    # disposal/emit actually read refuse as ValueError instead,
+    # like every other guard in this model.
+    if name not in temp.__dict__:
+        raise ValueError("temp is missing field %r" % name)
+    return temp.__dict__[name]
+
+
 def _delete_size(temp):
-    if _pointer(temp.pointer, "temp pointer") == temp.slot_address:
+    if _pointer(_temp_field(temp, "pointer"),
+                "temp pointer") == temp.slot_address:
         return None
-    if type(temp.capacity) is not int:
+    if type(_temp_field(temp, "capacity")) is not int:
         raise ValueError("temp capacity must be an exact integer")
-    return ((temp.capacity & MASK64) + 1) & MASK64
+    return ((temp.__dict__["capacity"] & MASK64) + 1) & MASK64
 
 
 def _dispose_temp(temp, events):
@@ -141,6 +151,12 @@ def stats_emit(obj, produce, emit, events):
         raise ValueError("obj must be an exact dict")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
+    if "ptr_0x548" not in obj:
+        # A missing slot crashed raw with KeyError; the gate read
+        # refuses as ValueError, like the other guards here. The
+        # +0x360 field is passed by address and never read, so it
+        # stays unrequired, as before.
+        raise ValueError("obj is missing field 'ptr_0x548'")
     field = _pointer(obj["ptr_0x548"], "+0x548 pointer")
     if field is None:
         events.append("early-return: +0x548 slot null")
@@ -156,7 +172,8 @@ def stats_emit(obj, produce, emit, events):
     # The temp pointer is the qword emit receives: refuse a
     # non-exact spelling and mask a wide one before emit, the
     # same read _delete_size applies at disposal.
-    temp_pointer = _pointer(temp.pointer, "temp pointer")
+    temp_pointer = _pointer(_temp_field(temp, "pointer"),
+                            "temp pointer")
     events.append("produce called (vtable slot 0xe8)")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
