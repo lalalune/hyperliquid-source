@@ -85,6 +85,20 @@ def _dispose_string(node_id, string, depth):
     # spelling was accepted and disposed as if it were the text.
     if type(text) is not str:
         raise ValueError("string text is not exact text")
+    # The pair spells one libstdc++ string: short form holds
+    # at most 15 bytes inline, and a heap capacity below the
+    # text byte length sized-deletes an allocation smaller
+    # than the string it holds. Refuse either spelling
+    # before disposing, at every frame level.
+    try:
+        byte_len = len(text.encode("utf-8"))
+    except UnicodeEncodeError:
+        raise ValueError("string text is not UTF-8 text") from None
+    if heap_cap is None:
+        if byte_len > 15:
+            raise ValueError("short string exceeds the inline buffer")
+    elif _qword("capacity", heap_cap) < byte_len:
+        raise ValueError("heap capacity below string length")
     if _idiom(depth) == "manual":
         if heap_cap is None:
             return ("dispose_string", node_id, "manual", "short")
