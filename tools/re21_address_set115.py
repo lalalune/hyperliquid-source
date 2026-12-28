@@ -15,6 +15,31 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -322,12 +347,12 @@ def collect_functions(image):
             raise ValueError("selected FDE is not executable")
         body, digest = check_body(image, start, row["end"], expected)
         records.append({
-            "role_inferred": role, "start_va": hex(start), "end_va_exclusive": hex(row["end"]),
-            "section": section["name"], "file_offset": hex(off), "size": size,
-            "sha256": digest, "body_bytes": body.hex(), "fde_va": hex(row["fde"]),
-            "fde_bytes": record_bytes(image, row["fde"]).hex(), "cie_va": hex(row["cie"]),
+            "role_inferred": role, "start_va": _hex_strict(start), "end_va_exclusive": _hex_strict(row["end"]),
+            "section": section["name"], "file_offset": _hex_strict(off), "size": size,
+            "sha256": digest, "body_bytes": body.hex(), "fde_va": _hex_strict(row["fde"]),
+            "fde_bytes": record_bytes(image, row["fde"]).hex(), "cie_va": _hex_strict(row["cie"]),
             "cie_bytes": record_bytes(image, row["cie"]).hex(),
-            "lsda_va": hex(row["lsda"]) if row["lsda"] is not None else None,
+            "lsda_va": _hex_strict(row["lsda"]) if row["lsda"] is not None else None,
         })
     return records, {x["start"]: x for x in chosen}
 
@@ -413,12 +438,12 @@ def compare_legacy(legacy_data, target_data):
         raise ValueError("node 94 selected FDE mismatch")
     return {"legacy_sha256": LEGACY_SHA256, "legacy_record_va": "0x574f0a8",
             "legacy_record_size": len(old_record), "legacy_key": old_key.hex(),
-            "legacy_callback_slot": hex(old_reloc[0]), "legacy_callback_addend": hex(old_reloc[3]),
-            "legacy_fdes": [{"start": hex(f["start"]), "end": hex(f["end"])}
+            "legacy_callback_slot": _hex_strict(old_reloc[0]), "legacy_callback_addend": _hex_strict(old_reloc[3]),
+            "legacy_fdes": [{"start": _hex_strict(f["start"]), "end": _hex_strict(f["end"])}
                             for f in sorted(found, key=lambda f: f["start"])],
             "target_sha256": SHA256, "target_record_va": "0x64c0730",
             "target_record_size": len(new_record), "target_key": new_key.hex(),
-            "target_callback_slot": hex(new_reloc[0]), "target_callback_addend": hex(new_reloc[3])}
+            "target_callback_slot": _hex_strict(new_reloc[0]), "target_callback_addend": _hex_strict(new_reloc[3])}
 
 
 def parse_lsda(image, fde):
@@ -464,8 +489,8 @@ def parse_lsda(image, fde):
         rows.append((fde["start"], va, fde["start"] + offset, fde["start"] + offset + size,
                      fde["start"] + landing if landing else None, action,
                      data[begin:pos].hex()))
-    header = {"function_va": hex(fde["start"]), "lsda_va": hex(va),
-              "file_offset": hex(start_pos), "ttype_encoding": hex(ttype),
+    header = {"function_va": _hex_strict(fde["start"]), "lsda_va": _hex_strict(va),
+              "file_offset": _hex_strict(start_pos), "ttype_encoding": _hex_strict(ttype),
               "call_site_encoding": "0x1", "header_bytes": data[start_pos:table_pos].hex(),
               "call_site_bytes": data[table_pos:table_end].hex(), "entries": len(rows)}
     return header, rows
@@ -476,7 +501,7 @@ def collect_bridge(image, reloc_rows):
     for name, va, expected in BRIDGE_WINDOWS:
         raw = fixed(image, va, expected)
         _, off = image.locate(va, len(raw))
-        windows.append({"name": name, "va": hex(va), "file_offset": hex(off), "bytes": raw.hex()})
+        windows.append({"name": name, "va": _hex_strict(va), "file_offset": _hex_strict(off), "bytes": raw.hex()})
 
     record_va = 0x64C0730
     stride = fixed(image, 0x5C1858A, "486bc038")[-1]
@@ -520,9 +545,9 @@ def collect_bridge(image, reloc_rows):
         covered.update(range(dest, dest + length))
         part = image.read(source, length)
         assembled[dest:dest + length] = part
-        copies.append({"load_va": hex(load_va), "load_bytes": load.hex(), "source_va": hex(source),
-                       "store_va": hex(store_va), "store_bytes": store.hex(),
-                       "stack_offset": hex(stack_offset), "record_offset": dest,
+        copies.append({"load_va": _hex_strict(load_va), "load_bytes": load.hex(), "source_va": _hex_strict(source),
+                       "store_va": _hex_strict(store_va), "store_bytes": store.hex(),
+                       "stack_offset": _hex_strict(stack_offset), "record_offset": dest,
                        "size": length, "source_bytes": part.hex()})
     if bytes(assembled) != record or len(covered) != len(record):
         raise ValueError("bridge copies do not reconstruct the source record")
@@ -534,17 +559,17 @@ def collect_bridge(image, reloc_rows):
             or growth_target != 0x5C18B75 or copy_size != stride * reserve_additional):
         raise ValueError("bridge target mismatch")
     _, off = image.locate(record_va, len(record))
-    return {"record_va": hex(record_va), "record_file_offset": hex(off), "record_bytes": record.hex(),
-            "key_offset": key_offset, "key_bytes": key.hex(), "record_tag": hex(struct.unpack_from("<Q", record)[0]),
-            "skipped_tag": hex(sentinel), "callback_relocation_slot": hex(record_va + callback_offset),
-            "callback_addend": hex(callback), "record_stack_offset": hex(record_stack_offset),
-            "array_stack_offset": hex(array_stack_offset), "array_index": (record_stack_offset - array_stack_offset) // stride,
+    return {"record_va": _hex_strict(record_va), "record_file_offset": _hex_strict(off), "record_bytes": record.hex(),
+            "key_offset": key_offset, "key_bytes": key.hex(), "record_tag": _hex_strict(struct.unpack_from("<Q", record)[0]),
+            "skipped_tag": _hex_strict(sentinel), "callback_relocation_slot": _hex_strict(record_va + callback_offset),
+            "callback_addend": _hex_strict(callback), "record_stack_offset": _hex_strict(record_stack_offset),
+            "array_stack_offset": _hex_strict(array_stack_offset), "array_index": (record_stack_offset - array_stack_offset) // stride,
             "record_stride": stride, "copy_size": copy_size, "set_offset_in_registry": set_offset,
             "parent_growth_offset_in_set": growth_cmp[-2] - set_offset,
             "parent_growth_threshold": growth_cmp[-1], "parent_reserve_additional": reserve_additional,
-            "parent_seed_offset_in_set": reserve_seed - set_offset, "parent_reserve_slot": hex(reserve_slot),
+            "parent_seed_offset_in_set": reserve_seed - set_offset, "parent_reserve_slot": _hex_strict(reserve_slot),
             "insertion_call_va": "0x5c1894b", "insertion_call_bytes": call.hex(),
-            "insertion_target": hex(call_target), "record_copies": copies, "boundary_windows": windows}
+            "insertion_target": _hex_strict(call_target), "record_copies": copies, "boundary_windows": windows}
 
 
 def fold(a, b):
@@ -681,20 +706,20 @@ def generate(data, out):
             raise ValueError("selected edge outside selected FDEs")
         raw, dest = branch(image, site, opcode, CRITICAL_TARGETS.get(site))
         _, off = image.locate(site, len(raw))
-        edges.append((name, hex(site), hex(off), raw.hex(), hex(dest)))
+        edges.append((name, _hex_strict(site), _hex_strict(off), raw.hex(), _hex_strict(dest)))
     references = []
     for name, site, opcode, expected in RIP_REFS:
         raw, dest = rip(image, site, opcode)
         if dest != expected:
             raise ValueError(f"RIP-relative target mismatch at {site:#x}")
         _, off = image.locate(site, len(raw))
-        references.append((name, hex(site), hex(off), raw.hex(), hex(dest)))
+        references.append((name, _hex_strict(site), _hex_strict(off), raw.hex(), _hex_strict(dest)))
     slices = []
     for name, start, end in WINDOWS:
         if not any(f["start"] <= start < end <= f["end"] for f in fdes.values()):
             raise ValueError("selected window crosses an FDE boundary")
         section, off = image.locate(start, end - start)
-        slices.append((name, hex(start), hex(end), hex(off), section["name"],
+        slices.append((name, _hex_strict(start), _hex_strict(end), _hex_strict(off), section["name"],
                        image.read(start, end - start).hex()))
 
     # The secret pointer is a relocation to mutable NOBITS, not seed bytes.
@@ -706,7 +731,7 @@ def generate(data, out):
     constants = {"empty_control": image.read(0x5C06086 + 4, 1).hex(),
                  "control_mark_vector": image.read(0x454F80, 16).hex(),
                  "counter_adjust_vector": image.read(0x450790, 16).hex(),
-                 "secret_relocation_slot": hex(secret_slot), "secret_state_va": hex(secret_va),
+                 "secret_relocation_slot": _hex_strict(secret_slot), "secret_state_va": _hex_strict(secret_va),
                  "secret_section": secret_section["name"], "secret_file_backed": False,
                  "probe_group_width": image.read(0x5C06773 + 3, 1)[0],
                  "key_stride": struct.unpack("<I", image.read(0x5C06BB4 + 1, 4))[0]}
@@ -736,10 +761,10 @@ def generate(data, out):
     write_tsv(out / "edges.tsv", ("name", "site_va", "file_offset", "bytes", "target_va"), edges)
     write_tsv(out / "rip-references.tsv", ("name", "site_va", "file_offset", "bytes", "target_va"), references)
     write_tsv(out / "relocations.tsv", ("slot_va", "type", "symbol_index", "addend", "symbol", "record_file_offset", "bytes"),
-              ((hex(s), t, sym, hex(add) if add >= 0 else str(add), name, hex(pos), raw)
+              ((_hex_strict(s), t, sym, _hex_strict(add) if add >= 0 else str(add), name, _hex_strict(pos), raw)
                for s, t, sym, add, name, pos, raw in relocs))
     write_tsv(out / "exception-sites.tsv", ("function_va", "lsda_va", "start_va", "end_va_exclusive", "landing_va", "action_offset", "bytes"),
-              ((hex(f), hex(lsda), hex(start), hex(end), hex(landing) if landing is not None else "", action, raw)
+              ((_hex_strict(f), _hex_strict(lsda), _hex_strict(start), _hex_strict(end), _hex_strict(landing) if landing is not None else "", action, raw)
                for f, lsda, start, end, landing, action, raw in sites))
     return summary
 
