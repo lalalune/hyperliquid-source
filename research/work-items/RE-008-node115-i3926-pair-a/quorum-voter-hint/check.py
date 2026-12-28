@@ -9,7 +9,7 @@ import struct
 p = Path(__file__).parent.parent / 'quorum-grow-link'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     g = runpy.run_path(str(p / 'check.py'))
-assert log.getvalue() == (p / 'trace.log').read_text()
+assert log.getvalue() == (p / 'trace.log').read_text(encoding="utf-8")
 wide, w, read, refs, sha = (g[k] for k in ('wide','w','read','refs','sha'))
 print('RE-008 #3926 Linux x86-64', wide['ctx']['digest'])
 print('base', sha((w/'stepped.rs').read_bytes()))
