@@ -55,12 +55,12 @@ def main():
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
-    prov = json.loads((ROOT / "provenance/artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance/artifacts.json").read_text(encoding="utf-8"))
     digests = [f["sha256"] for f in prov["files"]]
     if DIGEST not in digests:
         fail("digest not present in provenance/artifacts.json")
     # 2. manifest
-    manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+    manifest = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
     seen = {}
     for line in manifest:
         digest, name = line.split("  ")
@@ -86,7 +86,7 @@ def main():
     total = 0
     for name, (start, end) in EXCERPTS.items():
         prev_va = prev_len = None
-        for line in (PACKET / name).read_text().splitlines():
+        for line in (PACKET / name).read_text(encoding="utf-8").splitlines():
             m = line_re.match(line)
             if m:
                 va = int(m.group(1), 16)
@@ -109,7 +109,7 @@ def main():
     # 5. FDE lines present in fresh readelf output
     frames = subprocess.run(["readelf", "--debug-dump=frames", str(BIN)],
                             capture_output=True, text=True, check=True).stdout
-    for line in (PACKET / "frames.txt").read_text().splitlines():
+    for line in (PACKET / "frames.txt").read_text(encoding="utf-8").splitlines():
         if line not in frames:
             fail(f"FDE line missing from readelf output: {line}")
     # 6. census + relocations
@@ -145,7 +145,7 @@ def main():
             fail(f"relocation mismatch for {target:#x}: {hits}")
         print(f"relocations to {target:#x}: {len(hits)}, as recorded")
     # 7. records.json is semantic-only
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     blob = json.dumps(records)
     for banned in ("mnemonic", "instruction"):
         if banned in blob:
