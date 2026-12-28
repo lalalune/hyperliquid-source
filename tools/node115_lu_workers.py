@@ -19,6 +19,26 @@ import subprocess
 import sys
 
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_DIR = os.path.join(ROOT, "research", "work-items",
@@ -160,7 +180,7 @@ def exhibit_bytes(lines, start):
         addr, row = line.split("\t")[:2]
         if int(addr.strip().removesuffix(":"), 16) != start + len(shown):
             raise ValueError("row does not follow the previous one: %r" % line)
-        shown += bytes.fromhex(row)
+        shown += _fromhex_strict(row)
     return shown
 
 
@@ -263,7 +283,7 @@ def run_checks(data):
         raw = va_bytes(data, start, end - start)
         with open(os.path.join(PACKET_DIR, name + ".hex"),
                   encoding="utf-8") as f:
-            claimed = bytes.fromhex("".join(f.read().split()))
+            claimed = _fromhex_strict("".join(f.read().split()))
         if claimed != raw:
             failures.append("hex mismatch: %s" % name)
         with open(os.path.join(PACKET_DIR, name + ".objdump.txt"),
@@ -281,7 +301,7 @@ def run_checks(data):
             failures.append("strict count %s: %d != %d"
                             % (name, got_strict, strict))
     for va, hexstr in KEY_BYTES:
-        if va_bytes(data, va, len(bytes.fromhex(hexstr))).hex() != hexstr:
+        if va_bytes(data, va, len(_fromhex_strict(hexstr))).hex() != hexstr:
             failures.append("key bytes mismatch at %#x" % va)
     for va, tgt in CALL_TARGETS:
         raw = va_bytes(data, va, 5)
