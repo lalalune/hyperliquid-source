@@ -289,6 +289,9 @@ def serialize_type22(name, object_present, config_byte4=0, config_u32_28=0,
             if not (flags & 0x100) and _byte(config_byte4, "config byte +0x4") != 0 and "=" not in object_options:
                 return ("ok", "")
             return ("ok", object_options)
+        object_name = _text(object_name, "object name")
+        if any(c in object_name for c in ";="):
+            raise ValueError("object name must not contain options metacharacters ; or =")
         if _byte(config_byte4, "config byte +0x4") == 0:
             return ("ok", object_name)
         if not (flags & 0x100):
