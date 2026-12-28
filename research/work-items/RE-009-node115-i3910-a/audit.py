@@ -26,7 +26,7 @@ def read(addr, size):
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 decoder.detail = True
 bounds = {}
-for line in Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]:
+for line in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]:
     start, end = line.split('\t', 2)[:2]
     bounds[int(start, 16)] = int(end, 16)
 sites = {
