@@ -7,6 +7,31 @@ from pathlib import Path
 import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-node115-decimal96-normalize'
@@ -153,8 +178,8 @@ def analyze(data, authenticate=True):
     anchors = []
     for va, expected in ANCHORS.items():
         fileoff, raw = mapped(data, secs, va, len(bytes.fromhex(expected)))
-        need(raw.hex() == expected, 'operand/instruction mismatch at '+hex(va))
-        anchors.append({'va': hex(va), 'file_offset': hex(fileoff), 'bytes_hex': expected})
+        need(raw.hex() == expected, 'operand/instruction mismatch at '+_hex_strict(va))
+        anchors.append({'va': _hex_strict(va), 'file_offset': _hex_strict(fileoff), 'bytes_hex': expected})
     # A real relative relocation in the one .rela.dyn, not the raw
     # on-disk GOT word or a record in some other RELA section, binds
     # the converter.
@@ -163,13 +188,13 @@ def analyze(data, authenticate=True):
          'converter requires one actual RELA binding')
     info, addend, record_off = records[_CONVERTER_SLOT]
     need(info == 8 and addend == START, 'converter relocation mismatch')
-    bindings = [{'slot_va': hex(_CONVERTER_SLOT), 'type': 8,
-                 'target_va': hex(addend),
-                 'record_file_offset': hex(record_off)}]
+    bindings = [{'slot_va': _hex_strict(_CONVERTER_SLOT), 'type': 8,
+                 'target_va': _hex_strict(addend),
+                 'record_file_offset': _hex_strict(record_off)}]
     return {'target_sha256': SHA, 'coordinate_system': 'ELF image virtual address',
-            'start': hex(START), 'end': hex(END), 'bytes': len(body),
-            'file_offset': hex(off), 'body_sha256': digest(body), 'fde': frame,
-            'cut_start': hex(CUT), 'cut_end': hex(STOP), 'cut_bytes': len(cut),
+            'start': _hex_strict(START), 'end': _hex_strict(END), 'bytes': len(body),
+            'file_offset': _hex_strict(off), 'body_sha256': digest(body), 'fde': frame,
+            'cut_start': _hex_strict(CUT), 'cut_end': _hex_strict(STOP), 'cut_bytes': len(cut),
             'cut_sha256': digest(cut), 'anchors': anchors, 'converter_binding': bindings,
             'scope': 'Scalar value relation after opaque parsers and before opaque formatter; not whole function or original ABI'}
 
@@ -179,7 +204,7 @@ def parameters(data):
     values = []
     for site, prefix, size in _PARAMETER_SITES:
         need(mapped(data, secs, site, len(prefix))[1] == prefix,
-             'parameter instruction changed at ' + hex(site))
+             'parameter instruction changed at ' + _hex_strict(site))
         values.append(int.from_bytes(
             mapped(data, secs, site+len(prefix), size)[1], 'little'))
     return tuple(values)
