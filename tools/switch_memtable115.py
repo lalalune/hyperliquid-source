@@ -121,6 +121,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+import re
 
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
@@ -2166,16 +2167,16 @@ def _engine_calls(data, secs):
                          got == count, got))
         legs.append(("%s endbr64 x%d"
                      % (label, 10 if label == "main" else 0),
-                     dis.count("endbr64") ==
+                     len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis)) ==
                      (10 if label == "main" else 0),
-                     dis.count("endbr64")))
+                     len(re.findall(r"(?<![A-Za-z0-9_])endbr64(?![0-9a-fA-F])", dis))))
         # The canary is stored once (mov %fs:0x28,%rax) and
         # checked at ten return points (sub %fs:0x28,%rax).
         legs.append(("%s canary refs %%fs:0x28 x%d"
                      % (label, 11 if label == "main" else 1),
-                     dis.count("%fs:0x28") ==
+                     len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis)) ==
                      (11 if label == "main" else 1),
-                     dis.count("%fs:0x28")))
+                     len(re.findall(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", dis))))
     return legs
 
 
@@ -2238,26 +2239,26 @@ def _field_cmps(data, secs):
         ("last_memtable_id_ atomic at CF+0x980",
          "lock xadd %rax,0x980(%rbx)" in dis),
         ("GetWalPreallocateBlockSize call 0x5e87d60",
-         "call   5e87d60" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])call\ \ \ 5e87d60(?![0-9a-fA-F])", dis) is not None)),
         ("CreateWAL call 0x5e5c270",
-         "call   5e5c270" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])call\ \ \ 5e5c270(?![0-9a-fA-F])", dis) is not None)),
         ("ConstructNewMemtable call 0x5d8ca00",
-         "call   5d8ca00" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])call\ \ \ 5d8ca00(?![0-9a-fA-F])", dis) is not None)),
         ("LogAndApply call 0x5d68760",
-         "call   5d68760" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])call\ \ \ 5d68760(?![0-9a-fA-F])", dis) is not None)),
         ("InstallSuperVersionAndScheduleWork call 0x5de3060",
-         "call   5de3060" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])call\ \ \ 5de3060(?![0-9a-fA-F])", dis) is not None)),
         ("NotifyOnMemTableSealed call 0x5e87e10",
-         "call   5e87e10" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])call\ \ \ 5e87e10(?![0-9a-fA-F])", dis) is not None)),
         ("SetBGError call 0x5ead310 x3",
-         dis.count("call   5ead310") == 3,
-         dis.count("call   5ead310")),
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5ead310(?![0-9a-fA-F])", dis)) == 3,
+         len(re.findall(r"(?<![A-Za-z0-9_])call\ \ \ 5ead310(?![0-9a-fA-F])", dis))),
         ("log-info fmt lea 0x95b0b0",
-         "# 95b0b0" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 95b0b0(?![0-9a-fA-F])", dis) is not None)),
         ("log-warn fmt lea 0x962cf0",
-         "# 962cf0" in dis),
+         (re.search(r"(?<![A-Za-z0-9_])\#\ 962cf0(?![0-9a-fA-F])", dis) is not None)),
         ("deque-length-error lea 0x961990 x2",
-         dis.count("# 961990") == 2, dis.count("# 961990")),
+         len(re.findall(r"(?<![A-Za-z0-9_])\#\ 961990(?![0-9a-fA-F])", dis)) == 2, len(re.findall(r"(?<![A-Za-z0-9_])\#\ 961990(?![0-9a-fA-F])", dis))),
         ("s.code checked at the epilogue (cmpb $0x0,(%r15))",
          dis.count("cmpb   $0x0,(%r15)") >= 2,
          dis.count("cmpb   $0x0,(%r15)")),
