@@ -119,10 +119,10 @@ def what(b, section, va):
 
 
 def windows():
-    top = json.loads((ROOT / 'research/data-windows.json').read_text())
+    top = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     rows = list(top.get('data_windows') or [])
     for s in top['shards']:
-        d = json.loads((ROOT / (s if isinstance(s, str) else s['path'])).read_text())
+        d = json.loads((ROOT / (s if isinstance(s, str) else s['path'])).read_text(encoding="utf-8"))
         rows += [w for k in ('windows', 'data_windows') for w in d.get(k) or ()]
     num = lambda x: int(x, 0) if isinstance(x, str) else x  # noqa: E731
     return sorted((num(w['address']), num(w['size']), w['id'], w['component']) for w in rows if w.get('target') == 'node115' and 'address' in w and w.get('section') in PARTS)
@@ -211,9 +211,9 @@ def write():
     unwind = unwind_table(starts, b.size)
     fields = F.table(b, sys.modules[__name__], F.opened(reg, starts), reg, cover)
     for name, columns, rows in (('unwind.tsv', UNWIND, unwind), ('data.tsv', DATA, data), ('calls.tsv', CALLS, calls), ('fields.tsv', F.FIELDS, fields)):
-        (HERE / name).write_text(I.text(columns, rows))
+        (HERE / name).write_text(I.text(columns, rows), encoding="utf-8")
     out = numbers(unwind, data, calls, fields, extras(found, data))
-    (HERE / 'measure.json').write_text(json.dumps(out, indent=2) + '\n')
+    (HERE / 'measure.json').write_text(json.dumps(out, indent=2) + '\n', encoding="utf-8")
     print(json.dumps(out, indent=2))
 
 
