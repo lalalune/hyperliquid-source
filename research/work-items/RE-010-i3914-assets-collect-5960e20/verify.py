@@ -135,7 +135,7 @@ BSS = (0, 0)
 def labels():
     out = {}
     for shard in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        for w in json.loads(shard.read_text())["windows"]:
+        for w in json.loads(shard.read_text(encoding="utf-8"))["windows"]:
             if w.get("target") == "node115":
                 out[w["start"]] = w["label"]
     return out
@@ -385,13 +385,13 @@ def main():
            "target": {"path": "artifacts/node/115/hl-node", "sha256": TARGET_SHA}, "records": records}
     if args.write:
         (PACKET / "body.bin").write_bytes(body)
-        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     else:
         if (PACKET / "body.bin").read_bytes() != body:
             problems.append("body.bin differs from the build")
         # Mangled-name hashes (17h...E) follow the checkout path of the probe crate; compare without them.
         unhash = lambda text: re.sub(r"17h[0-9a-f]{16}E|(?<=anon\.)[0-9a-f]{32}|\.llvm\.[0-9]+", "", text)
-        if json.loads(unhash((PACKET / "records.json").read_text())) != json.loads(unhash(json.dumps(doc))):
+        if json.loads(unhash((PACKET / "records.json").read_text(encoding="utf-8"))) != json.loads(unhash(json.dumps(doc))):
             problems.append("records.json differs from the build")
     for p in problems:
         print("PROBLEM", p)
