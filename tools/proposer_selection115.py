@@ -14,6 +14,25 @@ from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-008-proposer-selection-115'
@@ -74,7 +93,7 @@ class Elf:
         self.symbols = {}
         shoff = struct.unpack_from('<Q', data, 40)[0]
         stride, count = struct.unpack_from('<HH', data, 58)
-        headers = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * stride)
+        headers = [_unpack_from_strict('<IIQQQQIIQQ', data, shoff + i * stride)
                    for i in range(count)]
         for sec in self.sections:
             if sec['type'] != 4:
@@ -83,12 +102,12 @@ class Elf:
             symbols = headers[h[6]]
             names = headers[symbols[6]]
             for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-                address, info, addend = struct.unpack_from('<QQq', data, off)
+                address, info, addend = _unpack_from_strict('<QQq', data, off)
                 symbol = info >> 32
                 name = None
                 if symbol:
                     symoff = symbols[4] + symbol * symbols[9]
-                    noff = struct.unpack_from('<I', data, symoff)[0]
+                    noff = _unpack_from_strict('<I', data, symoff)[0]
                     begin = names[4] + noff
                     name = data[begin:data.index(b'\0', begin)].decode('ascii')
                 self.relas.append(dict(address=address, kind=info & 0xffffffff,
@@ -190,7 +209,7 @@ def incoming(elf):
             pos = data.find(opcode)
             while pos >= 0:
                 if pos + 5 <= len(data):
-                    target = sec['address'] + pos + 5 + struct.unpack_from('<i', data, pos + 1)[0]
+                    target = sec['address'] + pos + 5 + _unpack_from_strict('<i', data, pos + 1)[0]
                     if target == MAIN:
                         candidates.add(sec['address'] + pos)
                 pos = data.find(opcode, pos + 1)
@@ -198,7 +217,7 @@ def incoming(elf):
             pos = data.find(opcode)
             while pos >= 0:
                 if pos + 6 <= len(data):
-                    slot = sec['address'] + pos + 6 + struct.unpack_from('<i', data, pos + 2)[0]
+                    slot = sec['address'] + pos + 6 + _unpack_from_strict('<i', data, pos + 2)[0]
                     if slot in slots:
                         candidates.add(sec['address'] + pos)
                 pos = data.find(opcode, pos + 1)
