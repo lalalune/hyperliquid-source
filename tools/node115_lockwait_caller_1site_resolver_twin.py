@@ -146,8 +146,8 @@ def strict_lines(text):
     out = []
     prev = None
     for line in text.splitlines():
-        if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
-                or _OBJDUMP_CONT_RE.match(line):
+        if not line.strip() or _OBJDUMP_BANNER_RE.fullmatch(line) \
+                or _OBJDUMP_CONT_RE.fullmatch(line):
             continue
         if not STRICT_RE.match(line):
             raise ValueError(
@@ -200,7 +200,7 @@ def canon(reg):
     r = reg.lstrip("%").lower()
     if r in _REG_CANON:
         return _REG_CANON[r]
-    m = re.match(r"^(r\d+)[dwb]?$", r)
+    m = re.fullmatch(r"^(r\d+)[dwb]?$", r)
     if m:
         return m.group(1)
     return r
@@ -226,7 +226,7 @@ def dst_reg(line):
     if not parts:
         return None
     last = parts[-1]
-    m = re.match(r"^%([A-Za-z0-9]+)$", last)
+    m = re.fullmatch(r"^%([A-Za-z0-9]+)$", last)
     if m:
         return "%" + m.group(1)
     return None
