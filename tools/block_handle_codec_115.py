@@ -65,8 +65,10 @@ def _exact_data(data):
     if type(data) is memoryview:
         try:
             # bytes() flattens a multi-dimensional view into a wire
-            # slice the caller never handed over as one buffer.
-            if data.ndim != 1 or not data.c_contiguous:
+            # slice the caller never handed over as one buffer, and
+            # a wide-element view (itemsize > 1) reinterprets its
+            # storage as wire bytes no byte buffer spelled.
+            if data.ndim != 1 or not data.c_contiguous or data.itemsize != 1:
                 raise TypeError("data must be exact bytes-like")
             return bytes(data)
         except ValueError:
