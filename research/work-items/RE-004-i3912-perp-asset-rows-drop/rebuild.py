@@ -43,7 +43,7 @@ def build(_, w):
 
 def callers():
     """The matched PerpMeta reader calls, by compiled name, the rows reader at 0x4a34f10 and nothing else there."""
-    record = next(r for r in json.loads((META / "records.json").read_text())["records"] if r["start"] == PERP_META)
+    record = next(r for r in json.loads((META / "records.json").read_text(encoding="utf-8"))["records"] if r["start"] == PERP_META)
     to = {r["symbol"] for r, d in zip(record["relocations"], record["destinations"]) if int(d["destination"], 16) == ROWS}
     fde_packet.check(len(to) == 1 and re.search(ROWS_READER, *to), f"PerpMeta reader calls {to} at {ROWS:#x}")
     print(f"CALLER OK: {PERP_META:#x} calls {ROWS:#x} as {to.pop()}")
