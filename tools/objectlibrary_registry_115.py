@@ -561,13 +561,13 @@ class ObjectLibrary:
             return None
         _field(self, "locked")
         registry_map = _field(self, "map")
-        self._default_init_done = True
         entry = PatternEntry(TIME_EMULATED_PATTERN)
         node = FactoryEntry("SystemClock", entry, "SystemClockFactory")
         self.locked = True
         try:
             vec = registry_map.find_or_insert(SYSTEMCLOCK_KEY)
             vec.append(node)
+            self._default_init_done = True
         finally:
             self.locked = False
         self.count()
