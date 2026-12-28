@@ -287,7 +287,12 @@ decoding the last row. Two text-key readers add exact unwind records
 covering 1,652 bytes. If a value fails to decode, the reader releases
 the pending key before dropping the completed rows.
 
-Across the full list, 5,064 unwind records match exactly and 183 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Eight more map and sequence visitors](research/work-items/RE-002-i11364-unwind-sweep-foundation-visitor-cleanup/)
+match 7,293 bytes and their unwind records. In four of them, failure
+while growing the vector drops the pending row or value before
+releasing previously collected rows.
+
+Across the full list, 5,072 unwind records match exactly and 175 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)

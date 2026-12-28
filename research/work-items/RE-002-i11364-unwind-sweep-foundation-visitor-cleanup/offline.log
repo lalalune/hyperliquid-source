@@ -1,0 +1,61 @@
+RE-002 #11364, RE-001 #3906. Offline compiler and replay excerpts. Rebuild started at
+b8c35295f10ab33c6d16613894948522ff9eddb5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5ced07e82cc48a525b3c3ffe7b6710785fea0c9c09f4a97c82696ba36d675cc9  tests/test_foundation_visitor_cleanup_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline cargo rustc --locked --release with -Clinker=true. Same four harnesses as build.sh.
+build
+    Finished `release` profile [optimized] target(s) in 1m 46s
+build-hinted
+    Finished `release` profile [optimized] target(s) in 1m 47s
+build-evm
+    Finished `release` profile [optimized] target(s) in 38.81s
+build-evm4
+    Finished `release` profile [optimized] target(s) in 33.31s
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-visitor-cleanup/replay.py --objects <four-build root>
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Fresh objects 8 visitors, 7293 bytes, 120 placements, all frames exact
+37 protected calls, 10 nested cleanup calls
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-visitor-cleanup/replay.py
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records 8 visitors, 7293 bytes, 120 placements, all frames exact
+37 protected calls, 10 nested cleanup calls
+python3 -B -m unittest -v tests/test_foundation_visitor_cleanup_115.py tests/test_foundation_row_decoding_115.py
+test_branch_into_exception_save (tests.test_foundation_visitor_cleanup_115.VisitorCleanup.test_branch_into_exception_save) ... ok
+test_growth_uses_wrong_landing_pad (tests.test_foundation_visitor_cleanup_115.VisitorCleanup.test_growth_uses_wrong_landing_pad) ... ok
+test_incorrect_growth_slot (tests.test_foundation_visitor_cleanup_115.VisitorCleanup.test_incorrect_growth_slot) ... ok
+test_misidentified_map (tests.test_foundation_visitor_cleanup_115.VisitorCleanup.test_misidentified_map) ... ok
+test_missing_pending_row (tests.test_foundation_visitor_cleanup_115.VisitorCleanup.test_missing_pending_row) ... ok
+test_shared_destructors_for_both_representations (tests.test_foundation_visitor_cleanup_115.VisitorCleanup.test_shared_destructors_for_both_representations) ... ok
+test_short_frame (tests.test_foundation_visitor_cleanup_115.VisitorCleanup.test_short_frame) ... ok
+test_changed_grow_operand (tests.test_foundation_row_decoding_115.RowDecoding.test_changed_grow_operand) ... ok
+test_complete_records (tests.test_foundation_row_decoding_115.RowDecoding.test_complete_records) ... ok
+test_key_failure_cannot_drop_the_pending_key (tests.test_foundation_row_decoding_115.RowDecoding.test_key_failure_cannot_drop_the_pending_key) ... ok
+test_padding_is_significant (tests.test_foundation_row_decoding_115.RowDecoding.test_padding_is_significant) ... ok
+test_shortened_frame (tests.test_foundation_row_decoding_115.RowDecoding.test_shortened_frame) ... ok
+test_wrong_integer_decoder (tests.test_foundation_row_decoding_115.RowDecoding.test_wrong_integer_decoder) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.721s
+
+OK
+Registry join with the provisional Foundation inventory
+5247 functions 4302998 bytes
+unwind Counter({'equal': 5072, 'unassessed': 175})
+matched 5240 open 7 open bytes 45418
+remaining 0x1509b70 0x1562670 0x1565f40 0x158cdc0 0x15a3b90 0x15a6680 0x596c600
+make reproduce
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify test catalogue-check stopped in verify
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
