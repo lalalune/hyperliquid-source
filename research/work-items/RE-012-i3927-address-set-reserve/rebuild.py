@@ -49,10 +49,10 @@ def build():
         probe = Path(temp) / "harness"
         shutil.copytree(BASE / "harness", probe, ignore=shutil.ignore_patterns("target"))
         main = probe / "src/main.rs"
-        text = main.read_text()
+        text = main.read_text(encoding="utf-8")
         start = "fn main() {\n"
         require(text.count(start) == 1, "probe entry")
-        main.write_text(text.replace(start, start + EXTRA))
+        main.write_text(text.replace(start, start + EXTRA), encoding="utf-8")
         config = v.builds()["mapped"]
         old = config["manifest"]
         try:
