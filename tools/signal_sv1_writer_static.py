@@ -170,6 +170,14 @@ class Elf:
             raise ValueError('dynsym string table escapes ELF image')
         send = soff + ssz
         out = []
+        # Refuse a section whose size is not an exact multiple
+        # of the 24-byte entry size: `size // 24` silently
+        # truncates, dropping a trailing partial entry from
+        # the scan. Exact multiples are unchanged.
+        if dsz % 24:
+            raise ValueError(
+                "ELF section size %d is not an exact multiple "
+                "of 24-byte entries" % dsz)
         for i in range(dsz // 24):
             nm, *_rest, _val, _sz = struct.unpack_from(
                 '<IBBHQQ', self.data, doff + i * 24)
@@ -188,6 +196,10 @@ class Elf:
             if sec not in self.sections:
                 continue
             rva, roff, rsz = self.sections[sec]
+            if rsz % 24:
+                raise ValueError(
+                    "ELF section size %d is not an exact multiple "
+                    "of 24-byte entries" % rsz)
             for i in range(rsz // 24):
                 off, info, add = struct.unpack_from(
                     '<QQq', self.data, roff + i * 24)
