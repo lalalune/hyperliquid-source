@@ -135,6 +135,31 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
@@ -707,7 +732,7 @@ def _va_to_off(va):
             v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
             if v <= va < v + f:
                 return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 FUNCS = {
@@ -799,7 +824,7 @@ def _bindings_checks():
         add(family, "fde-end", key, end_s)
         add(family, "size", key, str(end - start))
         add(family, "symbol", key, rec["symbol"])
-        add(family, "vtable-slot", key, hex(vptr + slot * 8))
+        add(family, "vtable-slot", key, _hex_strict(vptr + slot * 8))
         summary = packet_census["targets"][start_s]
         add(family, "caller-calls", key, str(summary["calls"]))
         add(family, "caller-jumps", key, str(summary["jumps"]))
@@ -816,8 +841,8 @@ def _bindings_checks():
             insn_start = start + off - 1
             target = insn_start + 5 + disp
             want = EXPECTED_RELOC_TARGETS[(key, off)]
-            assert target == want, (key, off, hex(target), hex(want))
-            add(family, "reloc-target", f"{key}@{off}", hex(want))
+            assert target == want, (key, off, _hex_strict(target), _hex_strict(want))
+            add(family, "reloc-target", f"{key}@{off}", _hex_strict(want))
         # Stride-1 16-byte windows over the FDE.
         for off in range(0, len(body) - 15):
             add(family, "bytes-window", f"{key}+{off}",
@@ -832,10 +857,10 @@ def _bindings_checks():
             ("uncompress", 0x64D7448,
              [0x5F01520, 0x5F014F0, 0x61C1A80, 0x61C1A50])):
         for slot, target in enumerate(targets):
-            add(family, "vtable-slot-target", f"slot{slot}", hex(target))
+            add(family, "vtable-slot-target", f"slot{slot}", _hex_strict(target))
             add(family, "vtable-slot-addr", f"slot{slot}",
-                hex(vptr + slot * 8))
-            add(family, "vtable-slot-fde", f"slot{slot}", hex(target))
+                _hex_strict(vptr + slot * 8))
+            add(family, "vtable-slot-fde", f"slot{slot}", _hex_strict(target))
     # isError threshold sweep: 54 codes (the boundary is (size_t)-120).
     for code in ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 100, 119, 120, 121,
                   122, 130, 200, 1000, 2**31, 2**32 - 1, 2**63, 2**64 - 1]
@@ -843,17 +868,17 @@ def _bindings_checks():
                  + [2**64 - 200 + d for d in range(10)]):
         # The binary is `cmp $-120,%rdi; seta %al`: strictly greater than
         # (size_t)-120, i.e. code >= 2**64 - 119.
-        add("compress", "iserror", hex(code),
+        add("compress", "iserror", _hex_strict(code),
             "1" if code > 2**64 - 120 else "0")
     # Layout field checks: 13 (compress 7 + uncompress 6).
     for off, val in ((0, "vptr"), (8, "type=7"), (0x10, "options"),
                      (0x40, "format_version"), (0x48, "max_output_len"),
                      (0x50, "cctx"), (0x58, "inbuffer")):
-        add("compress", "layout-field", hex(off), val)
+        add("compress", "layout-field", _hex_strict(off), val)
     for off, val in ((0, "vptr"), (8, "type=7"), (0x0C, "format_version"),
                      (0x10, "max_output_len"), (0x18, "dctx"),
                      (0x20, "inbuffer")):
-        add("uncompress", "layout-field", hex(off), val)
+        add("uncompress", "layout-field", _hex_strict(off), val)
     # Caller-site checks: 2 sites x 4 fields = 8.
     for target, site, fde_s, fde_e in (
             ("0x61c1a20", "0x61c1bdd", "0x61c1b30", "0x61c1bee"),
