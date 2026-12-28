@@ -661,7 +661,7 @@ def selected_field_matches(raw, field):
 
 def table(data_rows):
     output = io.StringIO(newline='')
-    csv.writer(output, delimiter='\t', lineterminator='\n').writerows(data_rows)
+    csv.writer(output, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE).writerows(data_rows)
     return output.getvalue().encode('utf-8')
 
 
