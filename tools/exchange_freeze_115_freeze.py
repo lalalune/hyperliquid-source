@@ -1,5 +1,24 @@
 from exchange_freeze_115 import *
 import capstone,struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 b=TARGET.read_bytes();assert len(b)==105896032 and hashlib.sha256(b).hexdigest()==SHA;i=cpu.Image(b);cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True
 owners=[];starts={}
 for which,c in enumerate(CASES):
@@ -8,7 +27,7 @@ for which,c in enumerate(CASES):
  cold=[]
  for va in c['cold']:
   rows=list(cs.disasm(b[i.file_offset(va):i.file_offset(va)+25],va));lea=rows[1];assert lea.mnemonic=='lea' and lea.operands[0].reg==capstone.x86.X86_REG_RDX
-  location=lea.address+lea.size+lea.operands[1].mem.disp;raw,n,line,col=struct.unpack_from('<QQII',b,i.file_offset(location));ptr=i.slots[location];path=b[i.file_offset(ptr):i.file_offset(ptr)+n].decode();assert (path,line,col)==('l1/src/exchange/exchange.rs',607,17)
+  location=lea.address+lea.size+lea.operands[1].mem.disp;raw,n,line,col=_unpack_from_strict('<QQII',b,i.file_offset(location));ptr=i.slots[location];path=b[i.file_offset(ptr):i.file_offset(ptr)+n].decode();assert (path,line,col)==('l1/src/exchange/exchange.rs',607,17)
   call=rows[3];slot=call.address+call.size+call.operands[0].mem.disp
   cold.append({'entry':hex(va),'location':hex(location),'raw_pointer':raw,'relative_addend':hex(ptr),'path':path,'length':n,'line':line,'column':col,'call_site':hex(call.address),'slot':hex(slot),'target':hex(i.slots[slot]),'helper_execution':False})
  call=starts[c['prepare']];assert call.mnemonic=='call' and call.operands[0].type==capstone.x86.X86_OP_IMM
