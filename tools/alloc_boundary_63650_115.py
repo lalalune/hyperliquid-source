@@ -75,7 +75,10 @@ def _word(name, value):
     """
     if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
-    return value & M64
+    # Pin the qword width: _word also masks the allocator return
+    # after the callee ran, and a callee rebounding M64 must not
+    # null a live return.
+    return value & ((1 << 64) - 1)
 
 
 def _tzcnt(value):
