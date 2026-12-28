@@ -35,6 +35,37 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1018,7 +1049,7 @@ def render(result, work_name):
     out = dict()
     rows = ['start\tend\tbytes\tpieces_slot\ttype_name\ttype_record_flag\tfields\tsteps\tdistinct_insns\tinsns_all_runs\tliteral_order_ok']
     for s in specs:
-        rows.append('\t'.join([
+        rows.append(_join_tsv_strict('\t', [
             '%#x' % s['start'], '%#x' % s['end'], str(s['end'] - s['start']), '%#x' % s['slot'], ascii_name(s['name']),
             '%#x' % s['record_flag'], str(len(s['fields'])), str(s['steps']), str(s['insns']),
             str(result['cov'][s['start']]), 'yes' if s['call_order_ok'] else 'no']))
@@ -1026,25 +1057,25 @@ def render(result, work_name):
     rows = ['start\tindex\tfield\ttype_word\tpayload\tsolidity_type']
     for s in specs:
         for i, (n, tag, payload) in enumerate(s['fields']):
-            rows.append('\t'.join(['%#x' % s['start'], str(i), ascii_name(n), '%#x' % tag, str(payload), solidity_type(tag, payload)]))
+            rows.append(_join_tsv_strict('\t', ['%#x' % s['start'], str(i), ascii_name(n), '%#x' % tag, str(payload), solidity_type(tag, payload)]))
     out['fields.tsv'] = '\n'.join(rows) + '\n'
     rows = ['start\tencode_type\ttype_hash_keccak256']
     for s in specs:
         text = encode_type(PREFIX + s['name'], s['fields'])
-        rows.append('\t'.join(['%#x' % s['start'], ascii_name(text), keccak256(text).hex()]))
+        rows.append(_join_tsv_strict('\t', ['%#x' % s['start'], ascii_name(text), keccak256(text).hex()]))
     out['eip712.tsv'] = '\n'.join(rows) + '\n'
     rows = ['start\tcall_index\tliteral_va\tlength\tliteral\tmatches_call_order']
     for s in specs:
         for i, n in enumerate(s['static_names']):
-            rows.append('\t'.join(['%#x' % s['start'], str(i), '%#x' % s['static_lits'][i][0], str(len(n)), ascii_name(n), 'yes' if s['call_order_ok'] else 'no']))
+            rows.append(_join_tsv_strict('\t', ['%#x' % s['start'], str(i), '%#x' % s['static_lits'][i][0], str(len(n)), ascii_name(n), 'yes' if s['call_order_ok'] else 'no']))
     out['literals.tsv'] = '\n'.join(rows) + '\n'
     rows = ['start\tvariant\tseed\tmatches']
     for start, variant, seed, ok in result['cases']:
-        rows.append('\t'.join(['%#x' % start, variant, str(seed), 'yes' if ok else 'no']))
+        rows.append(_join_tsv_strict('\t', ['%#x' % start, variant, str(seed), 'yes' if ok else 'no']))
     out['cases-sample.tsv'] = '\n'.join(rows) + '\n'
     rows = ['kind\tlabel\tfunction\tdetected']
     for kind, label, fn, det in result['negatives']:
-        rows.append('\t'.join([kind, label, fn, 'yes' if det else 'no']))
+        rows.append(_join_tsv_strict('\t', [kind, label, fn, 'yes' if det else 'no']))
     out['negatives.tsv'] = '\n'.join(rows) + '\n'
     words = dict()
     for s in specs:
