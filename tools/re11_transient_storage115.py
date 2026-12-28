@@ -25,6 +25,27 @@ import json
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -293,7 +314,7 @@ def decode(code, va):
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
         n = 8 if rex & 8 else 2 if opsize == 16 else 4
-        form["imm"] = int.from_bytes(code[p:p + n], "little")
+        form["imm"] = _int_from_bytes_strict(code[p:p + n], "little", _expected_width=(n))
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
         form["rel"] = struct.unpack_from("<b", code, p)[0]
@@ -357,7 +378,7 @@ class Machine:
             return self.words[at]
         for lo, hi, buf in self.regions:
             if lo <= at and at + size <= hi:
-                return int.from_bytes(buf[at - lo:at - lo + size], "little")
+                return _int_from_bytes_strict(buf[at - lo:at - lo + size], "little", _expected_width=(size))
         if size == 16 and self.image.section_of(at)[0] is not None:  # two relocated words
             return self.load(at, 8) | self.load(at + 8, 8) << 64
         if any(at <= w < at + size for w in self.words):
@@ -970,7 +991,7 @@ def put(buf, off, size, value):
 def u(buf, off, size):
     if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
         raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
-    return int.from_bytes(buf[off:off + size], "little")
+    return _int_from_bytes_strict(buf[off:off + size], "little", _expected_width=(size))
 
 
 
@@ -1015,8 +1036,8 @@ def addr_hash(addr, secret, seed, mut=frozenset()):
     if type(addr) not in (bytes, bytearray) or type(secret) is not int or type(seed) is not int or type(mut) is not frozenset:
         raise ValueError('addr_hash requires exact bytes/bytearray addr, exact int secret/seed and exact frozenset mut')
     """Outer key hash of a 20-byte address (same folded multiply as the SLOAD account map)."""
-    a0, a1, a2 = (int.from_bytes(addr[0:8], "little"), int.from_bytes(addr[8:16], "little"),
-                  int.from_bytes(addr[16:20], "little"))
+    a0, a1, a2 = (_int_from_bytes_strict(addr[0:8], "little", _expected_width=(8)), _int_from_bytes_strict(addr[8:16], "little", _expected_width=(8)),
+                  _int_from_bytes_strict(addr[16:20], "little", _expected_width=(4)))
     p = (a0 ^ (secret if "hash_no_secret" not in mut else 0)) * (a1 ^ seed)
     z = (p & M64) ^ a2 ^ (p >> 64)
     p = z * seed
