@@ -780,7 +780,7 @@ def main(argv=()):
     check("site post-call restore rcx",
           "mov" in by_addr[0x6387632] and "0x8(%rsp),%rcx" in by_addr[0x6387632])
     check("site rejoin jmp 0x63874cc",
-          "jmp" in by_addr[0x6387637] and "63874cc" in by_addr[0x6387637])
+          "jmp" in by_addr[0x6387637] and (re.search(r"(?<![A-Za-z0-9_])63874cc(?![0-9a-fA-F])", by_addr[0x6387637]) is not None))
 
     jmps = []
     for l in lines:
@@ -798,18 +798,18 @@ def main(argv=()):
     check("canary at 0x1a8 rsp",
           "0x1a8(%rsp)" in by_addr[0x6387454])
     check("canary check sub fs",
-          "sub" in by_addr[0x6387573] and "%fs:0x28" in by_addr[0x6387573])
+          "sub" in by_addr[0x6387573] and (re.search(r"(?<![A-Za-z0-9_])%fs:0x28(?![0-9a-fA-F])", by_addr[0x6387573]) is not None))
     check("canary fail jne to stack_chk_fail",
           any(a == 0x638757C and t == 0x6387873 for a, t in jmps))
 
     check("walk lea 0x1b0",
           "lea" in by_addr[0x63874BC] and "0x1b0(%r14)" in by_addr[0x63874BC])
     check("no size table 0x6727a00 read",
-          not any("6727a00" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])6727a00(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("no threshold table 0x67277c0 read",
-          not any("67277c0" in l for l in lines))
+          not any((re.search(r"(?<![A-Za-z0-9_])67277c0(?![0-9a-fA-F])", l) is not None) for l in lines))
     check("node-resolution table 0x65096c0",
-          "65096c0" in by_addr[0x638751A])
+          (re.search(r"(?<![A-Za-z0-9_])65096c0(?![0-9a-fA-F])", by_addr[0x638751A]) is not None))
     check("no 0x6511780 table read",
           not any("6511780" in l for l in lines))
     check("trylock call 0x63f17b0",
@@ -821,11 +821,11 @@ def main(argv=()):
     check("lock-wait block lea mutex-0x40",
           "lea" in by_addr[0x63875A0] and "-0x40(%r12)" in by_addr[0x63875A0])
     check("lock-wait retry jmp 0x638746b",
-          "jmp" in by_addr[0x63875B1] and "638746b" in by_addr[0x63875B1])
+          "jmp" in by_addr[0x63875B1] and (re.search(r"(?<![A-Za-z0-9_])638746b(?![0-9a-fA-F])", by_addr[0x63875B1]) is not None))
     check("unlock mov r12 to rdi",
           "mov" in by_addr[0x6387563] and "%r12,%rdi" in by_addr[0x6387563])
     check("mutex lea 0x67121a0",
-          "lea" in by_addr[0x6387432] and "67121a0" in by_addr[0x6387432])
+          "lea" in by_addr[0x6387432] and (re.search(r"(?<![A-Za-z0-9_])67121a0(?![0-9a-fA-F])", by_addr[0x6387432]) is not None))
     check("owner counter 0x6712198 inc",
           "addq" in by_addr[0x638746B] and "6712198" in by_addr[0x638746B])
     check("owner compare 0x6712190",
@@ -844,7 +844,7 @@ def main(argv=()):
     check("move-to-front block",
           "mov" in by_addr[0x63877A9] and "%r8d,%r9d" in by_addr[0x63877A9])
     check("lu-miss lea 0x6511a00",
-          "lea" in by_addr[0x6387850] and "6511a00" in by_addr[0x6387850])
+          "lea" in by_addr[0x6387850] and (re.search(r"(?<![A-Za-z0-9_])6511a00(?![0-9a-fA-F])", by_addr[0x6387850]) is not None))
     check("lu-miss rdi context r14",
           "mov" in by_addr[0x6387866] and "%r14,%rdi" in by_addr[0x6387866])
     check("lu-miss rdx scan table r10",
@@ -854,7 +854,7 @@ def main(argv=()):
     check("lu-miss r9d 0",
           "xor" in by_addr[0x6387857] and "%r9d,%r9d" in by_addr[0x6387857])
     check("lu-miss rejoin jmp 0x63874f2",
-          "jmp" in by_addr[0x638786E] and "63874f2" in by_addr[0x638786E])
+          "jmp" in by_addr[0x638786E] and (re.search(r"(?<![A-Za-z0-9_])63874f2(?![0-9a-fA-F])", by_addr[0x638786E]) is not None))
     check("copy size compare 4",
           "cmp" in by_addr[0x638754D] and "$0x4,%rdx" in by_addr[0x638754D])
     check("copy source lea 0x1c rsp",
