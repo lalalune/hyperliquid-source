@@ -88,6 +88,31 @@ from bisect import bisect_right
 from pathlib import Path
 
 from artifacts import ROOT
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -493,7 +518,7 @@ def owners(data, elf):
         check(fde.get(start) == end, f'{role}: FDE extent moved')
         off = elf.va2off(start)
         body = data[off:off + (end - start)]
-        out[role] = {'start': hex(start), 'end': hex(end),
+        out[role] = {'start': _hex_strict(start), 'end': _hex_strict(end),
                      'offset': off, 'bytes': end - start,
                      'sha256': sha(body)}
     return out
@@ -583,18 +608,18 @@ def construction_census(data, elf):
             and not _disp8_store(window, 0x20)
         check(named != unnamed,
               f'site {site:#x}: variant not classifiable')
-        records.append({'mov': hex(site), 'call': hex(call),
-                        'owner': hex(own[0]),
+        records.append({'mov': _hex_strict(site), 'call': _hex_strict(call),
+                        'owner': _hex_strict(own[0]),
                         'variant': 'named' if named else 'unnamed'})
-    check([hex(s) for s in sorted(got_owners)]
-          == [hex(s) for s in want_owners],
+    check([_hex_strict(s) for s in sorted(got_owners)]
+          == [_hex_strict(s) for s in want_owners],
           'malloc(0x30) owners are not the expected 16 bodies')
     named = [r for r in records if r['variant'] == 'named']
     unnamed = [r for r in records if r['variant'] == 'unnamed']
     check(len(named) == 14 and len(unnamed) == 2,
           'named/unnamed split moved')
     check(sorted(r['owner'] for r in unnamed)
-          == sorted([hex(MAIN_CTOR), hex(SCOPED_CTOR)]),
+          == sorted([_hex_strict(MAIN_CTOR), _hex_strict(SCOPED_CTOR)]),
           'unnamed constructions are not the two initialisers')
     all_malloc = slot_calls(elf, MALLOC_SLOT)
     check(len(all_malloc) == 17, 'malloc slot call count moved')
@@ -609,8 +634,8 @@ def construction_census(data, elf):
         'named_variant': len(named),
         'unnamed_variant': len(unnamed),
         'other_malloc_call': {
-            'site': hex(other[0]),
-            'owner': hex(o_own[0]) if o_own else None},
+            'site': _hex_strict(other[0]),
+            'owner': _hex_strict(o_own[0]) if o_own else None},
     }
 
 
@@ -625,7 +650,7 @@ def glue_census(data, elf):
         owner_set.add(own[0])
     check(len(sites) == 108, 'glue call site count moved')
     check(len(owner_set) == 77, 'glue owner count moved')
-    return {'slot': hex(GLUE_SLOT), 'target': hex(GLUE),
+    return {'slot': _hex_strict(GLUE_SLOT), 'target': _hex_strict(GLUE),
             'call_sites': len(sites),
             'distinct_owners': len(owner_set),
             'main_ctor_unwind_site': '0x5c9d315',
@@ -640,11 +665,11 @@ def id_shim_census(data, elf):
     for s in sites:
         own = fde_owner(fdes, starts, s)
         check(own is not None, f'id shim caller {s:#x} ownerless')
-        records.append({'site': hex(s), 'owner': hex(own[0])})
+        records.append({'site': _hex_strict(s), 'owner': _hex_strict(own[0])})
     check(len(records) == 22, 'id shim caller count moved')
     owner_set = {r['owner'] for r in records}
     for want in (MAIN_CTOR, SCOPED_CTOR, SPAWN_CTOR):
-        check(hex(want) in owner_set,
+        check(_hex_strict(want) in owner_set,
               f'constructor {want:#x} does not call the id shim')
     msg_hits = find_all(data, ID_MESSAGE)
     check(len(msg_hits) == 1
@@ -654,12 +679,12 @@ def id_shim_census(data, elf):
     check(len(name_hits) == 1
           and elf.off2va(name_hits[0]) == NAME_MESSAGE_VA,
           'thread-name panic message moved')
-    return {'target': hex(ID_SHIM), 'direct_callers': records,
+    return {'target': _hex_strict(ID_SHIM), 'direct_callers': records,
             'count': len(records),
             'id_message': {'text': ID_MESSAGE.decode(),
-                           'va': hex(ID_MESSAGE_VA)},
+                           'va': _hex_strict(ID_MESSAGE_VA)},
             'name_message': {'text': NAME_MESSAGE.decode(),
-                             'va': hex(NAME_MESSAGE_VA),
+                             'va': _hex_strict(NAME_MESSAGE_VA),
                              'len': len(NAME_MESSAGE)}}
 
 
@@ -675,7 +700,7 @@ def locations(data, elf):
         off = elf.va2off(add)
         end = data.index(b'\0', off)
         path = data[off:end].decode()
-        rec = {'record': hex(loc), 'file': path,
+        rec = {'record': _hex_strict(loc), 'file': path,
                'len': elf.u64(loc + 8),
                'line': elf.u32(loc + 16),
                'col': elf.u32(loc + 20)}
@@ -697,13 +722,13 @@ def slots(data, elf):
                        ('name_validator', VALIDATOR_SLOT),
                        ('futex_syscall', FUTEX_SLOT)):
         typ, add = relocs[slot]
-        rec = {'slot': hex(slot), 'type': typ}
+        rec = {'slot': _hex_strict(slot), 'type': typ}
         if typ == 8:
-            rec['target'] = hex(add)
+            rec['target'] = _hex_strict(add)
         else:
             rec['symbol'] = syms.get(slot)
         out[name] = rec
-    check(out['thread_field_drop']['target'] == hex(GLUE),
+    check(out['thread_field_drop']['target'] == _hex_strict(GLUE),
           'field-drop slot target moved')
     check(out['malloc']['symbol'] == 'malloc',
           'malloc slot symbol moved')
@@ -711,7 +736,7 @@ def slots(data, elf):
           'free slot symbol moved')
     check(out['dealloc']['target'] == '0x635de30',
           'dealloc slot target moved')
-    check(out['name_validator']['target'] == hex(VALIDATOR),
+    check(out['name_validator']['target'] == _hex_strict(VALIDATOR),
           'validator slot target moved')
     check(out['futex_syscall']['symbol'] == 'syscall',
           'futex slot symbol moved')
@@ -723,7 +748,7 @@ def check_pins(data, elf):
     for name, (va, want) in PINS.items():
         raw = elf.read(va, len(bytes.fromhex(want)))
         check(raw.hex() == want, f'pin {name} moved')
-        out[name] = {'va': hex(va), 'bytes': want}
+        out[name] = {'va': _hex_strict(va), 'bytes': want}
     # both inlined ThreadId cmpxchg loops resolve to the counter
     for name in ('main_id_cmpxchg', 'spawn_id_cmpxchg'):
         va = PINS[name][0]
@@ -809,7 +834,7 @@ def analyze(data):
         'pins': check_pins(data, elf),
         'slots': slots(data, elf),
         'locations': locations(data, elf),
-        'thread_id_counter': {'address': hex(ID_COUNTER)},
+        'thread_id_counter': {'address': _hex_strict(ID_COUNTER)},
         'layout': LAYOUT,
         'construction_census': construction_census(data, elf),
         'glue_census': glue_census(data, elf),
@@ -823,8 +848,8 @@ def analyze(data):
 
 def objdump_range(start, end):
     text = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
