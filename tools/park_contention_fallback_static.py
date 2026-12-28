@@ -152,6 +152,34 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -519,7 +547,7 @@ def fde_extents():
     for line in text.splitlines():
         if 'pc=' not in line:
             continue
-        needle = line.split('pc=')[1].split()[0]
+        needle = _split_strict(line.split('pc=')[1])[0]
         lo, hi = needle.split('..')
         if int(lo, 16):
             extents.append((int(lo, 16), int(hi, 16)))
@@ -769,7 +797,7 @@ def frame_lines(spans):
     for line in text.splitlines():
         if 'pc=' not in line:
             continue
-        needle = line.split('pc=')[1].split()[0]
+        needle = _split_strict(line.split('pc=')[1])[0]
         lo, hi = needle.split('..')
         if (int(lo, 16), int(hi, 16)) in spans:
             lines.append(line)
