@@ -41,7 +41,7 @@ def build_delta(records, bodies_sha, census_sha):
 def bounds(up, down):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         source = up + down.split("use bridge::*;")[1].split("#[cfg(not(test))]")[0]
-        (Path(tmp)/"bounds.rs").write_text(source + (HERE/"bounds.rs").read_text())
+        (Path(tmp)/"bounds.rs").write_text(source + (HERE/"bounds.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(lib.RUST + ["bounds.rs"], cwd=tmp, check=True)
         return subprocess.check_output(["./bounds"], cwd=tmp, text=True).strip()
 
@@ -112,7 +112,7 @@ def main():
     rel, = [r for r in elf.get_section_by_name(".rela.plt").iter_relocations() if r["r_offset"] == 0x64ee178]
     check(rel["r_info_type"] == 7 and elf.get_section_by_name(".dynsym").get_symbol(
           rel["r_info_sym"]).name == "_Unwind_Resume", "resume")
-    up, down = [(HERE/k).read_text() for k in ("bridge.rs", "probe.rs")]
+    up, down = [(HERE/k).read_text(encoding="utf-8") for k in ("bridge.rs", "probe.rs")]
     tests = bounds(up, down)
     print(tests, flush=True)
     row, step, vec, gap = run(node, frames, up, down)
