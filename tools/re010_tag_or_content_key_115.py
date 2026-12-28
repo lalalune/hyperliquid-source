@@ -31,6 +31,17 @@ This tool:
 4. proves instruction and branch coverage and that wrong reconstructions and
    corrupted images are rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -99,7 +110,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -478,7 +489,7 @@ class Fn:
             raise Fault(f'{start:#x}: no LSDA')
         self.sites = img.call_sites(self.lsda, start)
         self.insns = sweep(img, start, self.end)
-        self.cache = {i.va: i for i in self.insns}
+        self.cache = strict_dict_comp(((i.va), (i)) for i in (self.insns))
         subs = [i for i in self.insns if i.op == 'sub' and i.a == ('r', 4) and i.b[0] == 'i']
         if not subs or subs[0].b[1] != FRAME:
             raise Fault(f'{start:#x}: frame size is not {FRAME:#x}')
@@ -529,7 +540,7 @@ class Fn:
                     if a.op not in ('call', 'lea', 'callr')]
             if len(anchor.insns) != len(self.insns) or not all(same):
                 raise Fault(f'{start:#x}: not a layout copy of {anchor.start:#x}')
-            if {self.start + va - anchor.start: r for va, r in anchor.role.items()} != self.role:
+            if strict_dict_comp(((self.start + va - anchor.start), (r)) for va, r in (anchor.role.items())) != self.role:
                 raise Fault(f'{start:#x}: call roles differ from the anchor copy')
             if self.sites != [(s - anchor.start + start, e - anchor.start + start,
                                lp - anchor.start + start if lp else 0, a) for s, e, lp, a in anchor.sites]:
@@ -1371,7 +1382,7 @@ def run_mutant(img, fn, m, cases):
     pf = Fn.__new__(Fn)
     pf.__dict__.update(fn.__dict__)
     pf.insns = sweep(pimg, fn.start, fn.end)
-    pf.cache = {i.va: i for i in pf.insns}
+    pf.cache = strict_dict_comp(((i.va), (i)) for i in (pf.insns))
     bad, _, _ = compare(pimg, pf, cases)
     return len(bad)
 
@@ -1485,7 +1496,7 @@ def generate(out_dir, data=None):
         r = m.run(c)
         key = r[0] + ':' + (r[2][0][0] if r[2] else '-')
         counts[key] = counts.get(key, 0) + 1
-    summary['outcomes'] = {k: counts[k] for k in sorted(counts)}
+    summary['outcomes'] = strict_dict_comp(((k), (counts[k])) for k in (sorted(counts)))
     # mutants.tsv
     lines = ['kind\tname\tchanged_cases']
     killed = 0
