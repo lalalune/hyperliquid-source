@@ -186,7 +186,18 @@ def check_tests():
     print("ok: model tests")
 
 
+EXPECTED_EXPORT_EXCERPTS_PY_EXACT = ['#!/usr/bin/env python3', '"""Export the verbatim objdump excerpt for the filter pass packet.', '', 'Run from the clone root: python3 research/work-items/\\\\', 'RE-001-filter-pass-115/export_excerpts.py', '', 'Writes excerpts/pass.txt (0x5f6d700..0x5f6da47) by invoking objdump', 'with the fixed relative binary path work/hl-node-115.bin, so', 'regeneration from the clone root is byte-for-byte reproducible.', '"""', 'import os', 'import subprocess', 'import sys', '', 'HERE = os.path.dirname(os.path.abspath(__file__))', 'WINDOWS = {', '    "pass.txt": (0x5F6D700, 0x5F6DA47),', '}', '', '', 'def main():', '    outdir = os.path.join(HERE, "excerpts")', '    os.makedirs(outdir, exist_ok=True)', '    for name, (start, stop) in WINDOWS.items():', '        proc = subprocess.run(', '            ["objdump", "-d",', '             "--start-address=%#x" % start, "--stop-address=%#x" % stop,', '             "work/hl-node-115.bin"],', '            capture_output=True, text=True, check=True)', '        with open(os.path.join(outdir, name), "w") as f:', '            f.write(proc.stdout)', '        print("wrote", name)', '', '', 'if __name__ == "__main__":', '    sys.exit(main())']
+
+def export_excerpts_py_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_EXPORT_EXCERPTS_PY_EXACT else 'export_excerpts.py'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if export_excerpts_py_exact_mismatch(open(_exact_dir / 'export_excerpts.py').read().splitlines()):
+        raise AssertionError('export_excerpts.py exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
