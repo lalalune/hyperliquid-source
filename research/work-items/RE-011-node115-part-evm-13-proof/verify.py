@@ -116,7 +116,7 @@ def emit(key, before, after, missing, spec, cut, rows):
 
 # Project prior independently recorded #115 vectors onto the selected account.
 addresses = {}
-for line in vectors.read_text().splitlines():
+for line in vectors.read_text(encoding="utf-8").splitlines():
     f = line.split()
     if f[0] == "address":
         addresses[f[1]] = f[2]
@@ -171,11 +171,11 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     for mutant in (False, True):
         for name in ("lib", "rehash", "reserve", "release", "compact", "nonce"):
             path = src/(name+".rs")
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             if mutant and name == "nonce":
                 assert text.count("entry.nonce.saturating_sub(1)") == 1
                 text = text.replace("entry.nonce.saturating_sub(1)", "entry.nonce.wrapping_sub(1)")
-            (out/path.name).write_text(text)
+            (out/path.name).write_text(text, encoding="utf-8")
         opts = rust + ["--edition=2024", "-O"]
         subprocess.run(opts + ["--crate-type=lib", "--crate-name=node115_transient_rollback_branches", out/"lib.rs", "-o", lib], check=True)
         (out/"trial.rs").write_bytes((packet/"trial.rs").read_bytes())
