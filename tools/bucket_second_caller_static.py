@@ -300,7 +300,7 @@ def disasm_rows(data, start, end):
     pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)'
                      r'\s*\t(.*)$')
     for line in text.splitlines():
-        m = pat.match(line)
+        m = pat.fullmatch(line)
         if m:
             rows.append((int(m.group(1), 16), m.group(3).strip()))
     return rows
