@@ -490,6 +490,11 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two in (0x54, 0x55, 0x56) and not opsize and not rep and not repne:
+            # 0F 54/55/56 ANDPS/ANDNPS/ORPS; the 66 forms (andpd/andnpd/orpd) go through the
+            # vector table below.
+            reg, rm = modrm(True)
+            return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps"}[two], ("x", reg), rm, 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1599,6 +1604,12 @@ class Machine:
                 signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
             bits = struct.unpack("<I", struct.pack("<f", float(signed)))[0]
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
+        elif op == "andps":
+            self.xmm[row.a[1]] &= self.vector(row.b)
+        elif op == "orps":
+            self.xmm[row.a[1]] |= self.vector(row.b)
+        elif op == "andnps":
+            self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
