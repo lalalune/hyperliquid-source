@@ -11,9 +11,9 @@ build, ctx, o = idx["build"], idx["ctx"], idx["o"]
 root = o.root
 source = o.src/"resume_bytes.rs"
 ext = build["ext"]
-before = ext.read_text()
+before = ext.read_text(encoding="utf-8")
 assert before.count("coin.to_owned()") == 1
-ext.write_text(before.replace("coin.to_owned()", "resume_bytes::own_name(coin)"))
+ext.write_text(before.replace("coin.to_owned()", "resume_bytes::own_name(coin)"), encoding="utf-8")
 flags = [*o.flags, "-Cllvm-args=--likely-branch-weight=1"]
 print(*flags, o.sha(source.read_bytes()), o.sha(ext.read_bytes()))
 lib = [*flags, "--crate-type=rlib", "--out-dir", root]
@@ -21,11 +21,11 @@ o.run(*lib, source)
 o.run(*lib, "--extern", f"resume_bytes={root}/libresume_bytes.rlib", ext, "--emit=link,obj")
 src = build["src"]
 for code, inputs, expected in [
-        (src.read_text(), idx["inputs"], idx["got"]),
+        (src.read_text(encoding="utf-8"), idx["inputs"], idx["got"]),
         (build["original"].split("// Resume arm after admission.")[0]
-         + (o.src/"resume_owner.rs").read_text()+build["wrapper"],
+         + (o.src/"resume_owner.rs").read_text(encoding="utf-8")+build["wrapper"],
          b"".join(ctx["inputs"]), b"".join(ctx["expected"]))]:
-    src.write_text(code)
+    src.write_text(code, encoding="utf-8")
     o.run(*build["args"], "-L", root, "-o", root/"joined")
     got = subprocess.run([root/"joined"], input=inputs, capture_output=True, check=True).stdout
     assert got == expected
@@ -69,5 +69,5 @@ result = dict(address=hex(va), target_sha256=o.sha(o.data), target_size=len(targ
               source_sha256=o.sha(ext.read_bytes()), allocation_source_sha256=o.sha(source.read_bytes()),
               compiler_hex="asset.hex", raw_sha256=o.sha(raw), raw_equal=False, raw_matching=matches,
               dependencies=deps, placement=bindings, placed_equal=True, placed_sha256=o.sha(placed))
-(root/"asset.hex").write_text(raw.hex()+"\n")
-(root/"asset.json").write_text(json.dumps(result, indent=2)+"\n")
+(root/"asset.hex").write_text(raw.hex()+"\n", encoding="utf-8")
+(root/"asset.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
