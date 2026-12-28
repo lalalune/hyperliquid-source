@@ -102,6 +102,7 @@ def _clone_chain(first_src, first_link, ancestors):
     as the recursive walk ordered the reads.
     """
     ancestors = set(ancestors)
+    cloned = set()
     result = None
     # Frame: [src, prev_new, link, head, seen, parent_new, pending]
     stack = [[first_src, None, first_link, None, set(), None, None]]
@@ -128,6 +129,12 @@ def _clone_chain(first_src, first_link, ancestors):
             continue
         if id(src) in seen or id(src) in ancestors:
             raise ValueError("cyclic tree structure")
+        if id(src) in cloned:
+            # Reached again outside its first chain/ancestry:
+            # a shared subtree would be cloned a second time
+            # into a divergent copy. It is not a tree; refuse.
+            raise ValueError("shared subtree in clone source")
+        cloned.add(id(src))
         seen.add(id(src))
         # Exact node/string shapes: a TreeNode subclass can
         # spell tag/strings/child/next through properties, and
