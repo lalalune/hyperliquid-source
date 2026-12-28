@@ -16,6 +16,17 @@ Location, byte pin or message fails verification rather
 than silently rewriting the packet.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -298,7 +309,7 @@ def rel32_census(data, secs, targets):
     text_sec = secs['.text']
     base = text_sec['addr']
     blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
-    found = {t: [] for t in targets}
+    found = strict_dict_comp(((t), ([])) for t in (targets))
     for i in range(len(blob) - 5):
         op = blob[i]
         if op in (0xe8, 0xe9):
@@ -314,8 +325,8 @@ def rip_census(data, secs, table, globals_map):
     text_sec = secs['.text']
     base = text_sec['addr']
     blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
-    found = {name: [] for name in globals_map}
-    wanted = {g: name for name, g in globals_map.items()}
+    found = strict_dict_comp(((name), ([])) for name in (globals_map))
+    wanted = strict_dict_comp(((g), (name)) for name, g in (globals_map.items()))
     for i in range(len(blob) - 4):
         disp = struct.unpack_from('<i', blob, i)[0]
         tgt = base + i + 4 + disp
