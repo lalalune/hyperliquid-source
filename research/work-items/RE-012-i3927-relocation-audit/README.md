@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main 16fed025d6 plus the
-[task table comparisons](../RE-012-i3927-scheduled-task-tables/README.md).
+Static analysis only. The snapshot uses main bace178d7f plus the
+[error dispatch comparisons](../RE-012-i3927-error-dispatch-tables/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -79,7 +79,7 @@ equivalence.
 | Destinations from these 853 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
 | Functions including GOT references | 1,992 | 1,977 | 15 |
-| .data.rel.ro | 503 | 496 | 7 |
+| .data.rel.ro | 503 | 500 | 3 |
 | .rodata | 940 | 940 | 0 |
 | .data | 17 | 17 | 0 |
 
@@ -92,7 +92,11 @@ covers 28 further addresses. Ten more are [formatter tables](../RE-012-i3927-deb
 [Four formatter addresses](../RE-012-i3927-formatter-boundaries/offline.log) are now covered.
 The [thread launch tables](../RE-012-i3927-thread-closure-tables/offline.log) cover three further addresses.
 [Two delayed channels and the disable task](../RE-012-i3927-scheduled-task-tables/offline.log) cover three more.
-[records.json](records.json) lists the seven remaining gaps. The listener binds at 0x2a64130 and 0x2b905a0 rebuild to 2,429
+[Four error tables](../RE-012-i3927-error-dispatch-tables/offline.log) account for five caller references.
+[records.json](records.json) lists three remaining addresses, 0x6400200, 0x64a2048
+and 0x64b7070. Their pointer slots alone cannot qualify as data windows.
+
+The listener binds at 0x2a64130 and 0x2b905a0 rebuild to 2,429
 bytes against 2,727 and 2,722. The lock at 0x4fcb590 rebuilds to 2,261 against
 2,248. Another 32 counted functions lack a window. Identity remains open.
 
