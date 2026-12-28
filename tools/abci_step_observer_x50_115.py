@@ -26,6 +26,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -359,13 +384,13 @@ def bind(data, fdes):
             raise ValueError(f'setter FDE at {store_va:#x} changed')
         start, end = SETTER_FRAMES[store_va]
         setters.append({
-            'function': {'start_va': hex(start), 'end_va': hex(end)},
-            'template_lea_va': hex(lea_va), 'template_va': hex(template),
+            'function': {'start_va': _hex_strict(start), 'end_va': _hex_strict(end)},
+            'template_lea_va': _hex_strict(lea_va), 'template_va': _hex_strict(template),
             'name_inferred': 'profiled_mutex/{}/compute/{}' if template == MUTEX_TEMPLATE
                     else 'profiled_rw_lock/{}/{}',
-            'format_call_va': hex(fmt_va), 'constructor_call_va': hex(call_va),
+            'format_call_va': _hex_strict(fmt_va), 'constructor_call_va': _hex_strict(call_va),
             'xmm0': 1.0 if xmm_va is not None else 'f64 from [rsp+0x58]',
-            'esi': 0, 'flag_store_va': hex(store_va),
+            'esi': 0, 'flag_store_va': _hex_strict(store_va),
         })
 
     # Part 3: every byte access to +0x25c in .text.
@@ -395,44 +420,44 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'flag_clearing_closure': {
-            'vtable_va': hex(VTABLE),
-            'vtable': {'drop': hex(DROP), 'size': size, 'align': align,
-                       'call_once': hex(CALL_ONCE), 'call_mut': hex(CALL), 'call': hex(CALL)},
-            'call_once': {'fde': [hex(CALL_ONCE), hex(CALL_ONCE_END)],
+            'vtable_va': _hex_strict(VTABLE),
+            'vtable': {'drop': _hex_strict(DROP), 'size': size, 'align': align,
+                       'call_once': _hex_strict(CALL_ONCE), 'call_mut': _hex_strict(CALL), 'call': _hex_strict(CALL)},
+            'call_once': {'fde': [_hex_strict(CALL_ONCE), _hex_strict(CALL_ONCE_END)],
                           'sha256': hashlib.sha256(closure_bytes).hexdigest(),
                           'inner_call_va': '0x47832e5', 'flag_store_va': '0x47832e9',
                           'then': 'drops the inner box through its vtable'},
-            'call': {'fde': [hex(CALL), hex(CALL_END)],
+            'call': {'fde': [_hex_strict(CALL), _hex_strict(CALL_END)],
                      'inner_call_va': '0x47849a5', 'flag_store_va': '0x47849a8'},
             'inner': 'closure state is (data, vtable) of a boxed factory; both methods call '
                      'the factory vtable slot +0x28 with the output pointer in rdi, then '
                      'write 0 to output +0x25c',
-            'builder': {'fde': [hex(BUILDER), hex(BUILDER_END)], 'vtable_lea_va': hex(VTABLE_LEA),
+            'builder': {'fde': [_hex_strict(BUILDER), _hex_strict(BUILDER_END)], 'vtable_lea_va': _hex_strict(VTABLE_LEA),
                         'boxes': 'input +0x0/+0x8 into a new 16-byte box stored at output +0x0, '
                                  'vtable at output +0x8',
-                        'slot': hex(BUILDER_SLOT), 'slot_calls': [hex(BUILDER_CALLER)],
-                        'caller_fde': [hex(v) for v in BUILDER_CALLER_FRAME],
+                        'slot': _hex_strict(BUILDER_SLOT), 'slot_calls': [_hex_strict(BUILDER_CALLER)],
+                        'caller_fde': [_hex_strict(v) for v in BUILDER_CALLER_FRAME],
                         'direct_calls': 0},
-            'vtable_references': {'lea': [hex(v) for v in vt_lea], 'relocations': 0, 'direct': 0},
+            'vtable_references': {'lea': [_hex_strict(v) for v in vt_lea], 'relocations': 0, 'direct': 0},
         },
         'flag_setters': {
-            'format_slot': {'va': hex(FORMAT_SLOT), 'target': hex(FORMAT)},
-            'templates': {hex(va): raw.hex() for va, raw in templates.items()},
+            'format_slot': {'va': _hex_strict(FORMAT_SLOT), 'target': _hex_strict(FORMAT)},
+            'templates': {_hex_strict(va): raw.hex() for va, raw in templates.items()},
             'sites': setters,
         },
         'flag_reads': {
-            'census': [hex(v) for v in reads],
-            'multiply': {'va': hex(READ_MULTIPLY), 'factor': 50,
-                         'overflow': 'jo to %s sets the weight to u64::MAX' % hex(SATURATE)},
-            'record': {'read_va': hex(READ_RECORD), 'store_va': '0x1548873',
+            'census': [_hex_strict(v) for v in reads],
+            'multiply': {'va': _hex_strict(READ_MULTIPLY), 'factor': 50,
+                         'overflow': 'jo to %s sets the weight to u64::MAX' % _hex_strict(SATURATE)},
+            'record': {'read_va': _hex_strict(READ_RECORD), 'store_va': '0x1548873',
                        'record_offset': '0x17c', 'sink_call_va': '0x15488a3',
-                       'sink_slot': hex(RECORD_SINK_SLOT), 'sink': hex(RECORD_SINK),
+                       'sink_slot': _hex_strict(RECORD_SINK_SLOT), 'sink': _hex_strict(RECORD_SINK),
                        'sink_arguments': {'rsi': 'state +0x98', 'rdx': 'record at rsp'}},
         },
         'flag_stores': {
-            'census': [hex(v) for v in stores],
-            'value_0': [hex(CTOR_FLAG_STORE), '0x47832e9', '0x47849a8'],
-            'value_1': [hex(s[4]) for s in SETTERS],
+            'census': [_hex_strict(v) for v in stores],
+            'value_0': [_hex_strict(CTOR_FLAG_STORE), '0x47832e9', '0x47849a8'],
+            'value_1': [_hex_strict(s[4]) for s in SETTERS],
         },
         'gates_changed': False,
     }
