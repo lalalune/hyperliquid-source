@@ -236,11 +236,20 @@ def list_copy_range(mem, dest_base, dest_header, src_first, src_header,
     if not callable(getattr(alloc, "alloc", None)):
         raise ValueError("allocator must provide a callable alloc")
     fresh_nodes = []
-    for node in src_nodes:
-        fresh = _addr(mem, alloc.alloc(NODE_SIZE), NODE_SIZE,
-                      "allocated node")
-        _wr64(mem, fresh + 0x10, _rd64(mem, node + 0x10))
-        fresh_nodes.append(fresh)
+    try:
+        for node in src_nodes:
+            fresh = _addr(mem, alloc.alloc(NODE_SIZE), NODE_SIZE,
+                          "allocated node")
+            _wr64(mem, fresh + 0x10, _rd64(mem, node + 0x10))
+            fresh_nodes.append(fresh)
+    except BaseException:
+        # Nodes allocated before the failure are linked
+        # nowhere yet; free them instead of leaking them.
+        free = getattr(alloc, "free", None)
+        if callable(free):
+            for fresh in reversed(fresh_nodes):
+                free(fresh, NODE_SIZE)
+        raise
     for i in range(len(fresh_nodes) - 1):
         _wr64(mem, fresh_nodes[i], fresh_nodes[i + 1])
         _wr64(mem, fresh_nodes[i + 1] + 8, fresh_nodes[i])
