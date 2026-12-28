@@ -11,6 +11,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-record0-formatter'
@@ -78,7 +103,7 @@ def slot_bindings(data):
         raise ValueError('slot binding changed')
     if by_offset.get(WRITE_SLOT)!=[(8,WRITE_TARGET)]:
         raise ValueError('slot binding changed')
-    return {hex(FORMATTER_SLOT):hex(FORMATTER),hex(WRITE_SLOT):hex(WRITE_TARGET)}
+    return {_hex_strict(FORMATTER_SLOT):_hex_strict(FORMATTER),_hex_strict(WRITE_SLOT):_hex_strict(WRITE_TARGET)}
 
 
 def address_as_data_count(data):
@@ -234,13 +259,13 @@ def formatter_trace(data):
             'record':{'base_offset':8,'value_offset':8,'formatter_offset':16,
                       'slot_address':'0x16035e8','value_store':'0x16035eb',
                       'formatter_lea':'0x16035f0','formatter_store':'0x16035f7',
-                      'formatter':hex(NEXT_FORMATTER),
+                      'formatter':_hex_strict(NEXT_FORMATTER),
                       'value_word':'address of the stored value word'},
             'descriptor_reads':{'out_load':'0x16035fc','table_load':'0x16035ff',
                                 'spec_dword':None,'field_a':None,'field_b':None},
-            'nested_call':{'template_lea':'0x1603603','template':hex(TEMPLATE),
+            'nested_call':{'template_lea':'0x1603603','template':_hex_strict(TEMPLATE),
                            'block_lea':'0x160360a','call':'0x160360f',
-                           'slot':hex(WRITE_SLOT),'target':hex(WRITE_TARGET),
+                           'slot':_hex_strict(WRITE_SLOT),'target':_hex_strict(WRITE_TARGET),
                            'tagged':'block pointer (even: scan path)'},
             'return':'the nested call AL is returned unchanged'}
 
@@ -267,21 +292,21 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),'bytes':b-a,'sha256':sha,'frames':records})
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,'frames':records})
     return {'target_sha256':SHA,'owners':owners,
             'formatter':formatter_trace(data),
             'slot_bindings':bindings,
-            'template':{'va':hex(TEMPLATE),'stream_hex':TEMPLATE_STREAM.hex(),
+            'template':{'va':_hex_strict(TEMPLATE),'stream_hex':TEMPLATE_STREAM.hex(),
                         'sha256':TEMPLATE_SHA,
                         'walk':'one default-spec dispatch of record 0, then the terminator'},
             'reference_census':{'direct':0,'via_formatter_slot':0,
-                                'formatter_slot_refs':[hex(s) for s in census['formatter_slot_refs']],
-                                'formatter_slot_store':hex(SLOT_STORE_SITE),
-                                'constructor_fde':[hex(CONSTRUCTOR_FDE[0]),hex(CONSTRUCTOR_FDE[1])],
-                                'relocation_references':[hex(FORMATTER_SLOT)],
+                                'formatter_slot_refs':[_hex_strict(s) for s in census['formatter_slot_refs']],
+                                'formatter_slot_store':_hex_strict(SLOT_STORE_SITE),
+                                'constructor_fde':[_hex_strict(CONSTRUCTOR_FDE[0]),_hex_strict(CONSTRUCTOR_FDE[1])],
+                                'relocation_references':[_hex_strict(FORMATTER_SLOT)],
                                 'address_as_data':0},
-            'next_formatter':{'start':hex(NEXT_FDE[0]),'end':hex(NEXT_FDE[1]),
+            'next_formatter':{'start':_hex_strict(NEXT_FDE[0]),'end':_hex_strict(NEXT_FDE[1]),
                               'bytes':NEXT_FDE[1]-NEXT_FDE[0]},
             'chain_verdict':'The record-0 formatter never dereferences the flag-group '
                             'pointer it receives: it stores the value word on its stack, '
