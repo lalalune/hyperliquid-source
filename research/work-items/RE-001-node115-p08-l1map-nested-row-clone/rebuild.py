@@ -21,7 +21,7 @@ spec = importlib.util.spec_from_file_location('l1map_ops_rebuild', SOURCE)
 ops = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ops)
 rows = ops.rows
-OPS_STARTS = {r['start'] for r in json.loads((SOURCE.parent/'records.json').read_text())['records']}
+OPS_STARTS = {r['start'] for r in json.loads((SOURCE.parent/'records.json').read_text(encoding="utf-8"))['records']}
 _discover = rows.discover
 # Functions the probes also reproduce that another packet registers: BTreeMap<u64, Inner>::clone_subtree belongs to
 # the rust-alloc clone_subtree work of rust-alloc-p05 (an EpochState row there).
