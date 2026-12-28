@@ -47,7 +47,7 @@ def objdump_lines(start, end):
     out = subprocess.run(
         ["objdump", "-d", f"--start-address={hex(start)}",
          f"--stop-address={hex(end)}", NODE],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, check=True).stdout
     return [l for l in out.splitlines()
             if re.match(r"\s*[0-9a-f]+:\t", l)]
 
@@ -79,7 +79,7 @@ class DescbuildTests(unittest.TestCase):
     def test_fde_bounds(self):
         frames = subprocess.run(
             ["readelf", "--debug-dump=frames", NODE],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, check=True).stdout
         self.assertIn("pc=00000000063da080..00000000063da089", frames)
         self.assertIn("pc=00000000063d9ba0..00000000063d9ed3", frames)
         self.assertEqual(BODY_END - BODY_START, 819)
@@ -161,7 +161,7 @@ class DescbuildTests(unittest.TestCase):
         dump = subprocess.run(
             ["objdump", "-d", f"--start-address={hex(BODY_START)}",
              f"--stop-address={hex(BODY_END)}", NODE],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, check=True).stdout
         self.assertEqual(INSN_RE.findall(dump).count("call"), 0)
 
     def test_got_absence(self):
