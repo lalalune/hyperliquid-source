@@ -5,6 +5,17 @@ ELF/FDE parsers are reused from this MIT repository. The bounded decoder and
 mapping/census helpers adapt the repository's ring-span packet, also MIT.
 No target instructions are executed or emulated.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import ast
 import hashlib
@@ -235,7 +246,7 @@ jne 0x2e57eaf'''.splitlines()
 
 
 def parameters(rows):
-    by_va = {r['va']: r for r in rows}
+    by_va = strict_dict_comp(((r['va']), (r)) for r in (rows))
     imm = lambda va: by_va[va]['operands'][-1]['imm']
     return {'empty_return': imm(0x2e564b8), 'invalid_return': imm(0x2e56506),
             'first_adjust': imm(0x2e564cd), 'first_max': imm(0x2e564d0),
@@ -285,7 +296,7 @@ def validate_body(body):
             successors.append(va + len(bytes.fromhex(row['bytes'])))
         require(all(dst in boundaries and dst > va for dst in successors), 'invalid forward CFG')
         edges.append({'va': va, 'successors': successors})
-    graph = {r['va']: r['successors'] for r in edges}
+    graph = strict_dict_comp(((r['va']), (r['successors'])) for r in (edges))
     pending, reached = [START], set()
     while pending:
         va = pending.pop()
@@ -704,8 +715,8 @@ def payloads(record):
 
 
 def manifest_text(output):
-    paths = {name: Path(output) / name for name in (*GENERATED, 'verify.py')}
-    paths.update({name: ROOT / name for name in DEPENDENCIES})
+    paths = strict_dict_comp(((name), (Path(output) / name)) for name in ((*GENERATED, 'verify.py')))
+    paths.update(strict_dict_comp(((name), (ROOT / name)) for name in (DEPENDENCIES)))
     return ''.join(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}\n'
                    for name, path in sorted(paths.items()))
 
