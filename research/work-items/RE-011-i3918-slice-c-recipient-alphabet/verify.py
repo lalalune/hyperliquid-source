@@ -48,12 +48,12 @@ def main():
         nonlocal controls
         require(candidate!=target); controls+=1
     for label,old,new in [('alphabet','123456789A','213456789A'),('sentinel','[255; 128]','[254; 128]'),('index','i as u8','(i + 1) as u8')]:
-        src=work/(label+'.rs'); src.write_text((P/'alphabet.rs').read_text().replace(old,new)); reject(build(src,work/(label+'.o')))
+        src=work/(label+'.rs'); src.write_text((P/'alphabet.rs').read_text(encoding="utf-8").replace(old,new), encoding="utf-8"); reject(build(src,work/(label+'.o')))
     reject(target[:-1]); reject(read(0x7d3119,186))
     changed=bytearray(target); changed[48]^=1; reject(bytes(changed))
     result={'target_sha256':SHA,'source_sha256':sha((P/'alphabet.rs').read_bytes()),'section':'.rodata','start':0x7d3118,'end':0x7d31d2,'bytes':186,'raw_equal_bytes':186,'relocations':[],'normalization_masks':[],'compiled_sha256':sha(first),'two_builds_equal':True,'negative_controls':controls,'helper_fde':{'start':0x44daf80,'end':ends[0x44daf80],'sha256':sha(read(0x44daf80,ends[0x44daf80]-0x44daf80))},'decoder_chain':chain,'checked_instructions':[{'va':a,'mnemonic':ins[a].mnemonic,'operands':ins[a].op_str,'bytes':ins[a].bytes.hex()} for a in sorted([*facts,0x44dafa7])],'new_fde_windows':0,'registry_credit':0,'limitations':['shared alphabet is not exclusive EVM data','full decoder behavior and code identity not claimed','prior whole-ELF data coverage not additive','ownership remains inferred']}
     text=json.dumps(result,indent=2)+'\n'
-    if args.record: (P/'records.json').write_text(text)
-    else: require((P/'records.json').read_text()==text)
+    if args.record: (P/'records.json').write_text(text, encoding="utf-8")
+    else: require((P/'records.json').read_text(encoding="utf-8")==text)
     print(json.dumps(result,sort_keys=True))
 if __name__=='__main__': main()
