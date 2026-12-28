@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-001-node115-foundation-tracker-load-path
 
 class TrackerLoadPaths(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-tracker-load-paths/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['./README.md', './base/Cargo.toml', './base/src/boundary.rs', './base/src/file_mod_time_tracker.rs', './base/src/l1_map.rs', './base/src/lib.rs', './base/src/node_files.rs', './base/src/prealloc.rs', './base/src/static_config.rs', './base/src/u.rs', './bodies.bin', './candidate.bin', './candidate.json', './candidate.py', './harness/Cargo.lock', './harness/Cargo.toml', './harness/src/main.rs', './offline.log', './packet.json', './rebuild.py', './records.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
