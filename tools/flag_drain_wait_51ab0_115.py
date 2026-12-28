@@ -63,9 +63,9 @@ def _flag_byte(value):
     """
     if type(value) is bool:
         return int(value)
-    if type(value) is not int:
+    if type(value) is not int or not 0 <= value <= 0xFF:
         raise ValueError("flag must be an exact byte")
-    return value & 0xFF
+    return value
 
 
 def _watched_is_null(value):
@@ -78,12 +78,14 @@ def _watched_is_null(value):
         return True
     if type(value) is bool:
         return not value
-    return type(value) is int and value & 0xFFFFFFFFFFFFFFFF == 0
+    if type(value) is int and not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("watched must be an exact qword")
+    return type(value) is int and value == 0
 
 
 def _signed32(value):
     """The signed 32-bit value held in %eax / passed in %edi."""
-    if type(value) is not int:
+    if type(value) is not int or not -(1 << 31) <= value < (1 << 32):
         raise ValueError("errno must be an exact dword")
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
