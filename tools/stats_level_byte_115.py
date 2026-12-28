@@ -85,6 +85,9 @@ MASK64 = (1 << 64) - 1
 def _is_null_qword(value):
     # 0x606fbf9 / 0x606ff5f / 0x6070054 / 0x606ca6d / 0x606ca76 /
     # 0x606ccdd / 0x606cce6 / 0x606cf4f / 0x606cf58 test 64-bit pointers against 0.
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
@@ -95,7 +98,7 @@ def _qword(value):
 
 def _double(value, name):
     # A native double field: bool spellings never alias 1.0.
-    if type(value) not in (int, float):
+    if (type(value) is not int and type(value) is not float):
         raise ValueError("%s must be a number" % name)
     return float(value)
 
