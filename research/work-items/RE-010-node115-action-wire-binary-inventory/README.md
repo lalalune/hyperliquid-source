@@ -9,6 +9,65 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Spot deployment and profile updates, #3912
+
+[Eleven R1 probable readers](../RE-010-i3912-spot-profile-keys-115/)
+recognize the sixteen SpotDeployAction variants or the seven fields of
+CValidatorAction::changeProfile. The 12,550 bytes were already placed
+under assets and staking. These moves resolve eleven undecided entries.
+
+The inventory counts 5,979 functions with 5,970 placed. Nine bodies
+(140,206 bytes) remain unmatched. There are 268 undecided entries
+outside the count, including 43 without windows. No gate changes.
+
+## Validator and signer dispatch, #3912
+
+[Fourteen R1 probable dispatchers](../RE-010-i3912-validator-signer-parents-115/)
+use the validator and signer variant tables. All 10,844 bytes match after
+placement. Two windows already matched under Foundation, and twelve had
+open fields. Both JSON reader forms reproduce the same four bodies.
+The inventory counts 5,968 functions with 5,959 placed. Nine bodies
+(140,206 bytes) remain unmatched. The 279 undecided entries outside
+the count include 43 without windows. No gate changes.
+
+## Validator and signer selectors, #3912
+
+[Thirteen R1 probable readers](../RE-010-i3912-validator-signer-selectors-115/)
+use the complete variant tables for CValidatorAction and CSignerAction.
+Their 4,603 bytes were already placed under staking. The transfer resolves
+13 undecided entries and adds no matched bytes to the whole node.
+
+The inventory counts 5,954 functions, 5,945 placed. Nine bodies
+(140,206 bytes) remain unmatched. The 279 undecided entries outside the
+count include 43 without windows. The identity gate remains open.
+
+## List, item and two vote readers, #3912
+
+[Four more readers](../RE-010-i3912-four-action-readers-115/) resolve the
+remaining holds on the three types below. The sub-deployer list at
+0x38a0bb0 passes the type name and field table directly to 0x404a470.
+The buffered vault and direct restart readers reference the full type
+and field set. The four R1 probable decisions add 12,188 placed bytes.
+
+The inventory counts 5,941 functions with 5,932 placed matches. Nine
+bodies (140,206 bytes) remain unmatched. The 292 undecided entries
+include 43 without windows. No acceptance gate changes.
+
+## Buffered sub-deployer and vote inputs, #3912
+
+[The eighteen typed readers](../RE-010-i3912-nested-action-readers-115/)
+resolve earlier holds on ten SetSubDeployerInput, three
+VoteGlobalVaultModification and five GossipPriorityGasAuctionChange
+readers. The [owner decisions](../RE-001-node115-ownership-rules/answers.tsv)
+agree on R1 probable for each. With the holds removed, the type rule
+identifies all eighteen from #115. The placed records add 63,423 bytes.
+The registry preserves the normalized candidates. The owner ledger also
+records the four earlier moves from the JSON dispatch comparison below.
+
+The inventory counts 5,937 functions, 5,928 placed matches, nine missing
+(140,206 bytes), and 292 undecided outside that count, including 43
+without a window. No change to acceptance gates.
+
 ## Global vote JSON dispatch, #3912
 
 [Two dispatchers and their settings readers](../RE-010-i3912-vote-json-dispatch-115/)

@@ -1,5 +1,6 @@
 //! Deposits and outflows in the #115 portfolio simulation at 0x2c62820.
-//! Capped quotes use an unchanged reserve clock. The caller resolves
+//! Same-time quotes settle pending fees. For elapsed time, supply the
+//! reserve interest calculation for each attempt. The caller resolves
 //! the token and passes the rounded minimum in wei for deposits (0x4217e60).
 
 use crate::state_guards::{try_bole_amount, BoleAccess, BoleOperation, BoleSimulationMode};
@@ -152,11 +153,6 @@ impl Reserve {
         self.realized_fees = self.realized_fees.saturating_add(settled);
     }
 
-    fn finish_same_time(&mut self, before: u64, amount: u64) -> Result<(), Refused> {
-        self.settle_pending();
-        self.check_movement(before, amount)
-    }
-
     fn check_movement(&self, before: u64, amount: u64) -> Result<(), Refused> {
         if self.balance().abs_diff(before) != amount {
             return Err(Refused);
@@ -207,6 +203,22 @@ impl Deposit {
         minimum: u64,
         supplied: Option<u64>,
     ) -> Result<Option<Change>, SettlementError> {
+        self.settle_with_accrual(reserve, leg, minimum, supplied, Reserve::settle_pending)
+            .map(|result| result.map(|(change, ())| change))
+    }
+
+    /// Accrue on the updated reserve at 0x2bb8d86 after checking equity
+    /// and before testing the balance change and the deposit request bound.
+    /// Use the original clock for each call to the 0x36a0200 operation.
+    /// Only a successful attempt publishes its result and changed reserve.
+    pub fn settle_with_accrual<T>(
+        self,
+        reserve: Option<&Reserve>,
+        leg: Leg,
+        minimum: u64,
+        supplied: Option<u64>,
+        mut accrue: impl FnMut(&mut Reserve) -> T,
+    ) -> Result<Option<(Change, T)>, SettlementError> {
         let reserve = reserve.ok_or(SettlementError::Rejected)?;
         try_bole_amount(
             supplied,
@@ -214,18 +226,19 @@ impl Deposit {
                 self.capped_amount(reserve, leg, minimum)
                     .map_err(Into::into)
             },
-            |amount| self.attempt(*reserve, leg, minimum, amount),
+            |amount| self.attempt(*reserve, leg, minimum, amount, &mut accrue),
             |_| true,
         )
     }
 
-    fn attempt(
+    fn attempt<T>(
         self,
         mut reserve: Reserve,
         mut leg: Leg,
         minimum: u64,
         mut amount: u64,
-    ) -> Result<Option<Change>, SettlementError> {
+        accrue: &mut impl FnMut(&mut Reserve) -> T,
+    ) -> Result<Option<(Change, T)>, SettlementError> {
         if amount == 0 {
             return Ok(None);
         }
@@ -264,15 +277,19 @@ impl Deposit {
             return Err(SettlementError::Rejected);
         }
 
-        reserve.finish_same_time(before, amount)?;
+        let accrued = accrue(&mut reserve);
+        reserve.check_movement(before, amount)?;
         if amount > requested {
             return Err(SettlementError::ExceedsRequest);
         }
-        Ok(Some(Change {
-            moved: amount,
-            reserve,
-            leg,
-        }))
+        Ok(Some((
+            Change {
+                moved: amount,
+                reserve,
+                leg,
+            },
+            accrued,
+        )))
     }
 }
 
@@ -339,7 +356,7 @@ impl Valuation {
 }
 
 /// A position and its matching reserve, including the native unit conversion
-/// for that token. The reserve clock must equal the simulation time.
+/// for that token. Valuation uses the indices before settlement accrues interest.
 #[derive(Clone, Copy)]
 pub struct TokenPosition<'a> {
     account: SingleTokenAccount,
@@ -431,6 +448,22 @@ impl<'a> TokenPosition<'a> {
         mode: BoleSimulationMode,
         supplied: Option<u64>,
     ) -> Result<Option<Change>, SettlementError> {
+        self.settle_with_accrual(others, op, mode, supplied, Reserve::settle_pending)
+            .map(|result| result.map(|(change, ())| change))
+    }
+
+    /// At 0x2bb8d86 the active reserve accrues after utilization, health,
+    /// minimum and equity checks. Other positions retain their input indices.
+    /// Use the original clock for each call to the 0x36a0200 operation.
+    /// Only a successful attempt publishes its result and changed reserve.
+    pub fn settle_with_accrual<T>(
+        self,
+        others: impl IntoIterator<Item = Self>,
+        op: Outflow,
+        mode: BoleSimulationMode,
+        supplied: Option<u64>,
+        mut accrue: impl FnMut(&mut Reserve) -> T,
+    ) -> Result<Option<(Change, T)>, SettlementError> {
         if supplied == Some(0) {
             return Ok(None);
         }
@@ -444,18 +477,19 @@ impl<'a> TokenPosition<'a> {
         try_bole_amount(
             supplied,
             || self.maximum(op, mode, fixed?).map_err(Into::into),
-            |amount| self.attempt(op, mode, amount, fixed),
+            |amount| self.attempt(op, mode, amount, fixed, &mut accrue),
             |_| true,
         )
     }
 
-    fn attempt(
+    fn attempt<T>(
         mut self,
         op: Outflow,
         mode: BoleSimulationMode,
         mut amount: u64,
         others: Result<Valuation, Refused>,
-    ) -> Result<Option<Change>, SettlementError> {
+        accrue: &mut impl FnMut(&mut Reserve) -> T,
+    ) -> Result<Option<(Change, T)>, SettlementError> {
         if amount == 0 {
             return Ok(None);
         }
@@ -497,12 +531,16 @@ impl<'a> TokenPosition<'a> {
         if r.equity()? < equity {
             return Err(SettlementError::Rejected);
         }
-        r.finish_same_time(before, amount)?;
-        Ok(Some(Change {
-            moved: amount,
-            reserve: r,
-            leg,
-        }))
+        let accrued = accrue(&mut r);
+        r.check_movement(before, amount)?;
+        Ok(Some((
+            Change {
+                moved: amount,
+                reserve: r,
+                leg,
+            },
+            accrued,
+        )))
     }
 }
 
@@ -562,13 +600,35 @@ impl SingleTokenAccount {
     /// Withdrawal and total available outflow at 0x55ded30. The two
     /// simulations share local state. Only the two amounts escape.
     pub fn preview_same_time(
+        self,
+        reserve: Reserve,
+        mode: BoleSimulationMode,
+        access: BoleAccess,
+    ) -> (u64, u64) {
+        self.preview_with_accrual(reserve, mode, access, (), |r, ()| r.settle_pending())
+    }
+
+    /// Run both operations with the same target time. The callback receives
+    /// the last committed clock and returns the clock for this trial. Only a
+    /// successful withdrawal advances the reserve used for borrowing.
+    pub fn preview_with_accrual<T: Copy>(
         mut self,
         mut reserve: Reserve,
         mode: BoleSimulationMode,
         access: BoleAccess,
+        clock: T,
+        mut accrue: impl FnMut(&mut Reserve, T) -> T,
     ) -> (u64, u64) {
-        let withdrawn = self.simulate_same_time(&mut reserve, Outflow::Withdraw, mode, access);
-        let borrowed = self.simulate_same_time(&mut reserve, Outflow::Borrow, mode, access);
+        let (withdrawn, next) = self
+            .simulate(&mut reserve, Outflow::Withdraw, mode, access, |r| {
+                accrue(r, clock)
+            })
+            .unwrap_or((0, clock));
+        let borrowed = self
+            .simulate(&mut reserve, Outflow::Borrow, mode, access, |r| {
+                accrue(r, next)
+            })
+            .map_or(0, |(amount, _)| amount);
         (withdrawn, withdrawn.saturating_add(borrowed))
     }
 
@@ -582,21 +642,38 @@ impl SingleTokenAccount {
         mode: BoleSimulationMode,
         access: BoleAccess,
     ) -> u64 {
+        self.simulate(reserve, op, mode, access, Reserve::settle_pending)
+            .map_or(0, |(amount, ())| amount)
+    }
+
+    fn simulate<T>(
+        &mut self,
+        reserve: &mut Reserve,
+        op: Outflow,
+        mode: BoleSimulationMode,
+        access: BoleAccess,
+        accrue: impl FnMut(&mut Reserve) -> T,
+    ) -> Option<(u64, T)> {
         let operation = match op {
             Outflow::Borrow => BoleOperation::Borrow,
             Outflow::Withdraw => BoleOperation::Withdraw,
         };
         if !access.can_simulate(operation) {
-            return 0;
+            return None;
         }
-        let Ok(Some(change)) = self.quote_same_time(reserve, op, mode) else {
-            return 0;
+        let position = TokenPosition {
+            account: *self,
+            reserve,
+            scale: 1,
         };
+        let (change, next) = position
+            .settle_with_accrual([], op, mode, None, accrue)
+            .ok()??;
         match op {
             Outflow::Borrow => self.borrow = change.leg,
             Outflow::Withdraw => self.supply = change.leg,
         }
         *reserve = change.reserve;
-        change.moved
+        Some((change.moved, next))
     }
 }

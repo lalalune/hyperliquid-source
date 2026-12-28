@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nv-history-jail-5acfd40",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 95223104,
+      "end": 95224073,
+      "label": "Shared jail history merge and 30-round trim (0x5acfd40)",
+      "source_kind": "Rust 1.95.0 and LLVM IR value and lifetime adjustments, placed RELA fields",
+      "boundary_basis": "Complete FDE, three direct callers, exact normalized unwind and ordered bindings",
+      "target_body_sha256": "46531145ba92c85a7f25bdace6f67b124fc59658786760137494ff39eafe27ca",
+      "evidence": "research/work-items/RE-012-i3927-history-merge-placement/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-history-merge-placement/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 969,
+        "body_sha256": "46531145ba92c85a7f25bdace6f67b124fc59658786760137494ff39eafe27ca"
+      }
+    },
+    {
+      "id": "node115-nv-history-stake-5ad0110",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 95224080,
+      "end": 95225382,
+      "label": "Shared stake history merge and 30-round trim (0x5ad0110)",
+      "source_kind": "Rust 1.95.0 and LLVM IR value and lifetime adjustments, placed RELA fields",
+      "boundary_basis": "Complete FDE, three direct callers, exact normalized unwind and ordered bindings",
+      "target_body_sha256": "3082e7b06ecbaa5e653b596e7c9a88c251c7a127904dc87085ded2e9eb0dc078",
+      "evidence": "research/work-items/RE-012-i3927-history-merge-placement/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-history-merge-placement/placed.bin",
+        "encoding": "binary",
+        "offset": 969,
+        "length": 1302,
+        "body_sha256": "3082e7b06ecbaa5e653b596e7c9a88c251c7a127904dc87085ded2e9eb0dc078"
+      }
+    }
+  ]
+}

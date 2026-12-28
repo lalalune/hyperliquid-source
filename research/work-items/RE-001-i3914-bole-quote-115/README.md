@@ -609,3 +609,59 @@ python3 -B -m unittest discover -s tests -p test_l1_shared_bole_quote_115.py
 cargo +1.95.0 test --offline --locked --manifest-path src/l1-shared/Cargo.toml \
   --target-dir "$(mktemp -d work/decimals.XXXXXXXX)" -j3
 ```
+
+## Elapsed time on capped operations
+
+On Linux x86-64 node #115 the calls at 0x2c6435b, 0x55e325b, 0x2bb8d86
+and 0x55e0f68 use GOT slot 0x64e7828 for the 1,709-byte interest helper
+at 0x36a0200. The two standalone quotes and the in-place caller take
+12 clock bytes from state +0x60. The settlement takes them from request
++0x38. The fee rate comes from the registry at +0x20. The trial already
+contains the position change. Accrual precedes the final balance and
+request checks.
+
+[clock.py](clock.py) compares the four sites using the existing #115
+interpreter, copy, allocation and alert models. It records the first
+172 bytes of the changed reserve, the target clock and the fee argument
+at each helper entry for comparison in memory. The last four reserve
+bytes are outside this check. The 1,926 [settlements](clock.txt)
+include 326 computed amounts also checked on both standalone callers.
+All 160 computed outflows also run through the in-place closure.
+The calls cover both modes, all four operations, equal and backwards
+clocks, a nanosecond, a millisecond, the Julian year boundary and
+intervals on either side. Large rates and near-overflow balances are
+arithmetic controls. Changing the fee displacement to +0x28 in all
+four caller images changes the published result of every operation.
+
+The settlement produced 1,282 changes, 320 no-ops and 324 refusals.
+Of 1,449 interest calls, three groups of three exercise retries. With
+150 debt shares, 1,000 total, cash u64::MAX minus 95, a quarter fee
+rate and a year of interest, repayment succeeds on the third attempt
+at 90, leaving 60 user shares and 910 total. All attempts start at the
+original clock. In 161 cases settlement refuses after calling interest.
+The clock and updated reserve are published only on success.
+
+[The paired replay](preview-clock.txt) follows 0x55ded30 through both
+calls to 0x55defd0 on 20 more inputs. At an LTV one unit below half
+and supply index one unit over scale, withdrawal returns 297. With the
+starting clock borrowing returns 1. After one millisecond the second
+operation returns 0. A zero-rate curve preserves the 1 and the second
+operation receives the advanced clock. One millisecond beyond a Julian
+year both operations receive the old clock.
+
+The Rust settlement and preview methods accept the interest operation
+as a callback, as in the uncapped retry. The [exchange integration
+test](../../../src/exchange/tests/bole_retry_accrual_115.rs) uses
+ReserveRecord::accrue_interest for each trial. It compares error codes,
+amounts, active holdings, cash, fees, indices, accrual counts and clocks.
+These timed cases concern one-token reserves. Other portfolio clocks,
+unwind and the differing caller bodies remain open. No new byte window
+or gate credit.
+
+```sh
+p=research/work-items/RE-001-i3914-bole-quote-115
+python3 -B "$p/clock.py"
+python3 -B -m unittest discover -s tests -p test_l1_shared_bole_quote_115.py
+cargo +1.95.0 test --manifest-path src/l1-shared/Cargo.toml --offline --locked
+cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --offline --locked --test bole_retry_accrual_115 --test backstop_withdrawal
+```

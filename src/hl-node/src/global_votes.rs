@@ -2,8 +2,8 @@
 //! the chain, `Z`, a validator that is disabled or enabled again, `aa`, the
 //! same for the IP of a node, `l`, the markets of the main DEX at their open
 //! interest cap (`0x28cf7b7`), the bridge choices `ccc`, `fff`, `BB(L)` and
-//! `BB(o)`, the USDC choices `BB(b)` and `BB(i)`, `EE` for failed ERC-20
-//! transfers, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`.
+//! `BB(o)`, the USDC choices `BB(b)`, `BB(i)` and `BB(l)`, `EE` for failed ERC-20
+//! transfers, `ii` for the contract request switch, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`.
 //! Every other choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
@@ -23,7 +23,7 @@ use std::net::Ipv4Addr;
 use action_wire::Address;
 #[cfg(test)]
 use action_wire::user::ContainerMode;
-use action_wire::user::nested::global::{FffC, GlobalVote, UpperBb, UpperXx, VoteBbb, VoteFff, XxName};
+use action_wire::user::nested::global::{BbAddress, FffC, GlobalVote, UpperBb, UpperXx, VoteBbb, VoteFff, XxName};
 use bridge::Bridge2State;
 use bridge::state_rmp::StateR;
 use exchange::global_actions::{BridgeSwitches, GlobalActionError, membership, schedule_freeze, subtract_held};
@@ -49,6 +49,9 @@ pub(crate) enum Choice {
     StopWithdrawals(bool),
     /// `BB(o)`: `withdraw3` goes on while it is stopped.
     IgnoreStop(bool),
+    /// BB(l) sets the token zero contract or unsets its initial balance.
+    SetUsdcContract(Address),
+    SetL1TransfersEnabled(bool),
     /// BB(b) clears the record surplus of token zero.
     ResetUsdcSurplus,
     /// BB(i) reduces held transfers in receiver order.
@@ -65,11 +68,20 @@ pub(crate) enum Choice {
     HardPolicy { n: XxName, q: String, i: String },
 }
 
+/// Selected proposals that need the rest of the block state.
+#[derive(Debug, PartialEq)]
+pub(crate) enum Selected {
+    HardPolicy(HardPolicy),
+    SetUsdcContract(Address),
+    SetL1TransfersEnabled(bool),
+}
+
 impl Choice {
     /// `None` for the other choices.
     pub fn decode(action: &[u8]) -> Option<Self> {
         Some(match GlobalVote::decode(action)? {
             GlobalVote::G(height) => Self::Freeze(height),
+            GlobalVote::BB(UpperBb::LowerL(BbAddress { a })) => Self::SetUsdcContract(a),
             GlobalVote::BB(UpperBb::B) => Self::ResetUsdcSurplus,
             GlobalVote::BB(UpperBb::I(mut rows)) => {
                 rows.sort_unstable_by_key(|row| row.0);
@@ -78,6 +90,7 @@ impl Choice {
                 }
                 Self::SubtractHeld(rows)
             }
+            GlobalVote::ii(enabled) => Self::SetL1TransfersEnabled(enabled),
             GlobalVote::EE(discard) => Self::ResolveTransfer(discard),
             GlobalVote::l(assets) => Self::MarketsAtCap(assets.into_iter().collect()),
             GlobalVote::ccc(vote) => Self::DepositWait(vote.t.to_owned()),
@@ -98,8 +111,10 @@ impl Choice {
     fn as_vote(&self) -> GlobalVote<'_> {
         match self {
             Self::Freeze(height) => GlobalVote::G(*height),
+            Self::SetUsdcContract(a) => GlobalVote::BB(UpperBb::LowerL(BbAddress { a: *a })),
             Self::ResetUsdcSurplus => GlobalVote::BB(UpperBb::B),
             Self::SubtractHeld(rows) => GlobalVote::BB(UpperBb::I(rows.clone())),
+            Self::SetL1TransfersEnabled(enabled) => GlobalVote::ii(*enabled),
             Self::ResolveTransfer(discard) => GlobalVote::EE(*discard),
             Self::MarketsAtCap(assets) => GlobalVote::l(assets.iter().copied().collect()),
             Self::DepositWait(t) => GlobalVote::ccc(VoteBbb { t }),
@@ -201,8 +216,8 @@ impl Freeze {
         Self { votes, height: Some(92), withdrawals_stopped: true }
     }
 
-    /// `Err` is a #115 tag. A success does not say whether the vote decided,
-    /// except for `XX`: the caller has to set the policy that it returns.
+    /// `Err` is a #115 tag. The caller applies a returned selection to the
+    /// rest of the block state. Other decisions are applied here.
     /// `height` is that of the block with the vote. `set_at_cap` stores the
     /// markets of `l`.
     #[allow(clippy::too_many_arguments)]
@@ -217,7 +232,7 @@ impl Freeze {
         signer: Address,
         choice: &Choice,
         set_at_cap: impl FnOnce(&BTreeSet<u32>) -> Result<(), u16>,
-    ) -> Result<Option<HardPolicy>, u16> {
+    ) -> Result<Option<Selected>, u16> {
         let epoch = validators.epoch();
         let mut snapshots = SnapshotStore::new(epoch.as_ref().map_or(0, |epoch| epoch.epoch));
         epoch.into_iter().for_each(|epoch| snapshots.insert_snapshot(epoch));
@@ -230,8 +245,10 @@ impl Freeze {
         let applied = match *choice {
             Choice::MarketsAtCap(ref assets) => return set_at_cap(assets).map(|()| None),
             Choice::HardPolicy { n, ref q, ref i } => {
-                return hard_policy(&UpperXx { n, q, i }).map(Some).map_err(|error| error.status());
+                return hard_policy(&UpperXx { n, q, i }).map(Selected::HardPolicy).map(Some).map_err(|error| error.status());
             }
+            Choice::SetUsdcContract(a) => return Ok(Some(Selected::SetUsdcContract(a))),
+            Choice::SetL1TransfersEnabled(enabled) => return Ok(Some(Selected::SetL1TransfersEnabled(enabled))),
             Choice::ResetUsdcSurplus => {
                 if let Some(state) = transfers {
                     state.highest_rest = evm::u256::U256::ZERO;

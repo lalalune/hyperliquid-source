@@ -59,7 +59,7 @@ The published #115 code catalogue leaves **6,363,407 bytes** outside raw equalit
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 67 of 102 | **66%** |
-| Node code matched | 30.8 of 33.1 MB | **93%** |
+| Node code matched | 30.9 of 33.2 MB | **93%** |
 | All code matched, including libraries | 79.0 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 3 of 23 | 13% |
@@ -80,13 +80,13 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,910 of 5,926 | 9,262 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,545 | 4,921 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,970 of 5,986 | 9,366 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **98%** | 6,515 of 6,543 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,045 of 1,062 | 1,216 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **91%** | 2,358 of 2,368 | 1,184 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 768 of 771 | 1,375 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 750 of 753 | 1,368 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 193 of 196 | 306 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **88%** | 955 of 994 | 1,138 KB |
@@ -95,7 +95,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,700 of 1,756 | 2,693 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,353 | 3,405 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **55%** | 861 of 932 | 1,235 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **56%** | 867 of 932 | 1,235 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -174,8 +174,11 @@ add four exact records. Both vault readers build 72-byte rows and compare
 add six exact records and show how two different cleanup branches handle
 the same row layouts.
 [Critical-message initialization and lock scopes](research/work-items/RE-002-i11364-unwind-sweep-foundation-critical-locks/)
-add eleven exact records. Five source locations differ, and the 4,485-byte
-handler called under the mutex remains open.
+add eleven exact records. Five source locations differ.
+The [critical-message handler](research/work-items/RE-001-i3906-critical-handler-accounting/)
+now tracks admitted messages by file and line, counts ignored messages, and
+selects a destination after refreshing the rules. All three typed map entry
+helpers match #115. The full 4,485-byte handler still differs.
 The [metric writers and buffered append](research/work-items/RE-002-i11364-unwind-sweep-foundation-metrics/)
 now match in one build. Three new unwind records cover the Stats, Sample
 and Delta writers. Twelve callees still have different lengths.
@@ -225,7 +228,36 @@ The [registration retry](research/work-items/RE-002-i11364-unwind-sweep-foundati
 and its two name helpers match all three unwind records. The second insertion
 releases the mutex and frees the suffixed name on unwind.
 
-Across the full list, 5,017 unwind records match exactly and 230 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+The [book user map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-user-rows/)
+at `0x5970100` and `0x597dba0` belong to Spot and Perp respectively.
+The market diagnostics and both decode paths distinguish the copies.
+Both unwind records match. Several called helpers still differ.
+
+[Map entry and cleanup checks](research/work-items/RE-002-i11364-unwind-sweep-foundation-entries/)
+trace 14 lookup and insertion pairs and verify 12 more unwind records.
+The oracle reference lookup and its consumer agree on which tag skips
+construction.
+
+[Four map insertions](research/work-items/RE-002-i11364-unwind-sweep-foundation-insert-rows/)
+now have exact unwind records. The validator-status callers use the same
+insertion function with state offsets that differ by `0xb70`.
+
+[Date, address and startup checks](research/work-items/RE-002-i11364-unwind-sweep-foundation-parse-grace/)
+verify three more unwind records and trace the result branches at 23 call
+sites. The date caller and the startup grace check share a date addition
+helper.
+
+[Checkpoint file handling](research/work-items/RE-002-i11364-unwind-sweep-foundation-checkpoint-files/)
+adds four exact unwind records. The node and ABCI readers match one compiler
+object at two addresses. Each calls its own JSON and MessagePack decoders.
+All four decoders check the eight-byte field name `exchange`.
+
+[Nine JSON map readers](research/work-items/RE-002-i11364-unwind-sweep-foundation-json-keys/)
+add nine exact unwind records. Four readers share one 462-byte loop, but
+each calls a different value decoder. Two growth slots resolve to the same
+helper for 24-byte rows.
+
+Across the full list, 5,051 unwind records match exactly and 196 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
@@ -260,7 +292,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [861 of 895 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [4 of 2,363 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Six methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [867 of 897 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [2 of 2,375 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |

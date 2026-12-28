@@ -34,15 +34,30 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 864 | 685,183 | 861 (861 raw-equal), 677,486 B |
-| B own-location | 14 | 137,934 | 0 |
+| A registered | 868 | 693,530 | 867 (867 raw-equal), 691,282 B |
+| B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **895** | **1,070,610** | **861** |
+| **Counted** | **897** | **1,072,881** | **867** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [NV history merges](../RE-012-i3927-history-merge-placement/README.md)
+at 0x5acfd40 and 0x5ad0110 add two A rows. Each has two runtime callers
+and one consensus caller. The foundation lead comes from inlined L1Map
+operations. The [recount](history-merges.log) retains the 15 disputed
+registrations and 30 unmatched bodies.
+
+The [boxed gossip polls](../RE-012-i3927-connection-polls/README.md)
+at 0x2ad5980 and 0x2ad6560 move from B to A. The [recount](connection-polls.log)
+adds 6,076 bytes after placement. The 15 ownership disputes remain.
+
+[Both listener polls](../RE-012-i3927-listener-bind-polls/README.md) at
+0x2a64130 and 0x2b905a0 now match all 5,449 bytes after placement.
+[The recount](listener-polls.log) keeps the same 895 functions, 15 ownership
+disputes and four unregistered direct targets.
 
 The [CLI future destructor](../RE-012-i3927-cli-drop-glue/README.md)
 at 0x2a9ae10 moves the last C row into A. The [recount](cli-drop.log)
@@ -108,8 +123,8 @@ listener](../RE-012-i3927-consensus-port-accept/README.md) at 0x2cc02d0 moves
 from B to A. These add 4,391 bytes of placed comparisons. No helper or
 independent link equivalence follows from those placements.
 
-Three registered functions have different rebuilt extents. The 31 B rows
-have no window. Together these 34 functions span 393,124 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
+One registered function has a different rebuilt extent. The 29 B rows
+have no window. Together these 30 functions span 381,599 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
 remain in B. See [the replay](refresh.log) for binary and ownership checks.
 
 ## Earlier inventories

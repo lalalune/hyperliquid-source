@@ -407,3 +407,161 @@ bash "$p/values_build.sh" "$d"
 python3 -B "$p/values.py" "$d"
 python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
 ```
+
+## Hyperliquidity default guard, RE-001 #3914
+
+On node #115, 13 sites across eight readers load the 12-byte date at
+0x464984. The indirect call through 0x64e1268 resolves to the 168-byte
+timestamp conversion at 0x1567990. The reconstruction of this helper
+matches its instructions and frame when compiled alongside a consumer
+that divides by 3,000. The static interpreter starts at each address
+load, follows that call and returns to the actual division and period
+assignment. The result is 31,536,000,000 Unix milliseconds (1971-01-01
+UTC), hence last_bucket 10,512,000 and bucket_millis 3,000. The +4161
+sites also save the quotient at stack offset 0x130. Changing the period
+to 3,001 in each interpreter overlay independently fails the result check.
+
+The separate Rust probes use the Hyperliquidity model from
+RE-001-hyperliquidity-1a5d780. Each of three builds accepts eight cases
+across JSON and MessagePack maps and sequences. Omitting the guard uses
+the default and supplying [7,11] preserves both values. Fourteen malformed
+cases exercise missing required data, null, zero period, truncation and
+duplication. Only these locally built readers run on the fixtures.
+
+The Hyperliquidity, Range and vector comparisons cover 12 distinct FDEs,
+38,163 bytes, 35,529 raw matches and 35,423 fixed bytes after excluding
+four bytes per relocation. They check 237 LSDA sites, 1,404 table entries,
+16 methods and 191 data operands including 189 previously unrecorded.
+The builds use vendored memchr 2.8.2 for the JSON position path.
+Of 494 primary code references, 344 match Rust helpers, 68 resolve to
+allocator operations and 17 to imports. Retain 43 frame differences
+(four trailing zero CFA bytes on 19- and 938-byte helpers), 14 extent
+differences and eight body differences. All eight body differences at
+0x3090750 resolve in the alternate KeepIo build with unchanged caller
+code and data. Its 66 references are listed separately in hyper-edges.tsv.
+These are separate compiler contexts. No combined-link or additional
+registered coverage claim follows.
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/hyp.XXXXXXXX)
+bash "$p/hyper_build.sh" "$d"
+python3 -B "$p/hyper.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```
+
+## Which digest tracker does each JSON reader serve?
+
+Static #115 follow-up on b60e533502b. The [eight readers](state.tsv) comprise four
+`ValueState` readers and two copies each of the `RawSignatureTracker` and
+`QuorumStatus<DestinationAndUsd>` readers. The replay compares 24,637 fixed bytes in
+26,833 bytes of complete frames, with 222 exception sites. Only four-byte ELF
+relocations are excluded from the fixed count. All 142 data fields agree with
+compiled objects, including 140 previously unrecorded and two previously equal.
+This includes two jump tables with ten entries in all. The replay checks 22
+vtable methods and follows the six RIP-relative strings in the 25-byte formatters.
+
+The [build](state_build.py) takes the [state reader harness](../RE-001-node115-state-json-readers/)
+with the [tracker edits](../RE-009-node115-abci-tracker-json/harness.py), serde_json 1.0.152
+and memchr 2.8.2. The original and a Serde rename alone both emit
+`struct VoteTrackerInner with 3 elements` (39 bytes). Both have the right instructions,
+relocation offsets and frame for **both** 4,309-byte copies. Both first fail at
++2628. The same error string occurs at +2806 and +3165. Renaming the Rust type gives
+`struct RawSignatureTracker with 3 elements` (42 bytes, slice at 0x6422998) and
+`struct RawSignatureTracker` in the formatter reached through the vtable at +3314.
+This follows the identifier used by the vendored serde_derive 1.0.229 in
+`de.rs` and `de/struct_.rs`. Other source spellings that give the same diagnostic
+remain possible.
+
+The two compiled digest variants have the same caller code and data. The caller
+comparison abstracts digest-specific call names. [The archive](state.json.xz)
+keeps both lists of symbols and callee records. Their five distinguishing names
+at offsets 2088, 2099, 2357, 4028 and 4252 do not distinguish the generated helper
+bodies. Of [407 references](state-edges.tsv), 313 match 51 helper destinations
+outside their own relocations. 39 resolve to the allocator and 12 to imports.
+38 have different extents and five have different bodies. Helper relocations
+remain open.
+
+| Probable type | JSON tracker | JSON key | MessagePack tracker | MessagePack key | Add vote |
+| --- | --- | --- | --- | --- | --- |
+| AbciDigest | 0x1e68620 | 0x1ec5fb0 | 0x17c5510 | 0x1b57560 | 0x28b2f10 |
+| L1Hash | 0x1f89dd0 | 0x1e69700 | 0x17c1b80 | 0x1b22ea0 | 0x28aeac0 |
+
+[Direct calls](state-paths.tsv) give the inference. The JSON and MessagePack row
+readers converge on 0x2d9b640 in the first family and 0x2da32f0 in the second.
+Two calls below that, they converge with the [vote insertion](../RE-001-i3914-digest-vote-pair-115/)
+paths at 0x1d3c480 and 0x1cdc740 respectively. Both paths through the MessagePack
+key's quorum field lead to a 328-byte reader loading the literal at 0x5ff785 or
+0x5ef11e. Swapping either reader, the vote routine or the expected string fails in
+both directions. The labels depend on specialization by type along these paths.
+Helper reuse across unrelated types remains possible. No owner or registry change.
+
+Replay the [offline result](state.log) directly with `state.py` or rebuild all three
+variants in a fresh directory.
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/digest.XXXXXXXX)
+python3 -B "$p/state_build.py" "$d"
+python3 -B "$p/state.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```
+
+## The two JSON UniqueKeyState readers
+
+Follow-up on 2c8b830a383. The [key readers](keys.tsv) reached above, 0x1e69700
+and 0x1ec5fb0, give 7,378 bytes in two complete FDEs. Each has 3,381 fixed bytes,
+77 four-byte relocation fields, 32 exception sites, 19 previously unrecorded data
+fields and three vtable methods. The visitor at +2929 leads to a formatter that
+loads `struct UniqueKeyState`. The [replay](keys.py) compares that nested string,
+both frames and all 38 data references. The two tracker roots are repeated controls.
+
+The [p05 control](../RE-001-node115-vendored-p05-json-access/) gives the same
+unplaced key instructions, relocation positions and frames with Hash32, Validator,
+NoVoter and either unit or Signature. Its two calls at +750 and +945 lead to an
+811-byte quorum reader. In #115 they reach the same 820-byte function in each
+copy (0x289aae0 or 0x289b4a0). Adding a by-value traversal of each digest's
+map of ValueState rows to the preceding named build gives the key instructions
+**and** that 820-byte reader outside its relocations. The two drop symbols at
++3546 name the respective digest, CValidator, Validator and Signature. The
+callees support this model without deciding the order of the two digests.
+
+[All first-hop comparisons](key-edges.tsv) include four variants of the typed
+readers. Each gives 204 matches, 28 allocator calls, ten imports and 12 length
+differences among 254 references. The length of the intervening L1Map reader
+varies as follows. The target length is 1,809 bytes for all four.
+
+| Change from the named probe | Tracker map | Key map |
+| --- | ---: | ---: |
+| walk, by-value traversals | 2,604 | 2,798 |
+| noinline, separate visitors and corrected map diagnostic | 1,812 | 1,812 |
+| reference, also retain the I/O error destructor by address | 1,818 | 1,818 |
+| second, keep the reference and use a second visitor consumer in place of the inline attributes | 1,816 | 1,816 |
+
+The last variant follows the [small-map probe](../RE-002-node115-elf-json-small-map/).
+Both the compiled and target map readers call their sequence and object visitors
+at fields +242 and +566. At +754, after parsing a string, #115 compares a
+four-byte discriminant in memory. This build loads eight bytes and compares in
+a register. None of the four map readers is credited. An additional single
+codegen unit build lost key coverage. Moving the second uses into the driver
+crate produced 2,607 and 2,798 bytes.
+
+The eight visitors account for 5,804 bytes (5,292 fixed), 64 exception sites
+and eight data references. The [visitor comparisons](key-visitors.tsv) include
+all candidates with the same code, frame and data. Caller keys omit specific
+callee names, which remain in the separate edge lists. The compiler paths
+in [the archive](keys.json.xz) bind each typed reader through its L1Map code
+to the two visitor records. Crossing the visitors fails. Of their 120 outgoing
+references, 66 match, 16 resolve to imports and 16 to the allocator. Eight have
+body differences, four have different lengths and ten have mixed verdicts.
+This is support for the L1 paths, with no ownership transfer or gate change.
+
+Two fresh directories reproduced the [offline comparison](keys.log).
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/keys.XXXXXXXX)
+python3 -B "$p/state_build.py" "$d" p05walk walk noinline reference second
+python3 -B "$p/keys.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```

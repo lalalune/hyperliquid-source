@@ -195,3 +195,123 @@ python3 -B "$p/oracle.py" "$d"
 python3 -B "$p/oracle.py" | diff - "$p/oracle.log"
 python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
 ~~~
+
+## UniqueKeyState and ValueState writer paths, RE-001 #3914
+
+The earlier vote-frame comparison found two 735-byte header helpers
+with three fixed differences each. Rebuilding the batch-31 vote model
+with vendored rmp 0.8.14 and a 12-unit consumer matches the two complete
+helpers at 0x57ce100 and 0x57ceba0, including the marker comparisons.
+The 16-unit Cargo build matches the 713-byte pairs at 0x25e7670 and
+0x25e7940, and 0x3d4f6d0 and 0x3d50270. A matching map header selects
+one compiler instance where the alternative has a 307-byte helper.
+These are separate build contexts. They do not identify an upstream
+dependency version uniquely.
+
+Three 630-byte callers still admit three choices each. The 12-unit
+build instantiates UniqueKeyState with a unit key and three different
+ValueState layouts. At displacement +571 it enters a 1,572-byte
+collector. The collector's +945 reference leads to the direct writer.
+The +588 reference leads to a pair serializer whose +313 reference
+selects the writer used when buffering an unknown-length sequence.
+On #115 the collector has a different extent and the equivalent paths
+have different offsets. The direct calls and tail jumps in map-paths.tsv
+give the following endpoints.
+
+| Caller | Direct | Buffered | Layout model |
+| --- | --- | --- | --- |
+| 0x536d0f0 | 0x5366d20 | 0x53669c0 | B20, B20 |
+| 0x536deb0 | 0x5366180 | 0x5368ac0 | B104, B72 |
+| 0x536f000 | 0x53685f0 | 0x53697e0 | B32, NoVoter |
+
+Both endpoint functions match in fixed code and frame for one choice
+per row. Crossing choices gives 12 extent failures. The names describe
+layout stand-ins. The batch-31 label B32 for the outer value is unsafe
+to interpret as a recovered type. Its own driver instantiates the unit
+case. The intermediate collectors, key semantics and exact source types
+remain open.
+
+The comparison covers 36 writers from RE-008-node115-consensus-identity-batch-31
+and four additional copies at 0x36799d0, 0x5366180, 0x5369540 and
+0x5369f10. Each copy gets its own reference checks. Across 26,583 bytes,
+25,089 agree raw and all 24,943 fixed bytes agree excluding four bytes
+per compiler relocation. All 122 previously unrecorded operands match
+their compiled literals. Of 288 code references, 125 match in fixed code
+and frame including 93 header references. Another 161 have unequal
+extents. Both 1,131-byte collectors at 0x22158f0 and 0x22583b0 have
+174 fixed differences, listed in map-edges.tsv. No additional window
+credit or gate change.
+
+```sh
+p=research/work-items/RE-001-i3914-writer-fields-115
+d=$(mktemp -d work/maps.XXXXXXXX)
+bash "$p/map_build.sh" "$d"
+python3 -B "$p/maps.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
+```
+
+## QuorumStatus in indented JSON
+
+RE-001 #3914, Linux x86-64 node #115 as above, replayed on 80b715fb001.
+The [tag comparison](../RE-008-node115-consensus-tagged-fields/) used opaque
+payloads for the aligned and embedded forms. This experiment uses the
+[bridge votes](../RE-011-i3917-bridge-plain-serde-json/), the
+[small records](../RE-001-node115-list-writers/) and the independently
+reconstructed [global action](../RE-001-node115-vote-global-json/).
+The [Rust enum](quorum.rs) derives Serialize with Q first and N second.
+
+[All 16 outer functions](quorum.tsv) match outside 346 four-byte relocation
+fields. They contain 16,311 bytes, 14,927 fixed. All 61 data fields previously
+absent from the inventory's operand comparison agree, including the 32 tags and
+29 overflow Locations. All frames agree. Each of the following rows tests the
+discriminant at offset zero. The conditional branch at the end of the test
+takes the Q path.
+
+| Payload | Copies | Test for N | Payload call displacement |
+| --- | ---: | --- | ---: |
+| unit | 3 | byte 1 | none |
+| digest | 4 | byte 1 | +469 |
+| address and USD | 6 | dword 1 | +423 |
+| VoteGlobalAction | 3 | dword 134 | +435 |
+
+The six 1,008-byte outer bodies cannot distinguish the two vote types on
+their own. Following the call at +423 gives the following pairs.
+
+| Outer | Inner | First field | Second field |
+| --- | --- | --- | --- |
+| 0x28996c0 | 0x2922440 | destination | usd |
+| 0x2899ed0 | 0x2920320 | user | usd |
+| 0x3677060 | 0x44d3d10 | user | usd |
+| 0x3677450 | 0x44d5f70 | destination | usd |
+| 0x5364a00 | 0x5afebd0 | destination | usd |
+| 0x5364df0 | 0x5afcc70 | user | usd |
+
+The first four payloads are 707 bytes. The wrong compiled alternative
+differs at fixed byte +95, in addition to its different first key. The last
+two are 402 bytes, with a separate object closer. They match a different
+build. The tests swap all three pairs in both directions. Three 260-byte
+hex helpers agree including the prefix operand. The action build with 16
+codegen units gives the 1,017-byte outer body and a 7,647-byte child.
+The separate eight-unit ThinLTO build gives the 7,646-byte child at
+0x28f20d0, its 114 table entries and 128 literal references. It does not
+establish the other two action bodies. The existing P12 Pending struct is
+a separate user of the action serializer. The new enum drives this comparison.
+
+The [edge log](quorum-edges.tsv) reports 544 outcomes for 540 references,
+including both 707-byte candidates. 396 match outside helper relocations,
+36 load the memcpy slot, 105 differ in size and four differ in code. Three
+references to 0x2eabb50 have four extra trailing CFA bytes in the compiled
+398-byte helper. The unlinked library's two external overflow handlers
+are resolved by their full symbols in the bridge objects. No claim of a
+single linked image, ownership transfer or gate change.
+
+[Offline output](quorum.log) and [extracted records](quorum.json.xz)
+reproduced in a second directory. From the repository root run
+
+```sh
+p=research/work-items/RE-001-i3914-writer-fields-115
+d=$(mktemp -d work/quorum.XXXXXXXX)
+bash "$p/quorum_build.sh" "$d"
+python3 -B "$p/quorum.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_writer_fields_115.py
+```

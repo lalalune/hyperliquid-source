@@ -36,16 +36,16 @@ has independent references to both bases.
 | Tables re-derived | 125 |
 | Relocated slots | 190 (17 drop, 173 method) |
 | Distinct targets | 109 |
-| Targets missing a function window | 6 |
+| Targets missing a function window | 4 |
 | Tables with exact registered data extents and target hashes | 125 of 125 (4,384 of 4,384 bytes) |
-| First-party runtime targets referenced from .data.rel.ro | 88, all inside the listed tables |
-| Inventory targets without a window in .data.rel.ro | 8, including two Tokio task entries |
+| First-party runtime targets referenced from .data.rel.ro | 90, all inside the listed tables |
+| Inventory targets without a window in .data.rel.ro | 6, including two Tokio task entries |
 
 The [supervised threads](../RE-012-i3927-thread-closure-tables/offline.log) account for four more tables.
 The client and forwarder tables fall outside this inventory. Their methods
 have dependency or transport owners in the function registry.
 The [delayed channels and disable task](../RE-012-i3927-scheduled-task-tables/offline.log) account for another three tables.
-The [two boxed listeners](../RE-012-i3927-connection-admission/offline.log) add 64 bytes. Both poll methods remain open.
+The [two boxed listeners](../RE-012-i3927-connection-admission/offline.log) add 64 bytes. Both [poll methods](../RE-012-i3927-connection-polls/README.md) now match after placement.
 The [worker tables](../RE-012-i3927-runtime-worker-tables/offline.log) cover the last six data extents. Their method comparisons retain two poll size gaps, a forwarder drop size gap and a forwarder poll unwind mismatch.
 
 With the same registry the previous rule finds 187 slots. The corrected
@@ -55,24 +55,23 @@ targets are 0x292c8b0 (0x6424c30, 0x6428508, 0x643c258), 0x46de3b0
 (0x6470898, 0x647f8e0, 0x6490310) and 0x53d6630 (0x64a4d20, 0x64ad050).
 These transfers do not count as new matches.
 
-Of the 190 slots, 169 are node-runtime, eight node-runtime/rust-core,
-six foundation/rust-core, one consensus/rust-core and six unregistered.
+Of the 190 slots, 171 are node-runtime, eight node-runtime/rust-core,
+six foundation/rust-core, one consensus/rust-core and four unregistered.
 The 79 zero-sized single-method tables and 24 three-method validator
 tables are counted separately. The most frequent targets are 0x564e0f0
 (28 slots), 0x561fb30 (14) and 0x56544b0 (8).
 
-## Six open methods
+## Four open methods
 
 The table shape alone cannot distinguish a future from a thread closure.
 The [thread launch census](../RE-012-i3927-thread-forever-census/) identifies
 0x64b87e0 as the time lock alerter and 0x64b8a00 as the slow ABCI state
 driver. The [gossip dispatch trace](../RE-012-i3927-gossip-dispatch/) follows
-the two 832-byte cases. All nonzero drop slots here are registered.
+the two 832-byte cases. The [slot replay](connection-polls.log) now finds
+windows for 0x2ad6560 at 0x64478b8 and 0x2ad5980 at 0x64478d8. All nonzero drop slots here are registered.
 
 | Table | Size | Alignment | Drop | Method without a window |
 | --- | ---: | ---: | --- | --- |
-| 0x64478b8 | 832 | 8 | 0x2a9fca0 | 0x2ad6560 |
-| 0x64478d8 | 832 | 8 | 0x2a9e0f0 | 0x2ad5980 |
 | 0x64b8500 | 2,640 | 8 | 0x5a5c3f0 | 0x5a5e290 |
 | 0x64b87e0 | 24 | 8 | none | 0x5a35f50 |
 | 0x64b8a00 | 184 | 8 | 0x5a579d0 | 0x5a34440 |

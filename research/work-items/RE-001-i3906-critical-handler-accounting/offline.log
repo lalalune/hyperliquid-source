@@ -1,0 +1,77 @@
+RE-001 #3906 Linux x86-64 node #115
+Base 2c8b830a38326a5041ee81a401121a0a9045efdf plus the changes in this packet.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3f612c5d7012e15c680f2043d54dec8da96b90c93178c2fa2786e87fbf3f298c  src/node115-base/src/lib.rs
+7bb5aa10be76ec93af276479b9cb410833f1c0ca23411f2c0098f342f22f8d4c  src/node115-base/src/critical_handler.rs
+2c7bca0c0d5d50d547b51dee8852200f2c834fffa144811dc4978912d7fd6d99  src/node115-base/tests/critical_handler.rs
+3a87787f19aab9291d03968894af06c586b48179775940045eba48e116553d37  tests/test_foundation_critical_handler_115.py
+make doctor (excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+make reproduce (excerpt)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make verify (excerpt)
+SHA-256 OK: artifacts/node/115/hl-node
+Valid signature: artifacts/node/115/hl-node
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+bash research/work-items/RE-001-i3906-critical-handler-accounting/build.sh "$out/second" (excerpt)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 2.55s
+   Compiling rustc-hash v2.1.0
+    Finished `release` profile [optimized] target(s) in 0.09s
+python3 -B research/work-items/RE-001-i3906-critical-handler-accounting/replay.py --objects "$out/second"
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+typed entry matches 3 bytes 2474
+handler remains unmatched {'15CriticalHandler6handle': 1057, '11RepeatState18record_with_ignore': 1781, '14RepeatThrottle18record_with_ignore': 420}
+probe {'lines': 40960, 'counts': {'-': 37888, 'selected': 210, 'skipped': 10240, 'C5': 1024, '+A': 256, '+': 1024, '+B': 768}, 'sha256': '71d481bcd2cd30262b4ff19af313669cde40a15e572713951241bf4dbbbec9d0'}
+python3 -B research/work-items/RE-001-i3906-critical-handler-accounting/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+typed entry matches 3 bytes 2474
+handler remains unmatched {'15CriticalHandler6handle': 1057, '11RepeatState18record_with_ignore': 1781, '14RepeatThrottle18record_with_ignore': 420}
+probe {'lines': 40960, 'counts': {'-': 37888, 'selected': 210, 'skipped': 10240, 'C5': 1024, '+A': 256, '+': 1024, '+B': 768}, 'sha256': '71d481bcd2cd30262b4ff19af313669cde40a15e572713951241bf4dbbbec9d0'}
+python3 -B -m unittest -v tests/test_foundation_critical_handler_115.py
+test_instruction_corruption (tests.test_foundation_critical_handler_115.CriticalHandler.test_instruction_corruption) ... ok
+test_observations_and_trace (tests.test_foundation_critical_handler_115.CriticalHandler.test_observations_and_trace) ... ok
+test_wrong_outcomes (tests.test_foundation_critical_handler_115.CriticalHandler.test_wrong_outcomes) ... ok
+test_wrong_reserve (tests.test_foundation_critical_handler_115.CriticalHandler.test_wrong_reserve) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.348s
+
+OK
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml -j4 (handler excerpt)
+test critical_handler::tests::saturating_a_location_row_preserves_the_first_sample ... ok
+     Running tests/critical_handler.rs ($out/base/debug/deps/critical_handler-28e2ddac4bded5f8)
+
+running 6 tests
+test a_short_match_restores_the_drain_but_keeps_its_own_statistics ... ok
+test repeat_flags_separate_keys_but_statistics_use_only_file_and_line ... ok
+test empty_destination_is_present_and_missing_destination_still_reloads ... ok
+test production_uses_the_old_rules_and_returns_the_timestamped_text ... ok
+test nonproduction_and_crash_are_checked_only_on_long_misses ... ok
+test diagnostic_limit_does_not_truncate_the_delivery_or_retained_text ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+suite totals 312 passed 0 failed 0 ignored
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml -j4 --features tokio-supervision (handler excerpt)
+test critical_handler::tests::saturating_a_location_row_preserves_the_first_sample ... ok
+     Running tests/critical_handler.rs ($out/base/debug/deps/critical_handler-d51f687e792a1a72)
+
+running 6 tests
+test a_short_match_restores_the_drain_but_keeps_its_own_statistics ... ok
+test diagnostic_limit_does_not_truncate_the_delivery_or_retained_text ... ok
+test empty_destination_is_present_and_missing_destination_still_reloads ... ok
+test repeat_flags_separate_keys_but_statistics_use_only_file_and_line ... ok
+test nonproduction_and_crash_are_checked_only_on_long_misses ... ok
+test production_uses_the_old_rules_and_returns_the_timestamped_text ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+suite totals 329 passed 0 failed 0 ignored
