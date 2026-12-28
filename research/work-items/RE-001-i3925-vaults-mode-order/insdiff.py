@@ -15,14 +15,14 @@ def norm(lines):
         o.append((int(m.group(1),16),s))
     return o
 D=["objdump","-d","-M","intel","--no-show-raw-insn"]
-t=norm(subprocess.run(D+[f"--start-address={a:#x}",f"--stop-address={a+n:#x}","artifacts/node/115/hl-node"],capture_output=True,text=True).stdout.splitlines())
+t=norm(subprocess.run(D+[f"--start-address={a:#x}",f"--stop-address={a+n:#x}","artifacts/node/115/hl-node"],capture_output=True,text=True, check=True).stdout.splitlines())
 best=None
 for p in glob.glob(d+"/*.rcgu.o"):
     if not os.path.exists(p[:-1]+"thin-lto-after-pm.bc"): continue
-    for l in subprocess.run(["readelf","-sW",p],capture_output=True,text=True).stdout.splitlines():
+    for l in subprocess.run(["readelf","-sW",p],capture_output=True,text=True, check=True).stdout.splitlines():
         f=l.split()
         if len(f)>7 and f[3]=="FUNC" and re.search(sym,f[7]):
-            r=subprocess.run(D+["--disassemble="+f[7],p],capture_output=True,text=True).stdout.splitlines()
+            r=subprocess.run(D+["--disassemble="+f[7],p],capture_output=True,text=True, check=True).stdout.splitlines()
             m=norm(r)
             if not m: continue
             m=[x for x in m if x[0]-m[0][0]<int(f[2],0)]
