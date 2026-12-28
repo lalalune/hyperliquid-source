@@ -8,6 +8,17 @@ Pure Python models of the observed behaviour are then compared with the replay
 on generated inputs.  The target binary is never executed; every callee outside
 the four bodies is a documented stub (see HOOKS).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -82,7 +93,7 @@ def load(path=BINARY):
 
 def extents(img):
     _, rows, _ = fde_extents.fde_extents(img.data)
-    return {r['start']: r['end'] for r in rows}
+    return strict_dict_comp(((r['start']), (r['end'])) for r in (rows))
 
 
 COND = {
@@ -1243,7 +1254,7 @@ def main():
     (out / 'negative-controls.tsv').write_text('\n'.join(rows) + '\n')
     fde = fde_checks(img)
     (out / 'function-extents.tsv').write_text('# name\tstart\tfde_end\n' + ''.join('%s\t%#x\t%#x\n' % r for r in fde))
-    summary['functions'] = {n: {'start': hex(s), 'end': hex(e)} for n, s, e in fde}
+    summary['functions'] = strict_dict_comp(((n), ({'start': hex(s), 'end': hex(e)})) for n, s, e in (fde))
     measure = {'cases': cases, 'negative_controls': neg, 'negative_detected': det, 'mismatches': bad}
     (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
     (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
