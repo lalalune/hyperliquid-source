@@ -18,6 +18,17 @@ outside targets, rela counts, raw-e8 censuses (lu-miss 168/53, bti 108/42),
 lu-miss frontier survey (16 survivors), next-candidate disjointness,
 disjointness over every exhibit range, slug uniqueness, MANIFEST.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -865,7 +876,7 @@ def main(argv=()):
         PACKET, NAME + ".objdump.txt")), "objdump exhibit")
     lines = strict_lines(obj)
     check("strict lines 1691", len(lines) == 1691, str(len(lines)))
-    by_addr = {addr_of(l): l for l in lines}
+    by_addr = strict_dict_comp(((addr_of(l)), (l)) for l in (lines))
     calls = [l for l in lines if re.search(r"\tcall\s", l)]
     check("call lines 105", len(calls) == 105, str(len(calls)))
     rets = [l for l in lines if re.search(r"\tret\s*$", l)]
@@ -1081,8 +1092,8 @@ def main(argv=()):
           str([hex(a) for a in r12_writes]))
 
     # Second-handler sites: rdi rbx + rdx 0x64da4b0 setup before each call.
-    idx = {a: k for k, (a, _, _) in enumerate(
-        sorted((addr_of(l), mnemonic_of(l), operands_of(l)) for l in lines))}
+    idx = strict_dict_comp(((a), (k)) for k, (a, _, _) in (enumerate(
+        sorted((addr_of(l), mnemonic_of(l), operands_of(l)) for l in lines))))
     ordered = sorted(by_addr)
     for site in [0x6354912, 0x6354B44, 0x6354CF9, 0x6354E1D, 0x6355730, 0x635578D]:
         k = ordered.index(site)
