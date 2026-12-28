@@ -221,6 +221,10 @@ def refresh(dest, source, hooks):
                 new_ptr = hooks.refresh(source.field_1100)
                 old = source.ptr_field
                 source.ptr_field = new_ptr
+                if new_ptr is old or (type(new_ptr) is int and type(old) is int and (new_ptr & MASK64) == (old & MASK64)):
+                    # The refreshed pointer aliases the installed
+                    # one: disposing 'old' would free the live field.
+                    old = None
         except BaseException:
             # The LSDA pad tears the temporaries down and exits
             # the lock on every unwind, not only Exception
