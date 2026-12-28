@@ -48,21 +48,21 @@ def build_delta(records, bodies_sha, census_sha):
 def stage(tmp):
     path = tmp/'probe'
     shutil.copytree(PROBE,path)
-    toml = (path/'Cargo.toml.in').read_text().replace('@ROOT@',str(ROOT))
+    toml = (path/'Cargo.toml.in').read_text(encoding="utf-8").replace('@ROOT@',str(ROOT))
     toml = toml.replace('@RMPS@',str(ROOT/'src/node-runtime/vendor/rmp-serde-1.3.0'))
     toml = toml.replace('node-runtime/vendor/itoa-1.0.19','node115-risk-question-entry/vendor/itoa-1.0.11')
-    (path/'Cargo.toml').write_text(toml)
+    (path/'Cargo.toml').write_text(toml, encoding="utf-8")
     lock = path/'Cargo.lock'
     old = 'name = "itoa"\nversion = "1.0.19"'
-    if lock.read_text().count(old)!=1:
+    if lock.read_text(encoding="utf-8").count(old)!=1:
         raise ValueError('itoa lock')
-    lock.write_text(lock.read_text().replace(old,old.replace('1.0.19','1.0.11')))
+    lock.write_text(lock.read_text(encoding="utf-8").replace(old,old.replace('1.0.19','1.0.11')), encoding="utf-8")
     main = path/'src/main.rs'
-    src = main.read_text()
+    src = main.read_text(encoding="utf-8")
     a = src.index('#[derive(Serialize)]\npub struct KeyDecay')
     b = src.index('#[derive(Serialize)]\npub struct PerpDexKeyTracker',a)
-    src = src[:a]+(HERE/'decay.rs').read_text()+src[b:]
-    main.write_text(src.replace('fn main() {','fn main() {\n    std::hint::black_box(flag_count as fn(&bool) -> usize);'))
+    src = src[:a]+(HERE/'decay.rs').read_text(encoding="utf-8")+src[b:]
+    main.write_text(src.replace('fn main() {','fn main() {\n    std::hint::black_box(flag_count as fn(&bool) -> usize);'), encoding="utf-8")
     return path
 
 
@@ -165,6 +165,6 @@ if __name__=='__main__':
     text = json.dumps(doc,sort_keys=True,separators=(',',':'))+'\n'
     if sys.argv[1:]==['--write']:
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'census.json').write_text(text)
-    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text(encoding="utf-8"):
         raise SystemExit('usage: census.py [--write], or stale packet')
