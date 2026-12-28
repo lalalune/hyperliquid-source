@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-012: static Node115 declaration/validator producer record; never run the ELF."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -94,7 +105,7 @@ def derive_commands(blob, secs, spec):
 def derive_validators(blob, secs, spec):
     expected_slots = {int(w['slot'], 16) for d in spec['validators']
                       for v in d['validatorCandidates'] for w in v['writers']}
-    writers = {slot: [] for slot in expected_slots}
+    writers = strict_dict_comp(((slot), ([])) for slot in (expected_slots))
     for sec in secs:
         if sec['type'] != 4:
             continue
