@@ -391,6 +391,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0x14):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("unpcklps", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1162,6 +1167,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "unpcklps":
+            dst = self.xmm[row.a[1]]
+            src = self.vector(row.b)
+            result = 0
+            for index in range(2):
+                result |= ((dst >> (32 * index)) & MASK[4]) << (64 * index)
+                result |= ((src >> (32 * index)) & MASK[4]) << (64 * index + 32)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
