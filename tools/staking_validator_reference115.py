@@ -348,6 +348,58 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x2C:
+        # AVX512F VSCALEFPS, EVEX.128.66.0F38.W0
+        # 2C /r masked register-source form:
+        # pp=66, m-mmmm=0F38, EVEX.W=0, L'L=00,
+        # writemask aaa=k1-k7, EVEX.z selects
+        # zeroing.  Dest xmm is ModRM reg
+        # (EVEX.R inverted for xmm8-15; EVEX.R'
+        # must be 1, checked by the 0x12 mask,
+        # which also forces m-mmmm=0F38, so dest
+        # stays in xmm0-15), src1 xmm is
+        # EVEX.vvvv inverted (EVEX.V'=1 in P2,
+        # so src1 stays in xmm0-15), src2 is
+        # ModRM r/m xmm (EVEX.B inverted for
+        # xmm8-15; EVEX.X=0 with mod=3 would
+        # make src2 xmm16-31); src1, aaa and z
+        # are packed in cc as
+        # src1 | aaa << 12 | z << 15.  Only the
+        # masked EVEX.128 form is accepted
+        # (EVEX.b=0, L'L=00, EVEX.V'=1, i.e.
+        # P2 & 0x78 == 0x08 with aaa != 0): the
+        # unmasked form (aaa=0, native-valid),
+        # z=1 with aaa=0 (native #UD), a memory
+        # src2 (disp8 scaled by 16,
+        # native-valid), EVEX.b=1 (SAE with a
+        # register src2, native-valid), L'L=01/
+        # 10 (masked ymm/zmm, native-valid
+        # wider variants), L'L=11 (native #UD),
+        # EVEX.V'=0 (src1 xmm16-31), EVEX.R'=0
+        # (dest xmm16-31), src2 xmm16-31,
+        # EVEX.W=1 (the float64 sibling
+        # vscalefpd, native-valid), pp other
+        # than 66 (native #UD), m-mmmm 00/0F/
+        # 0F3A (native #UD), opcode 2D (scalar
+        # sibling vscalefss, native-valid) or
+        # 2E (native #UD), reserved EVEX bits
+        # incl. EVEX.U=0, and a legacy prefix
+        # or REX before EVEX are rejected.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vscalefps memory source at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vscalefps source xmm16-31 at %#x" % va)
+        return finish("vscalefps", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1 | (aaa << 12) | (z << 15))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -747,6 +799,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1482,6 +1535,139 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vscalefps":
+            # AVX512F VSCALEFPS, EVEX.128.66.
+            # 0F38.W0 2C /r, masked register
+            # source: per packed f32 lane, where
+            # the writemask bit for the lane is
+            # set, dest lane = src1 lane *
+            # 2^floor(src2 lane), src1 being the
+            # EVEX.vvvv register packed in cc
+            # and src2 row.b; where the bit is
+            # clear, the lane keeps the old dest
+            # value in the merging form (z=0) or
+            # is zeroed in the zeroing form
+            # (z=1), and writemask bits above
+            # lane 3 are ignored at EVEX.128.
+            # src1, aaa and z are packed in cc
+            # as src1 | aaa << 12 | z << 15.
+            # The scale exponent is src2 rounded
+            # toward negative infinity to an
+            # integer (so -0.9 and a negative
+            # denormal scale by 2^-1, verified
+            # natively). Exact integer
+            # arithmetic, round-to-nearest-even
+            # on underflow to a denormal or
+            # zero, overflow to infinity of
+            # src1's sign. A NaN src1 is returned
+            # SNaN-quieted with sign/payload
+            # preserved and takes precedence over
+            # a NaN src2, which is likewise
+            # returned quieted; src2 = +inf
+            # gives infinity of src1's sign, or
+            # the indefinite QNaN 0xFFC00000 for
+            # a zero src1; src2 = -inf gives a
+            # zero of src1's sign, or 0xFFC00000
+            # for an infinite src1; a zero or
+            # infinite src1 with a finite src2
+            # is returned unchanged however
+            # large src2 is. Both sources and
+            # the old dest are read before dest
+            # is written, so dest may alias
+            # either source. No flags are
+            # affected. Native-verified incl.
+            # writemask 0000/0101/1010/1111
+            # merging and zeroing, src1
+            # [1.5, 2, -3, 0.5] with src2
+            # [2.9, -1.9, 0.9, -0.9] giving
+            # [6, 0.5, -3, 0.25] in mask-set
+            # lanes, and #UD for z with aaa=0,
+            # L'L=11, pp != 66, m-mmmm 00/0F/
+            # 0F3A, opcode 2E, reserved bits
+            # incl. EVEX.U=0, and a legacy prefix
+            # or REX before EVEX; unmasked,
+            # memory src2, EVEX.b, EVEX.256/512,
+            # EVEX.W=1, opcode 2D and xmm16-31
+            # forms execute natively and are
+            # rejected at decode as separate
+            # variants.
+            src1 = self.xmm[row.cc & 15]
+            src2 = self.xmm[row.b[1]]
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            for lane in range(4):
+                if not (writemask >> lane) & 1:
+                    lane_bits = (0 if row.cc >> 15 else
+                                 (old >> (32 * lane))
+                                 & 0xFFFFFFFF)
+                else:
+                    a = (src1 >> (32 * lane)) & 0xFFFFFFFF
+                    b = (src2 >> (32 * lane)) & 0xFFFFFFFF
+                    sign = a & 0x80000000
+                    a_exp = (a >> 23) & 0xFF
+                    a_frac = a & 0x7FFFFF
+                    b_exp = (b >> 23) & 0xFF
+                    b_frac = b & 0x7FFFFF
+                    if a_exp == 0xFF and a_frac:
+                        lane_bits = a | 0x400000
+                    elif b_exp == 0xFF and b_frac:
+                        lane_bits = b | 0x400000
+                    elif b_exp == 0xFF:
+                        if b & 0x80000000:
+                            lane_bits = (0xFFC00000
+                                         if a_exp == 0xFF
+                                         else sign)
+                        elif a_exp == 0 and not a_frac:
+                            lane_bits = 0xFFC00000
+                        else:
+                            lane_bits = sign | 0x7F800000
+                    elif a_exp == 0xFF or (a_exp == 0
+                                           and not a_frac):
+                        lane_bits = a
+                    else:
+                        if b_exp == 0:
+                            b_sig, b_k = b_frac, -149
+                        else:
+                            b_sig = b_frac | 0x800000
+                            b_k = b_exp - 150
+                        if b & 0x80000000:
+                            b_sig = -b_sig
+                        if b_k >= 0:
+                            shift = b_sig << b_k
+                        else:
+                            shift = b_sig // (1 << (-b_k))
+                        shift = max(-512, min(512, shift))
+                        if a_exp == 0:
+                            sig, k = a_frac, -149
+                        else:
+                            sig = a_frac | 0x800000
+                            k = a_exp - 150
+                        e = k + shift + sig.bit_length() - 1
+                        if e > 127:
+                            lane_bits = sign | 0x7F800000
+                        elif e >= -126:
+                            kept = sig << (24
+                                           - sig.bit_length())
+                            lane_bits = (sign
+                                         | ((e + 127) << 23)
+                                         | (kept & 0x7FFFFF))
+                        else:
+                            t = k + shift + 149
+                            if t >= 0:
+                                kept = sig << t
+                            else:
+                                kept = sig >> (-t)
+                                rem = sig - (kept << (-t))
+                                half = 1 << (-t - 1)
+                                if rem > half or (
+                                        rem == half
+                                        and kept & 1):
+                                    kept += 1
+                            lane_bits = sign | kept
+                result |= lane_bits << (32 * lane)
+            self.xmm[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
