@@ -283,6 +283,21 @@ def destruct(holder):
         tail_size = (_qword("chunk_count", _field(holder, "chunk_count", "holder"))
                      * 8) & MASK64
 
+    # Every planned record is a distinct 0x40-byte slot with
+    # its own node list and buffer: one Record spelled at
+    # two addresses (or two records sharing one live buffer
+    # begin) freed its nodes and buffer twice in the trace.
+    # Refuse the alias before the first effect; an inline
+    # buffer (begin == record + 0x38) is not freed and stays
+    # legitimate.
+    seen_buffers = set()
+    for nodes, buf_begin, buf_size, record_addr in plan:
+        if buf_begin is not None and buf_begin != \
+                (record_addr + INLINE_DELTA) & MASK64:
+            if buf_begin in seen_buffers:
+                raise ValueError("one buffer spelled in two "
+                                 "records is freed twice")
+            seen_buffers.add(buf_begin)
     trace = []
     for nodes, buf_begin, buf_size, record_addr in plan:
         for node in nodes:
