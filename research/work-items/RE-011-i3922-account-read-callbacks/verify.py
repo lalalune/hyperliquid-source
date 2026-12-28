@@ -211,9 +211,9 @@ def main():
         with tempfile.TemporaryDirectory() as td:
             body, records = measure(build(HERE / 'harness', Path(td)))
         (HERE / 'bodies.bin').write_bytes(body)
-        (HERE / 'records.json').write_text(json.dumps(records, separators=(',', ':')) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(records, separators=(',', ':')) + '\n', encoding="utf-8")
         return
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     body = (HERE / 'bodies.bin').read_bytes()
     if args.rebuild:
         with tempfile.TemporaryDirectory() as td:
