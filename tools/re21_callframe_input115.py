@@ -802,7 +802,7 @@ def check_legacy(path, target):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--legacy', type=Path, help='optional digest-checked node 94 for historical key cross-check')
     args = parser.parse_args()
