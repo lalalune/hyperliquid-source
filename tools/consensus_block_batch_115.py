@@ -20,6 +20,7 @@ import multiprocessing
 import pathlib
 import re
 import struct
+from fractions import Fraction
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -357,6 +358,71 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x18 == 0x08 and window[pos + 2] & 0x07 != 0 and window[pos + 2] & 0x60 != 0x60 and window[pos + 3] == 0x0B:
+        # AVX512F VRNDSCALESD, EVEX.LIG.66.0F3A.W1
+        # 0B /r ib masked register-source form
+        # (aaa=k1-k7 writemask, z zeroing): pp=66,
+        # m-mmmm=0F3A, EVEX.W=1.  Dest xmm is
+        # ModRM reg (EVEX.R inverted for xmm8-15;
+        # EVEX.R' must be 1, checked by the 0x13
+        # mask, which also forces the reserved
+        # P0 bits to zero and m-mmmm=0F3A, so
+        # dest stays in xmm0-15), src1 xmm is
+        # EVEX.vvvv inverted (EVEX.V'=1 in P2, so
+        # src1 stays in xmm0-15), src2 is ModRM
+        # r/m xmm (EVEX.B inverted for xmm8-15;
+        # EVEX.X=0 with mod=3 would make src2
+        # xmm16-31), then imm8 follows.  cc packs
+        # src1, imm8, aaa and z (cc = src1 |
+        # imm8 << 4 | aaa << 12 | z << 15).  k
+        # registers are added as self.k where
+        # absent.
+        # EVEX.L'L is ignored (LIG): L'L=01/10
+        # execute natively as the same scalar
+        # form and are accepted, L'L=11 is native
+        # #UD.  Only the masked form is accepted
+        # (EVEX.b=0, aaa=k1-k7, z merging/zeroing,
+        # EVEX.V'=1): the unmasked form (aaa=0,
+        # native-valid separate variant), a
+        # memory src2 (m64, disp8 scaled by 8),
+        # EVEX.b=1 (SAE with a register src2,
+        # native-valid; native #UD with memory),
+        # z=1 with aaa=0 (native
+        # #UD), L'L=11, EVEX.V'=0 (src1 xmm16-31),
+        # EVEX.R'=0 (dest xmm16-31), src2
+        # xmm16-31, EVEX.W=0 (native #UD for
+        # opcode 0B), pp other than 66 (native
+        # #UD), m-mmmm other than 0F3A (native
+        # #UD), opcode 08/09/0A (packed/scalar
+        # single siblings; with this vvvv they
+        # are native #UD), reserved EVEX bits
+        # incl. EVEX.U=0, and a legacy prefix or
+        # REX before EVEX are rejected (native
+        # #UD for L'L=11, z with aaa=0, EVEX.W=0,
+        # pp != 66, m-mmmm != 0F3A, opcode
+        # 08/09/0A here, reserved bits incl.
+        # EVEX.U=0, EVEX.b with memory, and a
+        # legacy prefix or REX; unmasked form,
+        # memory src2, EVEX.b SAE register form
+        # and xmm16-31 operands execute natively
+        # as separate variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        aaa = window[pos + 2] & 7
+        zeroing = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vrndscalesd memory source at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vrndscalesd source xmm16-31 at %#x" % va)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vrndscalesd", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1 | imm8 << 4 | aaa << 12 | zeroing << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -776,6 +842,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1473,6 +1540,98 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrndscalesd":
+            # AVX512F VRNDSCALESD, EVEX.LIG.66.0F3A.W1
+            # 0B /r ib, masked register source
+            # (aaa=k1-k7, z zeroing): the low
+            # float64 of src2 (row.b, ModRM r/m) is
+            # rounded to imm8[7:4] fraction bits
+            # (0-15) and written to the low qword
+            # of the dest xmm (row.a, ModRM reg);
+            # dest bits 127:64 are copied from src1
+            # (EVEX.vvvv, packed in cc with imm8, aaa
+            # and z: cc = src1 | imm8 << 4 |
+            # aaa << 12 | z << 15).  Only writemask
+            # bit 0 matters: set, low lane is the
+            # result; clear with z=0 (merging) the
+            # old dest low lane is kept, clear with
+            # z=1 (zeroing) it is zeroed; bits
+            # 127:64 are copied from src1 in every
+            # case (native-verified).  Rounding mode
+            # is imm8[1:0] (0 nearest-even, 1 floor,
+            # 2 ceil, 3 trunc) when imm8[2]=0; when
+            # imm8[2]=1 the MXCSR mode applies (the
+            # default nearest-even here, no MXCSR is
+            # modelled, and imm8[1:0] is then
+            # ignored); imm8[3] is SAE and does not
+            # change the result.  Both sources are
+            # read before the dest is written, so
+            # dest may alias either source.  NaN is
+            # quieted with sign and payload kept
+            # (sNaN 0x7FF0000000000001 ->
+            # 0x7FF8000000000001 natively),
+            # infinities and large values are
+            # unchanged, and a zero result keeps
+            # the src2 sign (-0.4 -> -0.0 at
+            # imm8=0).  No flags are affected.
+            # Native-verified incl.
+            # 1.23456789012345 at imm8 00/10/20/F0
+            # giving 1.0/1.0/1.25/0x3FF3C0C000000000,
+            # floor/ceil/trunc modes, ties 1.25 ->
+            # 1.0 and 1.75 -> 2.0 at one fraction
+            # bit, MXCSR trunc applying at
+            # imm8=04/07 but not imm8=00, src1
+            # upper qword copied, flags preserved,
+            # unmasked and memory src2 (disp8 scaled
+            # by 8) and EVEX.b SAE forms executing,
+            # masked merging/zeroing with writemask
+            # 0/2/0xfe keeping/zeroing the old low
+            # lane and 1/3/0xff writing the result,
+            # SNaN suppressed masked-off, and #UD
+            # for L'L=11, z with
+            # aaa=0, EVEX.W=0, pp != 66, m-mmmm !=
+            # 0F3A, opcode 08/09/0A with this vvvv,
+            # reserved bits incl. EVEX.U=0, EVEX.b
+            # with memory, and a legacy prefix or
+            # REX before EVEX; L'L=01/10 are ignored
+            # (LIG) and decode as this same form,
+            # while unmasked, memory src2, EVEX.b and
+            # xmm16-31 forms execute natively and
+            # are rejected at decode as separate
+            # variants.
+            src1_value = self.xmm[row.cc & 15]
+            src2_bits = self.xmm[row.b[1]] & MASK[8]
+            imm8 = (row.cc >> 4) & 0xFF
+            if src2_bits & 0x7FF0000000000000 == 0x7FF0000000000000 and src2_bits & 0x000FFFFFFFFFFFFF:
+                result_bits = src2_bits | 0x0008000000000000
+            elif src2_bits & 0x7FFFFFFFFFFFFFFF == 0x7FF0000000000000:
+                result_bits = src2_bits
+            else:
+                value = struct.unpack("<d", struct.pack(
+                    "<Q", src2_bits))[0]
+                scaled = Fraction(value) * (1 << (imm8 >> 4))
+                mode = 0 if imm8 & 4 else imm8 & 3
+                if mode == 0:
+                    rounded = round(scaled)
+                elif mode == 1:
+                    rounded = math.floor(scaled)
+                elif mode == 2:
+                    rounded = math.ceil(scaled)
+                else:
+                    rounded = int(scaled)
+                if rounded == 0:
+                    result_bits = src2_bits & 0x8000000000000000
+                else:
+                    result_bits = struct.unpack("<Q", struct.pack(
+                        "<d", float(Fraction(rounded,
+                                             1 << (imm8 >> 4)))))[0]
+            if self.k[(row.cc >> 12) & 7] & 1:
+                low = result_bits
+            elif row.cc >> 15:
+                low = 0
+            else:
+                low = self.xmm[row.a[1]] & MASK[8]
+            self.xmm[row.a[1]] = (src1_value & ~MASK[8]) | low
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
