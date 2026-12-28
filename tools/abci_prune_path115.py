@@ -8,6 +8,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -366,11 +391,11 @@ def selected_fdes(data, secs, table, fdes, specs=None):
                 'unwind table/FDE mismatch: ' + label)
         body = read_va(data, secs, start, end - start, True)
         require(digest(body) == expected_hash, 'selected body changed: ' + label)
-        result.append({'label': label, 'start_va': hex(start), 'end_va_exclusive': hex(end),
-                       'fde_va': hex(fde['fde']), 'cie_va': hex(fde['cie']),
-                       'lsda_va': '-' if fde['lsda'] is None else hex(fde['lsda']),
+        result.append({'label': label, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(end),
+                       'fde_va': _hex_strict(fde['fde']), 'cie_va': _hex_strict(fde['cie']),
+                       'lsda_va': '-' if fde['lsda'] is None else _hex_strict(fde['lsda']),
                        'index': headers[0]['index'],
-                       'file_offset': hex(file_offset(data, secs, start, len(body), True)),
+                       'file_offset': _hex_strict(file_offset(data, secs, start, len(body), True)),
                        'size': len(body), 'sha256': digest(body), 'body_hex': body.hex()})
     return result
 
@@ -383,9 +408,9 @@ def selected_windows(data, secs, specs=None):
         require(scope in ('new', 'context') and bool(pin), 'invalid window specification')
         raw = read_va(data, secs, va, len(pin), True)
         require(raw == pin, 'selected bytes changed: ' + label)
-        rows.append({'label': label, 'scope': scope, 'start_va': hex(va),
-                     'end_va_exclusive': hex(va + len(raw)),
-                     'file_offset': hex(file_offset(data, secs, va, len(raw), True)),
+        rows.append({'label': label, 'scope': scope, 'start_va': _hex_strict(va),
+                     'end_va_exclusive': _hex_strict(va + len(raw)),
+                     'file_offset': _hex_strict(file_offset(data, secs, va, len(raw), True)),
                      'raw_hex': raw.hex()})
     return rows
 
@@ -438,9 +463,9 @@ def selected_edges(data, secs, specs=None, windows=None):
         spans = [s for _, s, start, pattern in windows if s == scope and
                  start <= va and va + len(raw) <= start + len(bytes.fromhex(pattern))]
         require(bool(spans), 'transfer is outside selected windows: ' + label)
-        rows.append({'label': label, 'scope': scope, 'kind': kind, 'site_va': hex(va),
-                     'file_offset': hex(file_offset(data, secs, va, len(raw), True)),
-                     'raw_hex': raw.hex(), 'target_va': hex(target)})
+        rows.append({'label': label, 'scope': scope, 'kind': kind, 'site_va': _hex_strict(va),
+                     'file_offset': _hex_strict(file_offset(data, secs, va, len(raw), True)),
+                     'raw_hex': raw.hex(), 'target_va': _hex_strict(target)})
     return rows
 
 
@@ -456,10 +481,10 @@ def selected_fields(data, secs, fields=None, windows=None):
                 'field outside pinned windows: ' + label)
         raw = read_va(data, secs, va + offset, width, True)
         values[label] = int.from_bytes(raw, 'little')
-        rows.append({'label': label, 'instruction_va': hex(va),
-                     'operand_va': hex(va + offset),
-                     'file_offset': hex(file_offset(data, secs, va + offset, width, True)),
-                     'raw_hex': raw.hex(), 'value': hex(values[label])})
+        rows.append({'label': label, 'instruction_va': _hex_strict(va),
+                     'operand_va': _hex_strict(va + offset),
+                     'file_offset': _hex_strict(file_offset(data, secs, va + offset, width, True)),
+                     'raw_hex': raw.hex(), 'value': _hex_strict(values[label])})
     return rows, values
 
 
@@ -479,8 +504,8 @@ def selected_relocations(data, secs, specs=None):
         file_offset(data, secs, slot, 8)
         require((info & 0xffffffff, info >> 32, addend) == (typ, symbol, expected),
                 'selected relocation changed: ' + label)
-        found[slot] = {'label': label, 'slot_va': hex(slot), 'record_file_offset': hex(off),
-                       'type': typ, 'symbol_index': symbol, 'addend': hex(addend),
+        found[slot] = {'label': label, 'slot_va': _hex_strict(slot), 'record_file_offset': _hex_strict(off),
+                       'type': typ, 'symbol_index': symbol, 'addend': _hex_strict(addend),
                        'raw_hex': data[off:off + 24].hex()}
     require(len(found) == len(wanted), 'missing selected relocation')
     return [found[slot] for slot in sorted(found)]
@@ -522,9 +547,9 @@ def location_record(data, secs, reloc_rows):
     path = read_va(data, secs, pointer, length).decode('ascii')
     require(path == 'l1/src/abci/state.rs', 'state Location path changed')
     return {'record_va': hex(0x64767a8),
-            'record_file_offset': hex(file_offset(data, secs, 0x64767a8, len(raw))),
-            'raw_hex': raw.hex(), 'path_va': hex(pointer),
-            'path_file_offset': hex(file_offset(data, secs, pointer, length)),
+            'record_file_offset': _hex_strict(file_offset(data, secs, 0x64767a8, len(raw))),
+            'raw_hex': raw.hex(), 'path_va': _hex_strict(pointer),
+            'path_file_offset': _hex_strict(file_offset(data, secs, pointer, length)),
             'path': path, 'length': length, 'line': line, 'column': column}
 
 
@@ -563,9 +588,9 @@ def lsda_rows(data, secs, fde):
                 'LSDA range outside FDE or overlaps')
         require(not landing or landing < fde['end'] - fde['start'], 'LSDA landing outside FDE')
         previous_end = start + size
-        rows.append({'entry_file_offset': hex(first), 'start_va': hex(fde['start'] + start),
-                     'end_va_exclusive': hex(fde['start'] + start + size),
-                     'landing_va': hex(fde['start'] + landing) if landing else '-',
+        rows.append({'entry_file_offset': _hex_strict(first), 'start_va': _hex_strict(fde['start'] + start),
+                     'end_va_exclusive': _hex_strict(fde['start'] + start + size),
+                     'landing_va': _hex_strict(fde['start'] + landing) if landing else '-',
                      'action': action, 'raw_hex': data[first:pos].hex()})
     require(pos == stop, 'misaligned LSDA table')
     return rows
@@ -619,8 +644,8 @@ def selected_pools(data, secs):
     for label, va, pin in pools:
         raw = read_va(data, secs, va, len(pin))
         require(raw == pin, 'selected data changed: ' + label)
-        rows.append({'label': label, 'va': hex(va),
-                     'file_offset': hex(file_offset(data, secs, va, len(raw))),
+        rows.append({'label': label, 'va': _hex_strict(va),
+                     'file_offset': _hex_strict(file_offset(data, secs, va, len(raw))),
                      'length': len(raw), 'raw_hex': raw.hex()})
     return rows
 
@@ -729,8 +754,8 @@ def collect(data):
                           'selected_new_call_links': len(unwind_links),
                           'calls_with_lsda_row': sum(row['status'] == 'matched' for row in unwind_links),
                           'data_records': len(pools)},
-               'selected_operand_values': {k: hex(v) for k, v in sorted(values.items())},
-               'derived_path_element_bound': hex(values['path_input_byte_bound'] // values['numeric_growth_item_bytes']),
+               'selected_operand_values': {k: _hex_strict(v) for k, v in sorted(values.items())},
+               'derived_path_element_bound': _hex_strict(values['path_input_byte_bound'] // values['numeric_growth_item_bytes']),
                'symbol_bindings': {'comparison': dynamic_symbol(data, secs, 11),
                                    'copy': dynamic_symbol(data, secs, 7)},
                'limitations': 'Selected static records only; FDEs are unwind ranges, not a complete function census.'}
