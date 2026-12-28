@@ -13,6 +13,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-tls-lock-id'
@@ -100,7 +125,7 @@ def analyze(data):
         info,target=rels.get(slot,(None,None))
         if info!=8 or read(data,slot+8,16)[1]!=struct.pack('<QII',len(path),line,column) or read(data,target,len(path))[1]!=path.encode():
             raise ValueError('source Location changed')
-        locations.append({'slot':hex(slot),'path_va':hex(target),'path':path,'line':line,'column':column})
+        locations.append({'slot':_hex_strict(slot),'path_va':_hex_strict(target),'path':path,'line':line,'column':column})
     for site,slot in RIP_SITES.items():
         code=read(data,site,6)[1]
         if code[:2]!=b'\xff\x15' or site+6+struct.unpack_from('<i',code,2)[0]!=slot:
@@ -123,12 +148,12 @@ def analyze(data):
         f=fdes[(a,b)];records={}
         for kind in ['fde','cie']:
             v=f[kind];n=struct.unpack('<I',read(data,v,4)[1])[0]+4
-            records[kind]={'va':hex(v),'bytes_hex':read(data,v,n)[1].hex()}
-        owners.append({'role':name,'start':hex(a),'end':hex(b),'file_offset':hex(offset),'bytes':b-a,'sha256':sha,'frames':records})
+            records[kind]={'va':_hex_strict(v),'bytes_hex':read(data,v,n)[1].hex()}
+        owners.append({'role':name,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,'frames':records})
     return {'target_sha256':SHA,'owners':owners,'probe_layout':layout,'locations':locations,
-            'relative_bindings':{hex(a):hex(v) for a,v in BINDINGS.items()},
-            'rip_calls':{hex(a):hex(v) for a,v in RIP_SITES.items()},
-            'direct_calls':{hex(a):hex(v) for a,v in DIRECT.items()},
+            'relative_bindings':{_hex_strict(a):_hex_strict(v) for a,v in BINDINGS.items()},
+            'rip_calls':{_hex_strict(a):_hex_strict(v) for a,v in RIP_SITES.items()},
+            'direct_calls':{_hex_strict(a):_hex_strict(v) for a,v in DIRECT.items()},
             'comparison_import':{'slot':'0x64df9f8','symbol_index':11,'symbol':'bcmp','relocation_type':6},
             'normal_ready_tls_scope':'enabled byte=1, TLS readiness byte=1, borrow counter<2^63-1; valid bounded 56-byte vector and input byte slices',
             'loop_relation':'three scalar fields equal and imported bcmp returns zero; any matching record yields AL1, empty/exhausted vector AL0',
