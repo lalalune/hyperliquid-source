@@ -655,7 +655,7 @@ def synthetic_cases(constants):
 def tsv(rows, fields):
     from io import StringIO
     stream = StringIO(newline='')
-    writer = csv.DictWriter(stream, fieldnames=fields, delimiter='\t', lineterminator='\n', extrasaction='ignore')
+    writer = csv.DictWriter(stream, fieldnames=fields, delimiter='\t', lineterminator='\n', extrasaction='ignore', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     for row in rows:
         writer.writerow({k: '' if row.get(k) is None else row.get(k, '') for k in fields})
