@@ -239,7 +239,10 @@ def _refuse_surrogate_text(value, active=()):
             value.encode('utf-8')
         except UnicodeEncodeError:
             raise ValueError('JSON requires UTF-8 text') from None
-    elif type(value) in (dict, list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    elif (type(value) is dict or type(value) is list or type(value) is tuple):
         if id(value) in active:
             raise ValueError('JSON requires acyclic values')
         active = active + (id(value),)
@@ -268,7 +271,7 @@ def render(result):
         # here. Require exact acyclic evidence values throughout;
         # a shared acyclic sub-record still renders in each place
         # it appears.
-        if type(value) in (str, int, bool, type(None)):
+        if (type(value) is str or type(value) is int or type(value) is bool or type(value) is type(None)):
             return
         if type(value) is list:
             if id(value) in active:
