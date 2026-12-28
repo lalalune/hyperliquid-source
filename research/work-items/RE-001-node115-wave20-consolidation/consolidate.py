@@ -90,7 +90,7 @@ def plan(registry):
     w20_owner = {}
     merged, skipped, per_packet, evidence = [], [], [], {}
     for bucket, rel in PACKETS:
-        doc = json.loads((ROOT / rel / 'windows.json').read_text())
+        doc = json.loads((ROOT / rel / 'windows.json').read_text(encoding="utf-8"))
         stats = {'bucket': bucket, 'packet': rel, 'windows': 0, 'bytes': 0,
                  'merged_windows': 0, 'merged_bytes': 0, 'skipped_windows': 0, 'skipped_bytes': 0}
         for w in doc['windows']:
@@ -1316,9 +1316,9 @@ def apply_sharded(root, index, merged, evidence):
     with tempfile.TemporaryDirectory(dir=root / 'research') as tmp:
         staged = {}
         for path, text in updates.items():
-            if path.read_text() != text:
+            if path.read_text(encoding="utf-8") != text:
                 staged[path] = Path(tmp) / str(len(staged))
-                staged[path].write_text(text)
+                staged[path].write_text(text, encoding="utf-8")
         for path, replacement in staged.items():
             replacement.replace(path)
 
@@ -1368,7 +1368,7 @@ def main(argv):
     text = json.dumps(doc, indent=1) + '\n'
     apply_placements(merged, evidence)
     if '--verify' in argv:
-        assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
+        assert (HERE / 'records.json').read_text(encoding="utf-8") == text, 'records.json differs from recomputation'
         registered = as_planned([w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)], merged)
         if index.get('shards'):
             # The shard layout groups dependencies. records.json still pins merge order.
@@ -1388,8 +1388,8 @@ def main(argv):
         else:
             registry['windows'] = baseline + merged
             registry['evidence_sha256'].update(evidence)
-            REGISTRY.write_text(serialize(registry))
-    (HERE / 'records.json').write_text(text)
+            REGISTRY.write_text(serialize(registry), encoding="utf-8")
+    (HERE / 'records.json').write_text(text, encoding="utf-8")
     for p in per_packet:
         print(json.dumps(p))
     print(json.dumps(doc['totals']))
