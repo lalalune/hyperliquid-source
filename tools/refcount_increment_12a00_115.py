@@ -60,4 +60,8 @@ def refcount_increment(count):
     packet's Unicorn differential, which compares the whole
     object page.
     """
-    return (_count(count) + 1) & UINT32_MAX
+    # Inline the dword read: a rebound _count helper (or a
+    # rebound UINT32_MAX) must not forge the incremented count.
+    if type(count) is not int:
+        raise ValueError("count must be an unsigned 32-bit integer")
+    return ((count & ((1 << 32) - 1)) + 1) & ((1 << 32) - 1)
