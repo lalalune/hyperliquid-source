@@ -37,7 +37,7 @@ for r in rels:restored[r['offset']:r['offset']+4]=raw[r['offset']:r['offset']+4]
 assert restored==raw
 bindings={v:k for k,v in bind.items()}
 target,ni=analyze(original,start,bindings);candidate,nc=analyze(bytes(bound),start,bindings)
-(OUT/'target-paths.txt').write_text(repr(target));(OUT/'compiler-paths.txt').write_text(repr(candidate))
+(OUT/'target-paths.txt').write_text(repr(target), encoding="utf-8");(OUT/'compiler-paths.txt').write_text(repr(candidate), encoding="utf-8")
 assert target==candidate,'symbolic path mismatch; see work/worker28/inclusive-range/'
 print('symbolic paths',len(target),'instructions',ni,nc,'lengths',len(original),len(raw))
 # Corrupt decoded control/data operands; reject semantic differences or unsupported forms.
@@ -120,6 +120,6 @@ record=dict(target_sha256=SHA,source_sha256=sha((P/'range.rs').read_bytes()),
  call_states_equal=True,return_state_equal=True,capture_bytes=56),controls=controls,boundaries=boundary,
  target_execution=False,candidate_execution=False,helper_semantics_proven=False)
 for name,data in [('comparison.json',json.dumps(record,indent=2)+'\n'),('observations.txt',dump(original)),('compiler.txt',dump(bytes(bound)))]:
- if (P/name).exists():assert (P/name).read_text()==data,name
- (OUT/name).write_text(data)
+ if (P/name).exists():assert (P/name).read_text(encoding="utf-8")==data,name
+ (OUT/name).write_text(data, encoding="utf-8")
 print(json.dumps(dict(paths=len(target),controls=len(controls),boundary_cases=len(boundary),comparison=record['comparison'])))
