@@ -394,6 +394,17 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 1 and window[pos + 1] in (0x16, 0x17)
+            and window[pos + 2] >> 6 != 3):
+        vex_op = window[pos + 1]
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        if vex_op == 0x16:
+            return finish("vmovhpd", ("x", reg), rm, w=16, cc=vex_v)
+        return finish("vmovhpd", rm, ("x", reg), w=16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1222,6 +1233,17 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vmovhpd":
+            if row.a[0] == "x":
+                result = ((self.xmm[row.cc] & ((1 << 64) - 1))
+                          | self.memory.read(self.address(row.b), 8) << 64)
+                self.xmm[row.a[1]] = result
+                ymm = getattr(self, "ymm", None)
+                if ymm is not None:
+                    ymm[row.a[1]] = result
+            else:
+                self.memory.write(self.address(row.a), 8,
+                                  self.xmm[row.b[1]] >> 64)
         else:
             self.step_vector(row, op)
         return row.next
