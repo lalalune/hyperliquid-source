@@ -10,7 +10,7 @@ import verify as v
 def build(root, label, text):
     folder = root / label
     folder.mkdir()
-    (folder / "main.rs").write_text(text)
+    (folder / "main.rs").write_text(text, encoding="utf-8")
     subprocess.run([
         "rustc", "+1.95.0", "--edition", "2024", "-Copt-level=3", "-Coverflow-checks=yes",
         "--target", "x86_64-unknown-linux-gnu", "-Ccodegen-units=5", "-Clto=thin",
@@ -30,7 +30,7 @@ def main(out):
     fixture = out / v.PRIOR.name / "harness"
     fixture.mkdir(parents=True)
     shutil.copyfile(v.PRIOR / "harness/main.rs", fixture / "main.rs")
-    text = (v.HERE / "main.rs").read_text()
+    text = (v.HERE / "main.rs").read_text(encoding="utf-8")
     for label in ("first", "second"):
         folder = build(out, label, text)
         subprocess.run([sys.executable, "-B", v.HERE / "verify.py", "--objects", folder], check=True)
