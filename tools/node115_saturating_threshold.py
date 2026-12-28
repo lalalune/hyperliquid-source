@@ -6,6 +6,26 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -61,7 +81,7 @@ def decode(body):
     pos = 0
     rows, targets = [], []
     for spec in SEQUENCE:
-        raw = bytes.fromhex(spec)
+        raw = _fromhex_strict(spec)
         va = START + pos
         if len(raw) == 1 and raw[0] in BRANCH:
             if len(body) < pos + 2 or body[pos] != raw[0]:
@@ -128,7 +148,7 @@ def census(data):
         length, delta, rel, extent = struct.unpack('<IIiI', header)
         if fde+8+rel != start or start+extent != end_va or not start <= site < end_va:
             raise ValueError('caller FDE changed')
-        before, after = bytes.fromhex(before_hex), bytes.fromhex(after_hex)
+        before, after = _fromhex_strict(before_hex), _fromhex_strict(after_hex)
         offset = site-0x1000
         if bytes(data[offset-len(before):offset]) != before or bytes(data[offset+5:offset+5+len(after)]) != after:
             raise ValueError('caller context instruction changed')
@@ -212,7 +232,7 @@ def readme(r):
 
 ## Evidence and interpretation
 
-All addresses are original ELF virtual addresses, half-open. The window `0x{w['start']:x}..0x{w['end']:x}` is {w['size']} bytes, file offset `0x{w['file_offset']:x}`, SHA-256 `{w['sha256']}`. Its FDE at VA/file offset `0x{f['fde_address']:x}` references CIE `0x{f['cie_address']:x}` (`zR`, no LSDA). FDE and CIE bytes are in records.json. The following {len(bytes.fromhex(w['padding_hex']))} bytes are INT3 padding; this and the terminating return support the FDE extent, but unwind information alone is not a proof of universal function boundaries.
+All addresses are original ELF virtual addresses, half-open. The window `0x{w['start']:x}..0x{w['end']:x}` is {w['size']} bytes, file offset `0x{w['file_offset']:x}`, SHA-256 `{w['sha256']}`. Its FDE at VA/file offset `0x{f['fde_address']:x}` references CIE `0x{f['cie_address']:x}` (`zR`, no LSDA). FDE and CIE bytes are in records.json. The following {len(_fromhex_strict(w['padding_hex']))} bytes are INT3 padding; this and the terminating return support the FDE extent, but unwind information alone is not a proof of universal function boundaries.
 
 The {len(rows)} instructions below cover every body byte. SETL uses signed flags from the first comparison; SETB and JAE use unsigned flags for the remaining fields. The first two JNEs consume the flags of CMP because SETcc does not modify flags. For X below `2^64-5000`, subtracting sign-extended -5000 wraps to X+5000 and sets borrow; at or above that boundary, the ADD/CMOVAE pair selects the sum if no carry, otherwise `UINT64_MAX`. The final unsigned comparison includes equality. No call or indirect transfer occurs inside the body: callee count {len(r['callees'])}.
 
