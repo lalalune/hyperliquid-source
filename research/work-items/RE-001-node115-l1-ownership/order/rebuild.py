@@ -159,9 +159,9 @@ def main():
     excerpt = HERE/'wrapper.bin'
     body = bytes.fromhex(doc['records'][0]['source_hex'])
     if '--write' in sys.argv:
-        path.write_text(raw)
+        path.write_text(raw, encoding="utf-8")
         excerpt.write_bytes(body)
-    check(path.read_text() == raw and excerpt.read_bytes() == body, 'snapshot')
+    check(path.read_text(encoding="utf-8") == raw and excerpt.read_bytes() == body, 'snapshot')
     outcome = json.loads((HERE.parent/'arguments/outcome.json').read_bytes())
     check(outcome['sha256'] == own.SHA, 'outcome')
     rows = []
@@ -173,8 +173,8 @@ def main():
     index = HERE/'registry.json'
     summary = json.dumps(dict(sha256=own.SHA, records=rows), indent=2)+'\n'
     if '--write' in sys.argv:
-        index.write_text(summary)
-    check(index.read_text() == summary, 'registration references')
+        index.write_text(summary, encoding="utf-8")
+    check(index.read_text(encoding="utf-8") == summary, 'registration references')
     print(own.SHA, sha(raw.encode()), uses)
     for row in doc['records']+[doc['direct']]:
         print(hex(row['start']), row['bytes'], 'raw', row['raw_equal_bytes'],
