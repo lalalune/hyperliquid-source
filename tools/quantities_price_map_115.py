@@ -427,6 +427,13 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not rep and not repne
+            and window[pos] in (0x2C, 0x2D)):
+        truncate = window[pos] == 0x2C
+        pos += 1
+        reg, rm = modrm(vector=True)
+        name = ("cvtt" if truncate else "cvt") + ("pd2pi" if opsize else "ps2pi")
+        return finish(name, ("x", reg), rm, w=16 if opsize else 8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1298,6 +1305,25 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("cvtps2pi", "cvtpd2pi", "cvttps2pi", "cvttpd2pi"):
+            if "pd" in op:
+                src = self.vector(row.b)
+                values = [struct.unpack("<d", struct.pack("<Q", (src >> (64 * index)) & MASK[8]))[0]
+                          for index in range(2)]
+            else:
+                src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 8)) & MASK[8]
+                values = [struct.unpack("<f", struct.pack("<I", (src >> (32 * index)) & MASK[4]))[0]
+                          for index in range(2)]
+            result = 0
+            for index, value in enumerate(values):
+                if value != value or value in (float("inf"), float("-inf")):
+                    converted = -(1 << 31)
+                else:
+                    rounded = math.trunc(value) if op.startswith("cvtt") else round(value)
+                    converted = rounded if -(1 << 31) <= rounded < (1 << 31) else -(1 << 31)
+                result |= (converted & MASK[4]) << (32 * index)
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[8]) | result
         else:
             self.step_vector(row, op)
         return row.next
