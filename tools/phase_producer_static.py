@@ -996,13 +996,13 @@ def classify_accesses(text, regs):
 
 
 def _counts(table):
-    return {reg: {off.lstrip('+'): len(vas)
+    return {reg: {off.removeprefix("+"): len(vas)
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
+    return {reg: {off.removeprefix("+"): [hex(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
@@ -1210,7 +1210,7 @@ def lvl4c_frame_census(data):
                 if r is None:
                     continue
                 key = f'{r}_{label}'
-                records.setdefault(key, {})[off.lstrip('+')] = \
+                records.setdefault(key, {})[off.removeprefix("+")] = \
                     [hex(va) for va in vas]
     for key, want in LVL4C_FRAME.items():
         if key.startswith('entry_slot'):
