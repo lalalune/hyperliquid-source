@@ -223,8 +223,11 @@ impl NvExecution<NvProposers> {
         // before mutating proposer history; never include stale rows outside the live range.
         if let Rounds::Ring { rows, head, len } = &mut self.history.rounds {
             let normalized = if valid_ring(rows, *head, *len) {
-                let (front, tail) = rows.split_at(*head);
-                Rounds::tree(tail.iter().chain(front).take(*len).cloned())
+                // The #115 merge at 0x5ad0110 transfers existing stake buffers
+                // through promotion and pruning. Only incoming or duplicate
+                // snapshots take the clone paths.
+                rows.rotate_left(*head);
+                Rounds::tree(std::mem::take(rows).into_iter().take(*len))
             } else {
                 Rounds::tree([])
             };
