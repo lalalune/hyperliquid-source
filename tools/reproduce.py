@@ -19,6 +19,31 @@ import math
 import re
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 root = Path(__file__).resolve().parents[1]
 
@@ -74,7 +99,7 @@ def _check(kind, value, source, field):
     elif kind == 'hex':
         # hex() spelling: no leading zeros past the value itself.
         valid = (type(value) is str and bool(_HEX.match(value))
-                 and value == hex(int(value, 16)))
+                 and value == _hex_strict(int(value, 16)))
     elif kind == 'hex-digits':
         # A build-id is bytes spelled in hex: an even digit count.
         valid = (type(value) is str and bool(_HEX_DIGITS.match(value))
@@ -84,7 +109,7 @@ def _check(kind, value, source, field):
     elif kind == 'hex-list':
         valid = (type(value) is list
                  and all(type(item) is str and _HEX.match(item)
-                         and item == hex(int(item, 16)) for item in value))
+                         and item == _hex_strict(int(item, 16)) for item in value))
     elif kind == 'counts':
         valid = (type(value) is dict and all(
             type(key) is str and key and type(count) is int and count >= 0
