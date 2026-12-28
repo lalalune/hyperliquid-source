@@ -401,8 +401,10 @@ def resolve(cf_obj, ts_slice):
 def _cf_id(value):
     # A cf id is an unsigned dword argument, not a stored field:
     # negative spellings refuse instead of wrapping huge.
-    if type(value) is int and value < 0:
-        raise ValueError("column family id must not be negative")
+    if type(value) is int and not 0 <= value <= 0xFFFFFFFF:
+        # Past-dword ids wrapped onto another (or the default)
+        # column family instead of refusing like negatives do.
+        raise ValueError("column family id must be a dword")
     return _exact(value, "column family id", 0xFFFFFFFF)
 
 
