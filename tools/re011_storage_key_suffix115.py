@@ -116,6 +116,15 @@ def verify_vectors(text: str) -> int:
     _require_fields('HEX_FIELD', 'PREFIX_HEX', 'EXPECTED_VECTOR_COUNT')
     if type(text) is not str:
         raise ValueError('verify_vectors requires exact str text')
+    # The vector file is UTF-8 TSV: a lone surrogate in a case name
+    # is not encodable text and verified as a distinct case, and a
+    # NUL crashed csv with _csv.Error instead of refusing here.
+    try:
+        text.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('verify_vectors requires UTF-8 text') from None
+    if '\x00' in text:
+        raise ValueError('verify_vectors requires NUL-free text')
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
     required = {
         "case",
