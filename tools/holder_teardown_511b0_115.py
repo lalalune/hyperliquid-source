@@ -146,7 +146,11 @@ def _record_plan(record):
     pop = [_dispose_plan(inline_items[i])
            for i in range(inline_count - 1, -1, -1)]
     # 3. Heap items in forward order.
-    heap = [_dispose_plan(item) for item in heap_items]
+    # A record already torn down carries heap_items_cleared:
+    # its heap items were deleted by that teardown, so planning
+    # them again would double-delete on a second teardown.
+    heap = ([] if record.get("heap_items_cleared") is True
+            else [_dispose_plan(item) for item in heap_items])
     # 4. The record's pointer array.
     ptrs = [_pointer("ptr", ptr)
             for ptr in _list_elements("ptrs_inline", ptrs_inline,
