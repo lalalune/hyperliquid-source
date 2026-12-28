@@ -78,7 +78,12 @@ def _c_string(text):
     """
     if type(text) is not str:
         raise TypeError("C string must be an exact string: %r" % (text,))
-    return text.split("\x00", 1)[0]
+    text = text.split("\x00", 1)[0]
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise TypeError("C string must be UTF-8 encodable: %r" % (text,)) from None
+    return text
 
 
 def _second_map(second):
