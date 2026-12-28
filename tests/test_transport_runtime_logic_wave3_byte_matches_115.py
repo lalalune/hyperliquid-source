@@ -43,6 +43,8 @@ class TestTransportRuntimeLogicWave3ByteMatches115(unittest.TestCase):
         self.assertEqual(rec["components"]["node-runtime"]["bytes"], 3893)
 
         self.assertTrue(MANIFEST_SHA256.exists())
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-transport-runtime-logic-wave3-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'jem_serde/Cargo.lock', 'jem_serde/Cargo.toml', 'jem_serde/src/main.rs', 'licenses.json', 'records.json', 'std_bincode/encode_req.rs', 'std_bincode/encode_resp.rs', 'std_bincode/encode_status_peer.rs', 'verify.py'])
         subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=str(PACKET_DIR),
