@@ -158,7 +158,8 @@ def slot_replace(owner, key, a, b, slot, hooks):
                          "the current node or None")
     # The old node slot is read before allocating too, so a
     # bool old node refuses with no node left behind.
-    _is_null_pointer(slot[0], "old node")
+    old = slot[0]
+    _is_null_pointer(old, "old node")
     flag_byte = _field(key, "flag_byte", "key")
     if type(flag_byte) is not int:
         raise ValueError("flag byte must be an exact integer")
@@ -189,7 +190,8 @@ def slot_replace(owner, key, a, b, slot, hooks):
         hooks.insert_a(node, a, b)
     else:
         hooks.insert_b(node, a, b)
-    old = slot[0]
+    if slot[0] is not old:
+        raise ValueError("slot changed during alloc/insert")
     old_is_null = _is_null_pointer(old, "old node")
     slot[0] = node
     if not old_is_null:
