@@ -22,6 +22,31 @@ import pathlib
 import struct
 import sys
 import tempfile
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1679,7 +1704,7 @@ def analyse(image, vectors=12000, mutate=True):
         result["mutations"] = run_mutants(image, rows_by_function, seen_all, kill)
         unexplained = [row for row in result["mutations"] if row[4] == "UNEXPLAINED"]
         if unexplained:
-            raise EvidenceError("unexplained survivors: %s" % [(row[0], hex(row[1]), row[2]) for row in unexplained])
+            raise EvidenceError("unexplained survivors: %s" % [(row[0], _hex_strict(row[1]), row[2]) for row in unexplained])
     return result
 
 
