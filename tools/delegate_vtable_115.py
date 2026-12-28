@@ -550,7 +550,12 @@ def posix_clock_now(tv_sec, tv_usec):
         raise ValueError('posix_clock_now requires exact int tv_sec and tv_usec')
     """PosixClock slot 0x98 (0x5fe1540): gettimeofday, returned as
     tv_sec * 1,000,000 + tv_usec (microseconds since the epoch)."""
-    return (tv_sec * 1000000 + tv_usec) & MASK64
+    if tv_sec < 0 or not 0 <= tv_usec < 1000000:
+        raise ValueError('posix_clock_now requires tv_sec >= 0 and 0 <= tv_usec < 1000000')
+    result = tv_sec * 1000000 + tv_usec
+    if result > MASK64:
+        raise ValueError('posix_clock_now result exceeds u64 microseconds')
+    return result
 
 
 def emulated_clock_now(flag_set, wrapped_now, offset):
