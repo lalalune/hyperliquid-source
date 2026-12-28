@@ -1,4 +1,15 @@
 """Node115 normal-return numeric-byte policy; original stays inert."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
@@ -84,7 +95,7 @@ def own_machine(path):
 
 def evaluate(m,payload,offset=0):
     m.reset();m.setreg(engine.RSP,engine.STACK_TOP);m.store(engine.STACK_TOP,8,engine.RET_MAGIC)
-    saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
+    saved=strict_dict_comp(((r), (0x1122334400000000+r)) for r in ((engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)))
     for r,v in saved.items():m.setreg(r,v)
     pointer=engine.BUFFER+offset;out=engine.BUFFER+0x1000
     if payload:m.store(pointer,len(payload),int.from_bytes(payload,'little'))
