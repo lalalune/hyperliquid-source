@@ -332,7 +332,7 @@ def sort_records(recs, mut):
     if n < 2:
         return recs, None
     if n >= 21 and "sort_always" not in mut:
-        return recs, n
+        return sorted(recs, key=lambda r: r[0], reverse="sort_desc" in mut), n
     out = list(recs)
     for i in range(1, n):
         j = i
