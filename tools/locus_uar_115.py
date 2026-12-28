@@ -43,6 +43,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -176,7 +201,7 @@ def jumps(data):
     out = {}
     for site, (op, length, target) in JUMPS.items():
         branch(data, site, op, length, target)
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -190,7 +215,7 @@ def markers(data):
         if read_va(data, arm, len(raw) // 2) != bytes.fromhex(raw):
             raise ValueError(f'instruction bytes changed at {arm:#x} ({kind} arm)')
         branch(data, site, 'e9', 5, target)
-        out[hex(marker)] = {'arm': hex(arm), 'kind': kind, 'joins': hex(target)}
+        out[_hex_strict(marker)] = {'arm': _hex_strict(arm), 'kind': kind, 'joins': _hex_strict(target)}
     return out
 
 
@@ -201,7 +226,7 @@ def leas(data):
             raise ValueError(f'lea at {site:#x} is not to {addr:#x}')
         if text is not None and read_va(data, addr, len(text)) != text.encode():
             raise ValueError(f'string at {addr:#x} is not {text!r}')
-        out[hex(site)] = {'address': hex(addr), 'text': text}
+        out[_hex_strict(site)] = {'address': _hex_strict(addr), 'text': text}
     return out
 
 
@@ -222,7 +247,7 @@ def relocations(data):
     for off, target in RELOCS.items():
         if found.get(off) != target:
             raise ValueError(f'relocation at {off:#x} is not to {target:#x}')
-        out[hex(off)] = hex(target)
+        out[_hex_strict(off)] = _hex_strict(target)
     if EXPECT_SLOT - EXPECT_RECORD != 0x18:
         raise ValueError('expectation slot is not the first method of the record')
     return out
@@ -236,7 +261,7 @@ def holders(data):
         i = bisect.bisect_right(starts, site) - 1
         if i < 0 or starts[i] != func or not site < entries[i]['next_index_upper_bound']:
             raise ValueError(f'site {site:#x} is not in function {func:#x}')
-        out[hex(site)] = hex(func)
+        out[_hex_strict(site)] = _hex_strict(func)
     return out
 
 
@@ -246,16 +271,16 @@ def bind(data):
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'locus_field': {'index': 7, 'key': 'uaR', 'decoder': hex(UAR)},
+        'locus_field': {'index': 7, 'key': 'uaR', 'decoder': _hex_strict(UAR)},
         'uar': {
-            'map_visitor': hex(MAP_VISITOR), 'array_visitor': hex(ARRAY_VISITOR),
+            'map_visitor': _hex_strict(MAP_VISITOR), 'array_visitor': _hex_strict(ARRAY_VISITOR),
             'wide_markers': markers(data),
-            'key': {'reader': hex(KEY_READER), 'type_name': 'User', 'length': 20,
-                    'bytes_reader': hex(KEY_BYTES),
+            'key': {'reader': _hex_strict(KEY_READER), 'type_name': 'User', 'length': 20,
+                    'bytes_reader': _hex_strict(KEY_BYTES),
                     'same_reader_as': 'user_states.user_to_state pair reader 0x3314a40 (#6584)'},
-            'value': {'reader': hex(VALUE), 'map_form': 'refused: expected a sequence',
-                      'item_decoder': hex(ITEM), 'collector': hex(COLLECT)},
-            'array_element': hex(ELEMENT),
+            'value': {'reader': _hex_strict(VALUE), 'map_form': 'refused: expected a sequence',
+                      'item_decoder': _hex_strict(ITEM), 'collector': _hex_strict(COLLECT)},
+            'array_element': _hex_strict(ELEMENT),
             'duplicate_key_text': True,
         },
         'branches': jumps(data),
