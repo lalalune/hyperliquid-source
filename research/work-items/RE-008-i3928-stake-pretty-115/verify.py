@@ -73,7 +73,7 @@ def build(path, source):
     path.mkdir(exist_ok=True)
     for name in ("Cargo.lock", "Cargo.toml"):
         shutil.copyfile(HERE / name, path / name)
-    (path / "probe.rs").write_text(source)
+    (path / "probe.rs").write_text(source, encoding="utf-8")
     flags = f"--remap-path-prefix={VENDOR}/serde_json-1.0.154={JSON_PATH}"
     subprocess.run(["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="vendored"',
                     "--config", f'source.vendored.directory="{VENDOR}"', "build", "--release",
@@ -167,7 +167,7 @@ def main():
     call = read(site, 5)
     require(0x4625830 <= site < fdes[0x4625830] and call[0] == 0xe8
             and site + 5 + struct.unpack("<i", call[1:])[0] == START, "caller")
-    source = (HERE / "probe.rs").read_text()
+    source = (HERE / "probe.rs").read_text(encoding="utf-8")
     raw, records = HERE / "body.bin", HERE / "records.json"
     target = read(START, END-START)
 
@@ -189,7 +189,7 @@ def main():
                 print("rejected equal-code key replacement", key)
     else:
         body = raw.read_bytes()
-        rows = json.loads(records.read_text())["relocations"]
+        rows = json.loads(records.read_text(encoding="utf-8"))["relocations"]
 
     result = verify(body, rows)
     for row in rows:
@@ -217,8 +217,8 @@ def main():
     data = json.dumps(result, indent=2) + "\n"
     if args.write:
         raw.write_bytes(body)
-        records.write_text(data)
-    require(raw.read_bytes() == body and records.read_text() == data, "packet drift")
+        records.write_text(data, encoding="utf-8")
+    require(raw.read_bytes() == body and records.read_text(encoding="utf-8") == data, "packet drift")
     print(hex(START), hex(END), result["comparison"])
 
 
