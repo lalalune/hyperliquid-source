@@ -32,6 +32,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 BINARY_REL = os.path.join("artifacts", "node", "115", "hl-node")
 BINARY_SIZE = 105896032
@@ -142,7 +161,7 @@ def main():
     sections = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        name, typ, flags, addr, offset, size = struct.unpack_from(
+        name, typ, flags, addr, offset, size = _unpack_from_strict(
             "<IIQQQQ", data, off)
         sections.append((name, typ, flags, addr, offset, size))
     shstr = sections[e_shstrndx]
@@ -164,7 +183,7 @@ def main():
         rela_entries = []
         off, end = rela[4], rela[4] + rela[5]
         while off < end:
-            r_off, r_info, r_add = struct.unpack_from("<QQq", data, off)
+            r_off, r_info, r_add = _unpack_from_strict("<QQq", data, off)
             rela_entries.append((r_off, r_info & 0xFFFFFFFF, r_add))
             off += 24
     for name, node, handler in LEAVES:
