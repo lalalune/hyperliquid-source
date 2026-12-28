@@ -43,7 +43,7 @@ def stage(out, sources, jobs):
 
 def script_prefix(root, packet, name):
     """Use only the private source-preparation part of the original packet."""
-    script = (packet / "build.sh").read_text().split("export CARGO_TARGET_DIR=")[0]
+    script = (packet / "build.sh").read_text(encoding="utf-8").split("export CARGO_TARGET_DIR=")[0]
     require("cargo +" not in script and "rustc +" not in script, "source preparation changed")
     if name == "poll2":
         # Keep the staging root consistent even with a symlinked vendor directory.
@@ -56,7 +56,7 @@ def script_prefix(root, packet, name):
     # The spawn script resolves its own dirname, so place this excerpt beside
     # the staged source and keep its path resolution unchanged.
     path = packet / "unwind-prepare.sh"
-    path.write_text(script)
+    path.write_text(script, encoding="utf-8")
     if not (root / "work" / (dest + "-unwind") / "probe" / "Cargo.toml").is_file():
         run(["bash", path, "unwind"], cwd=root)
     return root / "work" / (dest + "-unwind") / "probe"
@@ -122,8 +122,8 @@ def checkpoint(name, root, packet, out, dst, env):
                 cwd=root, env=opts, stdout=log, stderr=subprocess.STDOUT)
     deps = support / "release/deps"
     shutil.copy(packet / "batch.rs", dst)
-    shim = (root / WI / "RE-009-node115-abci-root-node-drop/probe.rs").read_text()
-    (dst / "allocator.rs").write_text(shim.split("use std::io")[0])
+    shim = (root / WI / "RE-009-node115-abci-root-node-drop/probe.rs").read_text(encoding="utf-8")
+    (dst / "allocator.rs").write_text(shim.split("use std::io")[0], encoding="utf-8")
     rustc = RUSTC + ["--edition=2021"] + OPT
     args = []
     cgu = 16
@@ -150,7 +150,7 @@ def special(name, root, packet, out, env, jem):
         run(["bash", packet / "build.sh", dst], cwd=root, env=env)
         return dst
     if name == "rowrel":
-        script = (packet / "build.sh").read_text().replace("-j4", "-j1")
+        script = (packet / "build.sh").read_text(encoding="utf-8").replace("-j4", "-j1")
         with (out / "rowrel.log").open("w") as log:
             run(["bash", "-c", script, "_", os.path.relpath(dst, root)],
                 cwd=root, env=dict(env, RUSTFLAGS=""), stdout=log, stderr=subprocess.STDOUT)
@@ -166,10 +166,10 @@ def special(name, root, packet, out, env, jem):
         cgu, extra = 16, []
     elif name == "drops16":
         source = dst / "drops.rs"
-        s = (packet / "drops.rs").read_text()
+        s = (packet / "drops.rs").read_text(encoding="utf-8")
         s = s.replace("extern crate jem_shim", "extern crate tikv_jemallocator")
         s = s.replace("jem_shim::JemShim", "tikv_jemallocator::Jemalloc")
-        source.write_text(s)
+        source.write_text(s, encoding="utf-8")
         cgu, extra = 16, ["-L", "dependency=" + str(jem.parent), "--extern", "tikv_jemallocator=" + str(jem)]
     else:
         lib = dst / "libjem_shim.rlib"
@@ -226,8 +226,8 @@ def main():
             marker = out / "jemallocator.txt"
             if not marker.exists():
                 jem, = (area / "deps").glob("libtikv_jemallocator-*.rlib")
-                marker.write_text(jem.name)
-            jem = area / "deps" / marker.read_text()
+                marker.write_text(jem.name, encoding="utf-8")
+            jem = area / "deps" / marker.read_text(encoding="utf-8")
             if "JEMALLOC_OVERRIDE" not in env:
                 lib, = (area / "build").glob("*/out/lib/libjemalloc_pic.a")
                 env["JEMALLOC_OVERRIDE"] = str(lib)
