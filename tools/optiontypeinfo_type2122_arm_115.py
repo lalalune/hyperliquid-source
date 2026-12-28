@@ -50,6 +50,14 @@ REACHABLE_ENTRIES = {e[1] for e in TYPE22_ENTRIES} - CUSTOM_PARSE_ENTRIES
 FLAG_BITS = 0x200 | 0x400 | 0x800  # the arm's flags gate
 BSS_NULL_NAME = "<bss:0x6508980>"  # runtime string; contents are an open unknown
 
+# Private snapshots: TYPE22_ENTRIES is a mutable list and
+# REACHABLE_ENTRIES a mutable set, so appending a foreign entry or
+# adding a custom-parse name must not rewrite the pinned maps the
+# lookups below report. PARSE_PAIRS is snapshotted in apply_arm's
+# module state after its definition below.
+_TYPE22_ENTRIES = tuple(TYPE22_ENTRIES)
+_REACHABLE_ENTRIES = frozenset(REACHABLE_ENTRIES)
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -91,6 +99,8 @@ PARSE_PAIRS = {
     "memtable_insert_with_hint_prefix_extractor": (0x607D190, 0x60809E0),
 }
 
+_PARSE_PAIRS = dict(PARSE_PAIRS)
+
 MAP_ERRORS = {
     "mismatched": (4, "Mismatched key value pair, '=' expected"),
     "unexpected": (4, "Unexpected char in key"),
@@ -110,7 +120,7 @@ def _status_error(code, literal, name):
 
 def entry_by_name(name):
     _text(name, "name")
-    for e in TYPE22_ENTRIES:
+    for e in _TYPE22_ENTRIES:
         if e[1] == name:
             return {"map": e[0], "name": e[1], "type": e[2],
                     "verification": e[3], "offset": e[4], "flags": e[5]}
@@ -120,7 +130,7 @@ def entry_by_name(name):
 def reaches_arm(name):
     """True iff the entry's parse function is empty, so apply dispatches it
     to the type-21/22 arm at 0x60bf1e0."""
-    return _text(name, "name") in REACHABLE_ENTRIES
+    return _text(name, "name") in _REACHABLE_ENTRIES
 
 
 def effective_flags(name):
@@ -233,7 +243,7 @@ def apply_arm(name, value, object_present, config_byte3=0,
         # Verification 4 returns Status OK before the type dispatch (#4311).
         return ("ok", "verification 4: never parsed")
     if not reaches_arm(name):
-        manager, invoker = PARSE_PAIRS[name]
+        manager, invoker = _PARSE_PAIRS[name]
         return ("delegate", "custom parse 0x%x/0x%x" % (manager, invoker))
     flags = effective_flags(name)
     if flags & FLAG_BITS:
