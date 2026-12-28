@@ -167,9 +167,9 @@ def main():
     if args.write:
         for name, spec in FUNCS.items():
             (PACKET / spec[3]).write_bytes(models[name])
-        (PACKET / 'records.json').write_text(text)
+        (PACKET / 'records.json').write_text(text, encoding="utf-8")
     if not args.trial:
-        require((PACKET / 'records.json').read_text() == text, 'records.json differs')
+        require((PACKET / 'records.json').read_text(encoding="utf-8") == text, 'records.json differs')
     summary = {}
     for name, f in document['functions'].items():
         c = f['comparison']
