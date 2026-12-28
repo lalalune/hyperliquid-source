@@ -99,12 +99,12 @@ def link_order(lib, directory, tmp):
     require(len(objects) == 314, 'archive member count')
     sysroot = subprocess.check_output(['rustc', '+1.95.0', '--print', 'sysroot'], text=True).strip()
     linker = Path(sysroot) / 'lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld'
-    roots = (LINK / 'roots.txt').read_text().splitlines()
+    roots = (LINK / 'roots.txt').read_text(encoding="utf-8").splitlines()
     subprocess.run([linker, '-flavor', 'gnu', '-pie', '-e', 'rocksdb_open', '--gc-sections',
                     '--unresolved-symbols=ignore-all', *['-u' + r for r in roots], *libs,
                     '-Map=' + str(tmp / 'map'), '-o', tmp / 'layout'], check=True)
     mapped, pool = {}, []
-    for line in (tmp / 'map').read_text().splitlines():
+    for line in (tmp / 'map').read_text(encoding="utf-8").splitlines():
         if '<internal>:(.rodata.cst2)' in line:
             addr, _, size = line.split(None, 3)[:3]
             pool.append((int(addr, 16), int(size, 16)))
@@ -228,16 +228,16 @@ def build(node, directory):
     report['text'] = dict(sections=len(placed), census_bodies=len(rows), translation=shift)
     report['archives'] = {n: sha((directory / n).read_bytes()) for n in ('librocksdb.a', 'libsnappy.a')}
     (HERE / 'sections.tsv').write_text('group\taddress\tsize\talign\tobject\tsection\n' + ''.join(
-        f'{g}\t{va:x}\t{size}\t{al}\t{u}\t{n}\n' for g, va, size, al, u, n in table))
+        f'{g}\t{va:x}\t{size}\t{al}\t{u}\t{n}\n' for g, va, size, al, u, n in table), encoding="utf-8")
     (HERE / 'relocations.tsv').write_text('section_address\toffset\tsymbol\ttarget_section\ttarget_address\taddend\n' + ''.join(
-        f'{va:x}\t{off}\t{sym}\t{home}\t{base:x}\t{add}\n' for _, va, off, sym, home, base, add in relocs))
+        f'{va:x}\t{off}\t{sym}\t{home}\t{base:x}\t{add}\n' for _, va, off, sym, home, base, add in relocs), encoding="utf-8")
     return report
 
 
 # ---- committed tables -----------------------------------------------------------------------------
 
 def rows_of(name):
-    lines = (HERE / name).read_text().splitlines()
+    lines = (HERE / name).read_text(encoding="utf-8").splitlines()
     head = lines[0].split('\t')
     return [dict(zip(head, line.split('\t'), strict=True)) for line in lines[1:]]
 
@@ -303,7 +303,7 @@ def shard_text(rows):
 
 
 def index_text():
-    doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+    doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     if SHARD not in doc['shards']:
         doc['shards'].append(SHARD)
     for name in OUTPUTS:
@@ -361,15 +361,15 @@ def main():
         (HERE / 'rela.bin').write_bytes(blob)
         report['records'] = dict(equal=len(recs), bytes=len(blob), windows=len(rows),
                                  relative_slots_not_predicted=[f'{s:#x}' for s in missing])
-        (HERE / 'summary.json').write_text(json.dumps(report, indent=1) + '\n')
+        (HERE / 'summary.json').write_text(json.dumps(report, indent=1) + '\n', encoding="utf-8")
         if args.register:
-            (ROOT / SHARD).write_text(shard_text(rows))
-            (ROOT / 'research/data-windows.json').write_text(index_text())
+            (ROOT / SHARD).write_text(shard_text(rows), encoding="utf-8")
+            (ROOT / 'research/data-windows.json').write_text(index_text(), encoding="utf-8")
         print(json.dumps(report, indent=1))
     else:
         require((HERE / 'rela.bin').read_bytes() == blob, 'rela.bin differs')
-        require((ROOT / SHARD).read_text() == shard_text(rows), 'shard differs')
-        require(json.loads(index_text()) == json.loads((ROOT / 'research/data-windows.json').read_text()),
+        require((ROOT / SHARD).read_text(encoding="utf-8") == shard_text(rows), 'shard differs')
+        require(json.loads(index_text()) == json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8")),
                 'data-windows.json shard list or pins differ')
         print(f'{len(recs)} records ({len(blob)} B) recomputed and equal to the node in {len(rows)} windows; '
               f'{len(missing)} RELATIVE slots of the run are not predicted')
