@@ -251,7 +251,7 @@ def verify(data, expected):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--target', type=Path, default=TARGET)
     args = parser.parse_args()
     with gzip.open(PACKET / 'bindings.json.gz', 'rt') as f:
