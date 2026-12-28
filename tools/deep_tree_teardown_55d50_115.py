@@ -201,13 +201,18 @@ def teardown(node, events):
     _check_events(events)
     _validate_tree(node)
 
+    # Snapshot the validated post-order before disposing: the
+    # events sink runs during disposal, and rewiring a next link
+    # there must not redirect the walk into an already-disposed
+    # node or strand the remaining siblings.
+    order = []
     parents = []
     while node is not None or parents:
         while node is not None:
             parents.append(node)
             node = _null_to_none(node.down)
         current = parents.pop()
-        # The root saves +0x10 in RBX at 0x5d560c7, before releasing
-        # +0x48. Even the deepest unrolled level saves it at 0x5d55df5.
         node = _null_to_none(current.next)
+        order.append(current)
+    for current in order:
         dispose_node(current, events)
