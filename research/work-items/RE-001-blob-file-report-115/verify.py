@@ -48,7 +48,18 @@ def matches_excerpt(saved, fresh):
     return fresh == b"\n" + os.fsencode(ROOT) + suffix + body
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['Node #115 work binary work/hl-node-115.bin, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.', "FDE extents decoded from the binary's own .eh_frame (tools/fde_extents.py", 'eh_frame_records logic; offsets below are file offsets of the records):', '- reporter 0x5ef0670..0x5ef0a3c (972 bytes): FDE record at file offset 0x13ead0c, record length 0x50, CIE record at file offset 0x13d7108, LSDA at file offset 0x413c8f (landing pads at 0x5ef0a18..0x5ef0a37 belong to this FDE).', '- leaf 0x5dd3570..0x5dd357d (13 bytes): FDE record at file offset 0xff52b8, record length 0x10, CIE record at file offset 0xca6ed8, no LSDA.', "Each window's FDE end equals the byte after its ret, and the following bytes are int3 padding."]
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     data = BIN.read_bytes()
     check("artifact digest", hashlib.sha256(data).hexdigest() == DIGEST)
     manifest = {}
