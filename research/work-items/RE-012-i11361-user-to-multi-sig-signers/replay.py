@@ -216,5 +216,5 @@ for va, old, new in mutants:
     require(killed, f"mutant {va:#x} survived")
     lines.append(f"mutant {va:#x} {old:#04x}->{new:#04x} rejected")
 
-(HERE / "vectors.tsv").write_text("members\tthreshold\treply\n" + "\n".join(rows) + "\n")
+(HERE / "vectors.tsv").write_text("members\tthreshold\treply\n" + "\n".join(rows) + "\n", encoding="utf-8")
 print("\n".join(lines))
