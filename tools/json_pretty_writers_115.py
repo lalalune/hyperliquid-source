@@ -913,7 +913,7 @@ def main(argv=None):
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise ToolError("main requires an exact argv list of strings")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--out", required=True, help="evidence folder to (re)generate")
     args = parser.parse_args(argv)
     stats = build(args.out)
