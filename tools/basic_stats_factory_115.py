@@ -136,8 +136,10 @@ def shard_bits_for(hardware_concurrency):
 
 def shard_block_size(shard_bits):
     """Allocation size for a shard store: count * 0xce40 + 0x40."""
-    if type(shard_bits) is not int or not 0 <= shard_bits <= 63:
-        raise ValueError("shard bits must be an exact count 0..63")
+    # shard_bits_for only produces 3..30 bits: at 63 bits the
+    # size formula spelled an allocation far past 2**64.
+    if type(shard_bits) is not int or not 0 <= shard_bits <= 30:
+        raise ValueError("shard bits must be an exact count 0..30")
     return (1 << shard_bits) * SHARD_SIZE + SHARD_BLOCK_HEAD
 
 
