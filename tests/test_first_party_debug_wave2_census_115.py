@@ -65,6 +65,8 @@ class FirstPartyDebugWave2Census115Tests(unittest.TestCase):
         self.assertNotIn("unsafe {", src)
 
     def test_manifest_sha256_valid(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-first-party-debug-wave2-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'licenses.json', 'verify.py', 'windows.json'])
         proc = subprocess.run(
             ["sha256sum", "-c", str(MANIFEST_PATH)],
             cwd=PACKET_DIR,
