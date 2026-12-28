@@ -16,6 +16,17 @@ compares the final bytes of every modelled region, the return byte, the stub eve
 case with one pure-Python reconstruction.  Negative controls show that wrong reconstructions and corrupted code
 bytes are detected.  The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -294,7 +305,7 @@ class Sim:
     """Byte-level copy of the modelled regions, addressed by the same virtual addresses as the evaluator."""
 
     def __init__(self, regs):
-        self.r = {base_: bytearray(buf) for base_, buf in regs.values()}
+        self.r = strict_dict_comp(((base_), (bytearray(buf))) for base_, buf in (regs.values()))
 
     def find(self, va, n):
         for base_, buf in self.r.items():
@@ -885,7 +896,7 @@ def run_machine(m, entry, c, regs, k):
     else:
         got["ret"] = ("ret", m.regs[0] & 0xff)
         got["regs_ok"] = [m.regs[r] for r in (3, 12, 13, 14, 15, 5)] == base.SAVED and m.regs[4] == base.STACK_TOP - 0x100
-    got["final"] = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in {b for b, _ in regs.values()}}
+    got["final"] = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in {b for b, _ in regs.values()}))
     return got
 
 
@@ -971,7 +982,7 @@ def sweep(image, lo, hi):
 
 def handler_slots(image, starts):
     """RELATIVE relocations whose addend is a handler start: the opcode-table slots that dispatch to it."""
-    out = {f"{s:#x}": [] for s in starts}
+    out = strict_dict_comp(((f"{s:#x}"), ([])) for s in (starts))
     for slot, target in sorted(image.relative.items()):
         if target in starts and slot not in image.imports:
             out[f"{target:#x}"].append(f"{slot:#x}")
@@ -1009,7 +1020,7 @@ def find_twin(image, start, size):
 def static_evidence(image, funcs):
     import fde_extents
     _, fdes = fde_extents.eh_frame_records(image.data, image.secs)
-    rows = {f["start"]: f["end"] for f in fdes if f["start"] in funcs}
+    rows = strict_dict_comp(((f["start"]), (f["end"])) for f in (fdes) if (f["start"] in funcs))
     info, decoded = {}, {}
     for f in funcs:
         if f not in rows:
