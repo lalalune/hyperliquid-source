@@ -15,6 +15,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -500,7 +520,7 @@ def select_edges(data, secs):
 def select_fields(data, secs):
     out, values = [], {}
     for label, site, expected_hex, offset, width in FIELDS:
-        expected = bytes.fromhex(expected_hex)
+        expected = _fromhex_strict(expected_hex)
         raw = read_va(data, secs, site, len(expected), True)
         require(raw == expected, 'selected operand instruction changed: ' + label)
         require(0 <= offset and width > 0 and offset + width <= len(raw), 'bad field range')
@@ -621,7 +641,7 @@ def exception_links(edges, exceptions, functions):
         require(len(hits) <= 1, 'overlapping LSDA intervals')
         if hits:
             row = hits[0]
-            require(site + len(bytes.fromhex(edge['raw_hex'])) <= int(row['end_va_exclusive'], 16),
+            require(site + len(_fromhex_strict(edge['raw_hex'])) <= int(row['end_va_exclusive'], 16),
                     'call crosses LSDA interval')
             status, landing, action = 'matched', row['landing_va'], row['action']
         else:
