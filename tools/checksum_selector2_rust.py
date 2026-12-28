@@ -25,6 +25,8 @@ class HashMachine(engine.Machine):
 
 MASK32=(1<<32)-1
 def rol(value,count):
+    if type(value) is not int or not 0 <= value <= MASK32 or type(count) is not int or not 0 <= count <= 31:
+        raise ValueError('rol requires an exact u32 value and a count in 0..31')
     count &= 31;value &= MASK32
     return ((value<<count)|(value>>((32-count)&31)))&MASK32
 
