@@ -28,6 +28,37 @@ import pathlib
 import struct
 
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -1738,7 +1769,7 @@ def sa_generate(out):
         if c["k"] % 25:
             continue
         res = got["result"].hex()
-        lines.append("\t".join([f"{c['body']:#x}", str(c["k"]), "map" if c["map"] else "array",
+        lines.append(_join_tsv_strict("\t", [f"{c['body']:#x}", str(c["k"]), "map" if c["map"] else "array",
                                 "-" if c["fault"] is None else str(c["fault"]), str(c["room"]), hexs(c["prefix"]),
                                 str(len(got["out"])), hashlib.sha256(got["out"]).hexdigest(), res,
                                 str(len(got["calls"])), str(len(got["reserves"])),
@@ -2231,7 +2262,7 @@ def fh_generate(out, per_helper=fh_PER_HELPER):
     for c, got, _ in results:
         if c["k"] % 20:
             continue
-        lines.append("\t".join([f"{c['helper']:#x}", str(c["k"]), f"{c['flag']:#x}",
+        lines.append(_join_tsv_strict("\t", [f"{c['helper']:#x}", str(c["k"]), f"{c['flag']:#x}",
                                 "-" if c["fault"] is None else str(c["fault"]), str(c["room"]), hexs(c["prefix"]),
                                 *(f"{a:#x}" for a in c["args"]), str(len(got["out"])),
                                 hashlib.sha256(got["out"]).hexdigest(), got["result"].hex(),
@@ -2814,7 +2845,7 @@ def nt_generate(out, per_body=nt_PER_BODY):
     for c, got, _ in results:
         if c["k"] % 32 not in (0, 6, 10, 13):  # reserved name, random name, near miss with fault, random name
             continue
-        lines.append("\t".join([f"{c['body']:#x}", str(c["k"]), hexs(c["name"]), f"{c['flag']:#x}",
+        lines.append(_join_tsv_strict("\t", [f"{c['body']:#x}", str(c["k"]), hexs(c["name"]), f"{c['flag']:#x}",
                                 "-" if c["fault"] is None else str(c["fault"]), str(c["room"]), hexs(c["prefix"]),
                                 str(len(got["out"])), hashlib.sha256(got["out"]).hexdigest(), got["result"].hex(),
                                 ",".join(f"{t:#x}" for t in got["calls"]) or "-", str(len(got["reserves"]))]))
@@ -2998,7 +3029,7 @@ def fl_generate(out):
     for c, got, _ in results:
         if c["k"] % 50:
             continue
-        lines.append("\t".join([f"{c['body']:#x}", str(c["k"]), "map" if c["map"] else "array",
+        lines.append(_join_tsv_strict("\t", [f"{c['body']:#x}", str(c["k"]), "map" if c["map"] else "array",
                                 "-" if c["fault"] is None else str(c["fault"]), str(c["room"]),
                                 str(len(got["out"])), hashlib.sha256(got["out"]).hexdigest(), got["result"].hex(),
                                 str(len(got["calls"])),
