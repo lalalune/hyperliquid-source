@@ -1002,7 +1002,7 @@ def decode_body(data, secs, start, end):
     rows = _foundation_decode(output, start, end, body)
     texts = {}
     for line in output.splitlines():
-        match = _LINE_RE.match(line)
+        match = _LINE_RE.fullmatch(line)
         if match:
             texts[int(match.group(1), 16)] = match.group(2).strip()
     return rows, texts
@@ -1078,7 +1078,7 @@ def slot_reads_for(texts, base):
                 continue
             if text.startswith('lea'):
                 continue
-            if _STORE_RE.match(text):
+            if _STORE_RE.fullmatch(text):
                 continue
             reads.append(addr)
         result[slot] = reads
