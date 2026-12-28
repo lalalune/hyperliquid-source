@@ -11,6 +11,17 @@ call, the pushed event bytes and the tracker afterwards. Conditions are then fli
 can fail. No disassembler or ELF dump text is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import fractions
@@ -136,7 +147,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -866,7 +877,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1984,14 +1995,14 @@ class FinishHarness:
         self.machine = Machine(image, patches)
         self.machine.step_limit = STEP_LIMIT if not patches else MUTANT_STEP_LIMIT
         machine = self.machine
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         slots = {SLOT_FREE: self.on_free, SLOT_COPY: self.on_copy, SLOT_EXPECT: self.on_expect, SLOT_COMPARE: self.on_compare,
                  SLOT_GROW[PERP]: self.on_grow, SLOT_GROW[SPOT]: self.on_grow}
         # imported functions (free, memcpy, ...) have no RELATIVE addend: they get a synthetic target per slot
-        target = {slot: relative.get(slot, SYNTHETIC + slot) for slot in slots}
+        target = strict_dict_comp(((slot), (relative.get(slot, SYNTHETIC + slot))) for slot in (slots))
         for slot in slots:
             machine.memory.statics[slot] = target[slot]
-        machine.slots = {target[slot]: hook for slot, hook in slots.items()}
+        machine.slots = strict_dict_comp(((target[slot]), (hook)) for slot, hook in (slots.items()))
         machine.real = frozenset(row["take"] for row in FINISH)
         calls = {USER_SEARCH: self.on_find_user, DROP_ERROR: self.on_drop_error, DROP_TEMP: self.on_drop_temp, DROP_TREE: self.on_drop_tree}
         for family, row in TAKE.items():
