@@ -10,6 +10,31 @@ from fde_extents import eh_frame_records
 import evm_amount_scale as engine
 import ip_permit_state_static as native
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_REG, CS_OP_IMM, CS_OP_MEM
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -284,7 +309,7 @@ def verify(rustc, output):
             rejection = str(error)
         else:
             raise ValueError('Changed operand passed below whole-image identity')
-        controls.append(dict(name=name, va=hex(address), expected=expected, changed=actual,
+        controls.append(dict(name=name, va=_hex_strict(address), expected=expected, changed=actual,
                              rejection=rejection))
     result = dict(
         native=record,
