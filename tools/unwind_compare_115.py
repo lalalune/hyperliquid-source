@@ -13,6 +13,17 @@ reported as 'padding', apart from 'equal' and only when one of the two sides is 
 
 Both files are parsed, never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 from collections import defaultdict
 import hashlib
@@ -168,9 +179,9 @@ class Image:
         for name in ('.eh_frame', '.text', '.gcc_except_table', '.symtab',
                      '.strtab', '.dynsym', '.dynstr', '.rela.dyn'):
             require(sum(s['name'] == name for s in secs) <= 1, f'duplicate section: {name}')
-        self.secs = {s['name']: s for s in secs}
+        self.secs = strict_dict_comp(((s['name']), (s)) for s in (secs))
         self.cies, fdes = eh_frame_records(data, list(self.secs.values()))
-        self.fdes = {f['start']: f for f in fdes}
+        self.fdes = strict_dict_comp(((f['start']), (f)) for f in (fdes))
         require(len(self.fdes) == len(fdes), 'one FDE per start')
         self.symbols = {}
         if '.symtab' in self.secs:
