@@ -27,6 +27,14 @@ relocations, a dynamic symbol name and table bytes. The captured binary is
 not executed. objdump and readelf are not started. Addresses are ELF
 virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -103,7 +111,7 @@ def rel_target(data, va, length):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = strict_fromhex(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
@@ -111,7 +119,7 @@ def pin_check(data):
 def jumps(data):
     out = {}
     for site, (op, length, target) in JUMPS.items():
-        if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+        if read_va(data, site, len(op) // 2) != strict_fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'call at {site:#x} is not to {target:#x}')
         out[hex(site)] = hex(target)
     return out
