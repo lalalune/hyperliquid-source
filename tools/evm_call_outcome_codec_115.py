@@ -29,6 +29,17 @@ reconstructions run through the same comparison and must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1143,7 +1154,7 @@ def build(data):
         raise Reject('input is not node #115')
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows = [], []
     bodies = {}
     for role, va in FUNCTIONS:
@@ -1232,7 +1243,7 @@ def build(data):
         base = heads[0][1]
         for head, _ in heads:
             unchecked_heads.append(('0x%x' % head[-1].va, len(head), ' '.join(r.op for r in head)))
-        starts = {r.va: k for k, r in enumerate(rows)}
+        starts = strict_dict_comp(((r.va), (k)) for k, r in (enumerate(rows)))
         for tag in range(len(NAMES)):
             rel = sx(struct.unpack('<I', image.read(base + 4 * tag, 4))[0], 32)
             tgt = base + rel
@@ -1334,7 +1345,7 @@ def build(data):
         bias, bound, reject, base = -head[0].rm[4], head[1].imm, head[2].target, head[3].rm[4]
         if image.section_of(base)['name'] != '.rodata':
             raise Reject('visitor 0x%x length table is not in .rodata' % va)
-        lengths = {len(n): n for n in CODEC_NAMES[codec]}
+        lengths = strict_dict_comp(((len(n)), (n)) for n in (CODEC_NAMES[codec]))
         for row in range(bound + 1):
             rel = sx(struct.unpack('<I', image.read(base + 4 * row, 4))[0], 32)
             tgt = base + rel
@@ -1370,7 +1381,7 @@ def build(data):
 
     # Envelope comparison.
     ser_rows, ser_ok, ser_total = [], 0, 0
-    neg_ser = {k: 0 for k in ENVELOPE_NEGATIVES}
+    neg_ser = strict_dict_comp(((k), (0)) for k in (ENVELOPE_NEGATIVES))
     path_counts = {}
     for va, fam in ENVELOPES:
         for tag, flag, cap, length, fail in envelope_inputs():
@@ -1397,7 +1408,7 @@ def build(data):
     neg_vis = {'prefix_match': wrong_prefix, 'case_fold': wrong_casefold, 'swap_first_two': wrong_swap,
                'first4_only': wrong_first4, 'length_only': wrong_length_only,
                'first_byte_only': wrong_first_byte}
-    neg_counts = {k: 0 for k in neg_vis}
+    neg_counts = strict_dict_comp(((k), (0)) for k in (neg_vis))
     neg_counts['raw_error_text'] = 0
     lossy_inputs = owned_frees = 0
     for text in inputs:
@@ -1439,13 +1450,13 @@ def build(data):
         outcome_names=[n.decode() for n in NAMES], outcome_pools=['0x%x' % p for p in VARIANT_POOLS],
         serializers=len(ENVELOPES), serializer_cases=ser_total, serializer_matches=ser_ok,
         visitor_length_tables=len(len_rows), enum_name=enum_name,
-        serializer_callees={'0x%x' % k: v for k, v in sorted(env_roles.items())},
+        serializer_callees=strict_dict_comp((('0x%x' % k), (v)) for k, v in (sorted(env_roles.items()))),
         visitor_inputs=len(inputs), accepted_inputs=accepted, invalid_utf8_inputs=lossy_inputs,
         visitor_cases=vis_total, visitor_matches=vis_ok, owned_copy_frees=owned_frees,
-        callees={a: b for a, b in callee_rows},
+        callees=strict_dict_comp(((a), (b)) for a, b in (callee_rows)),
         distinct_paths=len(paths),
-        unchecked_dispatch_heads={a: '%d: %s' % (n, ops) for a, n, ops in unchecked_heads},
-        negative_controls={'%s/%s' % (a, b): n for a, b, n, _ in negatives},
+        unchecked_dispatch_heads=strict_dict_comp(((a), ('%d: %s' % (n, ops))) for a, n, ops in (unchecked_heads)),
+        negative_controls=strict_dict_comp((('%s/%s' % (a, b)), (n)) for a, b, n, _ in (negatives)),
         all_negative_controls_caught=all(n > 0 for _, _, n, _ in negatives),
         reconstruction_matches_all=(ser_ok == ser_total and vis_ok == vis_total),
     )
