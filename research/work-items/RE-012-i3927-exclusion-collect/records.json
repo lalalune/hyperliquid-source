@@ -1,0 +1,2049 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sources": {
+    "research/work-items/RE-012-i3927-exclusion-collect/compiler.py": "8785f193170e020023ecfaaf8a4a94cedf0b5a562705e96212a21305ef9a98b2",
+    "research/work-items/RE-002-node115-address-set-collects/verify.py": "307d8ceec77cc1c90a8573b3acd5586d3c73847af7b272e32a3a541e276fff87",
+    "research/work-items/RE-002-node115-address-set-collects/cases.json": "5b109b9118a474ce6f824a0d84eb1459949b8ca668125fc1f7ef4728eb2446c6",
+    "research/work-items/RE-012-i3927-computed-ips-placement/placed.bin": "de7c83db57d7837645786f063ff7ff0629e54956ef59e5b185d79a5eb2c3dddf",
+    "tools/staking_listed_set115.py": "0841893822cb3c3cf88c90033c59cca335c5b778530012d3374a4a99af4392e2",
+    "research/work-items/RE-012-node115-gossip-computed-ips/ip115.py": "49832ce6bd299d5a8f66114e853c4b0cdd7082f83eb0df359336de12cd370e06",
+    "research/work-items/RE-002-node115-address-set-collects/harness/Cargo.lock": "5dbd474729b313c6f4e5bb80b3db8e37edafed20916b2bf08a8d81ef747641fc",
+    "research/work-items/RE-002-node115-address-set-collects/harness/Cargo.toml": "95e263b4a260629a7b3d1ef70cfa33f415a63e64a709a28803e4e669d7767b8a",
+    "research/work-items/RE-002-node115-address-set-collects/harness/src/bin/address_sets.rs": "1d9a59568887db39d6f84af857ef82d7535ea9f8115907852dc944a9e09ae42d",
+    "research/work-items/RE-002-node115-address-set-collects/harness/src/fill.rs": "74d2d9ed4caed74649d34526007f1688931f5e34fee330e4e4d0fcf14af48123",
+    "research/work-items/RE-002-node115-address-set-collects/harness/src/lib.rs": "4cfcdc6e93f9fe4b09653063c5ec3cb4b05bef6fdf813b8509e52f23face7162"
+  },
+  "caller": "0x5b2af21",
+  "records": [
+    {
+      "address": "0x5347470",
+      "end": "0x5347852",
+      "label": "Borrowed exclusion set",
+      "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hae09fa201f05dc27E",
+      "component": "node-runtime",
+      "bytes": 994,
+      "raw_equal": 939,
+      "fields": [
+        {
+          "offset": 49,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x141e264",
+          "slot": "0x64df498"
+        },
+        {
+          "offset": 95,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "target": "0x6355830",
+          "slot": "0x64df480"
+        },
+        {
+          "offset": 669,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "target": "0x6355830",
+          "slot": "0x64df480"
+        },
+        {
+          "offset": 770,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h9b343a1a6c0de2a3E",
+          "target": "0x4ca9730"
+        },
+        {
+          "offset": 849,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hace67ebec70909d0E",
+          "place": true,
+          "target": "0x53e5830"
+        },
+        {
+          "offset": 870,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "target": "0x141e251",
+          "slot": "0x64df490"
+        },
+        {
+          "offset": 879,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.48b9a2bbc6c3f39d5542974403a1923b.4.llvm.12726827378869369848",
+          "target": "0x64a3718",
+          "object": {
+            "kind": "location",
+            "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+            "line": 534,
+            "column": 47
+          }
+        },
+        {
+          "offset": 885,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target": "0x1680c10",
+          "slot": "0x64df830"
+        },
+        {
+          "offset": 894,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.48b9a2bbc6c3f39d5542974403a1923b.1.llvm.12726827378869369848",
+          "target": "0x64a2068",
+          "object": {
+            "kind": "location",
+            "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+            "line": 161,
+            "column": 36
+          }
+        },
+        {
+          "offset": 900,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target": "0x1680c10",
+          "slot": "0x64df830"
+        },
+        {
+          "offset": 916,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "target": "0x141e264",
+          "slot": "0x64df498"
+        },
+        {
+          "offset": 933,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h9e7b8c7a02c6a467E",
+          "target": "0x4f3cef0",
+          "slot": "0x64e4df8"
+        },
+        {
+          "offset": 982,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target": "0x635de30",
+          "slot": "0x64df4a0"
+        },
+        {
+          "offset": 990,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        }
+      ],
+      "cfi": "410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f038602032b030e38410e30420e28420e20420e18420e10410e08410ea001",
+      "lsda": "ffff012700da060000da0610c40700ec060dc20700fb060db007008807100000980711ae0700a90739000000",
+      "augmentation": "zPLR",
+      "target_body_sha256": "1041088bcec680a0efb235ea013358c2eede1ba9fd232932cb5310e716b6b028",
+      "body_sha256": "773e7005b0db7c953f50b7adbcd773817863f0d42ab4baf65147a6576ffbcda2",
+      "dependency": "rust-alloc",
+      "body": "554157415641554154534883ec684c8b4640b9140000004c89c048f7e10f90c14885c00f98c208ca740b31ff4889c6ff15000000004885c00f84e502000048897c24084c894424104c8b364c8b6e08488b6e104c8b66184889c34889c7ff15000000004885c00f841e030000488b5c24104885db0f84a40200004989c731d24889d8eb4b6666662e0f1f840000000000498d7424014989d548ffc84b8d3ca44c8d0489448b4cba1847894c87100f1044ba08430f110487488d510141b6014989f4bd000000004885c00f84be01000041f6c6010f84a20200004889d14d85ed741f410fb795e60000004939d40f83be0000004c89eae9db000000660f1f4400004d85e40f848d0000004c89e24989ed4883e2070f846201000031f60f1f4400004d8bade800000048ffc64839f275f14c89e24829f24983fc0872430f1f440000498bb5e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e80000004c8baee80000004883c2f875c24531e431ed410fb795e60000004939d40f825effffffeb1a4531e44989ed31ed410fb795e60000004939d40f8243ffffff90498b55004885d20f84af01000048ffc5450fb7a5e40000004989d566443ba2e600000073db4885ed0f84b2feffff4a8d34e24881c6f00000004889ef4883e707747e4531c066662e0f1f8400000000004c8b2e498db5e800000049ffc04c39c775ee4889ef4c29c74883fd0872436690488b36488bb6e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e80000004c8baee8000000498db5e80000004883c7f875bf31f6e930feffff0f1f8400000000004889ef4883fd0873a7ebe64c89e24983fc080f83b8feffffe9f1feffff4885c90f85ae000000bfe8000000ff15000000004885c00f84b0000000488d0c9b498d0c8f48c7000000000066c780e6000000000048c744242800000000488944242048c7442418000000004c897c24304c897c243848895c244048894c2448c644245002488d7c2420488d742430488d542418e8000000000f10442420488b442418488b7c24080f110748894710eb14488b7c240848c7070000000048c74710000000004889f84883c4685b415c415d415e415f5dc34883fb15734e4c89ff4889dee800000000e93cffffffbf08000000bee8000000ff1500000000eb1c488d3d00000000ff1500000000eb0d488d3d00000000ff15000000000f0bbf010000004889deff1500000000488d5424074c89ff4889deff1500000000e9e8feffffeb144989c6488b44241048c1e002488d3480eb0d0f0b4989c648c1e302488d349b4c89ff31d2ff15000000004c89f7e800000000"
+    }
+  ],
+  "sort": {
+    "address": "0x53e5830",
+    "end": "0x53e5901",
+    "label": "Insertion sort",
+    "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17ha481cc2e54b0abb4E.llvm.7623015692976776982",
+    "component": "node-runtime",
+    "bytes": 209,
+    "raw_equal": 205,
+    "fields": [
+      {
+        "offset": 35,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "memcmp",
+        "target": "memcmp",
+        "slot": "0x64dfb50"
+      }
+    ],
+    "cfi": "410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f03860202b80e38410e30420e28420e20420e18420e10410e08",
+    "lsda": "",
+    "augmentation": "zR",
+    "target_body_sha256": "7d31016551d4d85370376c16ec1af6791ae8d50faa71975c1fe3cd42d221f777",
+    "body_sha256": "4cc9873871f46520ba43326376d166450ddf2c144b9a73c68bb90380f686b1e2",
+    "dependency": "rust-core",
+    "body": "554157415641554154534883ec284889fb488d04b64c8d3c87488d47144531e4488b2d000000004989e648897c24184c897c2420eb31662e0f1f8400000000004c8b7c24188b442410418947100f280424410f11074c8b7c2420488d43144983c4ec4c39f8745b4889de4889c3ba140000004889c7ffd585c079df8b4310894424100f10030f2904244d89e54989df90418b47fc41894710410f1047ec410f11074d85ed749a498d77d8ba140000004c89f7ffd54983c7ec4983c51485c078d0eb834883c4285b415c415d415e415f5dc3"
+  },
+  "plain": {
+    "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hae09fa201f05dc27E",
+    "body": "554157415641554154534883ec684c8b4640b9140000004c89c048f7e10f90c14885c00f98c208ca740b31ff4889c6ff15000000004885c00f84e502000048897c24084c894424104c8b364c8b6e08488b6e104c8b66184889c34889c7ff15000000004885c00f8428030000488b5c24104885db0f84a40200004989c731d24889d8eb4b6666662e0f1f840000000000498d7424014989d548ffc84b8d3ca44c8d0489448b4cba1847894c87100f1044ba08430f110487488d510141b6014989f4bd000000004885c00f84be01000041f6c6010f84ac0200004889d14d85ed741f410fb795e60000004939d40f83be0000004c89eae9db000000660f1f4400004d85e40f848d0000004c89e24989ed4883e2070f846201000031f60f1f4400004d8bade800000048ffc64839f275f14c89e24829f24983fc0872430f1f440000498bb5e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e80000004c8baee80000004883c2f875c24531e431ed410fb795e60000004939d40f825effffffeb1a4531e44989ed31ed410fb795e60000004939d40f8243ffffff90498b55004885d20f84b901000048ffc5450fb7a5e40000004989d566443ba2e600000073db4885ed0f84b2feffff4a8d34e24881c6f00000004889ef4883e707747e4531c066662e0f1f8400000000004c8b2e498db5e800000049ffc04c39c775ee4889ef4c29c74883fd0872436690488b36488bb6e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e8000000488bb6e80000004c8baee8000000498db5e80000004883c7f875bf31f6e930feffff0f1f8400000000004889ef4883fd0873a7ebe64c89e24983fc080f83b8feffffe9f1feffff4885c90f85ae000000bfe8000000ff15000000004885c00f84ba000000488d0c9b498d0c8f48c7000000000066c780e6000000000048c744242800000000488944242048c7442418000000004c897c24304c897c243848895c244048894c2448c644245002488d7c2420488d742430488d542418e8000000000f10442420488b442418488b7c24080f110748894710eb14488b7c240848c7070000000048c74710000000004889f84883c4685b415c415d415e415f5dc34883fb157358488d4c2407ba010000004c89ff4889dee800000000e932ffffffbf08000000bee8000000ff1500000000eb1c488d3d00000000ff1500000000eb0d488d3d00000000ff15000000000f0bbf010000004889deff1500000000488d5424074c89ff4889deff1500000000e9defeffffeb144989c6488b44241048c1e002488d3480eb0d0f0b4989c648c1e302488d349b4c89ff31d2ff15000000004c89f7e800000000",
+    "fields": [
+      {
+        "offset": 49,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+      },
+      {
+        "offset": 95,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_malloc"
+      },
+      {
+        "offset": 669,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_malloc"
+      },
+      {
+        "offset": 770,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h9b343a1a6c0de2a3E"
+      },
+      {
+        "offset": 859,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hace67ebec70909d0E"
+      },
+      {
+        "offset": 880,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+      },
+      {
+        "offset": 889,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.48b9a2bbc6c3f39d5542974403a1923b.4.llvm.12726827378869369848",
+        "object": {
+          "kind": "location",
+          "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "line": 534,
+          "column": 47
+        }
+      },
+      {
+        "offset": 895,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+      },
+      {
+        "offset": 904,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.48b9a2bbc6c3f39d5542974403a1923b.1.llvm.12726827378869369848",
+        "object": {
+          "kind": "location",
+          "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "line": 161,
+          "column": 36
+        }
+      },
+      {
+        "offset": 910,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+      },
+      {
+        "offset": 926,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+      },
+      {
+        "offset": 943,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h9e7b8c7a02c6a467E"
+      },
+      {
+        "offset": 992,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1000,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      }
+    ],
+    "cfi": "410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f038602032b030e38410e30420e28420e20420e18420e10410e08410ea001",
+    "lsda": "ffff012700e4060000e40610ce0700f6060dcc070085070dba07009207100000a20711b80700b30739000000",
+    "augmentation": "zPLR"
+  },
+  "local_sort": {
+    "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hace67ebec70909d0E",
+    "body": "554157415641554154534883ec3848897c24084885f60f84c60000004883fe01750f4883c4385b415c415d415e415f5dc3488d04b6488b4c24084c8d3481488d59144531e4488b2d000000004c8d7c24104c89742430eb300f1f8400000000004c8b7424088b442420418946100f28442410410f11064c8b7424304883c3144983c4ec4c39f3749a488d73ecba140000004889dfffd585c079e18b4310894424200f10030f294424104d89e54989de90418b46fc41894610410f1046ec410f11064d85ed749a498d76d8ba140000004c89ffffd54983c6ec4983c51485c078d0eb830f0b",
+    "fields": [
+      {
+        "offset": 72,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "memcmp"
+      }
+    ],
+    "cfi": "410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602580e38410e30420e28420e20420e18420e10410e08410e70",
+    "lsda": "",
+    "augmentation": "zR"
+  },
+  "replay": {
+    "traces": [
+      [
+        0,
+        "low",
+        "returned",
+        [],
+        []
+      ],
+      [
+        0,
+        "high",
+        "returned",
+        [],
+        []
+      ],
+      [
+        1,
+        "low",
+        "returned",
+        [
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            20,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            20,
+            0
+          ]
+        ]
+      ],
+      [
+        1,
+        "high",
+        "returned",
+        [
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            20,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            20,
+            0
+          ]
+        ]
+      ],
+      [
+        2,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            40,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            40,
+            0
+          ]
+        ]
+      ],
+      [
+        2,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            40,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            40,
+            0
+          ]
+        ]
+      ],
+      [
+        3,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            60,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            60,
+            0
+          ]
+        ]
+      ],
+      [
+        3,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            60,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            60,
+            0
+          ]
+        ]
+      ],
+      [
+        4,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            80,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            80,
+            0
+          ]
+        ]
+      ],
+      [
+        4,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            80,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            80,
+            0
+          ]
+        ]
+      ],
+      [
+        5,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            100,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            100,
+            0
+          ]
+        ]
+      ],
+      [
+        5,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            100,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            100,
+            0
+          ]
+        ]
+      ],
+      [
+        6,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            120,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            120,
+            0
+          ]
+        ]
+      ],
+      [
+        6,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            120,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            120,
+            0
+          ]
+        ]
+      ],
+      [
+        7,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            140,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            140,
+            0
+          ]
+        ]
+      ],
+      [
+        7,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            140,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            140,
+            0
+          ]
+        ]
+      ],
+      [
+        8,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            160,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            160,
+            0
+          ]
+        ]
+      ],
+      [
+        8,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            160,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            160,
+            0
+          ]
+        ]
+      ],
+      [
+        9,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            180,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            180,
+            0
+          ]
+        ]
+      ],
+      [
+        9,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            180,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            180,
+            0
+          ]
+        ]
+      ],
+      [
+        10,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            200,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            200,
+            0
+          ]
+        ]
+      ],
+      [
+        10,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            200,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            200,
+            0
+          ]
+        ]
+      ],
+      [
+        11,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            220,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            220,
+            0
+          ]
+        ]
+      ],
+      [
+        11,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            220,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "free",
+            0,
+            220,
+            0
+          ]
+        ]
+      ],
+      [
+        12,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            240,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            240,
+            0
+          ]
+        ]
+      ],
+      [
+        12,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            240,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            240,
+            0
+          ]
+        ]
+      ],
+      [
+        13,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            260,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            260,
+            0
+          ]
+        ]
+      ],
+      [
+        13,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            260,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            260,
+            0
+          ]
+        ]
+      ],
+      [
+        14,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            280,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            280,
+            0
+          ]
+        ]
+      ],
+      [
+        14,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            280,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            280,
+            0
+          ]
+        ]
+      ],
+      [
+        15,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            300,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            300,
+            0
+          ]
+        ]
+      ],
+      [
+        15,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            300,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            300,
+            0
+          ]
+        ]
+      ],
+      [
+        16,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            320,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            320,
+            0
+          ]
+        ]
+      ],
+      [
+        16,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            320,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            320,
+            0
+          ]
+        ]
+      ],
+      [
+        17,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            340,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            340,
+            0
+          ]
+        ]
+      ],
+      [
+        17,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            340,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            340,
+            0
+          ]
+        ]
+      ],
+      [
+        18,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            360,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            360,
+            0
+          ]
+        ]
+      ],
+      [
+        18,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            360,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            360,
+            0
+          ]
+        ]
+      ],
+      [
+        19,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            380,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            380,
+            0
+          ]
+        ]
+      ],
+      [
+        19,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            380,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            380,
+            0
+          ]
+        ]
+      ],
+      [
+        20,
+        "low",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            400,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            400,
+            0
+          ]
+        ]
+      ],
+      [
+        20,
+        "high",
+        "returned",
+        [
+          "small",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            400,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            400,
+            0
+          ]
+        ]
+      ],
+      [
+        21,
+        "low",
+        "returned",
+        [
+          "large",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            420,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            420,
+            0
+          ]
+        ]
+      ],
+      [
+        21,
+        "high",
+        "returned",
+        [
+          "large",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            420,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            420,
+            0
+          ]
+        ]
+      ],
+      [
+        22,
+        "low",
+        "returned",
+        [
+          "large",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            440,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            440,
+            0
+          ]
+        ]
+      ],
+      [
+        22,
+        "high",
+        "returned",
+        [
+          "large",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            440,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            440,
+            0
+          ]
+        ]
+      ],
+      [
+        23,
+        "low",
+        "returned",
+        [
+          "large",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            460,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            460,
+            0
+          ]
+        ]
+      ],
+      [
+        23,
+        "high",
+        "returned",
+        [
+          "large",
+          "bulk"
+        ],
+        [
+          [
+            "malloc",
+            460,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            1
+          ],
+          [
+            "malloc",
+            328,
+            2
+          ],
+          [
+            "malloc",
+            232,
+            3
+          ],
+          [
+            "free",
+            0,
+            460,
+            0
+          ]
+        ]
+      ],
+      [
+        2,
+        "missing front",
+        "missing front",
+        [],
+        [
+          [
+            "malloc",
+            40,
+            0
+          ]
+        ]
+      ],
+      [
+        11,
+        "exhausted",
+        "exhausted",
+        [],
+        [
+          [
+            "malloc",
+            240,
+            0
+          ]
+        ]
+      ],
+      [
+        1,
+        "overflow",
+        "overflow",
+        [],
+        []
+      ],
+      [
+        23,
+        "vector allocation",
+        "vector allocation",
+        [],
+        [
+          [
+            "malloc",
+            460,
+            -1
+          ]
+        ]
+      ],
+      [
+        23,
+        "leaf allocation",
+        "leaf allocation",
+        [
+          "large"
+        ],
+        [
+          [
+            "malloc",
+            460,
+            0
+          ],
+          [
+            "malloc",
+            232,
+            -1
+          ]
+        ]
+      ]
+    ],
+    "visited": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      9,
+      10,
+      14,
+      18,
+      23,
+      26,
+      29,
+      32,
+      35,
+      38,
+      40,
+      42,
+      44,
+      47,
+      53,
+      56,
+      62,
+      67,
+      72,
+      75,
+      79,
+      83,
+      87,
+      90,
+      93,
+      99,
+      102,
+      108,
+      113,
+      116,
+      122,
+      125,
+      127,
+      130,
+      144,
+      149,
+      152,
+      155,
+      159,
+      163,
+      168,
+      173,
+      178,
+      183,
+      187,
+      190,
+      193,
+      198,
+      201,
+      207,
+      211,
+      217,
+      220,
+      223,
+      225,
+      233,
+      236,
+      242,
+      245,
+      256,
+      259,
+      265,
+      268,
+      271,
+      275,
+      281,
+      283,
+      288,
+      295,
+      298,
+      301,
+      303,
+      306,
+      309,
+      313,
+      382,
+      385,
+      387,
+      395,
+      398,
+      406,
+      409,
+      412,
+      414,
+      422,
+      425,
+      432,
+      436,
+      439,
+      445,
+      448,
+      456,
+      459,
+      467,
+      469,
+      472,
+      478,
+      482,
+      489,
+      492,
+      496,
+      498,
+      501,
+      512,
+      515,
+      522,
+      525,
+      528,
+      530,
+      533,
+      536,
+      540,
+      609,
+      611,
+      653,
+      656,
+      662,
+      667,
+      673,
+      676,
+      682,
+      686,
+      690,
+      697,
+      706,
+      715,
+      720,
+      729,
+      734,
+      739,
+      744,
+      749,
+      754,
+      759,
+      764,
+      769,
+      774,
+      779,
+      784,
+      789,
+      792,
+      796,
+      803,
+      810,
+      818,
+      821,
+      825,
+      826,
+      828,
+      830,
+      832,
+      834,
+      835,
+      836,
+      840,
+      842,
+      845,
+      848,
+      853,
+      858,
+      863,
+      868,
+      876,
+      883,
+      891,
+      898,
+      906,
+      911,
+      914,
+      920,
+      925,
+      928,
+      931,
+      937
+    ],
+    "steps": 60361
+  }
+}

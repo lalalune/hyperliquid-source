@@ -80,7 +80,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,236 of 6,252 | 9,646 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,246 of 6,262 | 9,665 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **98%** | 6,515 of 6,543 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
@@ -91,7 +91,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 915 of 954 | 1,128 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **86%** | 616 of 641 | 1,252 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 609 of 644 | 920 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **84%** | 599 of 634 | 900 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,687 of 1,743 | 2,691 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,181 of 1,321 | 3,326 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
@@ -327,7 +327,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [872 of 901 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [3 of 2,392 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [872 of 901 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [2 of 2,392 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |

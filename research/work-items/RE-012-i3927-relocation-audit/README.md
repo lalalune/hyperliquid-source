@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main 08d51b0eb8 plus
-[the peer IP builder](../RE-012-i3927-computed-ips-placement/README.md).
+Static analysis only. The snapshot uses main 729eb0f067 plus
+[the exclusion collector](../RE-012-i3927-exclusion-collect/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -78,15 +78,19 @@ equivalence.
 
 | Destinations from these 872 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
-| Functions including GOT references | 2,077 | 2,073 | 4 |
+| Functions including GOT references | 2,077 | 2,074 | 3 |
 | .data.rel.ro | 520 | 517 | 3 |
 | .rodata | 966 | 966 | 0 |
 | .data | 17 | 17 | 0 |
 
+The [exclusion collector](exclusion-collect.log) closes the reference at
+0x5b2af21. Its rust-alloc registration leaves the 872 first-party bodies
+unchanged. Three functions at 0x2ae1690, 0x55ea030 and 0x59ec200 remain.
+
 The [peer IP builder](computed-ips.log) closes the call through 0x64e5bf0.
 Its 16 PLT32, five GOTPCREL and one PC32 fields reach eight more function
 addresses. Seven have comparisons. The 994-byte helper at 0x5347470
-remains open.
+remained open at that snapshot.
 
 The [RPC reply](rpc-reply.log) closes the call through 0x64ebfb0.
 Its seven PLT32, ten GOTPCREL and two PC32 fields add three distinct
@@ -136,7 +140,7 @@ Its complete placement closes the function reference at 0x2c85400.
 The [outcome lock comparison](outcome-lock.log) adds 29 typed fields.
 Both callers are outside the 855 bodies, so the function gap count here
 is unchanged. NV admission accounts for 17 fields and two reads of the new limit
-diagnostic at 0x93ba20. The four function gaps span 51,461 bytes. The [direct-call inventory](../RE-012-node115-node-runtime-call-target-closure/)
+diagnostic at 0x93ba20. The three function gaps span 50,467 bytes. The [direct-call inventory](../RE-012-node115-node-runtime-call-target-closure/)
 uses a different population. A registered address alone cannot prove the
 identity of a callee or a whole data object. The [30 tables](../../data-windows/fp-node-runtime-switch-tables.json)
 reduced uncovered addresses from 97 to 67. The [next comparison](../RE-012-i3927-runtime-read-only/offline.log)

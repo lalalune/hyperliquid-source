@@ -9,6 +9,14 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## HIP3 deployment identifiers, #3912
+
+[Ten name readers](../RE-010-i3912-hip3-deploy-names-115/) resolve
+18 perpDeploy ordinals. All 19,132 bytes and ten frame records match.
+The signed-body comparison covers 842 inputs including the nonzero
+margin table ID rule. The inventory counts 6,246 matches in 6,253
+functions. Seven bodies covering 138,596 bytes remain open.
+
 ## SetBole reserve rate curve, #3912
 
 [23 RawRateCurve functions](../RE-010-i3912-raw-rate-curve-115/)
