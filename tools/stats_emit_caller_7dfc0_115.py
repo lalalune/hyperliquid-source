@@ -343,7 +343,7 @@ class Registry:
         self.entries = {}
 
     def register(self, name, value):
-        self.entries[_registry_name(name)] = value
+        self.entries[trim_trailing_digits(_registry_name(name))[0]] = value
 
     def lookup(self, name):
         """0x5eee790: return the entry's +0x28 slot, or None."""
