@@ -290,9 +290,9 @@ def main():
     text = tsv(rows)
     fails = [r for r in rows if r[-1].startswith('FAIL')]
     if a.write:
-        OUT_TSV.write_text(text)
+        OUT_TSV.write_text(text, encoding="utf-8")
     print('arm %d at %#x calls %#x -> 0x2ed6f70' % (ARM, arm, CTOR))
-    if OUT_TSV.read_text() != text:
+    if OUT_TSV.read_text(encoding="utf-8") != text:
         raise SystemExit('replies.tsv differs from the interpreted #115 replies')
     print('OK: %d userFees replies interpreted from #115 (%d failed); replies.tsv sha256 %s'
           % (len(rows), len(fails), hashlib.sha256(text.encode()).hexdigest()))
