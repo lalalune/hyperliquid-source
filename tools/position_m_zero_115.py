@@ -166,6 +166,12 @@ def read_va(data, va, size):
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']
+    # The section geometry alone does not prove the bytes are
+    # in the image: a file offset past the end slices short
+    # (or empty) and the caller would unpack a truncated read
+    # as if it were the requested window.
+    if off < 0 or off + size > len(data):
+        raise ValueError(f'read at {va:#x} runs past the image end')
     return data[off:off + size]
 
 
