@@ -751,7 +751,7 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None,
     _check_int("tag", tag, 0, len(names) - 1)
     _check_int("flag", flag, 0, 255)  # struct-as-map flag is one byte at serializer +0x1b
     _check_vec(cap, length)
-    if fail not in (None, 'signature', 'payload'):
+    if (fail is not None and type(fail) is not str) or fail not in (None, 'signature', 'payload'):
         raise ValueError(f"fail out of domain: {fail!r}")
     if header is not None and not callable(header):
         raise ValueError(f"header out of domain: {header!r}")
@@ -834,9 +834,9 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
-    if kind not in ('str', 'bytes'):
+    if type(kind) is not str or kind not in ('str', 'bytes'):
         raise ValueError(f"kind out of domain: {kind!r}")
-    if form not in ('result', 'tagged'):
+    if type(form) is not str or form not in ('result', 'tagged'):
         raise ValueError(f"form out of domain: {form!r}")
     _check_names(names)
     _check_text(text)
