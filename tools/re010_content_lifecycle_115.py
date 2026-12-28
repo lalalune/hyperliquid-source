@@ -24,6 +24,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -231,7 +252,7 @@ def decode(img, va):
 
     def imm(n):
         nonlocal p
-        v = int.from_bytes(b[p:p + n], 'little')
+        v = _int_from_bytes_strict(b[p:p + n], 'little', _expected_width=(n))
         p += n
         ins.immlen = n
         return v
@@ -962,15 +983,15 @@ class World:
         if tag in (1, 2, 3, 4):
             n = {1: 1, 2: 2, 3: 4, 4: 8}[tag]
             off = {1: 1, 2: 2, 3: 4, 4: 8}[tag]
-            return (('u8', 'u16', 'u32', 'u64')[tag - 1], int.from_bytes(raw[off:off + n], 'little'))
+            return (('u8', 'u16', 'u32', 'u64')[tag - 1], _int_from_bytes_strict(raw[off:off + n], 'little', _expected_width=(n)))
         if tag in (5, 6, 7, 8):
             n = {5: 1, 6: 2, 7: 4, 8: 8}[tag]
             off = {5: 1, 6: 2, 7: 4, 8: 8}[tag]
-            return (('i8', 'i16', 'i32', 'i64')[tag - 5], sx(int.from_bytes(raw[off:off + n], 'little'), 8 * n))
+            return (('i8', 'i16', 'i32', 'i64')[tag - 5], sx(_int_from_bytes_strict(raw[off:off + n], 'little', _expected_width=(n)), 8 * n))
         if tag == 9:
-            return ('f32', int.from_bytes(raw[4:8], 'little'))
+            return ('f32', _int_from_bytes_strict(raw[4:8], 'little', _expected_width=(4)))
         if tag == 0xa:
-            return ('f64', int.from_bytes(raw[8:16], 'little'))
+            return ('f64', _int_from_bytes_strict(raw[8:16], 'little', _expected_width=(8)))
         if tag in (0xd, 0xf):
             p, n = struct.unpack_from('<QQ', raw, 8)
             if not IN_BASE <= p <= IN_BASE + len(self.inp) or p - IN_BASE + n > len(self.inp):
@@ -1011,7 +1032,7 @@ class Unwound(Exception):
 def be(buf, pos, n):
     if type(buf) not in (bytes, bytearray) or type(pos) is not int or type(n) is not int:
         raise ValueError('be requires exact bytes/bytearray buf and int pos/n')
-    return int.from_bytes(buf[pos:pos + n], 'big')
+    return _int_from_bytes_strict(buf[pos:pos + n], 'big', _expected_width=(n))
 
 
 def utf8_check(b):
