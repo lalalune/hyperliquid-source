@@ -91,7 +91,8 @@ class ShareObject:
         self.hi = hi
         self.lo = lo
         self.count = count
-        self.entries = entries
+        self.entries = (list(entries) if type(entries) is list
+                        or type(entries) is tuple else entries)
 
 
 def proportional_share(obj):
