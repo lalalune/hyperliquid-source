@@ -136,7 +136,7 @@ def analyze(code=None, relocs=None, unit=None, symbol=None, sizes=None):
     im = load_image(ROOT / 'artifacts/node/115/hl-node')
     require(im.exact_fde(START) == (START, START + SIZE), 'FDE extent')
     if code is None:
-        old = json.loads((HERE / 'records.json').read_text())
+        old = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
         code = (HERE / 'rebuilt.bin').read_bytes()
         relocs = [dict(offset=r['offset'], width=4, kind=r['kind'], addend=r['addend'], symbol=r['symbol']) for r in old['source_relocations']]
         unit, symbol = old['codegen_unit'], old['source_symbol']
@@ -161,7 +161,7 @@ if __name__ == '__main__':
         unit, symbol, code, relocs = extract(sys.argv[2])
         rec = analyze(code, relocs, unit, symbol, callee_sizes(sys.argv[2]))
         (HERE / 'rebuilt.bin').write_bytes(code)
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
     else:
         rec = analyze()
     c = rec['comparison']
