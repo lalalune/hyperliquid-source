@@ -219,7 +219,10 @@ def select_slot_now(links):
     # walk reaches them, so links past the winner stay unread;
     # the fifth link's slot is never compared, only its return
     # is read, so its slot value stays unvalidated.
-    if type(links) not in (list, tuple) or len(links) != 5:
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if (type(links) is not list and type(links) is not tuple) or len(links) != 5:
         raise ValueError("the walk reads exactly five links")
     for link in links[:4]:
         if type(link) is not tuple or len(link) != 2:
@@ -279,7 +282,7 @@ def build_map(counters, slot_now, last):
     # lets a nine-key dict spell the counters with its keys
     # (keys 0..8 sum as the counter values), a nine-byte bytes
     # with its byte values, and a subclass spell them per read.
-    if type(counters) not in (list, tuple) or len(counters) != 9:
+    if (type(counters) is not list and type(counters) is not tuple) or len(counters) != 9:
         raise ValueError("nine counters")
     # Validate every u64 input before writing any entry.
     counters = [_exact_qword(c, "counter") for c in counters]
