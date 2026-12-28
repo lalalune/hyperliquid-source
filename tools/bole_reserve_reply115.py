@@ -11,6 +11,17 @@ controls. No objdump or readelf output is parsed and the binary is never execute
     python3 tools/bole_reserve_reply115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -718,7 +729,7 @@ def named_cases():
         token = ring[lookups[1][1]] if lookups[1][1] < len(ring) else 14
         add("ring, %s" % label, parse=("ok", token), keys=ring, store=("ring", 8, 5), lookups=lookups)
     for name, rec, faults in rate.base_records():
-        add("record: %s" % name, rec=rec, faults={index + 2: value for index, value in faults.items()})
+        add("record: %s" % name, rec=rec, faults=strict_dict_comp(((index + 2), (value)) for index, value in (faults.items())))
     for name, faults in (("borrowed quotient injected", {0: 12345}), ("supplied quotient injected", {1: 54321}), ("borrowed quotient with a high word", {0: (1 << 64) | 77}),
                          ("supplied quotient with a high word", {1: (5 << 64) | 99}), ("both quotients injected", {0: TOP, 1: TOP - 1})):
         add("own divide: %s" % name, rec=rate.record(a=50, b=100), faults=faults)
