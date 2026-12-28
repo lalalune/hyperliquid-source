@@ -2,6 +2,37 @@
 """Build real Rust composition and compare frozen Node115 scalar-record prefix-state cases."""
 import argparse, hashlib, importlib.util, json, os, subprocess, sys
 from pathlib import Path
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 C=ROOT/'src/node115-gossip-response-record'
 D=ROOT/'research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a'
@@ -43,7 +74,7 @@ def main():
   return q
  target=a.binary.read_bytes();frozen=oracle.validate(a.binary)
  rows=[line.split('\t') for line in (C/'cases.tsv').read_text().splitlines()]
- inputs=(''.join('\t'.join(r[:4])+'\n' for r in rows)).encode()
+ inputs=(''.join(_join_tsv_strict('\t', r[:4])+'\n' for r in rows)).encode()
  expected=(''.join(r[4]+'\n' for r in rows)).encode()
  # Validate the binary, frozen cases and compiler before creating
  # the output directory: mkdir is exist_ok=False, so creating it
