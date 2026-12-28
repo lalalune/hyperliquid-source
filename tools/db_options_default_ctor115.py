@@ -882,7 +882,7 @@ def _fde_hashes(data, secs):
     import json as _json
     census_path = REPO / "research" / "work-items" / \
         "RE-002-node115-vendor-census" / "census.json"
-    census = _json.loads(census_path.read_text())
+    census = _json.loads(census_path.read_text(encoding="utf-8"))
     recs = census if isinstance(census, list) else census.get("records", [])
     by_start = {r["start"]: r for r in recs}
     tva, toff, _tsize = secs[".text"]
