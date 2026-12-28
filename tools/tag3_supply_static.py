@@ -121,6 +121,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -578,7 +603,7 @@ def read(data, va, size):
         if start <= va < start + section['size']:
             off = section['offset'] + va - start
             return data[off:off + size]
-    raise KeyError(hex(va))
+    raise KeyError(_hex_strict(va))
 
 
 def fde_extents():
@@ -605,14 +630,14 @@ def body_record(data, extents, extent, expect):
                             ).hexdigest()
     if digest != expect:
         raise AssertionError(f'body digest drift at {start:#x}')
-    return {'start': hex(start), 'end': hex(end),
+    return {'start': _hex_strict(start), 'end': _hex_strict(end),
             'bytes': end - start, 'sha256': digest}
 
 
 def disasm_rows(data, start, end):
     text = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)], check=True,
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)], check=True,
         capture_output=True, text=True).stdout
     rows = {}
     pattern = re.compile(
@@ -683,8 +708,8 @@ def rel32_census(data, extents, target):
                     found[kind].add(base + idx)
     calls = _verified_sites(data, extents, found['call'], 1)
     jmps = _verified_sites(data, extents, found['jmp'], 2)
-    return {'calls': [hex(v) for v in sorted(calls)],
-            'jmps': [hex(v) for v in sorted(jmps)]}
+    return {'calls': [_hex_strict(v) for v in sorted(calls)],
+            'jmps': [_hex_strict(v) for v in sorted(jmps)]}
 
 
 def got_slot_census(data, extents):
@@ -731,7 +756,7 @@ def got_slot_census(data, extents):
                 not text.startswith('call'):
             continue
         role = by_start.get(extent[0], (None, None))[0]
-        out.append({'site': hex(va), 'body': role})
+        out.append({'site': _hex_strict(va), 'body': role})
     return out
 
 
@@ -797,7 +822,7 @@ def tail_census(data):
         if raw[0] in (0xE8, 0xE9) or \
                 (raw[0] == 0x0F and 0x80 <= raw[1] <= 0x8F) or \
                 0x70 <= raw[0] <= 0x7F or raw[0] == 0xEB:
-            verified[hex(va)] = text.split()[0]
+            verified[_hex_strict(va)] = text.split()[0]
     pred = rows.get(0x5CE069A)
     if pred is None:
         raise AssertionError('tail fall-through pred missing')
@@ -806,12 +831,12 @@ def tail_census(data):
             0x5CE069A + len(praw) != TAIL:
         raise AssertionError('tail fall-through shape drift')
     return {
-        'raw_candidates': [hex(v) for v in sorted(raw_hits)],
+        'raw_candidates': [_hex_strict(v) for v in sorted(raw_hits)],
         'verified': verified,
         'fallthrough': {
             'predecessor': '0x5ce069a',
             'predecessor_text': ptext.split()[0],
-            'lands_on': hex(TAIL)},
+            'lands_on': _hex_strict(TAIL)},
     }
 
 
@@ -825,7 +850,7 @@ def tag3_store_census(data):
         idx = blob.find(pattern, pos)
         if idx < 0:
             break
-        hits.append(hex(start + idx))
+        hits.append(_hex_strict(start + idx))
         pos = idx + 1
     rows = disasm_rows(data, start, end)
     return [h for h in hits if int(h, 16) in rows]
@@ -848,13 +873,13 @@ def _writes_reg(text, regs):
 
 def reg_write_scan(data, lo, hi, regs):
     rows = disasm_rows(data, *OWNERS['driver_ctor'])
-    return [hex(va) for va in sorted(rows)
+    return [_hex_strict(va) for va in sorted(rows)
             if lo <= va < hi and _writes_reg(rows[va][1], regs)]
 
 
 def cfg_reads(data):
     rows = disasm_rows(data, *OWNERS['driver_ctor'])
-    return [hex(va) for va in sorted(rows)
+    return [_hex_strict(va) for va in sorted(rows)
             if '(%r12)' in rows[va][1] or '0x8(%rsi)' in
             rows[va][1]]
 
@@ -880,10 +905,10 @@ def rela_hits(data):
     hits = []
     for off, typ, add, add_file_off in parse_rela(data):
         if typ == 8 and add in starts:
-            hits.append({'offset': hex(off),
-                         'addend': hex(add),
+            hits.append({'offset': _hex_strict(off),
+                         'addend': _hex_strict(add),
                          'addend_file_offset':
-                             hex(add_file_off)})
+                             _hex_strict(add_file_off)})
     return hits
 
 
@@ -897,7 +922,7 @@ def imm64_census(data):
             idx = data.find(needle, pos)
             if idx < 0:
                 break
-            hits.append(hex(idx))
+            hits.append(_hex_strict(idx))
             pos = idx + 1
         out[role] = hits
     return out
@@ -953,8 +978,8 @@ def analyze(data):
     if rdx_span != RDX_WRITES_SPAN_EXPECT:
         raise AssertionError(f'rdx span drift: {rdx_span}')
     hits = rela_hits(data)
-    expect_hits = [{'offset': hex(BUILDER_GOT_SLOT),
-                    'addend': hex(OWNERS['builder'][0]),
+    expect_hits = [{'offset': _hex_strict(BUILDER_GOT_SLOT),
+                    'addend': _hex_strict(OWNERS['builder'][0]),
                     'addend_file_offset': hits[0][
                         'addend_file_offset']}] if hits else []
     if len(hits) != 1 or hits != expect_hits:
@@ -980,7 +1005,7 @@ def analyze(data):
         'pinned_bodies': pinned,
         'call_census': census,
         'builder_got_slot': {
-            'slot': hex(BUILDER_GOT_SLOT),
+            'slot': _hex_strict(BUILDER_GOT_SLOT),
             'indirect_calls': got_calls,
             'rela': hits,
             'imm64_occurrences': imm,
@@ -993,7 +1018,7 @@ def analyze(data):
             'rcx_block_0x5ce0543_0x5ce066a': rcx_block,
             'rdx_span_0x5ce02cd_0x5ce05ca': rdx_span,
         },
-        'pins': {hex(va): expect for va, expect in
+        'pins': {_hex_strict(va): expect for va, expect in
                  sorted(PINS.items())},
         'findings': FINDINGS,
         'open_edges': OPEN_EDGES,
@@ -1003,8 +1028,8 @@ def analyze(data):
 def exports(data, start, end):
     return subprocess.run(
         ['objdump', '-d', '-M', 'intel',
-         '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+         '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
 
 
