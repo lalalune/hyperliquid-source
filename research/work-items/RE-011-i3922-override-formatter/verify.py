@@ -197,7 +197,7 @@ def helper_edges(img, local, thin, writer, reserve, method):
     check(ins.operands[0].imm == 0x231DC90, "grow destination")
     size = function(thin, sym)[2]
     check(size == 382 and img.frame(0x231DC90)["range"] == 233, "open grow extent")
-    print("local Debug/reserve 21/127, thin 25/142; finish_grow remains open: 382 vs 233")
+    print("local Debug/reserve 21/127, thin 25/142; system allocator finish_grow: 382 vs 233")
     ins, = instructions(img.body(WRITE + 0x2C, 6), WRITE + 0x2C)
     symbols = list(img._symtab(".dynsym", ".dynstr"))
     section_header = img.secs[".rela.dyn"]
@@ -222,6 +222,64 @@ def local_cleanup(obj, sec, code):
     free = instructions(code[0x14D:0x15D], 0x14D)
     check(free[0].op_str == "rdi, qword ptr [rsp + 0x10]" and free[1].op_str == "edx, 1" and
           obj.symbol(relocation(obj, sec, 0x159, 9, -4)).endswith("14___rust_dealloc"), "local free")
+
+
+GROW = 0x231DC90
+ALLOCATIONS = (
+    (0x6F, "_rjem_rallocx", 0x64DF580, 0x635A790),
+    (0x7D, "_rjem_realloc", 0x64DF588, 0x635A7A0),
+    (0xA8, "_rjem_mallocx", 0x64DF590, 0x63577F0),
+    (0xB3, "_rjem_malloc", 0x64DF480, 0x6355830),
+)
+
+
+def allocator_links(img, grow, s):
+    check(set(grow.relocations(s)) == {p for p, *_ in ALLOCATIONS}, "grow calls")
+    for pos, name, slot, function_va in ALLOCATIONS:
+        check(grow.symbol(relocation(grow, s, pos, 9, -4)) == name, "allocator symbol")
+        ins, = instructions(img.body(GROW + pos - 2, 6), GROW + pos - 2)
+        check(ins.mnemonic == "call" and rip(ins) == slot and
+              img.slots[slot] == hex(function_va), "allocator GOT")
+
+
+def jemalloc(img, directory, writer, method):
+    # Select definitions in this crate, excluding copies in libstd.
+    objects = [uw.Object(p.read_bytes()) for p in sorted(directory.glob("worker.worker.*.rcgu.o"))]
+    write, sw, nw = function(objects, writer)
+    match(img, (write, sw, nw), WRITE, "jemalloc String writer")
+    match(img, function(objects, method), DEBUG, "jemalloc Debug")
+    reserve = write.symbol(relocation(write, sw, 0x5F, 4, -4))
+    check("do_reserve_and_handle" in reserve, "jemalloc reserve edge")
+    owner, sec, _ = function(objects, "worker")
+    check(owner.symbol(relocation(owner, sec, 0x93, 4, -4)) == reserve, "worker to shared reserve")
+    check(owner.symbol(relocation(owner, sec, 0xAF, 9, -4)) == "memcpy", "worker copy")
+    check(owner.symbol(relocation(owner, sec, 0xEB, 9, -4)) == "_rjem_sdallocx", "worker free")
+    obj, sr, nr = function(objects, reserve)
+    match(img, (obj, sr, nr), RESERVE, "jemalloc reserve")
+    symbol = obj.symbol(relocation(obj, sr, 0x60, 4, -4))
+    check("finish_grow" in symbol, "jemalloc grow edge")
+    grow, sg, ng = function(objects, symbol)
+    match(img, (grow, sg, ng), GROW, "jemalloc grow")
+    allocator_links(img, grow, sg)
+    # All four external references have the same type, addend and
+    # placeholder. A symbol swap must be caught separately.
+    calls = grow.relocations(sg)
+    count = 0
+    for i in calls:
+        for j in calls:
+            if i == j:
+                continue
+            original = calls[i]
+            try:
+                calls[i] = calls[j]
+                allocator_links(img, grow, sg)
+            except ValueError as err:
+                check(str(err) == "allocator symbol", "wrong control failure")
+                count += 1
+            finally:
+                calls[i] = original
+    check(count == 12, "missed allocator swap")
+    print("12 crossed allocator calls rejected")
 
 
 def audit(out):
@@ -253,6 +311,7 @@ def audit(out):
     text = debug[0].section(section(debug[0], debug[1], 14))
     check(text == data(img, ".rodata", 0x60C183, 5), "formatter output")
     helper_edges(img, local, thin, writer, reserve, method)
+    jemalloc(img, out / "jemalloc/target/release/deps", writer, method)
     return img, strings, block
 
 
@@ -283,7 +342,7 @@ def controls(img, strings, block):
 
 
 def check_manifest():
-    names = ("README.md", "build.py", "offline.log", "verify.py", "worker.rs")
+    names = ("Cargo.lock", "README.md", "build.py", "offline.log", "verify.py", "worker.rs")
     expected = "".join(f"{sha256((HERE / n).read_bytes()).hexdigest()}  {n}\n" for n in names)
     check((HERE / "MANIFEST.sha256").read_bytes() == expected.encode(), "manifest")
 

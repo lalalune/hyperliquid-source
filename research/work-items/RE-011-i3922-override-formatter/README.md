@@ -1,4 +1,4 @@
-# RE-011 #3922 · What writes the override refusal and cleans it up?
+# RE-011 #3922 Â· What writes the override refusal and cleans it up?
 
 Component `evm-rpc`. Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -39,7 +39,7 @@ worker's complete types.
   a zero-sized, alignment-one value with a Debug function at +24.
   That slot resolves to 0x2b7ba60. The ThinLTO probe retains the
   Debug method through `describe` even when it optimizes out the
-  formatting failure. Both profiles and their differences matter.
+  formatting failure. These two profiles separate the formatting failure from the optimized path.
 
 | Worker and FDE size | Direct writer call | Formatting failure | Shared cleanup | String on stack |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ and the repository unwind comparator. The compiler String writer references
 the reserve function by symbol. The single-unit reserve and Debug bodies
 are only 127 and 21 bytes. The ThinLTO worker calls reserve and memcpy
 directly. Its reserve calls a 382-byte finish_grow where the node calls
-233 bytes at 0x231dc90. This discrepancy remains open.
+233 bytes at 0x231dc90. The allocator build below resolves this helper separately.
 
 The local failure block matches 22 of 39 bytes raw and 22 of 23 outside
 four compiler relocations. The one fixed difference at +25 is the stack
@@ -78,10 +78,40 @@ in the comparison. Neither full worker is matched. No registration,
 placement or gate change. Next compare the two workers' different
 cleanup continuations following this common String release.
 
+## Allocator comparison
+
+A third build uses the same worker, now with tikv-jemallocator 0.6.0
+and the six vendored dependency paths from the hl-node manifest.
+Cargo uses [the locked versions](Cargo.lock), release optimization,
+four codegen units, overflow checks and ThinLTO. The earlier direct
+rustc profiles stay in the audit. This comparison also changes the
+crate graph and driver, so it does not isolate a single compiler option.
+
+The worker and String writer both refer to the same reserve symbol.
+That reserve's PLT32 relocation at +0x60 names the grow body in this
+build. This body is 233 bytes, with 217 raw bytes equal, all 217 fixed
+bytes equal, and matching unwind. In contrast the system allocator
+build still has the 382-byte version.
+
+| Field | Compiled symbol | #115 GOT slot | Observed destination |
+| ---: | --- | --- | --- |
+| +0x6f | _rjem_rallocx | 0x64df580 | 0x635a790 |
+| +0x7d | _rjem_realloc | 0x64df588 | 0x635a7a0 |
+| +0xa8 | _rjem_mallocx | 0x64df590 | 0x63577f0 |
+| +0xb3 | _rjem_malloc | 0x64df480 | 0x6355830 |
+
+These operands have the same relocation type and addend. Substitution
+of each of the three wrong allocator symbols at each call fails the
+check. The earlier [allocation boundary](../RE-001-alloc-boundary-63650-115/README.md)
+describes the four entry points. This check stops at their addresses.
+It does not reproduce their internal C code or the final link.
+
 ## Reproduce
 
-From the repository root on Linux x86-64 with Rust 1.95.0, Python 3.12
-and Capstone 5. Two fresh offline builds gave the [same results](offline.log).
+From the repository root on Linux x86-64 with Rust 1.95.0, Python 3.12,
+Capstone 5 and the C toolchain for jemalloc. Two fresh offline builds
+gave the [same results](offline.log). Cargo warns about two vendored
+architecture names and the optional serde feature left off in the probe.
 The verifier rejects reversal of the two equal-length texts, 92 text
 byte changes, every single-byte change in the compiled failure block
 against each worker and both displaced landing pads. Only compiler
