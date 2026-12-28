@@ -368,6 +368,30 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and window[pos] == 0xE3 and window[pos + 1] in (0x79, 0xF9) and window[pos + 2] in (0x30, 0x31, 0x32, 0x33) and window[pos + 3] >> 6 == 3:
+        # AVX512F/BW/DQ mask shift by
+        # imm8 (VEX.L0.66.0F3A 30/31/32/33
+        # /r ib: opcode 32 kshiftlb (W=0) /
+        # kshiftlw (W=1), 33 kshiftld /
+        # kshiftlq, 30 kshiftrb / kshiftrw,
+        # 31 kshiftrd / kshiftrq): dest k
+        # in ModRM reg (VEX.R must stay
+        # set, else #UD), source k in
+        # ModRM r/m (register only), imm8
+        # count in cc.  Only the canonical
+        # 3-byte VEX (m-mmmm=0F3A, pp=66,
+        # L=0, VEX.vvvv=1111, VEX.X/B set);
+        # cleared VEX.X/B executes natively
+        # but is a separate variant.
+        op = {(0x32, 0): "kshiftlb", (0x32, 1): "kshiftlw",
+              (0x33, 0): "kshiftld", (0x33, 1): "kshiftlq",
+              (0x30, 0): "kshiftrb", (0x30, 1): "kshiftrw",
+              (0x31, 0): "kshiftrd", (0x31, 1): "kshiftrq"}[
+                  (window[pos + 2], window[pos + 1] >> 7)]
+        mod_rm = window[pos + 3]
+        count = window[pos + 4]
+        pos += 5
+        return finish(op, ("k", (mod_rm >> 3) & 7), ("k", mod_rm & 7), 8, cc=count)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1438,6 +1462,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("kshiftlb", "kshiftlw", "kshiftld", "kshiftlq", "kshiftrb", "kshiftrw", "kshiftrd", "kshiftrq"):
+            # AVX512 mask shift by imm8
+            # (VEX.L0.66.0F3A 30-33): dest k
+            # = source k (row.b) shifted
+            # left (32/33) or right (30/31)
+            # by cc, truncated to 8/16/32/64
+            # bits by form; a count at or
+            # above the width gives 0, bits
+            # above the width are zero (no
+            # merging of the old dest).
+            # Machine carries self.k[0..7]
+            # (added if absent).  Source is
+            # read before dest is written,
+            # so dest may alias source.
+            # Native-verified.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = {"kshiftlb": 8, "kshiftlw": 16, "kshiftld": 32,
+                    "kshiftlq": 64, "kshiftrb": 8, "kshiftrw": 16,
+                    "kshiftrd": 32, "kshiftrq": 64}[op]
+            mask = (1 << bits) - 1
+            value = self.k[row.b[1]] & mask
+            if row.cc >= bits:
+                result = 0
+            elif op[6] == "l":
+                result = (value << row.cc) & mask
+            else:
+                result = value >> row.cc
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
