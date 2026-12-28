@@ -715,6 +715,20 @@ def install_table(mem, owner, table, log_k, entries):
     reference. `entries` maps entry index -> Control or None
     (the old entry controls). Returns (big, smalls, releases)
     where releases records each old-control release outcome."""
+    # Validate every old entry control before allocating or
+    # installing anything: a malformed old entry (a nonzero int,
+    # a bool) was only discovered at old.release(), after the
+    # entry had been overwritten and the small control's
+    # temporary reference left unreleased (use stuck at 2), and
+    # it crashed raw with AttributeError instead of refusing.
+    # entries is keyed by exact entry index: a True/1.0 key
+    # hash-equals index 1 without being it.
+    n_entries = 1 << (log_k & 63)
+    for key, old in entries.items():
+        if type(key) is not int or not 0 <= key < n_entries:
+            raise ValueError('entries key is not an entry index')
+        if not _is_null_qword(old) and type(old) is not Control:
+            raise ValueError('old entry is not a Control or None')
     big_addr = mem.alloc(BIG_CONTROL_SIZE)
     big = Control(mem, big_addr, BIG_CONTROL_VTABLE,
                   BIG_CONTROL_SIZE, CACHE_OBJECT_SIZE)
