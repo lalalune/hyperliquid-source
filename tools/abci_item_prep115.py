@@ -12,6 +12,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -452,7 +472,7 @@ def read_field(raw, expected, offset, width, signed=False):
             or type(offset) is not int or type(width) is not int
             or type(signed) is not bool):
         raise ValueError('read_field requires exact bytes/str/int/int/bool operands')
-    if raw != bytes.fromhex(expected) or width < 1 or offset < 0 or offset + width > len(raw):
+    if raw != _fromhex_strict(expected) or width < 1 or offset < 0 or offset + width > len(raw):
         raise ValueError('selected operand instruction changed')
     return int.from_bytes(raw[offset:offset + width], 'little', signed=signed)
 
@@ -460,7 +480,7 @@ def read_field(raw, expected, offset, width, signed=False):
 def check_pattern(raw, expected):
     if type(raw) not in (bytes, bytearray) or type(expected) is not str:
         raise ValueError('check_pattern requires exact bytes raw and exact str expected')
-    if raw != bytes.fromhex(expected):
+    if raw != _fromhex_strict(expected):
         raise ValueError('selected register/data-flow pattern changed')
 
 
@@ -862,7 +882,7 @@ def model_saturating_increment64(value):
 
 def rip_reference(data, secs, site, prefix):
     raw = get_bytes(data, secs, site, 7, executable=True)
-    if raw[:3] != bytes.fromhex(prefix):
+    if raw[:3] != _fromhex_strict(prefix):
         raise ValueError('unexpected RIP-relative instruction')
     return site + 7 + struct.unpack_from('<i', raw, 3)[0]
 
@@ -915,7 +935,7 @@ def collect(data, expected=SHA256):
 
     field_values, field_rows = {}, []
     for name, va, expected_bytes, off, width, signed in FIELDS:
-        raw = get_bytes(data, secs, va, len(bytes.fromhex(expected_bytes)), executable=True)
+        raw = get_bytes(data, secs, va, len(_fromhex_strict(expected_bytes)), executable=True)
         val = read_field(raw, expected_bytes, off, width, signed)
         if name in field_values:
             raise ValueError('duplicate selected field')
@@ -926,7 +946,7 @@ def collect(data, expected=SHA256):
 
     pattern_rows = []
     for label, va, expected_hex in PATTERNS:
-        expected_raw = bytes.fromhex(expected_hex)
+        expected_raw = _fromhex_strict(expected_hex)
         raw = get_bytes(data, secs, va, len(expected_raw), executable=True)
         check_pattern(raw, expected_hex)
         pattern_rows.append((label, hex(va), hex(file_offset(data, secs, va, len(raw), True)), raw.hex()))
