@@ -48,7 +48,7 @@ def extract(archives,name,root):
     filename = name+".crate"
     with tarfile.open(fileobj=io.BytesIO(pinned(archives/filename,ARCHIVES[filename])),mode="r:gz") as ar:
         ar.extractall(root,filter="data")
-    info = tomllib.loads((root/name/"Cargo.toml").read_text())["package"]
+    info = tomllib.loads((root/name/"Cargo.toml").read_text(encoding="utf-8"))["package"]
     assert info["name"]+"-"+info["version"] == name
 
 
@@ -117,7 +117,7 @@ def main():
     inputs = dict(archives=ARCHIVES,files=FILES,allocator_sha256=JEM_SHA,builds={})
     for version,lock in VERSIONS.items():
         inputs["builds"][version] = compile_pair(args.archives,out,version,lock,args.jem)
-    (out/"inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n")
+    (out/"inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
