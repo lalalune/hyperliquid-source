@@ -105,13 +105,20 @@ class StringObject:
 
     @property
     def data(self):
-        return bytes(_field(self, "buffer")[
-            :_qword("size", _field(self, "size"))])
+        buffer = _field(self, "buffer")
+        # The buffer is the exact bytearray fill installs: a
+        # str/list respelling returned str/list slices as the
+        # string's bytes instead of refusing the malformed field.
+        if type(buffer) is not bytearray:
+            raise ValueError("string buffer must be a bytearray")
+        return bytes(buffer[:_qword("size", _field(self, "size"))])
 
     @property
     def terminator(self):
         size = _qword("size", _field(self, "size"))
         buffer = _field(self, "buffer")
+        if type(buffer) is not bytearray:
+            raise ValueError("string buffer must be a bytearray")
         return buffer[size] if size < len(buffer) else None
 
 
