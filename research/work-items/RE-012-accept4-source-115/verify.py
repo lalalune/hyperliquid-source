@@ -137,7 +137,7 @@ def licensed_build_inputs(provenance, packet=PACKET):
 
 def main(args):
     regular_path(ROOT, PACKET / 'MANIFEST.sha256')
-    entries = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+    entries = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()]
     need(all(len(row) == 2 and re.fullmatch('[0-9a-f]{64}', row[0]) for row in entries),
          'manifest entry format')
     manifest = {name: digest for digest, name in entries}
@@ -146,14 +146,14 @@ def main(args):
     for name, digest in manifest.items():
         need(sha((ROOT / name).read_bytes()) == digest, 'manifest: ' + name)
     target = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-    authority = json.loads((PACKET / 'static/records.json').read_text())
+    authority = json.loads((PACKET / 'static/records.json').read_text(encoding="utf-8"))
     need(static.inspect(target) == authority, 'fresh static regeneration')
     image = static.Image(target); decoder_checks = []
     for b in authority['bodies']:
         start, end = int(b['start'], 16), int(b['end'], 16)
         for decoder in ['gnu', 'llvm']:
             rows = []
-            for line in (PACKET / 'static' / f'{start:x}.{decoder}.stdout').read_text().splitlines():
+            for line in (PACKET / 'static' / f'{start:x}.{decoder}.stdout').read_text(encoding="utf-8").splitlines():
                 m = re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}(?:\s+|$))+)', line)
                 if m:
                     rows.append((int(m[1], 16), bytes.fromhex(m[2])))
@@ -163,7 +163,7 @@ def main(args):
                 data.extend(raw); at += len(raw)
             need(at == end and bytes(data) == image.read(start, end - start), 'all decoder bytes retained')
             decoder_checks.append({'start': hex(start), 'decoder': decoder, 'bytes': len(data)})
-    audit = json.loads((PACKET / 'archive-audit.json').read_text())
+    audit = json.loads((PACKET / 'archive-audit.json').read_text(encoding="utf-8"))
     archive = (PACKET / audit['archive']).read_bytes()
     need(len(archive) == audit['bytes'] and sha(archive) == audit['sha256'], 'archive identity')
     entries = json.loads(gzip.decompress(archive))['entries']; decoded = {}
@@ -171,13 +171,13 @@ def main(args):
         raw = base64.b64decode(entry['base64'], validate=True)
         need(len(raw) == entry['bytes'] and sha(raw) == entry['sha256'], 'archive member')
         decoded[name] = raw
-    provenance = json.loads((PACKET / 'source-provenance.json').read_text())
+    provenance = json.loads((PACKET / 'source-provenance.json').read_text(encoding="utf-8"))
     licensed = licensed_build_inputs(provenance)
     obj = decoded['source/initial-mio.o']
     need(obj == decoded['source/repeat-mio.o'] and sha(obj) == provenance['object_sha256'],
          'actual retained source object pair')
     body, observed = comparison.record(target, obj)
-    expected = json.loads((PACKET / 'comparison/comparison.json').read_text())
+    expected = json.loads((PACKET / 'comparison/comparison.json').read_text(encoding="utf-8"))
     need(observed == expected and body == (PACKET / 'comparison/candidate-body.bin').read_bytes(),
          'whole source FUNC/FDE/relocation comparison')
     result = {'manifest_files': len(manifest), 'bodies': len(authority['bodies']),
@@ -189,7 +189,7 @@ def main(args):
               'licensed_build_inputs': licensed,
               'captured_execution': False, 'instruction_emulation': False}
     if args.out:
-        args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+        args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding="utf-8")
     print(json.dumps(result, sort_keys=True))
 
 
