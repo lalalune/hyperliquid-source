@@ -439,8 +439,8 @@ def analyze(data):
     stored_bodies = {}
     for start in STORED_BODIES_PINNED:
         b = body_of(extents, start)
-        assert b is not None and b[0] == start, \
-            'stored body %#x is not an FDE body start' % start
+        if not (b is not None and b[0] == start):
+            raise AssertionError('stored body %#x is not an FDE body start' % start)
         raw = va_bytes(data, segs, b[0], b[1] - b[0])
         stored_bodies[start] = {
             'start': b[0], 'end': b[1],
@@ -451,11 +451,13 @@ def analyze(data):
     slot_of = {}
     for start in STORED_BODIES_PINNED:
         hits = [r for r in rels_dyn + rels_plt if r['addend'] == start]
-        assert len(hits) == 1, \
-            'body %#x has %d defining relocations' % (start, len(hits))
+        if not (len(hits) == 1):
+            raise AssertionError('body %#x has %d defining relocations' % (start, len(hits)))
         hit = hits[0]
-        assert hit in rels_dyn and hit['type'] == 8
-        assert section_of(secs, hit['offset']) == '.data.rel.ro'
+        if not (hit in rels_dyn and hit['type'] == 8):
+            raise AssertionError
+        if not (section_of(secs, hit['offset']) == '.data.rel.ro'):
+            raise AssertionError
         slot_of[start] = hit['offset']
 
     entries = []
@@ -479,21 +481,23 @@ def analyze(data):
             drop_entry = next(r for r in rels_dyn
                               if r['offset'] == base)
             drop = drop_entry['addend']
-            assert drop in fde_starts, \
-                'header drop %#x is not an FDE body start' % drop
+            if not (drop in fde_starts):
+                raise AssertionError('header drop %#x is not an FDE body start' % drop)
             size = struct.unpack_from(
                 '<Q', data, va_offset(segs, base + 8))[0]
             align = struct.unpack_from(
                 '<Q', data, va_offset(segs, base + 0x10))[0]
-            assert 0 < size and align in (1, 2, 4, 8, 16, 32, 64)
+            if not (0 < size and align in (1, 2, 4, 8, 16, 32, 64)):
+                raise AssertionError
             header = {'drop': hx(drop), 'size': size, 'align': align}
             triple = None
             base_refs = [h for h in verify_rip_refs(
                 data, exec_secs, base, md) if h['form'] == 'ripmem']
         all_targets.add(base)
-        assert base_refs, 'no reference to base %#x' % base
-        assert all(h['mnemonic'] == 'lea' for h in base_refs), \
-            'non-lea reference to base %#x' % base
+        if not (base_refs):
+            raise AssertionError('no reference to base %#x' % base)
+        if not (all(h['mnemonic'] == 'lea' for h in base_refs)):
+            raise AssertionError('non-lea reference to base %#x' % base)
 
         # Method run: consecutive relocation entries from the slot
         # whose addends are FDE body starts.
@@ -522,12 +526,12 @@ def analyze(data):
         readers = []
         for h in sorted(base_refs, key=lambda x: x['site']):
             rb = body_of(extents, h['site'])
-            assert rb is not None, \
-                'reference site %#x outside any FDE body' % h['site']
+            if not (rb is not None):
+                raise AssertionError('reference site %#x outside any FDE body' % h['site'])
             stream = linear_stream(data, segs, rb, md)
             index = {insn.address: i for i, insn in enumerate(stream)}
-            assert h['site'] in index, \
-                'linear sweep of reader body misses site %#x' % h['site']
+            if not (h['site'] in index):
+                raise AssertionError('linear sweep of reader body misses site %#x' % h['site'])
             li = index[h['site']]
             uses = track_uses(stream, li, base, slot)
             store_idx = next(
