@@ -382,6 +382,74 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x03 and window[pos + 1] == 0xFD and window[pos + 2] == 0x08 and window[pos + 3] == 0x09:
+        # AVX512F VRNDSCALEPD, the unmasked EVEX.128
+        # form (EVEX.128.66.0F3A.W1 09 /r ib, pp=66,
+        # m-mmmm=0F3A; P1 exactly 0xFD fixes W=1 and
+        # EVEX.vvvv=1111, P2 exactly 0x08 fixes z=0,
+        # L'L=00, EVEX.b=0, EVEX.V'=1, aaa=0): the
+        # destination is the ModRM reg field and the
+        # source the r/m field, an xmm register or
+        # mem128 (disp8 scaled by 16), followed by
+        # the imm8 rounding control in cc. Registers
+        # above xmm15 (EVEX.R/R' or B/X extension)
+        # are rejected, as only xmm0-15 are modelled.
+        # Masked, EVEX.256/512, broadcast/SAE and
+        # xmm16-31 forms execute natively as separate
+        # variants; pp other than 66, m-mmmm other
+        # than 0F3A, W=0, EVEX.vvvv other than 1111,
+        # EVEX.V' = 0, L'L=11, z without a mask,
+        # another opcode, and a legacy prefix or REX
+        # before the EVEX prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vrndscalepd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vrndscalepd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vrndscalepd", ("x", dest), operand, 16, cc=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1513,68 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrndscalepd":
+            # AVX512F VRNDSCALEPD (EVEX.128.66.0F3A.W1
+            # 09 /r ib, unmasked): round each packed
+            # double-precision lane to a multiple of
+            # 2^-imm8[7:4]; imm8[7:4] is the number
+            # of fractional bits retained (native:
+            # imm8=0x10 on [1.5, -0.4] gave
+            # [1.5, -0.5], 0x81 gave -103/256).
+            # row.cc is imm8: bits 1:0 select
+            # nearest-even/floor/ceil/truncate when
+            # bit 2 is 0, bit 2 set selects the
+            # modelled MXCSR default (nearest-even,
+            # no MXCSR modelled), bit 3 (suppress
+            # precision exception) does not change
+            # the result. A zero result keeps the
+            # input sign, infinities are preserved,
+            # and a NaN is quieted with its payload
+            # preserved (SNaN 0x7FF0000000000001
+            # gave 0x7FF8000000000001 natively).
+            # Scaling by a power of two is exact
+            # below 2^52; at or above 2^52 a lane
+            # is already a multiple of 1 and hence
+            # of 2^-imm8[7:4], so it is unchanged.
+            # The source is read before the
+            # destination is written, so the
+            # destination may alias the source.
+            src = self.vector(row.b)
+            result = 0
+            for lane in range(2):
+                bits = (src >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                if bits & 0x7FF0000000000000 == 0x7FF0000000000000:
+                    lane_bits = bits | (
+                        0x0008000000000000
+                        if bits & 0x000FFFFFFFFFFFFF else 0)
+                else:
+                    value = struct.unpack(
+                        "<d", struct.pack("<Q", bits))[0]
+                    if abs(value) >= 4503599627370496.0:
+                        lane_bits = bits
+                    else:
+                        scale = 1 << (row.cc >> 4)
+                        scaled = value * scale
+                        if row.cc & 4 or row.cc & 3 == 0:
+                            rounded = round(scaled)
+                        elif row.cc & 3 == 1:
+                            rounded = int(scaled)
+                            if scaled < rounded:
+                                rounded -= 1
+                        elif row.cc & 3 == 2:
+                            rounded = int(scaled)
+                            if scaled > rounded:
+                                rounded += 1
+                        else:
+                            rounded = int(scaled)
+                        if rounded == 0:
+                            lane_bits = bits & 0x8000000000000000
+                        else:
+                            lane_bits = struct.unpack(
+                                "<Q", struct.pack(
+                                    "<d", rounded / scale))[0]
+                result |= lane_bits << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
