@@ -69,7 +69,10 @@ class StringField:
         # The data is the string's bytes: bytes() alone spells
         # an int as that many zero bytes and a list as its byte
         # values, neither of which is the modelled string.
-        if type(data) not in (bytes, bytearray, memoryview):
+        # Identity, not membership: `type(v) in (list, tuple)` compares
+        # with ==, so a class whose metaclass __eq__ always answers True
+        # passed and spelled the operand through its own dunders.
+        if (type(data) is not bytes and type(data) is not bytearray and type(data) is not memoryview):
             raise ValueError("data must be exact bytes-like")
         # A strided memoryview compacts under bytes() (every
         # other byte) and a multi-dimensional one flattens, so
