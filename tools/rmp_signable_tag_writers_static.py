@@ -46,6 +46,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -194,10 +219,10 @@ def call_census(data, targets):
                 own = owner(site)
                 role = next((r for r, rng in list(OWNERS.items()) + list(REF_BODIES.items())
                              if rng[0] == own), None)
-                found[by_va[tgt]].append({'site': hex(site),
+                found[by_va[tgt]].append({'site': _hex_strict(site),
                                           'kind': 'call' if opcode == b'\xe8' else 'jump',
                                           'owner': role,
-                                          'owner_start': hex(own) if own else None})
+                                          'owner_start': _hex_strict(own) if own else None})
             idx = blob.find(opcode, idx + 1)
     return found
 
@@ -225,8 +250,8 @@ def slot_census(data, slot):
                 own = owner(site)
                 role = next((r for r, rng in list(OWNERS.items()) + list(REF_BODIES.items())
                              if rng[0] == own), None)
-                found.append({'site': hex(site), 'kind': kind, 'owner': role,
-                              'owner_start': hex(own) if own else None})
+                found.append({'site': _hex_strict(site), 'kind': kind, 'owner': role,
+                              'owner_start': _hex_strict(own) if own else None})
             idx = blob.find(opcode, idx + 1)
     return sorted(found, key=lambda r: int(r['site'], 16))
 
@@ -411,10 +436,10 @@ def analyze(data):
     for slot, (target, name) in SLOTS.items():
         typ, add, _sym = by_slot[slot]
         require(typ == 8 and add == target, f'slot {slot:#x} binding changed')
-        bindings[hex(slot)] = {'target': hex(target), 'name': name, 'rela_type': typ}
+        bindings[_hex_strict(slot)] = {'target': _hex_strict(target), 'name': name, 'rela_type': typ}
     typ, _add, sym = by_slot[MEMCPY_SLOT]
     require(typ == 6 and dynsym_name(data, sym) == 'memcpy', 'memcpy slot binding changed')
-    bindings[hex(MEMCPY_SLOT)] = {'target': 'memcpy', 'name': 'memcpy', 'rela_type': typ}
+    bindings[_hex_strict(MEMCPY_SLOT)] = {'target': 'memcpy', 'name': 'memcpy', 'rela_type': typ}
 
     # --- byte pins ---
     for role, pins in OWNER_PINS.items():
@@ -532,8 +557,8 @@ def analyze(data):
     owners = []
     for role, (start, end) in OWNERS.items():
         body = bodies[role]
-        owners.append({'role': role, 'start': hex(start), 'end': hex(end),
-                       'file_offset': hex(start - 0x1000), 'bytes': end - start,
+        owners.append({'role': role, 'start': _hex_strict(start), 'end': _hex_strict(end),
+                       'file_offset': _hex_strict(start - 0x1000), 'bytes': end - start,
                        'sha256': hashlib.sha256(body).hexdigest()})
     return {
         'target_sha256': TARGET_SHA256,
@@ -543,8 +568,8 @@ def analyze(data):
         'caller_census': census,
         'slot_census': slot_refs,
         'chain_classification': {
-            'field_name': 'chain', 'field_name_va': hex(CHAIN_NAME_VA),
-            'getter': hex(GETTER), 'classes': classes,
+            'field_name': 'chain', 'field_name_va': _hex_strict(CHAIN_NAME_VA),
+            'getter': _hex_strict(GETTER), 'classes': classes,
             'byte_store': '0x564ceb5', 'byte_store_encoding': '4088ab90000000',
             'unmatched_name': 'reaches the Result::unwrap() panic path at 0x564cd72 '
                               '(formatter slot 0x64df6a0 -> 0x1680c30, int3-terminated); '
@@ -645,7 +670,7 @@ def generate(binary, output):
     def record(line):
         off, size = int(line.split()[0], 16), int(line.split()[1], 16)
         raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
-        return {'va': hex(eh['address'] + off), 'bytes_hex': raw.hex()}
+        return {'va': _hex_strict(eh['address'] + off), 'bytes_hex': raw.hex()}
 
     exports = {}
     for owner in result['owners']:
@@ -668,7 +693,7 @@ def generate(binary, output):
     # applied to the referenced #2444 owner bodies for their pins here.
     for role, (start, end) in OWNERS.items():
         starts = set(decode_export(exports[role], start, end, read(data, start, end - start)))
-        missing = {hex(va) for va, _h, _w in OWNER_PINS[role] if va not in starts}
+        missing = {_hex_strict(va) for va, _h, _w in OWNER_PINS[role] if va not in starts}
         if missing:
             raise ValueError(f'pinned addresses are not instruction starts in {role}: {missing}')
     for name, (start, end) in REF_BODIES.items():
@@ -677,7 +702,7 @@ def generate(binary, output):
                                        f'--stop-address={end:#x}', str(binary)],
                           marker='Disassembly of section')
         starts = set(decode_export(text, start, end, read(data, start, end - start)))
-        missing = {hex(va) for va, _h, _w in REF_PINS[name] if va not in starts}
+        missing = {_hex_strict(va) for va, _h, _w in REF_PINS[name] if va not in starts}
         if missing:
             raise ValueError(f'pinned addresses are not instruction starts in {name}: {missing}')
     output = Path(output)
