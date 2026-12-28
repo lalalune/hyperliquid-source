@@ -200,6 +200,13 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
         _check_store_key(obj, "size")
         _check_store_key(payload, "refcount")
         _check_store_key(collection, "count")
+        # The aggregate callback may have reentrantly drained or
+        # replaced the payload selected above; refuse rather than
+        # pop a different payload than the one being transferred.
+        if _exact_list(_require(obj, "list2"), "list2") is not list2 \
+                or not list2 or list2[-1] is not payload \
+                or _exact_int(_require(obj, "size"), "size") != size:
+            raise ValueError("aggregate mutated the drain list")
         list2.pop()
         obj["size"] = size - 1
         popped = 1
