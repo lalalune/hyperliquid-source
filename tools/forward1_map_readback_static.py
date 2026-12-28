@@ -528,7 +528,7 @@ _LINE = re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
 def text_instructions(text):
     result = []
     for line in text.splitlines():
-        match = _LINE.match(line)
+        match = _LINE.fullmatch(line)
         if match:
             result.append((int(match.group(1), 16), match.group(2)))
     return result
