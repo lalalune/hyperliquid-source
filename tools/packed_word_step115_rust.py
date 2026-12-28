@@ -56,7 +56,10 @@ def own_machine(path, probe):
         raise ValueError('External text relocation')
     if probe not in ('step', 'init'):
         raise ValueError('Unknown own probe')
-    _, offset, length = image.sec['.text.node115_permit_' + probe + '_probe']
+    section = image.sec.get('.text.node115_permit_' + probe + '_probe')
+    if section is None:
+        raise ValueError('Missing own probe section')
+    _, offset, length = section
     body = data[offset:offset + length]
     if not body or len(body) != length:
         raise ValueError('Missing or truncated own section')
