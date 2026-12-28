@@ -71,6 +71,26 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -628,7 +648,7 @@ def analyze(data):
 
     # Byte pins, direct calls, slot calls.
     for va, want, _label in PINS:
-        if read(va, len(bytes.fromhex(want)))[1] != bytes.fromhex(want):
+        if read(va, len(_fromhex_strict(want)))[1] != _fromhex_strict(want):
             raise ValueError(f'byte pin changed at {va:#x}')
     for site, target, _label in DIRECT_CALL_PINS:
         if read(site, 5)[1] != _direct_call(site, target):
