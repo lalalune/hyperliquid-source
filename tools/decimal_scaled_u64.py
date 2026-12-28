@@ -2,6 +2,17 @@
 
 Extracted from the historical research module; no retired-target entry point.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 
 
@@ -881,7 +892,7 @@ class Machine:
             if value is None:
                 fail(f"bit scan of an unknown value at {here:#x}")
             if insn.rep == 0xf3:
-                count = bits if value == 0 else bits - value.bit_length() if two == 0xbd else (value & -value).bit_length() - 1
+                count = bits if value == 0 else bits - strict_bit_length((value)) if two == 0xbd else (value & -value).bit_length() - 1
                 self.put(reg, bits, count)
                 self.flags = [value == 0, count == 0, False, False, None]  # PF undefined after tzcnt/lzcnt
                 return
@@ -889,7 +900,7 @@ class Machine:
                 # 0x4eae576 presets the destination, so a zero source keeps it.
                 self.flags = [None, True, None, None, None]
                 return
-            self.put(reg, bits, value.bit_length() - 1 if two == 0xbd else (value & -value).bit_length() - 1)
+            self.put(reg, bits, strict_bit_length((value)) - 1 if two == 0xbd else (value & -value).bit_length() - 1)
             self.flags = [None, False, None, None, None]
             return
         if two in (0x10, 0x11, 0x28, 0x29, 0x6f, 0x7f, 0x57):
