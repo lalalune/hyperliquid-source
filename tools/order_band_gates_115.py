@@ -537,6 +537,9 @@ def decode(read, va):
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
+        if two == 0xA3:
+            reg, rm = modrm()
+            return finish("bt", rm, ("r", reg), width)
         if two == 0xBD:
             reg, rm = modrm()
             return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
@@ -839,6 +842,18 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "bt":
+            if row.a[0] == "m":
+                # Memory destination: the register index is a signed
+                # bit offset from the base address, not masked to the
+                # operand width (a register destination stays masked).
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> (signed & 7) & 1)
+            else:
+                self.cf = bool(self.get(row.a, width) >> (self.regs[row.b[1]] & (8 * width - 1)) & 1)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
