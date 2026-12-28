@@ -6,6 +6,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -133,7 +158,7 @@ def relocation_targets(data, secs, wanted):
                 f'{slot:#x}: expected symbol-free R_X86_64_RELATIVE')
         found[slot] = addend
     require(found == wanted, f'relocation target mismatch: {found!r}')
-    return [{'slot': hex(slot), 'relocation_type': 'R_X86_64_RELATIVE', 'addend': hex(target)}
+    return [{'slot': _hex_strict(slot), 'relocation_type': 'R_X86_64_RELATIVE', 'addend': _hex_strict(target)}
             for slot, target in sorted(found.items())]
 
 
@@ -164,15 +189,15 @@ def extract(data, *, expected_digest=TARGET_SHA256):
         raw = data[file_offset(data, text, va, len(bytes.fromhex(expected_hex))):
                    file_offset(data, text, va, len(bytes.fromhex(expected_hex))) + len(bytes.fromhex(expected_hex))]
         require(raw.hex() == expected_hex, f'instruction witness mismatch at {va:#x}: {raw.hex()}')
-        observed[hex(va)] = raw.hex()
+        observed[_hex_strict(va)] = raw.hex()
 
     relocations = relocation_targets(data, secs, SLOT_TARGETS)
     return {
         'target': {'release': 115, 'size': len(data), 'sha256': digest,
                    'coordinate': 'ELF virtual address'},
         'scope': 'one d1 action-method dispatch, its nested callback boundary, and the digest-wrapper handoff',
-        'text': {'address': hex(text['address']), 'file_offset': hex(text['offset']), 'size': text['size']},
-        'fdes': [{'start': hex(start), 'end': hex(end), 'bytes': end - start}
+        'text': {'address': _hex_strict(text['address']), 'file_offset': _hex_strict(text['offset']), 'size': text['size']},
+        'fdes': [{'start': _hex_strict(start), 'end': _hex_strict(end), 'bytes': end - start}
                  for start, end in sorted(EXPECTED_FDES.items())],
         'reused_action_binding': {
             'index': 75, 'nominal_tag': '0xd1', 'rust_variant': 'SendToEvmWithData',
