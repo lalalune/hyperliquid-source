@@ -236,8 +236,8 @@ if __name__ == "__main__":
     layout = native(args.helpers)
     table = Path(__file__).with_name("root-layout.tsv")
     if args.write_layout:
-        table.write_text(layout)
+        table.write_text(layout, encoding="utf-8")
     else:
-        assert table.read_text() == layout
+        assert table.read_text(encoding="utf-8") == layout
     with TemporaryDirectory() as directory:
         fixtures(args.helpers, args.rustc, Path(directory))
