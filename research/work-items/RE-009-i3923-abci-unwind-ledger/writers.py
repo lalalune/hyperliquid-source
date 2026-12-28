@@ -22,9 +22,9 @@ EXCHANGE = "RE-009-i3910-storage-exchange-abci-hash-wave3"
 
 
 def edit(path, old, new):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     require(text.count(old) == 1, f"expected one occurrence of {old!r} in {path.name}")
-    path.write_text(text.replace(old, new))
+    path.write_text(text.replace(old, new), encoding="utf-8")
 
 
 def dependencies(mode, work):
@@ -32,8 +32,8 @@ def dependencies(mode, work):
     harness = work / "harness"
     shutil.copytree(ITEMS / "RE-006-node115-orderbook-twap-writers/harness", harness)
     manifest = harness / "Cargo.toml"
-    text = manifest.read_text().replace("../../RE-012-", "../../../../research/work-items/RE-012-")
-    manifest.write_text(text)
+    text = manifest.read_text(encoding="utf-8").replace("../../RE-012-", "../../../../research/work-items/RE-012-")
+    manifest.write_text(text, encoding="utf-8")
     if mode == "isolated":
         # RE-001-node115-residual-user-evm-rows/build.sh
         rmp = "src/node115-db/vendor/rmp-0.8.14"
@@ -177,4 +177,4 @@ if __name__ == "__main__":
     if args.stdout:
         print(data, end="")
     else:
-        require(data == (HERE / "writers.json").read_text(), "writer replay")
+        require(data == (HERE / "writers.json").read_text(encoding="utf-8"), "writer replay")
