@@ -105,7 +105,7 @@ def replay(write=False, deps=None):
         fresh = compile_probe(deps)
         if write:
             check(fresh == compile_probe(deps), "two-build drift")
-            compiler.write_text(json.dumps(fresh, separators=(",", ":"))+"\n")
+            compiler.write_text(json.dumps(fresh, separators=(",", ":"))+"\n", encoding="utf-8")
     functions = {int(k):v for k,v in json.loads(compiler.read_bytes()).items()}
     if deps:
         check(functions == fresh, "rebuild drift")
@@ -168,7 +168,7 @@ def replay(write=False, deps=None):
         else:
             check((ROOT / path).read_bytes() == data and registry["evidence_sha256"][path] == sha(data), path)
     if write:
-        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
     print(HERE.name, DIGEST)
     for r in results:
         print(hex(r["start"]), r["end"]-r["start"], "exact bytes,", r["fields"], "fields, gain",
