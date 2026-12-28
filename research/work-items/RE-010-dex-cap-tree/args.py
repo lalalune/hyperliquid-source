@@ -16,14 +16,14 @@ def source(src, paired):
     src=src.replace('separate_scalar!(Index, usize);','pub type Index=usize;')
     src=src.replace('separate_scalar!(Scale, f64);','pub type Scale=f64;')
     src=src.replace('nested!(Borrow, borrow);','').replace('nested!(Cancel, cancel);','').replace('nested!(Event, event);','')
-    app=(LEND/'app/src/main.rs').read_text()
+    app=(LEND/'app/src/main.rs').read_text(encoding="utf-8")
     src+=app[app.index('pub enum LendActionError'):app.index('#[inline(never)]')].replace('LendActionError','Borrow').replace('FastCancelError','Cancel')
-    src+=(LEND/'lend/src/lib.rs').read_text().split('use units::Usd;')[1]
-    src+=(LEND/'units/src/lib.rs').read_text().split('use core::fmt;')[1]
+    src+=(LEND/'lend/src/lib.rs').read_text(encoding="utf-8").split('use units::Usd;')[1]
+    src+=(LEND/'units/src/lib.rs').read_text(encoding="utf-8").split('use core::fmt;')[1]
     src=src.replace('impl fmt::Display for Usd {','impl fmt::Display for Usd { #[inline(never)]')
     events=re.findall(r'(\d+) => Some\((".*")\)',src.split('fn event(')[1].split('_ => None')[0])
     src+='pub enum Event{'+','.join('V'+n for n,_ in events)+'} impl Display for Event{fn fmt(&self,f:&mut fmt::Formatter)->fmt::Result{match self{'+','.join('Self::V'+n+'=>f.pad('+t+')' for n,t in events)+'}}}'
-    src=src[:src.index('pub struct Leverage')] + (HERE/'args.rs').read_text() + src[src.index('pub struct Perp'):]
+    src=src[:src.index('pub struct Leverage')] + (HERE/'args.rs').read_text(encoding="utf-8") + src[src.index('pub struct Perp'):]
     src=src[:src.index('pub struct Pause(u8)')]+src[src.index('const LIMIT_1:'):]
     if paired:
         src=src.replace('opaque!(Eth);','')
@@ -165,6 +165,6 @@ if __name__=='__main__':
     result=display.run(cache,sys.modules[__name__],primitive_deps(cache),support_units=16)
     path=HERE/'args.json'
     if sys.argv[2:]==['--write']:
-        path.write_text(result)
-    require(result==path.read_text(),'argument replay')
+        path.write_text(result, encoding="utf-8")
+    require(result==path.read_text(encoding="utf-8"),'argument replay')
     print('PASS cap diagnostics and argument adapters')
