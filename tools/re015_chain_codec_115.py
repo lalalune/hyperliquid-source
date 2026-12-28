@@ -485,6 +485,8 @@ def recon_serialize(tag, cap, length):
 
     Returns (appended bytes, grow calls as (length, additional), final length, result word).
     """
+    if type(tag) is not int or not 0 <= tag < len(NAMES) or type(cap) is not int or type(length) is not int or not 0 <= length <= cap <= MASK:
+        raise ValueError('recon_serialize requires exact int tag in the name table and 0 <= length <= cap')
     name = NAMES[tag]
     grows = []
     if cap == length:
