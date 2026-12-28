@@ -50,17 +50,17 @@ def stage(tmp):
     crate = tmp/"harness"
     shutil.copytree(POLL/"harness", crate)
     toml = crate/"Cargo.toml"
-    toml.write_text(toml.read_text().replace("../../../../src/", str(ROOT/"src")+"/"))
+    toml.write_text(toml.read_text(encoding="utf-8").replace("../../../../src/", str(ROOT/"src")+"/"), encoding="utf-8")
     base = crate/"base/src/lib.rs"
-    s = base.read_text()
-    s = s[:s.index("#[repr(C)]\npub struct Block")] + (HERE/"base.rs").read_text() + s[s.index("impl Drop for Body"):]
+    s = base.read_text(encoding="utf-8")
+    s = s[:s.index("#[repr(C)]\npub struct Block")] + (HERE/"base.rs").read_text(encoding="utf-8") + s[s.index("impl Drop for Body"):]
     s = s.replace("Body::Short(x) => &x.header", "Body::Short(x) => &x.first.header")
-    base.write_text(s.replace("Body::Short(x)) => x.header.round", "Body::Short(x)) => x.first.header.round"))
+    base.write_text(s.replace("Body::Short(x)) => x.header.round", "Body::Short(x)) => x.first.header.round"), encoding="utf-8")
     stream = crate/"home/src/stream.rs"
-    s = stream.read_text()
-    s = s[:s.index("    /// Stand-in for 0x5a89540")] + (HERE/"admit.rs").read_text() + s[s.index("    async fn wait"):]
+    s = stream.read_text(encoding="utf-8")
+    s = s[:s.index("    /// Stand-in for 0x5a89540")] + (HERE/"admit.rs").read_text(encoding="utf-8") + s[s.index("    async fn wait"):]
     s = s.replace("F46,", "F46(String),").replace("F48,", "F48(Round),").replace("Err(Fail::F46)", "Err(Fail::F47)")
-    stream.write_text(s.replace("a: [u64; 25]", "blocks: Vec<Signed>, a: [u64; 22]"))
+    stream.write_text(s.replace("a: [u64; 25]", "blocks: Vec<Signed>, a: [u64; 22]"), encoding="utf-8")
     return stream
 
 
@@ -93,7 +93,7 @@ def rebuild():
         tmp = Path(folder)
         stream = stage(tmp)
         match = compile_one(tmp)
-        stream.write_text(stream.read_text().replace("next(x.block.round())", "next(x.block.header().round)"))
+        stream.write_text(stream.read_text(encoding="utf-8").replace("next(x.block.round())", "next(x.block.header().round)"), encoding="utf-8")
         return dict(candidate=match, alternate=compile_one(tmp))
 
 
