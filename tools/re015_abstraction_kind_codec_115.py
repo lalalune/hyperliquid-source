@@ -15,6 +15,17 @@ through the same comparison and must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -706,7 +717,7 @@ def build(data):
         raise Reject('input is not node #115')
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows = [], []
     bodies = {}
     for role, va in FUNCTIONS:
@@ -728,7 +739,7 @@ def build(data):
 
     err_targets = sorted(set(t for va in VISITORS_TAGGED + VISITORS_RESULT
                              for _, t in callee_of(image, va, by_start[va]['end'])))
-    stubs = {t: error_stub for t in err_targets}
+    stubs = strict_dict_comp(((t), (error_stub)) for t in (err_targets))
 
     # Length dispatch: bound check (len - 3 > 0x13 rejects), then a rel32 table of 20 arms.
     jt_rows, var_rows, tables, pools = [], [], set(), {}
@@ -831,7 +842,7 @@ def build(data):
         names=[n.decode() for n in NAMES], variant_pools=['0x%x' % p for p in VARIANT_POOLS],
         visitor_inputs=len(inputs), accepted_inputs=accepted, visitor_cases=vis_total, visitor_matches=vis_ok,
         error_callees=['0x%x' % t for t in err_targets],
-        negative_controls={'%s/%s' % (a, b): n for a, b, n, _ in negatives},
+        negative_controls=strict_dict_comp((('%s/%s' % (a, b)), (n)) for a, b, n, _ in (negatives)),
         all_negative_controls_caught=all(n > 0 for _, _, n, _ in negatives),
         reconstruction_matches_all=(vis_ok == vis_total),
     )
