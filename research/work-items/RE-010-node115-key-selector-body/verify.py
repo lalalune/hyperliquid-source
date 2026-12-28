@@ -27,7 +27,7 @@ HASHES = {
 def compile_sources(files):
     with TemporaryDirectory(dir=key.ROOT / 'work') as temp:
         for name, data in files.items():
-            (Path(temp) / name).write_text(data)
+            (Path(temp) / name).write_text(data, encoding="utf-8")
         subprocess.run(['rustc', '+1.95.0', *FLAGS, 'kroot.rs'], cwd=temp, check=True)
         return key.extract(d.Object((Path(temp) / 'kroot.o').read_bytes()))
 
@@ -40,13 +40,13 @@ def audit():
     offsets = struct.unpack_from('<92i', image.blob, image.offset(TABLE))
     for name, sha in HASHES.items():
         require(d.digest((PREVIOUS / name).read_bytes()) == sha, name)
-    prior = json.loads((PREVIOUS / 'records.json').read_text())
+    prior = json.loads((PREVIOUS / 'records.json').read_text(encoding="utf-8"))
     files = key.inputs()
     require(prior['target_sha256'] == d.SHA and prior['target_body_sha256'] == d.digest(target),
             'previous target')
     require({k: d.digest(v.encode()) for k, v in files.items()} == prior['inputs'], 'source hashes')
     _, original, jumps, fields = key.extract(key.compile_object(files))
-    require(original == bytes.fromhex((PREVIOUS / 'rebuilt.hex').read_text()), 'original body')
+    require(original == bytes.fromhex((PREVIOUS / 'rebuilt.hex').read_text(encoding="utf-8")), 'original body')
     routes, linked, baseline = key.analyze(original, jumps, fields, target, offsets)
     require(baseline == prior['comparison'] and routes == prior['routes'], 'baseline')
     print('RE-010 node #115', d.SHA)
@@ -119,5 +119,5 @@ if __name__ == '__main__':
     for name, data in audit().items():
         path = HERE / name
         if args.write:
-            path.write_text(data)
-        require(path.read_text() == data, name)
+            path.write_text(data, encoding="utf-8")
+        require(path.read_text(encoding="utf-8") == data, name)
