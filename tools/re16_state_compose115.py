@@ -12,6 +12,17 @@ all caller-saved registers).  Every case is compared with the pure-Python layout
 the exact symbolic call trace; negative controls show that wrong reconstructions and corrupted code bytes are caught.
 Role names (state value, hash block, materializer) are inferences, not proven by any string.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1450,9 +1461,8 @@ def static_evidence(image):
                         "instructions": sum(1 for _, fm in decoded if fm is not None),
                         "ret": f"{rets[0]:#x}", "landing_pad_start": f"{pad:#x}", "frame_bytes": FRAME - 8},
            "calls": rows, "checked_bytes": checks,
-           "got_slots": {f"{s:#x}": {"role": r, "target": (f"{image.relative[s]:#x}" if s != MEMCPY_SLOT
-                                                         else "import " + image.import_name(s))}
-                         for s, r in sorted(GOT_ROLES.items())},
+           "got_slots": strict_dict_comp(((f"{s:#x}"), ({"role": r, "target": (f"{image.relative[s]:#x}" if s != MEMCPY_SLOT
+                                                         else "import " + image.import_name(s))})) for s, r in (sorted(GOT_ROLES.items()))),
            "callers": {"e8_rel32_sites": [f"{v:#x}" for v in sites], "relative_addends": [f"{v:#x}" for v in relocs]},
            "sizes": {"input_read": IN_SIZE, "output_written_span": OUT_SIZE - 4, "block": BLOCK}}
     return out, decoded, pad
