@@ -1,0 +1,72 @@
+RE-001 #3906 / RE-002 #11364. Linux x86-64 #115 offline replay.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-margin-readers/build.sh
+    Finished `release` profile [optimized] target(s) in 48.02s
+    Finished `release` profile [optimized] target(s) in 53.74s
+    Finished `release` profile [optimized] target(s) in 1m 31s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects match this packet.
+0x23289d0 hinted 180 bytes, unwind equal, 5 fields
+0x24d49f0 hinted 362 bytes, unwind equal, 8 fields
+0x26c7270 hinted 270 bytes, unwind equal, 0 fields
+0x27773e0 margin-rmp 75 bytes, unwind equal, 3 fields
+0x2779620 margin-rmp 94 bytes, unwind equal, 4 fields
+0x2796500 margin-rmp 1217 bytes, unwind equal, 19 fields
+0x27ce080 margin-rmp 832 bytes, unwind equal, 16 fields
+0x2805c20 margin-json 828 bytes, unwind equal, 18 fields
+0x53ea2c0 hinted 270 bytes, unwind equal, 0 fields
+0x5804970 hinted 362 bytes, unwind equal, 8 fields
+0x5948670 prealloc 75 bytes, unwind equal, 3 fields
+0x594be80 margin-rmp 94 bytes, unwind equal, 4 fields
+0x596f890 hinted 1134 bytes, unwind equal, 19 fields
+0x59afdd0 margin-json 828 bytes, unwind equal, 18 fields
+0x59b7a30 hinted 828 bytes, unwind equal, 16 fields
+0x5b4c610 hinted 180 bytes, unwind equal, 5 fields
+16 complete symbols, 7629 placed bytes, 146 fields, six Foundation readers.
+Cleanup exits by input {'0x27773e0': {'0x0': '0x49', '0x1': '0x34', '0x40': '0x34', '0x8000000000000000': '0x25'}, '0x5948670': {'0x0': '0x27', '0x1': '0x36', '0x40': '0x36', '0x8000000000000000': '0x29'}}
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-margin-readers/replay.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Saved records match this packet.
+0x23289d0 hinted 180 bytes, unwind equal, 5 fields
+0x24d49f0 hinted 362 bytes, unwind equal, 8 fields
+0x26c7270 hinted 270 bytes, unwind equal, 0 fields
+0x27773e0 margin-rmp 75 bytes, unwind equal, 3 fields
+0x2779620 margin-rmp 94 bytes, unwind equal, 4 fields
+0x2796500 margin-rmp 1217 bytes, unwind equal, 19 fields
+0x27ce080 margin-rmp 832 bytes, unwind equal, 16 fields
+0x2805c20 margin-json 828 bytes, unwind equal, 18 fields
+0x53ea2c0 hinted 270 bytes, unwind equal, 0 fields
+0x5804970 hinted 362 bytes, unwind equal, 8 fields
+0x5948670 prealloc 75 bytes, unwind equal, 3 fields
+0x594be80 margin-rmp 94 bytes, unwind equal, 4 fields
+0x596f890 hinted 1134 bytes, unwind equal, 19 fields
+0x59afdd0 margin-json 828 bytes, unwind equal, 18 fields
+0x59b7a30 hinted 828 bytes, unwind equal, 16 fields
+0x5b4c610 hinted 180 bytes, unwind equal, 5 fields
+16 complete symbols, 7629 placed bytes, 146 fields, six Foundation readers.
+Cleanup exits by input {'0x27773e0': {'0x0': '0x49', '0x1': '0x34', '0x40': '0x34', '0x8000000000000000': '0x25'}, '0x5948670': {'0x0': '0x27', '0x1': '0x36', '0x40': '0x36', '0x8000000000000000': '0x29'}}
+python3 -B -m unittest -v tests/test_foundation_margin_frames_115.py
+test_alias_loss (tests.test_foundation_margin_frames_115.MarginFrames.test_alias_loss) ... ok
+test_branch_outcomes (tests.test_foundation_margin_frames_115.MarginFrames.test_branch_outcomes) ... ok
+test_complete_bodies_and_unwind (tests.test_foundation_margin_frames_115.MarginFrames.test_complete_bodies_and_unwind) ... ok
+test_distinct_row_frames (tests.test_foundation_margin_frames_115.MarginFrames.test_distinct_row_frames) ... ok
+test_location_changed_column (tests.test_foundation_margin_frames_115.MarginFrames.test_location_changed_column) ... ok
+test_misrouted_dispatcher (tests.test_foundation_margin_frames_115.MarginFrames.test_misrouted_dispatcher) ... ok
+test_repeated_reader (tests.test_foundation_margin_frames_115.MarginFrames.test_repeated_reader) ... ok
+test_wrong_constructor_copy (tests.test_foundation_margin_frames_115.MarginFrames.test_wrong_constructor_copy) ... ok
+test_wrong_conversion_symbol (tests.test_foundation_margin_frames_115.MarginFrames.test_wrong_conversion_symbol) ... ok
+test_wrong_key_literal (tests.test_foundation_margin_frames_115.MarginFrames.test_wrong_key_literal) ... ok
+test_wrong_row_cleanup (tests.test_foundation_margin_frames_115.MarginFrames.test_wrong_row_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.834s
+
+OK
