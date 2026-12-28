@@ -24,6 +24,27 @@ import pathlib
 import re
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1891,7 +1912,7 @@ def siphash13(k0, k1, data):
 
     length = len(data)
     for at in range(0, length - length % 8, 8):
-        word = int.from_bytes(data[at:at + 8], "little")
+        word = _int_from_bytes_strict(data[at:at + 8], "little", _expected_width=(8))
         state[3] ^= word
         rounds(1)
         state[0] ^= word
@@ -2311,7 +2332,7 @@ def spec_check(case, sites, m=frozenset()):
     if (difference < 0) if "diff_nonneg" in m else (difference <= 0):
         return code(0x1A2)
     log.append(("emit", ("h", STATE - HEAP_BASE), ("h", QKEY - HEAP_BASE), case.key))
-    if int.from_bytes(case.emit[0:2], "little") == 0x1A2 and "emit_copied_always" not in m:
+    if _int_from_bytes_strict(case.emit[0:2], "little", _expected_width=(2)) == 0x1A2 and "emit_copied_always" not in m:
         return code(0x1A2)
     out[:] = case.emit[:OUT_SIZE]
     return ("ret", bytes(out), tuple(log))
@@ -3106,7 +3127,7 @@ def constant_rows(image, sites, table):
     for target in TARGETS:
         for row in table[target]:
             if row.imm_at is not None and row.imm_size == 8 and row.op == "mov":
-                rows.append((NAMES[target], "movabs", "%#x" % int.from_bytes(row.data[row.imm_at:row.imm_at + 8], "little"), "%#x" % row.va))
+                rows.append((NAMES[target], "movabs", "%#x" % _int_from_bytes_strict(row.data[row.imm_at:row.imm_at + 8], "little", _expected_width=(8)), "%#x" % row.va))
     return rows
 
 
