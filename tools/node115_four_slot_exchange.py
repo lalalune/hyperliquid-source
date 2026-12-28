@@ -107,6 +107,12 @@ def scan_rel32(image, text_section):
                              'non-negative integer')
         fields.append(value)
     base, offset, size = fields
+    # find() clamps its end to the image length, so a section
+    # descriptor extending past a truncated image scanned only
+    # the surviving prefix yet reported hits for the full
+    # claimed section.
+    if offset + size > len(image):
+        raise ValueError('text section extends past the image')
     for opcode in (0xe8, 0xe9):
         pos = offset
         while True:
