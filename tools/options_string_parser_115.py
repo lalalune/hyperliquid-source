@@ -10,6 +10,7 @@ INVALID_ARGUMENT = 4
 MISMATCHED = "Mismatched key value pair, '=' expected"
 UNEXPECTED_CHAR = "Unexpected char in key"
 EMPTY_KEY = "Empty key found"
+DUPLICATE_KEY = "Duplicate key found"
 MISMATCHED_BRACES = "Mismatched curly braces for nested options"
 AFTER_NESTED = "Unexpected chars after nested options"
 
@@ -107,6 +108,11 @@ def parse(text):
         error, value, end = next_token(text, _byte_offset(text, sign + 1))
         if error:
             return INVALID_ARGUMENT, error, entries
+        if key in entries:
+            # A repeated key would silently overwrite the first
+            # value, hiding a conflicting options string behind
+            # whichever assignment came last.
+            return INVALID_ARGUMENT, DUPLICATE_KEY, entries
         entries[key] = value
         at = None if end is None else _char_index(text, end) + 1
     return OK, "", entries
