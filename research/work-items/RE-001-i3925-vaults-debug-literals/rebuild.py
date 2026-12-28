@@ -44,7 +44,7 @@ def unwrap(w):
 def relocs(w):
     r = w.get("relocations")
     if isinstance(r, dict):
-        d = json.loads((ROOT / r["path"]).read_text())
+        d = json.loads((ROOT / r["path"]).read_text(encoding="utf-8"))
         for p in r["pointer"]:
             d = d[p]
         r = d
@@ -164,7 +164,7 @@ def run(reg_path):
     reg = vreg.load(reg_path)
     by_id = {w["id"]: w for w in reg["windows"]}
     windows = {i: unwrap(by_id[i]) for i in (USER_STATE, OWNERSHIP)}
-    slots = json.loads((PACKET_DIR / "source_slots.json").read_text())
+    slots = json.loads((PACKET_DIR / "source_slots.json").read_text(encoding="utf-8"))
     root = windows[USER_STATE]
     while root.get("prior_candidate"):
         root = root["prior_candidate"]
@@ -231,9 +231,9 @@ def main():
         slots = recompile(source_bytes(first))
         blob = json.dumps(slots, indent=2) + "\n"
         if a.check:
-            assert (PACKET_DIR / "source_slots.json").read_text() == blob, "source_slots.json drift"
+            assert (PACKET_DIR / "source_slots.json").read_text(encoding="utf-8") == blob, "source_slots.json drift"
         else:
-            (PACKET_DIR / "source_slots.json").write_text(blob)
+            (PACKET_DIR / "source_slots.json").write_text(blob, encoding="utf-8")
     placed, comp, delta = run(reg_path)
     if a.write:
         (PACKET_DIR / "placed.bin").write_bytes(placed)
