@@ -160,7 +160,7 @@ record!(UpperUu {
     mao: Option<u64> => "mao",
     mnao: Option<u64> => "mnao",
     mnaq: Option<u64> => "mnaq",
-    den: bool => "den",
+    den: Option<bool> => "den",
 });
 labels!(XxName { D => "d", V => "v", L => "l", A => "a" });
 record!(UpperXx<'a> { n: XxName => "n", q: &'a str => "q", i: &'a str => "i" });

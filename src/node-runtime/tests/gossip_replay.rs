@@ -18,7 +18,11 @@ use node_runtime::{
     stream_msg::AbciTimingInput,
 };
 use serde::Deserialize;
-use std::{net::Ipv4Addr, time::Duration};
+use std::{
+    net::Ipv4Addr,
+    rc::{Rc, Weak},
+    time::Duration,
+};
 
 #[path = "gossip_replay/bundles.rs"]
 mod bundles;
@@ -102,6 +106,7 @@ fn client(source: &Source, index: usize) -> Client {
 
 struct Driver<'a> {
     relay: &'a mut ReplayConnections,
+    responses: Weak<u64>,
     height: u64,
     index: usize,
     expected: &'a Expected,
@@ -135,7 +140,7 @@ impl Driver<'_> {
 
 impl ReplayDriver for Driver<'_> {
     type Bundle = u8;
-    type Responses = u64;
+    type Responses = Rc<u64>;
 
     fn relay(&mut self, payload: &ReplayPayload) -> Result<(), ReplayEncodeError> {
         self.relay.relay(
@@ -179,13 +184,15 @@ impl ReplayDriver for Driver<'_> {
     fn begin_block(&mut self) {
         self.trace.push('b');
     }
-    fn apply(&mut self, b: &ConvertedBlock<u8>) -> AppliedBlock<u64> {
+    fn apply(&mut self, b: &ConvertedBlock<u8>) -> AppliedBlock<Rc<u64>> {
         self.check(b);
         self.trace.push('A');
         self.height += 1;
+        let responses = Rc::new(!self.height);
+        self.responses = Rc::downgrade(&responses);
         AppliedBlock {
             height: self.height,
-            responses: !self.height,
+            responses,
             pause: self.pause,
             timing: AbciTimingInput {
                 height: self.height,
@@ -198,8 +205,8 @@ impl ReplayDriver for Driver<'_> {
     fn send_execution_state(&mut self) {
         self.trace.push('E');
     }
-    fn fingerprint(&mut self, r: &u64) -> [u8; 32] {
-        assert_eq!(*r, !self.height);
+    fn fingerprint(&mut self, r: &Rc<u64>) -> [u8; 32] {
+        assert_eq!(**r, !self.height);
         self.trace.push('H');
         [73; 32]
     }
@@ -214,12 +221,12 @@ impl ReplayDriver for Driver<'_> {
         }
         self.trace.push('P');
     }
-    fn archive(&mut self, b: &ConvertedBlock<u8>, height: u64, r: ArchiveResponses<'_, u64>) {
+    fn archive(&mut self, b: &ConvertedBlock<u8>, height: u64, r: ArchiveResponses<'_, Rc<u64>>) {
         self.check(b);
         assert_eq!(height, self.height);
         let tag = match r {
             ArchiveResponses::Full(v) => {
-                assert_eq!(*v, !height);
+                assert_eq!(**v, !height);
                 0
             }
             ArchiveResponses::Hash(h) => {
@@ -232,10 +239,20 @@ impl ReplayDriver for Driver<'_> {
         self.trace.push('R');
     }
     fn finish_block(&mut self, t: AbciTimingInput) {
+        assert_eq!(
+            self.responses.strong_count(),
+            1,
+            "responses must survive timing"
+        );
         assert_eq!(t.height, self.height);
         self.trace.push('T');
     }
     fn send_slow(&mut self, b: ConvertedBlock<u8>) -> bool {
+        assert_eq!(
+            self.responses.strong_count(),
+            0,
+            "responses retained during slow send"
+        );
         self.check(&b);
         if !self.closed {
             self.trace.push('S');
@@ -269,6 +286,7 @@ fn fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips(
             );
             let mut driver = Driver {
                 relay: &mut relay,
+                responses: Weak::new(),
                 height,
                 index: i,
                 expected: row,

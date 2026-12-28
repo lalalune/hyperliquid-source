@@ -81,7 +81,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,902 of 5,918 | 9,240 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,512 of 6,544 | 4,918 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,513 of 6,544 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
@@ -94,7 +94,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **85%** | 631 of 666 | 938 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,700 of 1,756 | 2,693 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **68%** | 1,212 of 1,353 | 3,405 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 758 of 787 | 627 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 853 of 925 | 1,226 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
@@ -107,16 +107,21 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 [Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
-has 5,247 functions. After placement, 5,235 match #115, including the
+has 5,247 functions. After placement, 5,236 match #115, including the
 [borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
-registered under Orderbook. Twelve functions still lack an exact match
-(54,109 bytes). This list includes dependency functions and
+registered under Orderbook. Eleven functions still lack an exact match
+(52,732 bytes). This list includes dependency functions and
 differs from the first-party registry total above.
+
+The [critical-message counter](research/work-items/RE-002-i11364-unwind-sweep-foundation-critical-count/)
+matches all 1,377 code bytes after placement and its full unwind record.
+Changing rustc-hash from 2.1.0 to 2.1.1 changes a single byte in this
+function, the rotation count from 20 to 26.
 
 [Two MessagePack readers](research/work-items/RE-001-i3906-foundation-rmp-key-flow/)
 preserve all 20 key bytes with spare capacity and after vector growth.
 Their unwind records match, but 21 and 19 code bytes still differ outside
-relocations. Both remain among the twelve open functions.
+relocations. Both remain among the eleven open functions.
 
 [Three collectors called by the map constructors](research/work-items/RE-002-i11364-unwind-sweep-foundation-slot-collect/)
 match 2,134 bytes after placement and all three unwind records. They
@@ -148,8 +153,9 @@ from the [earlier map builds](research/work-items/RE-002-i11364-unwind-sweep-fou
 [New map and blocking builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/)
 resolve the other six padding differences and add 22 comparisons.
 The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
-add five exact comparisons. Across the full list, 4,858 unwind records match
-exactly and 389 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+add five exact comparisons. [JSON report writers and their callers](research/work-items/RE-002-i11364-unwind-sweep-foundation-reports/)
+add 40 more, including all 40 exception tables. Across the full list,
+4,899 unwind records match exactly and 348 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
@@ -184,7 +190,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [851 of 886 counted functions match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [12 call targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [853 of 888 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [10 of 2,363 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |
@@ -193,7 +199,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
 | [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates. [Local block replay](research/work-items/RE-004-i3913-node-fees/) applies a supplied schedule, combines spot and perpetual volume and settles fee trials |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [262 functions match after placement (386,587 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). The [operand audit](research/work-items/RE-001-node115-vaults-operand-content/#the-current-list-262-functions) verified 4,666 of 7,306 references by content. [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). [Seven library functions](research/work-items/RE-001-i3925-vaults-library-boundaries/) moved to Foundation. The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). [Equity queries value cross and isolated positions](research/work-items/RE-010-i3925-vaults-position-equity/). Nested vaults remain unsupported. |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [262 functions match after placement (386,587 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). The [operand audit](research/work-items/RE-001-node115-vaults-operand-content/#the-current-list-262-functions) verified 4,672 of 7,306 references by content, including all six in the [subaccount lookups](research/work-items/RE-001-node115-vaults-operand-content/records/tracker/). [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). [Seven library functions](research/work-items/RE-001-i3925-vaults-library-boundaries/) moved to Foundation. The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). [Equity queries value cross and isolated positions](research/work-items/RE-010-i3925-vaults-position-equity/). [Parent equity includes direct child accounts in key order](research/work-items/RE-010-i3925-vaults-parent-equity/). Local loan accounting and child netting remain open. |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |

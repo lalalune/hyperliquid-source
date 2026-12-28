@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-shared-message-drop-230bc90",
+      "component": "consensus",
+      "target": "node115",
+      "start": 36748432,
+      "end": 36749207,
+      "label": "Shared 376-byte consensus message cleanup in the runtime and consensus state destructors (0x230bc90)",
+      "source_kind": "Rust 1.95.0 ThinLTO layout probe, two builds, 18 observed RELA placements",
+      "boundary_basis": "Complete node #115 FDE, six direct calls, eight jump-table slots, matching CIE, CFA, personality and LSDA",
+      "target_body_sha256": "385b7573e73343f05399c0066be5694ff69433913e2e2032531f738557a7495d",
+      "evidence": "research/work-items/RE-012-i3927-shared-message-drop/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-shared-message-drop/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 775,
+        "body_sha256": "385b7573e73343f05399c0066be5694ff69433913e2e2032531f738557a7495d"
+      }
+    }
+  ]
+}

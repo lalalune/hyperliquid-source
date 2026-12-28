@@ -1,0 +1,315 @@
+--- a/l1/src/bole/health.rs
++++ b/l1/src/bole/health.rs
+@@ -13 +13 @@
+-/// Direct callee 0x5493080, body not modelled.
++/// Direct callee 0x2bbbba0, body not modelled.
+@@ -20,9 +20 @@
+-#[repr(C)]
+-pub(crate) struct Policy<'a> {
+-    pub meta: &'a Meta,
+-    pub required: super::user_state::Level,
+-    pub selector: u8,
+-    pub skip_user_cap: bool,
+-}
+-
+-/// Direct callee 0x5a0b300, body not modelled.
++/// Direct callee 0x2bbf970, body not modelled.
+@@ -34 +26 @@
+-    policy: &Policy<'_>,
++    exact: bool,
+@@ -38 +30 @@
+-    black_box((&reserve, is_borrow, decrease, policy, &amount, &shares));
++    black_box((&reserve, is_borrow, decrease, exact, &amount, &shares));
+@@ -43,2 +35 @@
+-    let policy = Policy { meta: m, required: super::user_state::Level::Healthy, selector: 2, skip_user_cap: true };
+-    black_box(apply(r, true, true, &policy, a, s).is_ok());
++    black_box(apply(r, true, true, true, a, s).is_ok());
+--- a/l1/src/bole/user_state.rs
++++ b/l1/src/bole/user_state.rs
+@@ -1 +1 @@
+-//! Borrow-lend quote for one user leg, node #115 0x55defd0 (l1/src/bole/user_state.rs).
++//! Borrow-lend quote for one user leg, node #115 0x2bb7270 (l1/src/bole/user_state.rs).
+@@ -3 +3 @@
+-use crate::bole::health::{apply, health, Health, Policy};
++use crate::bole::health::{apply, health, Health};
+@@ -8 +8 @@
+-    accrue, direction, equity, min_leg, target_delta, utilization, Meta, Pools, Refusal, Reserve, Time,
++    accrue, direction, equity, min_leg, target_delta, Meta, Pools, Refusal, Reserve, Time,
+@@ -12,2 +11,0 @@
+-use std::borrow::Cow;
+-use base::{Inner, l1_map::L1Map};
+@@ -26,0 +25 @@
++#[repr(C)]
+@@ -28,2 +27 @@
+-    pub user: Address,
+-    pub token: u64,
++    pub supplied: Option<u64>,
+@@ -31,2 +28,0 @@
+-    pub flag: bool,
+-    pub bole: &'a UserBole,
+@@ -34,12 +30,7 @@
+-}
+-
+-#[repr(C)]
+-pub struct State {
+-    pub head: [u64; 12],
+-    pub now: Time,
+-    pub mid: [u64; 2],
+-    pub balances: [u64; 2],
+-    pub meta: Meta,
+-    pub padding: [u8; 0x724],
+-    pub enabled: bool,
+-    pub block_outflow: bool,
++    pub meta: &'a Meta,
++    pub token: u64,
++    pub ms: u64,
++    pub ns: u32,
++    pub user: Address,
++    pub selector: u8,
++    pub required: Level,
+@@ -66,12 +56,0 @@
+-pub struct Quote {
+-    pub reserve: Reserve,
+-    pub bole: UserBole,
+-    pub token: u64,
+-    pub amount: u64,
+-}
+-
+-pub enum Quoted {
+-    Applied(Quote),
+-    Nothing,
+-}
+-
+@@ -159 +138,3 @@
+-impl State {
++pub struct Settlement;
++
++impl Settlement {
+@@ -161 +142 @@
+-    fn attempt(&self, req: &Req<'_>, now: Time, scale: Option<f64>) -> Result<Outcome, Refusal> {
++    fn attempt(bole: &UserBole, req: &Req<'_>, now: Time, scale: Option<f64>) -> Result<Outcome, Refusal> {
+@@ -164,2 +145 @@
+-        let bole = req.bole;
+-        let meta = &self.meta;
++        let meta = req.meta;
+@@ -169,24 +149,38 @@
+-        let target = if req.flag { SCALE / 100 * 95 } else { SCALE / 100 * 90 };
+-        let required = if req.flag { Level::Margin } else { Level::Healthy };
+-        let first = reserve(pools, token).ok_or(CONV)?;
+-        let shares = bole.positions.get(&token).map_or(0, |p| p.legs[side].shares);
+-        let amount = match req.op {
+-            Op::Supply(amount) | Op::Repay(amount) => amount,
+-            Op::Borrow | Op::Withdraw => {
+-                let h = health(bole, pools, meta, None).map_err(|_| CONV)?;
+-                let r = reserve(pools, token).ok_or(CONV)?;
+-                let index = r.sides[side].index;
+-                let ltv = if req.flag { r.ltv.map(threshold) } else { r.ltv };
+-                let limit = if req.flag { h.relaxed } else { h.margin };
+-                let free = limit.saturating_sub(h.used).min(MAX_FREE) * 100;
+-                let free = rounded(free, token, r.price, false, meta).ok_or(CONV)?;
+-                let wei = if is_borrow {
+-                    Some(free)
+-                } else {
+-                    match ltv {
+-                        None => None,
+-                        Some(ltv) => {
+-                            if level(&health(bole, pools, meta, Some(token)).map_err(|_| CONV)?) >= required {
+-                                None
+-                            } else {
+-                                Some(mul_div(free, SCALE, ltv, false)?)
++        let target = match (pools.inner.registry.target_check, req.selector) {
++            (true, 0) => Some(SCALE / 100 * 95),
++            (true, 2) => Some(SCALE / 100 * 90),
++            _ => None,
++        };
++        let required = req.required;
++        let amount = if let Some(amount) = req.supplied {
++            amount
++        } else {
++            let first = reserve(pools, token).ok_or(CONV)?;
++            let shares = bole.positions.get(&token).map_or(0, |p| p.legs[side].shares);
++            let amount = match req.op {
++                Op::Supply(amount) | Op::Repay(amount) => amount,
++                Op::Borrow | Op::Withdraw => {
++                    let h = health(bole, pools, meta, None).map_err(|_| CONV)?;
++                    let r = reserve(pools, token).ok_or(CONV)?;
++                    let index = r.sides[side].index;
++                    let selection = match required {
++                        Level::Liquidatable if !is_borrow => None,
++                        Level::Liquidatable | Level::Relaxed => return Err(CONV),
++                        Level::Margin => Some((r.ltv.map(threshold), h.relaxed)),
++                        Level::Healthy => Some((r.ltv, h.margin)),
++                    };
++                    let wei = if let Some((ltv, limit)) = selection {
++                        let free = limit.saturating_sub(h.used).min(MAX_FREE) * 100;
++                        let free = rounded(free, token, r.price, false, meta).ok_or(CONV)?;
++                        if is_borrow {
++                            Some(free)
++                        } else {
++                            match ltv {
++                                None => None,
++                                Some(ltv) => {
++                                    if level(&health(bole, pools, meta, Some(token)).map_err(|_| CONV)?) >= required {
++                                        None
++                                    } else {
++                                        Some(mul_div(free, SCALE, ltv, false)?)
++                                    }
++                                }
+@@ -194,0 +189,10 @@
++                    } else { None };
++                    let max = match wei {
++                        Some(wei) => mul_div(mul_div(wei, SCALE, index, false)?, index, SCALE, false)?,
++                        None => mul_div(shares, index, SCALE, true)?,
++                    };
++                    let max = max.min(r.cash);
++                    if let Some(target) = target {
++                        max.min(target_delta(first, is_borrow, target).map_err(|_| CONV)?)
++                    } else {
++                        max
+@@ -196,8 +200,16 @@
+-                };
+-                let max = match wei {
+-                    Some(wei) => mul_div(mul_div(wei, SCALE, index, false)?, index, SCALE, false)?,
+-                    None => mul_div(shares, index, SCALE, true)?,
+-                };
+-                let max = max.min(r.cash);
+-                if pools.inner.registry.target_check {
+-                    max.min(target_delta(first, is_borrow, target).map_err(|_| CONV)?)
++                }
++            };
++            let min = rounded(MIN_NOTIONAL, token, first.price, true, meta).ok_or(CONV)?;
++            let s = &first.sides[side];
++            let index = s.index;
++            let amount = if !decrease {
++                let cap = mul_div(s.cap, SCALE, index, false)?;
++                let room = mul_div(cap.saturating_sub(s.total), index, SCALE, false)?;
++                let amount = amount.min(room);
++                let user_cap = mul_div(s.user_cap, SCALE, index, false)?;
++                let user_room = mul_div(user_cap.saturating_sub(shares), index, SCALE, false)?;
++                let amount = user_room.min(amount);
++                let after = (Wei(shares) + Wei(mul_div(amount, SCALE, index, false)?)).0;
++                let after = mul_div(after, index, SCALE, false)?;
++                if after < min {
++                    0
+@@ -205 +217 @@
+-                    max
++                    amount
+@@ -207,16 +218,0 @@
+-            }
+-        };
+-        let min = rounded(MIN_NOTIONAL, token, first.price, true, meta).ok_or(CONV)?;
+-        let s = &first.sides[side];
+-        let index = s.index;
+-        let amount = if !decrease {
+-            let cap = mul_div(s.cap, SCALE, index, false)?;
+-            let room = mul_div(cap.saturating_sub(s.total), index, SCALE, false)?;
+-            let amount = amount.min(room);
+-            let user_cap = mul_div(s.user_cap, SCALE, index, false)?;
+-            let user_room = mul_div(user_cap.saturating_sub(shares), index, SCALE, false)?;
+-            let amount = user_room.min(amount);
+-            let after = (Wei(shares) + Wei(mul_div(amount, SCALE, index, false)?)).0;
+-            let after = mul_div(after, index, SCALE, false)?;
+-            if after < min {
+-                0
+@@ -224,10 +220,10 @@
+-                amount
+-            }
+-        } else {
+-            let covered = mul_div(amount, SCALE, index, false)?;
+-            if shares > covered {
+-                let burn = mul_div(amount, SCALE, index, true)?;
+-                let left = mul_div(shares.saturating_sub(burn), index, SCALE, false)?;
+-                if left < min {
+-                    let keep = mul_div(min, SCALE, index, true)?;
+-                    mul_div(shares.saturating_sub(keep), index, SCALE, false)?
++                let covered = mul_div(amount, SCALE, index, false)?;
++                if shares > covered {
++                    let burn = mul_div(amount, SCALE, index, true)?;
++                    let left = mul_div(shares.saturating_sub(burn), index, SCALE, false)?;
++                    if left < min {
++                        let keep = mul_div(min, SCALE, index, true)?;
++                        mul_div(shares.saturating_sub(keep), index, SCALE, false)?
++                    } else {
++                        amount
++                    }
+@@ -237,3 +233,2 @@
+-            } else {
+-                amount
+-            }
++            };
++            amount
+@@ -252,6 +246,0 @@
+-        let policy = Policy {
+-            meta,
+-            required,
+-            selector: if req.flag { 0 } else { 2 },
+-            skip_user_cap: false,
+-        };
+@@ -267 +256 @@
+-        let reserve_after = apply(*r, is_borrow, decrease, &policy, &mut amount, &mut leg.shares)?;
++        let reserve_after = apply(*r, is_borrow, decrease, false, &mut amount, &mut leg.shares)?;
+@@ -280,3 +269,5 @@
+-            if pools.inner.registry.target_check {
+-                let u = utilization(&reserve_after).map_err(|_| CONV)?;
+-                if u > target {
++            if let Some(target) = target {
++                let [borrow, supply] = reserve_after.sides;
++                let borrowed = mul_div(borrow.total, borrow.index, SCALE, true)?;
++                let supplied = mul_div(supply.total, supply.index, SCALE, false)?;
++                if supplied != 0 && mul_div(borrowed, SCALE, supplied, false)? > target {
+@@ -312,23 +303,7 @@
+-    pub fn preview(&self, user: &Address, token: u64, flag: bool,
+-                   account: &UserBole, inner: &Inner<'_>) -> (u64, u64) {
+-        let mut cow = Cow::Borrowed(account);
+-        let mut pools = Pools { inner, reserves: L1Map::Small(Default::default()) };
+-        let mut simulate = |op: Op| -> u64 {
+-            let enabled = self.enabled;
+-            let blocked = self.block_outflow;
+-            let address = *user;
+-            let token = token;
+-            let mode = flag;
+-            let bole: &UserBole = &cow;
+-            match op {
+-                Op::Borrow | Op::Withdraw if !enabled || blocked => return 0,
+-                Op::Supply(_) | Op::Repay(_) if !enabled => return 0,
+-                _ => (),
+-            }
+-            let req = Req { user: address, token, op, flag: mode, bole, pools: &pools };
+-            let mut last = None;
+-            for scale in [None, Some(0.99), Some(0.9)] {
+-                last = Some(self.attempt(&req, self.now, scale));
+-                if let Some(Ok(_)) = last {
+-                    break;
+-                }
++    pub fn settle(bole: &UserBole, req: Req<'_>) -> Result<Outcome, Refusal> {
++        let now = Time { ms: req.ms, ns: req.ns };
++        let mut last = None;
++        for scale in [None, Some(0.99), Some(0.9)] {
++            last = Some(Self::attempt(bole, &req, now, scale));
++            if req.supplied.is_some() || matches!(last, Some(Ok(_))) {
++                break;
+@@ -336,14 +311,2 @@
+-            let Some(Ok(outcome)) = last else { return 0 };
+-            if let Outcome::Applied(a) = &outcome {
+-                if a.inflow && !base::allowed(&self.balances, &address.0, token, a.amount) {
+-                    return 0;
+-                }
+-            }
+-            let Outcome::Applied(a) = outcome else { return 0 };
+-            cow = Cow::Owned(a.applied.bole);
+-            pools.reserves.insert(token, a.applied.reserve);
+-            a.amount
+-        };
+-        let withdrawn = simulate(Op::Withdraw);
+-        let borrowed = simulate(Op::Borrow);
+-        (withdrawn, (Wei(borrowed) + Wei(withdrawn)).0)
++        }
++        last.unwrap_or(Err(CONV))
+@@ -354,2 +316,0 @@
+-    let state: &State = black_box(None).unwrap();
+-    let user: &Address = black_box(None).unwrap();
+@@ -357,2 +318,2 @@
+-    let inner: &Inner<'_> = black_box(None).unwrap();
+-    black_box(state.preview(user, black_box(2), black_box(true), account, inner));
++    let req: Req<'_> = black_box(None).unwrap();
++    black_box(Settlement::settle(account, req).is_ok());

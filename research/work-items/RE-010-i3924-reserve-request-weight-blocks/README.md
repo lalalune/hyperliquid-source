@@ -4,8 +4,8 @@
   The reply is `userRateLimit` (#11361).
 - Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
   Addresses are linked VAs.
-- Source commit / reference commit: written on `33e378f808`, then merged with `7b14c9361d`. The results are from the merged
-  sources.
+- Source commit / reference commit: written on `33e378f808`, then merged with `7b14c9361d` and `a4ad5d854b`. The results are
+  from the merged sources.
 - Claim status: observation for what `verify.py` interprets and for the anchors it checks. "Inferred" marks inferences, and
   "read" means read in the disassembly only.
 - Scope included and excluded: router arm 66 (tag `0xc8`) from its wrapper to the last balance it changes, its weight, its
@@ -89,9 +89,10 @@ changes, and that exactly the signer and the users of the fee routes are marked 
   action. The balance and the fee routes are the functions that other actions use (`usd::withdrawable`,
   `Venue::post_fee`). `post_fee` was the inner part of `share_fee` and now also runs for 0.
 - The reserve is a map in `ReplayLedger`, stored in a new last section of `ledgers.bin`, which is left out if it is empty.
-  `main-ledger.bin` was written by hl-node at `7b14c9361d`, and `older-ledger.bin` at `33e378f808`, before the sections for
-  classes, builders of orders and spot trades. Each is the ledger `full()` of the tests in `ledgers.rs`, which has every
-  field but those of a start from a state file. Both load, and encode to the same bytes.
+  `main-ledger.bin` was written by hl-node at `a4ad5d854b`, and `older-ledger.bin` at `33e378f808`, before the sections for
+  classes, builders of orders, spot trades and the relationships of vaults. Each is the ledger `full()` of the tests in
+  `ledgers.rs`, which has every field but those of a start from a state file. For `main-ledger.bin` a vault got children
+  first, as `full()` has none. Both load, and encode to the same bytes.
 - hl-node has no table of these rows. Of the 22 calls that insert one
   ([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)), it records the charges, the counted
   moves of money and new sub-accounts (`0x285d0bd`,
@@ -150,10 +151,10 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --t
 
 - Change types: non-ui
 - Test results: 6 unit tests and 5 tests of signed blocks for this action, and the other suites of hl-node named in
-  [offline.log](offline.log), pass on the merged sources. The first full run of the library suite after the merge failed in
-  one test of main that took the section of the classes for the last one. That test now takes the reserve out first. The
-  suites that are for Linux only did not run, as the machine was arm64 macOS. The log says how hl-node was built there.
-- Proof of change: at `7b14c9361d` a block with this action is refused with "reserveRequestWeight is not implemented", and
+  [offline.log](offline.log), pass on the merged sources. One test of main took the section of the classes for the last
+  one, and fails on the sources of `a4ad5d854b` too. It now takes the two later sections out first. The suites that are for
+  Linux only did not run, as the machine was arm64 macOS. The log says how hl-node was built there.
+- Proof of change: at `a4ad5d854b` a block with this action is refused with "reserveRequestWeight is not implemented", and
   `userRateLimit` has no reserve. Now the same signed blocks run, also with a restart after each block, and the reply over
   HTTP has the reserve.
 - Runtime logs: [offline.log](offline.log) has the commands, the results before and after, the controls and the environment.

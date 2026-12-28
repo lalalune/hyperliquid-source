@@ -9,7 +9,9 @@ use crate::{
     Address,
 };
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
-use action_wire::user::nested::global::{FKey, FValue, GlobalVote, UpperBb, VoteF, VoteFff, VoteQqq};
+use action_wire::user::nested::global::{
+    FKey, FValue, GlobalVote, UpperBb, UpperUu, VoteF, VoteFff, VoteQqq,
+};
 use node115_assets::PerpAsset;
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
@@ -85,10 +87,49 @@ impl DeployAuction {
     }
 }
 
+/// The UU vote updates owner +0x258..+0x28f and +0x2aa.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OutcomeConstants {
+    pub mti: u64,
+    pub mdo: u64,
+    pub mdod: u64,
+    pub mnd: u64,
+    pub mao: u64,
+    pub mnao: u64,
+    pub mnaq: u64,
+    pub den: bool,
+}
+
+impl OutcomeConstants {
+    fn apply(&mut self, change: &UpperUu) -> Result<(), GlobalActionError> {
+        // Each successful store survives a later rejection. See #3912, 0x28d09de.
+        for (field, update) in [
+            (&mut self.mti, change.mti),
+            (&mut self.mdo, change.mdo),
+            (&mut self.mdod, change.mdod),
+            (&mut self.mnd, change.mnd),
+            (&mut self.mao, change.mao),
+            (&mut self.mnao, change.mnao),
+            (&mut self.mnaq, change.mnaq),
+        ] {
+            if let Some(value) = update {
+                *field = checked(value)?;
+            }
+        }
+        if let Some(value) = change.den {
+            self.den = value;
+        }
+        Ok(())
+    }
+}
+
 /// Owner fields written by the dispatcher. Default is a blank Rust state.
-/// The outcome and end-block fields already belong to their respective stores.
+/// Outcome conversions and end-block fields have their own stores.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
+    pub outcome_constants: OutcomeConstants,
+    /// xx merges token flags into the set at owner +0x3d0.
+    pub xx: BTreeSet<u64>,
     /// Register token, perp deployment, spot pair, in begin-block address order.
     pub deploy_auctions: [Option<DeployAuction>; 3],
     /// N updates each period independently at +0xdf8 and +0xf00.
@@ -168,6 +209,28 @@ fn reject(status: u16) -> GlobalActionError {
         status,
         detail: None,
     }
+}
+
+/// #3912. The ww and xx arms first collect checked token rows at 0x28faf90.
+/// Reserved keys are checked only after the entire collection succeeds.
+fn check_token_flags(
+    rows: &[(u64, bool)],
+    token_count: u64,
+    special_token: Option<u64>,
+) -> Result<(), GlobalActionError> {
+    if rows.len() > 10 {
+        return Err(reject(0x158));
+    }
+    if let Some(&(token, _)) = rows.iter().find(|&&(key, _)| key >= token_count) {
+        return Err(GlobalActionError::Rejected {
+            status: 0xfa,
+            detail: Some(token),
+        });
+    }
+    if rows.iter().any(|&(key, _)| key == 0 || Some(key) == special_token) {
+        return Err(reject(0xfa));
+    }
+    Ok(())
 }
 
 fn checked(value: u64) -> Result<u64, GlobalActionError> {
@@ -424,6 +487,7 @@ impl Exchange {
             V::AA(v) => settings.hip3_no_cross = v,
             V::CC(v) => settings.dex_abstraction_enabled = v,
             V::KK(v) => self.outcome.flagged = v,
+            V::UU(ref change) => settings.outcome_constants.apply(change)?,
             V::VV(v) => settings.upper_vv = v,
             V::jjj(v) => settings.tde = v,
             V::rrr(v) => settings.rrr = v,
@@ -459,6 +523,16 @@ impl Exchange {
                     });
                 }
                 settings.nnn = v;
+            }
+            V::xx(ref rows) => {
+                check_token_flags(
+                    rows,
+                    self.spot_meta.tokens.len() as u64,
+                    self.end_state.special_token,
+                )?;
+                for &(token, present) in rows {
+                    membership(&mut settings.xx, token, present);
+                }
             }
             V::W(token) => {
                 if token >= self.spot_meta.tokens.len() as u64 {

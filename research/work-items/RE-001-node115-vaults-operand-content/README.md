@@ -47,18 +47,25 @@ The [seven library bodies](../RE-001-i3925-vaults-library-boundaries/) remove a 
 | | operands |
 | --- | ---: |
 | all | 7,306 (7,585 - 337 + 58) |
-| equal by content (*equal* 3,997, *only the build path* 669) | 4,666 |
+| equal by content (*equal* 4,000, *only the build path* 672) | 4,672 |
 | equal by symbol name only | 237 |
-| **not shown to be equal** | **2,403** |
-| of these, no build has the body (32 functions) | 1,174 |
+| **not shown to be equal** | **2,397** |
+| of these, no build has the body (30 functions) | 1,168 |
 | value put in later, all classes | 7,157 |
 
-In 96 of the 262 functions every operand is equal by content or name; three have no operand.
+In 98 of the 262 functions every operand is equal by content or name; three have no operand.
 
 The clones are not in `compiled.json.gz`. Their operands are decoded from #115 again and classed from the relocation records of their own
 compiled objects: 34 equal by content (17 calls of four std functions whose bodies this packet found equal, 8 panic `Location`s, 9 imports), 12
 equal by name (allocator), and 12 calls of our map, set and ring clones and the map cleanup, for which no packet compares the content of the callee. The
 addresses of these 12 were read from #115 ([placement](../RE-001-i3925-vaults-clone-placement/)), so they are no proof.
+
+The [subaccount lookups](records/tracker/) supply six more operands.
+Both call the same two helpers. The comparison follows the 20-byte address
+through the library hash and the reverse index, including the shared writer
+and the table's error paths. Three references are equal and three differ
+only by build path. Changing the writer's register choice at +35 loses both
+hash references. This brings both functions into the count of 98.
 
 The [six later builds](records/operands.tsv) supply all 55 operands at
 `0x22a79f0`, `0x276ef80`, `0x2ed8c30`, `0x36cb530`, `0x4515ea0` and `0x4d43240`.
@@ -173,6 +180,6 @@ python3 -B research/work-items/RE-001-node115-vaults-operand-content/current.py
 ## Limits
 
 - `compiled.json.gz` keeps bodies as hashes. The check does not compile; a new build needs `builds/`.
-- 2,629 operands of the 272 functions (2,433 of the current 262) are neither equal by content nor by name. The registry rows are not changed by this packet, and no gate is changed.
+- 2,629 operands of the 272 functions are neither equal by content nor by name. The registry rows are not changed by this packet, and no gate is changed.
 - Names of functions in #115 come from the registry. "Same by name" is as good as that name.
 - The row of `0x1df1b70` stands in the registry's main file, which this packet cannot edit.

@@ -138,13 +138,16 @@ fn a_directory_without_the_classes_is_read_and_not_continued() {
 #[test]
 fn only_the_canonical_classes_decode() {
     let mut ledgers = Node::new(decode_named_checkpoint(START).unwrap()).ledgers;
-    // The weight that users bought, field `r` of `ust`, has a later section.
+    let decode = |bytes: &[u8]| Ledgers::decode(ChainName::Testnet, bytes);
+    let whole = ledgers.encode();
+    assert_eq!(decode(&whole).unwrap().encode(), whole);
+    // Later sections: the relationships of vaults, and the weight that users bought, field `r` of `ust`.
+    ledgers.vaults.rows.clear();
     assert!(!std::mem::take(&mut ledgers.replay.reserved).is_empty());
     let bytes = ledgers.encode();
     ledgers.started.as_mut().unwrap().classes = None;
     let before = ledgers.encode();
     assert!(bytes.starts_with(&before));
-    let decode = |bytes: &[u8]| Ledgers::decode(ChainName::Testnet, bytes);
     assert_eq!(decode(&bytes).unwrap().encode(), bytes);
     for end in before.len() + 1..bytes.len() {
         assert!(decode(&bytes[..end]).is_err(), "prefix {end}");

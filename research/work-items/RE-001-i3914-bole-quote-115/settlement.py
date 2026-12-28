@@ -16,6 +16,7 @@ class Settlement(Quote):
     moved_offset = 0x108
     copies = Quote.copies + (272,)
     explicit = None
+    policy = None
 
     def run(self, entry, args, stack=()):
         # The wrapper passes a 0x60-byte request and one additional map layer.
@@ -26,7 +27,7 @@ class Settlement(Quote):
         m.put_bytes(INPUT, struct.pack("<7Q", int(self.explicit is not None), self.explicit or 0,
                                        op, bound, OUTER, STATE + 0x90, TOKEN))
         m.put_bytes(INPUT + 0x44, bytes(range(20)))
-        m.put_bytes(INPUT + 0x58, bytes([2 * (1 - self.mode), 3 ^ self.mode]))
+        m.put_bytes(INPUT + 0x58, bytes(self.policy or (2 * (1 - self.mode), 3 ^ self.mode)))
         before = m.bytes_at(INPUT, 1024)
         self.iterations = 0
         result = super().run(entry, {cpu.RDI: OUT, cpu.RSI: USER, cpu.RDX: INPUT})

@@ -31,14 +31,46 @@ class VaultsOperandContent(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout[-500:] + done.stderr)
         now = json.loads((PACKET / "current.json").read_text())
         self.assertEqual((now["functions"], now["bytes"], now["operands"]), (262, 386587, 7306))
-        self.assertEqual((now["equal_by_content"], now["equal_by_name_only"], now["not_shown_equal"]), (4666, 237, 2403))
-        self.assertEqual(len(now["functions_without_a_build"]), 32)
-        self.assertEqual(now["by_class"]["no build has this body"], 1174)
+        self.assertEqual((now["equal_by_content"], now["equal_by_name_only"], now["not_shown_equal"]), (4672, 237, 2397))
+        self.assertEqual(len(now["functions_without_a_build"]), 30)
+        self.assertEqual(now["by_class"]["no build has this body"], 1168)
         self.assertEqual(now["of_these_built_again_by_a_later_packet"], [])
         self.assertEqual(sum(v["tried"] for k, v in now["controls"].items() if k.startswith("records ")), 32)
         self.assertEqual(sum(sum(c.values()) for c in now["joined_since_the_table"].values()), 58)
         self.assertEqual(set(now["joined_since_the_table"]), {"0x51d10d0", "0x50f8a80", "0x561de40"})
         self.assertTrue(all(c["tried"] and not c["still equal"] for c in now["controls"].values()))
+
+    def test_tracker_uses_the_same_two_helpers_in_both_windows(self):
+        sys.path.insert(0, str(PACKET))
+        import content
+
+        data = json.loads((PACKET / "records/tracker/compiled.json").read_text())
+        content.load()
+        content.KEYS.update(data["keys"])
+        image = content.Image()
+        cap, out = content.judge(data, image)
+        starts = {0x366AF60: (107, 121), 0x366B040: (101, 115)}
+        self.assertEqual(set(out), set(starts))
+        self.assertEqual(sum(map(len, out.values())), 6)
+        for addr, offsets in starts.items():
+            self.assertEqual([out[addr][off][1] for off in offsets], [0x4717440, 0x3ED25B0])
+            for _, _, records in out[addr].values():
+                self.assertIn(records[0][0], (content.EQ, content.PATH))
+
+        # Reproduce the one-byte discrepancy of the single-width build.
+        # Both references through the shared writer must lose credit.
+        bad = copy.deepcopy(data)
+        writer = next(i for i, addr in cap.same if addr == 0x45927A0)
+        self.assertTrue(cap.same_body(writer, 0x45927A0))
+        body = bytearray(image.i.read(0x45927A0, 471))
+        self.assertEqual(body[35], 0xF8)
+        body[35] = 0xFB
+        bad["fns"][writer][2] = content.digest(bytes(body), [])
+        _, after = content.judge(bad, image)
+        for addr, (first, _) in starts.items():
+            self.assertNotIn(after[addr][first][2][0][0], content.OK)
+            for off in set(out[addr]) - {first}:
+                self.assertEqual(out[addr][off], after[addr][off])
 
     def test_a_changed_record_loses_its_class(self):
         sys.path.insert(0, str(PACKET))

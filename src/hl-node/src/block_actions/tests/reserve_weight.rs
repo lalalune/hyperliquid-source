@@ -211,15 +211,17 @@ fn a_state_file_gives_the_weight_and_refuses_the_action() {
 }
 
 /// `Ledgers::encode` of a ledger with every field, before the reserve had a section: at 33e378f808, and at
-/// 7b14c9361d, which has three more sections. Each loads, and stays as it is until a user buys weight.
+/// a4ad5d854b, which has four more sections. Each loads, and stays as it is until a user buys weight.
 #[test]
 fn ledgers_of_before_load_byte_for_byte() {
     let older = include_bytes!("../../../../../research/work-items/RE-010-i3924-reserve-request-weight-blocks/older-ledger.bin");
     let main = include_bytes!("../../../../../research/work-items/RE-010-i3924-reserve-request-weight-blocks/main-ledger.bin");
-    // The zeros are the three sections without anything in them: classes, builders and the four parts of spot trades.
-    for (old, between) in [(&older[..], &[0; 6][..]), (&main[..], &[])] {
+    // The zeros are the four sections without anything in them: classes, builders, the four parts of spot trades, and
+    // the relationships of vaults.
+    for (old, between) in [(&older[..], &[0; 7][..]), (&main[..], &[])] {
         let mut ledgers = Ledgers::decode(ChainName::Testnet, old).unwrap();
         assert_eq!(ledgers.spot_trades.volumes.is_empty(), !between.is_empty());
+        assert_eq!(ledgers.vaults.rows.values().all(|row| row.children.is_empty()), !between.is_empty());
         assert!(ledgers.replay.reserved.is_empty());
         assert_eq!(ledgers.encode(), old);
         // Nothing bought is nothing stored.
