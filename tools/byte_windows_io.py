@@ -154,6 +154,15 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # one shard twice, its windows materialize twice, and both
     # payloads land on the shared inode. Compare (device, inode).
     index_stat = index_path.stat()
+    # Writing truncates the shared inode: an index (or a shard being
+    # rewritten) hardlinked to a file outside the registry would
+    # rewrite that file with the registry payload, even though every
+    # registry path resolves inside the repository. The duplicate
+    # identity check below only catches a second registry name for
+    # the same inode, not an outside alias. shard_byte_windows
+    # refuses hardlinked targets for the same reason.
+    if index_stat.st_nlink > 1:
+        raise ValueError("byte registry index is hardlinked")
     seen_identities = {(index_stat.st_dev, index_stat.st_ino)}
     for shard_rel in _shard_paths(index):
         path, shard, rows = _load_registry_file(
@@ -168,6 +177,9 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
         seen_identities.add(identity)
         hit = [row["id"] for row in rows if row["id"] in by_id]
         if hit:
+            if stat.st_nlink > 1:
+                raise ValueError(
+                    "byte registry shard is hardlinked: %s" % shard_rel)
             shard["windows"] = [by_id.get(row["id"], row) for row in rows]
             shards.append((path, shard))
             pending.difference_update(hit)
