@@ -48,28 +48,28 @@ def prepare(dst):
     q.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(HERE / "main.rs", src / "main.rs")
     shutil.copyfile(HERE / "fixtures.rs", q / "fixtures.rs")
-    users = before((OLD / "src/main.rs").read_text(), "#[inline(never)]\nfn exercise", "    let d = PerpDex")
-    (src / "map_users.rs").write_text(users.replace("fn main()", "fn map_users()") + "}\n")
+    users = before((OLD / "src/main.rs").read_text(encoding="utf-8"), "#[inline(never)]\nfn exercise", "    let d = PerpDex")
+    (src / "map_users.rs").write_text(users.replace("fn main()", "fn map_users()") + "}\n", encoding="utf-8")
 
     # RE-004-fees-perp-quote/build.sh assembles the same tracker and discount
     # functions. Keep the two separately called stake routines out of line.
     shutil.copyfile(FEES / "volume_fold.rs", q / "volume_fold.rs")
-    referral = (FEES / "referral_volume.rs").read_text()
-    (q / "referral_volume.rs").write_text(referral.replace("    fn entries(", "    pub(super) fn entries("))
-    stake = before((FEES / "stake_delta.rs").read_text(), "struct Activity", "#[cfg(test)]")
+    referral = (FEES / "referral_volume.rs").read_text(encoding="utf-8")
+    (q / "referral_volume.rs").write_text(referral.replace("    fn entries(", "    pub(super) fn entries("), encoding="utf-8")
+    stake = before((FEES / "stake_delta.rs").read_text(encoding="utf-8"), "struct Activity", "#[cfg(test)]")
     for name in ("0xfe", "0xff"):
         stake = stake.replace(f"== [{name}; 20]", f"== Address([{name}; 20])")
     discount = before(referral, "impl ReferralTracker {", "\n}") + "\n}\n"
     discount = discount.replace("impl ReferralTracker", "impl StakeTracker")
     discount = discount.replace("!user.referred", "user.referrer.is_none()")
     methods = (stake + discount).replace("    pub fn ", "    #[inline(never)]\n    pub fn ")
-    (q / "discounts.rs").write_text(methods)
-    quote = (QUOTE / "quote.rs").read_text()
+    (q / "discounts.rs").write_text(methods, encoding="utf-8")
+    quote = (QUOTE / "quote.rs").read_text(encoding="utf-8")
     flat = before(quote, "#[repr(C)]\npub struct Request", "#[repr(C)]\n#[derive(Debug, PartialEq)]\npub struct Credit")
     quote = quote.replace(flat, "use super::Request;\n\n")
     for field in ("multiplier", "reduced"):
         quote = quote.replace("req." + field, "req.pricing." + field)
-    (q / "mod.rs").write_text(quote.replace("#[cfg(test)]\nmod checks;", "pub(crate) mod fixtures;"))
+    (q / "mod.rs").write_text(quote.replace("#[cfg(test)]\nmod checks;", "pub(crate) mod fixtures;"), encoding="utf-8")
     return {str(f.relative_to(dst)): sha(f.read_bytes()) for f in
             [dst / "Cargo.toml", dst / "Cargo.lock", *sorted(src.rglob("*.rs"))]}
 
@@ -84,7 +84,7 @@ def build(dst):
     build_log = dst / "cargo.log"
     with build_log.open("wb") as log:
         subprocess.run(CMD, cwd=dst, env=env, stderr=log, check=True)
-    (dst / "inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
+    (dst / "inputs.json").write_text(json.dumps(inputs, indent=2) + "\n", encoding="utf-8")
     binary, body, edges = extract(dst)
     print(dst.name, len(body), sha(body), len(edges), "relocations", flush=True)
 
