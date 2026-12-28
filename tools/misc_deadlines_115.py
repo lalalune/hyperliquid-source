@@ -110,7 +110,8 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
 
 def in_range(x):
     """Model of 0x57c9f7e..0x57c9f8c: accept when (x - 0x2761) mod 2^64 >= 2^64 - 0x275c."""
-    x = _exact(x, "range value")
+    if type(x) is not int or not 0 <= x < (1 << 64):
+        raise ValueError("range value must be an exact qword")
     return ((x - 0x2761) % (1 << 64)) >= (1 << 64) - 0x275c
 
 
