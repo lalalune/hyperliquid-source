@@ -23,17 +23,32 @@ class TestElf64ShnXindex(unittest.TestCase):
         img = _build_elf64(e_shnum=0, e_shstrndx=1, sh0_size=2, sh0_link=0)
         secs = m.sections(img)
         self.assertIn(".shstrtab", secs)
+        # Exact header, and no sections beyond the null section:
+        # presence alone lets a wrong sh_offset/type or a phantom
+        # extra section (off-by-one count) pass every case here.
+        self.assertEqual(secs[".shstrtab"], (1, 3, 0, 0, 64, 11, 0, 0, 1, 0))
+        self.assertEqual(set(secs) - {""}, {".shstrtab"})
         self.assertEqual(secs[".shstrtab"][5], 11)
 
     def test_extended_e_shstrndx_shn_xindex_uses_sh0_link(self):
         img = _build_elf64(e_shnum=2, e_shstrndx=0xFFFF, sh0_size=0, sh0_link=1)
         secs = m.sections(img)
         self.assertIn(".shstrtab", secs)
+        # Exact header, and no sections beyond the null section:
+        # presence alone lets a wrong sh_offset/type or a phantom
+        # extra section (off-by-one count) pass every case here.
+        self.assertEqual(secs[".shstrtab"], (1, 3, 0, 0, 64, 11, 0, 0, 1, 0))
+        self.assertEqual(set(secs) - {""}, {".shstrtab"})
 
     def test_normal_elf64_headers_unchanged(self):
         img = _build_elf64(e_shnum=2, e_shstrndx=1)
         secs = m.sections(img)
         self.assertIn(".shstrtab", secs)
+        # Exact header, and no sections beyond the null section:
+        # presence alone lets a wrong sh_offset/type or a phantom
+        # extra section (off-by-one count) pass every case here.
+        self.assertEqual(secs[".shstrtab"], (1, 3, 0, 0, 64, 11, 0, 0, 1, 0))
+        self.assertEqual(set(secs) - {""}, {".shstrtab"})
 
 
 if __name__ == "__main__":
