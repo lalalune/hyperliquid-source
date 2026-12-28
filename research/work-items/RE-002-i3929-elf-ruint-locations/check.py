@@ -474,14 +474,14 @@ def shards():
     for name in sorted(groups):
         shard = groups[name]
         if write:
-            (root/name).write_text(json.dumps(kept(shard), separators=(",", ":"))+"\n")
+            (root/name).write_text(json.dumps(kept(shard), separators=(",", ":"))+"\n", encoding="utf-8")
         assert bp.load_registry(root, name) == kept(shard)
         if name not in index["shards"]:
             index["shards"].append(name)
         print(name, len(shard["data_windows"]))
     reg = root/"research/data-windows.json"
     if write:
-        reg.write_text(json.dumps(index, indent=2)+"\n")
+        reg.write_text(json.dumps(index, indent=2)+"\n", encoding="utf-8")
     assert index == json.loads(reg.read_bytes(), object_pairs_hook=bp.unique_object)
 
 
