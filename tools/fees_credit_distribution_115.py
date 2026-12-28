@@ -1529,8 +1529,8 @@ def run_subset(img, insns, vectors):
 # Reconstruction: the same behaviour as plain Python objects, written from the decoded instructions
 # ---------------------------------------------------------------------------------------------------------
 def bits_to_double(bits):
-    if type(bits) is not int:
-        raise ValueError('bits_to_double requires exact int bits')
+    if type(bits) is not int or not 0 <= bits <= U64:
+        raise ValueError('bits_to_double requires exact int bits within qword width')
     return struct.unpack('<d', struct.pack('<Q', bits))[0]
 
 
