@@ -87,6 +87,17 @@ Answers, all static and re-derived by analyze() below:
     structures and lack the flag/xchg companions; the
     four-instruction template is what discriminates.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -549,7 +560,7 @@ def check_pins(data):
                        len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected for va, expected in rows}
+        records[role] = strict_dict_comp(((hex(va)), (expected)) for va, expected in (rows))
     return records
 
 
@@ -566,8 +577,7 @@ def rela_entries(data):
 
 
 def relative_map(data):
-    return {off: add for off, rows in rela_entries(data).items()
-            for typ, sym, add in rows if typ == 8}
+    return strict_dict_comp(((off), (add)) for off, rows in (rela_entries(data).items()) for typ, sym, add in (rows) if (typ == 8))
 
 
 def dynsym_name(data, index):
@@ -694,7 +704,7 @@ def text_section(data):
 def fde_map(data):
     _, fdes, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fdes)
-    by_start = {f['start']: f for f in fdes}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fdes))
 
     def owner(va):
         import bisect
