@@ -150,9 +150,19 @@ class Singleton:
             raise TypeError("guard must be an exact bool")
         if type(self.builds) is not int or self.builds < 0:
             raise ValueError("builds must be an exact non-negative int")
-        if self.guard and (type(self.cached) is not dict
-                           or "first_slot" not in self.cached):
-            raise ValueError("guarded singleton must cache its record")
+        if self.guard:
+            # get() hands out the cached record itself, so a caller
+            # mutating it would poison every later get/apply with a
+            # link nobody built. Validate the exact built contents.
+            cached = self.cached
+            if type(cached) is not dict or set(cached) != {
+                    "first_slot", "second"} \
+                    or cached["first_slot"] != "record_a+0x10" \
+                    or type(cached["second"]) is not dict \
+                    or cached["second"] != {"table": 0x64CED00,
+                                            "packed": PACKED_SENTINEL,
+                                            "slot_10": 0x64CE930}:
+                raise ValueError("guarded singleton cache was mutated")
 
     def get(self, events):
         _validate_events(events)
