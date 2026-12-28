@@ -378,6 +378,51 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] == 0x7E and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x5B:
+        # AVX512F masked VCVTTPS2DQ, the masked
+        # register EVEX.128 form with writemask
+        # aaa=k1-k7, merging or zeroing
+        # (EVEX.128.F3.0F.W0 5B /r, pp=F3,
+        # m-mmmm=0F; P1 exactly 0x7E fixes W=0,
+        # EVEX.vvvv=1111b (reserved, no second
+        # source), EVEX.U=1 and pp=F3; P2 &
+        # 0x78 == 0x08 with aaa != 0 fixes z as
+        # encoded, L'L=00, EVEX.b=0, EVEX.V'=1):
+        # dest is the ModRM reg field, source
+        # the r/m field, an xmm register (mod=3
+        # only); writemask aaa and zeroing z
+        # are packed in cc as aaa << 8 | z << 11.
+        # Registers above xmm15 (EVEX R/R' or
+        # B/X extension) are rejected, as only
+        # xmm0-15 are modelled. Unmasked,
+        # memory/broadcast source, EVEX.256/512,
+        # EVEX.b register, pp=66 (vcvtps2dq),
+        # pp=none (vcvtdq2ps), opcode 5A/5C and
+        # xmm16-31 forms execute natively as
+        # separate variants; pp=F2, m-mmmm
+        # 00/0F38/0F3A, EVEX.W=1, EVEX.vvvv other
+        # than 1111b, EVEX.V'=0, EVEX.U=0,
+        # reserved EVEX bits, L'L=11, z without
+        # a mask, and a legacy prefix or REX
+        # before EVEX are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        mask_aaa = window[pos + 2] & 7
+        mask_z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or mod != 3:
+            raise EvidenceError("vcvttps2dq register at %#x" % va)
+        src = rm | evex_b | (evex_x << 1)
+        if src > 15:
+            raise EvidenceError("vcvttps2dq register at %#x" % va)
+        return finish("vcvttps2dq", ("x", dest), ("x", src), 16,
+                      cc=(mask_aaa << 8) | (mask_z << 11))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -791,6 +836,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1460,6 +1506,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvttps2dq":
+            # AVX512F masked VCVTTPS2DQ (EVEX.128
+            # .F3.0F.W0 5B /r, writemask aaa in
+            # cc >> 8 & 7, zeroing z in cc >> 11,
+            # register form): per packed f32
+            # lane, an active lane truncates the
+            # source single toward zero to a
+            # signed dword in dest. A NaN (quiet
+            # or signalling) or infinite source,
+            # a value at or above 2**31, or a
+            # value below -2**31 gives the
+            # signed indefinite result
+            # 0x80000000 (native-verified);
+            # -2**31 itself also gives
+            # 0x80000000, as the valid minimum.
+            # Writemask bit lane selects the
+            # lane: an inactive lane keeps the
+            # old dest lane under merging and is
+            # zeroed under zeroing, with no
+            # operation on that source lane
+            # (native-verified: inactive SNaN
+            # left unconverted, inactive 2**31
+            # lane kept as-is merging); mask
+            # bits above lane 3 are ignored. No
+            # flags are affected. Source and old
+            # dest are read before dest is
+            # written, so dest may alias src.
+            _src = self.xmm[row.b[1]]
+            _old = self.xmm[row.a[1]]
+            _mask = self.k[(row.cc >> 8) & 7]
+            _out = 0
+            for _i in range(4):
+                if not _mask >> _i & 1:
+                    if not row.cc >> 11:
+                        _out |= ((_old >> (32 * _i))
+                                 & 0xFFFFFFFF) << (32 * _i)
+                    continue
+                _f = struct.unpack("<f", struct.pack("<I", (_src >> (32 * _i)) & 0xFFFFFFFF))[0]
+                _r = 0x80000000 if _f != _f or _f in (float("inf"), float("-inf")) or _f >= float(1 << 31) or _f < float(-(1 << 31)) else int(_f) & 0xFFFFFFFF
+                _out |= _r << (32 * _i)
+            self.xmm[row.a[1]] = _out
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
