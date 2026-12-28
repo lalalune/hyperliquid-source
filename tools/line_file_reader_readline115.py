@@ -163,6 +163,26 @@ import random
 import sys
 import tempfile
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
@@ -442,7 +462,7 @@ def make_reader(inputs):
         msg = inputs.get("fail_message", "read failed")
         script["fail_status"] = (IOStatus.io_error(msg) if msg
                                  else IOStatus(CODE_IO_ERROR))
-    seq = FakeSequentialFile(bytes.fromhex(inputs["file"]), script=script)
+    seq = FakeSequentialFile(_fromhex_strict(inputs["file"]), script=script)
     return LineFileReader(seq)
 
 
@@ -451,7 +471,7 @@ def run_case(inputs):
     reusing one out holder exactly as Parse does. Returns the
     expected-output dict."""
     reader = make_reader(inputs)
-    out = OutStr(bytes.fromhex(inputs.get("initial_out", "")))
+    out = OutStr(_fromhex_strict(inputs.get("initial_out", "")))
     calls = []
     cap = inputs.get("max_calls", 1000)
     for _ in range(cap):
