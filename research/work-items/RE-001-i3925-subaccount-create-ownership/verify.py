@@ -361,8 +361,8 @@ def main():
     table, rows = traces(image)
     controls(image, rows[3])
     if args.write:
-        FIXTURE.write_text(table)
-    check(FIXTURE.read_text() == table, "target vector drift")
+        FIXTURE.write_text(table, encoding="utf-8")
+    check(FIXTURE.read_text(encoding="utf-8") == table, "target vector drift")
     print("fixture SHA-256", hashlib.sha256(table.encode()).hexdigest())
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     cmd = ["cargo", "+1.95.0", "test", "--offline", "--locked", "--release",
