@@ -57,6 +57,17 @@ Usage: python3 tools/node115_lu_record_reset.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -93,8 +104,7 @@ INTERNAL_CALLS = {0x63bf81e: 0x63bfbf0, 0x63bf829: 0x63bfbf0}
 EXHIBIT_CALLS = dict(INTERNAL_CALLS)
 EXHIBIT_JUMPS = {}
 EXCERPTS = [('wk_entry', 0x63bf7f0, 0x63bf80c, 8), ('wk_zero', 0x63bf80c, 0x63bf81b, 4), ('wk_copy', 0x63bf81b, 0x63bf82e, 5), ('wk_tail', 0x63bf82e, 0x63bf83d, 5)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63bf7f0, 'f30f1efa'), (0x63bf7ee, 'cccc'), (0x63bf83d, 'cccccc'), (0x63bf840, 'f30f1efa'), (0x63bf83c, 'c3'), (0x63bf7f0, 'f30f1efa55660fefc0488d2d30f07dfa'), (0x63bfbf0, 'f30f1efa488b06488907c3')]
 KEY_CALLS = [(0x63bf81e, 232, 0x63bfbf0, 'copy call record+8'), (0x63bf829, 232, 0x63bfbf0, 'copy call record+0')]
 CENSUS = {FDE_START: (list(EXPECTED_E8), [])}
@@ -740,7 +750,7 @@ def _validate_tables():
     if spans[0][0] != FDE_START or spans[-1][1] != FDE_END or any(
             a1 != b0 for (_a0,a1),(b0,_b1) in zip(spans, spans[1:])):
         raise ValueError("exhibits do not tile the whole FDE gaplessly")
-    if EXHIBITS != {name:(start,stop,stop-start,strict) for name,start,stop,strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start,stop,stop-start,strict))) for name,start,stop,strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 7 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
