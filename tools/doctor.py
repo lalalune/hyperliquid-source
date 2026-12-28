@@ -257,7 +257,9 @@ def report():
                               [rustup, 'run', version, 'rustc', '--version'],
                               env={'RUSTUP_AUTO_INSTALL': '0'}))
     ghidra = locate_ghidra()
-    return {'analysis_ready': all(t['available'] for t in required) and sys.version_info >= (3, 10),
+    # setup.sh refuses Python < 3.11 (its pinned numpy needs 3.11+), so a
+    # 3.10 host is not ready however many tools answer.
+    return {'analysis_ready': all(t['available'] for t in required) and sys.version_info >= (3, 11),
             'exact_rebuild_ready': False,
             'missing_rebuild_evidence': ['Recovered Cargo manifests and dependency locks', 'Target Linux build flags and exact LLVM/fork provenance', 'Accepted reconstructed implementation and comparison harness'],
             'required_tools': required, 'optional_tools': optional,
