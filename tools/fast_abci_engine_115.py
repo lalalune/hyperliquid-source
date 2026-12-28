@@ -32,6 +32,26 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -230,7 +250,7 @@ FUNCTIONS = {DRIVER: 0x5a07eb6, STEP: 0x5a08f7c, TAG0_FN: 0x548660e}
 def bind(data):
     _exact_bytes(data)
     for va, expect in FIXED.items():
-        if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+        if read_va(data, va, len(expect) // 2) != _fromhex_strict(expect):
             raise ValueError(f'instruction at {va:#x} changed')
     for va, prefix, length, target in REFERENCES:
         if rip_target(data, va, prefix, length) != target:
@@ -238,11 +258,11 @@ def bind(data):
     for va, text in (FREEZE, PERIODIC, ASSERTION, EXCHANGE_SOURCE):
         if read_va(data, va, len(text)) != text:
             raise ValueError(f'string at {va:#x} changed')
-    if struct.unpack('<d', bytes.fromhex(FIXED[0x51d0874])[2:])[0] != FIFTEEN:
+    if struct.unpack('<d', _fromhex_strict(FIXED[0x51d0874])[2:])[0] != FIFTEEN:
         raise ValueError('15.0 constant changed')
-    if struct.unpack('<Q', bytes.fromhex(FIXED[0x5486523])[2:])[0] != SAMPLER_NONE:
+    if struct.unpack('<Q', _fromhex_strict(FIXED[0x5486523])[2:])[0] != SAMPLER_NONE:
         raise ValueError('sampler None niche changed')
-    if struct.unpack('<Q', bytes.fromhex(FIXED[0x51cfde6])[2:])[0] + 1 != SAMPLER_NONE:
+    if struct.unpack('<Q', _fromhex_strict(FIXED[0x51cfde6])[2:])[0] + 1 != SAMPLER_NONE:
         raise ValueError('setter None niche changed')
 
     rel = relative_relocations(data)
