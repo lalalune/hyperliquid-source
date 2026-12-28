@@ -36,7 +36,7 @@ def build(cfg):
     with tempfile.TemporaryDirectory() as tmp:
         keep = Path(tmp) / "keep"
         keep.mkdir()
-        (keep / "linker").write_text(KEEP)
+        (keep / "linker").write_text(KEEP, encoding="utf-8")
         (keep / "linker").chmod(0o755)
         flags = [f"-Clinker={keep}/linker", "-Csymbol-mangling-version=v0", "-Awarnings",
                  f"--remap-path-prefix={v.ROOT}=/w", *(x for c in cfg for x in ("--cfg", c))]
