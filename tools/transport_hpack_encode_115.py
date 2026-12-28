@@ -1701,6 +1701,8 @@ def read_table(image):
 
 
 def huffman_ref(table, data):
+    if type(data) is not bytes:
+        raise ValueError('huffman_ref data must be exact bytes')
     accumulator = count = 0
     out = bytearray()
     for byte in data:
