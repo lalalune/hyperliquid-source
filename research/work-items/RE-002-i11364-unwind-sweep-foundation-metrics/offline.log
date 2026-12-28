@@ -1,0 +1,67 @@
+RE-001 #3906 / RE-002 #11364. Offline Linux x86-64 node #115 comparison.
+Selected output. Dependency warnings and temporary paths omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7 pyelftools 0.33
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-metrics/build.sh
+    Finished `release` profile [optimized] target(s) in 2.42s
+    Finished `release` profile [optimized] target(s) in 36.33s
+running 1 test
+test tests::frame_boundaries ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Recompiled objects and linked probe
+0x14c3370 373 bytes, unwind equal, 11 fields
+0x14c34f0 373 bytes, unwind equal, 11 fields
+0x14c3670 373 bytes, unwind equal, 11 fields
+0x14c37f0 171 bytes, unwind equal, 8 fields
+0x14c3ac0 103 bytes, unwind equal, 8 fields
+0x14c4d00 209 bytes, unwind equal, 5 fields
+0x14cab60 233 bytes, unwind equal, 4 fields
+0x14cac50 142 bytes, unwind equal, 3 fields
+0x1500960 23 bytes, unwind equal, 1 fields
+9 functions, 2000 placed bytes, 62 operands. 3 new Foundation unwind verdicts.
+Control append 387 vs 171. Mismatched callee lengths {'0x14c3950': [498, 354], '0x1533d60': [693, 277], '0x1533e80': [325, 346], '0x1545eb0': [275, 326], '0x1548f40': [711, 883], '0x15492c0': [409, 516], '0x154ce40': [236, 416], '0x6355830': [170, 194], '0x63577f0': [5914, 12182], '0x635a790': [7, 11], '0x635a7a0': [4813, 7975], '0x635de30': [154, 165]}
+python3 -B -m unittest -v tests/test_foundation_metric_frames_115.py
+test_cannot_reassign_shared_append (tests.test_foundation_metric_frames_115.MetricFrames.test_cannot_reassign_shared_append) ... ok
+test_cold_write_and_gate_are_distinct (tests.test_foundation_metric_frames_115.MetricFrames.test_cold_write_and_gate_are_distinct) ... ok
+test_corrupt_cfa_even_with_updated_digest (tests.test_foundation_metric_frames_115.MetricFrames.test_corrupt_cfa_even_with_updated_digest) ... ok
+test_exact_and_control (tests.test_foundation_metric_frames_115.MetricFrames.test_exact_and_control) ... ok
+test_false_panic_location_match (tests.test_foundation_metric_frames_115.MetricFrames.test_false_panic_location_match) ... ok
+test_helper_gap_cannot_be_silently_removed (tests.test_foundation_metric_frames_115.MetricFrames.test_helper_gap_cannot_be_silently_removed) ... ok
+test_identical_unplaced_code_does_not_allow_serializer_swap (tests.test_foundation_metric_frames_115.MetricFrames.test_identical_unplaced_code_does_not_allow_serializer_swap) ... ok
+test_inline_control (tests.test_foundation_metric_frames_115.MetricFrames.test_inline_control) ... ok
+test_local_append_reference (tests.test_foundation_metric_frames_115.MetricFrames.test_local_append_reference) ... ok
+test_newline (tests.test_foundation_metric_frames_115.MetricFrames.test_newline) ... ok
+test_record_indirection (tests.test_foundation_metric_frames_115.MetricFrames.test_record_indirection) ... ok
+test_wrong_digest (tests.test_foundation_metric_frames_115.MetricFrames.test_wrong_digest) ... ok
+CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 test -j3 --manifest-path src/node115-base/Cargo.toml --target-dir work/f28g/linked --locked --offline --release --test record_capacity --test record_writer --test liner_rotation
+    Finished `release` profile [optimized] target(s) in 6.39s
+running 4 tests
+test resolves_the_registered_stream_before_the_date_and_hour ... ok
+test covers_all_seconds_in_the_observed_hour_helper_domain ... ok
+test lazily_opens_reuses_and_retries_after_an_open_error ... ok
+test archives_ordered_and_late_observations_in_the_expected_files ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test equal_remaining_space_and_equal_capacity ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test prepare_append_and_strict_flush ... ok
+test rejected_period_never_opens_the_destination ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B -m unittest -v tests/test_foundation_{absorb_frames,critical_count,report_frames,reader_frames,padding_frames,alert_frames,map_unwind,slot_collect,binary_inventory,rmp_key_flow,map_reader_operands,map_visitors,parallel_frames,range_frames,insert_frames,vote_frames,vote_upload_placement,json_map_frames,margin_frames,critical_locks,crit_msg_lazy_init,crit_msg_trackers,critical_builder,i3906_dec24_crit_msg_payload,lazy_tables,lazy_thinlto,lock_shared_drop}_115.py tests/test_l1map_absorb_115.py tests/test_abci_history_split_off_115.py tests/test_l1map_address_inserts_115.py tests/test_vote_map_from_unique_115.py tests/test_node115_alt_vote_{maps,ordering}.py tests/test_node115_p06_l1map_readers_prealloc.py tests/test_critical_rules_reload_115.py tests/test_foundation_metric_frames_115.py tests/test_node_runtime_json_line_writer_115.py tests/test_node115_alt_line_writer_placements.py tests/test_line_writer_consumer_115.py tests/test_line_writer_owners_115.py
+----------------------------------------------------------------------
+Ran 254 tests in 96.692s
+
+OK
+controls rejected: 7 not applicable: 2
+controls rejected: 14 not applicable: 4
+spawner_callers=2 poll_writer_reads=2
+daily=32 static=11 hourly=27

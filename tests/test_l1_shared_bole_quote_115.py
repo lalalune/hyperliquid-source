@@ -60,3 +60,9 @@ class BoleQuote(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         script = root / "research/work-items/RE-001-i3914-bole-quote-115/dual.py"
         subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)
+
+    def test_portfolio_limits(self):
+        root = Path(__file__).resolve().parents[1]
+        packet = root / "research/work-items/RE-001-i3914-bole-quote-115"
+        output = subprocess.check_output([sys.executable, "-B", str(packet / "portfolio.py")], cwd=root)
+        self.assertEqual(output, (packet / "portfolio.log").read_bytes())

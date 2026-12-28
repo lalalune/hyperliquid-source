@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17891 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17897 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
-| Target .text bytes compared | 79,023,376/83,719,936 | 94.39015% |
-| Target .text bytes raw-equal | 77,965,850/83,719,936 | 93.12698% |
-| Target .text bytes relocation-qualified | 78,984,297/83,719,936 | 94.34348% |
-| Non-.text file-backed bytes compared | 20,472,221/22,176,096 | 92.31661% |
-| Non-.text file-backed bytes raw-equal | 20,472,221/22,176,096 | 92.31661% |
-| Whole-ELF bytes compared | 99,495,597/105,896,032 | 93.95593% |
-| Whole-ELF bytes raw-equal | 98,438,071/105,896,032 | 92.95728% |
+| Target .text bytes compared | 79,023,847/83,719,936 | 94.39072% |
+| Target .text bytes raw-equal | 77,966,292/83,719,936 | 93.12751% |
+| Target .text bytes relocation-qualified | 78,984,768/83,719,936 | 94.34404% |
+| Non-.text file-backed bytes compared | 20,472,285/22,176,096 | 92.31690% |
+| Non-.text file-backed bytes raw-equal | 20,472,285/22,176,096 | 92.31690% |
+| Whole-ELF bytes compared | 99,496,132/105,896,032 | 93.95643% |
+| Whole-ELF bytes raw-equal | 98,438,577/105,896,032 | 92.95776% |
 | First-party .text bytes compared | 30,738,867/83,719,936 | 36.71630% |
-| Indexed unwind starts with a comparison window at the same address | 134,502/135,313 | 99.40065% |
+| Indexed unwind starts with a comparison window at the same address | 134,503/135,313 | 99.40139% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,789/17,891 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,795/17,897 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,943,387/7,945,556 (99.97%) | 21,209/21,283 (99.65%) | 21,282/21,283 (100.00%) |
 | node115 | rust-std | 535,329/535,329 (100.00%) | 1,263/1,263 (100.00%) | 1,263/1,263 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,112,367/25,149,018 (95.88%) | 37,367/60,902 (61.36%) | 60,894/60,902 (99.99%) |
+| node115 | vendored-crates | 24,112,809/25,149,489 (95.88%) | 37,367/60,903 (61.35%) | 60,895/60,903 (99.99%) |
 
 ### Unmatched candidates with different extents
 
@@ -125,11 +125,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 79,023,376/83,719,936 bytes (94.39015%). Raw-equal positions: 77,965,850/83,719,936 (93.12698%). Whole ELF reproduced: no.
+Compared .text: 79,023,847/83,719,936 bytes (94.39072%). Raw-equal positions: 77,966,292/83,719,936 (93.12751%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 20,472,221/22,176,096 bytes (92.31661%). Raw-equal positions: 20,472,221/22,176,096 (92.31661%).
+Compared non-.text file-backed data: 20,472,285/22,176,096 bytes (92.31690%). Raw-equal positions: 20,472,285/22,176,096 (92.31690%).
 
-Of 135,313 node #115 unwind-index entries, 134,502 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,503 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -80329,6 +80329,7 @@ Of 135,313 node #115 unwind-index entries, 134,502 start at the address of a com
 | [matchit 0.7.3 Clone for Node<axum RouteId> (route tree node clone: value, prefix, wild child, node type, indices, children, param remapping, priority) (0x2323e60)](../research/work-items/RE-002-node115-matchit-node-clone/README.md) | `0x2323e60..0x23242d6` | published-crate rebuild | 1,054/1,142 (92.29%) |
 | [<hashbrown::map::HashMap<K, V, S, A> as core::iter::traits::collect::Extend<(K, V)>>::extend](../research/work-items/RE-002-node115-hyper-axum-company/census.json) | `0x296d920..0x296dd02` | Rust 1.95.0 | 936/994 (94.16%) |
 | [hashbrown::raw::RawTable<T, A>::reserve_rehash](../research/work-items/RE-002-node115-hyper-axum-company/census.json) | `0x4ef9650..0x4ef9b70` | Rust 1.95.0 | 1,272/1,312 (96.95%) |
+| [serde_core borrowed pair serializer for a 32-byte key and vote ValueState](../research/work-items/RE-001-i3914-tracker-pairs-115/records.json) | `0x41c25b0..0x41c2787` | Rust 1.95.0 ThinLTO serde_core 1.0.229 with rmp-serde 1.3.0 | 442/471 (93.84%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17h3e7a7d412b1e9020E](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bfb40..0x41bfd83` | Rust Serde and sysroot peer references | 575/579 (99.31%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17hd577a1b6c3b87f40E](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bfd90..0x41bff4e` | Rust Serde and sysroot peer references | 441/446 (98.88%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17hbf100a3ff0157f1aE](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bff50..0x41c0088` | Rust Serde and sysroot peer references | 308/312 (98.72%) |
@@ -134662,7 +134663,7 @@ Of 135,313 node #115 unwind-index entries, 134,502 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (218,534 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (218,536 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
@@ -134670,7 +134671,7 @@ Per-window records (218,534 windows) are indexed in [data-coverage.json](../rese
 | `.rodata` | 40,356 | 7,662,607/7,662,607 (100.00%) | 0 |
 | `.gcc_except_table` | 39,720 | 2,480,200/2,480,200 (100.00%) | 0 |
 | `.eh_frame_hdr` | 51,207 | 1,071,940/1,071,940 (100.00%) | 0 |
-| `.data.rel.ro` | 25,505 | 898,080/898,080 (100.00%) | 373,344 |
+| `.data.rel.ro` | 25,507 | 898,144/898,144 (100.00%) | 373,376 |
 | `.rela.dyn` | 6,275 | 591,720/591,720 (100.00%) | 0 |
 | `.data` | 658 | 63,572/63,572 (100.00%) | 5,320 |
 | `.dynstr` | 1 | 12,533/12,533 (100.00%) | 0 |

@@ -9,6 +9,24 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
+## Vote price map validator at 0x46c73f0 for #3912
+
+The [writer and executor paths](../RE-010-i3912-vote-oracle-maps-115/)
+connect iii and ppp to a single owned payload validator. The three
+executors pass the map at vote +8 by value and the main clearinghouse
+as lookup context. It checks the action count and text lengths, consumes
+the names and optional price strings and returns an index-to-optional-price
+map. The only perp_meta.rs Location is on an index panic inside that
+conversion. The [separate merge](../RE-010-node115-vote-asset-limit-changes/)
+receives the destination map only after a successful return.
+
+Classify the input conversion under action-wire with probable confidence
+on the same basis as ww and xx. This is an inference about the action
+boundary, with no native symbol or registry move. The [replay](offline.log)
+counts 5,911 functions covering 9,173,760 bytes. The 5,903 placed matches
+are unchanged. The [eight missing bodies](to-match.tsv) total 141,502
+bytes. Of 315 undecided functions, 64 lack a window. No gate changes.
+
 ## FundingTracker receiver reached by vote n for #3912
 
 The [vote replay](../RE-010-i3912-global-hl-only-perps-115/) identifies
