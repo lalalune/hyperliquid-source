@@ -164,18 +164,20 @@ class FragmentList:
         self.seqs = list(seqs)
         self.index = None
         self.index_count = 0
+        self._index_seqs = None
 
     def ensure_index(self):
         """Once-initializer 0x5f2eb90: build the deduped sorted seqnum
         set (an _Rb_tree keyed by seqnum, nodes 0x28 bytes, key +0x20)
         from the seq array. Idempotent: pthread_once guards it."""
         _require_fields('_qword')
-        if self.index is None:
-            if type(self.seqs) is not list:
-                raise ValueError("seqs must be an exact list")
+        if type(self.seqs) is not list:
+            raise ValueError("seqs must be an exact list")
+        if self.index is None or self._index_seqs != list(self.seqs):
             self.index = sorted(set(_qword(seq, "seqnum")
                                     for seq in self.seqs))
             self.index_count = len(self.index)
+            self._index_seqs = list(self.seqs)
         return self.index
 
 
