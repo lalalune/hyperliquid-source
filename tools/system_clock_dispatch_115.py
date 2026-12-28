@@ -256,9 +256,14 @@ def pattern_matches(pattern, elements, name):
     """
     pattern = _text(pattern, "pattern")
     name = _text(name, "name")
-    elements = [(_text(elem, "pattern element"),
-                 _exact(mode, "element mode", 0xFFFFFFFF))
-                for elem, mode in elements]
+    if type(elements) not in (list, tuple):
+        raise ValueError("pattern elements must be an exact list/tuple")
+    checked = []
+    for elem, mode in elements:
+        if type(mode) is not int or not 0 <= mode <= 4:
+            raise ValueError("element mode must be exactly 0..4")
+        checked.append((_text(elem, "pattern element"), mode))
+    elements = checked
     return PatternEntry(
         pattern,
         sub_patterns=[(mode, text) for text, mode in elements],
