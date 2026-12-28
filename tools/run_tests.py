@@ -100,6 +100,24 @@ def test_files(start):
 
 def _main_guard(test):
     """True/False when `test` is the __main__ guard (or its negation)."""
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        inner = _main_guard(test.operand)
+        return None if inner is None else not inner
+    if isinstance(test, ast.BoolOp):
+        guards = [_main_guard(value) for value in test.values]
+        # `__name__ == '__main__' and <anything>`: the body can only run
+        # as __main__, and the else branch can run on import. Dually,
+        # `__name__ != '__main__' or <anything>` keeps its else branch
+        # for __main__ only. Without this both spellings classified as
+        # ordinary import-time code, so a script suite under them routed
+        # to unittest discovery, which finds no tests and passes unrun.
+        if isinstance(test.op, ast.And) and True in guards:
+            return True
+        if isinstance(test.op, ast.Or) and False in guards:
+            return False
+        if all(guard is not None for guard in guards) and len(set(guards)) == 1:
+            return guards[0]
+        return None
     if not (isinstance(test, ast.Compare) and len(test.ops) == 1):
         return None
     left, op, right = test.left, test.ops[0], test.comparators[0]
