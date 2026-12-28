@@ -7,6 +7,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -626,7 +646,7 @@ def tsv(path, headings, rows):
 
 
 def within_pinned(site, length):
-    return any(start <= site and site + length <= start + len(bytes.fromhex(raw))
+    return any(start <= site and site + length <= start + len(_fromhex_strict(raw))
                for _, start, raw in PINNED_WINDOWS)
 
 
@@ -680,7 +700,7 @@ def generate(data, out):
     extents = selected_extents(image)
     window_rows = []
     for name, va, encoded in PINNED_WINDOWS:
-        expected = bytes.fromhex(encoded)
+        expected = _fromhex_strict(encoded)
         verify_pin(image, va, expected)
         fde = owner_for(extents, va, len(expected))
         _, offset = image.resolve(va, len(expected), 4)
