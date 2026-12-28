@@ -416,7 +416,10 @@ def parse_decimal(text):
     if negative:
         value = (-value) & MASK64
     if i < len(text):
-        shift = SUFFIX_SHIFTS.get(text[i])
+        # Pin the suffix shifts as a literal table: a mutated
+        # SUFFIX_SHIFTS module dict must not rescale the value.
+        shift = {"K": 10, "k": 10, "M": 20, "m": 20,
+                 "G": 30, "g": 30, "T": 40, "t": 40}.get(text[i])
         if shift is not None:
             value = (value << shift) & MASK64
     return value
