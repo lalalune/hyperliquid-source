@@ -102,7 +102,10 @@ def refresh(outer, aggregate):
     _exact_dict(outer["inner"], "inner", ("list",))
     if not callable(aggregate):
         raise ValueError("aggregate must be callable")
-    value = aggregate(outer["inner"])
+    inner_before = outer["inner"]
+    value = aggregate(inner_before)
+    if outer["inner"] is not inner_before:
+        raise ValueError("aggregate swapped the inner during refresh")
     if isinstance(value, int):
         if type(value) is not int:
             raise ValueError("aggregate result must be an exact integer")
