@@ -121,7 +121,7 @@ def link(args, tmp, externals, code_va, switch_va, random_va):
                      f".random {random_va:#x} : {{ *(.data.BZ2_rNums) }}",
                      "/DISCARD/ : { *(*) }", "}"))
     script = tmp / "decoder.ld"
-    script.write_text("\n".join(commands) + "\n")
+    script.write_text("\n".join(commands) + "\n", encoding="utf-8")
     out = tmp / "linked.elf"
     subprocess.run([args.ld, "-pie", "-T", script, "-o", out,
                     tmp / "decoder.globals.o", tmp / "randtable.o"], check=True)
@@ -181,7 +181,7 @@ def build(args, tmp):
             alternate = next(v for v in choices if v != dest)
     require(len(constants) == 22, "expected 22 vector constants")
     names = tmp / "names"
-    names.write_text("\n".join(constants) + "\n")
+    names.write_text("\n".join(constants) + "\n", encoding="utf-8")
     promoted = tmp / "decoder.globals.o"
     subprocess.run([args.objcopy, "--globalize-symbols=" + str(names), tmp / "decompress.o", promoted], check=True)
     require(section(promoted.read_bytes(), CODE)[1] == raw, "symbol promotion changed source code")
