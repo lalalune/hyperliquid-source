@@ -68,11 +68,12 @@ def decode(body):
 
 def model(a, b):
     """Unsigned arithmetic, disjoint valid input/output buffers assumed."""
-    if type(a) is not int or type(b) is not int:
+    if type(a) is not int or type(b) is not int or not (
+            0 <= a < (1 << 256) and 0 <= b < (1 << 256)):
         raise ValueError('expected unsigned 256-bit inputs')
-    # Four qword limbs per operand: bits above 256 never participate.
-    a &= (1 << 256) - 1
-    b &= (1 << 256) - 1
+    # Four qword limbs per operand: a negative or wider operand is out of
+    # domain; masking it would wrap -1 onto 2**256-1 (fabricating a
+    # carry-out) and drop bit 256 of an over-wide operand.
     total = a + b
     return total & ((1 << 256) - 1), total >> 256
 
