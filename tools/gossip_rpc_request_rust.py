@@ -2,6 +2,38 @@
 """Build real Rust composition and compare frozen Node115 prefix-state cases."""
 import argparse, hashlib, importlib.util, json, os, subprocess, sys
 from pathlib import Path
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 C=ROOT/'src/node115-gossip-rpc-request'
 D=ROOT/'research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a'
@@ -36,7 +68,7 @@ def main():
   if ok and q.returncode: raise RuntimeError(name+': '+q.stderr.decode(errors='replace'))
   return q
  target=a.binary.read_bytes();frozen=oracle.validate(a.binary)
- rows=[line.split('\t') for line in (C/'cases.tsv').read_text().splitlines()]
+ rows=[line.split('\t') for line in _splitlines_strict((C/'cases.tsv').read_text())]
  inputs=(''.join('\t'.join(r[:4])+'\n' for r in rows)).encode()
  expected=(''.join(r[4]+'\n' for r in rows)).encode()
  # Validate the binary, frozen cases and compiler before creating
@@ -64,7 +96,7 @@ def main():
   run([a.rustc,C/'probe.rs',*flags,*link,*ext,'--extern','node115_gossip_rpc_request='+str(lib),'-o',exe],f'probe-build-opt{opt}')
   output=run([exe],f'probe-opt{opt}',inputs).stdout
   if output!=expected:
-   actual=output.decode().splitlines();wanted=expected.decode().splitlines()
+   actual=_splitlines_strict(output.decode());wanted=_splitlines_strict(expected.decode())
    mismatch=[{'row':i,'input':rows[i][:4],'expected':e,'actual':v} for i,(e,v) in enumerate(zip(wanted,actual)) if e!=v]
    (a.output/'mismatches.json').write_bytes((json.dumps(mismatch[:20],indent=2)+'\n').encode())
    raise AssertionError('frozen corpus mismatch')
@@ -85,7 +117,7 @@ def main():
   run([a.rustc,f,'--crate-name','node115_gossip_rpc_request','--crate-type=rlib',*common,*ext,'-o',lib],'mutant-lib-'+label)
   exe=a.output/(label+'.exe')
   run([a.rustc,C/'probe.rs',*common,*link,*ext,'--extern','node115_gossip_rpc_request='+str(lib),'-o',exe],'mutant-probe-'+label)
-  actual=run([exe],'mutant-run-'+label,inputs).stdout.decode().splitlines();wanted=expected.decode().splitlines()
+  actual=_splitlines_strict(run([exe],'mutant-run-'+label,inputs).stdout.decode());wanted=_splitlines_strict(expected.decode())
   differences=[i for i,(x,y) in enumerate(zip(actual,wanted)) if x!=y]
   assert differences,label+' not killed'
   i=differences[0];mutants.append({'mutation':label,'differingRows':len(differences),'firstInput':rows[i][:4],'expected':wanted[i],'mutated':actual[i]})
