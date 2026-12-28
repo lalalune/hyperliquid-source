@@ -10,7 +10,7 @@ base = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(base.parent/"RE-007-node115-margin-folds/fold-unwind"))
 from check import Image, compare, decode, require, v
 
-pair = json.loads((base/"single-build/result.json").read_text())
+pair = json.loads((base/"single-build/result.json").read_text(encoding="utf-8"))
 
 
 def checked(raw, target, fields):
