@@ -34,6 +34,19 @@ def _is_null_qword(value):
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
+def _field(mapping, name):
+    # Only an exact str key spells the documented field: a
+    # str-subclass key hash-equals base/alt/selector/byte_68/count,
+    # so mapping[name] read (and the count store wrote) a slot
+    # nobody stored under that name, as the sibling
+    # record_copy_4fce0_115 model already refuses. A missing exact
+    # field keeps KeyError; extra fields stay unread.
+    for key in mapping:
+        if type(key) is str and key == name:
+            return mapping[key]
+    raise KeyError(name)
+
+
 def _exact_dict(value, name):
     # The source, selector and control are the plain dicts of
     # the documented shapes: a dict subclass can spell the
@@ -84,14 +97,14 @@ def _count(value):
 
 def _copy(source):
     _exact_dict(source, "source")
-    selector = source["selector"]
+    selector = _field(source, "selector")
     if not _is_null_qword(selector):
         _exact_dict(selector, "selector")
-    if not _is_null_qword(selector) and _byte(selector["byte_68"]) != 0:
-        dest = _check_record("alt", source["alt"])
+    if not _is_null_qword(selector) and _byte(_field(selector, "byte_68")) != 0:
+        dest = _check_record("alt", _field(source, "alt"))
         kind = "alt"
     else:
-        dest = _check_record("base", source["base"])
+        dest = _check_record("base", _field(source, "base"))
         kind = "base"
     return dest, [("copy", kind)]
 
@@ -109,7 +122,7 @@ def _increment(ops, control, flag_nonzero):
     # store: a refused spelling leaves the control untouched.
     _exact_dict(control, "control")
     plain = _flag(flag_nonzero)
-    count = (_count(control["count"]) + 1) & UINT32_MAX
+    count = (_count(_field(control, "count")) + 1) & UINT32_MAX
     control["count"] = count
     ops.append(("add" if plain else "lock_add", control, count))
 
