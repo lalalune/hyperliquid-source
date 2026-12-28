@@ -88,7 +88,7 @@ def extract(image, key, folder):
 
 def stored():
     data, at = (HERE / 'bodies.bin').read_bytes(), 0
-    for case in json.loads((HERE / 'cases.json').read_text()):
+    for case in json.loads((HERE / 'cases.json').read_text(encoding="utf-8")):
         size = case['end'] - case['start']
         yield case, data[at:at + size]
         at += size
@@ -99,7 +99,7 @@ def main():
     require(sha256(image.data).hexdigest() == SHA, 'target digest')
     built = [extract(image, *a.split('=', 1)) for a in sys.argv[1:] if '=' in a]
     if '--write' in sys.argv:
-        (HERE / 'cases.json').write_text(json.dumps([c for c, _ in built], indent=1) + '\n')
+        (HERE / 'cases.json').write_text(json.dumps([c for c, _ in built], indent=1) + '\n', encoding="utf-8")
         (HERE / 'bodies.bin').write_bytes(b''.join(b for _, b in built))
     cases = list(stored())
     for c, b in built:
@@ -108,8 +108,8 @@ def main():
     results = [judge(image, c, b) for c, b in cases]
     text = json.dumps(results, indent=1) + '\n'
     if '--write' in sys.argv:
-        (HERE / 'results.json').write_text(text)
-    require((HERE / 'results.json').read_text() == text, 'results.json')
+        (HERE / 'results.json').write_text(text, encoding="utf-8")
+    require((HERE / 'results.json').read_text(encoding="utf-8") == text, 'results.json')
     for r in results:
         require(r['differing'] > 0, 'an open body is equal now: make it a match')
         print(f"{r['start']}: {r['bytes']} bytes, same size; NOT a match: {r['differing']} bytes outside {r['fields']} relocation fields differ (+{r['first']} to "
