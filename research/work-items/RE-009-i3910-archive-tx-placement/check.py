@@ -149,7 +149,7 @@ def compare(meta, windows):
     require(transfer[0] == 0xe8 and caller+5+word(transfer, 1) == START, 'tx hash caller')
     dynamic, stub = addresses(data, secs)
     reader = windows[READER]
-    model = json.loads((ROOT / reader['evidence']).read_text())['models'][reader['relocations']['pointer'][1]]
+    model = json.loads((ROOT / reader['evidence']).read_text(encoding="utf-8"))['models'][reader['relocations']['pointer'][1]]
     require('EvmTxLookup' in model['role'] and 'any_inner' in model['role'], 'visitor type')
     w = windows['node115-fp-storage-errors-26985d0']
     sibling = read(w['start'], w['end'] - w['start'])
@@ -196,7 +196,7 @@ def compare(meta, windows):
 
 
 def register(w, placed):
-    pins = json.loads((ROOT/'research/byte-windows.json').read_text())['evidence_sha256']
+    pins = json.loads((ROOT/'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
     paths = {}
     for name in ('placed.bin', 'comparison.json', 'object.json'):
         path = HERE / name
@@ -230,7 +230,7 @@ if __name__ == '__main__':
     if args.generate:
         require(args.objects, 'need objects')
         record('object.json', encoded(extract(args.objects)))
-    meta = json.loads((HERE / 'object.json').read_text())
+    meta = json.loads((HERE / 'object.json').read_text(encoding="utf-8"))
     if args.objects and not args.generate:
         require(stable(extract(args.objects)) == stable(meta), 'rebuild')
     registry = prior.load_registry(ROOT)
