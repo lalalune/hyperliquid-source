@@ -24,6 +24,37 @@ import json
 import pathlib
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1693,7 +1724,7 @@ def rd_generate(out):
     (out / "context-reads-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl = rd_controls(image, cases)
     (out / "context-reads-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join(_join_tsv_strict("\t", (str(x) for x in r)) + "\n" for r in ctl))
     (out / "context-reads-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": len(classes),
@@ -2449,7 +2480,7 @@ def mr_generate(out):
         res = want["stack"].get(want["len"] - 1) if c["op"] == MR_KECCAK and want["ret"] == MR_R_OK else None
         oc = mr_outcome(c, want)
         classes[(mr_name(c["op"]), oc)] = classes.get((mr_name(c["op"]), oc), 0) + 1
-        lines.append("\t".join([
+        lines.append(_join_tsv_strict("\t", [
             c["id"], mr_name(c["op"]), f"{c['spec']:#x}", str(n), g(n - 1), g(n - 2), g(n - 3), f"{c['base']:#x}",
             str(c["words"]), f"{c['mlen']:#x}", f"{c['gas']:#x}",
             "/".join(f"{c['p'][k]:#x}" for k in (MR_P_COPY, MR_P_MCOPY, MR_P_KECCAK, MR_P_LINEAR, MR_P_QUAD)),
@@ -2501,7 +2532,7 @@ def mr_generate(out):
         "mcopy_spec_gate": MR_MCOPY_GATE, "keccak_rate": MR_RATE,
     }
     (out / "memory-range-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
-    ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
+    ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + [_join_tsv_strict("\t", r) for r in ctl]
     (out / "memory-range-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
@@ -3294,7 +3325,7 @@ def lg_generate(out):
     (out / "log-emit-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl = lg_controls(image, cases)
     (out / "log-emit-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join(_join_tsv_strict("\t", (str(x) for x in r)) + "\n" for r in ctl))
     (out / "log-emit-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad,
                "covered_instructions_before_landing_pads": covered, "outcome_classes": len(classes),
