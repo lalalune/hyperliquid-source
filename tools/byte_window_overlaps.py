@@ -85,14 +85,28 @@ def _shards(path, registry, seen):
         # canonical path (or aliasing an index itself, e.g.
         # "./research/byte-windows.json") slipped past the
         # listed-once and index checks below and was read twice.
+        # A colon, a character Windows forbids in file names, a
+        # segment Windows strips trailing dots/spaces from, or a
+        # reserved device name names no regular shard file on a
+        # Windows checkout ('s.json:stream' is an NTFS alternate
+        # data stream of s.json there): the canonical manifest
+        # reader (artifacts) refuses those spellings, so this one
+        # must not read them as a distinct shard either.
+        reserved = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} | {
+            f'{prefix}{digit}' for prefix in ('COM', 'LPT')
+            for digit in '123456789'}
         if (not shard or not parts
                 or PurePosixPath(shard).as_posix() != shard
                 or shard in (REG, DATA_REG) or '..' in parts
                 or PurePosixPath(shard).is_absolute()
                 or PureWindowsPath(shard).drive
                 or PureWindowsPath(shard).anchor
-                or '\\' in shard
-                or any(ord(c) < 32 or ord(c) == 127 for c in shard)):
+                or '\\' in shard or ':' in shard
+                or any(c in '<>"|?*' or ord(c) < 32 or ord(c) == 127
+                       for c in shard)
+                or any(part != part.strip() or part != part.rstrip('.')
+                       or part.split('.')[0].rstrip(' .').upper() in reserved
+                       for part in parts)):
             malformed(path, f'shard path escapes the repository: {shard!r}')
         if shard.casefold() in seen:
             malformed(path, f'duplicate shard: {shard}')
