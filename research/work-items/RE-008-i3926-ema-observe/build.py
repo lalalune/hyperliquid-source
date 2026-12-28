@@ -12,10 +12,10 @@ PRIOR = HERE.parent / "RE-001-i3920-dexreg-within-day"
 def build(extract):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        manifest = (PRIOR / "Cargo.toml").read_text()
+        manifest = (PRIOR / "Cargo.toml").read_text(encoding="utf-8")
         if manifest.count("../../../src/") != 3:
             raise ValueError("dependency manifest changed")
-        (work / "Cargo.toml").write_text(manifest.replace("../../../src/", (ROOT / "src").as_posix() + "/"))
+        (work / "Cargo.toml").write_text(manifest.replace("../../../src/", (ROOT / "src").as_posix() + "/"), encoding="utf-8")
         shutil.copyfile(PRIOR / "Cargo.lock", work / "Cargo.lock")
         (work / "support").mkdir()
         for f in ("Cargo.toml", "lib.rs"):
