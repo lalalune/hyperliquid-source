@@ -157,6 +157,18 @@ def main():
                                    ("delete_array", 0x80, "x")],
           "deleted unread name stays unread")
 
+    # The same live token in both slots is one allocation
+    # delete[]-ed twice; distinct tokens and null spellings stay
+    # valid (covered above).
+    expect_raises(
+        lambda: teardown_record(
+            Record("alias", flag=1, buffer_80="tok", buffer_70="tok")),
+        "aliased buffer tokens raise")
+    mutated = Record("alias-mutated", buffer_80="tok", buffer_70="other")
+    mutated.buffer_70 = "tok"
+    expect_raises(lambda: teardown_record(mutated),
+                  "mutated aliased buffer tokens raise")
+
     print("%d checks pass" % CHECKS[0])
 
 
