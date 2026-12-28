@@ -13,6 +13,17 @@ output is parsed and the binary is never executed. Standard library only.
     python3 tools/bridge_eth_event_wire_115.py --out <dir>
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import argparse
 import bisect
 import collections
@@ -1126,14 +1137,14 @@ class Machine:
         elif op == "lzcnt":
             source = self.get(row.b, width)
             self.cf = source == 0
-            count = 8 * width - source.bit_length()
+            count = 8 * width - strict_bit_length((source))
             self.zf = count == 0
             self.put(row.a, width, count)
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
-                self.put(row.a, width, source.bit_length() - 1)
+                self.put(row.a, width, strict_bit_length((source)) - 1)
         elif op in ("shld", "shrd"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
