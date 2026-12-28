@@ -1187,7 +1187,7 @@ def hex_or_dash(value):
 
 def tsv(headers, rows):
     text = io.StringIO(newline='')
-    writer = csv.writer(text, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(text, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerow(headers)
     writer.writerows(rows)
     return text.getvalue()
