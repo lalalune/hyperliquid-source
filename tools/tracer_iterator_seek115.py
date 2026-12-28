@@ -287,6 +287,8 @@ def encode_varint32(value):
     the emitted bytes are identical to this loop.  Returns the
     1..5 encoded bytes.
     """
+    if type(value) is not int:
+        raise ValueError("encode_varint32 requires exact int value")
     value &= 0xFFFFFFFF
     out = bytearray()
     while value >= 0x80:
@@ -299,6 +301,9 @@ def encode_varint32(value):
 def put_fixed64(payload, value):
     """Model of rocksdb::PutFixed64 (coding.h): append the 8
     little-endian bytes of the u64, with the std::string guard."""
+    payload = _checked_bytes(payload, "payload")
+    if type(value) is not int:
+        raise ValueError("put_fixed64 requires exact int value")
     _check_append(len(payload), 8)
     return payload + struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF)
 
@@ -306,6 +311,9 @@ def put_fixed64(payload, value):
 def put_fixed32(payload, value):
     """Model of rocksdb::PutFixed32 (coding.h): append the 4
     little-endian bytes of the u32, with the std::string guard."""
+    payload = _checked_bytes(payload, "payload")
+    if type(value) is not int:
+        raise ValueError("put_fixed32 requires exact int value")
     _check_append(len(payload), 4)
     return payload + struct.pack("<I", value & 0xFFFFFFFF)
 
