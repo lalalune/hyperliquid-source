@@ -84,6 +84,20 @@ class ShardByteWindows(unittest.TestCase):
         for name in summary["shards"]:
             self.assertLessEqual((self.root / name).stat().st_size, 700)
 
+    def test_case_variant_of_planned_shard_is_not_stale(self):
+        # On a case-insensitive host FP-CORE.json is the planned
+        # fp-core.json itself; deleting it as stale would remove the
+        # shard the new index names.
+        self.write_registry([window("a")])
+        shard_dir = self.root / "research/byte-windows"
+        shard_dir.mkdir(parents=True)
+        (shard_dir / "FP-CORE.json").write_text("{}")
+        summary = sbw.shard_registry(self.root)
+        self.assertEqual(summary["shards"],
+                         ["research/byte-windows/fp-core.json"])
+        self.assertTrue((shard_dir / "fp-core.json").is_file())
+        self.assertTrue((shard_dir / "FP-CORE.json").exists())
+
     def test_index_failure_keeps_stale_shard_the_old_index_names(self):
         self.write_registry([window("a")])
         shard_dir = self.root / "research/byte-windows"

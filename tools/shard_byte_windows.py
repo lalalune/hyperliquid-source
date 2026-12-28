@@ -184,8 +184,13 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
             _require(not os.path.lexists(target)
                      or target.stat().st_nlink == 1,
                      f'planned byte shard target is hardlinked: {filename}')
+        # Judge stale entries by the same case-folded identity as the
+        # plan: on a case-insensitive host a case-variant of a planned
+        # shard is that shard, so deleting it as stale would remove
+        # the file the new index just named.
+        written_folded = {filename.casefold() for filename in written_files}
         for entry in sorted(shard_dir.glob('*.json')):
-            if entry.name not in written_files and (entry.is_symlink() or entry.is_file()):
+            if entry.name.casefold() not in written_folded and (entry.is_symlink() or entry.is_file()):
                 stale_files.append(entry)
 
     shard_paths = [f'{shard_dir_posix}/{filename}' for filename, _ in planned]
