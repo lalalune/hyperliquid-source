@@ -4,6 +4,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 STATE=cpu.INPUT;LOW=STATE+0x1000;TARGET_WORD=LOW+8
+_PINNED_LAYOUT=(STATE,LOW,TARGET_WORD)
 def _pinned(name,expected):
  # SHA is the node #115 digest and STATE/LOW/TARGET_WORD the
  # pinned state layout: rebound, the range verdict spelled
@@ -47,7 +48,7 @@ def qword(value):
  return value&cpu.U64
 def evaluate(image,lower,target):
  _pinned('SHA','a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
- if type(globals().get('STATE')) is not int or globals().get('LOW')!=STATE+0x1000 or globals().get('TARGET_WORD')!=LOW+8:raise ValueError('STATE/LOW/TARGET_WORD constant is not the pinned value')
+ if (globals().get('STATE'),globals().get('LOW'),globals().get('TARGET_WORD'))!=_PINNED_LAYOUT:raise ValueError('STATE/LOW/TARGET_WORD constant is not the pinned value')
  lower,target=qword(lower),qword(target)
  m=Machine(image);m.set_reg(cpu.RBX,STATE);m.set_reg(cpu.R14,LOW);m.set_reg(cpu.R15,TARGET_WORD);m.set_reg(cpu.RSP,cpu.STACK);m.set_reg(cpu.RBP,0x115)
  put(m,LOW,lower);put(m,TARGET_WORD,target);m.pc=0x5a88391
