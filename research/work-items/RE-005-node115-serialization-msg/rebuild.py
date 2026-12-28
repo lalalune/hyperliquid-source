@@ -60,8 +60,8 @@ pub fn decode_bytes<D: Decoder>(d: &mut D, _element: fn(&mut D) -> Result<u8, De
 def build(control=None, *, source=None, fork=None):
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         out = Path(tmp)
-        (out/'bincode_fork.rs').write_text(library() if fork is None else fork)
-        src = (HERE/'msg.rs').read_text() if source is None else source
+        (out/'bincode_fork.rs').write_text(library() if fork is None else fork, encoding="utf-8")
+        src = (HERE/'msg.rs').read_text(encoding="utf-8") if source is None else source
         if control == 'range':
             src = src.replace('max: 6', 'max: 5')
         elif control == 'signature':
@@ -69,7 +69,7 @@ def build(control=None, *, source=None, fork=None):
             src = src[:start] + 'let x = RawSignature::decode(d)?;\n' + src[src.index('        Ok(Self {', start):]
         elif control == 'order':
             src = src.replace('5 => Ok(Self::Beat', '6 => Ok(Self::Beat').replace('6 => Ok(Self::Two', '5 => Ok(Self::Two')
-        (out/'probe.rs').write_text(src)
+        (out/'probe.rs').write_text(src, encoding="utf-8")
         flags = ['rustc', '+1.95.0', '-Copt-level=3', '-Coverflow-checks=yes',
                  '-Csymbol-mangling-version=v0']
         libs = []
@@ -326,9 +326,9 @@ def main():
     if args.controls:
         controls(tgt, rec, code)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(code)
-    check(rec == json.loads((HERE/'records.json').read_text()) and
+    check(rec == json.loads((HERE/'records.json').read_text(encoding="utf-8")) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
     if args.register:
         register(rec, code)
