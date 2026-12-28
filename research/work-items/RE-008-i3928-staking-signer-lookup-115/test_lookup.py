@@ -13,8 +13,8 @@ def test_rebuild():
 
 def test_registry():
     shard = HERE.parents[2] / "research/byte-windows/fp-staking.json"
-    rec = json.loads((HERE / "records.json").read_text())["record"]
-    [window] = [w for w in json.loads(shard.read_text())["windows"] if w["start"] == rec["start"]]
+    rec = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["record"]
+    [window] = [w for w in json.loads(shard.read_text(encoding="utf-8"))["windows"] if w["start"] == rec["start"]]
     assert window["end"] == rec["end"]
     assert window["target_body_sha256"] == rec["target_body_sha256"]
     assert window["source"]["body_sha256"] == rec["source_body_sha256"]
