@@ -9,6 +9,26 @@ import shutil
 import struct
 import subprocess
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -454,7 +474,7 @@ def verify_window(packet, evidence):
                                 display_path='artifacts/node/115/hl-node',
                                 text_address=text_address)
     decoded = b''.join(raw for address, raw, has in rows)
-    if decoded[:len(prologue) // 2] != bytes.fromhex(prologue):
+    if decoded[:len(prologue) // 2] != _fromhex_strict(prologue):
         raise AssertionError('saved objdump prologue does not match target bytes')
     return True
 
