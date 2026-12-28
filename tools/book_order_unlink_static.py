@@ -621,12 +621,23 @@ def unlink_order(elements, counter, head, index, argument, quantity, level,
     length = len(elements)
     if index >= length or _u64(elements[index], 0) == VACANT_TAG:
         return 'vacant', {}
+    # Validate the event-vector geometry before mutating anything:
+    # a refusal after the unlink stores would leave a half-removed
+    # order behind it. (The vacant arm above never reads these.)
+    if type(event_len) is not int or type(event_cap) is not int \
+            or event_len < 0 or event_cap < 0:
+        raise ValueError('event length/capacity must be exact '
+                         'non-negative ints')
     saved = bytearray(elements[index])
     _set_u64(elements[index], 0, VACANT_TAG)
     _set_u64(elements[index], 8, head[0])
     counter[0] = saturating_dec(counter[0])
     head[0] = index
-    if event_len == event_cap:
+    # The event vector is full at len == cap; a len already past
+    # cap is the same full vector, not room for another event.
+    # The equality-only check let event_len > event_cap proceed
+    # to build (and return) an event past the vector capacity.
+    if event_len >= event_cap:
         return 'event_full', {}
     event = {
         'discriminant': 2,
