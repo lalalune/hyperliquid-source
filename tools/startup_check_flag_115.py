@@ -24,6 +24,17 @@ line-count caller 0x1563bc0 (base/src/u.rs:388, then a '{}.tolerance' path).
 
 The captured binary is not executed. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -236,7 +247,7 @@ def bind(data, fdes):
         raise ValueError('Location records changed')
     slots, state_reads = scan(data)
     starts = sorted(f['start'] for f in fdes)
-    ends = {f['start']: f['end'] for f in fdes}
+    ends = strict_dict_comp(((f['start']), (f['end'])) for f in (fdes))
 
     def frame(va):
         s = starts[bisect.bisect_right(starts, va) - 1]
