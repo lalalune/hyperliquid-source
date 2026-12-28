@@ -125,6 +125,27 @@ class ExactTypeControls(unittest.TestCase):
                 fn(*args)
 
 
+class CallTargetQwordTest(unittest.TestCase):
+    def test_call_target_outside_qword_refused(self):
+        # A disp32 landing below zero returned a negative "address"
+        # (va=0x1000, disp=-2**31 -> -2147479547) instead of
+        # refusing a target outside the qword address space.
+        orig = packet.read_va
+        try:
+            for va, disp in ((0x1000, -0x80000000), (0x1000, -0x1006),
+                             ((1 << 64) - 5, 1)):
+                packet.read_va = lambda data, v, n, d=disp: b'\xe8' + struct.pack('<i', d)
+                with self.assertRaisesRegex(ValueError, 'qword'):
+                    packet.call_target(b'\x00' * 5, va)
+            packet.read_va = lambda data, v, n: b'\xe8' + struct.pack('<i', 0x10)
+            self.assertEqual(packet.call_target(b'\x00' * 5, 0x5942b57),
+                             0x5942b57 + 5 + 0x10)
+            packet.read_va = lambda data, v, n: b'\xe8' + struct.pack('<i', -0x1005)
+            self.assertEqual(packet.call_target(b'\x00' * 5, 0x1000), 0)
+        finally:
+            packet.read_va = orig
+
+
 class HyperliquidDataFilesRenderExactTest(unittest.TestCase):
     def test_render_requires_exact_nested_evidence(self):
         # Only the top-level dict was exact-checked: fabricated
