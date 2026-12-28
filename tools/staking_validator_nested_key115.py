@@ -120,10 +120,10 @@ class Image:
         size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
-        for marker in ("/l1/", "/library/"):
-            if marker in path:
-                path = path[path.rindex(marker) + 1:]
-                break
+        hits = [(path.index(marker), marker) for marker in ("/l1/", "/library/")
+                if marker in path]
+        if hits:
+            path = path[min(hits)[0] + 1:]
         return path, line, column
 
 
