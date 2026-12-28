@@ -1223,7 +1223,7 @@ def _decode(data, secs, start, end):
     _foundation_decode(out, start, end, body)
     rows = {}
     for line in out.splitlines():
-        match = _LINE_RE.match(line)
+        match = _LINE_RE.fullmatch(line)
         if match:
             rows[int(match.group(1), 16)] = (
                 re.sub(r'\s', '', match.group(2)),
@@ -1352,7 +1352,7 @@ def _reg_of(tok):
 
 
 def _parse_mem(tok):
-    match = _MEMFULL_RE.match(tok.strip())
+    match = _MEMFULL_RE.fullmatch(tok.strip())
     if not match:
         return None
     disp = int(match.group(1), 16) if match.group(1) else 0
