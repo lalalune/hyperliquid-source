@@ -183,6 +183,11 @@ def frame(fdes, va):
            or type(f.get('end')) is not int for f in fdes):
         raise ValueError('frame requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
+    for prev, cur in zip(ordered, ordered[1:]):
+        if prev['end'] > cur['start']:
+            raise ValueError('frame requires disjoint FDE entries')
+    if any(f['start'] >= f['end'] for f in ordered):
+        raise ValueError('frame requires FDE entries with start < end')
     i = bisect.bisect_right([f['start'] for f in ordered], va) - 1
     if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
         raise ValueError(f'{va:#x} has no FDE')
