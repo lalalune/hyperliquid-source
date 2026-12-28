@@ -38,6 +38,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1399,7 +1430,7 @@ def generate(out_dir, data=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = {'binary_sha256': SHA256, 'callers': [hx(a) for a in KEY_READERS], 'kinds': {}}
     lines_f = ['kind\tcopy\tstart\tend\tbytes\tlsda\tcaller_site\tinsns\tcalls\tframe']
-    lines_c = ['kind\toffset\trole\t' + '\t'.join('target_%d' % k for k in range(3)) + '\tlanding_pad\taction']
+    lines_c = ['kind\toffset\trole\t' + _join_tsv_strict('\t', ('target_%d' % k for k in range(3))) + '\tlanding_pad\taction']
     lines_l = ['kind\tstart\tend\tlanding_pad\taction']
     lines_v = ['kind\toffset\tbytes\top\tcovered\tjcc_taken\tjcc_not_taken']
     lines_k = ['kind\tid\tleft\treads\talloc\tthrows\toutcome\tresult\tcalls\taccess_after\theap']
@@ -1422,23 +1453,23 @@ def generate(out_dir, data=None):
                         'insns_covered': len(insns), 'jcc': len(jcc), 'jcc_both_ways': len(both)})
             if n == 0:
                 cover = (insns, edges)
-            lines_f.append('\t'.join([kind, str(n), hx(f.start), hx(f.end), str(f.end - f.start), hx(f.lsda),
+            lines_f.append(_join_tsv_strict('\t', [kind, str(n), hx(f.start), hx(f.end), str(f.end - f.start), hx(f.lsda),
                                       hx(KEY_READERS[n] + k['caller_call']), str(len(f.insns)), str(len(f.role)),
                                       hx(k['frame'])]))
         for va in sorted(anchor.role):
             o = va - anchor.start
             site = anchor.site_of(va)
             ts = [hx(f.targets[anchor.role[va]]) for f in fl]
-            lines_c.append('\t'.join([kind, hx(o), anchor.role[va]] + ts +
+            lines_c.append(_join_tsv_strict('\t', [kind, hx(o), anchor.role[va]] + ts +
                                      [hx(site[0] - anchor.start) if site and site[0] else '-',
                                       str(site[1]) if site else '-']))
         for s, e, lp, a in anchor.sites:
-            lines_l.append('\t'.join([kind, hx(s - anchor.start), hx(e - anchor.start),
+            lines_l.append(_join_tsv_strict('\t', [kind, hx(s - anchor.start), hx(e - anchor.start),
                                       hx(lp - anchor.start) if lp else '-', str(a)]))
         insns, edges = cover
         for i in anchor.insns:
             j = i.op == 'j'
-            lines_v.append('\t'.join([kind, hx(i.va - anchor.start), i.raw.hex(), i.op,
+            lines_v.append(_join_tsv_strict('\t', [kind, hx(i.va - anchor.start), i.raw.hex(), i.op,
                                       'yes' if i.va in insns else 'no',
                                       ('yes' if (i.va, True) in edges else 'no') if j else '-',
                                       ('yes' if (i.va, False) in edges else 'no') if j else '-']))
@@ -1447,18 +1478,18 @@ def generate(out_dir, data=None):
             r = gots[n]
             key = r[0] + ':' + (r[2][-1][0] if r[2] else '-')
             counts[key] = counts.get(key, 0) + 1
-            lines_k.append('\t'.join([kind, str(n)] + case_row(c) +
+            lines_k.append(_join_tsv_strict('\t', [kind, str(n)] + case_row(c) +
                                      [r[0], r[1], calls_text(r[2]), r[3], ','.join(r[4]) or '-']))
         mbase = base_cases(kind, huge=False)
         mk = 0
         for v in MODEL_VARIANTS[kind]:
             bad, _, _ = compare(img, anchor, cases, v, gots=gots)
             mk += bool(bad)
-            lines_m.append('\t'.join([kind, 'model', v, str(len(bad))]))
+            lines_m.append(_join_tsv_strict('\t', [kind, 'model', v, str(len(bad))]))
         for mt in IMAGE_MUTANTS[kind]:
             nb = run_mutant(img, anchor, mt, mbase + throw_cases(img, anchor, mbase[::7]))
             mk += bool(nb)
-            lines_m.append('\t'.join([kind, hx(mt[0]), mt[3], str(nb)]))
+            lines_m.append(_join_tsv_strict('\t', [kind, hx(mt[0]), mt[3], str(nb)]))
         killed += mk
         total += len(MODEL_VARIANTS[kind]) + len(IMAGE_MUTANTS[kind])
         summary['kinds'][kind] = {'cases': len(cases), 'base_cases': len(base),
