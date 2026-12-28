@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main 73a80c379a plus
-[the freeze writer](../RE-012-i3927-freeze-writer-placement/README.md).
+Static analysis only. The snapshot uses main 3fbf9e2bd9 plus
+[the map quorum check](../RE-012-i3927-map-quorum-placement/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -69,19 +69,23 @@ cases but its table at 0x938ee8 already has a window. It adds no bytes here.
 
 [verify.py](verify.py) compares first-party runtime bodies using the
 [serialization audit](../RE-005-node115-serialization-relocation-audit/README.md)
-ELF and unwind reader. All 869 same-size bodies agree after placement
-(694,166 bytes). Of 17,226 fields, 16,020 have a type and 1,206 have only
-an offset. All 4,270 recorded addresses agree. The 126 tracked global symbols
+ELF and unwind reader. All 870 same-size bodies agree after placement
+(695,546 bytes). Of 17,249 fields, 16,043 have a type and 1,206 have only
+an offset. All 4,293 recorded addresses agree. The 126 tracked global symbols
 each resolve consistently. Placed operands may use #115 addresses. The audit
 does not establish independent linking, private symbol identity or unwind
 equivalence.
 
-| Destinations from these 869 bodies | Distinct | Registered | Uncovered |
+| Destinations from these 870 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
-| Functions including GOT references | 2,061 | 2,055 | 6 |
+| Functions including GOT references | 2,066 | 2,061 | 5 |
 | .data.rel.ro | 520 | 517 | 3 |
 | .rodata | 966 | 966 | 0 |
 | .data | 17 | 17 | 0 |
+
+The [map quorum check](map-quorum.log) closes the reference through
+slot 0x64e7370 and adds ten PLT32, seven PC32 and six GOTPCREL fields.
+All five additional function destinations have windows.
 
 The [freeze writer](freeze-writer.log) adds 21 PLT32, 26 GOTPCREL
 and 23 PC32 fields. All seven additional function destinations have
@@ -123,7 +127,7 @@ Its complete placement closes the function reference at 0x2c85400.
 The [outcome lock comparison](outcome-lock.log) adds 29 typed fields.
 Both callers are outside the 855 bodies, so the function gap count here
 is unchanged. NV admission accounts for 17 fields and two reads of the new limit
-diagnostic at 0x93ba20. The six function gaps span 55,336 bytes. The [direct-call inventory](../RE-012-node115-node-runtime-call-target-closure/)
+diagnostic at 0x93ba20. The five function gaps span 53,956 bytes. The [direct-call inventory](../RE-012-node115-node-runtime-call-target-closure/)
 uses a different population. A registered address alone cannot prove the
 identity of a callee or a whole data object. The [30 tables](../../data-windows/fp-node-runtime-switch-tables.json)
 reduced uncovered addresses from 97 to 67. The [next comparison](../RE-012-i3927-runtime-read-only/offline.log)
