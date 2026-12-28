@@ -96,6 +96,8 @@ class TestFreeDealloc(unittest.TestCase):
 
     def test_manifest_matches(self):
         manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-free-dealloc/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_free_dealloc.py', '../../../tests/test_node115_lu_free_dealloc_identity.py', '../../../tools/node115_lu_free_dealloc.py', 'EVIDENCE.md', 'README.md', 'dealloc.hex', 'dealloc.objdump.txt', 'drop110.hex', 'drop110.objdump.txt', 'drop9f0.hex', 'drop9f0.objdump.txt', 'free.hex', 'free.objdump.txt', 'records.json'])
         self.assertEqual(len(manifest), 14)
         for line in manifest:
             digest, path = line.split("  ")
