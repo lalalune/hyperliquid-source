@@ -107,7 +107,7 @@ def main():
     # Ensure this selected FDE is uncovered in the coordinator registry.
     overlaps=[]
     for file in sorted((ROOT/'research/byte-windows').glob('*.json')):
-        data=json.loads(file.read_text()); rows=data.get('windows',[]) if isinstance(data,dict) else data
+        data=json.loads(file.read_text(encoding="utf-8")); rows=data.get('windows',[]) if isinstance(data,dict) else data
         for r in rows:
             if r.get('target')=='node115' and r.get('start',0)<START+LENGTH and r.get('end',0)>START:
                 overlaps.append({'id':r.get('id'),'start':r.get('start'),'end':r.get('end')})
@@ -161,8 +161,8 @@ def main():
             'candidates':results,'two_build_comparisons':builds,'corruption_controls':controls,'tests':test_logs,
             'limits':['Structural discriminators, not target whole-function equivalence.','Different source and target extents; no aligned target byte score or relocation normalization.','http 0.2.12 is a compatible source-level candidate, not an exact target version pin.','Allocator probe is object-only; helper, data, relocation and whole-ELF closure remain open.']}
     text=json.dumps(report,indent=2,sort_keys=True)+'\n'
-    (BUILD/'result.json').write_text(text)
-    (BUILD/'target.disasm.txt').write_text('\n'.join(f'{i.address:08x}  {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n')
-    if (P/'result.json').exists(): assert json.loads((P/'result.json').read_text())==report, 'recorded result drift'
+    (BUILD/'result.json').write_text(text, encoding="utf-8")
+    (BUILD/'target.disasm.txt').write_text('\n'.join(f'{i.address:08x}  {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n', encoding="utf-8")
+    if (P/'result.json').exists(): assert json.loads((P/'result.json').read_text(encoding="utf-8"))==report, 'recorded result drift'
     print(json.dumps({'target':hex(START),'target_length':LENGTH,'candidate_lengths':{k:v['length'] for k,v in results.items()},'two_fresh_builds':True,'controls':controls,'tests_per_build':5,'comparison':'extent mismatch; structural ownership discrimination only'},indent=2))
 if __name__=='__main__': main()
