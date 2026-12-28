@@ -44,6 +44,34 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -156,7 +184,7 @@ def _check_pins(rows, pins, what):
 def _check_calls(rows, calls):
     for address, target in calls.items():
         row = rows.get(address)
-        if row is None or row[1].split() != ['call', target]:
+        if row is None or _split_strict(row[1]) != ['call', target]:
             raise AssertionError(f'call at {address:#x} is not a call to {target}')
 
 
@@ -226,7 +254,7 @@ def analyze(data):
     rows = _decode(data, secs, start, end)
     _check_pins(rows, CALLEE_PINS, 'callee')
     for address in sorted(rows):
-        parts = rows[address][1].split()
+        parts = _split_strict(rows[address][1])
         if parts and parts[0].startswith('j') and len(parts) == 2 \
                 and parts[1].startswith('0x'):
             if not (start <= int(parts[1], 16) < end):
@@ -348,7 +376,7 @@ def analyze(data):
     if '%rdx,%r13' not in entry_rows[0x2F0F3C4][1]:
         raise AssertionError('consumer phase does not take its handle from rdx')
     got_rows = decoded['caller_0x2f0f3b0_got_call']
-    if got_rows[0x2F0F6C9][1].split() != ['mov', '%r13,%rdi']:
+    if _split_strict(got_rows[0x2F0F6C9][1]) != ['mov', '%r13,%rdi']:
         raise AssertionError('consumer phase does not pass its element in rdi')
 
     counters = {
