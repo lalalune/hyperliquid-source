@@ -23,6 +23,8 @@ def has_rustc():
 
 class TestElfLayoutDataW8Shstrtab(unittest.TestCase):
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-elf-layout-data-w8-comment-shstrtab/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.py', 'offline.log', 'probe.rs', 'source.bin'])
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertEqual(len(lines), 5)
         for line in lines:
