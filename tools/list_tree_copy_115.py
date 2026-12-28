@@ -233,6 +233,19 @@ def copy_list(head, nodes, link, alloc):
         # by identity. Ordinary exceptions keep their
         # existing paths above/below.
         if isinstance(exc, Exception):
+            # A refusal after copies were built (malformed
+            # sibling, cycle, duplicate allocator address)
+            # leaked those copies: only the allocation-failure
+            # path tore the partial copy down and reported its
+            # deletes. Run the same innermost-first teardown
+            # and attach the deletes before re-raising.
+            if not isinstance(exc, CopyFailed):
+                deletes = []
+                for inner in reversed(frames):
+                    if inner[2] != 0:
+                        _destroy(copies, inner[2], deletes)
+                if deletes:
+                    exc.deletes = deletes
             raise
         deletes = []
         for inner in reversed(frames):
