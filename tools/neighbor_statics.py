@@ -88,6 +88,38 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -728,7 +760,7 @@ def analyze(data):
 def decode_export(asm, start, end, blob):
     import re
     starts, total = set(), 0
-    for line in asm.splitlines():
+    for line in _splitlines_strict(asm):
         m = re.match(r'\s*([0-9a-f]+):\t([0-9a-f ]+?)\t', line)
         if m:
             starts.add(int(m.group(1), 16))
@@ -777,7 +809,7 @@ def generate(binary, output):
             start = BODIES[role]
             end = fdes[start]['end']
             needle = f'pc={start:016x}..{end:016x}'
-            wanted += [ln for ln in native.splitlines() if needle in ln]
+            wanted += [ln for ln in _splitlines_strict(native) if needle in ln]
         require(len(wanted) == len(BODIES), 'body frame lines missing')
         (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
         exps = exports(data)
