@@ -112,6 +112,6 @@ if __name__ == "__main__":
     report = replay(Target(), units)
     path = HERE / "records.json"
     if sys.argv[1:] == ["--rebuild", "--write"]:
-        path.write_text(json.dumps(report, indent=2) + "\n")
+        path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     require(report == json.loads(path.read_bytes()), "records drift")
     print(HERE.name, report["target_sha256"], report["before"], "->", report["after"], "raw equal")
