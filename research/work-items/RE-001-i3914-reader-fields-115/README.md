@@ -234,3 +234,66 @@ python3 -B "$p/tracker.py" "$d" "$e" | diff - "$p/trackers.log"
 python3 -B "$p/tracker.py" | diff - "$p/trackers.log"
 python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
 ~~~
+
+## RE-001 #3914 · quorum status, vote values and price points
+
+The Linux x86-64 node #115 target is
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Can the two field names in a MessagePack reader identify its generic arguments?
+For the eight `UniqueKeyState` readers, each accepted body has four possible
+source instantiations. Every candidate gives the same `qst` and `vts` data.
+The parent code and these fields alone cannot distinguish them.
+
+For the five 6,374-byte readers the rel32 fields at +871 and +1181 lead to
+the same enum decoder in each reader. Four of these destinations match the
+564-byte Rust candidate including its frame. Follow the call at +107 of that
+decoder. In the 328-byte inner readers the LEA at +153 supplies the type
+name, and the immediate at +164 gives its length. Both compiled and node
+literals and lengths agree for these paths.
+
+| Reader | Enum | Inner reader | Literal | Inferred quorum value |
+| --- | --- | --- | --- | --- |
+| 0x1b22ea0 | 0x17b44a0 | 0x2889ec0 | 0x5ef11e | L1Hash |
+| 0x1b57560 | 0x17b85c0 | 0x288a010 | 0x5ff785 | AbciDigest |
+| 0x4a0c190 | 0x478dad0 | 0x535b0a0 | 0x924efc | AbciDigest |
+| 0x4b00e60 | 0x47899f0 | 0x535b520 | 0x9362b4 | L1Hash |
+
+The opposite 328-byte reader misses exactly byte +164. Both Hash32 candidates
+give 497 bytes. At 0x31942c0 the first hop is 0x2f363b0, 635 bytes, so the
+second hop is left unassigned. This comparison also leaves the three
+4,851-byte readers ambiguous. It gives no independent identification of
+the key or signature types in the vote map.
+
+`votes.tsv` covers these eight, three `Point` readers with fields `o` and `p`,
+and twenty `ValueState` readers and sequence visitors. The 31 FDEs total
+89,641 bytes. The 84,549 fixed bytes exclude only the four bytes per compiler
+relocation. Raw agreement is 84,754 bytes. All parent frames, 385 LSDA sites,
+4,077 table entries, 59 object method references and 240 slices are checked
+as in the tracker comparison. Of 439 data operands, 144 had already been
+checked and 295 were unrecorded in the original audit. Swapping `qst` for
+`vts` fails despite the common length.
+
+The parent grouping ignores Rust call names. `votes.json.xz` retains the source
+alternatives and both levels of the enum paths. `vote-helpers.json.xz` retains
+the distinct first-hop symbol and code lists. `vote-edges.tsv` reports all
+834 placements, including 617 matches at 162 destinations. The 12 unwind
+differences all reach 0x46dd7f0. The 19-byte function matches outside the
+GOT field, but the object has eight zero CFA bytes and the node has four.
+The ten mixed results, 88 extent differences and 24 body differences remain
+open. Import and allocator destinations are checked separately. The nested
+probe does not resolve other relocations in its helpers. No ownership,
+registered byte coverage or full-scope gate changes follow from this work.
+
+Run from the repository root. The build reuses the locked global vote,
+pair context and JSON row harnesses and the foundation vote pair source.
+It captures Rust 1.95.0 ThinLTO objects before linking. The jemalloc override
+skips the native archive build. No captured program or harness is run.
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/vote-readers.XXXXXXXX)
+bash "$p/votes_build.sh" "$d"
+python3 -B "$p/votes.py" "$d"
+python3 -B "$p/votes.py"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```
