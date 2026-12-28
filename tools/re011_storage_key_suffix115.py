@@ -127,16 +127,29 @@ def verify_vectors(text: str) -> int:
     # A duplicated header column collapses in the set comparison (and
     # DictReader then silently overwrites the first column's values
     # with the duplicate's), so the column count must match too.
+    try:
+        fieldnames = reader.fieldnames
+    except csv.Error as error:
+        raise ValueError(f"malformed key-vector csv: {error}") from None
     if (
-        reader.fieldnames is None
-        or len(reader.fieldnames) != len(required)
-        or set(reader.fieldnames) != required
+        fieldnames is None
+        or len(fieldnames) != len(required)
+        or set(fieldnames) != required
     ):
         raise ValueError("wrong key-vector columns")
 
     names: set[str] = set()
     rows = 0
-    for row in reader:
+    # The csv module raises csv.Error (not ValueError) on an
+    # over-limit field while iterating; main() only
+    # catches OSError/ValueError, so a malformed vector file
+    # crashed with a traceback instead of the clean refusal every
+    # other malformed shape gets. Convert it at the parse seam.
+    try:
+        parsed_rows = list(reader)
+    except csv.Error as error:
+        raise ValueError(f"malformed key-vector csv: {error}") from None
+    for row in parsed_rows:
         # DictReader parks surplus fields under the None key and pads
         # missing fields with None; either shape is a malformed vector
         # row, not one to verify partially.
