@@ -9,6 +9,25 @@ import subprocess
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -67,7 +86,7 @@ def analyze(blob):
     rel = next(s for s in secs if s["name"] == ".rela.dyn")
     found = {}
     for off in range(rel["offset"], rel["offset"] + rel["size"], 24):
-        slot, info, addend = struct.unpack_from("<QQq", blob, off)
+        slot, info, addend = _unpack_from_strict("<QQq", blob, off)
         if slot in SLOTS:
             need(info & 0xffffffff == 8 and slot not in found, "relative slot ambiguity")
             found[slot] = addend
