@@ -182,7 +182,7 @@ def model(items):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--binary', default=TARGET, type=Path)
     args = ap.parse_args()
