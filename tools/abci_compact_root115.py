@@ -11,6 +11,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -602,10 +622,10 @@ def selected_copies(read):
     result = {}
     for name, width, load, load_op, load_fmt, store, store_op, store_fmt in specs:
         if load_fmt == 'zero':
-            source, load_raw = 0, require_bytes(read, load, bytes.fromhex(load_op))
+            source, load_raw = 0, require_bytes(read, load, _fromhex_strict(load_op))
         else:
-            source, load_raw = immediate(read, load, bytes.fromhex(load_op), load_fmt)
-        destination, store_raw = immediate(read, store, bytes.fromhex(store_op), store_fmt)
+            source, load_raw = immediate(read, load, _fromhex_strict(load_op), load_fmt)
+        destination, store_raw = immediate(read, store, _fromhex_strict(store_op), store_fmt)
         result[name] = (source, destination, width, load, store, load_raw, store_raw)
     return result
 
@@ -854,8 +874,8 @@ def generate(data):
     ]
     literal_rows = []
     for label, ref_site, ref_opcode, length_site, length_opcode, expected in literal_specs:
-        literal_va, ref_raw = rip_target(read, ref_site, bytes.fromhex(ref_opcode))
-        length, length_raw = immediate(read, length_site, bytes.fromhex(length_opcode), '<I')
+        literal_va, ref_raw = rip_target(read, ref_site, _fromhex_strict(ref_opcode))
+        length, length_raw = immediate(read, length_site, _fromhex_strict(length_opcode), '<I')
         raw = read_va(data, secs, literal_va, length)
         if raw != expected:
             raise ValueError('selected literal differs: ' + label)
@@ -935,7 +955,7 @@ def generate(data):
     ]
     field_rows, fields = [], {}
     for name, site, opcode, fmt in field_specs:
-        value, raw = immediate(read, site, bytes.fromhex(opcode), fmt)
+        value, raw = immediate(read, site, _fromhex_strict(opcode), fmt)
         func, scope, _ = owner(site, len(raw))
         fields[name] = value
         field_rows.append((name, func, scope, hex(site), fmt, hex(value), raw.hex()))
@@ -972,7 +992,7 @@ def generate(data):
     ]
     pattern_rows = []
     for name, site, encoded in patterns:
-        raw = require_bytes(read, site, bytes.fromhex(encoded))
+        raw = require_bytes(read, site, _fromhex_strict(encoded))
         func, scope, _ = owner(site, len(raw))
         pattern_rows.append((name, func, scope, hex(site), raw.hex()))
 
@@ -1008,7 +1028,7 @@ def generate(data):
     ]
     context_rows, context = [], {}
     for name, site, opcode, fmt in context_specs:
-        value, raw = immediate(read, site, bytes.fromhex(opcode), fmt)
+        value, raw = immediate(read, site, _fromhex_strict(opcode), fmt)
         _, off = mapping(secs, site, len(raw), True)
         context[name] = value
         context_rows.append((name, 'previously mapped boundary', hex(site), hex(off), hex(value), raw.hex()))
