@@ -8,6 +8,17 @@ model of the four functions, (3) a rig that writes a model table into interprete
     python3 tools/transport_registry_map_115.py --out research/work-items/transport-registry-map-115
 """
 
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
+
 import argparse
 import json
 import bisect
@@ -1176,11 +1187,11 @@ class Machine:
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
-                self.put(row.a, width, source.bit_length() - 1)
+                self.put(row.a, width, strict_bit_length((source)) - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
             bits = 8 * width
-            count = bits - source.bit_length() if source else bits
+            count = bits - strict_bit_length((source)) if source else bits
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
@@ -1744,7 +1755,7 @@ def capacity_to_buckets(cap):
     if cap < 8:
         return 4 if cap < 4 else 8
     adjusted = cap * 8 // 7
-    return 1 << (adjusted - 1).bit_length()
+    return 1 << strict_bit_length((adjusted - 1))
 
 
 class Model:
