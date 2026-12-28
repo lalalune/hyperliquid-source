@@ -3,6 +3,31 @@ from pathlib import Path
 import hashlib,json,struct
 from evm_amount_scale import Image
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -52,14 +77,14 @@ def analyze(data,strict=True):
     rips=[]
     for i in instructions:
         for op in i.operands:
-            if op.type==CS_OP_MEM and i.reg_name(op.mem.base)=='rip':rips.append(dict(site=hex(i.address),target=hex(i.address+i.size+op.mem.disp),mnemonic=i.mnemonic,bytes=i.bytes.hex()))
+            if op.type==CS_OP_MEM and i.reg_name(op.mem.base)=='rip':rips.append(dict(site=_hex_strict(i.address),target=_hex_strict(i.address+i.size+op.mem.disp),mnemonic=i.mnemonic,bytes=i.bytes.hex()))
     expected=[(0x1628fb5,TABLE1_VA),(0x162905b,TABLE2_VA),(0x1629089,0x64053c0),(0x1629090,0x64df848),(0x1629096,0x6405420),(0x16290a2,0x64df620),(0x16290a8,0x64053d8),(0x16290b7,0x64df620),(0x16290bd,0x64053f0),(0x16290c4,0x64df520)]
     require([(int(r['site'],16),int(r['target'],16)) for r in rips]==expected,'Native RIP/call mapping changed')
     tables=[]
     for va,size,digest in [(TABLE1_VA,401,'25aaa39a8eb1ce46f7d87855944e78f393cc34f6077d322918ad212015ad9f46'),(TABLE2_VA,400,'d4998d79b18634a4227880dc249c5744dc4e028a3829363494a6a3a2e1cc82f4')]:
         b=im.read(va,size)
         if strict:require(hashlib.sha256(b).hexdigest()==digest,'Native date table changed')
-        tables.append(dict(va=hex(va),bytes=size,sha256=hashlib.sha256(b).hexdigest(),bytes_hex=b.hex()))
+        tables.append(dict(va=_hex_strict(va),bytes=size,sha256=hashlib.sha256(b).hexdigest(),bytes_hex=b.hex()))
     if strict:
         def leap(y):return y%4==0 and (y%100!=0 or y%400==0)
         generated_leaps=bytes(sum(leap(y) for y in range(i)) for i in range(401))
@@ -74,12 +99,12 @@ def analyze(data,strict=True):
     for va,path,line,column in [(0x64053c0,'date/mod.rs',2325,9),(0x6405420,'internals.rs',80,9),(0x64053d8,'date/mod.rs',2326,27),(0x64053f0,'date/mod.rs',2326,9)]:
         raw=im.read(va,24);zero,length,l,c=struct.unpack('<QQII',raw);rr=relative(va);name=im.read(rr[2],length).decode('utf8')
         require(zero==0 and name=='/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/'+path and (l,c)==(line,column),'Vendored native Location changed')
-        locations.append(dict(va=hex(va),raw=raw.hex(),path=name,line=l,column=c,relocation=list(rr)))
+        locations.append(dict(va=_hex_strict(va),raw=raw.hex(),path=name,line=l,column=c,relocation=list(rr)))
     panics=[]
     for slot,address in [(0x64df848,0x1681e40),(0x64df620,0x1680cbf),(0x64df520,0x1681da0)]:
         rr=relative(slot);require(rr[2]==address,'Panic relocation target changed');fs=[f for f in frames if f['start']==address];require(len(fs)==1,'Panic FDE not unique')
-        panics.append(dict(slot=hex(slot),address=hex(address),fde=fs[0],body_sha256=hashlib.sha256(im.read(address,fs[0]['end']-address)).hexdigest(),relocation=list(rr)))
+        panics.append(dict(slot=_hex_strict(slot),address=_hex_strict(address),fde=fs[0],body_sha256=hashlib.sha256(im.read(address,fs[0]['end']-address)).hexdigest(),relocation=list(rr)))
     f=found[0];raw_frames={}
     for kind in ('fde','cie'):
-        va=f[kind];length=int.from_bytes(im.read(va,4),'little')+4;raw_frames[kind]=dict(va=hex(va),bytes_hex=im.read(va,length).hex())
-    return dict(target_sha256=SHA256,owner=dict(start=hex(START),end=hex(END),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rips=rips,tables=tables,locations=locations,panic_boundaries=panics,original_instruction_export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions],limits='Raw i32-to-packed-u32 constructor only. Vendored path is observed, source version not established. Panic helpers, callers, typed ABI and full node remain unclosed. No captured execution.')
+        va=f[kind];length=int.from_bytes(im.read(va,4),'little')+4;raw_frames[kind]=dict(va=_hex_strict(va),bytes_hex=im.read(va,length).hex())
+    return dict(target_sha256=SHA256,owner=dict(start=_hex_strict(START),end=_hex_strict(END),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rips=rips,tables=tables,locations=locations,panic_boundaries=panics,original_instruction_export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions],limits='Raw i32-to-packed-u32 constructor only. Vendored path is observed, source version not established. Panic helpers, callers, typed ABI and full node remain unclosed. No captured execution.')
