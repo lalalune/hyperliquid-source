@@ -1,0 +1,473 @@
+RE-012 #3927 Linux x86-64 #115 boxed gossip polls, static analysis
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Compiler and inventory run based on 9b9f00cfa07d8cc63db023684e2d9c3d14bb5d35, final catalogue on 8410192c0df103ace4a160c16c1217601dd7da23 with this change
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+}
+$ python3 -B research/work-items/RE-012-i3927-connection-polls/verify.py --rebuild
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: field `0` is never read
+  --> transport/src/lib.rs:18:34
+   |
+18 | pub struct Cell<const ID: usize>(Box<dyn Send + Sync>, [u64; ID]);
+   |            ----                  ^^^^^^^^^^^^^^^^^^^^
+   |            |
+   |            field in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+18 - pub struct Cell<const ID: usize>(Box<dyn Send + Sync>, [u64; ID]);
+18 + pub struct Cell<const ID: usize>((), [u64; ID]);
+   |
+
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: field `0` is never read
+  --> transport/src/lib.rs:18:34
+   |
+18 | pub struct Cell<const ID: usize>(Box<dyn Send + Sync>, [u64; ID]);
+   |            ----                  ^^^^^^^^^^^^^^^^^^^^
+   |            |
+   |            field in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+18 - pub struct Cell<const ID: usize>(Box<dyn Send + Sync>, [u64; ID]);
+18 + pub struct Cell<const ID: usize>((), [u64; ID]);
+   |
+
+Rust and LLVM rebuild agrees
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2ad5980 3038 bytes, 2738 equal before placement, 2731 fixed bytes, 75 references and TLS, 0 differences, unwind equal
+0x2ad6560 3038 bytes, 2736 equal before placement, 2731 fixed bytes, 75 references and TLS, 0 differences, unwind equal
+$ python3 -B research/work-items/RE-012-i3927-connection-polls/verify.py
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2ad5980 3038 bytes, 2738 equal before placement, 2731 fixed bytes, 75 references and TLS, 0 differences, unwind equal
+0x2ad6560 3038 bytes, 2736 equal before placement, 2731 fixed bytes, 75 references and TLS, 0 differences, unwind equal
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:21: verify] Error 1
+$ python3 -B tools/run_tests.py --only test_node_runtime_connection_polls_115.py test_node_runtime_connection_admission_115.py test_node_runtime_gossip_dispatch_115.py test_node_runtime_vtable_closure_115.py test_node_runtime_relocation_audit_115.py test_node_runtime_function_inventory_115.py test_node_runtime_call_target_closure_115.py
+
+[1/7] test_node_runtime_call_target_closure_115.py
+tests/test_node_runtime_call_target_closure_115.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temp>/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.rows = list(csv.DictReader((cls.out / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_node_runtime_call_target_closure_115.py:25: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv' mode='r' encoding='UTF-8'>
+  cls.committed = list(csv.DictReader((PACKET / "targets.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_binary_columns_reproduce (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_objdump_decode_agrees (test_node_runtime_call_target_closure_115.NodeRuntimeCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 39.696s
+
+OK
+
+[2/7] test_node_runtime_connection_admission_115.py
+test_crossed_methods_and_flags (test_node_runtime_connection_admission_115.ListenerAdmission.test_crossed_methods_and_flags) ... ok
+test_full_replay (test_node_runtime_connection_admission_115.ListenerAdmission.test_full_replay) ... ok
+test_wrong_cleanup_and_layout (test_node_runtime_connection_admission_115.ListenerAdmission.test_wrong_cleanup_and_layout) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.838s
+
+OK
+
+[3/7] test_node_runtime_connection_polls_115.py
+test_channel_rotation (test_node_runtime_connection_polls_115.ConnectionPolls.test_channel_rotation) ... ok
+test_crossed_methods (test_node_runtime_connection_polls_115.ConnectionPolls.test_crossed_methods) ... ok
+test_fixed_code_and_tls (test_node_runtime_connection_polls_115.ConnectionPolls.test_fixed_code_and_tls) ... ok
+test_shift_and_substitute (test_node_runtime_connection_polls_115.ConnectionPolls.test_shift_and_substitute) ... ok
+test_tls_and_lsda (test_node_runtime_connection_polls_115.ConnectionPolls.test_tls_and_lsda) ... ok
+test_two_specializations (test_node_runtime_connection_polls_115.ConnectionPolls.test_two_specializations) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.438s
+
+OK
+
+[4/7] test_node_runtime_function_inventory_115.py
+test_manifest (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (test_node_runtime_function_inventory_115.NodeRuntimeFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.104s
+
+OK
+
+[5/7] test_node_runtime_gossip_dispatch_115.py
+test_address_family_and_handler_fields (test_node_runtime_gossip_dispatch_115.Dispatch.test_address_family_and_handler_fields) ... ok
+test_callback_table_swap_and_header_shift (test_node_runtime_gossip_dispatch_115.Dispatch.test_callback_table_swap_and_header_shift) ... ok
+test_registry_length_and_rejection_discriminants (test_node_runtime_gossip_dispatch_115.Dispatch.test_registry_length_and_rejection_discriminants) ... ok
+test_replay (test_node_runtime_gossip_dispatch_115.Dispatch.test_replay) ... ok
+test_timer_copies_and_flag_origin (test_node_runtime_gossip_dispatch_115.Dispatch.test_timer_copies_and_flag_origin) ... ok
+test_writer_aliases (test_node_runtime_gossip_dispatch_115.Dispatch.test_writer_aliases) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.995s
+
+OK
+
+[6/7] test_node_runtime_relocation_audit_115.py
+test_fields_and_changed_inputs (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_fields_and_changed_inputs) ... ok
+test_linked_rows_match_the_original_packets (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_linked_rows_match_the_original_packets) ... ok
+test_manifest (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_manifest) ... ok
+test_table_inputs_and_corruption (test_node_runtime_relocation_audit_115.NodeRuntimeRelocationAudit115.test_table_inputs_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 6.962s
+
+OK
+
+[7/7] test_node_runtime_vtable_closure_115.py
+tests/test_node_runtime_vtable_closure_115.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temp>/slots.tsv' mode='r' encoding='UTF-8'>
+  cls.slots = list(csv.DictReader((cls.out / "slots.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_every_listed_vtable_rederives_from_the_elf (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_every_listed_vtable_rederives_from_the_elf) ... tests/test_node_runtime_vtable_closure_115.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-vtable-closure/vtables.tsv' mode='r' encoding='UTF-8'>
+  listed = list(csv.DictReader((PACKET / "vtables.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_formatter_slots_are_methods (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_formatter_slots_are_methods) ... ok
+test_inventory_functions_in_data_are_in_vtables_or_task_tables (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_inventory_functions_in_data_are_in_vtables_or_task_tables) ... ok
+test_negative_control_shifted_vtable_is_rejected (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_negative_control_shifted_vtable_is_rejected) ... tests/test_node_runtime_vtable_closure_115.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-vtable-closure/vtables.tsv' mode='r' encoding='UTF-8'>
+  rows = list(csv.DictReader((PACKET / "vtables.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_slot_targets_match_committed_list (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_slot_targets_match_committed_list) ... tests/test_node_runtime_vtable_closure_115.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-012-node115-node-runtime-vtable-closure/slots.tsv' mode='r' encoding='UTF-8'>
+  for r in csv.DictReader((PACKET / "slots.tsv").open(), delimiter="\t")]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_slot_targets_registered_except_open (test_node_runtime_vtable_closure_115.NodeRuntimeVtableClosureTests.test_slot_targets_registered_except_open) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.722s
+
+OK
+
+Isolated unittest discovery: 7 files attempted; 0 failed.
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

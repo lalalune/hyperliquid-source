@@ -34,15 +34,19 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 864 | 685,183 | 863 (863 raw-equal), 682,935 B |
-| B own-location | 14 | 137,934 | 0 |
+| A registered | 866 | 691,259 | 865 (865 raw-equal), 689,011 B |
+| B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **895** | **1,070,610** | **863** |
+| **Counted** | **895** | **1,070,610** | **865** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [boxed gossip polls](../RE-012-i3927-connection-polls/README.md)
+at 0x2ad5980 and 0x2ad6560 move from B to A. The [recount](connection-polls.log)
+adds 6,076 bytes after placement. The 15 ownership disputes remain.
 
 [Both listener polls](../RE-012-i3927-listener-bind-polls/README.md) at
 0x2a64130 and 0x2b905a0 now match all 5,449 bytes after placement.
@@ -113,8 +117,8 @@ listener](../RE-012-i3927-consensus-port-accept/README.md) at 0x2cc02d0 moves
 from B to A. These add 4,391 bytes of placed comparisons. No helper or
 independent link equivalence follows from those placements.
 
-One registered function has a different rebuilt extent. The 31 B rows
-have no window. Together these 32 functions span 387,675 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
+One registered function has a different rebuilt extent. The 29 B rows
+have no window. Together these 30 functions span 381,599 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
 remain in B. See [the replay](refresh.log) for binary and ownership checks.
 
 ## Earlier inventories
