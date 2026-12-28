@@ -1,5 +1,46 @@
 #!/usr/bin/env python3
 """Validate and render the bounded #115 checkpoint/replay question pilot."""
+
+
+def strict_max(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key > best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_max() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_max() extremal key is tied: {best_key!r}")
+    return best
+
+
+def strict_min(iterable, key):
+    best = None
+    best_key = None
+    ties = 0
+    for item in iterable:
+        item_key = key(item)
+        if ties == 0 or item_key < best_key:
+            best = item
+            best_key = item_key
+            ties = 1
+        elif item_key == best_key:
+            ties += 1
+    if ties == 0:
+        raise ValueError("strict_min() arg is an empty sequence")
+    if ties > 1:
+        raise ValueError(
+            f"strict_min() extremal key is tied: {best_key!r}")
+    return best
+
 import argparse
 from collections import deque
 from datetime import datetime, timezone
@@ -733,7 +774,7 @@ def reassign_reservation(ledger, *, question_id, new_owner, definition_revision,
     q_grants = [g for g in ledger["grants"] if g["question_id"] == question_id]
     if not q_grants:
         raise ValueError(f"{question_id}: no existing reservation to reassign")
-    latest = max(q_grants, key=lambda g: g["reservation_revision"])
+    latest = strict_max((q_grants), key=(lambda g: g["reservation_revision"]))
     return grant_reservation(
         ledger,
         question_id=question_id,
