@@ -71,6 +71,34 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -397,7 +425,7 @@ def _parse_objdump(text):
         match = re.match(r'\s+([0-9a-f]+):\t([0-9a-f ]+?)\s*\t(.*)', line)
         if match:
             site = int(match.group(1), 16)
-            raw = bytes(int(x, 16) for x in match.group(2).split())
+            raw = bytes(int(x, 16) for x in _split_strict(match.group(2)))
             out[site] = (raw, match.group(3).strip())
     return out
 
@@ -432,7 +460,7 @@ def _instruction_census(textmap):
     calls, branches, divisions, traps = [], {}, [], []
     for site in sorted(textmap):
         text = textmap[site][1]
-        parts = text.split()
+        parts = _split_strict(text)
         mnemonic = parts[0]
         if mnemonic == 'call':
             operand = parts[1]
