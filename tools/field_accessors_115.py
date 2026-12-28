@@ -65,8 +65,13 @@ def _require(obj, offset):
     # A float key (112.0) or int-subclass key hash-equals the byte
     # offset without being it; the raiser's store would then keep
     # that non-offset key spelling in the modelled object.
-    if type(obj) is not dict or not any(
-            type(key) is int and key == offset for key in obj):
+    # Every key must be a byte offset: the object is documented as
+    # a dict mapping byte offsets to field values, so a foreign
+    # (e.g. str) key is not another field of the modelled object
+    # and must not ride along beside the accessed field.
+    if type(obj) is not dict or any(
+            type(key) is not int for key in obj) or not any(
+            key == offset for key in obj):
         raise ValueError("missing field %#x" % offset)
     return obj[offset]
 
