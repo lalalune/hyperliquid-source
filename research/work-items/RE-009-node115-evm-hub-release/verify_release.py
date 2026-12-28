@@ -177,8 +177,8 @@ def main():
               (c["raw_equal_bytes"], "raw equal, all byte changes rejected") if c else "excluded")
     for path, body in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", text)]:
         if args.write:
-            (HERE/path).write_text(body)
-        require((HERE/path).read_text() == body, path)
+            (HERE/path).write_text(body, encoding="utf-8")
+        require((HERE/path).read_text(encoding="utf-8") == body, path)
 
 
 if __name__ == "__main__":
