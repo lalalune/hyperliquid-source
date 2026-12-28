@@ -833,7 +833,10 @@ def model_ip(s):
 def model_dispatch(name):
     if type(name) is not str:
         raise ValueError('model_dispatch requires exact str name')
-    return {'u64': model_u64, 'bool': model_bool, 'ip': model_ip}[name]
+    models = {'u64': model_u64, 'bool': model_bool, 'ip': model_ip}
+    if name not in models:
+        raise ValueError('unknown validator model: %r' % (name,))
+    return models[name]
 
 
 def classify(img, name, res):
