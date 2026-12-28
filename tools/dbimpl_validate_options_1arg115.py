@@ -443,6 +443,12 @@ def _require_db_options(db_options):
         raise TypeError("db_options must be an exact dict")
     if type(db_options.get("db_paths")) is not list:
         raise TypeError("db_paths must be an exact list")
+    for entry in db_options["db_paths"]:
+        if type(entry) is not dict or type(entry.get("path")) is not str \
+                or type(entry.get("target_size")) is not int \
+                or not 0 <= entry["target_size"] <= 0xFFFFFFFFFFFFFFFF:
+            raise TypeError("db_paths entries must be exact dicts with "
+                            "str path and exact u64 target_size")
     for name in _BOOL_FIELDS:
         if type(db_options.get(name)) is not bool:
             raise TypeError("%s must be an exact bool" % name)
