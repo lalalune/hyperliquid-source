@@ -21,10 +21,10 @@ def main():
     rebuild.require(not out.exists(), str(out) + " must not exist")
     shutil.copytree(HERE / "harness", out / "harness", ignore=shutil.ignore_patterns("target"))
     manifest = out / "harness/Cargo.toml"
-    text = manifest.read_text().replace(chr(34) + "../../../../src/", chr(34) + str(ROOT) + "/src/")
+    text = manifest.read_text(encoding="utf-8").replace(chr(34) + "../../../../src/", chr(34) + str(ROOT) + "/src/")
     text = text.replace(chr(34) + "vendor/", chr(34) + str(HERE) + "/harness/vendor/")
     text = text.replace("[profile.release.package.wake_elapsed]\ncodegen-units = 256\n", "")
-    manifest.write_text(text)
+    manifest.write_text(text, encoding="utf-8")
     rebuild.HERE = out
     image = rebuild.Image((ROOT / "artifacts/node/115/hl-node").read_bytes())
     found = rebuild.search(image, rebuild.build(out / "target", False), set())
