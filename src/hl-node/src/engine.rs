@@ -2601,6 +2601,7 @@ impl NodeEngine {
         if let Some(state) = &mut self.ledgers.l1_to_evm {
             state.native.clear();
             state.erc20.clear();
+            state.failed.extend(output.system.failed.iter().cloned());
         }
         self.record_executed_evm_block(height, timestamp, big, base_fee, &cfg, &ran, &output);
         self.refresh_state_root();

@@ -1,0 +1,67 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+gcc (GCC) 16.2.1 20260810
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0 82a474797065b0566f7465476c6f62616c416374696f6ea24545c2 620000000000000000
+1 82a474797065b0566f7465476c6f62616c416374696f6ea24545c3 620000000000000001
+9 sequences, 29 steps each on three executors, two writer layouts
+inverting 0x28d07fe changes queue state
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x561b850 {'bytes': 481, 'raw_equal_bytes': 475, 'relocation_bytes': 8, 'non_relocation_bytes': 473, 'equal_non_relocation_bytes': 473, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [471, 472, 473, 477, 478, 479], 'non_relocation_difference_offsets': []}
+unwind fields equal ('range', 'cfa', 'cie', 'personality', 'lsda', 'types')
+control 0x5845e40 1380 1203 different lengths
+control 0x5b40120 950 950 False
+control 0x2934140 109 109 True
+control 0x5428f70 109 109 True
+checked EE branches 3 Bytes tables 60
+control too_large: 131 of 151 rows change
+control already_set: 13 of 151 rows change
+control below_height: 12 of 151 rows change
+control window: 4 of 151 rows change
+control window_end: 5 of 151 rows change
+control is_scheduled: 13 of 151 rows change
+control freeze_passed: 10 of 151 rows change
+control freeze_reached: 11 of 151 rows change
+control write_error: 10 of 151 rows change
+control touch_error: 4 of 151 rows change
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+votes=133 dispatchers=3 files=18 panics=2 functions=10 controls=10
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result
+Ran 3 tests in 1.651s
+OK
+     Running unittests src/lib.rs (work/limits3912/htarget/debug/deps/hl_node-c3454dc25da998ef)
+running 19 tests
+test block_actions::tests::cap_markets_vote::orders_in_a_voted_market_are_restricted ... ok
+test block_actions::tests::cap_markets_vote::a_voted_market_loses_its_aggressive_orders_when_the_guard_is_due ... ok
+test block_actions::tests::cap_markets_vote::stake_alone_replaces_the_set_and_a_refusal_keeps_it ... ok
+test block_actions::tests::failed_transfer_vote::failed_transfer_tail_is_optional_and_rejects_corruption ... ok
+test block_actions::tests::global_votes_stop_withdrawals ... ok
+test block_actions::tests::failed_transfer_vote::failed_transfer_votes_match_the_three_executors ... ok
+test block_actions::tests::hard_policy::a_policy_for_a_tracker_that_is_not_known_refuses_the_block ... ok
+test block_actions::tests::hard_policy::a_policy_for_deposits_credits_the_open_ones ... ok
+test block_actions::tests::hard_policy::a_new_policy_changes_the_state_as_in_the_interpreted_node ... ok
+test global_votes::tests::a_node_is_disabled_by_the_stake_and_one_listed_address ... ok
+test l1_to_evm::tests::evm_blocks_are_due_as_in_0x2c71eb0 ... ok
+test l1_to_evm::tests::transfers_to_the_evm_follow_0x2bfd360 ... ok
+test ledgers::tests::a_trigger_client_id_tracker_entry_survives_a_round_trip ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test engine::refused_evm_block_tests::a_block_refused_by_the_evm_changes_nothing ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test ledgers::tests::vault_relationship_tail_is_optional_and_canonical ... ok
+test usdc_check::tests::usdc_is_compared_as_in_0x2c70160 ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 572 filtered out; finished in 41.99s
+     Running tests/evm_whole_blocks.rs (work/limits3912/htarget/debug/deps/evm_whole_blocks-0ffea531562d4cda)
+running 2 tests
+test blocks_built_from_the_pools_match_115 ... ok
+test system_transactions_match_115 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 172.69s
+     Running tests/class_transfer.rs (work/limits3912/htarget/debug/deps/class_transfer-141e46c054f88476)
+running 2 tests
+test the_end_of_a_block_builds_the_due_evm_blocks ... ok
+test a_spot_send_to_the_evm_arrives_with_the_next_block ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 32.82s

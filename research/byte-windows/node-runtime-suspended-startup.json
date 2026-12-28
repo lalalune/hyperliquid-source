@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-suspended-startup-2aa1170",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 44700016,
+      "end": 44701058,
+      "label": "Suspended startup future cleanup at 0x2aa1170",
+      "source_kind": "Rust 1.95.0, 41 relocation placements for each of two startup paths",
+      "boundary_basis": "Complete node #115 FDE, four direct references, matching CIE, CFA, personality and LSDA",
+      "target_body_sha256": "303d02d0152b50fce3ff0595acfeac62359cf4a3ece014b8bbb938d22eede122",
+      "evidence": "research/work-items/RE-012-i3927-suspended-startup/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-suspended-startup/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1042,
+        "body_sha256": "303d02d0152b50fce3ff0595acfeac62359cf4a3ece014b8bbb938d22eede122"
+      }
+    },
+    {
+      "id": "node115-suspended-startup-2c8d400",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 46715904,
+      "end": 46716946,
+      "label": "Suspended startup future cleanup at 0x2c8d400",
+      "source_kind": "Rust 1.95.0, 41 relocation placements for each of two startup paths",
+      "boundary_basis": "Complete node #115 FDE, four direct references, matching CIE, CFA, personality and LSDA",
+      "target_body_sha256": "543913c50db4652f17f04d066574fdc60b53f9b11121f2a24c092e63fab9a3ce",
+      "evidence": "research/work-items/RE-012-i3927-suspended-startup/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-suspended-startup/placed.bin",
+        "encoding": "binary",
+        "offset": 1042,
+        "length": 1042,
+        "body_sha256": "543913c50db4652f17f04d066574fdc60b53f9b11121f2a24c092e63fab9a3ce"
+      }
+    }
+  ]
+}

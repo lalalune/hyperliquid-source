@@ -4,7 +4,7 @@
 //! Evidence: `research/work-items/RE-011-i3918-l1-to-evm-queues`. The next EVM block runs the rows
 //! (`evm::system_transactions`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 use action_wire::Address;
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
@@ -79,6 +79,8 @@ pub struct L1ToEvm {
     pub last_small_block: Option<ActionFeeParent>,
     pub native: Vec<NativeTransfer>,
     pub erc20: Vec<Erc20Transfer>,
+    /// HyperEvm.ft at +0x2658. A selected EE vote consumes the front.
+    pub failed: VecDeque<Erc20Transfer>,
     /// `bucket_guard` of the small and of the big blocks. A period of 0 builds none.
     pub small_guard: BucketGuard,
     pub big_guard: BucketGuard,
@@ -98,6 +100,7 @@ impl Default for L1ToEvm {
             last_small_block: None,
             native: Vec::new(),
             erc20: Vec::new(),
+            failed: VecDeque::new(),
             small_guard: BucketGuard::new(0),
             big_guard: BucketGuard::new(0),
         }
@@ -106,16 +109,55 @@ impl Default for L1ToEvm {
 
 type Row = (Address, ([u8; 32], (Address, Address)));
 type RowData = (Vec<u8>, ([u8; 32], (u64, (u64, u32))));
+type SavedTransfer = (u64, (Row, Option<RowData>));
 type Saved = (
     ((bool, bool), (u64, Option<(u64, (u64, u64))>)),
     (
         (Vec<(usize, (Address, u8))>, Vec<(Address, u64)>),
-        (Vec<(Address, [u8; 32])>, Vec<(u64, (Row, Option<RowData>))>),
+        (Vec<(Address, [u8; 32])>, Vec<SavedTransfer>),
     ),
     (((u64, u64), (u64, u64)), ([u8; 32], (Vec<(Address, u64)>, Vec<(u64, (Address, Address))>))),
 );
 
+fn save_transfer(row: &Erc20Transfer) -> SavedTransfer {
+    let data = row.data.clone().map(|d| (d.data, (d.recipient, (d.gas_limit, (d.nonce, d.chain)))));
+    (row.token, ((row.user, (row.wei.to_be_bytes(), (row.system_address, row.contract))), data))
+}
+
+fn restore_transfer((token, ((user, (wei, (system_address, contract))), data)): SavedTransfer) -> Erc20Transfer {
+    Erc20Transfer {
+        wei: U256::from_be_bytes(wei),
+        token,
+        data: data.map(|(data, (recipient, (gas_limit, (nonce, chain))))| TransferData {
+            data, recipient, gas_limit, nonce, chain,
+        }),
+        system_address,
+        contract,
+        user,
+    }
+}
+
 impl L1ToEvm {
+    /// RE-010-i3912-ee-transfer-queue-115. Both paths pop at most one row.
+    pub(crate) fn resolve_failed_transfer(&mut self, discard: bool) {
+        if let Some(mut row) = self.failed.pop_front() && !discard {
+            row.data = None;
+            self.erc20.push(row);
+        }
+    }
+
+    // Keep old ledgers unchanged when ft is empty.
+    pub(crate) fn encode_failed(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.failed.iter().map(save_transfer).collect::<Vec<_>>());
+        out
+    }
+
+    pub(crate) fn decode_failed(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        self.failed = take::<Vec<SavedTransfer>>(input)?.into_iter().map(restore_transfer).collect();
+        Ok(())
+    }
+
     /// Whether the end of the L1 block at `time_ms` builds a block of this lane (`0x2c71eb0`), which
     /// asks for the small ones first. Evidence: `research/work-items/RE-011-i3918-evm-block-cadence`.
     pub fn is_due(&mut self, big: bool, time_ms: u64) -> bool {
@@ -151,10 +193,7 @@ impl L1ToEvm {
             let parent = s.last_small_block.map(|p| (p.gas_used, (p.gas_limit, p.base_fee_wei)));
             let contracts = s.contracts.iter().map(|(&t, c)| (t, (c.address, c.extra_decimals as u8))).collect();
             let native = s.native.iter().map(|row| (row.user, row.wei.to_be_bytes())).collect();
-            let erc20 = s.erc20.iter().map(|row| {
-                let data = row.data.clone().map(|d| (d.data, (d.recipient, (d.gas_limit, (d.nonce, d.chain)))));
-                (row.token, ((row.user, (row.wei.to_be_bytes(), (row.system_address, row.contract))), data))
-            });
+            let erc20 = s.erc20.iter().map(save_transfer);
             let guards = (row_of(&s.small_guard), row_of(&s.big_guard));
             let remaining = s.remaining.iter().map(|(&user, &wei)| (user, wei)).collect();
             let put = s.put.iter().map(|(&user, &amount)| (user, amount)).collect();
@@ -186,23 +225,8 @@ impl L1ToEvm {
                 base_fee_wei,
             }),
             native: native.into_iter().map(|(user, wei)| NativeTransfer { user, wei: U256::from_be_bytes(wei) }).collect(),
-            erc20: erc20
-                .into_iter()
-                .map(|(token, ((user, (wei, (system_address, contract))), data))| Erc20Transfer {
-                    wei: U256::from_be_bytes(wei),
-                    token,
-                    data: data.map(|(data, (recipient, (gas_limit, (nonce, chain))))| TransferData {
-                        data,
-                        recipient,
-                        gas_limit,
-                        nonce,
-                        chain,
-                    }),
-                    system_address,
-                    contract,
-                    user,
-                })
-                .collect(),
+            erc20: erc20.into_iter().map(restore_transfer).collect(),
+            failed: VecDeque::new(),
             small_guard: BucketGuard { bucket_millis: small.0, last_bucket: small.1 },
             big_guard: BucketGuard { bucket_millis: big.0, last_bucket: big.1 },
         }))
@@ -389,6 +413,7 @@ mod tests {
                 last_small_block: Some(ActionFeeParent { gas_used: 10, gas_limit: 11, base_fee_wei: 12 }),
                 native: vec![NativeTransfer { wei: U256::from_u64(13), user }],
                 erc20: vec![row(U256::from_u128(u128::MAX), Some(data)), row(U256::from_u64(0), None)],
+                failed: VecDeque::new(),
                 small_guard: BucketGuard { bucket_millis: 14, last_bucket: 15 },
                 big_guard: BucketGuard { bucket_millis: 16, last_bucket: 17 },
             }
