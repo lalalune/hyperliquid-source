@@ -825,7 +825,7 @@ def main(argv=()):
     lines = _decode_text(_read_file(
         os.path.join(PACKET, NAME + ".objdump.txt"),
         "objdump exhibit"), "objdump exhibit").splitlines()
-    strict = [l for l in lines if STRICT_RE.match(l)]
+    strict = [l for l in lines if STRICT_RE.fullmatch(l)]
     check("strict lines 70", len(strict) == 70, "got %d" % len(strict))
     check("records strict matches", rec["window"]["strict_lines"] == 70)
     check("records bytes match", rec["window"]["size_bytes"] == 280)
