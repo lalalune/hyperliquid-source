@@ -579,13 +579,29 @@ class Machine:
             reg = (key & 7) | ((rex & 1) << 3)
             size = 2 if insn.wide16 and not rex & 8 else 8
             sp = self.get(RSP, 64) - size
+            if reg == RSP:
+                # PUSH RSP stores the value from before the decrement.
+                self.store(sp, size, (sp + size) & ((1 << (8 * size)) - 1))
+            else:
+                self.spill(sp, reg, size)
             self.set_reg(RSP, sp)
-            self.spill(sp, reg, size)
             return
         if 0x58 <= key <= 0x5f:
             reg = (key & 7) | ((rex & 1) << 3)
             size = 2 if insn.wide16 and not rex & 8 else 8
             sp = self.get(RSP, 64)
+            if reg == RSP:
+                # POP RSP: the popped value wins over the increment
+                # (for the 16-bit form only the low half is replaced).
+                value = self.load(sp, size)
+                if value is None:
+                    self.regs[RSP] = (sp + size) & U64
+                    self.known[RSP] = U64 & ~((1 << (8 * size)) - 1)
+                elif size == 8:
+                    self.set_reg(RSP, value)
+                else:
+                    self.set_reg(RSP, ((sp + size) & ~0xFFFF & U64) | value)
+                return
             if size == 2:
                 value = self.load(sp, 2)
                 if value is None:
