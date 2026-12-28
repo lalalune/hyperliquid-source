@@ -62,13 +62,14 @@ def parse_range(s):
             b = s[1] if isinstance(s[1], int) else int(str(s[1]), 16)
         except ValueError:
             return None
-        return (a, b)
+        return (a, b) if a <= b else None
     if not isinstance(s, str):
         return None
     m = re.fullmatch(r"0x([0-9a-f]+)\.\.0x([0-9a-f]+)", s.strip())
     if not m:
         return None
-    return (int(m.group(1), 16), int(m.group(2), 16))
+    a, b = int(m.group(1), 16), int(m.group(2), 16)
+    return (a, b) if a <= b else None
 
 
 STRICT_RE = re.compile(
