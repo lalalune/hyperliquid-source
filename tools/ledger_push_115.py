@@ -660,6 +660,13 @@ class Machine:
         self.pf = bin(res & 0xff).count('1') % 2 == 0
 
     def cond(self, name):
+        # SF/ZF/PF are undefined after mul/imul: halt instead of reading stale.
+        if name in ('e', 'ne', 'be', 'a', 'le', 'g') and self.zf is None:
+            raise Unmodelled('zero flag read after mul/imul leaves ZF undefined')
+        if name in ('s', 'ns', 'l', 'ge', 'le', 'g') and self.sf is None:
+            raise Unmodelled('sign flag read after mul/imul leaves SF undefined')
+        if name in ('p', 'np') and self.pf is None:
+            raise Unmodelled('parity flag read after mul/imul leaves PF undefined')
         t = {'o': self.of, 'b': self.cf, 'e': self.zf, 'be': self.cf or self.zf, 's': self.sf, 'p': self.pf,
              'l': self.sf != self.of, 'le': self.zf or self.sf != self.of}
         if name in t:
@@ -935,6 +942,7 @@ class Machine:
                 self.wr(('r', 0, bits), full)
                 self.wr(('r', 2, bits), full >> bits)
                 self.cf = self.of = (full >> bits) != 0
+                self.sf = self.zf = self.pf = None  # undefined after mul
             elif op == 'imul':
                 if len(ops) == 2:
                     v = signed(self.rd(ops[0]), ins.width) * signed(self.rd(ops[1]), ins.width)
@@ -942,6 +950,7 @@ class Machine:
                     v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
                 self.cf = self.of = v != signed(v & ((1 << ins.width) - 1), ins.width)
+                self.sf = self.zf = self.pf = None  # undefined after imul
             elif op == 'neg':
                 a = self.rd(ops[0])
                 res = -a & ((1 << ins.width) - 1)

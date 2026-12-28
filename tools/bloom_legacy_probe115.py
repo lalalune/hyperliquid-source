@@ -113,11 +113,21 @@ class Machine(base.Machine):
         return res
 
     def cond(self, code, va):
+        # SF/ZF/PF are undefined after mul/imul (and every flag after div):
+        # a condition reading a poisoned flag must halt, not consume stale.
         if code in (10, 11):
             if getattr(self, "pf", None) is None:
                 fail(f"parity flag read without a defining instruction at {va:#x}")
             return self.pf if code == 10 else not self.pf
+        if code in (2, 3, 6, 7) and getattr(self, "cf", None) is None:
+            fail(f"carry flag read after an instruction that leaves CF undefined at {va:#x}")
+        if code in (4, 5, 6, 7, 14, 15) and getattr(self, "zf", None) is None:
+            fail(f"zero flag read after an instruction that leaves ZF undefined at {va:#x}")
+        if code in (8, 9, 12, 13, 14, 15) and getattr(self, "sf", None) is None:
+            fail(f"sign flag read after an instruction that leaves SF undefined at {va:#x}")
         if code >= 12:
+            if getattr(self, "of", None) is None:
+                fail(f"overflow flag read after an instruction that leaves OF undefined at {va:#x}")
             lt = self.sf != self.of
             return {12: lt, 13: not lt, 14: lt or self.zf, 15: not (lt or self.zf)}[code]
         return super().cond(code, va)
@@ -165,6 +175,7 @@ class Machine(base.Machine):
             self.set_reg(f["reg"], size, (b * (f["imm"] & mask)) & mask, f)
             full = (b - (1 << size) if b >> (size - 1) else b) * f["imm"]
             self.cf = self.of = not -(1 << (size - 1)) <= full < 1 << (size - 1)
+            self.sf = self.zf = self.pf = None  # undefined after imul
             return nxt
         if op == 0x88:
             self.put(f["rm"], 8, self.reg(f["reg"], 8, f), f, va)
@@ -188,6 +199,11 @@ class Machine(base.Machine):
                 fail("divide overflow")
             self.set_reg(0, size, q, f)
             self.set_reg(2, size, r, f)
+            self.cf = self.of = self.sf = self.zf = self.pf = None  # div defines no flags
+            return nxt
+        if op == 0xf7 and f["reg"] == 4:
+            nxt = super().step(va)  # mul: CF/OF defined by the base evaluator
+            self.sf = self.zf = self.pf = None  # undefined after mul
             return nxt
         return super().step(va)
 
