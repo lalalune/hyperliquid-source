@@ -78,6 +78,17 @@ reference to any of the three: no load, store, compare or
 branch use, no relocation addend naming any of them, no raw
 pointer stored in any allocated data section, no movabs.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -338,7 +349,7 @@ def slot_records(data, rel):
 
 def body_map(data):
     _, rows, _ = fde_extents(data)
-    return {f['start']: f for f in rows}
+    return strict_dict_comp(((f['start']), (f)) for f in (rows))
 
 
 def bodies(data, fdes):
@@ -475,7 +486,7 @@ def message_census(data, rel):
         require(len(values) == 1,
                 f'message {text!r} maps to several dwords')
         out.append({'message': text, 'kind_dword': values.pop()})
-    got = {r['message']: r['kind_dword'] for r in out}
+    got = strict_dict_comp(((r['message']), (r['kind_dword'])) for r in (out))
     require(got == MESSAGE_KINDS,
             'message-static census changed')
     return out
