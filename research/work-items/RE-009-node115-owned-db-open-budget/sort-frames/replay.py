@@ -9,7 +9,7 @@ assert __debug__
 base = Path(__file__).resolve().parent.parent
 with contextlib.redirect_stdout(io.StringIO()) as log:
     q = runpy.run_path(str(base/'family-quicksort/replay.py'))
-assert log.getvalue() == (base/'family-quicksort/offline.log').read_text()
+assert log.getvalue() == (base/'family-quicksort/offline.log').read_text(encoding="utf-8")
 f = q['f']
 f.report()
 print('family-quicksort log verified', f.sha(log.getvalue().encode()))
