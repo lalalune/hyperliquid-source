@@ -220,7 +220,11 @@ def call_census(data):
         target = base + p + 5 + struct.unpack_from('<i', body, p + 1)[0]
         if target in wanted:
             site = base + p
-            callers.setdefault(target, set()).add(starts[bisect.bisect_right(starts, site) - 1])
+            _owner_index = bisect.bisect_right(starts, site) - 1
+            if _owner_index < 0:
+                raise ValueError(
+                    "bisect_right owner index is negative: site is before the first FDE start")
+            callers.setdefault(target, set()).add(starts[_owner_index])
     return callers
 
 
