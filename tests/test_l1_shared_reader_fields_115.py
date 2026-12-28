@@ -142,3 +142,29 @@ class ReaderFields(unittest.TestCase):
             self.assertEqual([r['destination'] for r in edges if r['start'] == addr], [dest]*2)
         self.assertEqual({r['destination'] for r in edges if r['start'] == '0x26a11e0'},
                          {'0x1628bc0', '0x162a760'})
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_value_state_paths(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'values.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'values.log').read_bytes())
+
+    def test_value_state_key_types_and_cleanup(self):
+        with (PACKET/'value-paths.tsv').open() as f:
+            paths = list(csv.DictReader(f, delimiter='\t'))
+        tuples = {r['start']: (r['destination'], r['node']) for r in paths
+                  if r['offset'] == '279' and r['status'] == 'match'}
+        self.assertEqual(tuples, {'0x1ab4fb0': ('0x1b66020', '3122'), '0x198fa70': ('0x1b10970', '2995'),
+                                  '0x333a320': ('0x32b9910', '2995'), '0x4a5f2b0': ('0x4a41290', '3122')})
+        self.assertEqual([(r['compiled'], r['node']) for r in paths if r['destination'] == '0x59b2f30'],
+                         [('859', '855')]*2)
+        with (PACKET/'values.tsv').open() as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len({r['start'] for r in rows}), 5)
+        self.assertEqual(sum(int(r['unrecorded']) for r in rows if r['build'] == 'wrapped'), 115)
+        for table, count in [('normal', 4), ('pointer', 16)]:
+            with (PACKET/('value-'+table+'.tsv')).open() as f:
+                edges = list(csv.DictReader(f, delimiter='\t'))
+            self.assertEqual(len(edges), 265)
+            failed = [r for r in edges if r['verdict'] == 'body']
+            self.assertEqual(len(failed), count)
+            self.assertTrue(all((r['start'] == '0x333a320') == (table == 'normal') for r in failed))

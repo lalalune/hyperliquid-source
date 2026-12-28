@@ -349,3 +349,61 @@ python3 -B "$p/formats.py" "$d"
 cargo +1.95.0 test --offline --locked --manifest-path "$p/debug/Cargo.toml" --target-dir "$d/tests"
 python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
 ```
+
+## RE-001 #3914 · second map of ValueState
+
+Target Linux x86-64 node #115
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+The [sequence study](../RE-001-foundation-value-seq/README.md) left two
+20-byte key assignments unresolved. The size of the second row cannot
+distinguish them. The call chain from the outer reader can.
+
+For the 5,464-byte readers, rel32 fields +518 and +2484 both point to
+the same 2,073-byte map reader. For the 5,526-byte control the fields are
++523 and +2497. Follow the map's +484 call, then the sequence visitor's
++279 call. Offsets here denote the displacement, one byte after E8.
+
+| Outer | Rows | Sequence | Tuple | Inferred second map entry |
+| --- | --- | --- | --- | --- |
+| 0x1ab4fb0 | 0x18c7950 | 0x2802e20 | 0x1b66020 | (User, ()) |
+| 0x333a320 | 0x318d340 | 0x37895f0 | 0x32b9910 | (CValidator, ()) |
+| 0x4a5f2b0 | 0x48d96f0 | 0x59b2f30 | 0x4a41290 | (User, ()) |
+| 0x198fa70 (control) | 0x1af3350 | 0x27e7af0 | 0x1b10970 | (CValidator, ()) |
+
+The two CValidator tuples have 2,995 bytes. Both load the ten-byte literal
+`CValidator` and call a 989-byte visitor. The two 3,122-byte tuples match
+the [pair-context model](../RE-008-alt-pair-contexts/README.md) of User.
+Here the derived User contains an Address over primitive-types 0.12.2 H160.
+The 2,078-byte reader reached at +534 and the 288-byte visitor one call
+deeper match the impl-serde path. The 1,740-byte unit reader matches from
+all four tuples. The User name remains inferred. The reference at +279
+in 0x59b2f30 is checked by a separate instruction walk because the node's
+855-byte body differs in length from the 859-byte candidate. No match for
+that intermediate function is claimed. The outer bodies alone accept the
+wrong key assignment. Both wrong tuple sizes and the altered CValidator
+literal fail replay.
+
+The five counted parents include the signature-valued pair 0x1c1d0b0 and
+0x49e6630. Their parent records account for 27,312 bytes, 25,859 raw matches
+and 25,792 fixed bytes, excluding four bytes per relocation. Both builds
+check the same 115 previously unrecorded data operands, 1,215 table entries,
+10 methods and 130 LSDA sites. Count these once. The control and the
+13 nested records receive no additional inventory credit.
+
+`values_build.sh` stages the existing locked sequence model and uses the
+vendored primitive-types dependencies. The two builds exercise different
+consuming tree walks, on User and CValidator respectively. Only the latter
+also takes the address of the I/O error destructor. The normal build checks
+236 Rust references, misses four at 0x333a320 and checks 20 allocator
+and five import placements. The second matches the four but loses 16 on
+the other readers. The raw differences and complete candidate fields are
+preserved separately. The comparisons do not establish a single combined
+link, other outgoing calls in the helpers, or new registered coverage.
+
+```sh
+p=research/work-items/RE-001-i3914-reader-fields-115
+d=$(mktemp -d work/value-rows.XXXXXXXX)
+bash "$p/values_build.sh" "$d"
+python3 -B "$p/values.py" "$d"
+python3 -B -m unittest discover -s tests -p test_l1_shared_reader_fields_115.py
+```
