@@ -3,6 +3,17 @@
 
 The target is read as data. No captured executable or external program is run.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -374,7 +385,7 @@ def validate_functions(data, secs):
             if row['start'] in by_start:
                 raise ValueError('Duplicate selected FDE start')
             by_start[row['start']] = row
-    by_index = {r['start']: r for r in index}
+    by_index = strict_dict_comp(((r['start']), (r)) for r in (index))
     out = {}
     for role, start in FUNCTIONS:
         if start not in by_start or start not in by_index:
