@@ -14,7 +14,8 @@ import sys
 
 path, out_path = sys.argv[1], sys.argv[2]
 data = open(path, "rb").read()
-assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1, "expect ELF64 LE"
+if not (data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1):
+    raise AssertionError("expect ELF64 LE")
 
 e_type, e_machine = struct.unpack_from("<HH", data, 0x10)
 e_entry, = struct.unpack_from("<Q", data, 0x18)
