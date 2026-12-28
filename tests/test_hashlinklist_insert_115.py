@@ -657,3 +657,22 @@ def test_zero_pointer_qwords_in_insert():
         hll.buckets[hll._bucket_index(r2.key)[0]] = r1
         kind2, _ = hll.insert(r2)
         assert kind2 == "linked"
+
+
+def test_cyclic_bucket_chain_refused_instead_of_hanging():
+    rep = HashLinkListRep(1, convert_threshold=3,
+                          terminal=identity_transform)
+    a = Record(b"a" * 16)
+    b = Record(b"b" * 16)
+    assert rep.insert(a)[0] == "empty-bucket"
+    assert rep.insert(b)[0] == "linked"
+    b.next = a  # cycle a -> b -> a; splice walk never terminates
+    with pytest.raises(ValueError, match="cyclic bucket chain"):
+        rep.insert(Record(b"c" * 16))
+    # Re-inserting a record already in the chain is the same cycle
+    # in the making (it would splice the record into itself).
+    rep2 = HashLinkListRep(1, terminal=identity_transform)
+    rec = Record(b"x" * 16)
+    assert rep2.insert(rec)[0] == "empty-bucket"
+    with pytest.raises(ValueError, match="cyclic bucket chain"):
+        rep2.insert(rec)

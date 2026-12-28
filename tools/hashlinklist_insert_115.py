@@ -473,6 +473,18 @@ class HashLinkListRep(object):
                                  "index count", M32) + 1) & M32
             head.insert(record)
             return ("sub-index-insert", bucket)
+        # A cyclic chain (or re-inserting a record already in it,
+        # which would splice the record into itself) makes both the
+        # ordered-splice walk and the conversion walk below loop
+        # forever. Refuse before the log gate, count increment, or
+        # any splice mutates the bucket.
+        seen = set()
+        node = _field(head, "next")
+        while not _is_null_qword(node):
+            if id(node) in seen or node is record:
+                raise ValueError("cyclic bucket chain")
+            seen.add(id(node))
+            node = _field(node, "next")
         # Plain chain head: a CountNode. Threshold checks run on the
         # pre-insert 32-bit count (0x605fa52..0x605fa89), then the count
         # increments as a 32-bit dword.
