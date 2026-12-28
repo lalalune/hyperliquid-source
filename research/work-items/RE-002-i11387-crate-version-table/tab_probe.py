@@ -33,8 +33,8 @@ def main():
     print(subprocess.run([*rustc, '-V'], check=True, capture_output=True, text=True).stdout.strip())
     for level in '03':
         with tempfile.TemporaryDirectory() as tmp:
-            Path(tmp, 'dep.rs').write_text(LIB)
-            Path(tmp, 'main.rs').write_text(MAIN)
+            Path(tmp, 'dep.rs').write_text(LIB, encoding="utf-8")
+            Path(tmp, 'main.rs').write_text(MAIN, encoding="utf-8")
             flags = [*rustc, f'-Copt-level={level}']
             subprocess.run([*flags, '--crate-type=rlib', 'dep.rs'], cwd=tmp, check=True)
             subprocess.run([*flags, '--extern', 'dep=libdep.rlib', 'main.rs'], cwd=tmp, check=True)
