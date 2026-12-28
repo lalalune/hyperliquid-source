@@ -100,7 +100,11 @@ class JsonLineReader:
                     self.lines.put(None)
                     return
                 self.lines.put(line)
-        except OSError as error:
+        except (OSError, ValueError) as error:
+            # readline on a closed stream raises ValueError, not
+            # OSError: without this the reader thread dies silently
+            # and receive() waits out the whole deadline instead of
+            # reporting the closed pipe.
             self.lines.put(error)
 
     def receive(self, request_id, timeout=60):
@@ -122,7 +126,7 @@ class JsonLineReader:
                 break
             if line is None:
                 raise RuntimeError('REA stdio server closed; inspect work/rea-smoke/mcp-stderr.log')
-            if isinstance(line, OSError):
+            if isinstance(line, (OSError, ValueError)):
                 raise RuntimeError('REA stdio pipe read failed') from line
             value = _parse_frame(line)
             # A frame carrying a method is a server request/notification,
