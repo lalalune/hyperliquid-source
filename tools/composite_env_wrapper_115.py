@@ -98,7 +98,9 @@ MOCK_DIFF_SLOTS = (0, 1, 14)
 def selector_is_atomic(selector_byte):
     """The 0x64ed290 selector: byte 0 selects the lock forms,
     any other byte the plain forms."""
-    return selector_byte & 0xFF == 0
+    if type(selector_byte) is not int or not 0 <= selector_byte <= 0xFF:
+        raise ValueError('selector_byte must be an exact byte')
+    return selector_byte == 0
 
 
 # --- shared_ptr ---------------------------------------------------------
