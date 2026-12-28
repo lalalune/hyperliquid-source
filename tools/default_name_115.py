@@ -130,7 +130,11 @@ def _exact_name(pair, name="name"):
 
 def _present(value):
     # Existing boolean presence observations or raw addresses.
-    return value if type(value) is bool else not _is_null_qword(value)
+    if type(value) is bool:
+        return value
+    if value is None or type(value) is int:
+        return not _is_null_qword(value)
+    raise ValueError("presence must be an exact bool or address")
 
 
 def _read_name(data, count):
