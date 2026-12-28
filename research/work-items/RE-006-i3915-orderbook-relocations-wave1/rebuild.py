@@ -266,7 +266,7 @@ def extract_previous() -> dict:
     e1_rec_map = {
         int(r["start"], 16): r
         for r in json.loads(
-            (ROOT / "research/work-items/RE-006-node115-stream-e1-thinlto-byte-matches/records.json").read_text()
+            (ROOT / "research/work-items/RE-006-node115-stream-e1-thinlto-byte-matches/records.json").read_text(encoding="utf-8")
         )["windows"]
     }
 
@@ -329,7 +329,7 @@ def extract_previous() -> dict:
         "target_sha256": TARGET_SHA256,
         "windows": rows,
     }
-    PREV_PATH.write_text(json.dumps(payload, indent=2) + "\n")
+    PREV_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return payload
 
 
@@ -473,7 +473,7 @@ def verify_against_target(placed_bin: bytes, frozen: list[dict], raw: bytes, sec
     full_raw_after = 0
 
     bcache: dict[str, bytes] = {}
-    prev_by_id = {w["id"]: w for w in json.loads(PREV_PATH.read_text())["windows"]}
+    prev_by_id = {w["id"]: w for w in json.loads(PREV_PATH.read_text(encoding="utf-8"))["windows"]}
 
     for rec in frozen:
         st, en = rec["start"], rec["end"]
@@ -602,7 +602,7 @@ def write_manifest() -> None:
         if p.is_file() and p.name != "MANIFEST.sha256"
     )
     lines = [f"{sha256_bytes((PACKET_DIR / f).read_bytes())}  {f}" for f in files]
-    MANIFEST_PATH.write_text("\n".join(lines) + "\n")
+    MANIFEST_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build_once(prev: dict, raw: bytes, secs: dict[str, tuple], fnd_by_id: dict[str, dict]) -> tuple[bytes, dict]:
@@ -644,7 +644,7 @@ def main() -> int:
     if args.extract_previous:
         prev = extract_previous()
     else:
-        prev = json.loads(PREV_PATH.read_text())
+        prev = json.loads(PREV_PATH.read_text(encoding="utf-8"))
 
     raw = TARGET_BIN.read_bytes()
     if sha256_bytes(raw) != TARGET_SHA256:
@@ -662,13 +662,13 @@ def main() -> int:
 
     if args.write:
         PLACED_PATH.write_bytes(placed1)
-        COMP_PATH.write_text(json.dumps(comp1, indent=2) + "\n")
+        COMP_PATH.write_text(json.dumps(comp1, indent=2) + "\n", encoding="utf-8")
         write_manifest()
         print("WRITE_PASS", json.dumps(comp1["summary"]))
     if args.check:
         if PLACED_PATH.read_bytes() != placed1:
             raise RuntimeError("placed.bin drift vs fresh build")
-        if COMP_PATH.read_text() != json.dumps(comp1, indent=2) + "\n":
+        if COMP_PATH.read_text(encoding="utf-8") != json.dumps(comp1, indent=2) + "\n":
             raise RuntimeError("comparison.json drift vs fresh build")
         print("CHECK_PASS", json.dumps(comp1["summary"]))
     if not args.write and not args.check:
