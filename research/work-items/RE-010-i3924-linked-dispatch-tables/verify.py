@@ -50,7 +50,7 @@ def build(folder):
     check({k: sha256(v.encode()).hexdigest() for k, v in files.items()} ==
           json.loads((KEY / "census.json").read_bytes())["router_inputs"], "selector inputs")
     for name, src in files.items():
-        (folder / name).write_text(src)
+        (folder / name).write_text(src, encoding="utf-8")
     subprocess.run(RUST + routers.k.FLAGS + ["kroot.rs"], cwd=folder, check=True)
     for prefix in ("rec", "timed"):
         subprocess.run(["objcopy", "--prefix-symbols=" + prefix + "_", "kroot.o", prefix + ".o"],
@@ -66,13 +66,13 @@ def link(folder, group, linker, shift=False):
     inputs = ["rec.o", "timed.o"] if group == "upper" else []
     script = HERE / (group + ".ld")
     if shift:
-        lines = script.read_text().splitlines()
+        lines = script.read_text(encoding="utf-8").splitlines()
         for i, line in enumerate(lines):
             if line.strip().startswith((".names ", ".keys ")):
                 va = line.split()[1]
                 lines[i] = line.replace(va, hex(int(va, 16) + 4))
         script = folder / "shifted.ld"
-        script.write_text("\n".join(lines) + "\n")
+        script.write_text("\n".join(lines) + "\n", encoding="utf-8")
     subprocess.run(linker + OPTIONS + ["-T", script, *inputs, "venue.o", "-o", "layout"],
                    cwd=folder, check=True)
     return ELFFile(io.BytesIO((folder / "layout").read_bytes()))
@@ -173,7 +173,7 @@ def compare(folder, node, missing):
                           "exception table owner")
                 raw = obj.body(index, off, size)[0]
                 prior = (KEY / "bodies.bin").read_bytes() if keys else bytes.fromhex(
-                    (VENUE / f"rebuilt-{label}.hex").read_text())
+                    (VENUE / f"rebuilt-{label}.hex").read_text(encoding="utf-8"))
                 check(raw == prior, "prior reader source")
                 linked = code.data()[start-base:start-base+size]
                 native = node.body(start, size)
@@ -237,8 +237,8 @@ def main():
         check(output == compare(Path(b), node, missing.copy()), "build drift")
     path = HERE / "records.json"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(output)
-    check(path.read_text() == output, "packet drift")
+        path.write_text(output, encoding="utf-8")
+    check(path.read_text(encoding="utf-8") == output, "packet drift")
     print("RE-010 #3924 Linux x86-64 node #115", SHA)
     for r in json.loads(output)["readers"]:
         print(r["start"], r["size"], "bytes,", r["raw_equal"], "raw equal, frame equal, table", r["table"])
