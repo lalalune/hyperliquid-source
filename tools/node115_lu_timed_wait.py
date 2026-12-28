@@ -40,6 +40,17 @@ is checked exactly.  Importing this module mutates nothing and
 reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1624,7 +1635,7 @@ def _body_census(body):
     if len(body) != BODY_HI - BODY_LO:
         raise ValueError("body length is not exact")
     got = {}
-    e8 = {target: 0 for target in E8_SCAN}
+    e8 = strict_dict_comp(((target), (0)) for target in (E8_SCAN))
     for i in range(len(body) - 6):
         if body[i] == 0xFF and body[i + 1] == 0x15:
             disp = struct.unpack_from("<i", body, i + 2)[0]
