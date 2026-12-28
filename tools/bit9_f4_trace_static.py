@@ -191,13 +191,13 @@ for _i in range(8, 16):
 
 WIDTH = {}
 for _alias in REG64:
-    if _alias.startswith("r") and _alias[1:].isdigit():
+    if _alias.startswith("r") and (_alias[1:].isascii() and _alias[1:].isdigit()):
         WIDTH[_alias] = 64
-    elif _alias.endswith("d") and _alias[:-1][1:].isdigit():
+    elif _alias.endswith("d") and (_alias[:-1][1:].isascii() and _alias[:-1][1:].isdigit()):
         WIDTH[_alias] = 32
-    elif _alias.endswith("w") and _alias[:-1][1:].isdigit():
+    elif _alias.endswith("w") and (_alias[:-1][1:].isascii() and _alias[:-1][1:].isdigit()):
         WIDTH[_alias] = 16
-    elif _alias.endswith("b") and _alias[:-1][1:].isdigit():
+    elif _alias.endswith("b") and (_alias[:-1][1:].isascii() and _alias[:-1][1:].isdigit()):
         WIDTH[_alias] = 8
 for _alias, _w in (("rax", 64), ("eax", 32), ("ax", 16), ("al", 8), ("ah", 8),
                    ("rbx", 64), ("ebx", 32), ("bx", 16), ("bl", 8), ("bh", 8),
