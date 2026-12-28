@@ -26,6 +26,31 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -297,7 +322,7 @@ def run_counts(blob, table):
     if total != EXPECTED_TOTAL_RUNS:
         raise AssertionError("total printable runs is " + str(total) + ", recorded " + str(EXPECTED_TOTAL_RUNS))
     if rmp_vas != [PATH_VA]:
-        raise AssertionError("rmp_signable runs at " + repr([hex(va) for va in rmp_vas]) + ", recorded [0x4470c4]")
+        raise AssertionError("rmp_signable runs at " + repr([_hex_strict(va) for va in rmp_vas]) + ", recorded [0x4470c4]")
     print("RMP_RUNS va=" + ",".join("0x{:x}".format(va) for va in rmp_vas))
     return counts, per_section, total
 
@@ -320,7 +345,7 @@ def path_record(body, base_va, base_offset):
         raise AssertionError("path length is " + str(len(text)) + ", recorded " + str(PATH_LENGTH))
     if rel > 0 and 0x20 <= body[rel - 1] <= 0x7E:
         raise AssertionError("path does not start a printable run")
-    return {"va": hex(PATH_VA), "file_offset": hex(base_offset + rel), "length": len(text), "text": text.decode("ascii")}
+    return {"va": _hex_strict(PATH_VA), "file_offset": _hex_strict(base_offset + rel), "length": len(text), "text": text.decode("ascii")}
 
 
 def derive(blob, table):
@@ -332,8 +357,8 @@ def derive(blob, table):
     observed = {
         "target": {"sha256": TARGET_SHA256, "bytes": TARGET_BYTES},
         "sections": {
-            ".rodata": {"addr": hex(RODATA["addr"]), "offset": hex(RODATA["offset"]), "size": RODATA["size"]},
-            ".data.rel.ro": {"addr": hex(DATAREL["addr"]), "offset": hex(DATAREL["offset"]), "size": DATAREL["size"]},
+            ".rodata": {"addr": _hex_strict(RODATA["addr"]), "offset": _hex_strict(RODATA["offset"]), "size": RODATA["size"]},
+            ".data.rel.ro": {"addr": _hex_strict(DATAREL["addr"]), "offset": _hex_strict(DATAREL["offset"]), "size": DATAREL["size"]},
         },
         "printable_runs": {
             ".rodata": per_section[".rodata"],
