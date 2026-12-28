@@ -22,6 +22,31 @@ import math
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2561,8 +2586,8 @@ def coverage(image, seen):
         starts = [row.va for row in instructions]
         stepped = [va for va in starts if va in seen]
         dark = [va for va in starts if va not in seen]
-        rows.append((name, hex(function), hex(instructions[-1].next), len(starts), len(stepped),
-                     " ".join(hex(va) for va in dark[:6]) + (" ..." if len(dark) > 6 else "")))
+        rows.append((name, _hex_strict(function), _hex_strict(instructions[-1].next), len(starts), len(stepped),
+                     " ".join(_hex_strict(va) for va in dark[:6]) + (" ..." if len(dark) > 6 else "")))
     return rows
 
 
@@ -2581,9 +2606,9 @@ def name_sites(image, spec, names):
         rig.call(SERDE, {RDI: OUTBUF, RSI: INPUT, RDX: len(name)})
         serde_steps, serde_site = machine.steps - before, machine.last
         slot = len(name) - 2
-        bucket = hex(jump_plain[slot]) if 0 <= slot < JUMP_SLOTS else "-"
-        rows.append((number, name.decode(), len(name), slot if 0 <= slot < JUMP_SLOTS else "-", bucket, plain_steps, hex(plain_site),
-                     serde_steps, hex(serde_site)))
+        bucket = _hex_strict(jump_plain[slot]) if 0 <= slot < JUMP_SLOTS else "-"
+        rows.append((number, name.decode(), len(name), slot if 0 <= slot < JUMP_SLOTS else "-", bucket, plain_steps, _hex_strict(plain_site),
+                     serde_steps, _hex_strict(serde_site)))
     return rows
 
 
@@ -2593,7 +2618,7 @@ def bucket_rows(image, names):
     for slot in range(JUMP_SLOTS):
         length = slot + 2
         members = [number for number, name in enumerate(names) if len(name) == length]
-        rows.append((slot, length, hex(plain[slot]), hex(serde[slot]), len(members), " ".join(map(str, members))))
+        rows.append((slot, length, _hex_strict(plain[slot]), _hex_strict(serde[slot]), len(members), " ".join(map(str, members))))
     return rows
 
 
@@ -2650,7 +2675,7 @@ def render(image, scale, rows_every, stride):
         table_text(name_sites(image, spec, names))
     files["buckets.tsv"] = "jump slot\tname length\tplain target\tserde target\tnames\tindices\n" + table_text(bucket_rows(image, names))
     files["whitespace-table.tsv"] = "index\tvalue\tbit 0 (U+0080..U+00FF)\tbit 1 (U+2000..U+20FF)\n" + table_text(
-        (hex(index), hex(value), bool(value & 1), bool(value & 2)) for index, value in enumerate(table_bytes) if value)
+        (_hex_strict(index), _hex_strict(value), bool(value & 1), bool(value & 2)) for index, value in enumerate(table_bytes) if value)
     files["cases.tsv"] = "family\tcase\toutcome\tinput\tresult\n" + table_text(rows)
     files["outcomes.tsv"] = "family\toutcome\tcases\n" + table_text((key, label, outcomes[(key, label)]) for key, label in sorted(outcomes))
     files["coverage.tsv"] = "function\tstart\tend\tinstructions\tstepped\tnot stepped (first)\n" + table_text(coverage(image, rig.machine.seen))
@@ -2659,7 +2684,7 @@ def render(image, scale, rows_every, stride):
     files["variants.tsv"] = "wrong model\tfamily\tfirst disagreeing case\tdisagreeing cases\tcases tried\n" + table_text(wrong)
     files["controls.tsv"] = "control\tdetected\n" + table_text(controls)
     summary = dict(binary_sha256=SHA256, cases=total, per_family=counts, disagreements=0, names=len(names),
-                   functions=[dict(name=name, address=hex(va)) for name, va in FUNCTIONS],
+                   functions=[dict(name=name, address=_hex_strict(va)) for name, va in FUNCTIONS],
                    mutants=len(mutants), mutants_detected=detected_mutants,
                    mutants_not_stepped=sum(1 for row in mutants if row[2] == "not stepped"),
                    mutants_survived=sum(1 for row in mutants if row[2] == "survived"), wrong_models=len(wrong), wrong_models_detected=detected_variants,
