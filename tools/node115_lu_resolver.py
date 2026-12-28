@@ -23,6 +23,17 @@ text_range() entry points are preserved.
 Usage: python3 tools/node115_lu_resolver.py   (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1356,7 +1367,7 @@ def check_resolver_bytes(data=None, packet=PACKET):
     _require([a for a, row in zip(addrs, rows)
               if row[2] == "ret"] == RETS,
              "ret sites are not exact")
-    by_addr = {a: row[2] for a, row in zip(addrs, rows)}
+    by_addr = strict_dict_comp(((a), (row[2])) for a, row in (zip(addrs, rows)))
     for addr, mnemonic in KEY_SITES:
         _require(by_addr.get(addr) == mnemonic,
                  "key site %#x mnemonic is not exact" % addr)
