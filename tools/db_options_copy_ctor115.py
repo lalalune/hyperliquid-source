@@ -1753,7 +1753,7 @@ def _copy_map(data, secs):
             -int(text[1:], 16)
 
     for line in out.splitlines():
-        m = re.search(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t(.*)$", line)
+        m = re.fullmatch(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t(.*)$", line)
         if not m:
             continue
         insn = m.group(1).strip()
