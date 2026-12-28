@@ -15,10 +15,10 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
 def registered_staking():
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     rows = list(reg["windows"])
     for shard in reg["shards"]:
-        rows += json.loads((ROOT / shard).read_text())["windows"]
+        rows += json.loads((ROOT / shard).read_text(encoding="utf-8"))["windows"]
     return set(w["start"] for w in rows if w["target"] == "node115" and w["component"] == "staking")
 
 
@@ -42,7 +42,7 @@ def main(argv=None):
         raise SystemExit("target digest differs")
     img = Image(data)
     rows, wanted = dict(), set()
-    for g in json.loads((HERE / "owners.json").read_text())["groups"]:
+    for g in json.loads((HERE / "owners.json").read_text(encoding="utf-8"))["groups"]:
         for a in g["functions"]:
             va = int(a, 16)
             if va in rows or va not in img.fde:
@@ -71,8 +71,8 @@ def main(argv=None):
         raise SystemExit("no evidence for " + " ".join(failed))
     text = "\n".join(lines) + "\n"
     if args.write:
-        (HERE / "ownership.tsv").write_text(text)
-    elif (HERE / "ownership.tsv").read_text() != text:
+        (HERE / "ownership.tsv").write_text(text, encoding="utf-8")
+    elif (HERE / "ownership.tsv").read_text(encoding="utf-8") != text:
         raise SystemExit("ownership.tsv does not reproduce")
     for k in sorted(total):
         print("%-16s %-12s %4d functions %7d B" % (k[0], k[1], total[k], size[k]))
