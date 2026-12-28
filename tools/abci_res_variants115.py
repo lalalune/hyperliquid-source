@@ -15,6 +15,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -610,11 +635,11 @@ def status_paths(image):
              'cancel_element_stride': image.read(0x52a7dad, 1)[0],
              'status_pointer_offset': image.read(0x52e32bc, 1)[0],
              'status_count_offset': image.read(0x52e32c0, 1)[0],
-             'cancel_error_label_va': hex(error_addr),
+             'cancel_error_label_va': _hex_strict(error_addr),
              'cancel_error_label_bytes': image.read(error_addr, 5).hex(),
              'cancel_error_map_marker': image.read(0x5301c42, 1)[0],
-             'cancel_sentinel': hex(struct.unpack_from('<Q', image.read(0x52a7c35, 10), 2)[0]),
-             'order_status_table_va': hex(table), 'order_status_entries_inspected': len(rows)}
+             'cancel_sentinel': _hex_strict(struct.unpack_from('<Q', image.read(0x52a7c35, 10), 2)[0]),
+             'order_status_table_va': _hex_strict(table), 'order_status_entries_inspected': len(rows)}
     return facts, rows
 
 
@@ -626,7 +651,7 @@ def failure_facts(image):
     bytes_at(image, 0x4e0f1a7, '488943104c892b')
     head = struct.unpack_from('<Q', image.read(0x4e0f0e7, 10), 2)[0]
     detail = struct.unpack_from('<Q', image.read(0x4e0f19d, 10), 2)[0]
-    return {'head': hex(head), 'second_word': 0, 'third_word': hex(detail),
+    return {'head': _hex_strict(head), 'second_word': 0, 'third_word': _hex_strict(detail),
             'second_word_offset': image.read(0x4e0f198, 1)[0],
             'third_word_offset': image.read(0x4e0f1aa, 1)[0],
             'growth_status_branch_va': hex(0x4e0f193),
@@ -640,13 +665,13 @@ def hexify(value):
         return ''
     if type(value) is int:
         require(value >= 0, 'invalid hex field')
-        return hex(value)
+        return _hex_strict(value)
     if type(value) is str:
         try:
             number = int(value, 16)
         except ValueError:
             raise ValueError('invalid hex field')
-        require(number >= 0 and value == hex(number), 'invalid hex field')
+        require(number >= 0 and value == _hex_strict(number), 'invalid hex field')
         return value
     raise ValueError('invalid hex field')
 
@@ -703,13 +728,13 @@ def render(data):
                'coordinate_system': 'linked ELF virtual addresses before load bias',
                'selected_fde_count': len(functions),
                'selected_fde_bytes': sum(row['size'] for row in functions),
-               'jump_table_va': hex(table), 'table_entries_inspected': len(variants),
+               'jump_table_va': _hex_strict(table), 'table_entries_inspected': len(variants),
                'decoded_conditional_transfers': len(branches),
                'special_tag': image.read(0x59229c2, 1)[0],
-               'special_tag_other_branch_va': hex(special_branch['target']),
-               'sentinel_word': hex(struct.unpack_from('<Q', image.read(0x59229b6, 10), 2)[0]),
+               'special_tag_other_branch_va': _hex_strict(special_branch['target']),
+               'sentinel_word': _hex_strict(struct.unpack_from('<Q', image.read(0x59229b6, 10), 2)[0]),
                'success_increment': image.read(0x5922acb, 1)[0],
-               'location_context': {k: hex(v) if k.endswith(('_va', '_offset')) else v
+               'location_context': {k: _hex_strict(v) if k.endswith(('_va', '_offset')) else v
                                     for k, v in loc.items()},
                'limitations': 'Selected static FDEs and byte patterns only; no runtime, complete schema or component gate.'}
     func_cols = ('role', 'start_va', 'end_va_exclusive', 'file_offset', 'size', 'fde_va',
