@@ -75,6 +75,14 @@ class Image:
         self.by_name = {s['name']: s for s in self.secs}
         self.relative, self.symbolic = {}, {}
         rd = self.by_name['.rela.dyn']
+        # Refuse a section whose size is not an exact multiple
+        # of the 24-byte entry size: `size // 24` silently
+        # truncates, dropping a trailing partial entry from
+        # the scan. Exact multiples are unchanged.
+        if rd['size'] % 24:
+            raise ValueError(
+                "ELF section size %d is not an exact multiple "
+                "of 24-byte entries" % rd['size'])
         for i in range(rd['size'] // 24):
             off, info, add = struct.unpack_from('<QQq', data, rd['offset'] + i * 24)
             if info & 0xffffffff == 8:
