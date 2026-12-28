@@ -31,4 +31,4 @@ if __name__=="__main__":
         syms=read(path)
         print(path.name,"(bytes,RELA)",[(len(x["body"])//2,len(x["fields"])) for x in syms.values()])
         out[path.name]=syms
-    (root/"inline.json").write_text(json.dumps(out,indent=2,sort_keys=True)+"\n")
+    (root/"inline.json").write_text(json.dumps(out,indent=2,sort_keys=True)+"\n", encoding="utf-8")
