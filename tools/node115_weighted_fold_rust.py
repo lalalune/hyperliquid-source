@@ -1,6 +1,17 @@
 """Authorized offline instruction comparison for node115 two-span checked weights.
 First provider result is an explicit register boundary; no helper is substituted.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import sys,hashlib,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -15,7 +26,7 @@ class Image:
  read_only=cpu.Image.read_only
  def __init__(self,data):
   parsed=generic.Image(data);self.data=data
-  self.sections={s['name']:(s['address'],s['offset'],s['size']) for s in parsed.sections if s['type']!=8}
+  self.sections=strict_dict_comp(((s['name']), ((s['address'],s['offset'],s['size']))) for s in (parsed.sections) if (s['type']!=8))
   self.text_va,self.text_off,self.text_size=self.sections['.text'];self.rodata=self.sections['.rodata']
   self.fdes=sorted(parsed.fde_ends.items());self.starts=[a for a,b in self.fdes];self.slots=parsed.relative();self.cache={}
 SECOND=cpu.INPUT+0x1000
