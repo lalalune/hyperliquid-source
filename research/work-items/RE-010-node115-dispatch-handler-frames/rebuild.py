@@ -36,7 +36,7 @@ def run(*args, cwd=WORK, **kwargs):
 def selectors():
     """Compare local and cross-crate lookup and single and paired referrer wrappers."""
     WORK.mkdir(parents=True, exist_ok=True)
-    source = (DEX / 'dex_name_keys.rs').read_text()
+    source = (DEX / 'dex_name_keys.rs').read_text(encoding="utf-8")
     start = source.index('#[repr(u16)]')
     end = source.index('#[inline(never)]\nfn btree_insert')
     keys = source[:start].replace('use std::hint::black_box;', 'use lookup::*;')
@@ -44,11 +44,11 @@ def selectors():
     flags = [*RUST, '-Ccodegen-units=1']
     lib = ['--crate-name=dex_name_keys', '--crate-type=lib', '--emit=obj']
     run(*flags, *lib, DEX / 'dex_name_keys.rs', '-o', 'baseline.o')
-    (WORK / 'keys.rs').write_text(keys)
+    (WORK / 'keys.rs').write_text(keys, encoding="utf-8")
     run(*flags, '--crate-type=rlib', HERE / 'lookup.rs')
     run(*flags, *lib, '--extern', 'lookup=liblookup.rlib', 'keys.rs', '-o', 'keys.o')
     # Run boundary cases against the separate lookup and unchanged selector functions.
-    (WORK / 'tests.rs').write_text(keys + (HERE / 'cases.rs').read_text())
+    (WORK / 'tests.rs').write_text(keys + (HERE / 'cases.rs').read_text(encoding="utf-8"), encoding="utf-8")
     run(*flags, '--cfg', 'test', '--crate-type=rlib', HERE / 'lookup.rs', '-o', 'libcases.rlib')
     run(*flags, '--test', '--extern', 'lookup=libcases.rlib', 'tests.rs', '-o', 'tests')
     run('./tests')
@@ -56,10 +56,10 @@ def selectors():
     for symbol, packet in REFS.items():
         path = ITEMS / f'RE-010-node115-{packet}-source/inner-wrappers/nested.rs'
         run(*RUST, '--crate-type=lib', '--emit=obj', path, '-o', symbol + '.o')
-        text = path.read_text().replace('#![no_std]\n', '')
+        text = path.read_text(encoding="utf-8").replace('#![no_std]\n', '')
         text = text.replace('#[no_mangle]', f'#[export_name="{symbol}"]')
         paired += 'pub mod ' + symbol + ' {\n' + text + '}\n'
-    (WORK / 'both.rs').write_text(paired)
+    (WORK / 'both.rs').write_text(paired, encoding="utf-8")
     run(*RUST, '--crate-type=lib', '--emit=obj', 'both.rs')
     delegate = ITEMS / 'RE-008-staking-token-delegate'
     flags = runpy.run_path(str(delegate / 'verify.py'))['FLAGS']
