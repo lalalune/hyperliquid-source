@@ -27,7 +27,7 @@ require = d.require
 
 def scope():
     """The declared component FDEs: 5 core, 92 handlers, 5 admission helpers, 3 callers."""
-    data = json.loads(CLOSURE.read_text())
+    data = json.loads(CLOSURE.read_text(encoding="utf-8"))
     rows = {int(r["start"], 16): int(r["end"], 16) for g in GROUPS for r in data[g]}
     require(len(rows) == sum(len(data[g]) for g in GROUPS) == 105, "scope")
     return rows
@@ -186,11 +186,11 @@ def main():
                       rejected=[dict(start=hex(a), source=s, difference=e) for a, s, e in sorted(rejected)])
         text = json.dumps(report, indent=1) + "\n"
         if args.write:
-            path.write_text(text)
-        require(path.read_text() == text, "records.json differs")
+            path.write_text(text, encoding="utf-8")
+        require(path.read_text(encoding="utf-8") == text, "records.json differs")
         for a, s, e in sorted(rejected):
             print(f"rejected {a:#x} {s}: {e}")
-    report = json.loads(path.read_text())
+    report = json.loads(path.read_text(encoding="utf-8"))
     require(report["target_sha256"] == d.SHA and report["personality"] == hex(PERSONALITY), "target")
     totals = check(frames, rows, report["records"])
     print("node115", d.SHA)
