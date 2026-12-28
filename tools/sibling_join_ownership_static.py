@@ -69,6 +69,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -539,7 +558,7 @@ def rela_entries(data):
         if dyn is None:
             continue
         for i in range(dyn['size'] // 24):
-            off, info, add = struct.unpack_from(
+            off, info, add = _unpack_from_strict(
                 '<QQq', data, dyn['offset'] + i * 24)
             out.setdefault(off, []).append(
                 (info & 0xffffffff, info >> 32, add))
@@ -559,7 +578,7 @@ def sym_names(data):
 
     def name(idx):
         off = dynsym['offset'] + idx * 24
-        name_off = struct.unpack_from('<I', data, off)[0]
+        name_off = _unpack_from_strict('<I', data, off)[0]
         end = table.find(b'\0', name_off)
         return table[name_off:end].decode('utf-8', 'replace')
     return name
@@ -648,7 +667,7 @@ def lea_census(data):
     out = {}
     for m in _LEA.finditer(tb):
         va = base + m.start()
-        disp = struct.unpack_from('<i', tb, m.end())[0]
+        disp = _unpack_from_strict('<i', tb, m.end())[0]
         tgt = va + (m.end() - m.start()) + 4 + disp
         if tgt in targets:
             body = _containing(starts, va)
@@ -675,7 +694,7 @@ def _e8_census(data, targets):
     out = {k: [] for k in targets}
     for m in re.finditer(rb'\xe8', tb):
         va = base + m.start()
-        disp = struct.unpack_from('<i', tb, m.start() + 1)[0]
+        disp = _unpack_from_strict('<i', tb, m.start() + 1)[0]
         tgt = va + 5 + disp
         if tgt in inv:
             body = _containing(starts, va)
@@ -722,7 +741,7 @@ def _slot_sites(data, slot):
     out = []
     for m in re.finditer(rb'\xff[\x15\x25]', tb):
         va = base + m.start()
-        disp = struct.unpack_from('<i', tb, m.end())[0]
+        disp = _unpack_from_strict('<i', tb, m.end())[0]
         if va + 6 + disp == slot:
             out.append({'site': hex(va),
                         'body': hex(_containing(starts, va)),
