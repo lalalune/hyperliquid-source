@@ -544,11 +544,13 @@ class ObjectLibrary:
         self.entries = {}  # name -> GrowableVector[FactoryEntry]
 
     def lock(self):
-        assert not self.mutex_locked
+        if not (not self.mutex_locked):
+            raise AssertionError
         self.mutex_locked = True
 
     def unlock(self):
-        assert self.mutex_locked
+        if not (self.mutex_locked):
+            raise AssertionError
         self.mutex_locked = False
 
     def register(self, name, entry):
@@ -749,7 +751,8 @@ def _creator(library, name):
     block 3 uses inline find-or-insert + append.  The name
     argument is ignored -- the register function always passes
     the empty string."""
-    assert name == ""
+    if not (name == ""):
+        raise AssertionError
     for entry_name in ("MergeOperator", "CompactionFilterFactory",
                        "CompactionFilter"):
         creator = CREATORS[entry_name]
@@ -759,7 +762,8 @@ def _creator(library, name):
             # the record pointer out of the slot.
             slot = [entry]
             _register_helper(library, entry_name, slot)
-            assert slot[0] is None
+            if not (slot[0] is None):
+                raise AssertionError
         else:
             library.lock()
             try:
