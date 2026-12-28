@@ -116,6 +116,7 @@ def serialize_map(entries, prefix="", delimiter="; ",
     if type(entries) not in (list, tuple):
         raise ValueError("entries must be an exact list/tuple")
     out = ""
+    seen_names = set()
     for entry in entries:
         if type(entry) is not dict or any(
                 type(key) is not str for key in entry):
@@ -139,6 +140,11 @@ def serialize_map(entries, prefix="", delimiter="; ",
                        "serialize status") & 0xFF
         if error != 0:
             return error, out
-        out += emit_entry(prefix, entry.get("name", _MISSING),
+        name = entry.get("name", _MISSING)
+        if type(name) is str and entry.get("value", _MISSING) != "":
+            if name in seen_names:
+                raise ValueError("duplicate entry name in map")
+            seen_names.add(name)
+        out += emit_entry(prefix, name,
                           entry.get("value", _MISSING), delimiter)
     return OK, out
