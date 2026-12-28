@@ -87,3 +87,39 @@ class WriterFields(unittest.TestCase):
         headers = [r for r in edges if r['role'].endswith(('write_map_len', 'write_array_len'))]
         self.assertEqual(len(headers), 93)
         self.assertEqual({(r['node'], r['verdict']) for r in headers}, {('713', 'match'), ('735', 'match')})
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_quorum_writers(self):
+        output = subprocess.check_output([sys.executable, '-B', str(PACKET/'quorum.py')], cwd=ROOT)
+        self.assertEqual(output, (PACKET/'quorum.log').read_bytes())
+        outer = [r for r in rows('quorum.tsv') if r['role'] != 'inner']
+        self.assertEqual(Counter(r['role'] for r in outer),
+                         {'action': 3, 'unit': 3, 'digest': 4, 'destination': 3, 'user': 3})
+        self.assertEqual([sum(int(r[k]) for r in outer) for k in ('size', 'fixed', 'data', 'calls')],
+                         [16311, 14927, 61, 285])
+        calls = rows('quorum-edges.tsv')
+        self.assertEqual(Counter(r['verdict'] for r in calls),
+                         {'match': 396, 'extent': 105, 'body': 4, 'padding': 3, 'import': 36})
+        self.assertEqual({(r['offset'], r['differences']) for r in calls if r['verdict'] == 'body'},
+                         {('423', '95')})
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_quorum_payload_swap(self):
+        import json
+        import lzma
+        import runpy
+        q = runpy.run_path(str(PACKET/'quorum.py'))
+        t, nd = q['uc'].load_target(), q['R']['N'].Node(q['R']['E'].Image())
+        doc = json.loads(lzma.decompress(q['ARCHIVE'].read_bytes()))
+        entries = {}
+        for tag in ('lib14', 'qf3'):
+            g = doc[tag]
+            for a, key, f, _, data in q['V']['check_group'](g['parent'], nd, t, tag, q['SCOPE'][tag]):
+                entries[a] = tag, g, key, f, data
+        for a, b in zip(q['USER'], q['DEST'], strict=True):
+            u, v = q['USER'][a], q['DEST'][b]
+            self.assertEqual(entries[a][2], entries[b][2])
+            crossed = {**entries, u: entries[v], v: entries[u]}
+            for addr in (a, b):
+                with self.assertRaisesRegex(ValueError, 'payload labels'):
+                    q['link'](t, nd, addr, crossed)
