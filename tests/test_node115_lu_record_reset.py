@@ -108,6 +108,8 @@ with patch.object(corpus, "paths", side_effect=with_extra), patch(
 
     def test_manifest_ok(self):
         manifest = os.path.join(PACKET, "MANIFEST.sha256")
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-record-reset/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_record_reset.py', '../../../tests/test_node115_lu_record_reset_identity.py', '../../../tools/node115_lu_record_reset.py', 'EVIDENCE.md', 'README.md', 'records.json', 'wk_copy.hex', 'wk_copy.objdump.txt', 'wk_entry.hex', 'wk_entry.objdump.txt', 'wk_tail.hex', 'wk_tail.objdump.txt', 'wk_zero.hex', 'wk_zero.objdump.txt'])
         entries = []
         with open(manifest) as f:
             for line in f:
