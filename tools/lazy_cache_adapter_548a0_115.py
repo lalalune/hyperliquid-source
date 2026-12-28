@@ -234,6 +234,14 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
             # exception type, not only Exception subclasses.
             _unwind(False, events)
             raise
+    if not _is_null_pointer(_field(slot, "record")) \
+            or _field(slot, "present") != 0 \
+            or bytes(key) != x[:KEY_SIZE]:
+        # The allocate hook published a record or rewrote the
+        # copied key/present flag: building now would silently
+        # overwrite that state and leak the foreign record.
+        _unwind(False, events)
+        raise ValueError("allocate hook mutated the cache slot")
     try:
         record = build_record(g, x, y, events)
     except BaseException:
