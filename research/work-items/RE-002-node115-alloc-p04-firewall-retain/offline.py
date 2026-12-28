@@ -52,7 +52,7 @@ for units in (1, 2, 4, 6, 8, 16):
     copy = DIR/f"cgu{units}"
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("*.bin", "*.json", "*.log", "__pycache__"))
-    (copy/"Cargo.toml").write_text((copy/"Cargo.toml").read_text().replace("codegen-units = 6", f"codegen-units = {units}"))
+    (copy/"Cargo.toml").write_text((copy/"Cargo.toml").read_text(encoding="utf-8").replace("codegen-units = 6", f"codegen-units = {units}"), encoding="utf-8")
     print("codegen-units", units, *build(copy))
     shutil.rmtree(copy)
 
@@ -60,8 +60,8 @@ print("== control: Fw::lookup defined in the probe crate itself (one crate)")
 copy = DIR/"one-crate"
 shutil.rmtree(copy, ignore_errors=True)
 shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("*.bin", "*.json", "*.log", "__pycache__"))
-main = (copy/"bin/src/main.rs").read_text().replace("use firewall_up::Fw;", "mod up;\nuse up::Fw;")
-(copy/"bin/src/main.rs").write_text(main)
+main = (copy/"bin/src/main.rs").read_text(encoding="utf-8").replace("use firewall_up::Fw;", "mod up;\nuse up::Fw;")
+(copy/"bin/src/main.rs").write_text(main, encoding="utf-8")
 shutil.copy(copy/"up/src/lib.rs", copy/"bin/src/up.rs")
 print("one crate", *build(copy))
 shutil.rmtree(copy)
