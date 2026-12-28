@@ -159,9 +159,9 @@ if __name__=='__main__':
     for name,content in [('records.json',json.dumps(data,indent=2)+'\n'),('rebuilt.hex',raw.hex()+'\n')]:
         path = HERE/name
         if args.save:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8")
         else:
-            require(path.read_text()==content,f'changed {name}')
+            require(path.read_text(encoding="utf-8")==content,f'changed {name}')
     for dep in (False,True):
         print('Dependencies' if dep else 'Foundation',summarize(
             [r['comparison'] for r in data['records'] if bool(r['dependency'])==dep]))
