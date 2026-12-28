@@ -33,10 +33,10 @@ def main():
         rows.append((r['start_va'], r['size'], r['window_id'], r['component'], r['proposed_owner'], t, evidence, '/'.join(sorted(x.types[a] | tables))))
     text = 'start_va\tsize\twindow_id\tcomponent\tproposed_owner\tlabel_type\tcode_evidence\ttypes_in_code\n' + ''.join('\t'.join(r) + '\n' for r in rows)
     if '--check' in sys.argv:
-        if (PACKET / 'label-review.tsv').read_text() != text:
+        if (PACKET / 'label-review.tsv').read_text(encoding="utf-8") != text:
             raise SystemExit('label-review.tsv: the rebuilt table differs')
     else:
-        (PACKET / 'label-review.tsv').write_text(text)
+        (PACKET / 'label-review.tsv').write_text(text, encoding="utf-8")
     for k, n in sorted(collections.Counter(r[6] for r in rows).items()):
         print(f'{n:5} {k}')
 
