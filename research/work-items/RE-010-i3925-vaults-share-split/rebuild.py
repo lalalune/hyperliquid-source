@@ -16,7 +16,7 @@ def extend(out):
     root = out / 'src'
     base = root / 'base/src'
     module = base / 'vault.rs'
-    s = edit(module.read_text(), '    V5,', '    V5([f64; 5], User, User),')
+    s = edit(module.read_text(encoding="utf-8"), '    V5,', '    V5([f64; 5], User, User),')
     s = edit(s, 'fn equity(', '#[inline(always)]\nfn equity(')
     s = edit(s, '    Parent(BTreeSet<User>),', '    Parent(BTreeSet<User>),\n    Other,')
     s = edit(s, 'black_box((v,', 'black_box((&mut *v,')
@@ -26,9 +26,9 @@ def extend(out):
     }''')
     s = edit(s, '    black_box(&e);',
              '    black_box(&e);\n    #[cfg(test)] crate::cases::diagnostic();')
-    module.write_text(s + '\n' + (HERE / 'split.rs').read_text())
+    module.write_text(s + '\n' + (HERE / 'split.rs').read_text(encoding="utf-8"), encoding="utf-8")
     helpers = base / 'helpers.rs'
-    h = helpers.read_text()
+    h = helpers.read_text(encoding="utf-8")
     ratio = h[h.index('#[track_caller]'):h.index('pub const PROTECTED')]
     h += ratio.replace('checked_ratio', 'inline_ratio').replace('inline(never)', 'inline(always)')
     h = edit(h, '    ledger.available', '''    #[cfg(test)]
@@ -36,10 +36,10 @@ def extend(out):
     ledger.available''')
     h = edit(h, '    black_box((ledger, &mut user, units));',
              '    black_box((ledger, &mut user, units));\n    #[cfg(test)] crate::cases::debit(units);')
-    helpers.write_text(h)
+    helpers.write_text(h, encoding="utf-8")
     anchor = root / 'l1/src/vault_new.rs'
-    anchor.write_text(edit(anchor.read_text(), 'pub fn anchor() {', '''pub fn anchor() {
-    black_box(hl_i3925_b2_base::vault::settle as *const ());'''))
+    anchor.write_text(edit(anchor.read_text(encoding="utf-8"), 'pub fn anchor() {', '''pub fn anchor() {
+    black_box(hl_i3925_b2_base::vault::settle as *const ());'''), encoding="utf-8")
     if hashlib.sha256(CASES.read_bytes()).hexdigest() != (
             '3537614e693c17a3b6288daef082ce46498bb61ce1d38c66fafe6e11c0250f85'):
         raise ValueError('split fixture drift')
