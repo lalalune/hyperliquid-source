@@ -39,11 +39,11 @@ def build(out):
     alt.mkdir(exist_ok=True)
     for obj in alt.glob("boundary.boundary.*.rcgu.o"):
         obj.unlink()
-    src = (HERE / "serializer.rs").read_text()
+    src = (HERE / "serializer.rs").read_text(encoding="utf-8")
     require(src.count("rmp_serde::to_vec_named(s)") == 1, "named call")
     src = src.replace("rmp_serde::to_vec_named(s)", "rmp_serde::to_vec(s)")
     src = src.replace("../../../src/", (ROOT / "src").as_posix() + "/")
-    (alt / "compact.rs").write_text(src)
+    (alt / "compact.rs").write_text(src, encoding="utf-8")
     subprocess.run([*cmd, "--extern", f"bridge={bridge}", "--crate-name", "boundary",
                     alt / "compact.rs", "-Csave-temps", "--out-dir", alt, "-Clto=thin",
                     "-Ccodegen-units=8", "-Cllvm-args=-import-instr-limit=110"], cwd=ROOT, check=True)
