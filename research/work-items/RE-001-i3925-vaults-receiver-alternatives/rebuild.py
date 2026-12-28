@@ -19,9 +19,9 @@ def outer(src):
     # as the parameter type, so the new source needs no casts or type punning.
     base = src / "base/src/lib.rs"
     path = src / "l1/src/vault_amount.rs"
-    text = base.read_text()
+    text = base.read_text(encoding="utf-8")
     bare = 'Map<u64, [u64; 4]>'
-    if text.count(bare) != 2 or path.read_text().count("held: &" + bare) != 2:
+    if text.count(bare) != 2 or path.read_text(encoding="utf-8").count("held: &" + bare) != 2:
         raise ValueError("unexpected base or conversion signature")
     text = text.replace('pub users: ' + bare, 'pub users: UserState')
     text = text.replace('-> &' + bare, '-> &UserState')
@@ -32,11 +32,11 @@ pub struct UserState {
     pub tail: [u64; 3],
 }
 const _: () = assert!(std::mem::size_of::<UserState>() == 56);
-""")
-    text = path.read_text().replace('held: &' + bare, 'held: &UserState')
+""", encoding="utf-8")
+    text = path.read_text(encoding="utf-8").replace('held: &' + bare, 'held: &UserState')
     text = text.replace('held.get(', 'held.positions.get(')
     text = text.replace('let extra = held\n', 'let extra = held.positions\n')
-    path.write_text(text.replace('use hl_i3925_b3_base::{', 'use hl_i3925_b3_base::{UserState, '))
+    path.write_text(text.replace('use hl_i3925_b3_base::{', 'use hl_i3925_b3_base::{UserState, '), encoding="utf-8")
 
 
 def compile_one(src, name, target):
