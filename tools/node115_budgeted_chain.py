@@ -6,6 +6,26 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -35,7 +55,7 @@ def decode(body):
     pos, rows = 0, []
     branches = {2: 0x35bd539, 5: 0x35bd54f, 9: 0x35bd520}
     for i, (encoding, operation) in enumerate(FORMS):
-        ins = bytes.fromhex(encoding)
+        ins = _fromhex_strict(encoding)
         if body[pos:pos+len(ins)] != ins:
             raise ValueError('unexpected instruction at %#x' % (START + pos))
         if i in branches and START + pos + 2 + struct.unpack('b', ins[1:])[0] != branches[i]:
@@ -98,7 +118,7 @@ def decode_context(raw):
         ('b901000000', 'mov ecx,1'), ('4c89ef', 'mov rdi,r13')]
     pos, rows = 0, []
     for encoding, operation in forms:
-        ins = bytes.fromhex(encoding)
+        ins = _fromhex_strict(encoding)
         if raw[pos:pos+len(ins)] != ins:
             raise ValueError('caller instruction mismatch')
         if ins[:2] == b'\x0f\x84' and 0x3d6ec69+pos+6+struct.unpack_from('<i', ins, 2)[0] != 0x3d6ed12:
