@@ -400,6 +400,10 @@ class ConfigOptions:
                 raise ValueError("registry control block must be "
                                  "an exact ControlBlock")
             use_count = _dword(_field(cb, "use_count"), "use count")
+            # destroy() validates weak_count too, so a malformed
+            # weak_count copied here could never be destroyed to
+            # release the bump; refuse before bumping.
+            _dword(_field(cb, "weak_count"), "weak count")
             cb_copy = cb
             ptr_copy = ptr
         other = ConfigOptions.__new__(ConfigOptions)
