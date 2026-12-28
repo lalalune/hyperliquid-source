@@ -78,9 +78,13 @@ def loop_steps(begin, end):
     # site_disposition does: bits above bit 63 never participate.
     begin = _exact_int(begin, "begin") & MASK64
     end = _exact_int(end, "end") & MASK64
-    if end <= begin:
+    # The cursor is a qword advancing by STEP until it equals
+    # end, so the span is modulo 2**64: a range starting at
+    # 2**64-STEP with end 0 is one step, not an inverted
+    # range. Empty is exactly begin == end.
+    span = (end - begin) & MASK64
+    if span == 0:
         raise ValueError("loop_steps needs a nonempty range")
-    span = end - begin
     if span % STEP != 0:
         raise ValueError("range is not 0x180-step-aligned")
     return span // STEP
