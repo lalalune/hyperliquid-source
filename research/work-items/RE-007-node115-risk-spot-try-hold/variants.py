@@ -18,7 +18,7 @@ SPEC = json.loads(r"""{
  }
 }""")
 crate = Path(__file__).resolve().parents[3] / "src" / "node115-risk-spot-try-hold"
-main = (crate / "src" / "main.rs").read_text()
+main = (crate / "src" / "main.rs").read_text(encoding="utf-8")
 committed = SPEC["forms"]["fields_then_meta"]
 assert committed in main
-Path(sys.argv[2]).write_text(main.replace(committed, SPEC["forms"][sys.argv[1]]))
+Path(sys.argv[2]).write_text(main.replace(committed, SPEC["forms"][sys.argv[1]]), encoding="utf-8")
