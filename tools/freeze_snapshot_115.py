@@ -28,6 +28,17 @@ This tool binds:
 The body of 0x1563fc0 is not read. The captured binary is not executed.
 objdump and readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -317,7 +328,7 @@ def bind(data, fdes):
     if cases != {31: 0x5399631, 108: 0x53982f3}:
         raise ValueError('dispatcher cases changed')
 
-    stores = {hex(d): [hex(v) for v in disp32_stores(data, d)] for d in (0x1c58, 0x1c60, 0x4538)}
+    stores = strict_dict_comp(((hex(d)), ([hex(v) for v in disp32_stores(data, d)])) for d in ((0x1c58, 0x1c60, 0x4538)))
     if stores != {'0x1c58': ['0x54c9be2'], '0x1c60': ['0x54c9bed'], '0x4538': ['0x539e19c']}:
         raise ValueError('store census changed')
     setter_calls = direct_calls(data, SETTER)
