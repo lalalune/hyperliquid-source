@@ -31,7 +31,7 @@ def main(wanted):
     rerun = load(HERE.parent / 'RE-002-node115-data-objects-rerun/rerun.py', 'rerun')
     root, target = rerun.scan.ROOT, None
     rerun.build.WORK.mkdir(parents=True, exist_ok=True)
-    for line in (HERE / 'recipes.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'recipes.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         tag, objects, command = line.split('\t')
         if wanted and tag not in wanted:
             continue
