@@ -189,10 +189,11 @@ def run_reporter(outer, out=""):
 
 
 if __name__ == "__main__":
-    assert run_reporter({"member788": {"sub30": {"entries": []}}}) == (
+    if not (run_reporter({"member788": {"sub30": {"entries": []}}}) == (
         1,
         "Number of blob files: 0\nTotal size of blob files: 0"
         "\nTotal size of garbage in blob files: 0"
         "\nBlob file space amplification: 0\n",
-    )
+    )):
+        raise AssertionError
     print("blob_file_report_115 smoke OK")
