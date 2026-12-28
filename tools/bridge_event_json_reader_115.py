@@ -368,6 +368,9 @@ def visitor_call_census(data, recs):
     rows = []
     for va, tgt in sites:
         i = bisect.bisect_right(starts, va) - 1
+        if i < 0:
+            raise ValueError(
+                "bisect_right owner index is negative: site is before the first FDE start")
         r = byo[starts[i]]
         if not r['start'] <= va < r['end']:
             raise Reject('call site 0x%x is outside every FDE' % va)
