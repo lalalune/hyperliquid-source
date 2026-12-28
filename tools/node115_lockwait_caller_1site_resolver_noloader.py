@@ -186,7 +186,7 @@ _REG_CANON = {
 def canon(reg):
     if reg is None:
         return None
-    r = reg.lstrip("%").lower()
+    r = reg.removeprefix("%").lower()
     if r in _REG_CANON:
         return _REG_CANON[r]
     m = re.match(r"^(r\d+)[dwb]?$", r)
@@ -1368,7 +1368,7 @@ def main():
     ok = True
     for line in man.strip().splitlines():
         h, name = line.split(None, 1)
-        name = name.strip().lstrip("*")
+        name = name.strip().removeprefix("*")
         if name == "MANIFEST.sha256":
             ok = False
             break
@@ -1385,7 +1385,7 @@ def main():
                     "lockwait_caller_1site_resolver_noloader.hex",
                     "lockwait_caller_1site_resolver_noloader.objdump.txt"}
     check("MANIFEST names are the 5 packet files",
-          {l.split(None, 1)[1].strip().lstrip("*")
+          {l.split(None, 1)[1].strip().removeprefix("*")
            for l in man.strip().splitlines()} == expect_names)
 
     # EVIDENCE + README presence.
