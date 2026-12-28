@@ -308,7 +308,15 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     if predicate_result:
         obj.tag = 3
         return (True, effects)
-    selector = _byte(_field(obj, "value_flag"), "value flag")
+    try:
+        selector = _byte(_field(obj, "value_flag"), "value flag")
+    except ValueError:
+        # A malformed callback store is only visible after the
+        # predicate effect was delivered: poison the tag like
+        # every unwind pad, instead of leaving tag 3 resumable
+        # for a second predicate delivery on the same value.
+        unwind_poisons_tag(obj)
+        raise
     effects.append(("decq",))
     if counter_reaches_zero:
         destructor = DESTRUCTOR_FOR_FLAG_NONZERO if selector else DESTRUCTOR_FOR_FLAG_ZERO
