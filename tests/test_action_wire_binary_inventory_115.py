@@ -181,7 +181,29 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('iii and ppp', r['evidence'])
         self.assertIn('pmpo or pmep', r['evidence'])
 
+    def test_order_setting_selectors(self):
+        packet = PACKET.with_name('RE-010-i3912-order-setting-selectors-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
+        by_address = {row['start']: row for row in self.table}
+        selectors = {}
+        for line in output.decode().splitlines():
+            if line.startswith('0x') and ' exact unwind ' in line:
+                address, *name, size, fields = line.split(' exact unwind ')[0].split()
+                row = by_address[address]
+                self.assertEqual((row['basis'], row['registered_owner'], row['window'], row['bytes']),
+                                 ('anchor', 'action-wire', 'raw-equal', size))
+                selectors[address] = ' '.join(name)
+                self.assertIn(selectors[address], row['evidence'])
+        self.assertEqual(len(selectors), 16)
+        self.assertEqual(selectors['0x567f880'], 'TwapSettings')
+        self.assertEqual(selectors['0x5681f90'], 'TrailingStopSettings')
+        self.assertEqual({a for a, label in selectors.items() if ' or ' in label}, {'0x1defb40', '0x3f7b020'})
+
     def test_json_order_settings(self):
+        packet = PACKET.with_name('RE-010-i3912-json-settings-805-115')
+        output = subprocess.check_output([sys.executable, '-B', str(packet / 'verify.py')], cwd=ROOT)
+        self.assertEqual(output, (packet / 'offline.log').read_bytes())
         settings = {
             '0x46af290': ('TrailingStopSettings', 'mmm', '126'),
             '0x46b79c0': ('TwapSettings', 'kkk', '124'),
