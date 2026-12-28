@@ -206,7 +206,7 @@ def spec():
 
 def extract(image, expected=None):
     """Static observations below digest admission, also used by corruption controls."""
-    expected = expected or spec()
+    expected = spec() if expected is None else expected
     ranges = {name: tuple(int(a, 16) for a in pair) for name, pair in expected['ranges'].items()}
     bodies, decoded, lsdas = [], {}, {}
     for name, (start, end) in ranges.items():
