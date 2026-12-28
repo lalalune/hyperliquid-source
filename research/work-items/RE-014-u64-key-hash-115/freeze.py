@@ -34,8 +34,8 @@ def freeze(out,objdump):
   if hashlib.sha256(im.data).hexdigest()!=native.SHA:raise ValueError('capture changed')
   record=dict(target_sha256=native.SHA,base='8fd8db680ec4bfef40996e5616bce3d5156d0b86',rows=len(expected.splitlines()),input_sha256=hashlib.sha256(inputs).hexdigest(),expected_sha256=hashlib.sha256(expected).hexdigest(),owners=owners,visited_addresses=sorted(seen),new_rust_exists=False,captured_process_executed=False,normalization='only raw returned u64; no output masks; synthetic stack saved unknown-register bytes not outputs',gnu_version=subprocess.check_output([str(objdump),'--version'],text=True).splitlines()[0])
   out.mkdir(parents=True);(out/'inputs.tsv').write_bytes(inputs);(out/'expected.tsv').write_bytes(expected);p=native.PACKET
-  (p/'FREEZE.json').write_text(json.dumps(record,indent=2)+'\n');(p/'native-controls.json').write_text(json.dumps(controls,indent=2)+'\n');(p/'owners.capstone.tsv').write_text(''.join(exports));(p/'owners.gnu.txt').write_text(''.join(gnu))
-  pairs=list(zip(inputs.decode().splitlines(),expected.decode().splitlines()));selected=pairs[::max(1,len(pairs)//40)];(p/'target-smoke.tsv').write_text(''.join(a+'\t'+b+'\n' for a,b in selected));print(json.dumps(record));print('CONTROLS',len(controls),'SMOKE',len(selected))
+  (p/'FREEZE.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(p/'native-controls.json').write_text(json.dumps(controls,indent=2)+'\n', encoding="utf-8");(p/'owners.capstone.tsv').write_text(''.join(exports), encoding="utf-8");(p/'owners.gnu.txt').write_text(''.join(gnu), encoding="utf-8")
+  pairs=list(zip(inputs.decode().splitlines(),expected.decode().splitlines()));selected=pairs[::max(1,len(pairs)//40)];(p/'target-smoke.tsv').write_text(''.join(a+'\t'+b+'\n' for a,b in selected), encoding="utf-8");print(json.dumps(record));print('CONTROLS',len(controls),'SMOKE',len(selected))
  finally:im.close()
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--objdump',type=Path,required=True);a=p.parse_args();freeze(a.output.resolve(),a.objdump.resolve())
