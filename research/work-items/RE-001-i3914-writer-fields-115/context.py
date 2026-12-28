@@ -7,6 +7,44 @@ import runpy
 import sys
 
 HERE = Path(__file__).resolve().parent
+
+MANIFEST_EXTERNAL = frozenset()
+
+
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith('#'):
+            continue
+        digest, sep, name = line.partition('  ')
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f'malformed MANIFEST line: {line!r}')
+        if (name.startswith('/') or '..' in name.split('/')) and name not in external:
+            raise ValueError(f'MANIFEST name escapes the packet: {name!r}')
+        if name in entries:
+            raise ValueError(f'duplicate MANIFEST entry: {name!r}')
+        entries[name] = digest
+    return entries
+
+
+def check_manifest():
+    from hashlib import sha256
+    entries = manifest_entries((HERE / 'MANIFEST.sha256').read_text(),
+                               MANIFEST_EXTERNAL)
+    files = {p.relative_to(HERE).as_posix() for p in HERE.rglob('*')
+             if p.is_file() and p.name != 'MANIFEST.sha256'
+             and '__pycache__' not in p.parts}
+    if set(entries) - MANIFEST_EXTERNAL != files:
+        raise ValueError('manifest packet files')
+    if set(entries) & MANIFEST_EXTERNAL != MANIFEST_EXTERNAL:
+        raise ValueError('manifest external files')
+    for name, digest in entries.items():
+        if sha256((HERE / name).resolve().read_bytes()).hexdigest() != digest:
+            raise ValueError(f'manifest hash {name}')
+
 W = runpy.run_path(str(HERE/'verify.py'))
 C, V, uc, R = (W[k] for k in ('C', 'V', 'uc', 'R'))
 require, encoded, sha = W['require'], W['encoded'], W['sha']
@@ -17,14 +55,14 @@ ALLOC = {'_rjem_malloc': 0x6355830, '_rjem_rallocx': 0x635a790, '_rjem_realloc':
          '_rjem_mallocx': 0x63577f0, '_rjem_sdallocx': 0x635de30}
 
 
-def extract(directory, *, tag='ctx', size=812, name_fragment='wave4_census..Context$'):
-    defs = C['Definitions'](directory, tag)
-    files = sorted((directory/(tag+'.objects')).glob('*.o'))
+def extract(directory):
+    defs = C['Definitions'](directory, 'ctx')
+    files = sorted((directory/'ctx.objects').glob('*.o'))
     built = R['Built']([(p.name, p.read_bytes()) for p in files])
     raw = {o.data: o for o, _, _ in defs.positions}
     loc = {(raw[o.data], s[3], s[4], s[5]): (o, s) for o in built.objs if o.data in raw for _, s in o.funcs}
     entry, = [(*p, n) for p, (n, names) in defs.positions.items()
-              if n == size and name_fragment in names[0]]
+              if n == 812 and 'wave4_census..Context$' in names[0]]
     records, seen, todo = {}, {}, [(entry, 0)]
     for pos, depth in todo:
         if pos in seen:
@@ -58,15 +96,14 @@ def extract(directory, *, tag='ctx', size=812, name_fragment='wave4_census..Cont
     return dict(target=uc.SHA256, functions=records)
 
 
-def check(doc, nd, t, *, roots=ROOTS, collect=COLLECT):
+def check(doc, nd, t):
     functions = doc['functions']
     require(doc['target'] == uc.SHA256, 'target')
-    if roots == ROOTS:
-        require(C['compare'](t, 0x421d730, functions['0']) == ('body', [556]), 'nonce argument control')
+    require(C['compare'](t, 0x421d730, functions['0']) == ('body', [556]), 'nonce argument control')
     reached, mismatch = {}, set()
     stats = Counter()
     table = ['caller\toffset\tvia\tdestination\tsource']
-    todo = [('0', a) for a in roots]
+    todo = [('0', a) for a in ROOTS]
     for key, a in todo:
         h = functions[key]
         if a in reached:
@@ -75,7 +112,7 @@ def check(doc, nd, t, *, roots=ROOTS, collect=COLLECT):
         reached[a] = key
         code = bytes.fromhex(h['code'])
         state, delta = C['compare'](t, a, h)
-        if a in collect:
+        if a in COLLECT:
             require(state == 'extent' and len(code) == 306 and t.fdes[a]['end'] == a+316 and
                     h['symbol'].endswith('11collect_str'), 'collect mismatch')
             mismatch.add(a)
@@ -117,20 +154,20 @@ def check(doc, nd, t, *, roots=ROOTS, collect=COLLECT):
                     role = symbol
                     todo.append((next_key, dest))
                     stats['calls'] += 1
-                    if a in roots:
+                    if a in ROOTS:
                         stats['root calls'] += 1
             table.append('\t'.join([hex(a), str(off), hex(addr), hex(dest) if isinstance(dest, int) else dest, role]))
-    require(set(reached.values()) == functions.keys() and mismatch == set(collect), 'reachability')
+    require(set(reached.values()) == functions.keys() and mismatch == set(COLLECT), 'reachability')
     print('node #115', uc.SHA256)
     print('Rust records', len(functions), 'node addresses', len(reached), 'matching', len(reached)-len(mismatch))
     print(dict(sorted(stats.items())))
-    if roots == ROOTS:
-        print('306 vs 316 bytes', *map(hex, sorted(mismatch)))
-        print('other nonce convention at 0x421d730 rejected at +556')
+    print('306 vs 316 bytes', *map(hex, sorted(mismatch)))
+    print('other nonce convention at 0x421d730 rejected at +556')
     return '\n'.join(table)+'\n'
 
 
 if __name__ == '__main__':
+    check_manifest()
     if len(sys.argv) == 2:
         require(encoded(extract(Path(sys.argv[1]))) == lzma.decompress(PATH.read_bytes()), 'fresh compiler records')
     doc = json.loads(lzma.decompress(PATH.read_bytes()))
