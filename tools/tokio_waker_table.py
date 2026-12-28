@@ -520,20 +520,17 @@ def generate() -> dict:
     data = TARGET.read_bytes()
     records = analyze(data)
     packet = PACKET
-    packet.mkdir(parents=True, exist_ok=True)
-    (packet / "records.json").write_text(
-        json.dumps(records, indent=2, sort_keys=True) + "\n")
+    contents = {"records.json": (
+        json.dumps(records, indent=2, sort_keys=True) + "\n").encode()}
     for role, (start, size) in sorted(export_bodies(records).items()):
-        (packet / f"{role}.objdump.txt").write_bytes(
-            objdump(start, size))
-    digests = []
-    for path in sorted(packet.iterdir()):
-        if path.name == "MANIFEST.sha256":
-            continue
-        digests.append(
-            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  "
-            f"{path.name}")
-    (packet / "MANIFEST.sha256").write_text("\n".join(digests) + "\n")
+        contents[f"{role}.objdump.txt"] = objdump(start, size)
+    digests = [
+        f"{hashlib.sha256(contents[name]).hexdigest()}  {name}"
+        for name in sorted(contents)]
+    contents["MANIFEST.sha256"] = ("\n".join(digests) + "\n").encode()
+    packet.mkdir(parents=True, exist_ok=True)
+    for name in sorted(contents):
+        (packet / name).write_bytes(contents[name])
     return records
 
 
