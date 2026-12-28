@@ -604,8 +604,8 @@ def main():
     text = HEADER + "".join(entry + "\n" for entry in lines)
     path = PACKET / "vectors.tsv"
     if args.write:
-        path.write_text(text)
-    elif path.read_text() != text:
+        path.write_text(text, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != text:
         raise SystemExit("vectors.tsv differs from the emulation")
     counts = {}
     for kind, _, result in reference:
