@@ -57,7 +57,7 @@ def build(d, tail=False, tests=False):
     d.mkdir()
     (d/"entry.rs").write_bytes((HERE/"spot.rs").read_bytes())
     (d/"l1_map.rs").write_bytes(a.BASE.read_bytes())
-    (d/"jem.rs").write_text((a.CLEAN/"cleanup.rs").read_text().split("mod jem {\n")[1].split("\n}\n")[0])
+    (d/"jem.rs").write_text((a.CLEAN/"cleanup.rs").read_text(encoding="utf-8").split("mod jem {\n")[1].split("\n}\n")[0], encoding="utf-8")
     args = a.v.RUST + ["--crate-name=entry", "entry.rs"]
     if tests:
         subprocess.run(args+["--test", "-o", "tests"], cwd=d, check=True)
