@@ -1,0 +1,98 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+0x28cd7a0 word 95: 0x28ce538 0x28d466e 0x28d4578 0x28d45f3 0x28d455b 0x28d469a
+A 0x28cd7a0..0x28d8ac4: word 118 at 0x28cf1d2, word 95 at 0x28ce502
+B 0x538cd30..0x5397b4d: word 118 at 0x538e76a, word 95 at 0x538da8b
+C 0x5397b50..0x53a296d: word 118 at 0x539958a, word 95 at 0x53988ab
+oracle.tsv rows 73 sha256 d5c9b139331baaa8816b6058253f6ffcd0e474e85df3a8e67f21c772da96c3e9
+the three handlers agree: L:0x1a2=8 ccc:0x154=6 ccc:0x158=4 ccc:0x1a2=34 ccc:0xb0=13 o:0x1a2=8
+turned around 0x28cf209: 57 rows change
+turned around 0x28cf25c: 47 rows change
+turned around 0x28d467d: 8 rows change
+turned around 0x25d5972: 57 rows change
+turned around 0x25d597d: 4 rows change
+turned around 0x25d59ab: 13 rows change
+turned around 0x25d59e4: 0 rows change
+turned around 0x25d59fe: 34 rows change
+turned around 0x25d5b4c: 0 rows change
+turned around 0x25d5b6b: 0 rows change
+turned around 0x421e65f: 38 rows change
+turned around 0x421e6a8: 34 rows change
+turned around 0x421e714: 34 rows change
+10/13 turned jumps change a row
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result
+control too_large: 131 of 151 rows change
+control already_set: 13 of 151 rows change
+control below_height: 12 of 151 rows change
+control window: 4 of 151 rows change
+control window_end: 5 of 151 rows change
+control is_scheduled: 13 of 151 rows change
+control freeze_passed: 10 of 151 rows change
+control freeze_reached: 11 of 151 rows change
+control write_error: 10 of 151 rows change
+control touch_error: 4 of 151 rows change
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+votes=133 dispatchers=3 files=18 panics=2 functions=10 controls=10
+e47790fa776 with the three regression tests
+running 3 tests
+test block_actions::tests::usdc_votes::stop::a_bridge_stop_survives_adding_transfer_state ... FAILED
+test block_actions::tests::usdc_votes::stop::settlement_failure_stops_withdrawals_until_the_same_switch_is_cleared ... FAILED
+test block_actions::tests::usdc_votes::stop::bridge_votes_change_the_usdc_switch_in_the_transfer_ledger ... FAILED
+failures:
+---- block_actions::tests::usdc_votes::stop::a_bridge_stop_survives_adding_transfer_state stdout ----
+thread 'block_actions::tests::usdc_votes::stop::a_bridge_stop_survives_adding_transfer_state' (2809505) panicked at src/block_actions/tests/usdc_votes/stop.rs:86:9:
+assertion failed: l.l1_to_evm.as_ref().unwrap().usdc_stopped
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+---- block_actions::tests::usdc_votes::stop::settlement_failure_stops_withdrawals_until_the_same_switch_is_cleared stdout ----
+thread 'block_actions::tests::usdc_votes::stop::settlement_failure_stops_withdrawals_until_the_same_switch_is_cleared' (2809507) panicked at src/block_actions/tests/usdc_votes/stop.rs:69:5:
+assertion `left == right` failed
+  left: Applied
+ right: Rejected(40)
+---- block_actions::tests::usdc_votes::stop::bridge_votes_change_the_usdc_switch_in_the_transfer_ledger stdout ----
+thread 'block_actions::tests::usdc_votes::stop::bridge_votes_change_the_usdc_switch_in_the_transfer_ledger' (2809506) panicked at src/block_actions/tests/usdc_votes/stop.rs:48:9:
+assertion `left == right` failed: L	0	1	0	1a2	401e000000000000	0	0	0
+  left: true
+ right: false
+failures:
+    block_actions::tests::usdc_votes::stop::a_bridge_stop_survives_adding_transfer_state
+    block_actions::tests::usdc_votes::stop::bridge_votes_change_the_usdc_switch_in_the_transfer_ledger
+    block_actions::tests::usdc_votes::stop::settlement_failure_stops_withdrawals_until_the_same_switch_is_cleared
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 594 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--lib`
+with the shared switch
+     Running unittests src/lib.rs (work/limits3912/htarget/debug/deps/hl_node-c3454dc25da998ef)
+running 25 tests
+test block_actions::tests::cap_markets_vote::orders_in_a_voted_market_are_restricted ... ok
+test block_actions::tests::cap_markets_vote::a_voted_market_loses_its_aggressive_orders_when_the_guard_is_due ... ok
+test block_actions::tests::failed_transfer_vote::failed_transfer_tail_is_optional_and_rejects_corruption ... ok
+test block_actions::tests::cap_markets_vote::stake_alone_replaces_the_set_and_a_refusal_keeps_it ... ok
+test block_actions::tests::global_votes_stop_withdrawals ... ok
+test block_actions::tests::failed_transfer_vote::failed_transfer_votes_match_the_three_executors ... ok
+test block_actions::tests::hard_policy::a_policy_for_a_tracker_that_is_not_known_refuses_the_block ... ok
+test block_actions::tests::hard_policy::a_policy_for_deposits_credits_the_open_ones ... ok
+test block_actions::tests::usdc_votes::absent_state_and_invalid_maps ... ok
+test block_actions::tests::usdc_votes::reset_clears_all_four_limbs_and_cancels_competing_proposals ... ok
+test block_actions::tests::usdc_votes::stop::a_bridge_stop_survives_adding_transfer_state ... ok
+test block_actions::tests::usdc_votes::stop::bridge_votes_change_the_usdc_switch_in_the_transfer_ledger ... ok
+test block_actions::tests::usdc_votes::stop::settlement_failure_stops_withdrawals_until_the_same_switch_is_cleared ... ok
+test block_actions::tests::usdc_votes::subtract_held_checks_the_whole_proposal_after_quorum ... ok
+test block_actions::tests::hard_policy::a_new_policy_changes_the_state_as_in_the_interpreted_node ... ok
+test global_votes::tests::a_node_is_disabled_by_the_stake_and_one_listed_address ... ok
+test l1_to_evm::tests::evm_blocks_are_due_as_in_0x2c71eb0 ... ok
+test l1_to_evm::tests::transfers_to_the_evm_follow_0x2bfd360 ... ok
+test ledgers::tests::a_trigger_client_id_tracker_entry_survives_a_round_trip ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test engine::refused_evm_block_tests::a_block_refused_by_the_evm_changes_nothing ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test ledgers::tests::vault_relationship_tail_is_optional_and_canonical ... ok
+test usdc_check::tests::usdc_is_compared_as_in_0x2c70160 ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 572 filtered out; finished in 20.79s
+     Running tests/class_transfer.rs (work/limits3912/htarget/debug/deps/class_transfer-141e46c054f88476)
+running 2 tests
+test a_spot_send_to_the_evm_arrives_with_the_next_block ... ok
+test the_end_of_a_block_builds_the_due_evm_blocks ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.66s

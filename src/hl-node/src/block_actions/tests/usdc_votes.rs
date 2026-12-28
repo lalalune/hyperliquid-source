@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! RE-010 #3912. BB(i) and BB(b) from the action reader to the transfer ledger.
+mod stop;
+
 use super::*;
 use action_wire::user::nested::global::{GlobalVote, UpperBb};
 use action_wire::user::ContainerMode;

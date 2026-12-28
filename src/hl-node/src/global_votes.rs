@@ -153,13 +153,25 @@ pub(crate) struct Freeze {
     votes: GlobalVotes,
     /// `scheduled_freeze_height`, Exchange `+0x10e8`.
     pub height: Option<u64>,
-    /// Exchange `+0x37da`. A section of its own holds it in the ledger file.
+    /// Exchange +0x37da when no L1ToEvm is present. Older ledger files
+    /// could have a bridge stop here even with transfer state installed.
     pub withdrawals_stopped: bool,
 }
 
 type Row = (Vec<u8>, (Vec<[u8; 32]>, Vec<Address>));
 
 impl Freeze {
+    /// BB(L), withdraw3 and EVM settlement use the same HyperEvm.ul.
+    /// Preserve a stop from either section of an older ledger. Once
+    /// transfer state exists it owns the switch until detached.
+    pub fn attach_transfers(&mut self, state: &mut L1ToEvm) {
+        state.usdc_stopped |= std::mem::take(&mut self.withdrawals_stopped);
+    }
+
+    pub fn stopped(&self, transfers: Option<&L1ToEvm>) -> bool {
+        self.withdrawals_stopped || transfers.is_some_and(|state| state.usdc_stopped)
+    }
+
     /// All zero bytes for the default.
     pub fn encode(&self) -> Vec<u8> {
         let row = |(proposal, support): (&[u8], &Support)| -> Row {
@@ -233,7 +245,8 @@ impl Freeze {
                 let balances = transfers.as_mut().map_or(&mut empty, |s| &mut s.put);
                 let result = subtract_held(balances, rows);
                 if !empty.is_empty() {
-                    *transfers = Some(L1ToEvm { put: empty, ..Default::default() });
+                    let state = transfers.insert(L1ToEvm { put: empty, ..Default::default() });
+                    self.attach_transfers(state);
                 }
                 result.map(|_| ())
             }
@@ -247,7 +260,10 @@ impl Freeze {
             Choice::DisableValidator(validator, on) => Ok(membership(&mut disabled.validators, validator, on)),
             Choice::DisableNodeIp(ip, on) => Ok(membership(&mut disabled.ips, ip, on)),
             _ => {
-                let latched = &mut self.withdrawals_stopped;
+                let latched = match transfers {
+                    Some(state) => &mut state.usdc_stopped,
+                    None => &mut self.withdrawals_stopped,
+                };
                 let mut reserve = pair(&bridge.r);
                 let (oaw, dvpd) = (&mut bridge.oaw, &mut bridge.dvpd);
                 let switches = BridgeSwitches { latched, oaw, dvpd, reserve: &mut reserve };

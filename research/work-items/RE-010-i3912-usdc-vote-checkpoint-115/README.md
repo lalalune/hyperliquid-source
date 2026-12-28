@@ -74,3 +74,43 @@ CARGO_INCREMENTAL=0 CARGO_TARGET_DIR="$PWD/work/vote3912/target" cargo +1.95.0 t
 RUST_TEST_THREADS=2 cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked -j4 --lib -- \
   usdc_votes failed_transfer_vote global_votes usdc_check::tests ledgers::tests l1_to_evm::tests cap_markets_vote hard_policy
 ~~~
+
+## How does a bridge vote affect USDC?
+
+Follow-up on e47790fa776. [switch.py](switch.py) runs all 16 boolean
+inputs from the [bridge study](../RE-011-i3917-bridge-switch-votes/).
+In each of 48 runs the decoded BB(L) or BB(o) reaches the same
+dispatcher as the balance votes. We check its status, reports and
+writes, then the ul byte through the runtime writer. The [log](switch.log)
+records kind, value, initial ul and oaw, raw wire bytes, resulting ul
+and oaw, report count and SHA-256 of HyperEvm. Both layouts agree.
+BB(L) sets ul. Clearing it also clears Bridge2.oaw. The vote BB(o)
+changes oaw alone. The withdrawal exception never changes ul.
+
+Previously a [failed comparison](../RE-011-i3918-usdc-check/) set
+L1ToEvm.usdc_stopped while withdraw3 read Freeze.withdrawals_stopped.
+A vote lifting the withdrawal stop left the transfer stop set.
+[Three new tests](../../../src/hl-node/src/block_actions/tests/usdc_votes/stop.rs)
+all fail on that implementation. After the fix the block uses the
+transfer switch when present. Without a transfer snapshot the old
+bridge section keeps the stop. On attachment or first use, a stop
+stored in either section wins. This resolves conflicting old local
+ledger values without changing the on-disk schema. Replacing an
+attached snapshot with another installs the supplied value.
+
+The [integration test](../../../src/hl-node/tests/class_transfer.rs)
+makes the EVM one unit short, detaches the transfer snapshot, persists
+the ledger and restores it, then checks that reattaching transfer state
+keeps the stop. The [before and after tests](stop.log) include a
+withdraw3 after a synthetic failure, its rejection with tag 0x28,
+the bridge-only exception and the vote clearing both. The interpreter
+checks the vote and writer. The cross-action sequences run in Rust.
+
+~~~sh
+python3 -B "$p/switch.py" | diff - "$p/switch.log"
+python3 -B research/work-items/RE-011-i3917-bridge-switch-votes/verify.py
+RUST_TEST_THREADS=2 cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked -j4 --lib -- \
+  usdc_votes global_votes_stop_withdrawals refused_evm_block_tests failed_transfer_vote global_votes \
+  usdc_check::tests ledgers::tests l1_to_evm::tests cap_markets_vote hard_policy
+RUST_TEST_THREADS=2 cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked -j2 --test class_transfer evm
+~~~
