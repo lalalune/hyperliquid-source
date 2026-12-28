@@ -103,6 +103,11 @@ class AuditExitTests(unittest.TestCase):
         # No compiled function found for b: not a clean audit.
         self.assertEqual(audit_exit(wins, {"a": ("ok", "f", 1)}), 1)
 
+    def test_no_windows_is_not_a_clean_audit(self):
+        # A mistyped PACKET_DIR matches no registry window: the
+        # audit checked nothing, so it must not exit 0.
+        self.assertEqual(load_audit_exit()([], {}), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
