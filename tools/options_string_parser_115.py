@@ -92,6 +92,12 @@ def next_token(text, start):
 def parse(text):
     """0x60c1190. Returns (code, message, entries); entries assigned before an error stay in the caller's map."""
     text = trim(_text(text))
+    if len(text) >= 2 and text[0] == "{" and text[-1] == "}" \
+            and not text[1:-1].strip(SPACE):
+        # '{}' is the nested-options spelling of the empty map
+        # parse('') already accepts; the length>2 unwrap left
+        # it to the key scan, which rejected it as a bad key.
+        return OK, "", {}
     while len(text) > 2 and text[0] == "{" and text[-1] == "}":
         text = trim(text[1:-1])
     entries, at = {}, 0
