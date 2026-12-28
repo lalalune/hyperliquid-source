@@ -7,6 +7,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -273,7 +298,7 @@ def read_va(data, sec, va, length, executable=False):
 def checked_bytes(data, sec, va, expected, executable=True):
     raw = read_va(data, sec, va, len(expected), executable)
     if raw != expected:
-        raise ValueError('instruction shape mismatch at ' + hex(va))
+        raise ValueError('instruction shape mismatch at ' + _hex_strict(va))
     return raw
 
 
@@ -308,13 +333,13 @@ def selected_fdes(data, sec):
             raise ValueError('selected body SHA-256 mismatch')
         section, offset = file_offset(sec, start, len(body), True)
         cie = cies[f['cie']]
-        rows.append({'label':label, 'start_va':hex(start), 'end_va_exclusive':hex(end),
-                     'size':len(body), 'file_offset':hex(offset), 'section':section['name'],
+        rows.append({'label':label, 'start_va':_hex_strict(start), 'end_va_exclusive':_hex_strict(end),
+                     'size':len(body), 'file_offset':_hex_strict(offset), 'section':section['name'],
                      'sha256':hashlib.sha256(body).hexdigest(), 'raw_bytes':body.hex(),
-                     'fde_va':hex(f['fde']), 'fde_raw':read_record(data,sec,f['fde']).hex(),
-                     'cie_va':hex(f['cie']), 'cie_raw':read_record(data,sec,f['cie']).hex(),
+                     'fde_va':_hex_strict(f['fde']), 'fde_raw':read_record(data,sec,f['fde']).hex(),
+                     'cie_va':_hex_strict(f['cie']), 'cie_raw':read_record(data,sec,f['cie']).hex(),
                      'cie_augmentation':cie['augmentation'],
-                     'lsda_va':None if f['lsda'] is None else hex(f['lsda']),
+                     'lsda_va':None if f['lsda'] is None else _hex_strict(f['lsda']),
                      'unwind_index':table[start]['index']})
     return rows, bystart
 
@@ -454,7 +479,7 @@ def field_rows(data,sec):
         value=int.from_bytes(raw[-width:],'little')
         _,off=file_offset(sec,site,len(raw),True)
         groups.setdefault(group,set()).add(value)
-        out.append([group,consumer,hex(site),hex(off),raw.hex(),hex(value)])
+        out.append([group,consumer,_hex_strict(site),_hex_strict(off),raw.hex(),_hex_strict(value)])
     if any(len(values)!=1 for values in groups.values()):
         raise ValueError('shared field displacement differs')
     return out
@@ -495,13 +520,13 @@ def lane_rows(data, sec):
         checked_bytes(data,sec,swap,bytes.fromhex(swap_hex))
         stack = shaped_displacement(data,sec,store,store_prefix,1,True) + 32
         for j in range(8):
-            out.append(['load',memory + 7-j,stack+j,hex(load),hex(swap),hex(store)])
+            out.append(['load',memory + 7-j,stack+j,_hex_strict(load),_hex_strict(swap),_hex_strict(store)])
     for load, prefix, width, swap, swap_hex, store, store_prefix, store_width in STORE_LANES:
         stack = shaped_displacement(data,sec,load,prefix,width)
         checked_bytes(data,sec,swap,bytes.fromhex(swap_hex))
         memory = shaped_displacement(data,sec,store,store_prefix,store_width)
         for j in range(8):
-            out.append(['store',stack+7-j,memory+j,hex(load),hex(swap),hex(store)])
+            out.append(['store',stack+7-j,memory+j,_hex_strict(load),_hex_strict(swap),_hex_strict(store)])
     for operation in ('load','store'):
         pairs = sorted((r[1],r[2]) for r in out if r[0] == operation)
         if pairs != [(i,31-i) for i in range(32)]:
@@ -540,9 +565,9 @@ def call_sites(data, sec, fde, label, headers=None):
     if end > limit or (type_base is not None and end > type_base):
         raise ValueError('LSDA call-site table outside bounds')
     if headers is not None:
-        headers.append([label,hex(va),hex(header_start),hex(type_encoding),
-                        '' if type_base is None else hex(type_base),
-                        hex(p),length,data[header_start:p].hex()])
+        headers.append([label,_hex_strict(va),_hex_strict(header_start),_hex_strict(type_encoding),
+                        '' if type_base is None else _hex_strict(type_base),
+                        _hex_strict(p),length,data[header_start:p].hex()])
     out = []
     previous_end = 0
     while p < end:
@@ -555,9 +580,9 @@ def call_sites(data, sec, fde, label, headers=None):
         if delta < previous_end or delta + size > span or (landing and landing >= span):
             raise ValueError('LSDA sites overlap or leave FDE')
         previous_end = delta + size
-        out.append([label,hex(va),hex(start),hex(fde['start']+delta),
+        out.append([label,_hex_strict(va),_hex_strict(start),hex(fde['start']+delta),
                     hex(fde['start']+delta+size),
-                    '' if not landing else hex(fde['start']+landing), action,
+                    '' if not landing else _hex_strict(fde['start']+landing), action,
                     data[start:p].hex()])
     return out
 
@@ -573,7 +598,7 @@ def vtable_rows(data,sec,rel):
     def file_slot(va):
         raw=read_va(data,sec,va,8)
         _,offset=file_offset(sec,va,8)
-        return hex(offset),raw.hex()
+        return _hex_strict(offset),raw.hex()
 
     rows=[]
     for label,site,prefix,slot,table,clone,drop in VTABLES:
@@ -582,16 +607,16 @@ def vtable_rows(data,sec,rel):
         relative_target(rel[table],clone)
         relative_target(rel[table+0x20],drop)
         _,off=file_offset(sec,site,len(raw),True)
-        rows.append([label,hex(site),hex(off),raw.hex(),hex(slot),*file_slot(slot),rel[slot]['raw'],
-                     hex(table),hex(table),*file_slot(table),hex(clone),rel[table]['raw'],
-                     hex(table+0x20),*file_slot(table+0x20),hex(drop),rel[table+0x20]['raw']])
+        rows.append([label,_hex_strict(site),_hex_strict(off),raw.hex(),_hex_strict(slot),*file_slot(slot),rel[slot]['raw'],
+                     _hex_strict(table),_hex_strict(table),*file_slot(table),_hex_strict(clone),rel[table]['raw'],
+                     _hex_strict(table+0x20),*file_slot(table+0x20),_hex_strict(drop),rel[table+0x20]['raw']])
     raw,_=rip_target(data,sec,0x161bf36,SHARED_TABLE,b'\x48\x8d\x05')
     relative_target(rel[SHARED_TABLE],0x161bcf0)
     relative_target(rel[SHARED_TABLE+0x20],0x161bc50)
     _,off=file_offset(sec,0x161bf36,len(raw),True)
-    rows.append(['promoted_shared',hex(0x161bf36),hex(off),raw.hex(),'','','','',hex(SHARED_TABLE),
-                 hex(SHARED_TABLE),*file_slot(SHARED_TABLE),hex(rel[SHARED_TABLE]['addend']),rel[SHARED_TABLE]['raw'],
-                 hex(SHARED_TABLE+0x20),*file_slot(SHARED_TABLE+0x20),hex(rel[SHARED_TABLE+0x20]['addend']),rel[SHARED_TABLE+0x20]['raw']])
+    rows.append(['promoted_shared',hex(0x161bf36),_hex_strict(off),raw.hex(),'','','','',_hex_strict(SHARED_TABLE),
+                 _hex_strict(SHARED_TABLE),*file_slot(SHARED_TABLE),_hex_strict(rel[SHARED_TABLE]['addend']),rel[SHARED_TABLE]['raw'],
+                 _hex_strict(SHARED_TABLE+0x20),*file_slot(SHARED_TABLE+0x20),_hex_strict(rel[SHARED_TABLE+0x20]['addend']),rel[SHARED_TABLE+0x20]['raw']])
     return rows
 
 
@@ -603,7 +628,7 @@ def shared_table_xrefs(data,sec):
     for label,site in sites:
         raw,target=rip_target(data,sec,site,SHARED_TABLE,b'\x48\x8d\x05')
         _,off=file_offset(sec,site,len(raw),True)
-        rows.append([label,hex(site),hex(off),raw.hex(),hex(target)])
+        rows.append([label,_hex_strict(site),_hex_strict(off),raw.hex(),_hex_strict(target)])
     return rows
 
 
@@ -622,9 +647,9 @@ def source_row(data, sec, name, site, descriptor, rel):
     suffix = path[idx:].decode('ascii')
     _, ref_off = file_offset(sec,site,len(raw),True)
     _, desc_off = file_offset(sec,descriptor,24)
-    return [name,hex(site),hex(ref_off),raw.hex(),hex(descriptor),hex(desc_off),
-            descriptor_raw.hex(),hex(rel['file_offset']),rel['raw'],
-            hex(rel['addend']),length,suffix,line,column]
+    return [name,_hex_strict(site),_hex_strict(ref_off),raw.hex(),_hex_strict(descriptor),_hex_strict(desc_off),
+            descriptor_raw.hex(),_hex_strict(rel['file_offset']),rel['raw'],
+            _hex_strict(rel['addend']),length,suffix,line,column]
 
 
 def write_tsv(path, header, rows):
@@ -652,9 +677,9 @@ def extract(data, out):
     callback=check_address09(key,rel[0x64c0748])
     _,key_offset=file_offset(sec,0x64c0750,20)
     anchor={'role':'previously mapped data-only address-09 dependency',
-            'key_va':hex(0x64c0750),'key_file_offset':hex(key_offset),
+            'key_va':hex(0x64c0750),'key_file_offset':_hex_strict(key_offset),
             'key_bytes':key.hex(),'callback_slot_va':hex(0x64c0748),
-            'callback_target_va':hex(callback),'rela_file_offset':hex(rel[0x64c0748]['file_offset']),
+            'callback_target_va':_hex_strict(callback),'rela_file_offset':_hex_strict(rel[0x64c0748]['file_offset']),
             'rela_raw':rel[0x64c0748]['raw']}
     opcode_rows=[]
     for op, label, expected in OPCODES:
@@ -662,8 +687,8 @@ def extract(data, out):
         target = relative_target(rel[slot],expected)
         raw = read_va(data,sec,slot,8)
         _, off = file_offset(sec,slot,8)
-        opcode_rows.append([hex(op),label,hex(slot),hex(off),raw.hex(),hex(target),
-                            hex(rel[slot]['file_offset']),rel[slot]['raw']])
+        opcode_rows.append([_hex_strict(op),label,_hex_strict(slot),_hex_strict(off),raw.hex(),_hex_strict(target),
+                            _hex_strict(rel[slot]['file_offset']),rel[slot]['raw']])
     window_rows=[]
     for label, start, end in WINDOWS:
         raw = read_va(data,sec,start,end-start,True)
@@ -671,12 +696,12 @@ def extract(data, out):
         if len(owners)!=1:
             raise ValueError('window not in exactly one selected FDE')
         _, off = file_offset(sec,start,len(raw),True)
-        window_rows.append([label,hex(start),hex(end),hex(off),len(raw),raw.hex()])
+        window_rows.append([label,_hex_strict(start),_hex_strict(end),_hex_strict(off),len(raw),raw.hex()])
     edge_rows=[]
     for label,site,expected in EDGES:
         raw,dest=branch(data,sec,site,expected)
         _,off=file_offset(sec,site,len(raw),True)
-        edge_rows.append([label,hex(site),hex(off),raw.hex(),hex(dest)])
+        edge_rows.append([label,_hex_strict(site),_hex_strict(off),raw.hex(),_hex_strict(dest)])
     rip_rows=[]
     for label,site,expected in RIP_SITES:
         opcode=b'\xff\x25' if label.endswith('_tail') else b'\xff\x15'
@@ -684,9 +709,9 @@ def extract(data, out):
         _,off=file_offset(sec,site,len(raw),True)
         info = rel[target]['info']
         symbol=symbol_name(data,sec,info)
-        rip_rows.append([label,hex(site),hex(off),raw.hex(),hex(target),
-                         hex(info & 0xffffffff),hex(info>>32),symbol,
-                         hex(rel[target]['addend']),hex(rel[target]['file_offset']),rel[target]['raw']])
+        rip_rows.append([label,_hex_strict(site),_hex_strict(off),raw.hex(),_hex_strict(target),
+                         hex(info & 0xffffffff),_hex_strict(info>>32),symbol,
+                         _hex_strict(rel[target]['addend']),_hex_strict(rel[target]['file_offset']),rel[target]['raw']])
     if relative_target(rel[0x64e6de0]) != 0x45244c0:
         raise ValueError('unexpected expansion boundary')
     source_rows=[source_row(data,sec,label,site,desc,rel[desc]) for label,site,desc in SOURCE_SITES]
@@ -782,7 +807,7 @@ def legacy_check(data, current):
                               ('nonzero_mode_bypass',0x26bdd1c,0x26bdd2a),
                               ('action_drop',0x26be926,0x2784770)]:
         raw,dest=branch(data,oldsec,site,target)
-        legacy_edges.append({'label':label,'site':hex(site),'target':hex(dest),'raw':raw.hex()})
+        legacy_edges.append({'label':label,'site':_hex_strict(site),'target':_hex_strict(dest),'raw':raw.hex()})
     newsec=sections(current)
     newrel=relocations(current,newsec,{0x64c0748})
     relative_target(newrel[0x64c0748],0x5c165b0)
@@ -790,24 +815,24 @@ def legacy_check(data, current):
     newkey=read_va(current,newsec,0x64c0750,20)
     if oldkey != bytes(19)+b'\x09' or oldkey != newkey:
         raise ValueError('address-09 keys differ')
-    return {'legacy_sha256':LEGACY,'legacy_opcode_slot':hex(oldslot),
-            'legacy_copy_fde_start':hex(fdes[0]['start']),
-            'legacy_copy_fde_end':hex(fdes[0]['end']),
-            'legacy_fde_va':hex(fdes[0]['fde']),
-            'legacy_copy_file_offset':hex(file_offset(oldsec,fdes[0]['start'],1,True)[1]),
+    return {'legacy_sha256':LEGACY,'legacy_opcode_slot':_hex_strict(oldslot),
+            'legacy_copy_fde_start':_hex_strict(fdes[0]['start']),
+            'legacy_copy_fde_end':_hex_strict(fdes[0]['end']),
+            'legacy_fde_va':_hex_strict(fdes[0]['fde']),
+            'legacy_copy_file_offset':_hex_strict(file_offset(oldsec,fdes[0]['start'],1,True)[1]),
             'legacy_copy_body_sha256':hashlib.sha256(oldbody).hexdigest(),
-            'legacy_return_opcode_slot':hex(old_return_slot),
-            'legacy_return_opcode_target':hex(oldrel[old_return_slot]['addend']),
-            'legacy_action_fde_start':hex(actions[0]['start']),
-            'legacy_action_fde_end':hex(actions[0]['end']),
-            'legacy_action_fde_va':hex(actions[0]['fde']),
+            'legacy_return_opcode_slot':_hex_strict(old_return_slot),
+            'legacy_return_opcode_target':_hex_strict(oldrel[old_return_slot]['addend']),
+            'legacy_action_fde_start':_hex_strict(actions[0]['start']),
+            'legacy_action_fde_end':_hex_strict(actions[0]['end']),
+            'legacy_action_fde_va':_hex_strict(actions[0]['fde']),
             'legacy_action_body_sha256':hashlib.sha256(action).hexdigest(),
             'legacy_key_va':hex(0x574f0c0),'legacy_callback_slot':hex(0x574f0b0),
-            'legacy_callback':hex(oldrel[0x574f0b0]['addend']),
+            'legacy_callback':_hex_strict(oldrel[0x574f0b0]['addend']),
             'target_key_va':hex(0x64c0750),'target_callback_slot':hex(0x64c0748),
-            'target_callback':hex(newrel[0x64c0748]['addend']),
+            'target_callback':_hex_strict(newrel[0x64c0748]['addend']),
             'key_bytes':oldkey.hex(),'legacy_selected_edges':legacy_edges,
-            'legacy_instruction_windows':[{'va':hex(va),'raw':read_va(data,oldsec,va,len(bytes.fromhex(raw)),True).hex()} for va,raw in historical]}
+            'legacy_instruction_windows':[{'va':_hex_strict(va),'raw':read_va(data,oldsec,va,len(bytes.fromhex(raw)),True).hex()} for va,raw in historical]}
 
 
 def main():
