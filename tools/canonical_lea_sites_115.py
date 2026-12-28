@@ -109,6 +109,16 @@ def _pinned(name, expected):
         raise ValueError("%s constant is not the pinned value" % name)
 
 
+def _exact(value, name, mask=None):
+    # Native byte/dword/qword fields and pointer words: a bool
+    # aliases 0/1, an int subclass masks/compares through its
+    # own operators, and a float/str crashes raw instead of
+    # refusing (cf. scaled_add's exact-int guard below).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value if mask is None else value & mask
+
+
 def scaled_add(v40):
     """Mirror the imul/sar sequence at 0x6025f92..0x6025fae.
 
@@ -236,9 +246,12 @@ def site_a_sum(records):
     each record a pointer range points at. `records` is the
     list of +0x10 values in range order; an empty range sums
     to 0 (the binary jumps past the loop with rbx 0)."""
+    if type(records) not in (list, tuple):
+        raise ValueError("records must be an exact list/tuple")
     total = 0
     for v in records:
-        total = (total + v) & 0xFFFFFFFFFFFFFFFF
+        total = (total + _exact(v, "record +0x10 value")) \
+            & 0xFFFFFFFFFFFFFFFF
     return total
 
 
@@ -247,20 +260,34 @@ def site_b_gate(obj):
     *(obj+0x271) byte 3, *(obj+0x438) nonzero, the
     (+0x1068 - +0x1060) span above 0x38, *(obj+0x10e0)
     byte 0. Any failure returns without walking."""
-    return (obj["b270"] == 0 and obj["b271"] == 3
-            and obj["x438"] != 0
-            and (obj["x1068"] - obj["x1060"]) > 0x38
-            and obj["b10e0"] == 0)
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
+    if _exact(obj["b270"], "b270", 0xFF) != 0:
+        return False
+    if _exact(obj["b271"], "b271", 0xFF) != 3:
+        return False
+    if _exact(obj["x438"], "x438", 0xFFFFFFFFFFFFFFFF) == 0:
+        return False
+    span = (_exact(obj["x1068"], "x1068")
+            - _exact(obj["x1060"], "x1060")) & 0xFFFFFFFFFFFFFFFF
+    if span >= 1 << 63:
+        span -= 1 << 64
+    if span <= 0x38:
+        return False
+    return _exact(obj["b10e0"], "b10e0", 0xFF) == 0
 
 
 def site_c_prologue(owner):
     """Mirror site C's prologue: *(owner+0xc88) is zeroed
     when set; *(owner+0xd20) is synced to *(owner+0xd18)
     when they differ."""
-    if owner["c88"] != 0:
+    if type(owner) is not dict:
+        raise ValueError("owner must be an exact dict")
+    if _exact(owner["c88"], "c88") != 0:
         owner["c88"] = 0
-    if owner["d18"] != owner["d20"]:
-        owner["d20"] = owner["d18"]
+    d18 = _exact(owner["d18"], "d18")
+    if d18 != _exact(owner["d20"], "d20"):
+        owner["d20"] = d18
     return owner
 
 
@@ -276,9 +303,11 @@ def site_a_first_use(bool_out, ptr_out, owner):
     """First use of the dispatch result in site A: bool
     nonzero goes to 0x5dca750; otherwise the pointer is
     stored and *(owner+0x38) nonzero goes to 0x5dca6f8."""
-    if bool_out != 0:
+    if _exact(bool_out, "bool_out") != 0:
         return "alt-0x5dca750"
-    if owner["x38"] != 0:
+    if type(owner) is not dict:
+        raise ValueError("owner must be an exact dict")
+    if _exact(owner["x38"], "x38") != 0:
         return "alt-0x5dca6f8"
     return ("continue", ptr_out)
 
@@ -287,7 +316,11 @@ def site_b_first_use(bool_out, ptr_out, limit438):
     """First use in site B: bool nonzero, or the pointer
     below *(obj+0x438), goes to 0x5e19038; otherwise the
     pointer is reduced by limit/2."""
-    if bool_out != 0 or ptr_out < limit438:
+    if _exact(bool_out, "bool_out") != 0:
+        return "alt-0x5e19038"
+    ptr_out = _exact(ptr_out, "ptr_out")
+    limit438 = _exact(limit438, "limit438")
+    if ptr_out < limit438:
         return "alt-0x5e19038"
     return ("continue", ptr_out - (limit438 >> 1))
 
@@ -296,7 +329,11 @@ def site_c_first_use(bool_out, ptr_out, arg3):
     """First use in site C: bool nonzero, or the pointer
     below arg3, goes to 0x5f7daec; otherwise the pointer
     is reduced by arg3."""
-    if bool_out != 0 or ptr_out < arg3:
+    if _exact(bool_out, "bool_out") != 0:
+        return "alt-0x5f7daec"
+    ptr_out = _exact(ptr_out, "ptr_out")
+    arg3 = _exact(arg3, "arg3")
+    if ptr_out < arg3:
         return "alt-0x5f7daec"
     return ("continue", ptr_out - arg3)
 
@@ -305,7 +342,7 @@ def site_d_first_use(bool_out, ptr_out):
     """First use in site D: bool nonzero goes to
     0x5f86fcc; otherwise the pointer is stored and the
     pair iteration begins."""
-    if bool_out != 0:
+    if _exact(bool_out, "bool_out") != 0:
         return "alt-0x5f86fcc"
     return ("continue", ptr_out)
 
@@ -326,10 +363,11 @@ def entry_install(mode, obj, src_ptr, vtable):
     vtable (0x64cd9d0, 0x64cd9e0 or 0x64cd9f0), mode 1
     stores the given pointer, any other mode leaves the
     object alone. Returns 0 in every path."""
+    mode = _exact(mode, "mode")
     if mode == 0:
-        obj["slot0"] = vtable
+        obj["slot0"] = _exact(vtable, "vtable")
     elif mode == 1:
-        obj["slot0"] = src_ptr
+        obj["slot0"] = _exact(src_ptr, "src_ptr")
     return 0
 
 
@@ -338,4 +376,7 @@ def resolver_fast_path(owner):
     other than -1 returns at once without walking. The
     compare at 0x5f074fe is a qword compare, so -1 and
     0xffffffffffffffff are the same sentinel."""
-    return owner["cb8"] & 0xFFFFFFFFFFFFFFFF != 0xFFFFFFFFFFFFFFFF
+    if type(owner) is not dict:
+        raise ValueError("owner must be an exact dict")
+    return _exact(owner["cb8"], "cb8", 0xFFFFFFFFFFFFFFFF) \
+        != 0xFFFFFFFFFFFFFFFF
