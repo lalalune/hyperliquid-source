@@ -137,6 +137,10 @@ def format_pct(value):
     binary's DIVSD produces for 0.0/0.0 is restored explicitly, the way
     the twin's format_g6 does for %g.
     """
+    # The %f helper formats a double: bool/int spellings aliased
+    # a ratio (True -> "1.000000") and a str crashed raw.
+    if type(value) is not float:
+        raise ValueError("percent value must be an exact float")
     if math.isnan(value):
         return "-nan" if math.copysign(1.0, value) < 0 else "nan"
     return "%.6f" % value
