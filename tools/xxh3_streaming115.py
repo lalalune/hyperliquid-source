@@ -528,6 +528,17 @@ def create_state_align(malloc_ptr):
 
 def free_state_base(aligned_ptr, delta_byte):
     """freeState's recovery of the malloc base from the delta byte."""
+    # create_state_align only ever stores a delta of 1..64
+    # before a 64-byte-aligned pointer: delta 0 returned the
+    # aligned interior pointer itself as the malloc base,
+    # delta 65 or a negative/float delta recovered a base
+    # outside the allocation, and an unaligned pointer was
+    # never a createState result.
+    if (type(aligned_ptr) is not int or type(delta_byte) is not int
+            or not 0 <= aligned_ptr < 1 << 64 or aligned_ptr % 64
+            or not 1 <= delta_byte <= 64
+            or aligned_ptr - delta_byte < 0):
+        raise ValueError('free_state_base requires an aligned pointer and delta in 1..64')
     return aligned_ptr - delta_byte
 
 
