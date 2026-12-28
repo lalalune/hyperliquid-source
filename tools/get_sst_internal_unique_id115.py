@@ -78,6 +78,26 @@ import json
 import random
 import struct
 from pathlib import Path
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 
 def _require_fields(*names):
@@ -890,7 +910,7 @@ def verify(binary_path):
     mismatches = 0
     for case in cases:
         if case["kind"] == "decode_session":
-            data = bytes.fromhex(case["session_hex"])
+            data = _fromhex_strict(case["session_hex"])
             ok, s1, s2, msg = decode_session_id(data)
             mok, ms1, ms2, mmsg = decode_session_id_model(data)
             good = ((ok, s1, s2, msg) == (mok, ms1, ms2, mmsg)
@@ -898,7 +918,7 @@ def verify(binary_path):
                     == case["status_code"]
                     and msg == case["status_message"])
         elif case["kind"] == "hash2x64":
-            data = bytes.fromhex(case["data_hex"])
+            data = _fromhex_strict(case["data_hex"])
             if case["seed_hex"]:
                 seed = int(case["seed_hex"], 16)
                 got = hash2x64(data, seed=seed)
@@ -910,8 +930,8 @@ def verify(binary_path):
                     and ("%016x" % got[1]) == case["out0_hex"]
                     and ("%016x" % got[0]) == case["out1_hex"])
         else:
-            db_id = bytes.fromhex(case["db_id_hex"])
-            session = bytes.fromhex(case["session_hex"])
+            db_id = _fromhex_strict(case["db_id_hex"])
+            session = _fromhex_strict(case["session_hex"])
             file_number = int(case["file_number_hex"], 16)
             got = get_sst_internal_unique_id(
                 db_id, session, file_number,
@@ -957,12 +977,12 @@ def main():
         mismatches = 0
         for case in cases:
             if case["kind"] == "decode_session":
-                data = bytes.fromhex(case["session_hex"])
+                data = _fromhex_strict(case["session_hex"])
                 ok, s1, s2, msg = decode_session_id_model(data)
                 good = ((STATUS_OK if ok else STATUS_NOT_SUPPORTED)
                         == case["status_code"] and msg == case["status_message"])
             elif case["kind"] == "hash2x64":
-                data = bytes.fromhex(case["data_hex"])
+                data = _fromhex_strict(case["data_hex"])
                 if case["seed_hex"]:
                     ref = hash2x64_model(data, seed=int(case["seed_hex"], 16))
                 else:
@@ -971,8 +991,8 @@ def main():
                         and ("%016x" % ref[0]) == case["out1_hex"])
             else:
                 want = get_sst_internal_unique_id_model(
-                    bytes.fromhex(case["db_id_hex"]),
-                    bytes.fromhex(case["session_hex"]),
+                    _fromhex_strict(case["db_id_hex"]),
+                    _fromhex_strict(case["session_hex"]),
                     int(case["file_number_hex"], 16),
                     bool(case["write_third_word"]), bool(case["lenient"]))
                 good = (want["status_code"] == case["status_code"]
