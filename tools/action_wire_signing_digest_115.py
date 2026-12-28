@@ -425,6 +425,10 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xd9 and not opsize and not rep and not repne
+            and window[pos] == 0xfd):
+        pos += 1
+        return finish("fscale", w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1265,6 +1269,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fscale":
+            stack = getattr(self, "x87", None)
+            if stack is None:
+                stack = self.x87 = []
+            stack[-1] = stack[-1] * 2.0 ** int(stack[-2])
         else:
             self.step_vector(row, op)
         return row.next
