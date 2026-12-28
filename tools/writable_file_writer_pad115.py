@@ -1170,6 +1170,11 @@ def pad(state, size, priority):
     # 1. Seen-error gate (0x60525d5).
     if state.seen_error:
         return Status.io_error(PREV_ERROR_MSG)
+    if type(size) is not int or size < 0:
+        # size_t in the binary: a negative spelling must not
+        # skip the fill loop and shrink filesize_ in the
+        # success epilogue.
+        raise ValueError("pad size must be a non-negative int")
     buf = state.buf
     # The entry cursize_ is saved at rsp+0x8 (0x60525f2) -- it is
     # the pad start for the verification Extend below.
