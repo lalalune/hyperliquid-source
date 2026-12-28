@@ -34,5 +34,5 @@ for args in p.cases():
         rows = first
     lines.append(f'{depth} {get(p.CFG,56).hex()} {leaf.hex()} {repeat} {rows.hex() or "-"} {tag} {bits}')
 assert len(lines) == 331
-Path(__file__).with_name('inputs.txt').write_text('\n'.join(lines)+'\n')
+Path(__file__).with_name('inputs.txt').write_text('\n'.join(lines)+'\n', encoding="utf-8")
 print('target cases',len(lines))
