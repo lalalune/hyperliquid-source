@@ -111,7 +111,7 @@ def main():
     for start, site in CALLERS.items():
         if not direct_call(read, site, start):
             raise SystemExit("no direct call to 0x%x at 0x%x" % (start, site))
-    stored = json.loads((HERE / "records.json").read_text()) if (HERE / "records.json").exists() else None
+    stored = json.loads((HERE / "records.json").read_text(encoding="utf-8")) if (HERE / "records.json").exists() else None
     if "--build" in sys.argv:
         body, relocs = build(Path(sys.argv[sys.argv.index("--build") + 1]))
     else:
@@ -121,7 +121,7 @@ def main():
     report = {"work_item": ITEM, "target_sha256": TARGET, "compiler": "rustc 1.95.0", "records": rows}
     if "--write" in sys.argv:
         (HERE / "candidate.bin").write_bytes(body)
-        (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     elif stored is not None and stored != report:
         raise SystemExit("records.json does not match this comparison")
     for r in rows:
