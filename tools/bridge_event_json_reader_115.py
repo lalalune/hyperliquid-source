@@ -29,6 +29,17 @@ Only the standard library, the repository's shared ELF/unwind parsers and the
 merged margin-mode, JSON-reader and event-name tools are used.  The capture is
 never executed and no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -355,7 +366,7 @@ def visitor_call_census(data, recs):
     tb = data[text['offset']:text['offset'] + text['size']]
     t0 = text['address']
     starts = [r['start'] for r in recs]
-    byo = {r['start']: r for r in recs}
+    byo = strict_dict_comp(((r['start']), (r)) for r in (recs))
     wanted = set(VISITOR_ENTRIES)
     sites = []
     p = tb.find(b'\xe8')
@@ -449,7 +460,7 @@ def build(data, step=8):
     image = jr.PatchedImage(data)
     vimage = EvPatched(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     census = visitor_call_census(data, recs)
     hosts = sorted(set(r[2] for r in census))
     for spec in BODIES:
@@ -529,8 +540,8 @@ def build(data, step=8):
     inputs = {k: case_inputs(k) for k in ('value', 'key')}
     case_rows, path_counts, matches, total = [], {}, 0, 0
     sha = hashlib.sha256()
-    mut_counts = {name: 0 for _, name, _ in mutations}
-    mut_total = {name: 0 for _, name, _ in mutations}
+    mut_counts = strict_dict_comp(((name), (0)) for _, name, _ in (mutations))
+    mut_total = strict_dict_comp(((name), (0)) for _, name, _ in (mutations))
     outcome_counts = {}
     accepted = 0
     for va, kind, pool, stubs, rows, vis_va in plan:
@@ -630,15 +641,15 @@ def build(data, step=8):
         target='node115', sha256=SHA115, component='bridge', task='none',
         readers=['0x%x' % b[0] for b in BODIES], visitors=['0x%x' % v for v in sorted(visitors)],
         names=[n.decode() for n in NAMES], whitespace_mask='0x%x' % WS_MASK,
-        invalid_type_description_pools={'0x%x' % k: '0x%x' % v for k, v in sorted(expecteds.items()) if v},
+        invalid_type_description_pools=strict_dict_comp((('0x%x' % k), ('0x%x' % v)) for k, v in (sorted(expecteds.items())) if (v)),
         visitor_call_sites=len(census), visitor_hosts=len(hosts), hosts_decoded_here=len(BODIES),
         cases=total, case_matches=matches, accepted_cases=accepted, real_visitor_runs=counter[0],
         case_table_sha256=sha.hexdigest(), case_table_every=step,
         negative_controls=neg_total, negative_detected=neg_caught,
         distinct_paths=len(paths), decoded_instructions=len(insn_rows),
         reconstruction_matches_all=matches == total,
-        mutations={n: mut_counts[n] for _, n, _ in mutations},
-        code_damage={'%s_in_%s' % (r[1], r[0]): r[5] for r in damage_rows},
+        mutations=strict_dict_comp(((n), (mut_counts[n])) for _, n, _ in (mutations)),
+        code_damage=strict_dict_comp((('%s_in_%s' % (r[1], r[0])), (r[5])) for r in (damage_rows)),
     )
     return dict(functions=functions, instructions=insn_rows, literals=lit_rows, callees=callee_rows, census=census,
                 cases=case_rows, paths=paths, outcomes=outcomes, negatives=negatives, damage=damage_rows,
