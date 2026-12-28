@@ -5,6 +5,17 @@
 This is a bounded evidence extractor. It does not execute the captured image,
 parse disassembler output, infer all function boundaries, or emulate the node.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -1383,7 +1394,7 @@ def read_packet(directory):
     directory = Path(directory)
     require(directory.is_dir() and not directory.is_symlink(),
             'packet directory does not exist')
-    entries = {entry.name: entry for entry in directory.iterdir()}
+    entries = strict_dict_comp(((entry.name), (entry)) for entry in (directory.iterdir()))
     declared = set(_PACKET_HEADERS) | {'summary.json'}
     # A committed packet also carries README.md + MANIFEST.sha256; the
     # pair is either both present (and the manifest digests are checked)
@@ -1415,7 +1426,7 @@ def read_packet(directory):
         for name, digest in listed.items():
             require(hashlib.sha256(blobs[name]).hexdigest() == digest,
                     'MANIFEST.sha256 digest mismatch: ' + name)
-    files = {name: blobs[name] for name in declared}
+    files = strict_dict_comp(((name), (blobs[name])) for name in (declared))
     _validate_packet(files)
     return files
 
