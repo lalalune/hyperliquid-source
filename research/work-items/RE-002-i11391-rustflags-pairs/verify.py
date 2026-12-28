@@ -42,9 +42,9 @@ def total(order, node):
 
 
 def main(argv):
-    node, raw = M.Node(), json.loads((HERE / "records.json").read_text())
+    node, raw = M.Node(), json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     doc = M.results(raw, node)
-    need(json.loads(json.dumps(doc)) == json.loads((HERE / "results.json").read_text()), "results.json differs")
+    need(json.loads(json.dumps(doc)) == json.loads((HERE / "results.json").read_text(encoding="utf-8")), "results.json differs")
     M.table(doc)
     need(raw["again"] == raw["base"], "two equal builds differ")
     need(all(x["own"][0] <= 2 for x in doc.values()), "a build does not follow the predicted order itself")
@@ -60,7 +60,7 @@ def main(argv):
     for name, root in (a.split("=", 1) for a in argv):
         need(json.loads(json.dumps(M.record(root, node))) == raw[name], f"{name}: rebuilt record differs")
         print(f"rebuilt {name}: same record")
-    for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+    for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
         digest, name = line.split("  ", 1)
         need(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == digest, name)
     print("MANIFEST.sha256 OK")
