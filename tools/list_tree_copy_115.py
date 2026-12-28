@@ -155,6 +155,7 @@ def copy_list(head, nodes, link, alloc):
         raise ValueError("null source head: the routine dereferences it")
     copies = {}
     active = set()
+    visited = set()
 
     # Explicit frame stack, not recursion on the child link: a
     # child chain a few hundred deep raised RecursionError here
@@ -190,8 +191,17 @@ def copy_list(head, nodes, link, alloc):
                 continue
             if current in frame[1] or current in active:
                 raise ValueError("list-tree cycle through %#x" % current)
+            if current in visited:
+                # A tree node has one parent: a node reached
+                # again outside the active path (child-list
+                # head and sibling, say) was copied a second
+                # time, two copy nodes for one source node
+                # with prev links naming different parents.
+                raise ValueError(
+                    "list-tree node %#x is shared" % current)
             frame[1].add(current)
             active.add(current)
+            visited.add(current)
             word, tail, nxt, child = _check_source(nodes, current)
             try:
                 fresh = alloc()
