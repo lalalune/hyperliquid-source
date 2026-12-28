@@ -1890,7 +1890,8 @@ def _eh_frame_record(data, target):
             off = int(p[3], 16)
             size = int(p[4], 16)
             break
-    assert off is not None and eh_va is not None and size is not None
+    if not (off is not None and eh_va is not None and size is not None):
+        raise AssertionError
     i = 0
     while i + 4 <= size:
         length, = struct.unpack_from("<I", data, off + i)
