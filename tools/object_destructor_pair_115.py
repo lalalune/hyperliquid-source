@@ -111,6 +111,12 @@ def destroy(obj, events, member_destroy):
     # the member is destroyed and the vptr replaced.
     array = _field(obj, "array")
     member = _field(obj, "member")
+    if _field(obj, "freed") is True:
+        # The deleting destructor already ran on this object:
+        # running the base destructor again re-destroyed the
+        # member and (via deleting_destroy) sized-deleted the
+        # object a second time. `freed` was set but never read.
+        raise ValueError("object already freed by deleting destructor")
     null_array = _is_null_array(array)
     if type(events) is not list:
         raise ValueError("events is not an exact list")
