@@ -39,6 +39,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (SHA256, RELATIVE, TARGET, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target, text)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-slow-abci-runner-poll-115'
 
@@ -190,12 +215,12 @@ def bind(data, fdes):
             'builder': '0x5a6bfb0',
             'returns': 'rax = fast runner Arc (0xb38 allocation, r14 since 0x5a6c300); '
                        'rdx = slow runner Arc (0xb80 allocation = {1, 1, 0xb70-byte runner})',
-            'slot_0x64e7440_calls': [hex(v) for v in pair_calls],
+            'slot_0x64e7440_calls': [_hex_strict(v) for v in pair_calls],
             'pollers_keep_rdx': '[rsp+0x130] at 0x2aec400 and 0x2cb7a20',
         },
         'slow_driver_start': {
             'fn': '0x5a6cbc0',
-            'slot_0x64e7458_calls': [hex(v) for v in start_calls],
+            'slot_0x64e7458_calls': [_hex_strict(v) for v in start_calls],
             'direct_calls': 0,
             'reads': 'slot 0x64ebca0 -> 0x5649df0 on rsi+0x10, result byte kept in ebx',
             'handle': "'slow abci block' (15 bytes) with 0x1388 (5000); 0xb20-byte allocation",
@@ -217,7 +242,7 @@ def bind(data, fdes):
             'slow_runner': {'+0xb20': 0, '+0xb28': 60000, '+0xb30': 525600, '+0xb38': 0,
                             '+0xb50': 0, '+0xb58': 60000, '+0xb60': 525600, '+0xb68': 0},
             'same_pair_elsewhere': '0x434b950 stores 60000 at +0x3a0 and 525600 at +0x3a8',
-            'imm32_525600_sites': [hex(v) for v in sites_525600],
+            'imm32_525600_sites': [_hex_strict(v) for v in sites_525600],
         },
         'gates_changed': False,
     }
