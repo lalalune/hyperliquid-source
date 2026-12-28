@@ -26,14 +26,14 @@ class EvidenceError(ValueError):
 
 
 def parse_site_values(value, fields):
-    if type(value) is not str or type(fields) is not int:
-        raise ValueError('site values require exact str value and int fields')
+    if type(value) is not str or type(fields) is not int or fields < 1:
+        raise ValueError('site values require exact str value and int fields >= 1')
     if value == '-':
         return []
     result = []
     for item in value.split(','):
         parts = item.split(':')
-        if len(parts) != fields:
+        if len(parts) != fields or any(not p or p != p.strip() for p in parts):
             raise EvidenceError(f'malformed evidence item: {item!r}')
         result.append(parts)
     return result
