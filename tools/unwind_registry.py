@@ -19,6 +19,26 @@ import json
 from pathlib import Path
 import re
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -99,14 +119,14 @@ def frame_digest(frame):
 
 def compiled_frame(row):
     """Unwind record of one COMPILED_RECORD_LEDGERS row, parsed from its bytes and not taken from its verdict."""
-    fde, blob = bytes.fromhex(row["fde"]), bytes.fromhex(row["cie"])
+    fde, blob = _fromhex_strict(row["fde"]), _fromhex_strict(row["cie"])
     cie = uc.parse_cie(blob, 0, 8, len(blob), 0, 0)
     blank, field = uc.blank_personality(blob, cie["augmentation"])
     names = {at: name for at, _, name, _ in row["cie_relocations"]}
     lsda = None
     if row["lsda"] is not None:
         types = {at: uc.plain(name) for at, _, name, _ in row["lsda_relocations"]}
-        table = bytes.fromhex(row["lsda"])
+        table = _fromhex_strict(row["lsda"])
         lsda = uc.parse_lsda(table, 0, len(table), lambda at, raw: types.get(at))
     return uc.record(None, int.from_bytes(fde[12:16], "little"), uc.strip_lsda(fde[16:], cie["lsda_encoding"]),
                      blank, None if field is None else uc.plain(names[field]), lsda)
