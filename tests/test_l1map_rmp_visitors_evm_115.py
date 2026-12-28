@@ -12,9 +12,19 @@ PACKET = ROOT / "research/work-items/RE-001-node115-l1map-rmp-visitors-evm"
 
 class L1MapRmpVisitorsEvm(unittest.TestCase):
     def test_manifest(self):
+        entries = []
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            if not line.strip():
+                continue
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
+            entries.append(name)
+        # The exact entry list, so a dropped line replaced by a duplicate cannot pass.
+        self.assertEqual(
+            sorted(entries),
+            ['README.md', 'bodies.bin', 'census.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/lib.rs', 'harness/l/src/node.rs', 'harness/l/src/prealloc.rs', 'harness/l/src/state.rs', 'harness/p/Cargo.toml', 'harness/p/src/lib.rs', 'harness/u/Cargo.toml', 'harness/u/src/lib.rs', 'offline.log', 'plan.json', 'visitors.py'],
+        )
+        self.assertEqual(len(entries), 19)
 
     def test_stored_windows(self):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "visitors.py"), "--verify"], cwd=ROOT, capture_output=True, text=True)
