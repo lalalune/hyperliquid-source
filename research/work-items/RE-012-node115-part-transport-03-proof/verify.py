@@ -107,10 +107,10 @@ def rust(tmp):
             if line.startswith("test ") and " ... " in line:
                 print(line)
     # Under-group by one available slot. Public results should still agree.
-    source = test.read_text()
+    source = test.read_text(encoding="utf-8")
     assert source.count("eligible.min(spare)") == 1
     mutant = tmp / "mutant.rs"
-    mutant.write_text(source.replace("eligible.min(spare)", "eligible.min(spare.saturating_sub(1))"))
+    mutant.write_text(source.replace("eligible.min(spare)", "eligible.min(spare.saturating_sub(1))"), encoding="utf-8")
     lib, = (tmp / "release/deps").glob("libnode115_lz4_literal_encoder-*.rlib")
     exe = tmp / "mutant"
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "-O", "--test", str(mutant),
