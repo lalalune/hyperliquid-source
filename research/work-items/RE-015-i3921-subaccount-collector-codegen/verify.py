@@ -57,7 +57,7 @@ def main():
   except (AssertionError,KeyError): print('REJECT native operand',hex(addr))
   else:raise AssertionError('mutation accepted')
  print('target',SHA,'FDE',hex(START),len(body))
- source=(HERE/'candidate.rs').read_text()
+ source=(HERE/'candidate.rs').read_text(encoding="utf-8")
  records=dict(target_sha256=SHA,fde=fde,target_body_sha256=digest(body),compiler=run(['rustc','+1.95.0','--version']).strip(),candidates={},matched_fdes=0,credited_bytes=0,normalization_masks=[])
  (ROOT/'work').mkdir(exist_ok=True)
  with tempfile.TemporaryDirectory(prefix='agent3-collector-',dir=ROOT/'work') as temp:
@@ -65,7 +65,7 @@ def main():
   for name,cfg in [('slice',['--cfg','slice_input']),('borrow',['--cfg','borrow_capture']),('move',[])]:
    results=[]
    for repeat in range(2):
-    d=temp/f'{name}-{repeat}';d.mkdir();src=d/'candidate.rs';src.write_text(source)
+    d=temp/f'{name}-{repeat}';d.mkdir();src=d/'candidate.rs';src.write_text(source, encoding="utf-8")
     common=['rustc','+1.95.0','--edition=2024','--crate-name','collector_probe','-C','opt-level=3','-C','overflow-checks=yes',*cfg,str(src)]
     run(common+['--crate-type=lib','--emit=obj','-o',str(d/'candidate.o')]);results.append(object_record(d/'candidate.o'))
     run(common+['--test','-o',str(d/'tests')]);print(name,repeat,run([str(d/'tests'),'--test-threads=1']).strip())
@@ -73,12 +73,12 @@ def main():
    assert results[0]['size']!=len(body),'new match requires separate callee/literal proof'
    records['candidates'][name]=results[0];print(name,'UNMATCHED',results[0]['size'],'versus',len(body),'two-build equality PASS')
   for old,new in [('construct(r,state,context)','construct(r,context,state)'),('rows.iter().map','rows.iter().skip(1).map'),('release(self)','{ let _ = self; }')]:
-   src=temp/'mutant.rs';src.write_text(source.replace(old,new));exe=temp/'mutant'
+   src=temp/'mutant.rs';src.write_text(source.replace(old,new), encoding="utf-8");exe=temp/'mutant'
    run(['rustc','+1.95.0','--edition=2024','--test','-C','opt-level=3',str(src),'-o',str(exe)])
    run([str(exe),'--test-threads=1'],success=False);print('REJECT Rust mutant',old,'->',new)
  if args.record:
-  (HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n');(HERE/'original.txt').write_text(dis)
+  (HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8");(HERE/'original.txt').write_text(dis, encoding="utf-8")
  else:
-  assert records==json.loads((HERE/'records.json').read_text());assert dis==(HERE/'original.txt').read_text()
+  assert records==json.loads((HERE/'records.json').read_text(encoding="utf-8"));assert dis==(HERE/'original.txt').read_text(encoding="utf-8")
  print('PASS: 18 positive test executions, 3 rejected Rust mutants, 4 rejected native mutations; 0 byte credit')
 if __name__=='__main__':main()
