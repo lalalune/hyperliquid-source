@@ -1856,7 +1856,13 @@ impl NodeEngine {
 
     /// What fills the queues of the EVM, when a state gives it. With `None` a transfer to the
     /// EVM refuses the block.
-    pub fn set_l1_to_evm(&mut self, l1_to_evm: Option<L1ToEvm>) {
+    pub fn set_l1_to_evm(&mut self, mut l1_to_evm: Option<L1ToEvm>) {
+        let freeze = &mut self.ledgers.freeze;
+        if let Some(state) = &mut l1_to_evm {
+            freeze.attach_transfers(state);
+        } else {
+            freeze.withdrawals_stopped = freeze.stopped(self.ledgers.l1_to_evm.as_ref());
+        }
         self.ledgers.l1_to_evm = l1_to_evm;
         self.refresh_state_root();
     }
@@ -2671,7 +2677,7 @@ impl NodeEngine {
     /// `0x2c71250`: compare the USDC of both sides after a block of the EVM, and take what the block
     /// sends to the L1.
     fn settle_evm_block(&mut self, effects: Vec<evm::L1Effect>) -> Result<Result<(), String>, evm::ExecError> {
-        let Ledgers { l1_to_evm: Some(state), spot, evm, .. } = &mut self.ledgers else {
+        let Ledgers { l1_to_evm: Some(state), spot, evm, freeze, .. } = &mut self.ledgers else {
             return Ok(Ok(()));
         };
         let native = block_actions::native_token(spot) == Some(0);
@@ -2687,6 +2693,7 @@ impl NodeEngine {
         }
         // hl-node has no `action_delayer`, whose sends #115 takes off as well.
         let comparison = state.compare_usdc(evm, self.chain as u8, held, usdc_check::sent_usdc(&sends), 0)?;
+        freeze.attach_transfers(state);
         state.settle_usdc(comparison, &mut sends);
         // Only transactions from the pools can do this, and hl-node has none.
         if actions || !sends.is_empty() {

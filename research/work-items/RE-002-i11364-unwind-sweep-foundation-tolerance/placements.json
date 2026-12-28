@@ -1,0 +1,173 @@
+{
+  "calls": [
+    [
+      "0x2c7da78",
+      "ff159a378603",
+      "0x64e1218",
+      "0x1563bc0"
+    ],
+    [
+      "0x1563bf0",
+      "ff1562cdf704",
+      "0x64e0958",
+      "0x1500e50"
+    ],
+    [
+      "0x1563c4d",
+      "ff1585cdf704",
+      "0x64e09d8",
+      "0x1502320"
+    ],
+    [
+      "0x1500f1a",
+      "ff1540fafd04",
+      "0x64e0960",
+      "0x1536720"
+    ]
+  ],
+  "node_locations": [
+    [
+      "base/src/u.rs",
+      388,
+      11
+    ],
+    [
+      "base/src/u.rs",
+      391,
+      29
+    ]
+  ],
+  "compiler_locations": [
+    [
+      "arch/base/lib.rs",
+      13,
+      17
+    ],
+    [
+      "arch/base/lib.rs",
+      14,
+      11
+    ]
+  ],
+  "cache": "_RNvNtCs26GiaAPYswP_4base10build_mode9ARGUMENTS",
+  "branch": [
+    "0x1563bf6 4883f801 cmp rax, 1",
+    "0x1563bfa 750d jne 0x1563c09",
+    "0x1563bfc 488b02 mov rax, qword ptr [rdx]",
+    "0x1563bff 4889d7 mov rdi, rdx",
+    "0x1563c02 ff10 call qword ptr [rax]",
+    "0x1563c04 e99d000000 jmp 0x1563ca6"
+  ],
+  "placed": {
+    "0x1500e50": {
+      "sha256": "4d1da17ffb5d5f3e396684cf9c09b463a5853aae52af570e9f884a1c4280de0e",
+      "destinations": [
+        "0x64f01d8",
+        "0x4659f2",
+        "0x4659f4",
+        "0x15b0450",
+        "0x64e0960",
+        "0x64dfc30",
+        "0x64df4a0",
+        "0x15ebba0",
+        "0x442df6",
+        "0x150d950",
+        "0x14cca10",
+        "0x14ccb10",
+        "0x64df4a0",
+        "0x64f01c0",
+        "0x64f01d8",
+        "0x63fe250",
+        "0x63fe278",
+        "0x64df9f0",
+        "0x64df4a0",
+        "0x63f0a50"
+      ]
+    },
+    "0x1502320": {
+      "sha256": "adc46a6d0412fe15642ba1d39b66103432aae91eea52fc7314ad2771ae527611",
+      "destinations": [
+        "0x64e09c0",
+        "0x150caf0",
+        "0x64df498",
+        "0x64df480",
+        "0x64df508",
+        "0x64df4a0",
+        "0x1502420",
+        "0x64df4a0",
+        "0x63f0a50"
+      ]
+    },
+    "0x1536720": {
+      "sha256": "134b039d727b76f805359dd1385f9048d57e7c4e3966336902b4568542a44ccb",
+      "destinations": [
+        "0x466adc",
+        "0x64e0ee0",
+        "0x466ada",
+        "0x64e0ee8",
+        "0x64e0ee8",
+        "0x64e0ef0",
+        "0x1536a10",
+        "0x1538460",
+        "0x1538460",
+        "0x1531e10",
+        "0x1560030",
+        "0x442e16",
+        "0x64df6e8",
+        "0x14cbdd0",
+        "0x64dfca8",
+        "0x14cc950",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x150caf0",
+        "0x64df498",
+        "0x64df480",
+        "0x64df508",
+        "0x1538460",
+        "0x64df4c0",
+        "0x1538330",
+        "0x64df4a0",
+        "0x63f0a50"
+      ]
+    },
+    "0x1563bc0": {
+      "sha256": "16704df05e40d3da00689fbefacbaa558b231b0222b7fbfb12f85da0b05f8d83",
+      "destinations": [
+        "0x64f01d8",
+        "0x63fe4b0",
+        "0x64e0958",
+        "0x15ebba0",
+        "0x4388e5",
+        "0x64df6e8",
+        "0x63fe4c8",
+        "0x64e09d8",
+        "0x150caf0",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x64f01c0",
+        "0x64f01d8",
+        "0x63fe250",
+        "0x63fe278",
+        "0x64df9f0",
+        "0x64df4a0",
+        "0x63f0a50"
+      ]
+    }
+  },
+  "join": {
+    "start": "0x15b0450",
+    "object_bytes": 923,
+    "target_bytes": 469
+  },
+  "control_differences": {
+    "3": [
+      "range",
+      "cfa",
+      "lsda"
+    ],
+    "5": [
+      "cfa"
+    ]
+  }
+}

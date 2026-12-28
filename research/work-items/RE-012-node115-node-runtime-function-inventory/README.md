@@ -34,15 +34,21 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 861 | 681,061 | 858 (858 raw-equal), 673,364 B |
+| A registered | 863 | 683,473 | 860 (860 raw-equal), 675,776 B |
 | B own-location | 14 | 137,934 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **893** | **1,068,198** | **858** |
+| **Counted** | **895** | **1,070,610** | **860** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [connection work cleanups](../RE-012-i3927-connection-work-drop/README.md)
+at 0x2aa59f0 and 0x2aa7750 add 2,412 bytes to A. The two connection
+polls each reach one specialization twice. The [checks](connection-work.log)
+leave both polls among 35 unmatched functions and retain 15 disputed
+registrations.
 
 The [suspended startup cleanups](../RE-012-i3927-suspended-startup/README.md)
 at 0x2aa1170 and 0x2c8d400 add 2,084 bytes to A. Each has two counted

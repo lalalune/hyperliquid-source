@@ -32,9 +32,11 @@ def candidates():
                 (int(r['not_recorded']) or int(r['never_compiled']))}
 
 
-def extract(folder, nd, t, follow=None, *, selection=None, method=C['helper'], normalize=V['normalize']):
+def extract(folder, nd, t, follow=None, *, selection=None, extra=(), method=C['helper'], normalize=V['normalize']):
     # Enumerate same-extent, equal fixed code candidates before judging content.
     inputs = candidates()
+    for a in extra:
+        inputs[a] = {"bytes": nd.i.starts[a]}
     functions, hits, rejected = {}, defaultdict(set), []
     for build in (BUILDS if selection is None else selection):
         files = {p.name: p.read_bytes() for p in sorted((folder/(build+'.objects')).glob('*.o'))}

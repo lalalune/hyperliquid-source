@@ -2,8 +2,9 @@
 //! the chain, `Z`, a validator that is disabled or enabled again, `aa`, the
 //! same for the IP of a node, `l`, the markets of the main DEX at their open
 //! interest cap (`0x28cf7b7`), the bridge choices `ccc`, `fff`, `BB(L)` and
-//! `BB(o)`, `EE` for failed ERC-20 transfers, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`. Every other
-//! choice still refuses the block.
+//! `BB(o)`, the USDC choices `BB(b)` and `BB(i)`, `EE` for failed ERC-20
+//! transfers, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`.
+//! Every other choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
 //! of the chain (`0x2bf00f0`). More than two thirds of the stake decide. All but
@@ -25,7 +26,7 @@ use action_wire::user::ContainerMode;
 use action_wire::user::nested::global::{FffC, GlobalVote, UpperBb, UpperXx, VoteBbb, VoteFff, XxName};
 use bridge::Bridge2State;
 use bridge::state_rmp::StateR;
-use exchange::global_actions::{BridgeSwitches, GlobalActionError, membership, schedule_freeze};
+use exchange::global_actions::{BridgeSwitches, GlobalActionError, membership, schedule_freeze, subtract_held};
 use exchange::global_vote::{GlobalVotes, Support, VoteError};
 use exchange::hard_policy::{HardPolicy, hard_policy};
 use global_constants::ChainName;
@@ -48,6 +49,10 @@ pub(crate) enum Choice {
     StopWithdrawals(bool),
     /// `BB(o)`: `withdraw3` goes on while it is stopped.
     IgnoreStop(bool),
+    /// BB(b) clears the record surplus of token zero.
+    ResetUsdcSurplus,
+    /// BB(i) reduces held transfers in receiver order.
+    SubtractHeld(Vec<(Address, u64)>),
     /// EE discards the oldest failure on true and retries it without data on false.
     ResolveTransfer(bool),
     /// `Z`: a validator is disabled or enabled again.
@@ -65,6 +70,14 @@ impl Choice {
     pub fn decode(action: &[u8]) -> Option<Self> {
         Some(match GlobalVote::decode(action)? {
             GlobalVote::G(height) => Self::Freeze(height),
+            GlobalVote::BB(UpperBb::B) => Self::ResetUsdcSurplus,
+            GlobalVote::BB(UpperBb::I(mut rows)) => {
+                rows.sort_unstable_by_key(|row| row.0);
+                if rows.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+                    return None;
+                }
+                Self::SubtractHeld(rows)
+            }
             GlobalVote::EE(discard) => Self::ResolveTransfer(discard),
             GlobalVote::l(assets) => Self::MarketsAtCap(assets.into_iter().collect()),
             GlobalVote::ccc(vote) => Self::DepositWait(vote.t.to_owned()),
@@ -85,6 +98,8 @@ impl Choice {
     fn as_vote(&self) -> GlobalVote<'_> {
         match self {
             Self::Freeze(height) => GlobalVote::G(*height),
+            Self::ResetUsdcSurplus => GlobalVote::BB(UpperBb::B),
+            Self::SubtractHeld(rows) => GlobalVote::BB(UpperBb::I(rows.clone())),
             Self::ResolveTransfer(discard) => GlobalVote::EE(*discard),
             Self::MarketsAtCap(assets) => GlobalVote::l(assets.iter().copied().collect()),
             Self::DepositWait(t) => GlobalVote::ccc(VoteBbb { t }),
@@ -138,13 +153,25 @@ pub(crate) struct Freeze {
     votes: GlobalVotes,
     /// `scheduled_freeze_height`, Exchange `+0x10e8`.
     pub height: Option<u64>,
-    /// Exchange `+0x37da`. A section of its own holds it in the ledger file.
+    /// Exchange +0x37da when no L1ToEvm is present. Older ledger files
+    /// could have a bridge stop here even with transfer state installed.
     pub withdrawals_stopped: bool,
 }
 
 type Row = (Vec<u8>, (Vec<[u8; 32]>, Vec<Address>));
 
 impl Freeze {
+    /// BB(L), withdraw3 and EVM settlement use the same HyperEvm.ul.
+    /// Preserve a stop from either section of an older ledger. Once
+    /// transfer state exists it owns the switch until detached.
+    pub fn attach_transfers(&mut self, state: &mut L1ToEvm) {
+        state.usdc_stopped |= std::mem::take(&mut self.withdrawals_stopped);
+    }
+
+    pub fn stopped(&self, transfers: Option<&L1ToEvm>) -> bool {
+        self.withdrawals_stopped || transfers.is_some_and(|state| state.usdc_stopped)
+    }
+
     /// All zero bytes for the default.
     pub fn encode(&self) -> Vec<u8> {
         let row = |(proposal, support): (&[u8], &Support)| -> Row {
@@ -184,7 +211,7 @@ impl Freeze {
         disabled: &mut DisabledNodes,
         validators: &L1Validators,
         bridge: &mut Bridge2State,
-        transfers: Option<&mut L1ToEvm>,
+        transfers: &mut Option<L1ToEvm>,
         chain: ChainName,
         height: u64,
         signer: Address,
@@ -205,6 +232,24 @@ impl Freeze {
             Choice::HardPolicy { n, ref q, ref i } => {
                 return hard_policy(&UpperXx { n, q, i }).map(Some).map_err(|error| error.status());
             }
+            Choice::ResetUsdcSurplus => {
+                if let Some(state) = transfers {
+                    state.highest_rest = evm::u256::U256::ZERO;
+                }
+                Ok(())
+            }
+            Choice::SubtractHeld(ref rows) => {
+                // A missing receiver is inserted even when the result is zero.
+                // Keep absent state absent on refusal or an empty vote.
+                let mut empty = Default::default();
+                let balances = transfers.as_mut().map_or(&mut empty, |s| &mut s.put);
+                let result = subtract_held(balances, rows);
+                if !empty.is_empty() {
+                    let state = transfers.insert(L1ToEvm { put: empty, ..Default::default() });
+                    self.attach_transfers(state);
+                }
+                result.map(|_| ())
+            }
             Choice::ResolveTransfer(discard) => {
                 if let Some(state) = transfers {
                     state.resolve_failed_transfer(discard);
@@ -215,7 +260,10 @@ impl Freeze {
             Choice::DisableValidator(validator, on) => Ok(membership(&mut disabled.validators, validator, on)),
             Choice::DisableNodeIp(ip, on) => Ok(membership(&mut disabled.ips, ip, on)),
             _ => {
-                let latched = &mut self.withdrawals_stopped;
+                let latched = match transfers {
+                    Some(state) => &mut state.usdc_stopped,
+                    None => &mut self.withdrawals_stopped,
+                };
                 let mut reserve = pair(&bridge.r);
                 let (oaw, dvpd) = (&mut bridge.oaw, &mut bridge.dvpd);
                 let switches = BridgeSwitches { latched, oaw, dvpd, reserve: &mut reserve };
@@ -262,7 +310,7 @@ mod tests {
         assert_eq!(Choice::decode(&action).as_ref(), Some(&choice));
         let mut bridge = Bridge2State::new(CHAIN, [0; 20]);
         let policy =
-            state.0.vote(&mut state.1, &validators(), &mut bridge, None, CHAIN, 5, signer, &choice, |_| panic!("no vote on markets"));
+            state.0.vote(&mut state.1, &validators(), &mut bridge, &mut None, CHAIN, 5, signer, &choice, |_| panic!("no vote on markets"));
         policy.map(|policy| assert_eq!(policy, None))
     }
 
