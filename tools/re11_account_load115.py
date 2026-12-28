@@ -28,6 +28,17 @@ reconstruction.  Callees are stubbed with explicit contracts shared by the evalu
 reconstruction.  Negative controls show that wrong reconstructions and corrupted code bytes are
 detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -494,14 +505,14 @@ def reconstruct(image, spec, c, mut=frozenset()):
     k = Contracts(v, c, events, heap, spec, mut)
     rsp0 = ENTRY_FRAME - 8 - 48 - var["sub"]
     res = {"events": events, "status": "ret", "rax": OUT_AT, "path": "vacant"}
-    region = {lo: b for lo, b in regs}
+    region = strict_dict_comp(((lo), (b)) for lo, b in (regs))
     out = region[OUT_AT]
     epoch = v.u32(STATE_AT + 0x120)
     addr = v.ld(ADDR_AT, 20)
     flag = c["flag"] & 0xff
 
     def snapshot():
-        res["mem"] = {base: bytes(b) for base, b in regs if base != OUT_AT + 0x1000}
+        res["mem"] = strict_dict_comp(((base), (bytes(b))) for base, b in (regs) if (base != OUT_AT + 0x1000))
         return res
 
     def finish(acct, status):
@@ -716,12 +727,12 @@ def reconstruct_prep(image, c, mut=frozenset()):
     v = ModelView(regs, image)
     events = []
     k = Contracts(v, c, events, Heap(), False, mut)
-    region = {lo: b for lo, b in regs}
+    region = strict_dict_comp(((lo), (b)) for lo, b in (regs))
     res = {"events": events, "status": "ret", "rax": None, "path": "prep"}
 
     def snapshot(label):
         res["pclass"] = label
-        res["mem"] = {base: bytes(b) for base, b in regs}
+        res["mem"] = strict_dict_comp(((base), (bytes(b))) for base, b in (regs))
         return res
 
     if v.u64(ACCT_AT + 0x70) != 0:
@@ -1073,9 +1084,8 @@ def static_evidence(image):
         checks[f"{va:#x}"] = want.hex()
     consts = {
         "binary_sha256": SHA256, "functions": funcs, "checked_bytes": checks,
-        "got_slots": {f"{s:#x}": {"relocation": "GLOB_DAT" if s in image.imports else "RELATIVE", "target": f"{image.word(s):#x}"}
-                      for s in (WARM_GOT, DEALLOC_GOT, CTOR_GOT, COPY_GOT, TOUCH_GOT, SEED_INIT_GOT, SEED_GOT, ARC_GOT,
-                                0x64e68e8, 0x64e6cf0)},
+        "got_slots": strict_dict_comp(((f"{s:#x}"), ({"relocation": "GLOB_DAT" if s in image.imports else "RELATIVE", "target": f"{image.word(s):#x}"})) for s in ((WARM_GOT, DEALLOC_GOT, CTOR_GOT, COPY_GOT, TOUCH_GOT, SEED_INIT_GOT, SEED_GOT, ARC_GOT,
+                                0x64e68e8, 0x64e6cf0))),
         "default_account_templates": {
             "ord": [f"{image.word(VARIANT[ORD]['tmpl'] + 8 * k):#x}" for k in range(4)],
             "spec": [f"{image.word(VARIANT[SPEC]['tmpl'] + 8 * k):#x}" for k in range(4)],
