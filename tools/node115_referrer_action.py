@@ -11,6 +11,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -298,7 +317,7 @@ def read_rela(data, section, wanted):
         raise ValueError('Truncated RELA section')
     found = {}
     for pos in range(start, end, 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         if slot in wanted:
             if slot in found:
                 raise ValueError('Duplicate selected relocation')
