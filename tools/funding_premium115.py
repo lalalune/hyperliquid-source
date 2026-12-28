@@ -13,6 +13,17 @@ the body is edited. No objdump or readelf output is parsed and the binary is nev
 """
 
 
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
+
 import argparse
 import bisect
 import collections
@@ -73,7 +84,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -116,7 +127,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -818,7 +829,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2152,7 +2163,7 @@ def run_case(harness, case):
 def check_stream(harness, cases, k, variants=(), keep=0, hits=None):
     """One real run per case, compared with the rule list and every named deviation; only the sample rows are kept."""
     stats = {"cases": 0, "mismatches": 0, "first_mismatch": None, "kinds": collections.Counter()}
-    caught = {name: [0, None] for name in variants}
+    caught = strict_dict_comp(((name), ([0, None])) for name in (variants))
     rows = []
     for index, case in enumerate(cases):
         got, log = run_case(harness, case)
