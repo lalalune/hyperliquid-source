@@ -400,6 +400,8 @@ def new_readahead_sequential_file(file, readahead_size,
     ``alloc_base`` is the deterministic fake heap base for the
     new char[] allocation (the model records sizes and the
     aligned start offset, never real pointers)."""
+    if type(readahead_size) is not int or readahead_size < 0:
+        raise ValueError("readahead_size must be a non-negative exact int")
     trace = []
     # 1. Gate: alignment = file->GetRequiredBufferAlignment().
     alignment_gate = file.get_required_buffer_alignment()
@@ -418,6 +420,8 @@ def new_readahead_sequential_file(file, readahead_size,
                 "trace": trace}
     # 5. Second alignment call (ctor init list).
     alignment_ctor = file.get_required_buffer_alignment()
+    if type(alignment_ctor) is not int or alignment_ctor < 0:
+        raise ValueError("alignment must be a non-negative exact int")
     trace.append({"op": "get_alignment", "call": 2,
                   "value": alignment_ctor})
     # 6. readahead_size_ = Roundup(readahead_size, alignment_).
