@@ -189,11 +189,18 @@ def _enc_tree(tree, seen, depth):
     seen.add(id(tree))
     try:
         out = enc_array_len(len(tree))
+        seen_index = set()
         for entry in tree:
             if type(entry) is not tuple or len(entry) != 2:
                 raise ValueError('tree element requires an exact (index, subtree) tuple')
             index, child = entry
-            out += enc_array_len(2) + enc_uint(index) + _enc_tree(child, seen, depth + 1)
+            encoded_index = enc_uint(index)
+            if index in seen_index:
+                # One index naming two subtrees is ambiguous
+                # bytes: a decoder keying by index drops one.
+                raise ValueError('tree node repeats an index')
+            seen_index.add(index)
+            out += enc_array_len(2) + encoded_index + _enc_tree(child, seen, depth + 1)
         return out
     finally:
         seen.discard(id(tree))
