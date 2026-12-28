@@ -391,6 +391,15 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 3 and window[pos + 1] == 0x7d):
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vhsubps", ("x", reg), rm,
+                      w=32 if vex_l else 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1232,6 +1241,31 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vhsubps":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            mask = (1 << bits) - 1
+            src1 = (ymm[row.cc] if row.width == 32 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if row.width == 32
+                        else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width) & mask
+            result = 0
+            out_index = 0
+            for half in range(bits // 128):
+                for source in (src1, src2):
+                    for index in range(0, 4, 2):
+                        shift = 128 * half + 32 * index
+                        a = struct.unpack("<f", struct.pack("<I", (source >> shift) & 4294967295))[0]
+                        b = struct.unpack("<f", struct.pack("<I", (source >> (shift + 32)) & 4294967295))[0]
+                        value = a - b
+                        result |= struct.unpack("<I", struct.pack("<f", value))[0] << (32 * out_index)
+                        out_index += 1
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
