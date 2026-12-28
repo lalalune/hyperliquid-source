@@ -53,6 +53,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = 'RE-001-node115-lu-tag-meaning'
 TOOL = Path(__file__).resolve()
@@ -1457,17 +1482,17 @@ def _check_packet(packet):
                  "name": "node #115", "bytes": NODE_SIZE,
                  "sha256": NODE_SHA},
              "records target identity is not exact")
-    _require(records["helper"]["start"] == hex(BODIES["helper"][0])
-             and records["helper"]["end"] == hex(BODIES["helper"][1])
+    _require(records["helper"]["start"] == _hex_strict(BODIES["helper"][0])
+             and records["helper"]["end"] == _hex_strict(BODIES["helper"][1])
              and records["helper"]["bytes"] == 703
              and records["helper"]["instructions"] == 165
              and records["helper"]["sha256"] == BODIES["helper"][2]
-             and records["helper"]["ret"] == hex(EXHIBITS["helper"][2]),
+             and records["helper"]["ret"] == _hex_strict(EXHIBITS["helper"][2]),
              "records helper identity is not exact")
     _require(records["callsite_excerpt"]["start"]
-             == hex(BODIES["callsite"][0])
+             == _hex_strict(BODIES["callsite"][0])
              and records["callsite_excerpt"]["end"]
-             == hex(BODIES["callsite"][1])
+             == _hex_strict(BODIES["callsite"][1])
              and records["callsite_excerpt"]["bytes"] == 87
              and records["callsite_excerpt"]["sha256"]
              == BODIES["callsite"][2],
@@ -1486,16 +1511,16 @@ def _check_packet(packet):
              "records Locations are not exact")
     _require(records["panic_strings"] == {
                  "timers_disabled_115B": PANIC_MSG.decode("ascii"),
-                 "timers_disabled_at": hex(PANIC_AT),
+                 "timers_disabled_at": _hex_strict(PANIC_AT),
                  "timer_error_fragment": TIMER_FRAG.decode("ascii"),
-                 "timer_error_at": hex(TIMER_AT)},
+                 "timer_error_at": _hex_strict(TIMER_AT)},
              "records panic strings are not exact")
     _require(records["coop_path_second_arg"] == {
-                 "got_slot": hex(COOP_SLOT),
-                 "addend": hex(COOP_ADDEND),
+                 "got_slot": _hex_strict(COOP_SLOT),
+                 "addend": _hex_strict(COOP_ADDEND),
                  "string": COOP_PATH.decode("ascii")},
              "records coop path is not exact")
-    _require(records["got_census"]["slot"] == hex(CENSUS_SLOT)
+    _require(records["got_census"]["slot"] == _hex_strict(CENSUS_SLOT)
              and records["got_census"]["indirect_call_sites"] == 27
              and records["got_census"]["direct_E8_callers"] == 0
              and [int(site, 16)
@@ -1528,7 +1553,7 @@ def _check_packet(packet):
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         _require(rets == ([] if ret is None else [ret]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         # Every rip-relative comment target must agree with the
         # disp32 in its own byte column; GOT call slots are
         # collected for the relocation check in main().
@@ -1686,7 +1711,7 @@ def tls_offsets(helper):
     if len(instruction) != 7 or instruction[:3] != bytes.fromhex('49c7c7'):
         raise ValueError('helper TLS-base instruction mismatch')
     base = struct.unpack_from('<i', instruction, 3)[0]
-    result = {'r15': hex(base)}
+    result = {'r15': _hex_strict(base)}
     for name, offset, prefix in (
         ('state_byte', 0x27, '64410fb647'),
         ('word', 0x55, '64410fb76f'),
@@ -1696,7 +1721,7 @@ def tls_offsets(helper):
         raw = helper[offset:offset + len(prefix) + 1]
         if len(raw) != len(prefix) + 1 or raw[:-1] != prefix:
             raise ValueError(f'helper TLS operand mismatch: {name}')
-        result[name] = f"fs:[{hex(base + struct.unpack('<b', raw[-1:])[0])}]"
+        result[name] = f"fs:[{_hex_strict(base + struct.unpack('<b', raw[-1:])[0])}]"
     return result
 
 
@@ -1809,7 +1834,7 @@ def main():
         text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
         sites = _ff15_census(text, TEXT_VA, CENSUS_SLOT)
         if sites != list(CENSUS_SITES):
-            fail(f"GOT census {[hex(s) for s in sites]} != recorded")
+            fail(f"GOT census {[_hex_strict(s) for s in sites]} != recorded")
         e8 = _e8_census(text, TEXT_VA, [BODIES["helper"][0]])
         if e8[BODIES["helper"][0]]:
             fail("unexpected direct E8 caller of helper")
