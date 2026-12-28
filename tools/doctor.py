@@ -130,12 +130,16 @@ def _ghidra_version_key(directory):
 def locate_ghidra():
     explicit = os.environ.get('GHIDRA_INSTALL_DIR', '').strip()
     if explicit:
-        directory = Path(explicit)
+        # Anchor a relative spelling to the caller's cwd: the returned
+        # path is reported by doctor, printed into ghidra_plan's command
+        # and handed to the REA child after rea.py chdirs to the repo
+        # root, where a bare relative path would name a different tree.
+        directory = Path(explicit).absolute()
         return directory if _native_launcher(directory) else None
     candidates = []
     legacy = os.environ.get('GHIDRA_HOME', '').strip()
     if legacy:
-        candidates.append(Path(legacy))
+        candidates.append(Path(legacy).absolute())
     discovered = []
     for directory in (Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'):
         key = _ghidra_version_key(directory)
