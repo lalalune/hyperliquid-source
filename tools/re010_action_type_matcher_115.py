@@ -14,6 +14,17 @@ This tool:
 4. proves full instruction coverage, a one-to-one name -> success-store map and
    that wrong reconstructions (mutants) are rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -72,7 +83,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative, self.symbolic = {}, {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -639,7 +650,7 @@ def generate(out_dir):
             raise Fault('duplicate wire names')
         insns = coverage_sweep(img, start, end)
         bias, count, table, rows = jump_table(img, insns)
-        cache = {i.va: i for i in insns}
+        cache = strict_dict_comp(((i.va), (i)) for i in (insns))
         m = Machine(img, copy, cache)
         cases = build_cases(names)
         executed = {}
