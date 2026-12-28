@@ -36,13 +36,13 @@ def collect(folder):
             row.update(body=o.section(y["st_shndx"])[y["st_value"]:y["st_value"] + y["st_size"]].hex(),
                        relocations=[{k: x[k] for k in ("offset", "width", "kind", "addend")} for x in o.fields(y)])
         out.append(row)
-    (HERE / "vtables.json").write_text("[\n" + ",\n".join(map(json.dumps, out)) + "\n]\n")
+    (HERE / "vtables.json").write_text("[\n" + ",\n".join(map(json.dumps, out)) + "\n]\n", encoding="utf-8")
 
 
 def check():
     image, bodies, refused = engine.Image(), 0, 0
     labels = {w["start"]: w["label"] for _, doc in engine.shards() for w in doc.get("windows", []) if w["target"] == "node115"}
-    for r in json.loads((HERE / "vtables.json").read_text()):
+    for r in json.loads((HERE / "vtables.json").read_text(encoding="utf-8")):
         at = START + r["offset"]
         method = image.relative(at + 4 + struct.unpack("<i", image.read(at, 4))[0] + 24)
         if "body" not in r:
