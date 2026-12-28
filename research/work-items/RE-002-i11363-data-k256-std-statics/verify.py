@@ -94,7 +94,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
 def main() -> int:
     target_bytes = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     compiled_bytes = (PACKET / "compiled.bin").read_bytes()
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     s = verify_all(target_bytes, compiled_bytes, doc)
     controls = run_controls(target_bytes, compiled_bytes, doc)
     objs, bts, rels = s["objects"], s["bytes"], s["relocations"]
