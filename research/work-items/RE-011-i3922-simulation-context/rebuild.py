@@ -33,10 +33,10 @@ LABELS[r.IMPORTS[ARC][1]] = SLOW
 
 
 def build(mode="normal"):
-    src = (r.PREV / "stage.rs").read_text().split("struct Hook")[0]
+    src = (r.PREV / "stage.rs").read_text(encoding="utf-8").split("struct Hook")[0]
     src = src.replace("mod jobs;", "").replace("task::Waker,", "").replace("any::Any,", "")
-    src += (r.HERE / "output.rs").read_text().split("type Storage")[0]
-    src += (HERE / "context.rs").read_text()
+    src += (r.HERE / "output.rs").read_text(encoding="utf-8").split("type Storage")[0]
+    src += (HERE / "context.rs").read_text(encoding="utf-8")
     opts = [arg.replace("threshold=400", "threshold=350") for arg in r.ARGS]
     if mode != "pinned":
         opts += ["--cfg", "movable"]
@@ -44,7 +44,7 @@ def build(mode="normal"):
         opts += ["--cfg", "wide"]
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         path = Path(tmp)
-        (path / "cache.rs").write_text(src)
+        (path / "cache.rs").write_text(src, encoding="utf-8")
         subprocess.run([*opts, "cache.rs"], cwd=path, check=True)
         obj = unwind.Object((path / "model.o").read_bytes())
     funcs = {}
