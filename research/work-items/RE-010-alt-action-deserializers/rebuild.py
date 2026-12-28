@@ -462,12 +462,12 @@ REVIEWED_OWNERS = {
 
 def replaced_copies():
     path = HERE / 'replaced-copies.json'
-    rows = json.loads(path.read_text())['windows'] if path.exists() else []
+    rows = json.loads(path.read_text(encoding="utf-8"))['windows'] if path.exists() else []
     return {w['start']: w for w in rows}
 
 
 def register(image, stored):
-    shard = json.loads(SHARD.read_text())
+    shard = json.loads(SHARD.read_text(encoding="utf-8"))
     shard['windows'] = [w for w in shard['windows'] if not w['id'].startswith(PREFIX)]
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['id'].startswith(PREFIX))
@@ -484,7 +484,7 @@ def register(image, stored):
             if record['start'] in prior:
                 added[-1]['prior_candidate'] = prior[record['start']]
     shard['windows'] += added
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -499,11 +499,11 @@ def main():
         found, data = records(image, search(image, build_all(args.build)), bodies.read_bytes() if bodies.exists() else b'')
         text = json.dumps(pack(found), separators=(',', ':')) + '\n'
         if args.write:
-            document.write_text(text)
+            document.write_text(text, encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
-    stored = unpack(json.loads(document.read_text()))
+            require(document.read_text(encoding="utf-8") == text and bodies.read_bytes() == data, 'build differs from stored result')
+    stored = unpack(json.loads(document.read_text(encoding="utf-8")))
     print(json.dumps(measure(image, stored, bodies.read_bytes())))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
