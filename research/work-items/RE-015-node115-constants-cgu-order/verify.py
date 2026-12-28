@@ -122,7 +122,7 @@ def check_positional(pos) -> dict:
 
 
 def check_committed(rec=None):
-    rec = rec or json.loads((HERE / "records.json").read_text())
+    rec = rec or json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     res = evaluate(rec["rows"])
     assert res == rec["summary"], "summary differs from re-derivation"
     res = dict(res, **check_positional(rec["positional"]))
@@ -161,7 +161,7 @@ def siblings(app: Path) -> dict:
         rec, blob = mod.analyse(app)
         if name == "unwind":
             new = rec["summary"]
-            old = json.loads((path.parent / "records.json").read_text())["summary"]
+            old = json.loads((path.parent / "records.json").read_text(encoding="utf-8"))["summary"]
         else:
             new, old = mod.check_committed(rec, blob), mod.check_committed()
         diff = sorted(k for k in set(new) | set(old) if new.get(k) != old.get(k))
@@ -188,9 +188,9 @@ def main() -> None:
         rec = analyse(app)
         js = json.dumps(rec, indent=1) + "\n"
         if a.write:
-            (HERE / "records.json").write_text(js)
+            (HERE / "records.json").write_text(js, encoding="utf-8")
         elif not a.summary_only:
-            assert (HERE / "records.json").read_text() == js, "records.json differs from rebuild"
+            assert (HERE / "records.json").read_text(encoding="utf-8") == js, "records.json differs from rebuild"
         pos = dict((k, v) for k, v in rec["positional"].items() if k != "rows")
         print(json.dumps(dict(identity=rec["identity"], **rec["summary"], positional=pos), indent=1))
         return
