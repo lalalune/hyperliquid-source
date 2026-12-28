@@ -52,14 +52,18 @@ def _exact_int(value, name):
 
 
 def _u64(value, name="target result"):
-    # The stored result is one qword: read it at 64-bit width.
-    return _exact_int(value, name) & MASK64
+    value = _exact_int(value, name)
+    if value < 0 or value > MASK64:
+        raise ValueError("%s outside u64 range" % name)
+    return value
 
 
 def _signed32(value, name="field1440"):
     # movslq reads the low dword and sign-extends it: a raw
     # 0xffffffff is -1, and bits above the dword never participate.
-    value = _exact_int(value, name) & 0xFFFFFFFF
+    value = _exact_int(value, name)
+    if value < 0 or value > 0xFFFFFFFF:
+        raise ValueError("%s outside dword range" % name)
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -106,7 +110,9 @@ def virtual_getter(out, obj):
     _check_out(out)
     slot = _callable(_field(_field(obj, "vptr"), "slot478"),
                      "slot478")
-    result = _exact_int(slot(obj), "slot478 result") & 0xFF
+    result = _exact_int(slot(obj), "slot478 result")
+    if result < 0 or result > 0xFF:
+        raise ValueError("slot478 result outside byte range")
     # The slot may have mutated `out` (cleared/appended): re-check
     # the one-element store pointer before storing, so the store
     # neither crashes raw nor lands in a resized list.
