@@ -6,6 +6,25 @@ import json
 import mmap
 import struct
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -87,7 +106,7 @@ def scan_calls(data):
             i = data.find(bytes([opcode]), i, last - 4)
             if i < 0:
                 break
-            target = i + 0x1000 + 5 + struct.unpack_from('<i', data, i + 1)[0]
+            target = i + 0x1000 + 5 + _unpack_from_strict('<i', data, i + 1)[0]
             if target == START:
                 hits.append({'site': i + 0x1000, 'opcode': '%02x' % opcode,
                              'bytes': data[i:i + 5].hex(), 'target': target})
@@ -122,7 +141,7 @@ def check_sections(data):
     if entry_size != 64 or not 0 < strings_index < count:
         raise ValueError('Unexpected section table')
     def section(index):
-        return struct.unpack_from('<IIQQQQIIQQ', data, section_offset + index * entry_size)
+        return _unpack_from_strict('<IIQQQQIIQQ', data, section_offset + index * entry_size)
     strings = section(strings_index)
     names = data[strings[4]:strings[4] + strings[5]]
     found = {}
