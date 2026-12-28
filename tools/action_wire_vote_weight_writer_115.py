@@ -549,7 +549,8 @@ class Machine:
                     self.setflags(r, size, cf, of)
                 else:
                     r = a
-                self.put(ins.rm, r, size)  # also for count 0: a 32-bit register's upper half clears
+                if n:  # count 0 is a no-op: destination and flags unchanged
+                    self.put(ins.rm, r, size)
             elif op == 'xchg':
                 if ins.reg:
                     a, b = self.regs[0] & m, self.regs[ins.reg] & m
