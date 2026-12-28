@@ -21,16 +21,16 @@ METHOD = 0x5616770
 
 
 def compile_probe(dest, units):
-    require((dest/"serde_core/src/de/value.rs").read_text() == BOX["variant"](), "serde variant")
+    require((dest/"serde_core/src/de/value.rs").read_text(encoding="utf-8") == BOX["variant"](), "serde variant")
     deps = dest/"release/deps"
     out = dest/f"joint-{units}"
     out.mkdir(exist_ok=True)
     src = HERE/"seed.rs"
     if units == 4:
-        control = "".join(line for line in src.read_text().splitlines(True)
+        control = "".join(line for line in src.read_text(encoding="utf-8").splitlines(True)
                           if "Set::append" not in line and ">::push_back" not in line)
         src = out/"control.rs"
-        src.write_text(control)
+        src.write_text(control, encoding="utf-8")
     cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-name", "hip3_drop", "-Copt-level=3",
            "-Coverflow-checks=yes", f"-Ccodegen-units={units}", "-Cllvm-args=-threads=1",
            "-Csymbol-mangling-version=v0", "-Csave-temps", "-Clto=thin",
@@ -49,7 +49,7 @@ def compile_probe(dest, units):
 def objects(out):
     result = defaultdict(list)
     placements = {}
-    for row in (out/"link.map").read_text().splitlines():
+    for row in (out/"link.map").read_text(encoding="utf-8").splitlines():
         if ".rcgu.o:(.text." in row:
             pc, _, size, _, spec = row.split(None, 4)
             path, sec = spec[:-1].split(":(")
@@ -96,8 +96,8 @@ def collect(dest):
     print("node #115", digest(raw))
     node = ELFFile(io.BytesIO(raw))
     frames = {f["start"]: f for f in eh_frame_records(raw)[1]}
-    ref = {int(k, 16): r for k, r in json.loads((DROP["HERE"]/"records.json").read_text())["functions"].items()}
-    earlier = json.loads((LINK["HERE"]/"records.json").read_text())["functions"]
+    ref = {int(k, 16): r for k, r in json.loads((DROP["HERE"]/"records.json").read_text(encoding="utf-8"))["functions"].items()}
+    earlier = json.loads((LINK["HERE"]/"records.json").read_text(encoding="utf-8"))["functions"]
     for va in (ROOT, LINK["U8"], LINK["ERROR"], METHOD, 0x57a6f70):
         ref[va] = earlier[hex(va)]
     negative(dest, ref)
@@ -219,6 +219,6 @@ if __name__ == "__main__":
         BOX["build"](dest)
     result = json.dumps(collect(dest), sort_keys=True, separators=(",", ":"))+"\n"
     if "--write" in sys.argv:
-        (HERE/"records.json").write_text(result)
+        (HERE/"records.json").write_text(result, encoding="utf-8")
     else:
-        require(result == (HERE/"records.json").read_text(), "report")
+        require(result == (HERE/"records.json").read_text(encoding="utf-8"), "report")
