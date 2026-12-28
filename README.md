@@ -80,7 +80,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,905 of 5,921 | 9,245 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,906 of 5,922 | 9,247 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,517 of 6,547 | 4,922 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
@@ -198,7 +198,12 @@ iteration over borrowed L1Map rows. [Four iterator functions](research/work-item
 and both tree helpers match 1,682 bytes after placement and all six unwind
 records. Three callers account for 177 direct calls.
 
-Across the full list, 4,995 unwind records match exactly and 252 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+[Six production monitor functions](research/work-items/RE-002-i11364-unwind-sweep-foundation-monitor/)
+match 1,944 bytes after placement and all six unwind records. Both
+watch-list copies share a 143-byte cleanup helper with the client loop.
+The loop at `0x1565f40` still lacks an exact match.
+
+Across the full list, 5,001 unwind records match exactly and 246 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)

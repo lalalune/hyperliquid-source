@@ -5,7 +5,12 @@ d=$(realpath "$1")
 p=$(dirname "$(realpath "$0")")
 cd "$p/../../.."
 src=research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness
-mkdir "$d/ctx" "$d/ctx.objects"
+case ${2:-ctx} in
+    ctx) tag=ctx; vectors=vectors ;;
+    oracle) tag=change; vectors=oracle_vectors ;;
+    *) exit 2 ;;
+esac
+mkdir "$d/ctx" "$d/$tag.objects"
 mkdir -p "$d/ctx/src/bin"
 cp "$p/context.lock" "$d/ctx/Cargo.lock"
 cp "$p/context.rs" "$d/ctx/src/context.rs"
@@ -24,10 +29,17 @@ s = s.replace('    exercise_ser_json::<SerStructFam6>();',
               '    exercise_ser_json::<Context>();\n    exercise_ser_json::<VoteStatus>();')
 Path(sys.argv[2]).write_text(s)
 PY
+if [[ $tag == change ]]; then
+    cp "$p/oracle.rs" "$d/ctx/src/oracle.rs"
+    cp "$p/oracle_vectors.rs" "$d/ctx/src/bin/"
+    sed -i -e '/include!("context.rs");/a include!("oracle.rs");' \
+        -e '/exercise_ser_json::<Context>();/a\    std::hint::black_box(change_pretty as fn(&Change,&mut Pretty) -> serde_json::Result<()>); expose(); exercise_ser_json::<Mode>();' \
+        "$d/ctx/src/main.rs"
+fi
 export CARGO_TARGET_DIR="$d/target" CARGO_INCREMENTAL=0
 args=(--offline --locked --target x86_64-unknown-linux-gnu --manifest-path "$d/ctx/Cargo.toml")
 (
-    export KEEP="$d/ctx.objects"
+    export KEEP="$d/$tag.objects"
     flags=("-Clinker=$PWD/research/work-items/RE-001-node115-five-record-names/keep.sh"
            --cap-lints allow "--remap-path-prefix=$HOME=~")
     for lib in serde_core-1.0.229 rmp-serde-1.3.0 serde_json-1.0.152 itoa-1.0.11; do
@@ -41,4 +53,4 @@ args=(--offline --locked --target x86_64-unknown-linux-gnu --manifest-path "$d/c
 )
 # Only run our standalone Rust vector generator. It has no node input.
 cargo +1.95.0 --config 'target.x86_64-unknown-linux-gnu.jemalloc.rustc-cfg=["prefixed"]' run \
-    "${args[@]}" --bin vectors >"$d/vectors.jsonl"
+    "${args[@]}" --bin "$vectors" >"$d/vectors.jsonl"

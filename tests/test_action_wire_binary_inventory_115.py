@@ -72,6 +72,13 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertIn('research/work-items/RE-010-node115-action-wire-binary-inventory/README.md', row['evidence'])
         self.assertFalse(row['gates']['identity'])
 
+    def test_pretty_set_bole(self):
+        r, = [r for r in self.table if r['start'] == '0x46b68e0']
+        self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '2683', 'raw-equal'))
+        self.assertEqual(r['registered_id'], 'node115-i3912-set-bole-pretty-46b68e0')
+        self.assertIn('18 DD branches', r['evidence'])
+        self.assertIn('adl.w', r['evidence'])
+
     def test_pretty_reference_oracle_change(self):
         r, = [r for r in self.table if r['start'] == '0x46b4230']
         self.assertEqual((r['basis'], r['bytes'], r['window']), ('anchor', '899', 'raw-equal'))

@@ -41,7 +41,7 @@ class WriterFields(unittest.TestCase):
 
     @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
     def test_derived_context_and_pretty_streams(self):
-        for name in ('context', 'streams'):
+        for name in ('context', 'streams', 'oracle'):
             with self.subTest(name=name):
                 out = subprocess.check_output([sys.executable, '-B', str(PACKET/(name+'.py'))], cwd=ROOT)
                 self.assertEqual(out, (PACKET/(name+'.log')).read_bytes())
@@ -53,3 +53,13 @@ class WriterFields(unittest.TestCase):
             self.assertEqual(linked[context, 563]['destination'], field)
             self.assertEqual(linked[field, 11]['source'], '"system_nonce"')
             self.assertEqual(linked[field, 21]['destination'], writer)
+
+    def test_tt_fields_and_helpers(self):
+        root = [r for r in rows('oracle.tsv') if r['caller'] == '0x46b4230']
+        self.assertEqual(len(root), 26)
+        self.assertEqual([r['source'] for r in root if len(r['source']) == 3],
+                         ['"m"', '"n"', '"r"', '"k"', '"c"'])
+        calls = [r['destination'] for r in root if r['source'].startswith('_')]
+        self.assertEqual((len(calls), len(set(calls))), (18, 10))
+        self.assertEqual(calls.count('0x4651d20'), 2)
+        self.assertEqual(calls.count('0x43bd910'), 7)
