@@ -146,6 +146,10 @@ def exception_sites(image, frame, starts):
     require(sec['address'] <= va < sec['address'] + sec['size'], 'LSDA outside section')
     begin = image.offset(va, 1)
     pos, limit, data = begin, sec['offset'] + sec['size'], image.data
+    # A truncated LSDA at the section tail must fail closed with the
+    # same ValueError as every other malformed record here, not leak
+    # a raw IndexError from the header/encoding byte reads below.
+    require(pos + 2 <= limit, 'truncated LSDA header')
     require(data[pos] == 0xff, 'unsupported LPStart encoding')
     typ = data[pos + 1]
     pos += 2
@@ -156,6 +160,7 @@ def exception_sites(image, frame, starts):
         require(type_base <= limit, 'LSDA type table outside section')
     else:
         require(typ == 0xff, 'unsupported type encoding')
+    require(pos < limit, 'truncated LSDA call-site encoding')
     require(data[pos] == 1, 'unsupported call-site encoding')
     size, pos = uleb(data, pos + 1, limit)
     end = pos + size
