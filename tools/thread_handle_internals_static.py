@@ -408,6 +408,14 @@ class Elf:
         """va -> (type, addend) for every .rela.dyn entry."""
         _addr, off, size = self.sections['.rela.dyn']
         out = {}
+        # Refuse a section whose size is not an exact multiple
+        # of the 24-byte entry size: `size // 24` silently
+        # truncates, dropping a trailing partial entry from
+        # the scan. Exact multiples are unchanged.
+        if size % 24:
+            raise ValueError(
+                "ELF section size %d is not an exact multiple "
+                "of 24-byte entries" % size)
         for i in range(size // 24):
             r_off, r_info, r_add = struct.unpack_from(
                 '<QQq', self.data, off + i * 24)
