@@ -114,6 +114,25 @@ class ByteWindowOverlapsTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn('overlaps', proc.stdout)
 
+    def test_nested_overlaps_report_every_pair(self):
+        # wide/mid/inner all pairwise overlap; a reach-only sweep
+        # prints wide/mid and wide/inner but drops mid/inner.
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': [
+                {'id': 'wide', 'target': 'node115',
+                 'start': 0x1000, 'end': 0x1100},
+                {'id': 'mid', 'target': 'node115',
+                 'start': 0x1010, 'end': 0x10f0},
+                {'id': 'inner', 'target': 'node115',
+                 'start': 0x1020, 'end': 0x1030},
+            ]}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 1)
+        lines = [line for line in proc.stdout.splitlines() if 'overlaps' in line]
+        self.assertEqual(len(lines), 3, proc.stdout)
+        self.assertTrue(any('mid@' in line and 'inner@' in line
+                            for line in lines), proc.stdout)
+
     def test_data_window_overlap_is_counted(self):
         (self.root / 'research/byte-windows.json').write_text(json.dumps({
             'windows': [{'id': 'code', 'target': 'node115',
