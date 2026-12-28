@@ -362,6 +362,83 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] == 0x7C and window[pos + 2] == 0x08 and window[pos + 3] == 0x5B:
+        # AVX512F/VL VCVTDQ2PS,
+        # unmasked EVEX.128
+        # register-source form
+        # (EVEX.128.0F.W0 5B /r:
+        # pp=none, m-mmmm=0F,
+        # EVEX.W=0, EVEX.vvvv=1111
+        # reserved; pp=66 is
+        # VCVTPS2DQ, pp=F3 is
+        # VCVTTPS2DQ and EVEX.W=1
+        # is VCVTQQ2PS): dest xmm
+        # is ModRM reg (EVEX.R
+        # inverted; EVEX.R' must
+        # be 1, enforced by the
+        # 0x11 mask, so dest stays
+        # in xmm0-15, the registers
+        # modelled here), source
+        # is ModRM r/m xmm (EVEX.B
+        # inverted for xmm8-15;
+        # EVEX.X=0 with a register
+        # source would make it
+        # xmm16-31).  No cc
+        # packing: no EVEX.vvvv
+        # source and no imm8.
+        # Only the unmasked
+        # register-source form is
+        # accepted (aaa=0): a
+        # writemask (aaa != 0,
+        # merging or with z
+        # zeroing; no mask
+        # registers modelled), a
+        # memory source (disp8
+        # scaled by 16, incl. the
+        # EVEX.b dword-broadcast
+        # form), L'L != 00
+        # (ymm/zmm), EVEX.R'=0
+        # (dest xmm16-31), EVEX.X=0
+        # with a register source
+        # (source xmm16-31), z
+        # with aaa=0, EVEX.b with
+        # a register source,
+        # EVEX.V'=0, EVEX.vvvv !=
+        # 1111, EVEX.W=1
+        # (vcvtqq2ps), pp other
+        # than none (66/F3 are
+        # vcvtps2dq/vcvttps2dq),
+        # m-mmmm other than 0F,
+        # another opcode, reserved
+        # EVEX bits incl. EVEX.U=0,
+        # and a legacy prefix or
+        # REX before EVEX are
+        # rejected (native #UD for
+        # L'L=11, z with aaa=0,
+        # EVEX.V'=0, EVEX.vvvv !=
+        # 1111, pp=F2, m-mmmm other
+        # than 0F, reserved bits
+        # incl. EVEX.U=0 and a
+        # legacy prefix or REX;
+        # aaa != 0, memory source
+        # incl. broadcast, L'L=
+        # 01/10, EVEX.b register,
+        # EVEX.W=1, pp=66/F3,
+        # opcode 5A and xmm16-31
+        # forms execute natively
+        # as separate variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vcvtdq2ps memory source at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vcvtdq2ps source xmm16-31 at %#x" % va)
+        return finish("vcvtdq2ps", ("x", reg | vex_r), ("x", rm | vex_b), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1530,88 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtdq2ps":
+            # AVX512F/VL
+            # VCVTDQ2PS,
+            # EVEX.128.0F.W0 5B /r,
+            # unmasked register
+            # source: each of the
+            # four signed dword
+            # integers in the source
+            # (row.b xmm, ModRM r/m)
+            # is converted to a
+            # single-precision float
+            # in the matching lane
+            # of dest (row.a xmm,
+            # ModRM reg), fully
+            # overwriting the old
+            # dest.  Only the
+            # unmasked form is
+            # decoded (aaa=0; no mask
+            # registers modelled).
+            # Conversion rounds to
+            # nearest even (the
+            # default MXCSR rounding;
+            # no MXCSR is modelled),
+            # so 16777217 becomes
+            # 16777216.0 and
+            # 2147483647 becomes
+            # 2147483648.0, as
+            # native-verified; the
+            # Python float of a
+            # signed 32-bit integer
+            # is exact, and packing
+            # it as single precision
+            # applies that rounding.
+            # Native masked probes
+            # (rejected at decode)
+            # confirmed unselected
+            # lanes keep the old dest
+            # (merging) or become
+            # zero (zeroing, z=1), and
+            # the memory-source form
+            # reads disp8 scaled by
+            # 16, with EVEX.b
+            # broadcasting one dword
+            # to all four lanes.  No
+            # flags affected.
+            # Source is read before
+            # dest is written, so
+            # dest may alias the
+            # source.  Native-
+            # verified incl. high
+            # registers, aliasing,
+            # flags preserved, memory
+            # and broadcast source
+            # forms, and #UD for
+            # L'L=11, z with aaa=0,
+            # EVEX.V'=0, EVEX.vvvv !=
+            # 1111, pp=F2, m-mmmm
+            # other than 0F, reserved
+            # EVEX bits incl.
+            # EVEX.U=0 and a legacy
+            # prefix or REX before
+            # EVEX; aaa != 0 (merging
+            # and zeroing), memory
+            # source, L'L=01/10,
+            # EVEX.b register,
+            # EVEX.W=1 (vcvtqq2ps),
+            # pp=66 (vcvtps2dq),
+            # pp=F3 (vcvttps2dq),
+            # opcode 5A and xmm16-31
+            # forms execute natively
+            # and are rejected at
+            # decode as separate
+            # variants.
+            _src = self.vector(row.b)
+            _result = 0
+            for _lane in range(4):
+                _val = (_src >> (32 * _lane)) & 0xFFFFFFFF
+                if _val & 0x80000000:
+                    _val -= 0x100000000
+                _bits = struct.unpack("<I", struct.pack("<f", float(_val)))[0]
+                _result |= _bits << (32 * _lane)
+            self.xmm[row.a[1]] = _result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
