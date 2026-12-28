@@ -21,7 +21,7 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 KINDS = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 41: 'GOTPCRELX', 42: 'REX_GOTPCRELX'}
 SHARD = ROOT / 'research/byte-windows/seven-node-runtime-01-1226.json'
 REL = HERE.relative_to(ROOT).as_posix()
-CASES = json.loads((HERE / 'cases.json').read_text())
+CASES = json.loads((HERE / 'cases.json').read_text(encoding="utf-8"))
 
 
 def need(ok, *what):
@@ -234,7 +234,7 @@ def build(job):
 def rebuild():
     """{build: functions}; every build is made twice."""
     for lock in (HERE / 'harness').rglob('Cargo.lock'):
-        need('registry+' not in lock.read_text(), 'registry dependency')
+        need('registry+' not in lock.read_text(encoding="utf-8"), 'registry dependency')
     (ROOT / 'work').mkdir(exist_ok=True)
     jobs = [(name, k) for name in CASES['builds'] for k in range(2)]
     with ThreadPoolExecutor(4) as pool:
@@ -245,7 +245,7 @@ def rebuild():
 
 
 def load():
-    rec, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    rec, blob = json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     out = []
     for m in rec['models']:
         body = blob[m['source_offset']:m['source_offset'] + m['bytes']]
@@ -334,17 +334,17 @@ def main():
             blob += f['body']
         doc = json.dumps(dict(target_sha256=SHA, models=models), indent=1) + '\n'
         if '--write' in sys.argv:
-            (HERE / 'records.json').write_text(doc)
+            (HERE / 'records.json').write_text(doc, encoding="utf-8")
             (HERE / 'bodies.bin').write_bytes(blob)
             (ROOT / 'work/signer-remap-rows.json').write_text(
-                json.dumps({SHARD.relative_to(ROOT).as_posix(): shard(json.loads(doc))}, indent=1) + '\n')
+                json.dumps({SHARD.relative_to(ROOT).as_posix(): shard(json.loads(doc))}, indent=1) + '\n', encoding="utf-8")
         need(blob == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ from bodies.bin')
         print('two clean offline builds agree;', len(models), 'bodies equal to bodies.bin')
     rec, fs = load()
     replay(node, rec, fs)
     if SHARD.exists():
         # a later packet may fill the relocation fields of a row and keep this one as prior_candidate
-        rows = {w['id']: w.get('prior_candidate', w) for w in json.loads(SHARD.read_text())['windows']}
+        rows = {w['id']: w.get('prior_candidate', w) for w in json.loads(SHARD.read_text(encoding="utf-8"))['windows']}
         for w in shard(rec):
             need(rows.get(w['id'], w) == w, 'shard row', w['id'])
     for m in rec['models']:
