@@ -183,13 +183,24 @@ class CountedBase:
         # The selector is the byte at 0x64ed290: exact-read it
         # before deciding (1.0/"x" never select an arm).
         selector_zero = _exact(selector_zero, "selector byte", 0xFF)
+        if _exact(self.use, "use count") == 0:
+            # Already released (e.g. dispose raised on the first
+            # attempt): a retry must not wrap use to 2**32-1 or
+            # dispose/destroy a second time.
+            return bool(self.disposed)
         if self.packed() == PACKED_LAST:
             self.use = 0
             self.weak = 0
-            self.dispose(self)
-            self.disposed = True
-            self.destroy(self)
-            self.destroyed = True
+            # A raising dispose still owes destroy, and the flags
+            # must record both so a retry is a no-op above.
+            try:
+                self.dispose(self)
+            finally:
+                self.disposed = True
+                try:
+                    self.destroy(self)
+                finally:
+                    self.destroyed = True
             return True
         old_use = _exact(self.use, "use count")
         # selector_zero only chooses the atomic vs plain decrement;
@@ -197,19 +208,25 @@ class CountedBase:
         self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
             if dispose_fn is not None:
-                dispose_fn(self)
-                self.disposed = True
+                try:
+                    dispose_fn(self)
+                finally:
+                    self.disposed = True
             else:
                 # 0x607816b -> 0x5d35070 (_M_release_last_use_cold): call
                 # _M_dispose (*0x10), then reload and decrement 32-bit
                 # weak_count (+0x0c) and call _M_destroy (*0x18) iff old_weak == 1.
-                self.dispose(self)
-                self.disposed = True
-                old_weak = _exact(self.weak, "weak count")
-                self.weak = (old_weak - 1) & 0xFFFFFFFF
-                if old_weak == 1:
-                    self.destroy(self)
-                    self.destroyed = True
+                try:
+                    self.dispose(self)
+                finally:
+                    self.disposed = True
+                    old_weak = _exact(self.weak, "weak count")
+                    self.weak = (old_weak - 1) & 0xFFFFFFFF
+                    if old_weak == 1:
+                        try:
+                            self.destroy(self)
+                        finally:
+                            self.destroyed = True
             return True
         return False
 
@@ -305,6 +322,10 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
         control = slot.control
         slot.obj = None
         slot.control = None
+        # Empty out before release: a raising dispose otherwise
+        # left the caller's stale Status in out beside the
+        # already-cleared slot, readable as the fast-path result.
+        out.code, out.subcode, out.state = 0, 0, None
         if not _is_null_qword(control):
             control.release(selector_zero, dispose_fn)
         out.code, out.subcode, out.state = 0, 0, None
