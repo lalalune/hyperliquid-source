@@ -544,6 +544,13 @@ def enum_accessor_targets(data: bytes, body: int, size: int) -> tuple:
 
 def require_lea(data: bytes, site: int, reg: bytes, target: int) -> None:
     """The 7-byte lea reg,[rip+disp] at `site` names `target`."""
+    # reg is the exact 3-byte lea prefix and target the exact VA
+    # it names: a bytearray/list reg compared equal to the
+    # prefix, and True/float target aliased the named address.
+    # Sibling field_accessor_target guards its operands this way.
+    require(type(reg) is bytes and len(reg) == 3,
+            'lea prefix is not exact 3 bytes')
+    _exact_int(target, 'lea target')
     raw = read(data, site, 7)
     require(raw[:3] == reg
             and site + 7 + struct.unpack_from("<i", raw, 3)[0] == target,
@@ -551,6 +558,9 @@ def require_lea(data: bytes, site: int, reg: bytes, target: int) -> None:
 
 
 def require_io_vtable(rel: dict, data: bytes, bset: set, va: int) -> None:
+    _exact_int(va, 'io vtable')
+    require(va % 8 == 0, f'unaligned io vtable {hx(va)}')
+    require(type(bset) is set, 'header base set is not an exact set')
     require(va in bset and cell(rel, data, va + 8) == ("raw", 8)
             and cell(rel, data, va + 0x10) == ("raw", 8)
             and cell(rel, data, va + 0x18) == ("RELATIVE", IO_DEBUG_STUB),
@@ -560,7 +570,20 @@ def require_io_vtable(rel: dict, data: bytes, bset: set, va: int) -> None:
 def pair_sites(rel, data, fdes, bset, body, entry) -> tuple:
     """Check each census site: inside the body, loading the io vtable
     into rax and storing it with the pinned mov."""
+    # entry is the census (vtable, store hex, sites) record:
+    # a dict/str entry unpacked its keys/characters, a bool
+    # body aliased FDE 1, and float sites compared equal to
+    # the recorded site VAs.
+    require(type(entry) in (list, tuple) and len(entry) == 3,
+            'pair census entry is not a 3-record')
     vtable, store, sites = entry
+    _exact_int(body, 'pair body')
+    _exact_int(vtable, 'pair vtable')
+    require(type(store) is str, 'pair store is not exact hex text')
+    require(type(sites) in (list, tuple)
+            and all(type(site) is int for site in sites),
+            'pair sites are not exact integer VAs')
+    _fde_map(fdes)
     require(body in fdes and sites == sorted(set(sites))
             and all(body <= site < fdes[body]["end"] for site in sites),
             f"pair body/sites changed at {hx(body)}")
@@ -883,6 +906,10 @@ def canonical(payload: dict) -> str:
 
 
 def main(argv):
+    if type(argv) not in (list, tuple) or any(
+            type(arg) is not str for arg in argv):
+        print(__doc__)
+        return 2
     if len(argv) != 2 or argv[1] not in ("generate", "check"):
         print(__doc__)
         return 2
