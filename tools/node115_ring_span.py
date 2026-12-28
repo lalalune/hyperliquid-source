@@ -298,7 +298,17 @@ def model(words, params=None):
     """Independent raw-word equation, not a native object API or CPU emulator."""
     require(len(words) == 4 and all(type(w) is int and 0 <= w <= MASK for w in words),
             'expected four unsigned qwords')
-    p = params or {'sentinel': 1 << 63, 'stride': 48, 'ring_tag': 2, 'zero_word': 0}
+    if params is None:
+        p = {'sentinel': 1 << 63, 'stride': 48, 'ring_tag': 2, 'zero_word': 0}
+    elif type(params) is dict and set(params) == {
+            'sentinel', 'stride', 'ring_tag', 'zero_word'} and all(
+            type(v) is int and 0 <= v <= MASK for v in params.values()):
+        p = params
+    else:
+        # An empty/partial dict is not the default constant set,
+        # and a negative stride is no ring geometry: refuse
+        # instead of modelling a different ring than named.
+        raise ValueError('expected exact ring parameter dict')
     capacity, base, head, length = words
     if capacity == p['sentinel']:
         flag = int(base != 0)
