@@ -705,7 +705,7 @@ def renew_reservation(ledger, *, question_id, reservation_revision, new_expires_
         )
     now_dt = parse_utc(now, "now")
     old_exp = parse_utc(target["expires_at"], "expires_at")
-    if now_dt >= old_exp:
+    if now_dt < parse_utc(target["granted_at"], "granted_at") or now_dt >= old_exp:
         raise ValueError(
             f"{question_id}: expired reservation rev {reservation_revision} cannot renew itself; "
             "request a new coordinator grant"
