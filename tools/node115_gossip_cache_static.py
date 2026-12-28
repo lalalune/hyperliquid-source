@@ -12,6 +12,31 @@ import decimal_scaled_u64 as elf
 from elf_index import sections
 from fde_extents import eh_frame_records
 import capstone
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -97,22 +122,22 @@ def core(data, identity=True, body_hashes=True, _layout=None):
         raw = data[image.file_offset(lo):image.file_offset(hi)]
         if body_hashes:
             need(sha(raw) == digest, 'body ' + role)
-        bodies.append({'role': role, 'start': hex(lo), 'end': hex(hi), 'bytes': hi-lo,
-                       'file_offset': hex(image.file_offset(lo)), 'sha256': sha(raw), 'fde': matches[0]})
+        bodies.append({'role': role, 'start': _hex_strict(lo), 'end': _hex_strict(hi), 'bytes': hi-lo,
+                       'file_offset': _hex_strict(image.file_offset(lo)), 'sha256': sha(raw), 'fde': matches[0]})
     anchors = []
     for label, va, raw in ANCHORS:
         actual = data[image.file_offset(va):image.file_offset(va)+len(bytes.fromhex(raw))]
         need(actual.hex() == raw, 'instruction obligation: ' + label)
-        anchors.append({'label': label, 'va': hex(va), 'raw_hex': raw})
+        anchors.append({'label': label, 'va': _hex_strict(va), 'raw_hex': raw})
     raw, length, line, column = struct.unpack_from('<QQII', data, image.file_offset(LOCATION))
     need(raw == 0 and image.slots.get(LOCATION) == LOCATION_PATH, 'Location relocation')
     need((length, line, column) == (22, 245, 43), 'Location coordinates')
     need(data[image.file_offset(LOCATION_PATH):image.file_offset(LOCATION_PATH)+22] == b'node/src/gossip_rpc.rs', 'source path')
     need(image.slots.get(UPDATE_SLOT) == 0x5a5d5a0, 'update slot')
     return image, {'target_sha256': SHA, 'bodies': bodies, 'anchors': anchors,
-                   'location': {'va': hex(LOCATION), 'relative_addend': hex(LOCATION_PATH), 'raw_pointer': raw,
+                   'location': {'va': _hex_strict(LOCATION), 'relative_addend': _hex_strict(LOCATION_PATH), 'raw_pointer': raw,
                                 'path': 'node/src/gossip_rpc.rs', 'length': length, 'line': line, 'column': column},
-                   'update_slot': hex(UPDATE_SLOT)}
+                   'update_slot': _hex_strict(UPDATE_SLOT)}
 
 
 def observe(data):
@@ -134,18 +159,18 @@ def observe(data):
         exports[body['role']+'.objdump.txt'] = text
         body['instructions'] = len(rows); body['gnu_command'] = command; body['calls'] = []
         for ins in rows:
-            row = {'va': hex(ins.address), 'raw_hex': ins.bytes.hex(), 'mnemonic': ins.mnemonic, 'operands': ins.op_str}
+            row = {'va': _hex_strict(ins.address), 'raw_hex': ins.bytes.hex(), 'mnemonic': ins.mnemonic, 'operands': ins.op_str}
             all_rows.append(row)
             if ins.mnemonic == 'call' or ins.mnemonic == 'jmp':
                 raw = bytes(ins.bytes)
                 if raw[0] in (0xe8,0xe9):
-                    row = {'site': hex(ins.address), 'kind': ins.mnemonic, 'direct_target': hex(ins.address+ins.size+struct.unpack_from('<i',raw,1)[0])}
+                    row = {'site': _hex_strict(ins.address), 'kind': ins.mnemonic, 'direct_target': _hex_strict(ins.address+ins.size+struct.unpack_from('<i',raw,1)[0])}
                 elif raw[:2] in (b'\xff\x15',b'\xff\x25'):
                     slot=ins.address+ins.size+struct.unpack_from('<i',raw,2)[0]
-                    row = {'site': hex(ins.address), 'kind': ins.mnemonic, 'slot': hex(slot), 'relative_target': hex(image.slots[slot]) if slot in image.slots else None}
+                    row = {'site': _hex_strict(ins.address), 'kind': ins.mnemonic, 'slot': _hex_strict(slot), 'relative_target': _hex_strict(image.slots[slot]) if slot in image.slots else None}
                 else:
                     if ins.mnemonic != 'call': continue
-                    row = {'site': hex(ins.address), 'kind': 'register call', 'operand': ins.op_str}
+                    row = {'site': _hex_strict(ins.address), 'kind': 'register call', 'operand': ins.op_str}
                 body['calls'].append(row)
     # Whole-text FF15 candidate census for this one relocation slot; not register calls.
     text = data[image.text_off:image.text_off+image.text_size]; at=text.find(b'\xff\x15'); callers=[]
@@ -154,7 +179,7 @@ def observe(data):
         if at+6 <= len(text) and va+6+struct.unpack_from('<i',text,at+2)[0] == UPDATE_SLOT:
             lo,hi=image.fde_of(va); decoded=list(cs.disasm(data[image.file_offset(lo):image.file_offset(hi)],lo))
             boundary=next((x for x in decoded if x.address==va),None)
-            callers.append({'site':hex(va),'owner_start':hex(lo),'owner_end':hex(hi),
+            callers.append({'site':_hex_strict(va),'owner_start':_hex_strict(lo),'owner_end':_hex_strict(hi),
                             'instruction_start':boundary is not None and bytes(boundary.bytes)==text[at:at+6]})
         at=text.find(b'\xff\x15',at+1)
     result.update(primary_bytes=sum(x['bytes'] for x in result['bodies']),
@@ -179,14 +204,14 @@ def controls(data):
              'layout-changing mutation requires fresh parse')
         changed=bytearray(data); changed[offset]^=1
         try: core(bytes(changed), identity=False, body_hashes=False, _layout=(image,fdes))
-        except ValueError as error: out.append({'obligation':label,'file_offset':hex(offset),'rejection':str(error)})
+        except ValueError as error: out.append({'obligation':label,'file_offset':_hex_strict(offset),'rejection':str(error)})
         else: raise ValueError('corruption escaped: '+label)
     # A layout corruption always reparses both independent FDE views.
     fde = baseline['bodies'][0]['fde']['fde']
     offset = image.file_offset(fde)+12
     changed=bytearray(data); changed[offset]^=1
     try: core(bytes(changed), identity=False, body_hashes=False)
-    except ValueError as error: out.append({'obligation':'FDE extent','file_offset':hex(offset),'rejection':str(error)})
+    except ValueError as error: out.append({'obligation':'FDE extent','file_offset':_hex_strict(offset),'rejection':str(error)})
     else: raise ValueError('FDE corruption escaped')
     _, rel_offset, rel_size = image.sections['.rela.dyn']
     for slot, label in ((LOCATION, 'Location relocation'), (UPDATE_SLOT, 'update relocation')):
@@ -195,7 +220,7 @@ def controls(data):
         need(len(entries)==1, 'unique relocation control row')
         offset=entries[0]+16; changed=bytearray(data); changed[offset]^=1
         try: core(bytes(changed),identity=False,body_hashes=False)
-        except ValueError as error:out.append({'obligation':label,'file_offset':hex(offset),'rejection':str(error)})
+        except ValueError as error:out.append({'obligation':label,'file_offset':_hex_strict(offset),'rejection':str(error)})
         else:raise ValueError('relocation corruption escaped')
     return {'target_and_body_hash_checks_bypassed':True,'layout_reuse':'only unchanged-layout instruction/Location coordinate edits; FDE edit freshly parsed','rejected':out,'survived':[]}
 
