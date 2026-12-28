@@ -73,6 +73,16 @@ def record_teardown(holder):
         if elements:
             raise ValueError("null buffer with a non-empty range")
         return ["return_null_buffer"]
+    # Records occupy distinct slots in the contiguous range:
+    # the same element list object appearing twice aliases one
+    # record into two slots and would emit its field frees
+    # twice. Refuse the alias before emitting any op. Distinct
+    # records with equal field values remain fine.
+    seen_ids = set()
+    for element in elements:
+        if id(element) in seen_ids:
+            raise ValueError("record element is aliased into two slots")
+        seen_ids.add(id(element))
     ops = []
     for index, element in enumerate(elements):
         if type(element) is not list:
