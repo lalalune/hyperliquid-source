@@ -98,7 +98,7 @@ def static_data(img, default, table, location, literal, native):
 def lazy_data(img, default, table, location, native):
     check(img.read(default, 72) == bytes(64) + struct.pack("<Q", 3), "LazyLock storage")
     init = img.relative[default]
-    expected = bytes.fromhex(INIT.read_text())
+    expected = bytes.fromhex(INIT.read_text(encoding="utf-8"))
     check(len(expected) == 43 and img.read(init, 43) == expected, "epoch constructor")
     check(img.read(table, 40) == struct.pack("<5Q", 0, 8, 8, 0, 0), "closure header")
     methods = [img.relative[table + i] for i in (24, 32)]
@@ -276,9 +276,9 @@ def measure():
 if __name__ == "__main__":
     print(HERE.name, SHA)
     record = measure()
-    check(json.loads((HERE / "records.json").read_text()) == record, "record drift")
+    check(json.loads((HERE / "records.json").read_text(encoding="utf-8")) == record, "record drift")
     for row in record["copies"]:
-        check((HERE / (row["copy"]+".hex")).read_text().strip() == row["linked"]["body"], "body drift")
+        check((HERE / (row["copy"]+".hex")).read_text(encoding="utf-8").strip() == row["linked"]["body"], "body drift")
         print(row["copy"], hex(row["start"]), "two identical links", row["linked"]["elf_sha256"])
         print(row["raw_equal"], "of 611 raw, 559 of 559 non-relocation, 13 bindings", row["controls"])
     print("ordinary branch folding rejected", len(record["default_unmasked_differences"]), "differences")
