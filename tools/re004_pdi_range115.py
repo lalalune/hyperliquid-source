@@ -3,6 +3,17 @@
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import csv
 import hashlib
 import io
@@ -123,7 +134,7 @@ def verify_records() -> None:
     records = json.loads((PACKET / "records.json").read_text())
     if records["target_sha256"] != TARGET_SHA256:
         raise ValueError("wrong records target")
-    selected = {(row["start"], row["end"]): row["sha256"] for row in records["windows"]}
+    selected = strict_dict_comp((((row["start"], row["end"])), (row["sha256"])) for row in (records["windows"]))
     for name, offset, size, expected in BODIES:
         va = offset + 0x1000
         end = va + size
