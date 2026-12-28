@@ -197,14 +197,16 @@ def chain_length_getter(outer, out, chain):
     1 unconditionally. There is no null check anywhere in this
     behavior; a missing field raises KeyError, mirroring a fault.
     """
-    _exact_shape(outer, dict, "outer object")
-    member = _field(outer, "field788")
-    result = forwarding_stub(member, chain)
-    # Validate the store target before mutating it: ``out`` is the
-    # documented one-element list, not any object accepting [0] = x
-    # (a dict would silently take the store at key 0).
+    # Validate the store target before the walk, not after it:
+    # ``out`` is the documented one-element list, not any object
+    # accepting [0] = x (a dict would silently take the store at
+    # key 0), and a malformed slot must refuse before the chain
+    # walk hashes/compares node tokens or follows links.
     _exact_shape(out, list, "out")
     if len(out) != 1:
         raise ValueError("out must be a one-element list")
+    _exact_shape(outer, dict, "outer object")
+    member = _field(outer, "field788")
+    result = forwarding_stub(member, chain)
     out[0] = result
     return 1
