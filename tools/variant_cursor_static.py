@@ -21,6 +21,17 @@ research/work-items/RE-006-node115-variant-cursor/.
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1048,7 +1059,7 @@ def branch_census(data, secs, starts, by_start, opcode, targets):
     """All direct branch sites in .text whose target is in targets."""
     text = next(s for s in secs if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
-    found = {target: {} for target in targets}
+    found = strict_dict_comp(((target), ({})) for target in (targets))
     pos = blob.find(bytes([opcode]))
     while pos != -1:
         if pos + 5 <= len(blob):
@@ -1128,7 +1139,7 @@ def analyze(data, binary):
             'size': end - start,
             'sha256': spec['sha256'],
             'layout': spec['layout'],
-            'pins': {hx(a): b for a, b in sorted(spec['pins'].items())},
+            'pins': strict_dict_comp(((hx(a)), (b)) for a, b in (sorted(spec['pins'].items()))),
             'calls': {},
         }
 
@@ -1153,9 +1164,8 @@ def analyze(data, binary):
         check_calls(name, spec['calls'], rows)
         windows[name] = {
             'range': [hx(start), hx(end)],
-            'pins': {hx(a): b for a, b in sorted(spec['pins'].items())},
-            'calls': {hx(a): hx(t) for a, t in
-                      sorted(spec['calls'].items())},
+            'pins': strict_dict_comp(((hx(a)), (b)) for a, b in (sorted(spec['pins'].items()))),
+            'calls': strict_dict_comp(((hx(a)), (hx(t))) for a, t in (sorted(spec['calls'].items()))),
         }
 
     # Direct call and tail-call censuses for the whole family.
@@ -1171,14 +1181,13 @@ def analyze(data, binary):
         derived = call_map[start]
         require(derived == CALL_SITES[name],
                 f'direct call census changed for {name}')
-        call_sites[name] = {hx(s): hx(c) for s, c in sorted(derived.items())}
+        call_sites[name] = strict_dict_comp(((hx(s)), (hx(c))) for s, c in (sorted(derived.items())))
     tail_map = branch_census(
         data, secs, starts, by_start, 0xE9, set(variant_starts.values()))
     tail_sites = {}
     for target, sites in tail_map.items():
         if sites:
-            tail_sites[hx(target)] = {
-                hx(s): hx(c) for s, c in sorted(sites.items())}
+            tail_sites[hx(target)] = strict_dict_comp(((hx(s)), (hx(c))) for s, c in (sorted(sites.items())))
     require(not tail_sites, 'unexpected tail call to a variant search')
 
     # Caller decodes: flag tests, deferred overwrites, slot censuses.
@@ -1189,7 +1198,7 @@ def analyze(data, binary):
     decoded = {}
     for name, start in caller_starts.items():
         decoded[name] = decode_body(data, secs, start, by_start[start])
-    name_by_start = {v: k for k, v in caller_starts.items()}
+    name_by_start = strict_dict_comp(((v), (k)) for k, v in (caller_starts.items()))
 
     flag_tests = {}
     for site, test in FLAG_TESTS.items():
@@ -1221,10 +1230,7 @@ def analyze(data, binary):
     for name in sorted(caller_starts):
         _rows, texts = decoded[name]
         reads = slot_reads_for(texts, RECORD_BASES[name])
-        slot_reads[name] = {
-            hx(slot): [hx(a) for a in addrs]
-            for slot, addrs in reads.items()
-        }
+        slot_reads[name] = strict_dict_comp(((hx(slot)), ([hx(a) for a in addrs])) for slot, addrs in (reads.items()))
         height = reads[RECORD_BASES[name] + 0x10]
         require(height == HEIGHT_READS[name],
                 f'record height-slot read census changed for {name}')
@@ -1350,8 +1356,7 @@ def analyze(data, binary):
         'call_sites': call_sites,
         'tail_call_sites': tail_sites,
         'flag_tests': flag_tests,
-        'deferred_flag_sites': {
-            hx(s): hx(c) for s, c in sorted(DEFERRED_FLAG_SITES.items())},
+        'deferred_flag_sites': strict_dict_comp(((hx(s)), (hx(c))) for s, c in (sorted(DEFERRED_FLAG_SITES.items()))),
         'record_bases': {
             name: hx(base) for name, base in sorted(RECORD_BASES.items())},
         'slot_reads': slot_reads,
