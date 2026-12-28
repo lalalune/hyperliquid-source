@@ -328,7 +328,7 @@ def main():
             (args.output_dir / name).write_bytes(data)
     if args.delta:
         args.delta.parent.mkdir(parents=True, exist_ok=True)
-        args.delta.write_text(json.dumps(delta, indent=2) + "\n")
+        args.delta.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
     if not args.output_dir:
         for name, data in artifacts.items():
             require((HERE / name).read_bytes() == data, f"drift in {name}")
