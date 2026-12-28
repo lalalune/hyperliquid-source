@@ -4,6 +4,17 @@
 The small x86 decoder accepts only the instruction forms needed by this packet.
 It never advances a captured CPU state or executes the captured program.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -246,7 +257,7 @@ ret'''.splitlines()
 
 def parameters(rows):
     """Extract the constants whose instruction-derived meanings the model uses."""
-    by_va = {row['va']: row for row in rows}
+    by_va = strict_dict_comp(((row['va']), (row)) for row in (rows))
     neg = by_va[0x2d55b39]
     require(neg['mnemonic'] == 'neg' and neg['operands'][0]['width'] == 64,
             'sentinel must follow qword NEG overflow')
@@ -283,7 +294,7 @@ def validate_body(body):
         require(all(dst > va for dst in successors), 'expected acyclic forward graph')
         edges.append({'va': va, 'successors': successors})
     reached, pending = set(), [START]
-    graph = {r['va']: r['successors'] for r in edges}
+    graph = strict_dict_comp(((r['va']), (r['successors'])) for r in (edges))
     while pending:
         current = pending.pop()
         if current not in reached:
@@ -702,8 +713,8 @@ def payloads(record):
 
 
 def manifest_text(output):
-    paths = {name: Path(output) / name for name in (*GENERATED, 'verify.py')}
-    paths.update({name: ROOT / name for name in DEPENDENCIES})
+    paths = strict_dict_comp(((name), (Path(output) / name)) for name in ((*GENERATED, 'verify.py')))
+    paths.update(strict_dict_comp(((name), (ROOT / name)) for name in (DEPENDENCIES)))
     return ''.join(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}\n'
                    for name, path in sorted(paths.items()))
 
