@@ -97,6 +97,7 @@ def list_sum(header, nodes, per_element):
     total = 0
     node = _ptr(_field(header, "first", "header"), "first")
     steps = 0
+    seen = set()
     while node != HEADER:
         if node is None or steps > len(nodes):
             raise ValueError("list walk never reaches its header")
@@ -105,6 +106,13 @@ def list_sum(header, nodes, per_element):
         # overlong walks instead of crashing raw with KeyError.
         if node not in nodes:
             raise ValueError("list walk never reaches its header")
+        # A cyclic chain revisits a node: the step bound alone
+        # lets the per-element callee run (and its result be
+        # summed) a second time on the revisited node before
+        # refusing. Refuse the revisit before the callee.
+        if node in seen:
+            raise ValueError("list walk revisits a node")
+        seen.add(node)
         entry = _exact_dict(nodes[node], "node entry",
                             {"payload", "next"})
         # Read both documented fields before invoking the
