@@ -10,6 +10,17 @@ the real bytes of all six bodies in the shared evaluator, compares the result an
 the touch of the lazy global with an independent Python specification, and
 compares what each helper received and returned with its own Python model.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import copy
 import hashlib
@@ -212,7 +223,7 @@ def run_scaler(image, flags, hi, lo, mid, mode, digits, stats=None, first_bad=No
     _exact_scaler_args(flags, hi, lo, mid, mode, digits)
     m = Machine(image)
     m.pending, m.touches, m.first_bad = {}, 0, first_bad if first_bad is not None else {}
-    m.stats = stats if stats is not None else {k: [0, 0] for k in KINDS}
+    m.stats = stats if stats is not None else strict_dict_comp(((k), ([0, 0])) for k in (KINDS))
     wr(m, IN, struct.pack("<IIII", flags, hi, lo, mid))
     wr(m, OUT, bytes(0x20))
     wr(m, SP, struct.pack("<Q", MARK))
@@ -452,7 +463,7 @@ MUTANTS = ("digits_20", "digits_18", "no_mul_reduce", "mode1_as_2", "mode_ge2_no
 
 
 def program_extents(image, data):
-    ends = {row["start"]: row["end"] for row in fe.fde_extents(data)[1]}
+    ends = strict_dict_comp(((row["start"]), (row["end"])) for row in (fe.fde_extents(data)[1]))
     out = {}
     for start in FUNCTIONS:
         va, rows = start, []
@@ -619,7 +630,7 @@ def write_evidence(out, image, data):
     summary = {"cases": 0, "mismatch": 0, "ok": 0, "err": 0, "touched": 0}
     seen = set()
     per_class = {}
-    stats = {k: [0, 0] for k in KINDS}
+    stats = strict_dict_comp(((k), ([0, 0])) for k in (KINDS))
     first_bad = {}
     with open(out / "scaler_cases.tsv", "w", newline="\n") as cf:
         cf.write("class\tflags\thi\tlo\tmid\tmode\tdigits\tresult\tvalue\ttouched\n")
