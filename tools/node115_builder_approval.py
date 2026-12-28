@@ -6,6 +6,17 @@ No captured program is run, and no external program or disassembler is used.
 Instruction interpretation is limited to the pinned byte windows and the few
 relative-transfer encodings explicitly decoded below.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -304,7 +315,7 @@ def assert_window(raw, expected):
 
 
 def select_fdes(table, fdes, selected):
-    index = {r['start']: r for r in table}
+    index = strict_dict_comp(((r['start']), (r)) for r in (table))
     if len(index) != len(table):
         raise ValueError('duplicate unwind index start')
     by_start = {}
@@ -391,7 +402,7 @@ def relative_relocation(row, target):
 
 
 def dynamic_symbol_name(data, secs, symbol_index):
-    tables = {s['name']: s for s in secs}
+    tables = strict_dict_comp(((s['name']), (s)) for s in (secs))
     sym = tables.get('.dynsym')
     if sym is None or sym['type'] == 8:
         raise ValueError('missing file-backed dynamic symbol tables')
@@ -555,7 +566,7 @@ def generate(data, out):
     _, fdes = eh_frame_records(data, secs)
     selected = select_fdes(index, fdes, FUNCTIONS)
     image = Image(data, secs)
-    fde_by_role = {role: fde for role, _, fde in selected}
+    fde_by_role = strict_dict_comp(((role), (fde)) for role, _, fde in (selected))
     function_rows = [['role', 'start_va', 'end_va_exclusive', 'file_offset',
                       'fde_va', 'cie_va', 'lsda_va', 'unwind_index',
                       'byte_count', 'body_sha256', 'body_hex']]
@@ -672,7 +683,7 @@ def generate(data, out):
         ('length_error', 0x5533764, bytes.fromhex('66c74110')),
         ('success', 0x55f448f, bytes.fromhex('66c703')),
     )
-    c = {name: constant(image, va, prefix, '<H') for name, va, prefix in code_specs}
+    c = strict_dict_comp(((name), (constant(image, va, prefix, '<H'))) for name, va, prefix in (code_specs))
     c['system_limit'] = constant(image, 0x55212c4, b'\x48\xb8', '<Q')
     c['length_limit'] = constant(image, 0x5533755, bytes.fromhex('4883fa'), '<B')
     c['balance_limit'] = constant(image, 0x55f4456, bytes.fromhex('48817c2420'), '<i')
