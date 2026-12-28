@@ -32,7 +32,7 @@ def _qword(name, value):
 # The 14 role names, in slot order (research/work-items/.../records.json
 # name_table).  The table at 0x6503c00 holds std::string objects built at
 # load by the initializer 0x5f007f0 from these literals.
-ROLE_NAMES = [
+ROLE_NAMES = (
     "data-block",
     "filter-block",
     "filter-meta-block",
@@ -47,7 +47,7 @@ ROLE_NAMES = [
     "blob-value",
     "blob-cache",
     "misc",
-]
+)
 
 # The digit-pair table the binary copies to its stack (rsp+0xa0) and the
 # standalone helper 0x5d4f970 uses: "00", "01", ..., "99".  Verified
@@ -192,6 +192,8 @@ def build_map(snapshot, slot_now):
     # Capacity is a qword: a wide spelling of zero takes the
     # zero-capacity portion arm, not a division by 0.0.
     capacity = _qword("capacity", snapshot["capacity"])
+    if type(ROLE_NAMES) is not tuple or len(ROLE_NAMES) != 14 or len(set(ROLE_NAMES)) != 14 or any(type(r) is not str for r in ROLE_NAMES):
+        raise ValueError("role table must hold 14 distinct names")
     for i, role in enumerate(ROLE_NAMES):
         count = _qword("count", snapshot["counts"][i])
         value = _qword("value", snapshot["values"][i])
