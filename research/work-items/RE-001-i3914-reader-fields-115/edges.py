@@ -12,7 +12,7 @@ C, R, uc = F['C'], F['R'], F['uc']
 require, sha, encoded = F['require'], F['sha'], F['encoded']
 
 
-def extract(directory, doc, nd, t):
+def extract(directory, doc, nd, t, *, tracker=None):
     methods, copies = {}, defaultdict(set)
     seen = {}
     prior = defs = names = None
@@ -26,26 +26,33 @@ def extract(directory, doc, nd, t):
         o = names[raw.data]
         edges = []
         for off, kind, add, desc in fields:
-            if desc[0] != 'call':
+            if desc[0] != 'call' or kind == 22:
                 continue
             k, idx, delta = o.relocations(sym[3])[sym[4]+off]
             require((k, delta) == (kind, add) and add == -4, 'edge field')
-            name, pos = defs.resolve(o, idx)
+            if tracker and desc[1] == 'memcpy':
+                require(o.text(o.syms[idx][0]) == 'memcpy', 'memcpy symbol')
+                name, pos = 'memcpy', None
+            else:
+                name, pos = defs.resolve(o, idx)
+            if tracker:
+                name = tracker['short'](name)
             require(desc[1] in ('?', name), 'symbol')
             if pos and pos not in seen:
-                record = C['helper'](*pos)
+                record = tracker['callee'](*pos) if tracker else C['helper'](*pos)
                 digest = sha(encoded(record))
                 methods[digest] = record
                 seen[pos] = digest
             edges.append((off, name, seen.get(pos)))
         copies[key].add(tuple(edges))
 
-    require(encoded(F['extract'](directory, nd, t, follow)) == encoded(doc), 'caller extraction')
+    readers = tracker if tracker else F
+    require(encoded(readers['extract'](directory, nd, t, follow)) == encoded(doc), 'caller extraction')
     return dict(target_sha256=uc.SHA256, readers=sha(encoded(doc)), helpers=methods,
                 copies={k: sorted(v) for k, v in copies.items()})
 
 
-def check(nd, t, doc, data):
+def check(nd, t, doc, data, *, tracker=None):
     methods, copies = data['helpers'], data['copies']
     require(data['target_sha256'] == uc.SHA256 and data['readers'] == sha(encoded(doc))
             and copies.keys() == doc['functions'].keys(), 'reader set')
@@ -58,10 +65,17 @@ def check(nd, t, doc, data):
         f = doc['functions'][key]
         code = bytes.fromhex(f['code'])
         _, places = R['place'](nd, a, code, f['fields'], {})
-        fields = [(x, r) for x, r in zip(f['fields'], places, strict=True) if x[3][0] == 'call']
+        fields = [(x, r) for x, r in zip(f['fields'], places, strict=True) if x[3][0] == 'call' and x[1] != 22]
         for ((off, k, add, d), op), options in zip(fields, zip(*copies[key], strict=True), strict=True):
             address = op['destination']
-            if k == 9 and code[off-3:off] == bytes.fromhex('4c8b3d'):
+            if tracker and d[1] == 'memcpy':
+                require(k == 9 and code[off-2:off] == b'\xff\x15' and
+                        nd.i.got[address] == 'import:memcpy', 'memcpy slot')
+                form, dest = 'indirect', address
+            elif tracker and k == 9 and code[off-3:off].hex() in ('4c8b25', '4c8b2d', '4c8b3d', '488b2d'):
+                form, dest = 'load', nd.i.got[address]
+                require(d[1] == '_rjem_sdallocx' and t.slots[address] == hex(dest), 'agent allocator')
+            elif k == 9 and code[off-3:off] == bytes.fromhex('4c8b3d'):
                 form, dest = 'load', nd.i.got[address]
                 require(off == 343 and a in (0x2679b10, 0x38a0fb0) and
                         t.slots[address] == hex(dest), 'allocator address')
@@ -73,7 +87,10 @@ def check(nd, t, doc, data):
                 require(off == site and d[1] in ('?', name), 'edge')
                 size, delta = 0, []
                 if digest is None:
-                    if name == '_Unwind_Resume':
+                    if tracker and name == 'memcpy':
+                        require(d[1] == name and address == 0x64df508, 'memcpy call')
+                        status = 'import'
+                    elif name == '_Unwind_Resume':
                         require(form == 'direct' and nd.i.plt[dest] == 'import:'+name, 'unwind')
                         status = 'import'
                     else:
@@ -84,7 +101,13 @@ def check(nd, t, doc, data):
                     covered.add(digest)
                     record = methods[digest]
                     size = len(record['code'])//2
-                    status, delta = C['compare'](t, dest, record)
+                    if tracker and 'sequence' in record and t.fdes[dest]['end']-dest != size:
+                        status, delta = 'extent', []
+                    elif tracker and 'sequence' in record:
+                        tracker['sequence'](t, dest, record, doc)
+                        status, delta = 'match', []
+                    else:
+                        status, delta = C['compare'](t, dest, record)
                     if status == 'match':
                         spans.add((size, len(record['fields']), len(record['unwind']['sites'] or [])))
                 results.add((status, size, tuple(delta)))
@@ -97,12 +120,16 @@ def check(nd, t, doc, data):
             report = ';'.join(f'{size}:{status}:' + ','.join(map(str, diff))
                               for status, size, diff in sorted(results))
             rows.append('\t'.join(map(str, [va, off, form, hex(address), hex(dest), verdict, report])))
-    require(covered == methods.keys() and sum(stats.values()) == 4600, 'coverage')
+    require(covered == methods.keys() and sum(stats.values()) == (1694 if tracker else 4600), 'coverage')
     print('node #115', uc.SHA256)
     print(len(methods), 'helpers', sum(map(len, copies.values())), 'distinct edge lists across records')
     print(dict(sorted(kinds.items())), dict(sorted(stats.items())))
     n, rel, sites = map(sum, zip(*matched.values()))
-    print(len(matched), 'destinations', n, 'bytes', n-4*rel, 'fixed', rel, 'fields', sites, 'sites')
+    relax = 0
+    if tracker:
+        relax = 3*sum(k == 22 for addr in matched.keys() & {0x180fd00, 0x2f94e10, 0x47e7620}
+                      for _, k, _, _ in doc['functions'][doc['matches'][hex(addr)]['key']]['fields'])
+    print(len(matched), 'destinations', n, 'bytes', n-4*rel-relax, 'fixed', rel, 'fields', sites, 'sites')
     return '\n'.join(rows)+'\n'
 
 

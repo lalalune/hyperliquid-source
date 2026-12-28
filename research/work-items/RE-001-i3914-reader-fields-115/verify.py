@@ -32,11 +32,11 @@ def candidates():
                 (int(r['not_recorded']) or int(r['never_compiled']))}
 
 
-def extract(folder, nd, t, follow=None):
+def extract(folder, nd, t, follow=None, *, selection=None, method=C['helper'], normalize=V['normalize']):
     # Enumerate same-extent, equal fixed code candidates before judging content.
     inputs = candidates()
     functions, hits, rejected = {}, defaultdict(set), []
-    for build in BUILDS:
+    for build in (BUILDS if selection is None else selection):
         files = {p.name: p.read_bytes() for p in sorted((folder/(build+'.objects')).glob('*.o'))}
         require(files, 'missing object directory')
         built = R['Built'](files.items())
@@ -47,11 +47,13 @@ def extract(folder, nd, t, follow=None):
                 desc = super().function(obj, sym)
                 if obj.name not in frames:
                     frames[obj.name] = uc.Object(files[obj.name])
-                desc.append(C['helper'](frames[obj.name], sym[3], sym[4], sym[5]))
+                desc.append(method(frames[obj.name], sym[3], sym[4], sym[5]))
                 return desc
 
         built.c = WithMethods(built.objs)
         for a, row in inputs.items():
+            if selection is not None and a not in selection[build]:
+                continue
             for obj, sym in built.size[int(row['bytes'])]:
                 if not R['same_code'](nd.i, a, *built.spans(obj, sym)):
                     continue
@@ -62,7 +64,7 @@ def extract(folder, nd, t, follow=None):
                 if frame != V['frame'](t.frame(a)):
                     continue
                 for _, _, _, desc in fields:
-                    V['normalize'](desc)
+                    normalize(desc)
                 try:
                     _, records = R['place'](nd, a, code, fields, {})
                 except SystemExit as exc:
@@ -83,6 +85,9 @@ def extract(folder, nd, t, follow=None):
         keys = {key for key, _, _ in choices}
         require(len(keys) == 1, f'conflicting data or frames {a:#x}')
         matches[hex(a)] = dict(key=keys.pop(), sources=sorted({(b, s) for _, b, s in choices}))
+    if selection is not None:
+        require(set(matches) == {hex(a) for group in selection.values() for a in group}, 'tracker coverage')
+        return dict(target_sha256=uc.SHA256, functions=functions, matches=matches)
     require(rejected, 'same-code counterexample')
     return dict(target_sha256=uc.SHA256, functions=functions, matches=matches,
                 control=min(rejected, key=encoded))
@@ -96,7 +101,7 @@ def history():
     return seen
 
 
-def compare_tables(code, fields, placed):
+def compare_tables(code, fields, placed, *, hoist='r13'):
     """One compiler section may hold several tables. A hoisted LEA may precede a loop."""
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     ins = list(md.disasm(code, 0))
@@ -121,7 +126,7 @@ def compare_tables(code, fields, placed):
         else:
             raise ValueError('no table dispatch')
         if j != i+1:
-            require(reg == 'r13', 'hoisted table')
+            require(reg == hoist, 'hoisted table')
             delayed += 1
         bases.append((row['destination'], add+4, desc[1]))
     if not bases:

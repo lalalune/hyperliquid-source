@@ -57,3 +57,36 @@ class ReaderFields(unittest.TestCase):
         for row in rows:
             self.assertEqual(row['matching_builds'],
                              'p05-second' if row['cleanup'] == '0x3f3c090' else 'trading-state')
+
+    @unittest.skipUnless((ROOT/'artifacts/node/115/hl-node').exists(), 'needs node #115')
+    def test_tracker_bodies_and_tls_controls(self):
+        out = subprocess.check_output([sys.executable, '-B', str(PACKET/'tracker.py')], cwd=ROOT)
+        self.assertEqual(out, (PACKET/'trackers.log').read_bytes())
+
+    def test_tracking_operands(self):
+        with (PACKET/'trackers.tsv').open() as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        with (PACKET/'results.tsv').open() as f:
+            other = {r['start'] for r in csv.DictReader(f, delimiter='\t')}
+        addresses = {r['start'] for r in rows}
+        self.assertEqual(len(addresses), 33)
+        self.assertFalse(addresses & other)
+        for column, expected in [('bytes', 144914), ('fixed', 134930), ('unrecorded', 683),
+                                 ('methods', 99), ('tls', 12)]:
+            self.assertEqual(sum(int(r[column]) for r in rows), expected)
+        self.assertEqual({r['start']: int(r['tls']) for r in rows if int(r['tls'])},
+                         {'0x180fd00': 2, '0x2f94e10': 2, '0x47e7620': 2, '0x1ed1180': 1, '0x40b9cd0': 5})
+
+    def test_alternate_cleanup_preserves_negative_results(self):
+        with (PACKET/'tracker-edges.tsv').open() as f:
+            edges = {(r['start'], r['offset']): r for r in csv.DictReader(f, delimiter='\t')}
+        with (PACKET/'tracker-io.tsv').open() as f:
+            changes = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len(edges), 1694)
+        self.assertEqual(len(changes), 49)
+        self.assertEqual(sum(r['with_io_user'] == 'match' for r in changes), 19)
+        self.assertEqual(sum(r['baseline'] == 'match' for r in changes), 30)
+        for row in changes:
+            self.assertEqual(row['baseline'], edges[row['start'], row['offset']]['verdict'])
+        seq = edges['0x4a92560', '4588']
+        self.assertEqual((seq['destination'], seq['verdict']), ('0x47e7620', 'extent'))
