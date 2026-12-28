@@ -1874,6 +1874,10 @@ def round_ref(value):
 def saturate_u64(value):
     if type(value) not in (int, float):
         raise ValueError('saturate_u64 requires exact numeric value')
+    # NaN passes both comparisons below and crashed raw in
+    # int(); the saturating cast maps NaN to 0.
+    if type(value) is float and math.isnan(value):
+        return 0
     if value < 0:
         return 0
     if value > SAT_LIMIT:
