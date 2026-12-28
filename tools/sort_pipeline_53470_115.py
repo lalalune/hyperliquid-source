@@ -104,11 +104,32 @@ def swap_elements(container, i, j):
     container.store(j, a)
 
 
+def _check_sort_range(container, lo, hi, minimum=0):
+    # lo/hi are element offsets into the container: negative or
+    # inverted spellings silently sorted nothing (or, through
+    # slot arithmetic, a range the caller never named), and a hi
+    # past the container crashed raw after earlier swaps had
+    # already landed. Refuse before any store.
+    if type(container) is not SsoList:
+        raise ValueError("container must be an exact SsoList")
+    state = object.__getattribute__(container, "__dict__")
+    if type(state) is not dict or type(state.get("data")) is not list:
+        raise ValueError("container data must be an exact list")
+    if type(lo) is not int or type(hi) is not int \
+            or not 0 <= lo or hi - lo < minimum \
+            or hi > len(state["data"]):
+        raise ValueError("sort range must be exact int offsets "
+                         "inside the container")
+
+
 def median_to_first(container, lo, hi, key, tiebreak):
     """The 0x5d4c1c0 pivot selection: the libstdc++
     __move_median_to_first of (lo + 1, mid, hi - 1) into lo,
     using the less-than predicate exactly in the binary's order:
     comp(a, b); then comp(b, c) / comp(a, c) / comp(b, c) arms."""
+    # The three candidates must be distinct slots inside the
+    # range, so the range needs at least four elements.
+    _check_sort_range(container, lo, hi, minimum=4)
     a, b, c = lo + 1, lo + (hi - lo) // 2, hi - 1
     if less_than(container.slot(a), container.slot(b), key, tiebreak):
         if less_than(container.slot(b), container.slot(c), key, tiebreak):
@@ -133,6 +154,7 @@ def partition(container, lo, hi, key, tiebreak):
     high cursor retreats from hi - 1 while the pivot is less than
     its element, and the cursors' elements are swapped until they
     cross; returns the cut index."""
+    _check_sort_range(container, lo, hi, minimum=1)
     pivot = container.slot(lo)
     i, j = lo + 1, hi
     while True:
@@ -196,6 +218,7 @@ def heapsort(container, lo, hi, key, tiebreak):
     [lo, hi) by sifting down from (n - 2) / 2 to 0, then sort_heap
     by repeatedly swapping the root with the last element and
     sifting the new root down over the shrinking range."""
+    _check_sort_range(container, lo, hi)
     n = hi - lo
     if n <= 1:
         return
@@ -215,6 +238,13 @@ def introsort_loop(container, lo, hi, depth, key, tiebreak):
     partitioned, the right half [cut, hi) recurses through the
     self-call at 0x5d4c682 and the left half [lo, cut) is processed
     by the tail loop back to 0x5d4c239."""
+    _check_sort_range(container, lo, hi)
+    # depth is the exact budget depth_limit spells (>= 0): a
+    # negative depth on a long range decremented away from the
+    # zero-depth heap fallback, and a bool depth aliased 1.
+    if type(depth) is not int or (hi - lo > THRESHOLD and depth < 0):
+        raise ValueError("depth must be an exact int >= 0 for a "
+                         "range over THRESHOLD elements")
     while hi - lo > THRESHOLD:
         if depth == 0:
             heapsort(container, lo, hi, key, tiebreak)
@@ -235,6 +265,7 @@ def unguarded_linear_insert(container, index, key, tiebreak):
     the walk stops at lo at the latest. The `hole > 0` guard here
     is a Python safety net that never triggers on that call path;
     it is not part of the pinned semantics."""
+    _check_sort_range(container, index, index + 1 if type(index) is int else index)
     value = container.slot(index)
     hole = index
     while hole > 0 and less_than(
@@ -249,6 +280,7 @@ def insertion_sort(container, lo, hi, key, tiebreak):
     past lo, if it is less than the element at lo the prefix is
     shifted right by one and it is stored at lo; otherwise the
     single-element insertion step finishes it."""
+    _check_sort_range(container, lo, hi)
     for i in range(lo + 1, hi):
         if less_than(container.slot(i), container.slot(lo),
                      key, tiebreak):
