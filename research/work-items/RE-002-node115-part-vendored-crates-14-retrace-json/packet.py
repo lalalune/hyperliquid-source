@@ -35,25 +35,25 @@ def copy_harness(source, target):
         def absolute(match):
             path = Path(os.path.normpath(original / match.group(1)))
             return match.group(0) if source in path.parents else "path = \"%s\"" % path
-        manifest.write_text(re.sub(r"path = \"(\.\./[^\"]*)\"", absolute, manifest.read_text()))
+        manifest.write_text(re.sub(r"path = \"(\.\./[^\"]*)\"", absolute, manifest.read_text(encoding="utf-8")), encoding="utf-8")
 
 
 def compile_one(packet, build, directory):
     work, target = directory / build["name"], directory / (build["name"] + "-target")
     copy_harness(ROOT / build["harness"], work)
     for path, old, new in build.get("edit", []):
-        text = (work / path).read_text()
+        text = (work / path).read_text(encoding="utf-8")
         require(text.count(old) == 1, "control edit %s" % path)
-        (work / path).write_text(text.replace(old, new))
+        (work / path).write_text(text.replace(old, new), encoding="utf-8")
     for path, text in build.get("append", {}).items():
         (work / path).parent.mkdir(parents=True, exist_ok=True)
         with open(work / path, "a") as out:
-            out.write((packet / text).read_text())
+            out.write((packet / text).read_text(encoding="utf-8"))
     if build.get("main_call"):
         main_rs = work / build.get("main", "b/src/main.rs")
-        text = main_rs.read_text()
+        text = main_rs.read_text(encoding="utf-8")
         end = text.rindex("}")
-        main_rs.write_text(text[:end] + "    " + build["main_call"] + "\n" + text[end:])
+        main_rs.write_text(text[:end] + "    " + build["main_call"] + "\n" + text[end:], encoding="utf-8")
     env = dict(os.environ, CARGO_TARGET_DIR=str(target), RUSTFLAGS=" ".join(["-C save-temps"] + build.get("rustflags", [])),
                CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(build["units"]))
     triple = build.get("target")
@@ -194,7 +194,7 @@ def controls(image, records, data):
 
 
 def replay(packet, image):
-    stored, data = json.loads((packet / "records.json").read_text()), (packet / "bodies.bin").read_bytes()
+    stored, data = json.loads((packet / "records.json").read_text(encoding="utf-8")), (packet / "bodies.bin").read_bytes()
     require(stored["target_sha256"] == S.SHA, "target digest")
     records = stored["records"]
     rows = [check(image, r, data) for r in records]
@@ -244,7 +244,7 @@ def write_shard(packet, plan, image, records):
         seen.add(r["source_offset"])
         owner = {k: rule[k] for k in ("component", "dependency") if k in rule}
         if "components" in rule:
-            owner["component"] = json.loads((ROOT / rule["components"]).read_text())[r["type"]]
+            owner["component"] = json.loads((ROOT / rule["components"]).read_text(encoding="utf-8"))[r["type"]]
         windows.append(dict(
             id="%s-%x" % (plan["id"], r["start"]), label="%s (%#x)" % (label, r["start"]), **owner, target="node115",
             start=r["start"], end=r["end"], target_body_sha256=digest(image.body(r["start"])),
@@ -255,15 +255,15 @@ def write_shard(packet, plan, image, records):
             boundary_basis="Complete #115 .text FDE; its constants and jump tables agree",
             evidence=rel + "/records.json",
             relocations=dict(path=rel + "/records.json", pointer=["records", index, "relocations"])))
-    (ROOT / plan["shard"]).write_text(json.dumps(dict(schema_version=1, windows=windows), indent=1) + "\n")
+    (ROOT / plan["shard"]).write_text(json.dumps(dict(schema_version=1, windows=windows), indent=1) + "\n", encoding="utf-8")
     path = ROOT / "research/byte-windows.json"
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     registry = json.loads(text)
     if plan["shard"] not in registry["shards"]:
         registry["shards"].append(plan["shard"])
     for name in (rel + "/bodies.bin", rel + "/records.json"):
         registry["evidence_sha256"][name] = digest((ROOT / name).read_bytes())
-    path.write_text(json.dumps(registry, **registry_format(text)) + "\n" * text.endswith("\n"))
+    path.write_text(json.dumps(registry, **registry_format(text)) + "\n" * text.endswith("\n"), encoding="utf-8")
 
 
 def main(packet):
@@ -273,7 +273,7 @@ def main(packet):
     parser.add_argument("--plain", action="store_true")
     parser.add_argument("--shard", action="store_true")
     arguments = parser.parse_args()
-    image, plan = S.Image(S.NODE.read_bytes()), json.loads((packet / "plan.json").read_text())
+    image, plan = S.Image(S.NODE.read_bytes()), json.loads((packet / "plan.json").read_text(encoding="utf-8"))
     if arguments.rebuild:
         directory = arguments.rebuild.resolve()
         require(not directory.exists() or not any(directory.iterdir()), "the build directory must be new or empty")
@@ -303,15 +303,15 @@ def main(packet):
         if arguments.write:
             (packet / "bodies.bin").write_bytes(data)
             stored = dict(schema_version=1, target="node115", target_sha256=S.SHA, records=records)
-            (packet / "records.json").write_text(json.dumps(stored, indent=1) + "\n")
+            (packet / "records.json").write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")
         else:
-            old, old_data = json.loads((packet / "records.json").read_text())["records"], (packet / "bodies.bin").read_bytes()
+            old, old_data = json.loads((packet / "records.json").read_text(encoding="utf-8"))["records"], (packet / "bodies.bin").read_bytes()
             cut = lambda r, d: (r["start"], d[r["source_offset"]:r["source_offset"] + r["end"] - r["start"]])
             require([cut(r, data) for r in records] == [cut(r, old_data) for r in old], "the rebuild gives other bodies")
             print("rebuilt bodies equal the stored ones")
     replay(packet, image)
     if arguments.write or arguments.shard:
-        write_shard(packet, plan, image, json.loads((packet / "records.json").read_text())["records"])
+        write_shard(packet, plan, image, json.loads((packet / "records.json").read_text(encoding="utf-8"))["records"])
 
 
 if __name__ == "__main__":
