@@ -9,6 +9,61 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "lalalune/hyperliquid-source"
@@ -226,7 +281,7 @@ def validate_ownership_snapshot(data):
 
 
 def parse_utc(value, field="timestamp"):
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str) or not _strip_strict(value):
         raise ValueError(f"{field} must be an ISO-8601 UTC string")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -369,20 +424,20 @@ def load_questions(root=ROOT):
         if not isinstance(row["component"], str) or row["component"] not in component_ids:
             raise ValueError(f"{path.name}: unknown component {row['component']!r}")
         for key in ("title", "remaining_gap", "downstream_consumer"):
-            if not isinstance(row[key], str) or not row[key].strip():
+            if not isinstance(row[key], str) or not _strip_strict(row[key]):
                 raise ValueError(f"{path.name}: {key} must be a non-empty string")
         scope = row["scope"]
         if (not isinstance(scope, dict) or set(scope) != {"question", "include", "exclude"}
-                or not isinstance(scope["question"], str) or not scope["question"].strip()
+                or not isinstance(scope["question"], str) or not _strip_strict(scope["question"])
                 or not all(isinstance(scope[key], list) and scope[key]
-                           and all(isinstance(item, str) and item.strip() for item in scope[key])
+                           and all(isinstance(item, str) and _strip_strict(item) for item in scope[key])
                            for key in ("include", "exclude"))):
             raise ValueError(f"{path.name}: question and non-empty include/exclude boundaries are required")
         if (not isinstance(row["acceptance_requirements"], list) or not row["acceptance_requirements"]
-                or not all(isinstance(item, str) and item.strip() for item in row["acceptance_requirements"])):
+                or not all(isinstance(item, str) and _strip_strict(item) for item in row["acceptance_requirements"])):
             raise ValueError(f"{path.name}: acceptance requirements are required")
         if (not isinstance(row["required_capabilities"], list) or not row["required_capabilities"]
-                or not all(isinstance(item, str) and item.strip() for item in row["required_capabilities"])):
+                or not all(isinstance(item, str) and _strip_strict(item) for item in row["required_capabilities"])):
             raise ValueError(f"{path.name}: required capabilities are required")
         if (not isinstance(row["prior_attempts"], list) or not isinstance(row["evidence_review"], list)
                 or not isinstance(row["dependencies"], list)):
@@ -390,12 +445,12 @@ def load_questions(root=ROOT):
         for attempt in row["prior_attempts"]:
             if (not isinstance(attempt, dict) or set(attempt) != {"url", "relation"}
                     or not isinstance(attempt["url"], str) or not PR_REF.fullmatch(attempt["url"])
-                    or not isinstance(attempt["relation"], str) or not attempt["relation"].strip()):
+                    or not isinstance(attempt["relation"], str) or not _strip_strict(attempt["relation"])):
                 raise ValueError(f"{path.name}: invalid prior pull request reference")
         if (not isinstance(row["linked_issue"], dict) or set(row["linked_issue"]) != {"url", "purpose"}
                 or not isinstance(row["linked_issue"].get("url"), str)
                 or not isinstance(row["linked_issue"].get("purpose"), str)
-                or not row["linked_issue"]["purpose"].strip()):
+                or not _strip_strict(row["linked_issue"]["purpose"])):
             raise ValueError(f"{path.name}: linked issue and purpose are required")
         if not ISSUE_REF.fullmatch(row["linked_issue"]["url"]):
             raise ValueError(f"{path.name}: invalid linked issue URL")
@@ -403,7 +458,7 @@ def load_questions(root=ROOT):
         for review in row["evidence_review"]:
             if (not isinstance(review, dict) or set(review) != {"url", "decision"}
                     or not isinstance(review["url"], str) or not PR_REF.fullmatch(review["url"])
-                    or not isinstance(review["decision"], str) or not review["decision"].strip()):
+                    or not isinstance(review["decision"], str) or not _strip_strict(review["decision"])):
                 raise ValueError(f"{path.name}: invalid evidence review reference")
             review_urls.add(review["url"])
         if row["evidence_status"] == "reviewed" and not row["evidence_review"]:
@@ -414,7 +469,7 @@ def load_questions(root=ROOT):
         for dep in row["dependencies"]:
             if (not isinstance(dep, dict) or set(dep) != {"question_id", "kind", "contract", "condition"}
                     or not isinstance(dep["kind"], str) or dep["kind"] not in {"hard", "soft"}
-                    or not all(isinstance(dep[key], str) and dep[key].strip()
+                    or not all(isinstance(dep[key], str) and _strip_strict(dep[key])
                                for key in ("question_id", "contract", "condition"))):
                 raise ValueError(f"{path.name}: invalid dependency contract")
             if dep["question_id"] == row["question_id"]:
@@ -429,7 +484,7 @@ def load_questions(root=ROOT):
                 if (not isinstance(entry, dict) or set(entry) != {"start", "end", "purpose"}
                         or not isinstance(entry["start"], str) or not HEX_ADDR.fullmatch(entry["start"])
                         or not isinstance(entry["end"], str) or not HEX_ADDR.fullmatch(entry["end"])
-                        or not isinstance(entry["purpose"], str) or not entry["purpose"].strip()):
+                        or not isinstance(entry["purpose"], str) or not _strip_strict(entry["purpose"])):
                     raise ValueError(f"{path.name}: invalid binary range entry")
                 if int(entry["start"], 16) >= int(entry["end"], 16):
                     raise ValueError(f"{path.name}: binary range start must be less than end")
@@ -442,7 +497,7 @@ def load_questions(root=ROOT):
                 if (not isinstance(item, dict) or not (req_c <= set(item) <= (req_c | opt_c))
                         or not isinstance(item["url"], str)
                         or not (PR_REF.fullmatch(item["url"]) or ISSUE_REF.fullmatch(item["url"]))
-                        or not isinstance(item["summary"], str) or not item["summary"].strip()
+                        or not isinstance(item["summary"], str) or not _strip_strict(item["summary"])
                         or not isinstance(item["against_review_url"], str)
                         or not PR_REF.fullmatch(item["against_review_url"])
                         or item["status"] not in {"open", "resolved"}):
@@ -522,7 +577,7 @@ def validate_reservations(data, known_question_ids, now=None):
     if not isinstance(data, dict) or data.get("schema_version") != 1:
         raise ValueError("reservation ledger requires schema_version 1")
     coordinator = data.get("coordinator")
-    if not isinstance(coordinator, str) or not coordinator.strip():
+    if not isinstance(coordinator, str) or not _strip_strict(coordinator):
         raise ValueError("reservation ledger requires a non-empty coordinator")
     parse_utc(data.get("updated_at"), "updated_at")
     grants = data.get("grants")
@@ -536,7 +591,7 @@ def validate_reservations(data, known_question_ids, now=None):
         if not isinstance(qid, str) or qid not in known_question_ids:
             raise ValueError(f"reservation grant references unknown question {qid!r}")
         for key in ("definition_revision", "owner"):
-            if not isinstance(grant[key], str) or not grant[key].strip():
+            if not isinstance(grant[key], str) or not _strip_strict(grant[key]):
                 raise ValueError(f"{qid}: {key} must be a non-empty string")
         rev = grant["reservation_revision"]
         if not isinstance(rev, int) or isinstance(rev, bool) or rev < 1:
