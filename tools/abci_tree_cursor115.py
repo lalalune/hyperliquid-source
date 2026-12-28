@@ -596,7 +596,7 @@ def search_layout(data, secs):
 
 def tsv(columns, rows):
     out = io.StringIO(newline='')
-    writer = csv.DictWriter(out, columns, delimiter='\t', lineterminator='\n', extrasaction='raise')
+    writer = csv.DictWriter(out, columns, delimiter='\t', lineterminator='\n', extrasaction='raise', quoting=csv.QUOTE_NONE)
     writer.writeheader()
     writer.writerows(rows)
     return out.getvalue().encode('utf-8')
