@@ -383,7 +383,7 @@ def merge_eq(m, got):
     rows = list(got["calls"])
     for k, row in enumerate(rows):
         if row[0] == "resolve" and m.eq_rows:
-            rows.insert(k + 1, m.eq_rows[0])
+            rows[k + 1:k + 1] = list(m.eq_rows)
             break
     got["calls"] = rows
 
