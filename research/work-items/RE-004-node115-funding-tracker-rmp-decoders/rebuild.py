@@ -97,14 +97,14 @@ def controls():
             h = Path(tmp) / "h"
             shutil.copytree(src, h)
             toml = h / "Cargo.toml"
-            toml.write_text(toml.read_text().replace("../../../../src/", str(root / "src") + "/"))
+            toml.write_text(toml.read_text(encoding="utf-8").replace("../../../../src/", str(root / "src") + "/"), encoding="utf-8")
             if edit:
                 f = h / edit[0]
-                text = f.read_text()
+                text = f.read_text(encoding="utf-8")
                 for old, new in edit[1]:
                     fde_packet.check(text.count(old) == 1, "control edit applies: " + old)
                     text = text.replace(old, new)
-                f.write_text(text)
+                f.write_text(text, encoding="utf-8")
             env = dict(os.environ, CARGO_INCREMENTAL="0", CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=FLAGS)
             out = Path(tmp) / "t"
             subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--quiet", "--target", TRIPLE,
