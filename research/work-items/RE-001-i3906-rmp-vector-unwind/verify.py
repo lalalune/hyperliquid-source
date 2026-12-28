@@ -110,7 +110,7 @@ check(relative[slot] == 0x635de30, "allocator")
 def build(source, stride, prefix):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=2", "-Cllvm-args=-inline-threshold=225", "-Csave-temps", "--cfg", f"row{stride}", *(["--cfg","prefixed"] if prefix else []) ,"probe.rs"], check=True, cwd=tmp)
@@ -146,7 +146,7 @@ cases = [
     (0x4860e30, 352, 0, 0x5b11010, 0x7f45b8, 0x48b80e0, [0x48b8810, 0x48b881f, 0x48b883b], [0, 32, 0]),
     (0x4869f70, 352, 32, 0x5b11010, 0x7f5498, 0x4a3a130, [0x4a3ad28, 0x4a3ad37, 0x4a3ad49], [232, 16, 232]),
 ]
-source = (here/"probe.rs").read_text()
+source = (here/"probe.rs").read_text(encoding="utf-8")
 compiled = {key:build(source,*key) for key in sorted({(c[1],c[2]) for c in cases})}
 tables = {int(r["start_va"],16):int(r["lsda_va"],16)
           for r in csv.DictReader(fde.decode().splitlines(),delimiter="\t") if r["lsda_va"]}
