@@ -1276,7 +1276,7 @@ def generate(out_dir, data=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
     s, bad = generate(args.out)
