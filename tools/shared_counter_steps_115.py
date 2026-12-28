@@ -167,10 +167,11 @@ def frame_of(fdes):
     def frame(va):
         if type(va) is not int:
             raise ValueError('frame_of requires exact int va')
-        i = bisect.bisect_right(starts, va) - 1
-        if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
-            raise ValueError(f'{va:#x} has no FDE')
-        return ordered[i]['start']
+        hits = {f['start'] for f in ordered
+                if f['start'] <= va < f['end']}
+        if len(hits) != 1:
+            raise ValueError(f'{va:#x} has no unique FDE')
+        return hits.pop()
     return frame
 
 
