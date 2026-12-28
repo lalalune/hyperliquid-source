@@ -18,6 +18,17 @@ is never executed; allocator, memcpy, panics and the provider methods are stubbe
 recorded) and compares every case with one pure-Python reconstruction.  Negative controls show that wrong
 reconstructions and corrupted code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -115,7 +126,7 @@ TARGETS = [
     ("pair-wrap-34000", 0x5c15ce0, "pair", None, 34000, 45000),
     ("pair-wrap-80000", 0x5c15d80, "pair", None, 80000, 100000),
 ]
-ENTRIES = {t[0]: t for t in TARGETS}
+ENTRIES = strict_dict_comp(((t[0]), (t)) for t in (TARGETS))
 FUNC_STARTS = tuple(t[1] for t in TARGETS)
 ROLES = {
     "add-run": "bn254 add body: gas check, pad to 128, provider vtable +0x30, box 64-byte result",
