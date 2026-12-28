@@ -14,7 +14,7 @@ def digest(b):
 def build(t):
     # Preserve the crate's source coordinates by blanking unrelated items.
     def extract(name, sites):
-        src = (V/name).read_text().splitlines()
+        src = (V/name).read_text(encoding="utf-8").splitlines()
         out = []
         for line, count, header in sites:
             out.extend([''] * (line-2-len(out)))
@@ -22,7 +22,7 @@ def build(t):
             assert len(out) == line-1
             out.extend(src[line-1:line-1+count])
             out.append('}')
-        (t/name).write_text('\n'.join(out))
+        (t/name).write_text('\n'.join(out), encoding="utf-8")
     extract('db_iterator.rs', [(109,1,'fn iterator(inner:*mut u8)')])
     extract('db.rs', [(629,2,'fn names(cf:CF)->Vec<std::ffi::CString>')])
     extract('db_options.rs', [
@@ -32,11 +32,11 @@ def build(t):
         (3195,4,'fn write(write_opts:*mut u8)')])
     def prepend(name, line):
         f = t/name
-        f.write_text(line+f.read_text())
+        f.write_text(line+f.read_text(encoding="utf-8"), encoding="utf-8")
     prepend('db.rs','use std::ffi::CString; pub struct CF {name:String}')
     f = t/'db.rs'
-    f.write_text(f.read_text().replace('Vec<std::ffi::CString> {',
-                 'Vec<std::ffi::CString> { std::iter::once(cf)').replace('.collect();','.collect()'))
+    f.write_text(f.read_text(encoding="utf-8").replace('Vec<std::ffi::CString> {',
+                 'Vec<std::ffi::CString> { std::iter::once(cf)').replace('.collect();','.collect()'), encoding="utf-8")
     prepend('db_options.rs','use std::ptr::NonNull; mod ffi { extern "C" { pub fn rocksdb_cache_create_lru(n:usize)->*mut u8; }}')
     (t/'probe.rs').write_bytes((P/'probe.rs').read_bytes())
     subprocess.run(['rustc','+1.95.0','--edition=2018','--crate-type=cdylib',
@@ -117,7 +117,7 @@ def compare(t):
     probe = Image(t/'libprobe.so')
     node = Image(Path('artifacts/node/115/hl-node'))
     bounds = [tuple(int(v,16) for v in row.split()[:2]) for row in
-              Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]]
+              Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]]
     rows,records,blob,log = [],[],bytearray(),[SHA]
     def add(x,b,label,ptr=None):
         if any(w['address']==x for w in rows):
@@ -174,7 +174,7 @@ def compare(t):
     if '--unregistered' in sys.argv:
         files = [Path('research/data-windows.json'),*Path('research/data-windows').glob('*.json')]
         for f in files:
-            for w in json.loads(f.read_text()).get('data_windows',[]):
+            for w in json.loads(f.read_text(encoding="utf-8")).get('data_windows',[]):
                 for r in rows:
                     assert (r['address']+r['size'] <= w['address'] or
                             w['address']+w['size'] <= r['address']),w['id']
