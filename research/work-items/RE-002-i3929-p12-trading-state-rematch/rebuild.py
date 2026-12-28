@@ -20,7 +20,7 @@ ts = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ts)
 base, require = ts.base, ts.require
 
-ts.SCOPE = {int(start, 16): int(end, 16) for start, end in map(str.split, (HERE / 'scope.txt').read_text().splitlines())}
+ts.SCOPE = {int(start, 16): int(end, 16) for start, end in map(str.split, (HERE / 'scope.txt').read_text(encoding="utf-8").splitlines())}
 ts.FIXED = Path('/tmp/node115-re002-p12-trading-state-rematch')
 ts.SHARD = 'research/byte-windows/dep-vendored-crates-p12-state.json'
 ts.SLUG = 'p12-state-encode'
@@ -84,12 +84,12 @@ def main():
             r['types'] = names[r['start']]
         text = json.dumps(dict(target_sha256=base.SHA, records=found), separators=(',', ':')) + '\n'
         if args.write:
-            document.write_text(text)
+            document.write_text(text, encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
+            require(document.read_text(encoding="utf-8") == text and bodies.read_bytes() == data, 'build differs from stored result')
             print('build equals the stored result')
-    stored, data = json.loads(document.read_text())['records'], bodies.read_bytes()
+    stored, data = json.loads(document.read_text(encoding="utf-8"))['records'], bodies.read_bytes()
     print(json.dumps(ts.measure(image, stored, data)))
     print('rejected controls:', json.dumps(ts.controls(image, stored, data)))
     if args.write:
