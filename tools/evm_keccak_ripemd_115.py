@@ -380,6 +380,110 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] == 0xFD and window[pos + 2] == 0x08 and window[pos + 3] == 0x88:
+        # AVX512F/VL VEXPANDPD, the
+        # unmasked EVEX.128 form
+        # (EVEX.128.66.0F38.W1 88
+        # /r: pp=66, m-mmmm=0F38,
+        # EVEX.W=1, EVEX.vvvv=1111
+        # reserved; EVEX.W=0 is
+        # VEXPANDPS, opcode 89 is
+        # VPEXPANDQ and opcode 8A
+        # is VCOMPRESSPD): dest xmm
+        # is ModRM reg (EVEX.R
+        # inverted; EVEX.R' must be
+        # 1 so dest stays in
+        # xmm0-15, the registers
+        # modelled here), source is
+        # ModRM r/m (xmm, EVEX.B
+        # inverted, or mem128 with
+        # EVEX.X/B GPR extension
+        # and disp8 scaled by 8,
+        # the qword element size).
+        # No cc packing: there is
+        # no EVEX.vvvv source and
+        # no imm8.  Only the
+        # unmasked form is
+        # accepted (aaa=0, an
+        # all-ones writemask, so
+        # both qword lanes are
+        # selected): a writemask
+        # (aaa != 0, merging or
+        # with z zeroing; no mask
+        # registers modelled),
+        # L'L != 00 (ymm/zmm
+        # forms), EVEX.R'=0 (dest
+        # xmm16-31), EVEX.X=0 with
+        # a register source (source
+        # xmm16-31), z with aaa=0,
+        # EVEX.b (native #UD with
+        # both register and memory
+        # operands; no broadcast
+        # form), EVEX.V'=0,
+        # EVEX.vvvv != 1111,
+        # EVEX.W=0 (vexpandps),
+        # pp other than 66, m-mmmm
+        # other than 0F38, another
+        # opcode, reserved EVEX
+        # bits incl. EVEX.U=0, and
+        # a legacy prefix or REX
+        # before the EVEX prefix
+        # are all rejected (native
+        # #UD for L'L=11, EVEX.b,
+        # z with aaa=0, EVEX.V'=0,
+        # EVEX.vvvv != 1111, wrong
+        # pp, m-mmmm other than
+        # 0F38, reserved bits incl.
+        # EVEX.U=0 and a legacy
+        # prefix or REX; aaa != 0,
+        # L'L=01/10, EVEX.W=0,
+        # opcode 89/8A and the
+        # xmm16-31 forms execute
+        # natively as separate
+        # unmodelled variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vexpandpd source xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vexpandpd", ("x", reg | vex_r), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1455,6 +1559,73 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vexpandpd":
+            # AVX512F/VL VEXPANDPD,
+            # EVEX.128.66.0F38.W1 88
+            # /r, unmasked: expand
+            # qwords from the source
+            # (row.b xmm or mem128)
+            # into dest xmm lanes
+            # selected by the
+            # writemask.  Only the
+            # unmasked form is
+            # decoded (aaa=0, an
+            # all-ones writemask; no
+            # mask registers are
+            # modelled), so both
+            # qword lanes are
+            # selected and dest
+            # receives the source's
+            # two qwords in order,
+            # low then high, fully
+            # overwriting the old
+            # dest (neither the
+            # merging nor the zeroing
+            # masked form applies).
+            # Native masked probes
+            # (rejected at decode)
+            # confirmed the general
+            # ordering this reduces
+            # from: source elements
+            # are consumed
+            # sequentially by
+            # selected lanes only, so
+            # with mask bit1 alone
+            # the high dest lane
+            # receives the first
+            # source qword, unselected
+            # lanes keep the old dest
+            # (merging) or become
+            # zero (zeroing, z=1).
+            # No flags are affected.
+            # The source is read
+            # before dest is written,
+            # so dest may alias the
+            # source.  Native-
+            # verified incl. mem128
+            # at disp8 scaled by 8 in
+            # both directions, high
+            # registers, aliasing,
+            # flags preserved, and
+            # #UD for L'L=11, EVEX.b
+            # register and memory,
+            # z with aaa=0, EVEX.V'=0,
+            # EVEX.vvvv != 1111,
+            # wrong pp, m-mmmm other
+            # than 0F38, reserved
+            # EVEX bits incl.
+            # EVEX.U=0 and a legacy
+            # prefix or REX before
+            # EVEX; aaa != 0 (merging
+            # and zeroing), L'L=01/10,
+            # EVEX.W=0 (vexpandps),
+            # opcode 89 (vpexpandq),
+            # opcode 8A (vcompresspd)
+            # and xmm16-31 forms
+            # execute natively and
+            # are rejected at decode
+            # as separate variants.
+            self.xmm[row.a[1]] = self.vector(row.b) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
