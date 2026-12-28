@@ -89,8 +89,8 @@ SPEC = dict(enum='Action', tag='type', niche_base=0x86, dataful='VoteGlobal')
 
 
 def wire_name(spec, rust):
-    if type(spec) is not dict or type(rust) is not str:
-        raise ValueError('wire name requires exact dict spec and str rust')
+    if type(spec) is not dict or type(rust) is not str or not rust or not rust.isascii():
+        raise ValueError('wire name requires exact dict spec and non-empty ASCII str rust')
     if rust in spec['renames']:
         return spec['renames'][rust]
     if rust in spec['suffix_action']:
