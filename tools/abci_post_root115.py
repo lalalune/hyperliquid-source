@@ -11,6 +11,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -512,7 +532,7 @@ def checked_transfer(data, secs, label, va, kind, target, expected_hex):
     first = read_at(data, secs, va, 1)[0]
     raw = read_at(data, secs, va, transfer_length(kind, first))
     got_kind, got_target = decode_transfer(raw, va)
-    if raw != bytes.fromhex(expected_hex) or (got_kind, got_target) != (kind, target):
+    if raw != _fromhex_strict(expected_hex) or (got_kind, got_target) != (kind, target):
         raise ValueError('transfer changed: ' + label)
     _, off = mapping(secs, va, len(raw))
     return (label, hex(va), hex(off), kind, hex(got_target), raw.hex())
@@ -521,7 +541,7 @@ def checked_transfer(data, secs, label, va, kind, target, expected_hex):
 def checked_operand(data, secs, label, va, expected, at, width):
     if type(label) is not str:
         raise ValueError('invalid operand definition')
-    expected = bytes.fromhex(_exact_hex(expected))
+    expected = _fromhex_strict(_exact_hex(expected))
     if type(at) is not int or type(width) is not int or at < 0 or width <= 0 or at + width > len(expected):
         raise ValueError('invalid operand definition')
     raw = read_at(data, secs, va, len(expected))
@@ -615,10 +635,10 @@ def location_record(data, secs, address, pointer):
 
 
 def checked_location_reference(data, secs, va, prefix, target):
-    if type(target) is not int or target < 0 or len(bytes.fromhex(_exact_hex(prefix))) != 3:
+    if type(target) is not int or target < 0 or len(_fromhex_strict(_exact_hex(prefix))) != 3:
         raise ValueError('invalid Location reference check')
     raw = read_at(data, secs, va, 7)
-    if raw[:3] != bytes.fromhex(prefix):
+    if raw[:3] != _fromhex_strict(prefix):
         raise ValueError('unexpected Location reference opcode')
     actual = va + 7 + struct.unpack_from('<i', raw, 3)[0]
     if actual != target:
@@ -966,7 +986,7 @@ def generate(data):
         label, site_hex, _, kind, target_hex, raw_hex = row
         if kind not in ('call', 'slot_call'):
             continue
-        site, size = int(site_hex, 16), len(bytes.fromhex(raw_hex))
+        site, size = int(site_hex, 16), len(_fromhex_strict(raw_hex))
         owners = [(name, fde) for name, fde, _, _, _, _ in selected if fde['start'] <= site < fde['end']]
         if len(owners) > 1:
             raise ValueError('call overlaps selected FDEs')
