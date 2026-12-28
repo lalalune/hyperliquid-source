@@ -192,5 +192,20 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
         json.dumps(index, separators=(",", ":"), ensure_ascii=False,
                    allow_nan=False) + "\n",
     ))
-    for path, payload in payloads:
-        path.write_text(payload, encoding="utf-8")
+    # A write failure partway (disk full, permission flip) must not
+    # leave earlier shards rewritten under an index that still
+    # describes the old registry: snapshot originals and roll back
+    # every file touched, including the partially written one.
+    originals = {path: path.read_bytes() for path, _payload in payloads}
+    written = []
+    try:
+        for path, payload in payloads:
+            written.append(path)
+            path.write_text(payload, encoding="utf-8")
+    except BaseException:
+        for path in written:
+            try:
+                path.write_bytes(originals[path])
+            except OSError:
+                pass
+        raise
