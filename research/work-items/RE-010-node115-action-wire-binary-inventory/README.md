@@ -7,7 +7,7 @@
 - Reason: the [independent review of the fees gate](../RE-004-node115-fees-independent-review/README.md) found functions that a count
   derived from the registry could not see. The [older action-wire count](../RE-010-node115-action-wire-function-inventory/README.md)
   has the same weakness.
-- No function was matched and no registry row was changed.
+- The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
 ## Vote price map validator at 0x46c73f0 for #3912
 
@@ -23,9 +23,10 @@ receives the destination map only after a successful return.
 Classify the input conversion under action-wire with probable confidence
 on the same basis as ww and xx. This is an inference about the action
 boundary, with no native symbol or registry move. The [replay](offline.log)
-counts 5,911 functions covering 9,173,760 bytes. The 5,903 placed matches
-are unchanged. The [eight missing bodies](to-match.tsv) total 141,502
-bytes. Of 315 undecided functions, 64 lack a window. No gate changes.
+counts 5,911 functions covering 9,173,760 bytes. The [validator rebuild](../RE-010-i3912-oracle-map-validator-115/)
+matches the 2,746 fixed bytes, 40 placed fields and unwind record.
+There are now 5,904 matches including placement. The [seven missing
+bodies](to-match.tsv) total 138,596 bytes. Of 315 undecided functions, 64 lack a window. No gate changes.
 
 ## FundingTracker receiver reached by vote n for #3912
 
