@@ -298,28 +298,36 @@ impl crate::end_block::EndBlockState {
         &mut self,
         rows: &[(Address, u64)],
     ) -> Result<usize, GlobalActionError> {
-        let mut staged = std::collections::BTreeMap::new();
-        let mut previous = None;
-        for &(address, amount) in rows {
-            if amount >= LIMIT {
-                // 0x28d5929 stores the preceding amount. At the first row
-                // the register is unrelated to the amount and varies by build.
-                return Err(GlobalActionError::Rejected {
-                    status: 0x154,
-                    detail: previous,
-                });
-            }
-            staged.insert(address, amount);
-            previous = Some(amount);
-        }
-        let mut reports = 0;
-        for (address, amount) in staged {
-            let held = self.held.entry(address).or_default();
-            reports += usize::from(*held < amount);
-            *held = held.saturating_sub(amount);
-        }
-        Ok(reports)
+        subtract_held(&mut self.held, rows)
     }
+}
+
+/// Apply a selected BB(i) to HyperEvm.put in either ledger representation.
+pub fn subtract_held(
+    balances: &mut std::collections::BTreeMap<Address, u64>,
+    rows: &[(Address, u64)],
+) -> Result<usize, GlobalActionError> {
+    let mut staged = std::collections::BTreeMap::new();
+    let mut previous = None;
+    for &(address, amount) in rows {
+        if amount >= LIMIT {
+            // 0x28d5929 stores the preceding amount. At the first row
+            // the register is unrelated to the amount and varies by build.
+            return Err(GlobalActionError::Rejected {
+                status: 0x154,
+                detail: previous,
+            });
+        }
+        staged.insert(address, amount);
+        previous = Some(amount);
+    }
+    let mut reports = 0;
+    for (address, amount) in staged {
+        let held = balances.entry(address).or_default();
+        reports += usize::from(*held < amount);
+        *held = held.saturating_sub(amount);
+    }
+    Ok(reports)
 }
 
 /// Where a node keeps what the bridge votes change.

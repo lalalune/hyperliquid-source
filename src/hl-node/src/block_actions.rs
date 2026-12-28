@@ -1727,7 +1727,7 @@ impl Planned {
                 };
                 let decided = state
                     .freeze
-                    .vote(state.disabled_nodes, state.l1_validators, state.bridge, state.l1_to_evm.as_mut(),
+                    .vote(state.disabled_nodes, state.l1_validators, state.bridge, state.l1_to_evm,
                         state.chain, state.height, signer, &choice, set_at_cap);
                 match decided {
                     Err(tag) => ActionResult::Rejected(tag),
@@ -2317,6 +2317,7 @@ mod tests {
     mod bundles;
     mod cap_markets_vote;
     mod failed_transfer_vote;
+    mod usdc_votes;
     mod claim_rewards;
     mod disable_trader;
     mod fee_service;
