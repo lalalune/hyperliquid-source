@@ -215,7 +215,14 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value, active=()):
+    def check(value, active=(), depth=0):
+        # The recursion is one frame per nesting level: an
+        # acyclic record nested a few hundred deep otherwise
+        # dies with raw RecursionError instead of refusing like
+        # every other malformed spelling.
+        if depth > 100:
+            raise ValueError('render requires evidence nested '
+                             'at most 100 levels')
         # Exact shapes were checked recursively with no cycle
         # tracking, so a cyclic exact dict/list recursed until
         # RecursionError instead of refusing like every other
@@ -228,7 +235,7 @@ def render(result):
             if id(value) in active:
                 raise ValueError('render requires acyclic evidence')
             for item in value:
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), depth + 1)
             return
         if type(value) is dict:
             if id(value) in active:
@@ -236,7 +243,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), depth + 1)
             return
         raise ValueError('render requires exact evidence values')
 
