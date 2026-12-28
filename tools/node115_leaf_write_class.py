@@ -231,7 +231,7 @@ def main():
             with open(p) as f:
                 prior = json.load(f)
         except Exception:
-            continue
+            raise
         collect(prior, claimed)
     uniq = sorted(set(claimed))
     overlaps = []
