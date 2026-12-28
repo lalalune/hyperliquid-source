@@ -103,7 +103,7 @@ def report(data, secs, rows, functions):
 
 
 def committed():
-    return json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    return json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
 
 
 def check_committed(data, secs, rows, rec, blob):
@@ -154,7 +154,7 @@ def main():
         functions.update(build(units))
     rec, blob = report(data, secs, rows, functions)
     if a.write:
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
         (HERE / 'bodies.bin').write_bytes(blob)
     check(build(4)['request']['body'] == blob, 'four codegen units give the same body')
     old, old_blob = committed()
