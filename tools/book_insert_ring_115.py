@@ -21,6 +21,31 @@ import pathlib
 import struct
 import sys
 import types
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2023,9 +2048,9 @@ def twin_differences(image):
         out.append((-1, 0, 0, "instruction count", len(ra), len(rb)))
     for index, (x, y) in enumerate(zip(ra, rb)):
         if shape(x, sa) != shape(y, sb):
-            out.append((index, hex(x.va), hex(y.va), x.op, shape(x, sa)[1:], shape(y, sb)[1:]))
+            out.append((index, _hex_strict(x.va), _hex_strict(y.va), x.op, shape(x, sa)[1:], shape(y, sb)[1:]))
         elif x.op == "call" and x.target != y.target:
-            out.append((index, hex(x.va), hex(y.va), "call target", hex(x.target), hex(y.target)))
+            out.append((index, _hex_strict(x.va), _hex_strict(y.va), "call target", _hex_strict(x.target), _hex_strict(y.target)))
     return out
 
 
@@ -2304,7 +2329,7 @@ def analyse_next(image, count, rows_every):
         key = (case.kind, kind)
         outcomes[key] = outcomes.get(key, 0) + 1
         if number % rows_every == 0:
-            rows.append((number, case.kind, kind, case.label, hex(actual.get("rax", 0))))
+            rows.append((number, case.kind, kind, case.label, _hex_strict(actual.get("rax", 0))))
     return harness, total, outcomes, mismatches, rows
 
 
@@ -2331,7 +2356,7 @@ def run_next_mutants(image, seen, probes):
                         break
                 if caught:
                     break
-            rows.append((hex(row.va), kind, hex(at), hex(byte), "detected" if caught else "survived", stage))
+            rows.append((_hex_strict(row.va), kind, _hex_strict(at), _hex_strict(byte), "detected" if caught else "survived", stage))
     return rows
 
 
@@ -2343,7 +2368,7 @@ def render(image, per_twin, rows_every, next_count):
     coverage = []
     for twin in range(len(OWNERS)):
         start, end, decoded = twin_rows(image, twin)
-        coverage.append((twin, hex(start), hex(end), end - start, len(decoded), sum(1 for row in decoded if row.va in seen)))
+        coverage.append((twin, _hex_strict(start), _hex_strict(end), end - start, len(decoded), sum(1 for row in decoded if row.va in seen)))
     probes = [{twin: list(cases_for(twin, 300)) for twin in range(2)}, {twin: list(cases_for(twin, 1500)) for twin in range(2)}]
     mutants = run_mutants(image, seen, probes)
     variants = []
@@ -2384,15 +2409,15 @@ def render(image, per_twin, rows_every, next_count):
     total = sum(counts.values())
     files = {}
     files["cases.tsv"] = "owner\tcase\toutcome\tlabel\tring length after\tstub events\n" + table(
-        [(hex(OWNERS[t]["owner"]), n, k, label, ln, e) for t, n, k, label, ln, e in rows])
-    files["outcomes.tsv"] = "owner\toutcome\tcases\n" + table([(hex(OWNERS[t]["owner"]), k, outcomes[(t, k)]) for t, k in sorted(outcomes)])
+        [(_hex_strict(OWNERS[t]["owner"]), n, k, label, ln, e) for t, n, k, label, ln, e in rows])
+    files["outcomes.tsv"] = "owner\toutcome\tcases\n" + table([(_hex_strict(OWNERS[t]["owner"]), k, outcomes[(t, k)]) for t, k in sorted(outcomes)])
     files["owners.tsv"] = "owner\tstart\tend\tbytes\tinstructions\tstepped\tkey callee\tlookup callee\tinsert callee\n" + table(
-        [(hex(OWNERS[c[0]]["owner"]),) + c[1:] + (hex(OWNERS[c[0]]["key"]), hex(OWNERS[c[0]]["lookup"]), hex(OWNERS[c[0]]["insert"]))
+        [(_hex_strict(OWNERS[c[0]]["owner"]),) + c[1:] + (_hex_strict(OWNERS[c[0]]["key"]), _hex_strict(OWNERS[c[0]]["lookup"]), _hex_strict(OWNERS[c[0]]["insert"]))
         for c in coverage])
     files["owner_differences.tsv"] = "index\tva first\tva second\twhat\tfirst\tsecond\n" + table(
         [tuple(tsv_cell(str(cell)) for cell in row) for row in twin_differences(image)])
     files["mutants.tsv"] = "owner\tinstruction va\tkind\tpatched byte va\tnew byte\tresult\tstage\n" + table(
-        [(hex(OWNERS[t]["owner"]), hex(v), k, hex(a), hex(b), r, s) for t, v, k, a, b, r, s in mutants])
+        [(_hex_strict(OWNERS[t]["owner"]), _hex_strict(v), k, _hex_strict(a), _hex_strict(b), r, s) for t, v, k, a, b, r, s in mutants])
     files["variants.tsv"] = "variant\tmeaning\tfirst case where the bytes disagree\tdisagreeing cases\tcases tried\n" + table(variants)
     files["controls.tsv"] = "control\tdetected\n" + table(controls)
     files["next_cases.tsv"] = "case\tstate kind\toutcome\tlabel\trax\n" + table(
@@ -2405,7 +2430,7 @@ def render(image, per_twin, rows_every, next_count):
         [("next function immediate flip", row[0], EQUIVALENT_NEXT[int(row[0], 16)]) for row in equivalent])
     next_variants_detected = sum(1 for row in next_variants if row[3] > 0)
     summary = dict(binary_sha256=SHA256, cases=total, mismatches=len(mismatches), per_twin=per_twin,
-                   next=dict(function=hex(NEXT), bytes=next_end - next_start, instructions=len(next_decoded), stepped=next_stepped,
+                   next=dict(function=_hex_strict(NEXT), bytes=next_end - next_start, instructions=len(next_decoded), stepped=next_stepped,
                              cases=next_total, mutants=len(next_mutants), mutants_detected=next_detected, mutants_equivalent=len(equivalent),
                              variants=len(next_variants), variants_detected=next_variants_detected),
                    coverage=[dict(owner=c[1], bytes=c[3], instructions=c[4], stepped=c[5]) for c in coverage],
