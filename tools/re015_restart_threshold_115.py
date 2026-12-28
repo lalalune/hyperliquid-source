@@ -463,7 +463,7 @@ def threshold_step(previous_count, reader_word):
 
 def tsv(out, name, headers, rows):
     with (out / name).open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
+        writer = csv.writer(handle, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         writer.writerow(headers)
         writer.writerows(rows)
 
