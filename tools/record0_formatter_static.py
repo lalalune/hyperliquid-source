@@ -161,8 +161,11 @@ def simulate_formatter(value,descriptor,write_target):
     # bytearray/memoryview spelled it, and a short block
     # crashed with a raw struct.error. Only the first two
     # words are read, but the block itself is 24 bytes.
-    if type(descriptor) is not bytes or len(descriptor)<24:
-        raise ValueError('descriptor must be exact bytes of at least 24 bytes')
+    if type(descriptor) is not bytes or len(descriptor)!=24:
+        # Trailing bytes past the 24-byte block spelled the
+        # same descriptor as the exact block, absorbing
+        # garbage no producer writes.
+        raise ValueError('descriptor must be an exact 24-byte block')
     if not callable(write_target):
         raise ValueError('write_target must be callable')
     out,table=struct.unpack_from('<QQ',descriptor,0)
