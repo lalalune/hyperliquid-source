@@ -668,6 +668,8 @@ def cleanable_drain(mem, addr, fns, trace):
     if fn == 0:
         trace["cleanable_drain_noop"] += 1
         return
+    _fn(fns, fn)
+    _check_chain(mem, mem.read_qword(addr + 0x18), fns)
     # Capture the head arguments before the call: the trace must
     # record the call that was made, not whatever the callee
     # left in the head fields afterwards.
