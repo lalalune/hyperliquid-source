@@ -46,6 +46,12 @@ impl<F: FnMut(&mut [u32; 64])> Sampler<F> {
         if width == 0 {
             return self.pair() as usize;
         }
+        if width == 1 {
+            // The sole value needs no entropy. The rejection limit below
+            // would discard half of all pairs, and a refill stream of
+            // high pairs would never produce the forced result.
+            return lo;
+        }
         let limit = (width << width.leading_zeros()) - 1;
         loop {
             let product = u128::from(self.pair()) * width as u128;
@@ -101,6 +107,15 @@ mod tests {
         assert_eq!(draw_with(&mut q, |r| s.sample(r)), Some([1; 4]));
         assert_eq!(draw_with(&mut q, |r| s.sample(r)), None);
         assert_eq!(s.cursor, 6);
+    }
+
+    #[test]
+    fn singleton_range_needs_no_entropy() {
+        // An all-ones pair has product low u64::MAX, above the width-one
+        // rejection limit 2^63 - 1, so it would be rejected forever.
+        let mut s = Sampler::new([u32::MAX; 64], 64, |_| panic!("unexpected refill"));
+        assert_eq!(s.sample(7..=7), 7);
+        assert_eq!(s.cursor, 64);
     }
 
     #[test]
