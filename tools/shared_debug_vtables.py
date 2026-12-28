@@ -70,6 +70,25 @@ import subprocess
 import sys
 from bisect import bisect_right
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -282,7 +301,7 @@ def relocations(data: bytes) -> dict:
         rela = secs[name]
         blob = data[rela["offset"]:rela["offset"] + rela["size"]]
         for off in range(0, len(blob), 24):
-            addr, info, addend = struct.unpack_from("<QQq", blob, off)
+            addr, info, addend = _unpack_from_strict("<QQq", blob, off)
             rtype = info & 0xFFFFFFFF
             counts["total"] += 1
             if rtype == 8:
@@ -395,7 +414,7 @@ def panic_args(data: bytes, rel: dict, text: dict, site: int,
     out: dict = {"message": None, "location": None}
     msg = None
     for m in re.finditer(rb"\x48\x8d\x3d....", win):
-        d = struct.unpack_from("<i", win, m.start() + 3)[0]
+        d = _unpack_from_strict("<i", win, m.start() + 3)[0]
         msg = wbase + m.start() + 7 + d
     length = None
     for m in re.finditer(rb"\xbe(....)", win):
@@ -407,7 +426,7 @@ def panic_args(data: bytes, rel: dict, text: dict, site: int,
             pass
     loc = None
     for m in re.finditer(rb"\x4c\x8d\x05....", win):
-        d = struct.unpack_from("<i", win, m.start() + 3)[0]
+        d = _unpack_from_strict("<i", win, m.start() + 3)[0]
         loc = wbase + m.start() + 7 + d
     if loc is not None:
         entry = rel["map"].get(loc)
