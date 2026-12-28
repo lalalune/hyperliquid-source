@@ -33,6 +33,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -240,10 +265,10 @@ def bind(data, fdes):
     census = {}
     for target in (LOOKUP, GROUP_ENTRY, GROUP_VEC, COLLECT):
         calls = direct_calls(data, target)
-        census[hex(target)] = {'direct_calls': len(calls),
-                               'caller_frames': sorted({hex(frame(v)) for v in calls})}
+        census[_hex_strict(target)] = {'direct_calls': len(calls),
+                               'caller_frames': sorted({_hex_strict(frame(v)) for v in calls})}
     for target in (LOOKUP, GROUP_ENTRY, GROUP_VEC, COLLECT):
-        if census[hex(target)]['caller_frames'] != [hex(SAMPLER)]:
+        if census[_hex_strict(target)]['caller_frames'] != [_hex_strict(SAMPLER)]:
             raise ValueError('callee census changed')
 
     return {
@@ -251,23 +276,23 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'sampler': hex(SAMPLER),
+        'sampler': _hex_strict(SAMPLER),
         'insert': {
             'tag': '%s stores the tag byte at rsp+0xe0' % hex(0x5b2a1fd),
-            'lookup': '%s call %s (rdi out, rsi = state, edx = tag)' % (hex(0x5b2a21a), hex(LOOKUP)),
+            'lookup': '%s call %s (rdi out, rsi = state, edx = tag)' % (hex(0x5b2a21a), _hex_strict(LOOKUP)),
             'host': '%s call %s (rdi = lookup result, rsi = &tag, rdx = &0); result -> rdi of the record'
-                    % (hex(0x5b2a232), hex(HOST)),
+                    % (hex(0x5b2a232), _hex_strict(HOST)),
             'record': '%s slot %s -> %s' % (hex(0x5b2a24c), hex(0x64e1010), hex(0x1547530)),
         },
         'lookup': {
-            'fn': hex(LOOKUP),
+            'fn': _hex_strict(LOOKUP),
             'key': 'tag byte at rsp+7 (%s)' % hex(0x4dc50d4),
             'mode_test': '%s cmp 0, [state]; jo (first word == 0x8000000000000000)' % hex(0x4dc50db),
             'search': '%s call %s' % (hex(0x4dc50f6), hex(0x57f4db0)),
             'free_size': '%s len * 0x268' % hex(0x4dc517c),
         },
         'item': {
-            'size': hex(ITEM),
+            'size': _hex_strict(ITEM),
             '+0x0': 'u8 key (%s movzx ebp, byte [rax])' % hex(0x5b2a3e2),
             '+0x8': 'payload pointer r12 (%s)' % hex(0x5b2a3c3),
             '+0x208': 'qword pushed with the key (%s)' % hex(0x5b2a403),
@@ -276,15 +301,15 @@ def bind(data, fdes):
         'walk': {
             'local_map': 'rsp+0x50 = {0, 8, 0, 0}; length at rsp+0x68',
             'entry': '%s call %s (rdi = rsp+0x98, rsi = local map, edx = item +0x248)'
-                     % (hex(0x5b2a3f3), hex(GROUP_ENTRY)),
-            'vec': '%s call %s -> {cap, ptr, len}' % (hex(0x5b2a3fb), hex(GROUP_VEC)),
+                     % (hex(0x5b2a3f3), _hex_strict(GROUP_ENTRY)),
+            'vec': '%s call %s -> {cap, ptr, len}' % (hex(0x5b2a3fb), _hex_strict(GROUP_VEC)),
             'push': '16-byte element: qword item +0x208 at +0, key byte at +8 (%s, %s)'
                     % (hex(0x5b2a36b), hex(0x5b2a36f)),
-            'grow': 'slot %s -> %s' % (hex(GROW_SLOT), hex(GROW)),
+            'grow': 'slot %s -> %s' % (_hex_strict(GROW_SLOT), _hex_strict(GROW)),
         },
         'after_walk': {
-            'len_ge_3': '%s call %s; 8-byte-element result freed at %s' % (hex(0x5b2a51a), hex(COLLECT), hex(0x5b2a534)),
-            'len_ge_2_and_minute_ge_6': '%s call %s; result freed at %s' % (hex(0x5b2a662), hex(COLLECT), hex(0x5b2a67c)),
+            'len_ge_3': '%s call %s; 8-byte-element result freed at %s' % (hex(0x5b2a51a), _hex_strict(COLLECT), hex(0x5b2a534)),
+            'len_ge_2_and_minute_ge_6': '%s call %s; result freed at %s' % (hex(0x5b2a662), _hex_strict(COLLECT), hex(0x5b2a67c)),
             'minute_of_day': 'floor(seconds of day / 60) from [rsp+0x130] (clock result at rsp+0x12c)',
             'minute_samples': {str(k): v for k, v in samples.items()},
         },
