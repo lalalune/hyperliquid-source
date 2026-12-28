@@ -368,6 +368,88 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] == 0x7D and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x89:
+        # AVX512F/VL VPEXPANDD, the masked
+        # EVEX.128 form, merging or zeroing
+        # (EVEX.128.66.0F38.W0 89 /r with
+        # writemask aaa=k1-k7, pp=66,
+        # m-mmmm=0F38; P0 low nibble 0010
+        # fixes the reserved bits and
+        # m-mmmm=0F38, P1 == 0x7D fixes W=0,
+        # the reserved EVEX.vvvv=1111, EVEX.U=1
+        # and pp=66, P2 bits 6:3 = 0001 fix
+        # L'L=00, EVEX.b=0 and EVEX.V'=1,
+        # aaa=1-7, z either): the destination
+        # is the ModRM reg field and the
+        # source the r/m field, an xmm
+        # register or mem128 (disp8 scaled
+        # by 4, the EVEX tuple scaling for
+        # this form); aaa and z pack into cc
+        # as aaa << 12 | z << 15. Registers
+        # above xmm15 (EVEX.R/R' or B/X
+        # extension) are rejected, as only
+        # xmm0-15 are modelled. The unmasked
+        # form (aaa=0), EVEX.256/512, W=1
+        # (vpexpandq) and opcode 88
+        # (vexpandps) execute natively as
+        # separate variants; EVEX.b (register
+        # or memory source), V'=0, a reserved
+        # EVEX.vvvv other than 1111, pp other
+        # than 66, EVEX.U=0, m-mmmm 00, 0F or
+        # 0F3A, L'L=11, z without a mask, the
+        # reserved EVEX P0 bit, and a legacy
+        # prefix or REX before the EVEX
+        # prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vpexpandd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpexpandd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpexpandd", ("x", dest), operand, 16,
+                      cc=aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -788,6 +870,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1452,6 +1535,43 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpexpandd":
+            # AVX512F/VL VPEXPANDD
+            # (EVEX.128.66.0F38.W0 89 /r, masked
+            # EVEX.128 dword expand, merging or
+            # zeroing): the contiguous source
+            # dwords (row.b, the r/m operand)
+            # are expanded in order into the
+            # destination lanes whose writemask
+            # bit is set, so the n-th set mask
+            # bit takes source dword n; a lane
+            # whose mask bit is clear keeps the
+            # old destination lane under merging
+            # or is zeroed under z. row.cc packs
+            # the writemask register aaa (bits
+            # 14:12) and z (bit 15). Mask bits
+            # above lane 3 are ignored.
+            # Writemask, source and the old
+            # destination are read before the
+            # destination write, so it may alias
+            # the source. Native-verified.
+            src = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            taken = 0
+            for lane in range(4):
+                if (writemask >> lane) & 1:
+                    lane_bits = ((src >> (32 * taken))
+                                 & 0xFFFFFFFF)
+                    taken += 1
+                elif row.cc >> 15:
+                    lane_bits = 0
+                else:
+                    lane_bits = ((old >> (32 * lane))
+                                 & 0xFFFFFFFF)
+                result |= lane_bits << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
