@@ -5,6 +5,17 @@ The deliberately restricted x86 decoder supports only the observed leaf and
 its caller, plus named semantic counterfacts. Unsupported encodings fail closed.
 No captured instruction is executed. No native disassembler is required.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -391,7 +402,7 @@ def collect_static(data):
     owner_frame = frame_record(data, secs, fdes, cies, OWNER, OWNER_END)
     owner_body = read_va(data, secs, OWNER, OWNER_END - OWNER)
     owner_rows = decode(owner_body, OWNER)
-    boundaries = {r['va']: r for r in owner_rows}
+    boundaries = strict_dict_comp(((r['va']), (r)) for r in (owner_rows))
     for r in owner_rows:
         if r['op'] in ('je', 'jne', 'jb', 'jae', 'jmp'):
             demand(r['target'] in boundaries, 'caller branch does not target an instruction boundary')
