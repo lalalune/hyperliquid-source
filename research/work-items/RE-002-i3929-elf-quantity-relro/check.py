@@ -114,7 +114,7 @@ def unwind(e, p):
 
 assert sha256(prior.read_bytes()).hexdigest() == "d324f8316627c216b19cc134259c38aeffb06dacb0c2366b0e68f10ad3af3c92"
 sites, uses = {}, defaultdict(list)
-for line in prior.read_text().splitlines():
+for line in prior.read_text(encoding="utf-8").splitlines():
     v = line.split()
     if v[0] == "table":
         sites[int(v[1], 16)] = (v[2], int(v[4], 16))
@@ -263,10 +263,10 @@ def register(write):
         for name, data in files.items():
             (here/name).write_bytes(data)
             reg["evidence_sha256"][rel+"/"+name] = sha256(data).hexdigest()
-        (root/path).write_text(json.dumps(shard, indent=1)+"\n")
+        (root/path).write_text(json.dumps(shard, indent=1)+"\n", encoding="utf-8")
         if path not in reg["shards"]:
             reg["shards"].append(path)
-        index.write_text(json.dumps(reg, indent=2)+"\n")
+        index.write_text(json.dumps(reg, indent=2)+"\n", encoding="utf-8")
     for name, data in files.items():
         assert (here/name).read_bytes() == data
         assert reg["evidence_sha256"][rel+"/"+name] == sha256(data).hexdigest()
