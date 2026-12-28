@@ -389,7 +389,7 @@ def validate_db_options_reference(db_options):
             "If memory mapped writes (allow_mmap_writes) are enabled "
             "then direct I/O writes "
             "(use_direct_io_for_flush_and_compaction) must be disabled. ")
-    if db_options["keep_log_file_num"] == 0:
+    if type(db_options["keep_log_file_num"]) is not int or db_options["keep_log_file_num"] <= 0:
         return Status.error(
             "kInvalidArgument", "keep_log_file_num must be greater than 0")
     if db_options["unordered_write"] and \
@@ -413,7 +413,7 @@ def validate_db_options_reference(db_options):
             "atomic_flush is currently incompatible with "
             "best-efforts recovery")
     if db_options["use_direct_io_for_flush_and_compaction"] and \
-            db_options["writable_file_max_buffer_size"] == 0:
+            (type(db_options["writable_file_max_buffer_size"]) is not int or db_options["writable_file_max_buffer_size"] <= 0):
         return Status.error(
             "kInvalidArgument",
             "writes in direct IO require writable_file_max_buffer_size > 0")
