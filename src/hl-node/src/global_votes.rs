@@ -3,7 +3,8 @@
 //! same for the IP of a node, `l`, the markets of the main DEX at their open
 //! interest cap (`0x28cf7b7`), the bridge choices `ccc`, `fff`, `BB(L)` and
 //! `BB(o)`, the USDC choices `BB(b)`, `BB(i)` and `BB(l)`, `EE` for failed ERC-20
-//! transfers, `ii` for the contract request switch, and `XX` (`0x28cdc9c`) for the trackers `d` and `v`.
+//! transfers, `ee` for EVM enablement, `ii` for the contract request switch,
+//! and `XX` (`0x28cdc9c`) for the trackers `d` and `v`.
 //! Every other choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
@@ -51,6 +52,7 @@ pub(crate) enum Choice {
     IgnoreStop(bool),
     /// BB(l) sets the token zero contract or unsets its initial balance.
     SetUsdcContract(Address),
+    SetEvmEnabled(bool),
     SetL1TransfersEnabled(bool),
     /// BB(b) clears the record surplus of token zero.
     ResetUsdcSurplus,
@@ -90,6 +92,7 @@ impl Choice {
                 }
                 Self::SubtractHeld(rows)
             }
+            GlobalVote::ee(enabled) => Self::SetEvmEnabled(enabled),
             GlobalVote::ii(enabled) => Self::SetL1TransfersEnabled(enabled),
             GlobalVote::EE(discard) => Self::ResolveTransfer(discard),
             GlobalVote::l(assets) => Self::MarketsAtCap(assets.into_iter().collect()),
@@ -114,6 +117,7 @@ impl Choice {
             Self::SetUsdcContract(a) => GlobalVote::BB(UpperBb::LowerL(BbAddress { a: *a })),
             Self::ResetUsdcSurplus => GlobalVote::BB(UpperBb::B),
             Self::SubtractHeld(rows) => GlobalVote::BB(UpperBb::I(rows.clone())),
+            Self::SetEvmEnabled(enabled) => GlobalVote::ee(*enabled),
             Self::SetL1TransfersEnabled(enabled) => GlobalVote::ii(*enabled),
             Self::ResolveTransfer(discard) => GlobalVote::EE(*discard),
             Self::MarketsAtCap(assets) => GlobalVote::l(assets.iter().copied().collect()),
@@ -249,6 +253,14 @@ impl Freeze {
             }
             Choice::SetUsdcContract(a) => return Ok(Some(Selected::SetUsdcContract(a))),
             Choice::SetL1TransfersEnabled(enabled) => return Ok(Some(Selected::SetL1TransfersEnabled(enabled))),
+            // 0x28ce436 writes Exchange +0x42ad. Store even a
+            // first vote for false so the disabled state survives reload.
+            Choice::SetEvmEnabled(enabled) => {
+                let state = transfers.get_or_insert_with(L1ToEvm::default);
+                self.attach_transfers(state);
+                state.enabled = enabled;
+                Ok(())
+            }
             Choice::ResetUsdcSurplus => {
                 if let Some(state) = transfers {
                     state.highest_rest = evm::u256::U256::ZERO;

@@ -1044,6 +1044,9 @@ pub(crate) fn client_to_node_block(
 }
 
 #[cfg(test)]
+mod bundle_errors;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use node115_client_block_success::QuorumVote;

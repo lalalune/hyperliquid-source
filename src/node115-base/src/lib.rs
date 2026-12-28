@@ -42,6 +42,7 @@ pub mod liner;
 pub mod liner_date;
 pub mod listing;
 pub mod lock_id;
+pub mod log_config;
 pub mod log_path;
 pub mod log_settings;
 pub mod occurrences;

@@ -5,7 +5,7 @@
 use node115_base::{daily_liner::DailyLiner, time::NaiveDateTime};
 use node115_nested_certificate_decision::{
     keccak::keccak256,
-    recover::{Secp256k1, recover_address},
+    recover::{RecoverError, Secp256k1, recover_address},
 };
 use serde::{Deserialize, Serialize};
 
@@ -22,6 +22,39 @@ pub struct MempoolTx<'a> {
 
 pub struct MempoolLog(DailyLiner);
 
+/// The first failure of 0x36abb10 or its record reader 0x38d8420.
+/// The body decoder owns the detail of a refusal after selector dispatch.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BundleDecodeError<E> {
+    TooShort,
+    Recovery(RecoverError),
+    Framing,
+    Header,
+    LengthMismatch,
+    VaultFlag(u8),
+    FrontendFlag(u8),
+    ExpiryFlag(u8),
+    Selector(u8),
+    Body(E),
+}
+
+impl<E> BundleDecodeError<E> {
+    pub fn tag(&self, body_tag: impl FnOnce(&E) -> u16) -> u16 {
+        match self {
+            Self::TooShort => 0x8a,
+            Self::Recovery(_) => 0x7e,
+            Self::Framing => 0x8b,
+            Self::Header => 0xc0,
+            Self::LengthMismatch => 0x8c,
+            Self::VaultFlag(_) => 0x8d,
+            Self::FrontendFlag(_) => 0x8e,
+            Self::ExpiryFlag(_) => 0x8f,
+            Self::Selector(_) => 0xb2,
+            Self::Body(err) => body_tag(err),
+        }
+    }
+}
+
 fn take<'a, const N: usize>(bytes: &mut &'a [u8]) -> Option<&'a [u8; N]> {
     let (part, rest) = bytes.split_first_chunk()?;
     *bytes = rest;
@@ -30,38 +63,39 @@ fn take<'a, const N: usize>(bytes: &mut &'a [u8]) -> Option<&'a [u8; N]> {
 
 // 0x38d8420 consumes exactly one bounded span. The three action body
 // decoders are separate calls from 0x38d96c0.
-fn signed<'a, A>(
+fn signed<'a, A, E>(
     mut bytes: &'a [u8],
-    decode: &mut impl FnMut(u8, &'a [u8]) -> Option<A>,
-) -> Option<SignedAction<A>> {
+    decode: &mut impl FnMut(u8, &'a [u8]) -> Result<A, E>,
+) -> Result<SignedAction<A>, BundleDecodeError<E>> {
+    use BundleDecodeError::*;
     if bytes.len() < 76 {
-        return None;
+        return Err(TooShort);
     }
-    let r = Integer::from_be(take(&mut bytes)?);
-    let s = Integer::from_be(take(&mut bytes)?);
-    let v = take::<1>(&mut bytes)?[0];
-    let nonce = u64::from_be_bytes(*take(&mut bytes)?);
-    let vault_address = match take::<1>(&mut bytes)?[0] {
+    let r = Integer::from_be(take(&mut bytes).ok_or(Framing)?);
+    let s = Integer::from_be(take(&mut bytes).ok_or(Framing)?);
+    let v = take::<1>(&mut bytes).ok_or(Framing)?[0];
+    let nonce = u64::from_be_bytes(*take(&mut bytes).ok_or(Framing)?);
+    let vault_address = match take::<1>(&mut bytes).ok_or(Framing)?[0] {
         0 => None,
-        1 => Some(Fixed(*take::<20>(&mut bytes)?)),
-        _ => return None,
+        1 => Some(Fixed(*take::<20>(&mut bytes).ok_or(Framing)?)),
+        bad => return Err(VaultFlag(bad)),
     };
-    let is_frontend = match take::<1>(&mut bytes)?[0] {
+    let is_frontend = match take::<1>(&mut bytes).ok_or(Framing)?[0] {
         0 => false,
         1 => true,
-        _ => return None,
+        bad => return Err(FrontendFlag(bad)),
     };
-    let expires_after = match take::<1>(&mut bytes)?[0] {
+    let expires_after = match take::<1>(&mut bytes).ok_or(Framing)?[0] {
         0 => None,
-        1 => Some(u64::from_be_bytes(*take(&mut bytes)?)),
-        _ => return None,
+        1 => Some(u64::from_be_bytes(*take(&mut bytes).ok_or(Framing)?)),
+        bad => return Err(ExpiryFlag(bad)),
     };
-    let (&kind, body) = bytes.split_first()?;
+    let (&kind, body) = bytes.split_first().ok_or(Framing)?;
     if kind > 2 {
-        return None;
+        return Err(Selector(kind));
     }
-    let action = decode(kind, body)?;
-    Some(SignedAction {
+    let action = decode(kind, body).map_err(Body)?;
+    Ok(SignedAction {
         signature: Signature { r, s, v },
         vault_address,
         action,
@@ -92,37 +126,53 @@ impl<A> SignedActionBundle<A> {
         curve: &impl Secp256k1,
         mut decode: impl FnMut(u8, &'a [u8]) -> Option<A>,
     ) -> Option<Self> {
+        Self::try_decode(bytes, curve, |kind, body| decode(kind, body).ok_or(())).ok()
+    }
+
+    /// Preserve the refusal and any bad flag byte for callers that inspect
+    /// the wire. The replay and logging paths drop the entire failed bundle.
+    pub fn try_decode<'a, E>(
+        bytes: &'a [u8],
+        curve: &impl Secp256k1,
+        mut decode: impl FnMut(u8, &'a [u8]) -> Result<A, E>,
+    ) -> Result<Self, BundleDecodeError<E>> {
+        use BundleDecodeError::*;
         if bytes.len() < 135 {
-            return None;
+            return Err(TooShort);
         }
-        let (signed_bytes, suffix) = bytes.split_last_chunk::<65>()?;
+        let (signed_bytes, suffix) = bytes.split_last_chunk::<65>().ok_or(Framing)?;
         let mut signature = *suffix;
         signature[..32].reverse();
         signature[32..64].reverse();
-        let broadcaster = recover_address(curve, &signature, &keccak256(signed_bytes)).ok()?;
+        let broadcaster =
+            recover_address(curve, &signature, &keccak256(signed_bytes)).map_err(Recovery)?;
 
-        let (mut bytes, nonce) = signed_bytes.split_last_chunk::<8>()?;
-        let header_len = u32::from_be_bytes(*take(&mut bytes)?) as usize;
-        let (header, mut payload) = bytes.split_at_checked(header_len)?;
+        let (mut bytes, nonce) = signed_bytes.split_last_chunk::<8>().ok_or(Framing)?;
+        let header_len = u32::from_be_bytes(*take(&mut bytes).ok_or(Framing)?) as usize;
+        let (header, mut payload) = bytes.split_at_checked(header_len).ok_or(Framing)?;
         // 0x32679a0 consumes one value. Any remaining header bytes are
         // skipped with the declared header, independently of the payload.
         let mut decoder = rmp_serde::Deserializer::from_read_ref(header);
         decoder.set_max_depth(32);
-        let lengths = Vec::<usize>::deserialize(&mut decoder).ok()?;
+        let lengths = Vec::<usize>::deserialize(&mut decoder).map_err(|_| Header)?;
         let total = lengths
             .iter()
             .copied()
-            .try_fold(0usize, usize::checked_add)?;
-        if total > 50_000_000 || total != payload.len() {
-            return None;
+            .try_fold(0usize, usize::checked_add)
+            .ok_or(Framing)?;
+        if total > 50_000_000 {
+            return Err(Framing);
+        }
+        if total != payload.len() {
+            return Err(LengthMismatch);
         }
         let mut signed_actions = Vec::new();
         for size in lengths {
-            let (span, rest) = payload.split_at_checked(size)?;
+            let (span, rest) = payload.split_at_checked(size).ok_or(Framing)?;
             signed_actions.push(signed(span, &mut decode)?);
             payload = rest;
         }
-        Some(Self {
+        Ok(Self {
             signed_actions,
             broadcaster: Fixed(broadcaster),
             broadcaster_nonce: u64::from_be_bytes(*nonce),

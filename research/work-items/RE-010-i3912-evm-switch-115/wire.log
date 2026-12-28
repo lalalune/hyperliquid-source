@@ -1,0 +1,395 @@
+running 1 test
+test user::named::tests::named_action_parse_rejects_noncanonical_multisig_outer_encoding ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_emulation_115.rs (src/action-wire/target/debug/deps/behavior_emulation_115-43410b60c4ca4d23)
+
+running 1 test
+test replays_all_772_emulated_node115_action_wire_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/borrowed_delayed.rs (src/action-wire/target/debug/deps/borrowed_delayed-46260586b44a7547)
+
+running 1 test
+test borrowed_calls_and_prefixes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/broadcaster_errors.rs (src/action-wire/target/debug/deps/broadcaster_errors-7a14b8271b2b4249)
+
+running 1 test
+test nested_first_error_reaches_delayed_caller ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/broadcaster_growth.rs (src/action-wire/target/debug/deps/broadcaster_growth-73bc41bd9981e211)
+
+running 1 test
+test borrowed_growth_failure_keeps_only_completed_chunks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/delay.rs (src/action-wire/target/debug/deps/delay-9884d4c012bf1b87)
+
+running 6 tests
+test caller_floors_success_only_then_scales_both_paths ... ok
+test timing_rejects_wrong_payloads_and_preserves_inner_errors ... ok
+test all_delay_tables_match_their_linked_destinations ... ok
+test order_stride_and_iterator_advance ... ok
+test only_the_batch_modify_arm_has_the_ten_thousand_limit ... ok
+test delay_seconds_from_native_dispatch_and_priority_helpers ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/delay_weight_multisig_emulation_115.rs (src/action-wire/target/debug/deps/delay_weight_multisig_emulation_115-3c6779101d6f69f0)
+
+running 1 test
+test replays_all_delay_weight_multisig_emulation_115_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/delayed_governance.rs (src/action-wire/target/debug/deps/delayed_governance-837f06bbf5a16902)
+
+running 1 test
+test native_governance_inside_delayed_writer ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/delayed_wire.rs (src/action-wire/target/debug/deps/delayed_wire-552fe24b7f989bb4)
+
+running 2 tests
+test malformed_action_id_and_broadcaster_are_rejected ... ok
+test both_writers_match_record_and_nested_action ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/deployment_wire.rs (src/action-wire/target/debug/deps/deployment_wire-5af8355914245067)
+
+running 4 tests
+test invalid_perp_modes_permissions_and_nested_count_fail ... ok
+test rejects_wrong_hints_roles_permissions_and_container_keys ... ok
+test perp_deploy_matches_all_selectors_and_star_operations ... ok
+test outcome_operations_match_deploy_and_vote_signing_paths ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/digest_vectors.rs (src/action-wire/target/debug/deps/digest_vectors-31a151e68f6efece)
+
+running 1 test
+test replay_all_retained_wrapper_digests ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/domain.rs (src/action-wire/target/debug/deps/domain-fed786e2d60e30c8)
+
+running 1 test
+test domain_presence_and_separator_match_node115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/error_scalar_display.rs (src/action-wire/target/debug/deps/error_scalar_display-49672dea2793275c)
+
+running 1 test
+test borrowed_values_match_record_slots_at_exact_width ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/errors.rs (src/action-wire/target/debug/deps/errors-51fc65e9820c8529)
+
+running 8 tests
+test ethereum_invalid_nested_data_is_bounded ... ok
+test indirect_fields_and_invalid_nested_discriminants_are_bounded ... ok
+test scalar_and_unresolved_records ... ok
+test typed_display_argument_sources_follow_the_native_writer ... ok
+test ethereum_reverts_use_bounded_abi_words_and_utf8_fallback ... ok
+test ethereum_message_selectors_match_the_native_writer ... ok
+test all_arms_and_template_bytes ... ok
+test default_display_through_both_writer_callbacks ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_votes.rs (src/action-wire/target/debug/deps/global_votes-b9ceabe79ba22afa)
+
+running 6 tests
+test tt_nil_preserves_field_count_and_does_not_accept_integer_flags ... ok
+test optional_votes_reject_integer_flags_and_nil_for_required_p ... ok
+test invalid_vote_payloads_and_mixed_modes_fail ... ok
+test tt_optional_fields_match_both_node_writers ... ok
+test optional_h_hh_qq_fields_match_node_writers ... ok
+test global_votes_match_both_modes_and_signing_paths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running tests/gov_propose.rs (src/action-wire/target/debug/deps/gov_propose-fe441aae129682b8)
+
+running 1 test
+test proposal_matches_node_115_field_order_and_width_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gov_vote.rs (src/action-wire/target/debug/deps/gov_vote-a9ca07ef637a21d9)
+
+running 2 tests
+test multisig_admission_and_error_writes ... ok
+test exact_reply_test_and_signer_offsets ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/governance.rs (src/action-wire/target/debug/deps/governance-1e4ee592d3773b0f)
+
+running 3 tests
+test vote_inner_failures ... ok
+test proposal_inner_failures ... ok
+test parent_dispatch_to_scalar_writers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/inline_delayed.rs (src/action-wire/target/debug/deps/inline_delayed-e5454aad6619a729)
+
+running 1 test
+test inline_delayed_first_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/action-wire/target/debug/deps/integration-ddaabcf41d52a31a)
+
+running 8 tests
+test all_92_action_variants_and_vote_global_niche_rule_match_crosswalk ... ok
+test error_display_template_decoder_handles_short_long_and_arg_opcodes ... ok
+test micro_crate_codecs_compose_cleanly ... ok
+test user_outcome_rejects_vault_keys_after_feature_checks ... ok
+test vault_transfer_withdraw3_fold_and_delayer_match_node115 ... ok
+test rmp_signable_connection_id_matches_node115_layout_rules ... ok
+test action_serializer_names_and_unit_handoffs ... ok
+test eip712_domain_and_usd_send_digest_are_deterministic_and_sensitive ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/l1_bodies.rs (src/action-wire/target/debug/deps/l1_bodies-0f7d1a779aca0dff)
+
+running 4 tests
+test an_absent_vault_flag_is_nil ... ok
+test optional_omission_nil_and_signed_boundaries_are_distinct ... ok
+test every_changed_native_field_changes_the_typed_record ... ok
+test l1_scalar_fields_maps_arrays_and_both_recovery_routes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/multi_sig.rs (src/action-wire/target/debug/deps/multi_sig-7843728da1862c1f)
+
+running 3 tests
+test named_envelope_is_the_native_tagged_map ... ok
+test outer_then_payload_and_late_failures ... ok
+test precheck_matches_both_caller_copies ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/multisig_encoders.rs (src/action-wire/target/debug/deps/multisig_encoders-4d563804c81c11f0)
+
+running 1 test
+test wrapper_and_signing_field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/multisig_wire.rs (src/action-wire/target/debug/deps/multisig_wire-a853b62727e5f0c3)
+
+running 3 tests
+test multisig_counts_modes_and_child_representation ... ok
+test paired_agent_and_outer_connection_ids ... ok
+test multisig_all_children_payload_and_outer_calls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/order_signing.rs (src/action-wire/target/debug/deps/order_signing-4212bac8fd067d1a)
+
+running 12 tests
+test order_aliases_asset_stays_in_nested_order ... ok
+test limit_px_is_only_the_price_key ... ok
+test nested_order_tail_aliases_are_exact_and_local ... ok
+test order_aliases_require_exact_keys_and_values ... ok
+test order_aliases_is_buy ... ok
+test orders_require_exact_decimal_fields_enums_and_collection_sizes ... ok
+test order_aliases_asset ... ok
+test order_aliases_together ... ok
+test nested_limit_px_in_modify_batch_and_placement ... ok
+test order_aliases_sz ... ok
+test nested_order_tail_aliases ... ok
+test order_variants_match_serializers_and_both_recovery_callers ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/outcome_constants_115.rs (src/action-wire/target/debug/deps/outcome_constants_115-4747e57c581226a4)
+
+running 1 test
+test uu_preserves_all_three_den_encodings ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/outcome_fields.rs (src/action-wire/target/debug/deps/outcome_fields-7602f33e855dd150)
+
+running 1 test
+test three_native_handlers_agree_on_amount_and_key_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payload_recovery.rs (src/action-wire/target/debug/deps/payload_recovery-f8e50c1b73ad6daf)
+
+running 3 tests
+test present_even_if_zero ... ok
+test absent_forwards_context_and_result ... ok
+test payload_routes_follow_the_multisig_column ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_tx_growth.rs (src/action-wire/target/debug/deps/raw_tx_growth-77d852dfbb644b79)
+
+running 1 test
+test raw_tx_preserves_prefix_across_length_transitions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/replay.rs (src/action-wire/target/debug/deps/replay-93cacba2689a0ab0)
+
+running 3 tests
+test ordinary_actions_charge_their_weight_before_dispatch ... ok
+test all_weight_arms_and_overflow_paths ... ok
+test expiry_follows_nonce_admission_in_both_callers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_admission_emulation_115.rs (src/action-wire/target/debug/deps/replay_admission_emulation_115-c7f229f0a09cee19)
+
+running 1 test
+test replays_all_replay_admission_emulation_115_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signature_writers.rs (src/action-wire/target/debug/deps/signature_writers-7768aedeee51b54f)
+
+running 1 test
+test every_recovery_byte_in_array_and_named_signature_fields ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/signed_body_forms_115.rs (src/action-wire/target/debug/deps/signed_body_forms_115-cac991afae8cce5b)
+
+running 2 tests
+test compact_orders_round_trip ... ok
+test bodies_match_the_target ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/signed_body_order_115.rs (src/action-wire/target/debug/deps/signed_body_order_115-3210cdc6c0668922)
+
+running 1 test
+test unsorted_bodies_match_the_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/signed_envelopes.rs (src/action-wire/target/debug/deps/signed_envelopes-40e87c744e37bf6c)
+
+running 5 tests
+test evm_human_form_cannot_enter_named_recovery_even_in_a_multisig ... ok
+test malformed_envelopes_reject_ambiguous_and_noncanonical_fields ... ok
+test arrays_preserve_order_and_recovery_continues_after_errors ... ok
+test both_serializers_cover_every_index_and_the_recovery_loop ... ok
+test evm_raw_transaction_signs_a_binary_map_for_every_wire_representation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/signing.rs (src/action-wire/target/debug/deps/signing-cdf6b3027a1e8325)
+
+running 14 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test typed_readers_check_scratch_capacity_digits_and_minimal_widths ... ok
+test bounded_named_actions_reject_corrupt_fields_and_pass_context_guards ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test send_multi_sig_and_agent_domains ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test evm_data_length_boundaries ... ok
+test vote_global_primary_and_nested_selectors_match_signing_bodies ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+test replay_full_width_chain_ids_from_wire_to_recovery ... ok
+test named_maps_cover_all_recovery_routes ... ok
+test typed_readers_cover_both_containers_and_data_encodings ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/spot_deploy.rs (src/action-wire/target/debug/deps/spot_deploy-5da7e42e9046afaa)
+
+running 2 tests
+test rejects_out_of_range_decimals_and_noncanonical_fields ... ok
+test spot_deploy_records_match_both_signing_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/trailing_stop_pretty_115.rs (src/action-wire/target/debug/deps/trailing_stop_pretty_115-779876f58a41645b)
+
+running 3 tests
+test depth_failure_preserves_the_observed_prefix ... ok
+test unrelated_order_does_not_start_a_record ... ok
+test replay_dispatch_on_both_messagepack_forms ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/validator_l1_vote_json_115.rs (src/action-wire/target/debug/deps/validator_l1_vote_json_115-48308b882c94ea98)
+
+running 2 tests
+test validator_l1_vote_json_vectors_reject_other_forms ... ok
+test validator_l1_vote_matches_115_serde_json_serializers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/validator_l1_vote_rmp_115.rs (src/action-wire/target/debug/deps/validator_l1_vote_rmp_115-bf614edbe2e8f9b4)
+
+running 2 tests
+test validator_l1_vote_rmp_vectors_reject_corruption ... ok
+test validator_l1_vote_matches_115_rmp_serde_serializers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/validator_wire.rs (src/action-wire/target/debug/deps/validator_wire-eee77944bcba194f)
+
+running 5 tests
+test profiles_registration_arrays_and_compact_child_tags_are_checked ... ok
+test tagged_requests_ip_and_price_tuples_are_strict ... ok
+test merge_amount_distinguishes_nil_empty_and_present_in_both_signing_paths ... ok
+test liquidation_profile_and_price_updates_match_both_signing_paths ... ok
+test nested_validator_and_bridge_records_match_both_signing_paths ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/vote_body_115.rs (src/action-wire/target/debug/deps/vote_body_115-2b29de8ac2fccdc6)
+
+running 1 test
+test vote_reader_and_both_writers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vote_integers_115.rs (src/action-wire/target/debug/deps/vote_integers_115-70286ac5da5e7845)
+
+running 2 tests
+test individual_integer_fields ... ok
+test both_modes_of_all_vote_writer_records ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/written_bodies_115.rs (src/action-wire/target/debug/deps/written_bodies_115-bb103247aceb05e6)
+
+running 4 tests
+test evm_user_modify_matches_both_native_writers ... ok
+test validator_and_signer_variant_keys_follow_the_native_reader ... ok
+test spot_variants_and_profile_fields_match_both_native_writers ... ok
+test written_bodies_match_the_target ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests action_wire
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

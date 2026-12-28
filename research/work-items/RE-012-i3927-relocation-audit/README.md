@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main f8074b42a8 plus
-[both NV history merges](../RE-012-i3927-history-merge-placement/README.md).
+Static analysis only. The snapshot uses main e25807286b plus
+[the request builder](../RE-012-i3927-request-builder/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -69,19 +69,23 @@ cases but its table at 0x938ee8 already has a window. It adds no bytes here.
 
 [verify.py](verify.py) compares first-party runtime bodies using the
 [serialization audit](../RE-005-node115-serialization-relocation-audit/README.md)
-ELF and unwind reader. All 867 same-size bodies agree after placement
-(691,282 bytes). Of 17,144 fields, 15,938 have a type and 1,206 have only
-an offset. All 4,188 recorded addresses agree. The 124 tracked global symbols
+ELF and unwind reader. All 868 same-size bodies agree after placement
+(691,918 bytes). Of 17,156 fields, 15,950 have a type and 1,206 have only
+an offset. All 4,200 recorded addresses agree. The 124 tracked global symbols
 each resolve consistently. Placed operands may use #115 addresses. The audit
 does not establish independent linking, private symbol identity or unwind
 equivalence.
 
-| Destinations from these 867 bodies | Distinct | Registered | Uncovered |
+| Destinations from these 868 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
-| Functions including GOT references | 2,051 | 2,044 | 7 |
+| Functions including GOT references | 2,054 | 2,048 | 6 |
 | .data.rel.ro | 516 | 513 | 3 |
 | .rodata | 965 | 965 | 0 |
 | .data | 17 | 17 | 0 |
+
+The [request builder](request-builder.log) closes the reference through
+slot 0x64e6c60. It adds four PLT32 and eight GOTPCREL fields. The three
+newly reached functions already have windows.
 
 The [history merges](history-merges.log) add 23 PLT32, 12 PC32 and
 ten GOTPCREL fields. The two merge addresses now have windows.
@@ -115,7 +119,7 @@ Its complete placement closes the function reference at 0x2c85400.
 The [outcome lock comparison](outcome-lock.log) adds 29 typed fields.
 Both callers are outside the 855 bodies, so the function gap count here
 is unchanged. NV admission accounts for 17 fields and two reads of the new limit
-diagnostic at 0x93ba20. The seven function gaps span 55,972 bytes. The [direct-call inventory](../RE-012-node115-node-runtime-call-target-closure/)
+diagnostic at 0x93ba20. The six function gaps span 55,336 bytes. The [direct-call inventory](../RE-012-node115-node-runtime-call-target-closure/)
 uses a different population. A registered address alone cannot prove the
 identity of a callee or a whole data object. The [30 tables](../../data-windows/fp-node-runtime-switch-tables.json)
 reduced uncovered addresses from 97 to 67. The [next comparison](../RE-012-i3927-runtime-read-only/offline.log)

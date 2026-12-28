@@ -1,0 +1,12 @@
+RE-012 #3927 request builder. Linux x86-64, node #115, static only. Base e25807286bc26e6847d7f6c81083dbe183493424
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-i3927-relocation-audit/verify.py --snapshot --list
+counts: bytes 691918, different bytes in fields 0, filled rows 2708, rebuild equal to the target 868, recorded addresses 4200, rows 17156, rows without a type 1206, windows 868, windows without a finding 868
+types: 2 4888, 22 18, 23 8, 4 5743, 41 442, 42 3, 9 4848, None 1206
+reached: .bss 14, .data 318, .data.rel.ro 1758, .plt 691, .rodata 2466, .text 11512, import 371, thread-local 26
+global symbols: 124, at two addresses: none
+functions reached: 2054, without a window at the snapshot: 6 (55336 B)
+data reached: .data with a data window 17, .data.rel.ro with a data window 516, .data.rel.ro without a data window 3, .rodata with a data window 965
+rebuilt with another size: 1
+windows with a finding: 0
+PASS, 8 of 8 changed inputs noticed

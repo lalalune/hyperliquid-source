@@ -112,7 +112,7 @@ pub use ips::{ComputedIps, FirewallDecision, PeerIpSource, PeerRules};
 mod refresh;
 pub use refresh::{PeerRefresh, PeerRefreshIo};
 pub(crate) use mempool::Fixed;
-pub use mempool::{MempoolLog, MempoolTx, SignedAction, SignedActionBundle};
+pub use mempool::{BundleDecodeError, MempoolLog, MempoolTx, SignedAction, SignedActionBundle};
 pub use nv::{ExecutionWait, NvExecution, NvStream, NvStreamError, NvStreamIo};
 pub use publication::{ExecutionCandidates, ExecutionProjection, ExecutionPublication, ExecutionValue};
 pub use reconnect::{NvDisconnect, NvForwardIo};
