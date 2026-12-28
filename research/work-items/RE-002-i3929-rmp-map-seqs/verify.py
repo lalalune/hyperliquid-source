@@ -204,10 +204,10 @@ def register(records):
             relocations=dict(path=REL + "/records.json", pointer=["records", i, "relocations"])))
     pins = {f"{REL}/{n}": digest((HERE / n).read_bytes()) for n in ("records.json", "bodies.bin")}
     shard = ROOT / SHARD
-    document = json.loads(shard.read_text())
+    document = json.loads(shard.read_text(encoding="utf-8"))
     keep = {row["id"] for row in rows}
     document["windows"] = [w for w in document["windows"] if not w["id"].startswith(PREFIX) or w["id"] in keep]
-    shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10))
+    shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10), encoding="utf-8")
     replaced, added = registry.upsert_windows(rows, shard=SHARD, evidence=pins)
     print("registered:", len(rows), "windows,", sum(w["end"] - w["start"] for w in rows), "bytes;",
           len(records) - len(rows), "records already registered by other packets")
@@ -226,7 +226,7 @@ def main():
         records, data = store(image, search(image, functions, others()), {n: len(b) for n, b, _ in functions})
         print("built", len(functions), "functions;", len(records), "target functions agree")
         if args.control:
-            old = json.loads((HERE / "records.json").read_text())["records"]
+            old = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
             new = {r["start"] for r in records}
             left = collections.Counter((r["end"] - r["start"]) for r in old if r["start"] in new)
             print("control", args.control, "reproduces", sum(left.values()), "of", len(old), "stored records")
@@ -234,13 +234,13 @@ def main():
         if args.write:
             (HERE / "bodies.bin").write_bytes(data)
             (HERE / "records.json").write_text(
-                json.dumps(dict(target_sha256=R.SHA, records=records), separators=(",", ":")) + chr(10))
+                json.dumps(dict(target_sha256=R.SHA, records=records), separators=(",", ":")) + chr(10), encoding="utf-8")
         else:
-            old = {r["start"] for r in json.loads((HERE / "records.json").read_text())["records"]}
+            old = {r["start"] for r in json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]}
             new = {r["start"] for r in records}
             print("stored records reproduced by this build:", len(old & new), "of", len(old))
             require(old <= new, "a stored record is not reproduced")
-    records, data = json.loads((HERE / "records.json").read_text())["records"], (HERE / "bodies.bin").read_bytes()
+    records, data = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"], (HERE / "bodies.bin").read_bytes()
     print("replay", json.dumps(replay(image, records, data), sort_keys=True))
     print("controls rejected", json.dumps(controls(image, records, data), sort_keys=True))
     if args.register:
