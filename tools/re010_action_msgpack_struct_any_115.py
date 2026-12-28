@@ -27,6 +27,17 @@ ext -> depth-checked ext visitor. This tool:
 5. proves instruction coverage up to a named residue (LSDA landing pads, ud2)
    and that wrong reconstructions and corrupted images are rejected.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -450,8 +461,8 @@ class Copy:
                     self.slots.append(slot)
         if len(self.callees) != len(ROLES):
             raise Fault(f'{label}: {len(self.callees)} direct callees')
-        self.role = dict(zip(self.callees, ROLES))
-        self.by_role = dict(zip(ROLES, self.callees))
+        self.role = strict_dict(zip(self.callees, ROLES))
+        self.by_role = strict_dict(zip(ROLES, self.callees))
         if img.plt_symbol(self.by_role['_Unwind_Resume']) != '_Unwind_Resume':
             raise Fault(f'{label}: last callee is not the _Unwind_Resume PLT stub')
         self.slot_targets = {}
