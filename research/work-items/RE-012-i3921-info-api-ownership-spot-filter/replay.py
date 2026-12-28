@@ -116,10 +116,10 @@ def main():
           'branches':[{'va':hex(i.address),'target':hex(i.operands[0].imm),'condition':i.mnemonic} for i in ins if i.group(capstone.CS_GRP_JUMP)],
           'mutation_vas':[hex(a) for a in mutations]}
  if '--record' in sys.argv:
-  (HERE/'raw.txt').write_text(raw);(HERE/'observations.json').write_text(json.dumps(records,indent=2)+'\n')
+  (HERE/'raw.txt').write_text(raw, encoding="utf-8");(HERE/'observations.json').write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
  else:
-  assert (HERE/'raw.txt').read_text()==raw
-  assert json.loads((HERE/'observations.json').read_text())==records
+  assert (HERE/'raw.txt').read_text(encoding="utf-8")==raw
+  assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==records
  print(f'Target: {SHA}; complete FDE {START:#x}..{END:#x}: {len(body)} bytes, {len(ins)} instructions',flush=True)
  print(f'{len(A)} source/layout anchors, all direct CFG edges, 2 caller xrefs, 2 call targets; 12 mutations rejected',flush=True)
  work=ROOT/'work/worker41-round5/spot-filter';work.mkdir(parents=True,exist_ok=True)
@@ -133,7 +133,7 @@ def main():
  subprocess.run(rust+['--edition=2024','--test',str(HERE/'model.rs'),'-o',str(test)],check=True)
  subprocess.run([str(test),'--test-threads=1'],check=True)
  # Mutate source semantics, freshly rebuild, and require the independent tests to fail.
- source=(HERE/'model.rs').read_text()
+ source=(HERE/'model.rs').read_text(encoding="utf-8")
  changes=[('f64::from_bits(r.0[13]) != 0.0','f64::from_bits(r.0[13]) > 0.0'),
  ('(r.0[8] & 1) != 0','r.0[8] != 0'),('if row.0[0] == 2','if row.0[0] == 3'),
  ('let capacity = row.0[10]','let capacity = row.0[9]'),
@@ -142,7 +142,7 @@ def main():
  ('index + 1 } else { 0','index + 1 } else { self.entries.len()')]
  for n,(old,new) in enumerate(changes):
   assert source.count(old)==1
-  mutant=work/f'mutant{n}.rs';mutant.write_text(source.replace(old,new))
+  mutant=work/f'mutant{n}.rs';mutant.write_text(source.replace(old,new), encoding="utf-8")
   exe=work/f'mutant{n}'
   subprocess.run(rust+['--edition=2024','--test',str(mutant),'-o',str(exe)],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
   result=subprocess.run([str(exe),'--test-threads=1'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=15)
