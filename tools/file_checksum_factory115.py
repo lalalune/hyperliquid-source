@@ -128,6 +128,12 @@ for pos in range(18):
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
     _require_fields('DIGEST', 'hashlib')
+    # Exact bytes only, as _exact_name below requires for the
+    # requested name: a bytearray/memoryview/bytes-subclass
+    # binary otherwise authenticates as the pinned node, and
+    # a str/list crashes raw in hashlib instead of refusing.
+    if type(data) is not bytes:
+        raise ValueError('binary data must be exact bytes')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
@@ -288,6 +294,10 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     of the expected name at a random position.
     """
     _require_fields('EXPECTED_NAME', 'STRUCTURED_NAMES', 'random')
+    if type(count) is not int or count < 0:
+        raise ValueError('count must be an exact non-negative integer')
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact integer')
     rng = random.Random(seed)
     cases = list(STRUCTURED_NAMES)
     while len(cases) < count:
@@ -315,6 +325,8 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
     _require_fields('OBJECT_SIZE', 'VTABLE_ADDRESS_POINT', 'create', 'init_object', 'name_matches_reference')
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be an exact list/tuple')
     rows = []
     for name in cases:
         out = create(name)
@@ -335,8 +347,15 @@ def run_cases(cases):
 
 def case_aggregate(rows):
     _require_fields('hashlib', 'struct')
+    if type(rows) not in (list, tuple):
+        raise ValueError('rows must be an exact list/tuple')
     hasher = hashlib.sha256()
-    for name, created in rows:
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != 2 \
+                or type(row[0]) is not bytes \
+                or type(row[1]) is not bool:
+            raise ValueError('row must be an exact (bytes, bool) pair')
+        name, created = row
         hasher.update(struct.pack('<Q', len(name)))
         hasher.update(name)
         hasher.update(b'\x01' if created else b'\x00')
