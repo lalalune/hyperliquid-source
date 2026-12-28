@@ -188,7 +188,7 @@ def register(document):
     registry['windows'] = sorted(kept, key=lambda w: w['id'].startswith('node115-w20-'))
     for name in ('rebuilt.bin', 'records.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = sha((PACKET / name).read_bytes())
-    path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
 
 
 def trial(directory):
