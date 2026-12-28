@@ -1690,6 +1690,8 @@ class PacketError(Exception):
 
 def ryu_pretty(value):
     """Text the ryu pretty formatter produces for a finite f64 (stub model for the slot call)."""
+    if type(value) is not float or not math.isfinite(value):
+        raise PacketError('ryu_pretty requires a finite f64')
     from decimal import Decimal
     if value == 0:
         return "-0.0" if struct.pack("<d", value)[7] & 0x80 else "0.0"
