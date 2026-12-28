@@ -280,7 +280,19 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_PROOF_MD_SHA256 = 'f366d7cf3aa81cb24b248017be9a31188a033429c784cc0373643a6baeef55b9'
+
+def proof_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_PROOF_MD_SHA256 else 'PROOF.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if proof_md_exact_mismatch(open(_exact_dir / 'PROOF.md', 'rb').read()):
+        raise AssertionError('PROOF.md exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
