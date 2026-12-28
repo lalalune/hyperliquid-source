@@ -2,6 +2,17 @@
 # SPDX-License-Identifier: MIT
 """Reproduce the selected node 115 linked-state serialization and digest handoff."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -584,8 +595,7 @@ def checked_literals(data, sec_rows):
 
 
 def checked_fields(data, sec_rows):
-    valid_names = {raw.decode('ascii'): (va, raw) for _, va, raw in LITERALS
-                   if all(0x20 <= c < 0x7f for c in raw)}
+    valid_names = strict_dict_comp(((raw.decode('ascii')), ((va, raw))) for _, va, raw in (LITERALS) if (all(0x20 <= c < 0x7f for c in raw)))
     rows = []
     for name, name_ref, operand_va, expected_offset, value_site in FIELDS:
         target = decode_lea(data, sec_rows, name_ref)
@@ -987,7 +997,7 @@ def extract(data):
         typ, sym, addend, off = relocations[slot]
         reloc_rows.append(('anchor-only', hex(slot), hex(off), typ, sym, hex(addend),
                            bytes(data[off:off + 24]).hex()))
-    operand_values = {name: int(value, 16) for name, _va, _raw, _at, _size, value in operands}
+    operand_values = strict_dict_comp(((name), (int(value, 16))) for name, _va, _raw, _at, _size, value in (operands))
     flow = {
         'interpretation': 'selected conditional dataflow only; no observed execution',
         'state_height_offset': hex(operand_values['capture_height_offset']),
