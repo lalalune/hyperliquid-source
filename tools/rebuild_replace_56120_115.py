@@ -232,7 +232,19 @@ def apply(dest, src_a, src_b, singleton, emit):
     return new
 
 
-def _validate_cleanup(new, dest, events):
+# Each cleanup slot needs its own owner count when one ref
+# occupies several slots, else release stops mid-cleanup.
+def _validate_release_counts(refs):
+    counts = {}
+    for ref in refs:
+        if not _is_null_qword(ref):
+            counts[id(ref)] = counts.get(id(ref), 0) + 1
+    for ref in refs:
+        if not _is_null_qword(ref) and ref.owners < counts[id(ref)]:
+            raise ValueError("ref owners fewer than cleanup slots")
+
+
+def _validate_cleanup(new, dest, events, release_new=False):
     _validate_events(events)
     if type(new) is not NewObject:
         raise TypeError("new must be an exact NewObject")
@@ -245,11 +257,14 @@ def _validate_cleanup(new, dest, events):
     _validate_optional_ref(dest.owner, allow_new_object=True)
     _validate_optional_ref(dest.b1)
     _validate_optional_ref(dest.a1)
+    if release_new:
+        _validate_release_counts(
+            [new.b1, new.sub.a1, dest.owner, dest.b1, dest.a1])
 
 
 def cleanup_full(new, dest, events):
     """Landing pad at 0x5d5624f + resume path."""
-    _validate_cleanup(new, dest, events)
+    _validate_cleanup(new, dest, events, release_new=True)
     release(new.b1, events)
     new.sub.table = MIDDLE_TABLE
     release(new.sub.a1, events)
@@ -273,6 +288,7 @@ def cleanup_resume(dest, events):
     _validate_optional_ref(dest.owner, allow_new_object=True)
     _validate_optional_ref(dest.b1)
     _validate_optional_ref(dest.a1)
+    _validate_release_counts([dest.owner, dest.b1, dest.a1])
     release(dest.owner, events)
     release(dest.b1, events)
     release(dest.a1, events)
