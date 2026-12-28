@@ -364,6 +364,49 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] == 0x35:
+        # AVX512F+VL VPMOVQD, the plain unmasked
+        # register EVEX.128 form only
+        # (EVEX.128.F3.0F38.W0 35 /r, pp=F3,
+        # m-mmmm=0F38; P1 exactly 0x7E fixes
+        # W=0, EVEX.vvvv=1111 (reserved),
+        # EVEX.U=1 and pp=F3, P2 exactly 0x08
+        # fixes z=0, L'L=00, EVEX.b=0,
+        # EVEX.V'=1, aaa=0): this is a
+        # down-convert, so dest is the ModRM
+        # r/m field and src the ModRM reg
+        # field, both xmm registers (mod=3
+        # only). Registers above xmm15
+        # (EVEX.R/R' on src or B/X on dest)
+        # are rejected, as only xmm0-15 are
+        # modelled. Masked, memory dest
+        # (m64 store), EVEX.256/512 (ymm/zmm
+        # src), opcode 34/32 (vpmovqw/
+        # vpmovqb), pp=66 (vpmovzxdq) and
+        # xmm16-31 forms execute natively as
+        # separate variants; pp none/F2,
+        # m-mmmm 00/0F/0F3A, W=1, L'L=11, z
+        # without a mask, EVEX.b with a
+        # register operand (no SAE for this
+        # instruction), EVEX.vvvv other than
+        # 1111, EVEX.V'=0, EVEX.U=0, opcode
+        # 36, and a legacy prefix or REX
+        # before EVEX are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpmovqd memory dest at %#x" % va)
+        dest = rm | evex_b | (evex_x << 1)
+        src = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vpmovqd register at %#x" % va)
+        return finish("vpmovqd", ("x", dest), ("x", src), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1427,6 +1470,23 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovqd":
+            # AVX512F+VL VPMOVQD (EVEX.128.F3.
+            # 0F38.W0 35 /r, unmasked register
+            # form): truncating down-convert of
+            # the two packed qwords of src
+            # (row.b) to dwords in dest bits
+            # 63:0, dest bits 127:64 zeroed
+            # (verified natively against an
+            # 0xA5 preset). The source is read
+            # before dest is written, so dest
+            # may alias src.
+            src_value = self.xmm[row.b[1]]
+            self.xmm[row.a[1]] = (
+                (src_value & 0xFFFFFFFF)
+                | (((src_value >> 64) & 0xFFFFFFFF) << 32))
+
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
