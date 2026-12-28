@@ -81,6 +81,10 @@ def extract(data):
             raise ValueError(f'{site:#x}: containing FDE changed or ambiguous')
         prefix = []
         for address, raw in expected['prefix']:
+            if type(address) is not int or not (
+                    expected['fde'][0] <= address
+                    and address + len(bytes.fromhex(raw)) <= site):
+                raise ValueError(f'{address!r}: map-prefix store is not inside the caller FDE before the call')
             observed = bytes_at(address, len(bytes.fromhex(raw))).hex()
             if observed != raw:
                 raise ValueError(f'{address:#x}: map-prefix store bytes changed')
