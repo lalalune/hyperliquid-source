@@ -20,6 +20,17 @@ Byte reads only; never executes the node binary. Checks:
 Exit 0 only when every check passes.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import glob
 import hashlib
 import json
@@ -319,7 +330,7 @@ def main():
     check("helper-resolve E8 census", len(e8[0x635DF90]) == 55,
           "%d sites" % len(e8[0x635DF90]))
     check("helper-resolve E9 census", len(e9[0x635DF90]) == 0)
-    taken = {t: [] for t in e8}
+    taken = strict_dict_comp(((t), ([])) for t in (e8))
     for m in re.finditer(rb"\x48\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]",
                          text):
         o = m.start()
@@ -334,7 +345,7 @@ def main():
             taken[imm].append(base_va + o)
     check("address-taken census",
           all(len(v) == 0 for v in taken.values()),
-          str({hex(k): len(v) for k, v in taken.items()}))
+          str(strict_dict_comp(((hex(k)), (len(v))) for k, v in (taken.items()))))
     check("dispatcher rela.dyn slots",
           [o for o, a in rela.items() if a == 0x63A8FF0] == [])
     check("sibling rela.dyn slots",
