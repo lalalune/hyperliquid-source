@@ -65,6 +65,8 @@ class AgentLinkCollect115Tests(unittest.TestCase):
         self.assertEqual(hits, [("fp-l1-shared.json", WINDOW, 0x3d973d0, 0x3d97647)])
 
     def test_manifest_binds_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-agent-link-collect/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'body.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/found/Cargo.toml', 'probe/found/src/lib.rs', 'probe/src/main.rs', 'records.json', 'relocation-replay/README.md', 'relocation-replay/alternate.log', 'relocation-replay/fresh.log', 'relocation-replay/fresh.py', 'relocation-replay/offline.log', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
