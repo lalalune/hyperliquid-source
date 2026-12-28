@@ -73,6 +73,12 @@ def check_arm_classes(rows):
     # 24 lowercase hex digits: before, duplicate/outside/
     # non-canonical targets and empty/non-hex prefixes also passed
     # as the recorded inventory.
+    def _canonical_hex(text):
+        try:
+            return hex(int(text, 16))
+        except ValueError:
+            return None
+
     def _target_va(text):
         try:
             value = int(text, 16)
@@ -88,6 +94,11 @@ def check_arm_classes(rows):
             or r[3] not in ('indirect-call', 'zero-byte-local-prefix',
                             'other-prefix')
             or (r[3] != 'indirect-call' and (r[5] or r[6] or r[7]))
+            # The call-site column was never validated: an empty,
+            # non-hex or duplicated site passed as the recorded
+            # inventory as long as slots/targets stayed distinct.
+            or (r[3] == 'indirect-call' and (
+                not r[5] or r[5] != _canonical_hex(r[5])))
             for i, r in enumerate(rows)):
         raise ValueError('check_arm_classes requires exact rows: the '
                          '92 arms in index/tag order with distinct '
@@ -101,7 +112,8 @@ def check_arm_classes(rows):
         raise ValueError(f'unexpected arm classes: {calls} calls / {zero} zero-byte / {other} other')
     slots = len({r[6] for r in call_rows})
     targets = len({r[7] for r in call_rows})
-    if slots != calls or targets != calls:
+    sites = len({r[5] for r in call_rows})
+    if slots != calls or targets != calls or sites != calls:
         raise ValueError(f'unexpected distinct call counts: {slots} slots / {targets} targets')
     return calls, zero, other
 
