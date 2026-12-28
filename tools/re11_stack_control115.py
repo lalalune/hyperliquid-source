@@ -26,6 +26,17 @@ machine code with a small concrete x86-64 evaluator (no external programs, the b
 .got target is a boundary).  Every case is compared with the pure-Python reconstruction of its family; negative
 controls show that wrong reconstructions, corrupted code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import argparse
 import hashlib
 import json
@@ -1037,7 +1048,7 @@ class Machine:
             self.zf = a == 0
             self.cf = self.of = None
             if a:
-                self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+                self.set_reg(f["reg"], size, strict_bit_length((a)) - 1, f)
         elif op == 0x0feb:  # por
             if not f["p66"]:
                 fail(f"unsupported 0feb form at {va:#x}")
