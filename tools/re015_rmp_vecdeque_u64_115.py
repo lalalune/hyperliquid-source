@@ -13,6 +13,17 @@ evaluator runs the real bytes of each body, its header writer, its chain writer,
 its Compound::end on generated cases, compares written bytes, the result record, the cursor/counter state and
 the ordered event list. The binary is never executed.
 """
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 import itertools
 import argparse
 import hashlib
@@ -1018,7 +1029,7 @@ class Machine:
             self.zf = a == 0
             self.cf = self.of = None
             if a:
-                self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+                self.set_reg(f["reg"], size, strict_bit_length((a)) - 1, f)
         elif op == 0x0feb:  # por
             if not f["p66"]:
                 fail(f"unsupported 0feb form at {va:#x}")
