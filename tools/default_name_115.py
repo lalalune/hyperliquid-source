@@ -215,9 +215,9 @@ def is_default_name(name_bytes, name_len):
     Length must equal 7 first; only then are the bytes compared
     with "nullptr". A length mismatch never reaches memcmp.
     """
-    if _exact_len("name length", name_len) != GLOBAL_LEN:
+    if _exact_len("name length", name_len) != 7:
         return False
-    return _read_name(name_bytes, GLOBAL_LEN) == GLOBAL_TEXT
+    return _read_name(name_bytes, 7) == b"nullptr"
 
 
 def string_equal(a, b):
@@ -447,7 +447,7 @@ def matcher_wrapper_decision(matcher_code, kind, candidate,
             "matcher_code", matcher_code, 0xff):
         return False
     # Kind 2 uses string_equal. Kind 3 inlines the same length gate.
-    if kind in (2, 3) and string_equal(candidate, (GLOBAL_TEXT, GLOBAL_LEN)):
+    if kind in (2, 3) and string_equal(candidate, (b"nullptr", 7)):
         return True
     return string_equal(candidate, matcher_name)
 
