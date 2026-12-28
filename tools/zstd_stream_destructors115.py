@@ -434,7 +434,8 @@ def generate_cases(seed=115):
     rng.shuffle(cases)
     for i, c in enumerate(cases):
         c["id"] = f"case-{i:04d}"
-    assert len(cases) == 2400
+    if not (len(cases) == 2400):
+        raise AssertionError
     return cases
 
 
