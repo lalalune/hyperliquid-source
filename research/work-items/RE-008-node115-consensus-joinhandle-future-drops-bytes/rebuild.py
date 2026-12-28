@@ -158,19 +158,19 @@ def build():
                       comparison=cmp, control=control, direct_callers=direct_callers(data, START),
                       fde=fde_extent(data, START)))
         hexes.append(body)
-    (HERE / 'rebuilt.hex').write_text(b''.join(hexes).hex() + '\n')
+    (HERE / 'rebuilt.hex').write_text(b''.join(hexes).hex() + '\n', encoding="utf-8")
     version = subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True).stdout.strip()
     doc = dict(target_sha256=TARGET_SHA256, component='consensus', toolchain=version,
                build='cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, '
                      'codegen-units=1 (control: 16), tikv-jemallocator 0.6.0 global allocator, tokio 1.53.1, '
                      '-Wl,--emit-relocs link argument (link-time only)',
                records=records)
-    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
 
 
 def check():
-    doc = json.loads((HERE / 'records.json').read_text())
-    blob = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
+    blob = bytes.fromhex((HERE / 'rebuilt.hex').read_text(encoding="utf-8"))
     data = target_data()
     out = []
     assert [(r['start'], r['end']) for r in doc['records']] == [(t['start'], t['end']) for t in TARGETS]
