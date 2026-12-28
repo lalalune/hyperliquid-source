@@ -14,6 +14,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -216,7 +236,7 @@ def require(data, secs, va, expected, executable=True):
     # pin could match the wrong bytes or no bytes at all.
     if type(data) not in (bytes, bytearray) or type(va) is not int or type(expected) is not str or not expected or len(expected) % 2 or any(c not in '0123456789abcdef' for c in expected) or type(executable) is not bool:
         raise ValueError('require requires exact bytes data, int va, canonical hex str expected and bool executable')
-    expected = bytes.fromhex(expected)
+    expected = _fromhex_strict(expected)
     if get(data, secs, va, len(expected), executable) != expected:
         raise ValueError('fixed instruction mismatch at ' + hex(va))
     return expected
@@ -303,7 +323,7 @@ def relative_target(data, secs, site, kind):
 
 
 def branch_target(data, secs, site, opcode):
-    op = bytes.fromhex(opcode)
+    op = _fromhex_strict(opcode)
     width = 1 if len(op) == 1 else 4
     raw = get(data, secs, site, len(op) + width, True)
     if not raw.startswith(op):
