@@ -91,8 +91,8 @@ record!(VoteH<'a> {
     d: Option<&'a str> => "d",
     c: Option<u64> => "c",
     l: Option<u64> => "l",
-    a: bool => "a",
-    w: bool => "w",
+    a: Option<bool> => "a",
+    w: Option<bool> => "w",
     p: bool => "p",
     s: Option<Side> => "s",
 });
@@ -114,7 +114,7 @@ record!(VoteYy { v: u8 => "v", a: u64 => "a", e: bool => "e" });
 
 labels!(HhMode { E => "e", X => "x", D => "d" });
 record!(UpperHh<'a> {
-    m: HhMode => "m",
+    m: Option<HhMode> => "m",
     h: Option<&'a str> => "h",
     s: Option<&'a str> => "s",
     n: Option<u64> => "n",
@@ -126,20 +126,21 @@ record!(UpperQq<'a> {
     upper_d: Option<&'a str> => "D",
     r: Option<&'a str> => "r",
     w: Option<&'a str> => "w",
-    e: bool => "e",
+    e: Option<bool> => "e",
     b: Option<&'a str> => "b",
     m: Option<u64> => "m",
-    a: bool => "a",
+    a: Option<bool> => "a",
     upper_a: Option<&'a str> => "A",
 });
 labels!(TtMode { E => "e", A => "a", D => "d" });
 labels!(ScalarKey { UsdtUsdcPx => "usdtUsdcPx", NativePx => "nativePx" });
+// TT emits all five slots. Native m=3 and k/c=2 each encode nil.
 record!(Setting<'a> {
-    m: TtMode => "m",
+    m: Option<TtMode> => "m",
     n: Option<u64> => "n",
     r: Option<&'a str> => "r",
-    k: bool => "k",
-    c: bool => "c",
+    k: Option<bool> => "k",
+    c: Option<bool> => "c",
 });
 impl Copy for Setting<'_> {}
 impl WriteValue for Setting<'_> {

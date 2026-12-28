@@ -71,6 +71,93 @@ legacy hash and LLVM number suffixes. No data content is masked.
 The superseded rows are retained as `prior_candidate`. Window IDs,
 owners, extents, compared bytes and gate status are unchanged.
 
+## Callee comparison at 205b3d65f17
+
+[calls.py](calls.py) follows all 3,035 non-data operands in this same build.
+It resolves section symbols by object, section and offset. For an undefined
+Rust symbol it requires exactly one definition in the build by **full**
+symbol, before removing hashes for display. It keeps the distinct choices
+for identical reader bodies. All 40 compiled reader copies agree on each
+outcome, including each differing offset in equal-length comparisons.
+A search by shortened name alone misses unnamed section targets and may
+substitute a different specialization.
+
+[helpers.json](helpers.json) records the unlinked bodies, relocations and
+normalized frames, keyed by record digest. [calls.tsv](calls.tsv) gives the
+result for each operand and the offset of each differing fixed byte when
+the lengths agree. Offsets are decimal. Addresses are hexadecimal.
+
+| Form | Code and unwind match | Other evidence | Mismatch |
+| --- | ---: | ---: | ---: |
+| Direct call | 1,503 | 120 | 231 |
+| Indirect call through the GOT | 516 | 425 | 0 |
+| Tail jump | 6 | 0 | 0 |
+| Function address loaded by LEA | 234 | 0 | 0 |
+
+The 2,259 matching references reach 442 distinct FDEs. Across those FDEs,
+163,053 of 180,705 bytes lie outside the 4,413 four-byte helper relocations.
+All fixed bytes and normalized unwind records agree, including 1,196 LSDA
+sites. Internal helper destinations remain unverified here. The two external
+symbols have no definition in the captured objects. The PLT jump resolves
+to the dynamic import `_Unwind_Resume`. The other 425 calls use
+`_rjem_sdallocx` and reach 0x635de30 via 0x64df4a0, as observed in the
+[allocator analysis](../RE-002-i3929-hl-node-jemalloc/).
+
+The 231 differences lead to 60 distinct helper starts. The test separately
+replays the registered bodies at all 60. A separate witness cannot fix a
+mismatch in this build. Three invalid_length helpers agree when reached
+from some readers but differ in wave20 (82 versus 93 bytes). Of 192 extent
+mismatches, 108 are peek_error, 207 versus 102 bytes at 0x1d75420 and
+0x3ef1a90. See the [independent JSON builds](../RE-002-node115-json-reader-error-copies-link/).
+Of 39 equal-length mismatches, three reach 0x24b23a0. The remaining 36
+pass the IO error by value where the node passes a pointer. See the
+[pointer experiment](../RE-002-node115-io-error-pointer-drops/).
+This analysis leaves ownership, transitive equivalence and gates unchanged.
+
+## Two IO argument conventions at 3641b6e3dd0
+
+The 36 two-byte discrepancies above all occur on cleanup paths from
+nine MessagePack readers. Eighteen more readers call the same forms
+with no discrepancies. What accounts for the split?
+
+[The earlier pointer probe](../RE-002-node115-io-error-pointer-drops/)
+suggested keeping the IO destructor address. Doing this directly in
+exercise_all produced a matching destructor in another codegen unit.
+None of the 36 references reached it. The [extra visitor](keep_io.rs)
+instead makes the function pointer observable in a MessagePack map
+visit. This preserves the pointer argument in the unit containing
+the cleanup handlers. The visitor is a build input. The cause of
+argument promotion in the original node build remains unknown.
+
+[io_drop.py](io_drop.py) checks that both builds give the same 11
+unlinked reader bodies, data descriptors, call names and unwind records
+used for the 75 global-votes FDEs. For the 27 affected readers it
+follows the actual symbol definitions through four cleanups per reader.
+The node has three groups, each with nine readers and a shared IO drop.
+
+| Error cleanup | IO drop | IO bytes | RDI on the IO path | References |
+| --- | --- | ---: | --- | ---: |
+| 0x189f500 | 0x189e140 | 206 | load the field | 36 |
+| 0x30273d0 | 0x3025e80 | 209 | pass the field address | 36 |
+| 0x48736b0 | 0x48722a0 | 206 | load the field | 36 |
+
+Each reader calls one 56-byte Error cleanup and calls its own 68-byte
+Result cleanup three times. The IO field is at +8 in Error and +16
+in Result. All 108 references reject the other build at exactly two
+bytes. The [per-reader log](io.log) gives the addresses. Across the
+30 distinct handlers and three IO drops, all 2,097 fixed bytes of
+2,625 agree outside 132 four-byte compiler fields. All normalized
+frames and six LSDA sites agree. The replay also verifies the
+210 signed jump-table entries, size-aware deallocator slots and
+unwind imports. For each Result success arm the tail destination
+is also the destination of three direct reader calls, both in the
+compiler objects and in the node. The success bodies still have the
+limits reported in [calls.tsv](calls.tsv).
+
+Both [chains](io.json) reproduce in independent builds. No single
+build here matches both argument conventions. The original negative
+comparisons remain in place. No new windows or gate credit.
+
 ## Replay
 
 Run from the repository root with Rust 1.95.0, the locked Cargo cache
@@ -83,7 +170,11 @@ out=$(mktemp -d work/readers.XXXXXXXX)
 CARGO_BUILD_JOBS=3 python3 -B "$d/build.py" "$out"
 python3 -B "$d/verify.py" --objects "$out" | cmp - "$d/replay.log"
 python3 -B "$d/verify.py" | cmp - "$d/replay.log"
-python3 tools/run_tests.py tests --only tests/test_l1_shared_reader_operands_115.py tests/test_five_record_names_115.py tests/test_agy_l1shared_relocation_fields_115.py tests/test_agy_l1shared_relocation_fields_w2_115.py
+python3 -B "$d/calls.py" --objects "$out" | cmp - "$d/calls.log"
+ptr=$(mktemp -d work/pointer.XXXXXXXX)
+CARGO_BUILD_JOBS=3 python3 -B "$d/build.py" "$ptr" global-votes-pointer
+python3 -B "$d/io_drop.py" --value "$out" --pointer "$ptr" | cmp - "$d/io.log"
+python3 tools/run_tests.py tests --only tests/test_l1_shared_reader_calls_115.py tests/test_l1_shared_reader_operands_115.py tests/test_five_record_names_115.py tests/test_agy_l1shared_relocation_fields_115.py tests/test_agy_l1shared_relocation_fields_w2_115.py
 (cd "$d" && sha256sum -c MANIFEST.sha256)
 ```
 

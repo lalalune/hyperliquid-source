@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis only. The snapshot uses main 7bcf21c3e81 plus the
-[lazy cells and string descriptors](../RE-012-i3927-runtime-lazy-data/README.md).
+Static analysis only. The snapshot uses main 64d7a717b9a plus the
+[formatter boundary comparisons](../RE-012-i3927-formatter-boundaries/README.md).
 [offline.log](offline.log) preserves the earlier 834-body comparison.
 
 ## Question and blocker
@@ -79,7 +79,7 @@ equivalence.
 | Destinations from these 853 bodies | Distinct | Registered | Uncovered |
 | --- | ---: | ---: | ---: |
 | Functions including GOT references | 1,992 | 1,977 | 15 |
-| .data.rel.ro | 503 | 486 | 17 |
+| .data.rel.ro | 503 | 490 | 13 |
 | .rodata | 940 | 940 | 0 |
 | .data | 17 | 17 | 0 |
 
@@ -89,7 +89,8 @@ identity of a callee or a whole data object. The [30 tables](../../data-windows/
 reduced uncovered addresses from 97 to 67. The [next comparison](../RE-012-i3927-runtime-read-only/offline.log)
 covers 28 further addresses. Ten more are [formatter tables](../RE-012-i3927-debug-vtables/offline.log).
 [Nine runtime objects](../RE-012-i3927-runtime-lazy-data/offline.log) account for another 12 addresses.
-[records.json](records.json) lists the 17 remaining gaps. The listener binds at 0x2a64130 and 0x2b905a0 rebuild to 2,429
+[Four formatter addresses](../RE-012-i3927-formatter-boundaries/offline.log) are now covered.
+[records.json](records.json) lists the 13 remaining gaps. The listener binds at 0x2a64130 and 0x2b905a0 rebuild to 2,429
 bytes against 2,727 and 2,722. The lock at 0x4fcb590 rebuilds to 2,261 against
 2,248. Another 32 counted functions lack a window. Identity remains open.
 

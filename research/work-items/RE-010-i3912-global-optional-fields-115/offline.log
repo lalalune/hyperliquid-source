@@ -1,0 +1,49 @@
+python3 research/work-items/RE-010-i3912-global-optional-fields-115/replay.py
+RE-010-i3912-global-optional-fields-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+52 0x28edb97 54 cases 216 serializer calls
+100 0x28ec549 4 cases 16 serializer calls
+107 0x28ee5f0 9 cases 36 serializer calls
+e556bbc4ae6fbfc1295b3db61fdbc106f840ba0d1ba1a4f6ad3b35db15c51045  research/work-items/RE-010-i3912-global-optional-fields-115/fields.tsv
+rustc 1.95.0 (59807616e 2026-04-14)
+Initial compact and named round-trip test on 33e35a445ec
+cargo +1.95.0 test --manifest-path src/action-wire/Cargo.toml --locked --offline -j2 --test global_votes optional_h_hh_qq_fields_match_node_writers
+running 1 test
+test optional_h_hh_qq_fields_match_node_writers ... FAILED
+
+failures:
+
+---- optional_h_hh_qq_fields_match_node_writers stdout ----
+
+thread 'optional_h_hh_qq_fields_match_node_writers' panicked at tests/global_votes.rs:336:5:
+rejected by native word {52: 30, 100: 1, 107: 5}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    optional_h_hh_qq_fields_match_node_writers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test global_votes`
+Same test with corrected optional types
+running 1 test
+test optional_h_hh_qq_fields_match_node_writers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+Final suite including decoded fields and six malformed cases
+cargo +1.95.0 test --manifest-path src/action-wire/Cargo.toml --locked --offline -j2
+     Running tests/global_votes.rs (work/owners3912/target/debug/deps/global_votes-b9ceabe79ba22afa)
+
+running 6 tests
+test tt_nil_preserves_field_count_and_does_not_accept_integer_flags ... ok
+test optional_votes_reject_integer_flags_and_nil_for_required_p ... ok
+test invalid_vote_payloads_and_mixed_modes_fail ... ok
+test tt_optional_fields_match_both_node_writers ... ok
+test optional_h_hh_qq_fields_match_node_writers ... ok
+test global_votes_match_both_modes_and_signing_paths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+All action-wire 122 passed 0 failed 0 ignored
+cargo +1.95.0 check --manifest-path src/exchange/Cargo.toml --locked --offline --tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.01s
