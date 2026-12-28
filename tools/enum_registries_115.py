@@ -167,8 +167,10 @@ if __name__ == "__main__":
         print(f"type {option_type} {name} ({address}, "
               f"{len(registry)} entries, field {width} byte(s))")
         for entry_name, value in registry.items():
-            assert serialize(option_type, value) == entry_name
-            assert parse(option_type, entry_name) == value
+            if not (serialize(option_type, value) == entry_name):
+                raise AssertionError
+            if not (parse(option_type, entry_name) == value):
+                raise AssertionError
         print("  round-trip OK; unknown ->", parse(option_type, "kNope"),
               "/", serialize(option_type, 0xFE))
     print("usable compressions:", usable_compressions())
