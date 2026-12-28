@@ -34,15 +34,20 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 868 | 693,530 | 867 (867 raw-equal), 691,282 B |
+| A registered | 869 | 694,166 | 868 (868 raw-equal), 691,918 B |
 | B own-location | 12 | 131,858 | 0 |
 | B own-location-majority | 14 | 226,391 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 0 | 0 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **897** | **1,072,881** | **867** |
+| **Counted** | **898** | **1,073,517** | **868** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 1 | 40,220 | not counted |
+
+The [request builder](../RE-012-i3927-request-builder/README.md) adds
+one A row at 0x38d9c60. Three runtime builders use its slot. The runtime
+CLI implements its expiry policy and consensus shares the function.
+The [recount](request-builder.log) leaves 30 unmatched and 15 disputed.
 
 The [NV history merges](../RE-012-i3927-history-merge-placement/README.md)
 at 0x5acfd40 and 0x5ad0110 add two A rows. Each has two runtime callers
