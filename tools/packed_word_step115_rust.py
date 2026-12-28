@@ -113,6 +113,10 @@ def evaluate(machine, argument, schedule=None):
 
 
 def expected_step(parameters, word, schedule):
+    # The schedule is an exact list/tuple of u64 words or None: a dict
+    # spelled it by index lookup and a str by character, fabricating attempts.
+    if type(word) is not int or not 0 <= word < 1 << 64 or type(schedule) not in (list, tuple) or any(v is not None and (type(v) is not int or not 0 <= v < 1 << 64) for v in schedule):
+        raise ValueError('expected_step requires a u64 word and an exact schedule')
     attempts = []
     current = word
     while True:
