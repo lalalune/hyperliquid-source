@@ -578,6 +578,11 @@ def json_text(value):
 
 
 def tsv_text(columns, rows):
+    if (type(columns) not in (list, tuple)
+            or any(type(c) is not str for c in columns)
+            or type(rows) not in (list, tuple)
+            or any(type(r) not in (list, tuple) for r in rows)):
+        raise ValueError('tsv_text requires exact list/tuple columns and rows')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(columns)
