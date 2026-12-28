@@ -1,0 +1,8 @@
+Linux x86-64 node #115, #3927 suspended startup cleanups. Base ba173bed89fd4f402195d8799713e8d3d18e4e5a. Static only.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
+{"counted_functions": 893, "distinct_targets": 2363, "by_class": {"counted": {"targets": 429, "bytes": 485495}, "registered": {"targets": 1928, "bytes": 897086}, "unregistered": {"targets": 6, "bytes": 53957}}, "unregistered_by_inventory_set": {"not listed": {"targets": 5, "bytes": 13737}, "open": {"targets": 1, "bytes": 40220}}, "unregistered_called_from_a_compared_window": {"targets": 5, "bytes": 44903}}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
+functions decoded 893, call/jump/lea sites 8602, targets 2363, disagreements 0, class drift since written 0
+control drop caller of 0x14994f0: detected
+control move 0x141c980 by 1: detected

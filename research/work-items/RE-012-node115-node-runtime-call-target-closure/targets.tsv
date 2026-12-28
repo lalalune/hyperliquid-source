@@ -263,7 +263,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2445350	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-2445350	call	2	2		sysroot:alloc	proved	registered-symbol
 0x24465c0	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-24465c0	call	2	2		sysroot:alloc	proved	registered-symbol
 0x2446970	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-2446970	call	2	2		sysroot:alloc	proved	registered-symbol
-0x2447f90	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-2447f90	call	10	10		sysroot:alloc	proved	registered-symbol
+0x2447f90	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-2447f90	call	12	12		sysroot:alloc	proved	registered-symbol
 0x2448aa0	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-2448aa0	call	1	1		sysroot:alloc	proved	registered-symbol
 0x2448e50	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-2448e50	call	7	5		sysroot:alloc	proved	registered-symbol
 0x244be40	938	registered	foundation/rust-alloc	node115-w20-sysroot-mono-244be40	call	10	6		sysroot:alloc	proved	registered-symbol
@@ -280,7 +280,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2468a30	982	registered	foundation/rust-alloc	node115-rsc-2468a30	call	7	7		sysroot:alloc	proved	registered-symbol
 0x2468e10	772	registered	foundation/rust-alloc	node115-coll-w12-2468e10	call	2	0		sysroot:core	proved	registered-symbol
 0x246df60	209	registered	foundation/rust-alloc	node115-alt-decode3-246df60	call	1	1		sysroot:alloc	proved	registered-symbol
-0x246e3a0	139	registered	foundation/rust-alloc	node115-coll-w12-246e3a0	call	12	10		sysroot:core	proved	registered-symbol
+0x246e3a0	139	registered	foundation/rust-alloc	node115-coll-w12-246e3a0	call	14	12		sysroot:core	proved	registered-symbol
 0x246e9c0	201	registered	foundation/rust-alloc	node115-coll-w12-246e9c0	call	6	4		sysroot:core	proved	registered-symbol
 0x246ec30	139	registered	foundation/rust-alloc	node115-coll-w12-246ec30	call	2	2		sysroot:core	proved	registered-symbol
 0x246f650	201	registered	foundation/rust-alloc	node115-fde-twin-246f650	call	2	2		sysroot:alloc	lead	registered-claim
@@ -291,7 +291,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2470e10	849	registered	foundation/rust-core	node115-rsc-2470e10	call	4	1		sysroot:core	proved	registered-symbol
 0x2471a30	849	registered	foundation/rust-core	node115-rsc-2471a30	call,jmp	9	9		sysroot:core	proved	registered-symbol
 0x24722c0	730	registered	foundation/rust-core	node115-rsc-24722c0	call,jmp	2	2		sysroot:core	proved	registered-symbol
-0x24726c0	845	registered	foundation/rust-core	node115-rsc-24726c0	call	3	3		sysroot:core	proved	registered-symbol
+0x24726c0	845	registered	foundation/rust-core	node115-rsc-24726c0	call	5	5		sysroot:core	proved	registered-symbol
 0x2472e20	1110	registered	foundation/rust-core	node115-user-key-trees-2472e20	call	2	2		sysroot:alloc	lead	library-location
 0x2473780	214	registered	storage/rust-alloc	node115-fde-deptwin-2473780	call	4	2		sysroot:core	proved	registered-symbol
 0x2475ee0	201	registered	foundation/rust-alloc	node115-fde-twin-2475ee0	call	2	2		sysroot:alloc	lead	registered-claim
@@ -488,9 +488,9 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2a93ba0	176	registered	foundation/rust-core	node115-foundation-startup-join-2a93ba0	call	2	0			unknown	none
 0x2a93c50	95	registered	foundation/vendored-crates	node115-i3929-hse2-2a93c50	call	2	0		sysroot:core	proved	registered-symbol
 0x2a93cb0	212	registered	node-runtime/rust-core	node115-optvec168-drop-2a93cb0	call	1	1		component:node-runtime	lead	callers-first-party
-0x2a93d90	137	registered	consensus	node115-fp-consensus-2a93d90	call	3	1		component:consensus	lead	registered-claim
+0x2a93d90	137	registered	consensus	node115-fp-consensus-2a93d90	call	4	2		component:consensus	lead	registered-claim
 0x2a93e20	270	registered	consensus	node115-fp-consensus-2a93e20	call	3	1		component:consensus	lead	registered-claim
-0x2a93f30	158	registered	consensus	node115-re008-server-links-2a93f30	call	2	1		component:consensus	lead	inventory
+0x2a93f30	158	registered	consensus	node115-re008-server-links-2a93f30	call	3	2		component:consensus	lead	inventory
 0x2a94360	249	counted	inventory A	node115-nr-w10-2a94360	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2a94460	313	counted	inventory A	node115-nr-w11-2a94460	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2a945a0	188	counted	inventory A	node115-xcopy-2a945a0	call	1	1	A	component:node-runtime	lead	registered-claim
@@ -508,12 +508,12 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2a95e70	214	registered	foundation/rust-core	node115-w20-unattributed-a-2a95e70	call	1	1		sysroot:core	proved	registered-symbol
 0x2a962a0	783	counted	inventory A	node115-nr-dec24-w29-2a962a0	call	2	1	A		unknown	none
 0x2a966c0	99	registered	foundation/rust-core	node115-rust-core-drop-glue-2a966c0	call	1	0		sysroot:core	proved	registered-symbol
-0x2a96b10	137	registered	consensus	node115-fp-consensus-2a96b10	call	2	1		component:consensus	lead	registered-claim
+0x2a96b10	137	registered	consensus	node115-fp-consensus-2a96b10	call	3	2		component:consensus	lead	registered-claim
 0x2a96ba0	137	registered	consensus	node115-fp-consensus-2a96ba0	call,jmp	3	2		component:consensus	lead	registered-claim
 0x2a96c30	193	counted	inventory A	node115-nr-w12-2a96c30	call,jmp	6	3	A	component:node-runtime	lead	registered-claim
 0x2a96d00	155	registered	foundation/rust-core	node115-fde-twin-2a96d00	call	2	1		sysroot:core	proved	registered-symbol
 0x2a973a0	913	counted	inventory A	node115-p01-probe-2a973a0	call	2	1	A		unknown	none
-0x2a97d80	693	counted	inventory A	node115-p04-drop-2a97d80	call	1	1	A		unknown	none
+0x2a97d80	693	counted	inventory A	node115-p04-drop-2a97d80	call,jmp	2	2	A		unknown	none
 0x2a98450	285	registered	storage/vendored-crates	node115-i3910-rocks-2a98450	call	3	2		sysroot:core	proved	registered-symbol
 0x2a98680	66	registered	node-runtime/rust-core	node115-poller-handles-2a98680	call	1	0		component:node-runtime	lead	callers-first-party
 0x2a98740	513	registered	foundation/rust-core	node115-foundation-startup-join-2a98740	call	2	1			unknown	none
@@ -552,7 +552,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2a9fee0	122	counted	inventory A	node115-small-body-2a9fee0	call	2	0	A	component:node-runtime	lead	callers-first-party
 0x2a9ff60	3464	registered	foundation/rust-core	node115-perpdex-owner-drop-2a9ff60	call	3	0		component:node-runtime	lead	callers-first-party
 0x2aa1110	23	registered	foundation/rust-core	node115-rust-core-drop-glue-2aa1110	call	1	1		sysroot:std	proved	registered-symbol
-0x2aa1170	1042	unregistered			call	2	1			unknown	none
+0x2aa1170	1042	counted	inventory A	node115-suspended-startup-2aa1170	call	2	1	A		unknown	none
 0x2aa1640	1113	registered	foundation/rust-core	node115-node115-connection-task-glue-2aa1640	call,jmp	2	1			unknown	none
 0x2aa1c40	316	counted	inventory A	node115-p04-drop-2aa1c40	call,jmp	5	3	A		unknown	none
 0x2aa1fe0	422	registered	foundation/rust-core	node115-lru-record-drop-2aa1fe0	call	1	0		crate:hashbrown	lead	library-location
@@ -636,13 +636,13 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2ab3eb0	233	registered	foundation/vendored-crates	node115-i3929-hse-2ab3eb0	jmp	1	1		sysroot:core	proved	registered-symbol
 0x2ab4880	161	registered	consensus	node115-fp-re008-nested-future-drop-2ab4880	call,jmp	18	17		component:consensus	lead	registered-claim
 0x2ab5290	119	registered	foundation/rust-core	node115-w20-unattributed-a-2ab5290	call	1	0		sysroot:core	proved	registered-symbol
-0x2ab5540	103	registered	foundation/rust-core	node115-fde-twin-2ab5540	call	1	0		sysroot:core	proved	registered-symbol
+0x2ab5540	103	registered	foundation/rust-core	node115-fde-twin-2ab5540	call	2	1		sysroot:core	proved	registered-symbol
 0x2ab55e0	274	registered	foundation/rust-core	node115-p01-glue-2ab55e0	call	1	0		sysroot:core	proved	registered-symbol
 0x2ab5700	203	registered	foundation/vendored-crates	node115-i3929-hse-2ab5700	jmp	1	1		sysroot:core	proved	registered-symbol
 0x2ab57f0	511	registered	foundation/rust-core	node115-fp-abci-history-split-off-2ab57f0	call	1	0		sysroot:core	proved	registered-symbol
 0x2ab5f90	138	counted	inventory A	node115-fp-i3927-w6-drop-vec72-niche-2ab5f90	call	2	1	A	component:node-runtime	lead	registered-claim
-0x2ab6020	199	registered	consensus	node115-fde-comptwin-2ab6020	call	1	0		component:consensus	lead	registered-claim
-0x2ab60f0	667	registered	foundation/rust-core	node115-out-capture-local-2ab60f0	call	1	0			unknown	none
+0x2ab6020	199	registered	consensus	node115-fde-comptwin-2ab6020	call	2	1		component:consensus	lead	registered-claim
+0x2ab60f0	667	registered	foundation/rust-core	node115-out-capture-local-2ab60f0	call	2	1			unknown	none
 0x2ab6ea0	482	registered	foundation/rust-core	node115-w20-unattributed-a-2ab6ea0	call	1	0		sysroot:core	proved	registered-symbol
 0x2ab7090	150	registered	foundation/vendored-crates	node115-ovf-vendor-2ab7090	call	1	0		sysroot:core	proved	registered-symbol
 0x2ab8410	353	registered	consensus	node115-fde-comptwin-2ab8410	call	1	1		component:consensus	lead	registered-claim
@@ -670,12 +670,12 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2abb350	296	registered	foundation/rust-core	node115-w20-unattributed-a-2abb350	call	1	0		sysroot:core	proved	registered-symbol
 0x2abb5c0	201	registered	foundation/rust-core	node115-w20-unattributed-a-2abb5c0	call	1	1		sysroot:core	proved	registered-symbol
 0x2abb790	124	registered	foundation/rust-core	node115-w20-unattributed-a-2abb790	call	1	0		sysroot:core	proved	registered-symbol
-0x2abb930	354	counted	inventory A	node115-fp-l1map-set-struct-drop-2abb930	call	3	1	A		unknown	none
+0x2abb930	354	counted	inventory A	node115-fp-l1map-set-struct-drop-2abb930	call	4	2	A		unknown	none
 0x2abbcc0	228	registered	foundation	node115-dcopy-2abbcc0	call	1	1			unknown	none
 0x2abbde0	138	registered	consensus	node115-fde-comptwin-2abbde0	call	1	0		component:consensus	lead	registered-claim
 0x2abbe70	145	registered	foundation/rust-core	node115-tokio-runtime-drops-2abbe70	call	5	3		sysroot:core	proved	registered-symbol
 0x2abc040	101	registered	evm-rpc/vendored-crates	node115-xcopy-2abc040	call	1	0		component:node-runtime	lead	callers-first-party
-0x2abc340	168	registered	consensus	node115-fp-consensus-2abc340	call	2	1		component:consensus	lead	registered-claim
+0x2abc340	168	registered	consensus	node115-fp-consensus-2abc340	call	3	2		component:consensus	lead	registered-claim
 0x2abc7b0	40	registered	foundation/rust-core	node115-json-pair-cleanups-2abc7b0	call	2	1		sysroot:core	proved	registered-symbol
 0x2abc7e0	136	registered	transport/rust-core	node115-listen-bind-2abc7e0	call,jmp	14	8		sysroot:core	proved	registered-symbol
 0x2abc950	206	counted	inventory A	node115-fp-i3927-w8-drop-enum-vec248-2abc950	call	1	1	A	component:node-runtime	lead	registered-claim
@@ -700,15 +700,15 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2abfc90	135	registered	node-runtime/rust-core	node115-xcopy-2abfc90	call,jmp	2	1		sysroot:core	proved	copy
 0x2abfeb0	375	counted	inventory A	node115-p04-drop-2abfeb0	call	2	2	A		unknown	none
 0x2ac0140	181	registered	node-runtime/rust-core	node115-nr-dec24-w1-2ac0140	call	2	1		component:node-runtime	lead	callers-first-party
-0x2ac0360	137	registered	consensus	node115-fp-consensus-2ac0360	call	1	0		component:consensus	lead	registered-claim
-0x2ac03f0	270	registered	consensus	node115-fp-consensus-2ac03f0	call	1	0		component:consensus	lead	registered-claim
+0x2ac0360	137	registered	consensus	node115-fp-consensus-2ac0360	call	2	1		component:consensus	lead	registered-claim
+0x2ac03f0	270	registered	consensus	node115-fp-consensus-2ac03f0	call	2	1		component:consensus	lead	registered-claim
 0x2ac0500	515	registered	foundation/rust-core	node115-foundation-startup-exchange-2ac0500	call,jmp	3	2			unknown	none
 0x2ac0710	154	registered	foundation/rust-core	node115-triple-state-bypass-2ac0710	call	4	2			unknown	none
 0x2ac07c0	239	counted	inventory A	node115-two-await-drop-2ac07c0	call	3	1	A		unknown	none
 0x2ac08b0	98	registered	foundation/rust-core	node115-clear-on-two-states-2ac08b0	call	1	0		component:node-runtime	lead	callers-first-party
 0x2ac0f60	80	registered	node-runtime/rust-core	node115-node-runtime-option-permit-drop-2ac0f60	call	2	0			unknown	none
 0x2ac0fb0	49	registered	foundation/rust-core	node115-xcopy-2ac0fb0	call	1	0		sysroot:core	proved	registered-symbol
-0x2ac1e10	137	registered	consensus	node115-fp-consensus-2ac1e10	call	1	0		component:consensus	lead	registered-claim
+0x2ac1e10	137	registered	consensus	node115-fp-consensus-2ac1e10	call	2	1		component:consensus	lead	registered-claim
 0x2ac1ea0	270	registered	consensus	node115-fp-consensus-2ac1ea0	call	1	0		component:consensus	lead	registered-claim
 0x2ac1fb0	148	registered	foundation/rust-core	node115-deps-wave-copies-2ac1fb0	call	1	0		sysroot:core	proved	registered-symbol
 0x2ac2050	668	registered	foundation/rust-core	node115-foundation-partial-move-2ac2050	call	1	0			unknown	none
@@ -720,7 +720,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2ac2bf0	201	registered	consensus	node115-re008-startup-future-drop-2ac2bf0	call	3	0			unknown	none
 0x2ac3130	255	counted	inventory A	node115-nr-w12-2ac3130	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2ac3230	40	registered	foundation/rust-core	node115-json-pair-cleanups-2ac3230	call	2	1		sysroot:core	proved	registered-symbol
-0x2ac3360	270	registered	consensus	node115-fp-consensus-2ac3360	call	1	0		component:consensus	lead	registered-claim
+0x2ac3360	270	registered	consensus	node115-fp-consensus-2ac3360	call	2	1		component:consensus	lead	registered-claim
 0x2ac3470	121	registered	transport/rust-core	node115-async-greeting-2ac3470	call	5	1		sysroot:core	proved	registered-symbol
 0x2ac34f0	93	registered	foundation/rust-core	node115-rust-core-async-drop-2ac34f0	call	1	0		sysroot:core	proved	registered-symbol
 0x2ac3830	167	counted	inventory A	node115-nr-w12-2ac3830	call	2	0	A	component:node-runtime	lead	registered-claim
@@ -730,9 +730,9 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2ac5080	50	registered	storage/rust-core	node115-fde-deptwin-2ac5080	call	2	2		sysroot:core	proved	registered-symbol
 0x2ac5520	160	registered	transport/rust-core	node115-greeting-write-2ac5520	call	6	3		sysroot:core	proved	registered-symbol
 0x2ac55c0	192	registered	foundation/rust-core	node115-fde-twin-2ac55c0	call	1	1		sysroot:core	lead	registered-claim
-0x2ac5980	747	registered	foundation/rust-core	node115-node115-connection-task-glue-2ac5980	call	1	0			unknown	none
+0x2ac5980	747	registered	foundation/rust-core	node115-node115-connection-task-glue-2ac5980	call	2	1			unknown	none
 0x2ac5fe0	220	registered	foundation/rust-core	node115-w20-unattributed-a-2ac5fe0	call	1	0		sysroot:core	proved	registered-symbol
-0x2ac6260	137	registered	consensus	node115-fp-consensus-2ac6260	call	2	1		component:consensus	lead	registered-claim
+0x2ac6260	137	registered	consensus	node115-fp-consensus-2ac6260	call	3	2		component:consensus	lead	registered-claim
 0x2ac62f0	137	registered	consensus	node115-fp-consensus-2ac62f0	call	3	2		component:consensus	lead	registered-claim
 0x2ac6550	153	counted	inventory A	node115-nr-w10-2ac6550	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2ac66b0	112	registered	foundation/rust-core	node115-w2-thinlto-2ac66b0	call	1	1		sysroot:core	proved	registered-symbol
@@ -849,9 +849,9 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2c82540	153	counted	inventory A	node115-nr-w9-2c82540	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2c826a0	176	registered	foundation/rust-core	node115-foundation-startup-join-2c826a0	call	2	1			unknown	none
 0x2c82830	212	registered	node-runtime/rust-core	node115-optvec168-drop-2c82830	call	1	1		component:consensus	lead	inventory
-0x2c82910	137	registered	consensus	node115-fp-consensus-2c82910	call	3	1		component:consensus	lead	registered-claim
+0x2c82910	137	registered	consensus	node115-fp-consensus-2c82910	call	4	2		component:consensus	lead	registered-claim
 0x2c829a0	270	registered	consensus	node115-fp-consensus-2c829a0	call	3	1		component:consensus	lead	registered-claim
-0x2c82ab0	158	registered	consensus	node115-re008-server-links-2c82ab0	call	2	1			unknown	none
+0x2c82ab0	158	registered	consensus	node115-re008-server-links-2c82ab0	call	3	2			unknown	none
 0x2c82b50	203	counted	inventory A	node115-nr-w9-2c82b50	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2c82e30	249	counted	inventory A	node115-fp-i3927-w8-drop-opt-pair176-200-2c82e30	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2c82f30	313	counted	inventory A	node115-nr-w11-2c82f30	call	1	1	A	component:node-runtime	lead	registered-claim
@@ -865,13 +865,13 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2c844a0	108	registered	foundation/rust-core	node115-alt-decode1-2c844a0	call	1	1		sysroot:core	proved	registered-symbol
 0x2c845c0	820	counted	inventory A	node115-nr-dec24-w29-2c845c0	call	1	0	A		unknown	none
 0x2c84910	99	registered	foundation/rust-core	node115-rust-core-drop-glue-2c84910	call	1	0		sysroot:core	proved	registered-symbol
-0x2c84ac0	137	registered	consensus	node115-fp-consensus-2c84ac0	call	2	1		component:consensus	lead	registered-claim
+0x2c84ac0	137	registered	consensus	node115-fp-consensus-2c84ac0	call	3	2		component:consensus	lead	registered-claim
 0x2c84b50	137	registered	consensus	node115-fp-consensus-2c84b50	call,jmp	3	2		component:consensus	lead	registered-claim
 0x2c84be0	193	counted	inventory A	node115-nr-w12-2c84be0	call,jmp	2	1	A	component:node-runtime	lead	registered-claim
 0x2c84d00	155	registered	foundation/rust-core	node115-fde-twin-2c84d00	call	2	1		sysroot:core	proved	registered-symbol
 0x2c84ed0	1320	counted	inventory A	node115-nr-dec24-w33-2c84ed0	call	1	1	A	component:node-runtime	lead	callers-first-party
 0x2c85400	1504	counted	inventory A	node115-nested-startup-drop-2c85400	call	2	1	A		unknown	none
-0x2c86020	693	counted	inventory A	node115-p04-drop-2c86020	call	1	1	A		unknown	none
+0x2c86020	693	counted	inventory A	node115-p04-drop-2c86020	call,jmp	2	2	A		unknown	none
 0x2c86470	43	registered	foundation	node115-foundation-l1map-drop-w1-2c86470	call	1	1		component:foundation	proved	registered-component
 0x2c869b0	285	registered	storage/vendored-crates	node115-i3910-rocks-2c869b0	call	2	1		sysroot:core	proved	registered-symbol
 0x2c86b80	66	registered	node-runtime/rust-core	node115-poller-handles-2c86b80	call	1	0		component:node-runtime	lead	callers-first-party
@@ -903,7 +903,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2c8ccd0	39	registered	foundation	node115-foundation-l1map-drop-w1-2c8ccd0	call	1	1		component:foundation	proved	registered-component
 0x2c8cd80	33	registered	foundation/rust-core	node115-rust-core-async-drop-2c8cd80	call	1	0		sysroot:core	proved	registered-symbol
 0x2c8d3e0	23	registered	foundation/rust-core	node115-rust-core-drop-glue-2c8d3e0	call	1	1		sysroot:std	proved	registered-symbol
-0x2c8d400	1042	unregistered			call	2	1			unknown	none
+0x2c8d400	1042	counted	inventory A	node115-suspended-startup-2c8d400	call	2	1	A		unknown	none
 0x2c8dee0	422	registered	foundation/rust-core	node115-lru-record-drop-2c8dee0	call	1	0		crate:hashbrown	lead	library-location
 0x2c8e090	100	registered	consensus	node115-fp-re008-nested-future-drop-2c8e090	call	2	0		component:consensus	lead	registered-claim
 0x2c8e280	373	counted	inventory A	node115-p04-drop-2c8e280	call	1	0	A	component:node-runtime	lead	callers-first-party
@@ -959,10 +959,10 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2c9a120	161	registered	consensus	node115-fp-re008-nested-future-drop-2c9a120	call,jmp	17	16		component:consensus	lead	registered-claim
 0x2c9a1d0	201	registered	foundation/vendored-crates	node115-i3929-hse-2c9a1d0	call	2	1		sysroot:core	proved	registered-symbol
 0x2c9a960	127	registered	foundation/rust-core	node115-i3929-hse-2c9a960	call	1	1		sysroot:core	proved	registered-symbol
-0x2c9aa20	103	registered	foundation/rust-core	node115-fde-twin-2c9aa20	call	1	0		sysroot:core	proved	registered-symbol
+0x2c9aa20	103	registered	foundation/rust-core	node115-fde-twin-2c9aa20	call	2	1		sysroot:core	proved	registered-symbol
 0x2c9b050	138	counted	inventory A	node115-fp-i3927-w6-drop-vec72-niche-2c9b050	call	2	1	A	component:node-runtime	lead	registered-claim
-0x2c9b0e0	199	registered	consensus	node115-fde-comptwin-2c9b0e0	call	1	0		component:consensus	lead	registered-claim
-0x2c9b240	667	registered	foundation/rust-core	node115-out-capture-local-2c9b240	call	1	0			unknown	none
+0x2c9b0e0	199	registered	consensus	node115-fde-comptwin-2c9b0e0	call	2	1		component:consensus	lead	registered-claim
+0x2c9b240	667	registered	foundation/rust-core	node115-out-capture-local-2c9b240	call	2	1			unknown	none
 0x2c9c770	353	registered	consensus	node115-fde-comptwin-2c9c770	call	1	1		component:consensus	lead	registered-claim
 0x2c9c8e0	294	registered	consensus	node115-re008-server-votes-2c9c8e0	call	1	1		component:node-runtime	lead	callers-first-party
 0x2c9ca10	165	registered	foundation/rust-core	node115-harness-rematch-05-2c9ca10	call,jmp	2	1		sysroot:core	proved	registered-symbol
@@ -987,11 +987,11 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2c9ebe0	296	registered	foundation/rust-core	node115-w20-unattributed-a-2c9ebe0	call	1	0		sysroot:core	proved	registered-symbol
 0x2c9ef40	201	registered	foundation/rust-core	node115-w20-unattributed-a-2c9ef40	call	1	1		sysroot:core	proved	registered-symbol
 0x2c9f010	124	registered	foundation/rust-core	node115-w20-unattributed-a-2c9f010	call	1	0		sysroot:core	proved	registered-symbol
-0x2c9f120	354	counted	inventory A	node115-fp-l1map-set-struct-drop-2c9f120	call	5	3	A		unknown	none
+0x2c9f120	354	counted	inventory A	node115-fp-l1map-set-struct-drop-2c9f120	call	6	4	A		unknown	none
 0x2c9f2c0	228	registered	foundation	node115-dcopy-2c9f2c0	call	1	1			unknown	none
 0x2c9f690	145	registered	foundation/rust-core	node115-tokio-runtime-drops-2c9f690	call	1	1		sysroot:core	proved	registered-symbol
 0x2c9fc60	101	registered	evm-rpc/vendored-crates	node115-xcopy-2c9fc60	call	1	0		component:node-runtime	lead	callers-first-party
-0x2ca02f0	168	registered	consensus	node115-fp-consensus-2ca02f0	call	3	2		component:consensus	lead	registered-claim
+0x2ca02f0	168	registered	consensus	node115-fp-consensus-2ca02f0	call	4	3		component:consensus	lead	registered-claim
 0x2ca03a0	945	registered	consensus	node115-fp-consensus-2ca03a0	call	2	2		component:consensus	lead	registered-claim
 0x2ca0760	40	registered	foundation/rust-core	node115-json-pair-cleanups-2ca0760	call	2	1		sysroot:core	proved	registered-symbol
 0x2ca0790	136	registered	transport/rust-core	node115-listen-bind-2ca0790	call,jmp	11	7		sysroot:core	proved	registered-symbol
@@ -1015,12 +1015,12 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2ca3ab0	135	registered	node-runtime/rust-core	node115-xcopy-2ca3ab0	call,jmp	3	2		sysroot:core	proved	copy
 0x2ca3cd0	181	registered	node-runtime/rust-core	node115-nr-dec24-w1-2ca3cd0	call	2	1		component:node-runtime	lead	callers-first-party
 0x2ca3e30	43	registered	foundation	node115-foundation-l1map-drop-w1-2ca3e30	call	1	1		component:foundation	proved	registered-component
-0x2ca3ef0	137	registered	consensus	node115-fp-consensus-2ca3ef0	call	1	0		component:consensus	lead	registered-claim
-0x2ca3f80	270	registered	consensus	node115-fp-consensus-2ca3f80	call	1	0		component:consensus	lead	registered-claim
+0x2ca3ef0	137	registered	consensus	node115-fp-consensus-2ca3ef0	call	2	1		component:consensus	lead	registered-claim
+0x2ca3f80	270	registered	consensus	node115-fp-consensus-2ca3f80	call	2	1		component:consensus	lead	registered-claim
 0x2ca4090	493	counted	inventory A	node115-async-cleanup-2ca4090	call	2	1	A		unknown	none
 0x2ca4320	544	registered	risk/rust-core	node115-xcopy-2ca4320	call	1	1			unknown	none
 0x2ca4540	98	registered	foundation/rust-core	node115-clear-on-two-states-2ca4540	call	1	0		component:node-runtime	lead	callers-first-party
-0x2ca5680	137	registered	consensus	node115-fp-consensus-2ca5680	call	1	0		component:consensus	lead	registered-claim
+0x2ca5680	137	registered	consensus	node115-fp-consensus-2ca5680	call	2	1		component:consensus	lead	registered-claim
 0x2ca5710	270	registered	consensus	node115-fp-consensus-2ca5710	call	1	0		component:consensus	lead	registered-claim
 0x2ca5820	312	registered	foundation/rust-core	node115-harness-rematch-05-2ca5820	call	2	2		sysroot:core	proved	registered-symbol
 0x2ca5960	148	registered	foundation/rust-core	node115-deps-wave-copies-2ca5960	call	1	0		sysroot:core	proved	registered-symbol
@@ -1033,7 +1033,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2ca66b0	201	registered	consensus	node115-re008-startup-future-drop-2ca66b0	call	3	1			unknown	none
 0x2ca69b0	255	counted	inventory A	node115-nr-w12-2ca69b0	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2ca6ab0	40	registered	foundation/rust-core	node115-json-pair-cleanups-2ca6ab0	call	2	1		sysroot:core	proved	registered-symbol
-0x2ca6ba0	270	registered	consensus	node115-fp-consensus-2ca6ba0	call	2	1		component:consensus	lead	registered-claim
+0x2ca6ba0	270	registered	consensus	node115-fp-consensus-2ca6ba0	call	3	2		component:consensus	lead	registered-claim
 0x2ca6cb0	121	registered	transport/rust-core	node115-fde-deptwin-2ca6cb0	call	1	0		sysroot:core	proved	copy
 0x2ca6d30	93	registered	foundation/rust-core	node115-rust-core-async-drop-2ca6d30	call	1	0		sysroot:core	proved	registered-symbol
 0x2ca6e30	3464	registered	foundation/rust-core	node115-perpdex-owner-drop-2ca6e30	call	7	4			unknown	none
@@ -1041,9 +1041,9 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x2ca8240	455	counted	inventory A	node115-p04-drop-2ca8240	call	1	0	A	component:node-runtime	lead	callers-first-party
 0x2ca84a0	50	registered	storage/rust-core	node115-fde-deptwin-2ca84a0	call	2	2		sysroot:core	proved	registered-symbol
 0x2ca85e0	192	registered	foundation/rust-core	node115-fde-twin-2ca85e0	call	1	1		sysroot:core	lead	registered-claim
-0x2ca8740	747	registered	foundation/rust-core	node115-node115-connection-task-glue-2ca8740	call	1	0			unknown	none
+0x2ca8740	747	registered	foundation/rust-core	node115-node115-connection-task-glue-2ca8740	call	2	1			unknown	none
 0x2ca8b90	220	registered	foundation/rust-core	node115-w20-unattributed-a-2ca8b90	call	1	0		sysroot:core	proved	registered-symbol
-0x2ca8ca0	137	registered	consensus	node115-fp-consensus-2ca8ca0	call	2	1		component:consensus	lead	registered-claim
+0x2ca8ca0	137	registered	consensus	node115-fp-consensus-2ca8ca0	call	3	2		component:consensus	lead	registered-claim
 0x2ca8d30	137	registered	consensus	node115-fp-consensus-2ca8d30	call	3	2		component:consensus	lead	registered-claim
 0x2ca8dc0	153	counted	inventory A	node115-nr-w10-2ca8dc0	call	1	1	A	component:node-runtime	lead	registered-claim
 0x2ca8f20	206	registered	foundation/rust-core	node115-harness-rematch-01-2ca8f20	call	1	1		sysroot:core	proved	registered-symbol

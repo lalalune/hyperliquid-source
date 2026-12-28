@@ -10,6 +10,13 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Suspended startup at 0x2aa1170 and 0x2c8d400
+
+The [two placements](../RE-012-i3927-suspended-startup/README.md)
+add 58 direct sites and no new destinations. The [two decoders](suspended-startup.log)
+agree on 8,602 sites in 893 functions. Of 2,363 targets, 429 are counted,
+1,928 have other registrations and six lack windows (53,957 bytes).
+
 ## Boxed startup cleanup at 0x2c85400
 
 The [inlined join](../RE-012-i3927-nested-startup-drop/README.md)
