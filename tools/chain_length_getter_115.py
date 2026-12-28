@@ -54,6 +54,10 @@ def _ptr(value, name="pointer"):
     # to the null qword yet are not None, so they would alias that
     # node (or walk a record filed under the null spelling)
     # instead of naming a distinct (missing) pointer.
+    if globals().get('MASK64') != (1 << 64) - 1:
+        # A rebound MASK64 masks pointers at a foreign width, so
+        # a wide spelling aliases a node it never named.
+        raise ValueError('MASK64 constant is not the pinned value')
     if type(value) is int:
         masked = value & MASK64
         return masked
