@@ -309,7 +309,7 @@ RECORDS = {
 
 def main() -> None:
     (HERE / "records.json").write_text(
-        json.dumps(RECORDS, indent=2) + "\n")
+        json.dumps(RECORDS, indent=2) + "\n", encoding="utf-8")
     print(f"wrote records.json ({len(RECORDS)} top-level keys)")
 
 
