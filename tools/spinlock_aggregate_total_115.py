@@ -70,7 +70,13 @@ def sar_diff(a, b, shift=3):
     # never had, before s64 ever sees the operands.
     if type(shift) is not int or shift < 0:
         raise ValueError("shift must be a non-negative exact integer")
-    return s64(_exact(a, "qword field") - _exact(b, "qword field")) >> shift
+    # The sar count is taken mod 64 by the hardware (the
+    # shift count is masked to 6 bits), exactly as the
+    # capacity shift in aggregate_total already models: a
+    # shift of 64 is a shift of 0, not a shift past the
+    # whole qword that zeroes / sign-fills the difference.
+    return s64(_exact(a, "qword field")
+               - _exact(b, "qword field")) >> (shift & 63)
 
 
 class FakeLock:
