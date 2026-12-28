@@ -171,6 +171,24 @@ def _tree_nodes(tree):
                      getattr(node, "right", _MISSING)):
             if not _is_null_qword(link):
                 stack.append((link, node))
+    # The descent in the insert searches only finds a key when
+    # the in-order sequence is strictly increasing: an
+    # out-of-order (or duplicated) key sits in a subtree the
+    # search never visits, so a present key was reported absent
+    # and the caller would insert a duplicate. Validate the
+    # ordering invariant over the whole tree, not just links.
+    ordered = []
+    stack = []
+    cur = tree.root
+    while stack or not _is_null_qword(cur):
+        while not _is_null_qword(cur):
+            stack.append(cur)
+            cur = cur.left
+        cur = stack.pop()
+        ordered.append(_node_key(cur))
+        cur = cur.right
+    if any(b <= a for a, b in zip(ordered, ordered[1:])):
+        raise ValueError("tree keys are not in BST order")
     return nodes
 
 
