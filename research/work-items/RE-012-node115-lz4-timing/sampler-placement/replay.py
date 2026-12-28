@@ -14,7 +14,7 @@ data, fdes, rel = place.image()
 im = key.image()
 print(place.SHA,sys.version.split()[0],subprocess.check_output(['rustc','+1.95.0','-V'],text=True).strip())
 sampler, hash_key, writer = 0x47855c0, 0x4767440, 0x4767140
-old = bytes.fromhex((here.parent/'rebuilt.hex').read_text())[847:1684]
+old = bytes.fromhex((here.parent/'rebuilt.hex').read_text(encoding="utf-8"))[847:1684]
 assert sha(old)=='47dd070c78378a5c1ecc132333fa4dc0023495de0a2538a451bed22b13d424a8'
 print('historical extent',len(old))
 assert rel[0x64e7798]==sampler
@@ -103,5 +103,5 @@ def compare(obj):
 a,b=map(build,sys.argv[1:])
 result,blob=compare(a)
 assert (result,blob)==compare(b)
-(here/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-(here/'placed.hex').write_text(blob.hex()+'\n')
+(here/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+(here/'placed.hex').write_text(blob.hex()+'\n', encoding="utf-8")
