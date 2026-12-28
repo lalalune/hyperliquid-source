@@ -159,5 +159,5 @@ if __name__ == '__main__':
     for name, data in audit(ad.load_image(), builds(*args.probe)).items():
         path = HERE / name
         if args.write:
-            path.write_text(data)
+            path.write_text(data, encoding="utf-8")
         require(path.read_bytes() == data.encode(), name)
