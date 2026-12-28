@@ -1320,12 +1320,17 @@ CALLER_SITES = {
 
 def _apply_overrides(db, overrides):
     for key, value in (overrides or {}).items():
+        # Deep-copy on the way in: assigning override lists/dicts
+        # by reference made db share objects with the caller's
+        # recorded inputs, and the switch appends/pops db lists
+        # during a run, so those mutations leaked back into the
+        # inputs and a replay appended/popped a second time.
         if key == "column_families":
-            db["column_families"] = value
+            db["column_families"] = copy.deepcopy(value)
         elif isinstance(value, dict) and isinstance(db.get(key), dict):
-            db[key].update(value)
+            db[key].update(copy.deepcopy(value))
         else:
-            db[key] = value
+            db[key] = copy.deepcopy(value)
     return db
 
 
