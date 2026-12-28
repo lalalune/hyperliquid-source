@@ -779,7 +779,7 @@ def tsv(rows):
                         and not any(ch in cell for ch in '\t\n\r\x00')),
                     'tsv cell is not an exact int or plain text')
     stream = io.StringIO(newline='')
-    writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+    writer = csv.writer(stream, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
     writer.writerows(rows)
     return stream.getvalue().encode('utf-8')
 
