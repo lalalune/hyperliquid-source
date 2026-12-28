@@ -70,7 +70,7 @@ def census():
         return len(seen), sum(seen.values())
 
     all_node = {w["id"]: w["end"] - w["start"] for w in reg["windows"] if w.get("target") == "node115"}
-    head = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    head = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     out = {"base_commit": head, "packets_scanned": len(packets) - len(SKIP & set(packets)),
            "packets_with_any_llvm_args": len(any_llvm_args),
            "node115_windows": len(all_node), "node115_window_bytes": sum(all_node.values()),
