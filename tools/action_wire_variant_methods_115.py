@@ -147,7 +147,7 @@ def generate(path, out):
     call_arms, zero_arms, other_arms = check_arm_classes(rows)
     out.mkdir(parents=True, exist_ok=True)
     with (out/'arms.tsv').open('w', newline='') as f:
-        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w = csv.writer(f, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE)
         w.writerow(['index','tag_value','target_va','observed_arm_class','target_prefix_12_bytes_hex','call_site_va','got_slot_va','relative_relocation_addend_va'])
         w.writerows(rows)
     summary = {'binary_sha256': DIGEST, 'fde_extent_va': [hex(START), hex(END)],
