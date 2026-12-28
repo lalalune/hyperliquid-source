@@ -174,11 +174,17 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
             or type(temp.inline) is not bool:
         raise ValueError("setup2 must return an exact TempString")
     _exact(temp.capacity, "capacity")
+    # Snapshot the disposal fields before any callee runs: the
+    # virtual call receives the temp and could rewrite
+    # inline/capacity, steering its own disposal (leaking the
+    # heap buffer, or masking its exception with a refusal).
+    temp_inline = temp.inline
+    temp_capacity = temp.capacity
 
     def dispose_temp():
-        if not temp.inline:
+        if not temp_inline:
             events.append("delete temp pointer size %d"
-                          % (((_exact(temp.capacity, "capacity")
+                          % (((_exact(temp_capacity, "capacity")
                                & MASK64) + 1) & MASK64))
         else:
             events.append("temp inline: no free")
