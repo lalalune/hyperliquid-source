@@ -61,7 +61,7 @@ def write(out):
                length=len(body), relocations=fields, **measure(node, body, fields))
     (HERE / "bodies.bin").write_bytes(body)
     doc = dict(schema=1, target="node115", bodies_sha256=digest(body), records=[row])
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     return doc
 
 
@@ -88,7 +88,7 @@ def main():
     a = ap.parse_args()
     if a.write:
         write(a.write)
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     got = check(doc, (HERE / "bodies.bin").read_bytes())
     print("0x%x %d B: raw-equal %d, masked %d, differing unmasked bytes %d" % (
         START, doc["records"][0]["length"], got["raw_equal_bytes"], got["masked_bytes"], len(got["differing_unmasked_offsets"])))
