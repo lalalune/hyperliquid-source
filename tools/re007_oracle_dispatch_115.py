@@ -426,6 +426,80 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x03 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x50:
+        # AVX512DQ VRANGEPD, the unmasked EVEX.128
+        # form (EVEX.NDS.128.66.0F3A.W1 50 /r ib,
+        # pp=66, m-mmmm=0F3A; P1 masked 0x87 == 0x85
+        # fixes W=1 and pp=66 with EVEX.vvvv the
+        # inverted first source, P2 exactly 0x08
+        # fixes z=0, L'L=00, EVEX.b=0, EVEX.V'=1,
+        # aaa=0, so the first source is xmm0-15):
+        # the destination is the ModRM reg field
+        # and the second source the r/m field, an
+        # xmm register or mem128 (disp8 scaled by
+        # 16), followed by imm8; the first source
+        # and imm8 pack into cc as src1 | imm8 << 4.
+        # Registers above xmm15 (EVEX.R/R' or B/X
+        # extension) are rejected, as only xmm0-15
+        # are modelled. Masked, EVEX.256/512,
+        # broadcast/SAE, W=0 (vrangeps), V'=0 and
+        # xmm16-31 forms execute natively as
+        # separate variants; pp other than 66,
+        # m-mmmm other than 0F3A, L'L=11, z without
+        # a mask, another opcode, and a legacy
+        # prefix or REX before the EVEX prefix are
+        # native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3)) & 0x0F
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vrangepd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vrangepd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vrangepd", ("x", dest), operand, 16,
+                      cc=src1 | imm8 << 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1498,6 +1572,85 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrangepd":
+            # AVX512DQ VRANGEPD (EVEX.NDS.128.66.0F3A.W1
+            # 50 /r ib, unmasked): range restriction on
+            # packed double-precision lanes. row.cc
+            # packs src1 (bits 3:0) and imm8 (bits
+            # 11:4). imm8[1:0] selects the magnitude
+            # of the minimum, maximum, minimum-
+            # magnitude or maximum-magnitude operand
+            # (magnitude ties select the negative
+            # operand for the minimum forms, the
+            # positive for the maximum forms);
+            # imm8[3:2] selects the result sign from
+            # src1, the selected operand, positive or
+            # negative; imm8[7:4] is ignored (native-
+            # verified for all 256 imm8 values). An
+            # SNaN in either source is quieted and
+            # returned payload-preserved with no sign
+            # control (src1 first); a lone QNaN yields
+            # the other operand magnitude with the
+            # selected sign; two QNaNs yield the src1
+            # payload with the selected sign. Sources
+            # are read before the destination write.
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.vector(row.b)
+            imm8 = row.cc >> 4
+            result = 0
+            for lane in range(2):
+                a = (src1 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                b = (src2 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                def is_nan(v):
+                    return v & 0x7FF0000000000000 == 0x7FF0000000000000 and v & 0x000FFFFFFFFFFFFF
+                def is_snan(v):
+                    return is_nan(v) and not v & 0x0008000000000000
+                if is_snan(a):
+                    lane_bits = a | 0x0008000000000000
+                    result |= lane_bits << (64 * lane)
+                    continue
+                if is_snan(b):
+                    lane_bits = b | 0x0008000000000000
+                    result |= lane_bits << (64 * lane)
+                    continue
+                if is_nan(a) and is_nan(b):
+                    selected = a
+                elif is_nan(a):
+                    selected = b
+                elif is_nan(b):
+                    selected = a
+                else:
+                    va = struct.unpack("<d", struct.pack("<Q", a))[0]
+                    vb = struct.unpack("<d", struct.pack("<Q", b))[0]
+                    mode = imm8 & 3
+                    if mode == 0:
+                        key_a, key_b = va, vb
+                    elif mode == 1:
+                        key_a, key_b = -va, -vb
+                    elif mode == 2:
+                        key_a, key_b = abs(va), abs(vb)
+                    else:
+                        key_a, key_b = -abs(va), -abs(vb)
+                    if key_a < key_b:
+                        selected = a
+                    elif key_b < key_a:
+                        selected = b
+                    elif mode in (0, 2):
+                        selected = a if a >> 63 else b
+                    else:
+                        selected = b if a >> 63 else a
+                sign_mode = (imm8 >> 2) & 3
+                if sign_mode == 0:
+                    sign = a & 0x8000000000000000
+                elif sign_mode == 1:
+                    sign = selected & 0x8000000000000000
+                elif sign_mode == 2:
+                    sign = 0
+                else:
+                    sign = 0x8000000000000000
+                lane_bits = sign | (selected & 0x7FFFFFFFFFFFFFFF)
+                result |= lane_bits << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
