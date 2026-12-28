@@ -6,6 +6,31 @@ constants, strings, panic locations and pointer tables with what #115 loads. Run
 A window passes when any byte-equal compiled function also has equal operand content.
 """
 import sys, os, importlib.util, collections, struct
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 sys.path.insert(0, "tools")
 import byte_progress
 spec = importlib.util.spec_from_file_location("fclamp", "research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py")
@@ -112,7 +137,7 @@ for f in sorted(set(objs)):
                 except AssertionError as e:
                     found.setdefault(w["id"], ("OPERAND MISMATCH", name, str(e)))
 for w in wins:
-    print(hex(w["start"]), w["end"] - w["start"], w["id"], *found.get(w["id"], ("no compiled function found",)))
+    print(_hex_strict(w["start"]), w["end"] - w["start"], w["id"], *found.get(w["id"], ("no compiled function found",)))
 for a, b in sorted(set(PATHS))[:20]:
     print("path prefix differs:", a, "->", b)
 bad = [v for v in found.values() if v[0] != "ok"]
