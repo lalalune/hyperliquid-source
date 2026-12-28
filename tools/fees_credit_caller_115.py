@@ -22,6 +22,31 @@ import math
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2777,7 +2802,7 @@ def render(event):
         elif isinstance(item, bool) or item is None:
             parts.append(str(item))
         elif isinstance(item, int):
-            parts.append(hex(item) if item > 9 else str(item))
+            parts.append(_hex_strict(item) if item > 9 else str(item))
         else:
             parts.append(str(item))
     return " ".join(parts)
@@ -2814,11 +2839,11 @@ def generate(out, n_cases=N_CASES, n_mutants=100, n_mutant_cases=N_MUTANT_CASES)
         for event in trace:
             kinds[event[0]] = kinds.get(event[0], 0) + 1
         if i < 40:
-            shown.append("case %d status %s side %d mode %d" % (i, " ".join(hex(v) if isinstance(v, int) and v > 9 else str(v) for v in status), case["side"], case["cfg"]["mode"]))
+            shown.append("case %d status %s side %d mode %d" % (i, " ".join(_hex_strict(v) if isinstance(v, int) and v > 9 else str(v) for v in status), case["side"], case["cfg"]["mode"]))
             shown.extend("  " + render(event[:5] if event[0] == "sink" else event) for event in trace)
         if i % 6 == 0:
             digest = hashlib.sha256(repr([e if e[0] != "sink" else e[:5] for e in trace]).encode()).hexdigest()[:16]
-            sample.append(TAB.join(str(v) for v in (i, status[0], hex(status[1]) if len(status) > 1 else "-", len(trace), case["cfg"]["mode"], case["side"], digest)))
+            sample.append(TAB.join(str(v) for v in (i, status[0], _hex_strict(status[1]) if len(status) > 1 else "-", len(trace), case["cfg"]["mode"], case["side"], digest)))
     write(os.path.join(out, "cases.tsv"), ["case" + TAB + "status" + TAB + "panic_return" + TAB + "events" + TAB + "mode" + TAB + "side" + TAB + "trace_sha256_16"] + sample)
     write(os.path.join(out, "trace-sample.txt"), shown)
     rows = decode_range(image, FN, FN_END)
