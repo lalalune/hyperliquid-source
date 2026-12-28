@@ -38,7 +38,7 @@ def run(args,env):
  return p.stdout
 if __name__=='__main__':
  observed=evidence()
- assert observed==json.loads((P/'observations.json').read_text())
+ assert observed==json.loads((P/'observations.json').read_text(encoding="utf-8"))
  env=dict(os.environ,CARGO_BUILD_JOBS='2',CARGO_NET_OFFLINE='true',REPO_ROOT=str(ROOT))
  target=ROOT/'work/w38-record-fallible/target';target.mkdir(parents=True,exist_ok=True)
  for profile in ['debug','release']:
@@ -47,14 +47,14 @@ if __name__=='__main__':
   run(['cargo','build','--offline','--locked','--manifest-path','src/node115-hip3-disabled-record/Cargo.toml','--target-dir',str(target)]+flags,env)
   d=target/f'candidate-{profile}';d.mkdir(exist_ok=True)
   wrapper='pub use node115_hip3_disabled_record::DisabledState;\n#[path='+json.dumps(str(P/'candidate.rs'))+'] pub mod fallible;\n'
-  (d/'lib.rs').write_text(wrapper)
+  (d/'lib.rs').write_text(wrapper, encoding="utf-8")
   lib=d/'librecord_fallible.rlib'
   run(['rustc','--edition=2024','--crate-type=rlib','--crate-name=record_fallible',str(d/'lib.rs'),'--extern',f'node115_hip3_disabled_record={target/profile}/libnode115_hip3_disabled_record.rlib','-L',f'dependency={target/profile}/deps','-C',f'opt-level={0 if profile=="debug" else 3}','-o',str(lib)],env)
   exe=target/f'checks-{profile}'
   run(['rustc','--edition=2024','--test',str(P/'checks.rs'),'--extern',f'record_fallible={lib}','-L',f'dependency={target/profile}/deps','-C',f'opt-level={0 if profile=="debug" else 3}','-o',str(exe)],env)
   print(run([str(exe),"--nocapture"],env))
  # Compile semantic mutants of the production module; tests must reject all.
- src=(P/'candidate.rs').read_text()
+ src=(P/'candidate.rs').read_text(encoding="utf-8")
  changes=[('cached-flag','sink.flag()','cached_flag'),
           ('enum-key','if sink.flag() != 0','if sink.flag() == 1'),
           ('error-layout','Err([ERROR, words[0], words[1]])','Err([words[0], ERROR, words[1]])'),
@@ -65,8 +65,8 @@ if __name__=='__main__':
   d=target/name;d.mkdir(exist_ok=True)
   mutated=src.replace(old,new)
   if name=='cached-flag': mutated=mutated.replace('let map = cached_flag != 0;', 'let cached_flag = sink.flag(); let map = cached_flag != 0;')
-  (d/'fallible.rs').write_text(mutated)
-  (d/'lib.rs').write_text('pub use node115_hip3_disabled_record::DisabledState; pub mod fallible;')
+  (d/'fallible.rs').write_text(mutated, encoding="utf-8")
+  (d/'lib.rs').write_text('pub use node115_hip3_disabled_record::DisabledState; pub mod fallible;', encoding="utf-8")
   lib=d/'librecord_fallible.rlib'
   run(['rustc','--edition=2024','--crate-type=rlib','--crate-name=record_fallible',str(d/'lib.rs'),'--extern',f'node115_hip3_disabled_record={dep}','-L',f'dependency={target}/release/deps','-o',str(lib)],env)
   exe=d/'checks'
@@ -76,6 +76,6 @@ if __name__=='__main__':
   if name=='cached-flag':
    assert 'test retained_target_vectors ... ok' in result.stdout
    assert 'test flag_reload_after_each_callback ... FAILED' in result.stdout
-  (d/'rejected.log').write_text(result.stdout)
+  (d/'rejected.log').write_text(result.stdout, encoding="utf-8")
   print('semantic mutant rejected:',name)
  print('PASS: exact FDE, six flag reloads, 12 call sites; 420 retained cases and 11264 flag schedules with every failure prefix, debug/release')
