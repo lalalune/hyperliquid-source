@@ -282,7 +282,18 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_BASE_CATALOGUE_REPRODUCE_LOG_EXACT = ['python3 tools/catalogue.py --check', 'Stale catalogue: README.md; run make catalogue', 'make: *** [catalogue-check] Error 1', 'python3 tools/reproduce.py', 'SHA-256 OK: artifacts/keys/pub_key.asc', 'SHA-256 OK: artifacts/node/115/hl-node', 'SHA-256 OK: artifacts/node/115/hl-node.asc', 'SHA-256 OK: artifacts/node/115/node_metadata.json', 'SHA-256 OK: artifacts/visor/captured/hl-visor', 'SHA-256 OK: artifacts/visor/captured/hl-visor.asc', 'Valid signature: artifacts/node/115/hl-node', 'Valid signature: artifacts/visor/captured/hl-visor', 'Pinned upstream binary, signature and public key match.', 'Reproduced hl-node-115 inventory.', 'Reproduced hl-visor inventory.']
+
+def base_catalogue_reproduce_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BASE_CATALOGUE_REPRODUCE_LOG_EXACT else 'base-catalogue-reproduce.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if base_catalogue_reproduce_log_exact_mismatch(open(_exact_dir / 'base-catalogue-reproduce.log').read().splitlines()):
+        raise AssertionError('base-catalogue-reproduce.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
