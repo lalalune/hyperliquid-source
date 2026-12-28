@@ -1507,9 +1507,15 @@ def main():
     # the wall time. The tests set it and additionally assert the priors
     # count, so an empty/corrupt cache cannot pass vacuously.
     cand = sorted(prior_corpus.paths(ROOT, os.path.join('*', 'records.json')))
+    # Exclude this packet's own records.json by exact parent-directory
+    # name, not by substring: `SLUG not in normpath(d)` also dropped
+    # every prior whose slug merely contains SLUG (e.g. <SLUG>-extra)
+    # -- and every prior at all when the checkout path contains SLUG --
+    # blinding the disjointness scan below. Canonical candidates (own
+    # packet excluded, ordinary priors kept) are unchanged.
     cand = [os.path.normpath(d) for d in cand
-            if SLUG not in os.path.normpath(d)
-            and os.path.normpath(PACKET) not in os.path.normpath(d)]
+            if os.path.basename(os.path.dirname(
+                os.path.normpath(d))) != SLUG]
     fp = _priors_fingerprint(ROOT, cand)
     cache_path = os.environ.get("HL_PRIORS_CACHE")
     used_cache = False
