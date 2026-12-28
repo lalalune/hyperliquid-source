@@ -56,7 +56,7 @@ def target():
 
 
 def build(tmp, source, units):
-    (tmp / "probe.rs").write_text(source)
+    (tmp / "probe.rs").write_text(source, encoding="utf-8")
     subprocess.run(RUST + [
         "--edition=2021", "--crate-type=lib", "-Coverflow-checks=yes",
         f"-Ccodegen-units={units}", "-Csymbol-mangling-version=v0",
@@ -200,7 +200,7 @@ def run():
     src = pinned(OLD / 'src/main.rs', 'de8aa5a61d5570c1439f5445faaeb6657d05c24ac01f9b73085c921382ebd617').decode()
     ev = pinned(OLD / 'ev/src/lib.rs', 'ce79ce47d1e89a4460bc97f591cbc569dbf937e3ca4045bba3efbdeecaf96ac1')
     prefix = src[:src.index('#[global_allocator]')] + src[src.index('use std'):src.index('pub mod qtys')]
-    scoped = (HERE / 'fold.rs').read_text()
+    scoped = (HERE / 'fold.rs').read_text(encoding="utf-8")
     owned = (scoped.replace('let out = match r', 'match r')
              .replace('engine::settle(&done, block)', 'Ok(engine::settle(&done, block))')
              .replace('return Err(e)', 'Err(e)').replace('};\n                Ok(out)', '}'))
