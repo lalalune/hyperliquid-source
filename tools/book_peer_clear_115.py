@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Reconstruct node 115 reciprocal peer clearing and associated order lookup."""
+
+
+def strict_bit_length(value):
+    if isinstance(value, bool):
+        raise TypeError(
+            f"bit_length() of bool value: {value!r}")
+    if value < 0:
+        raise ValueError(
+            f"bit_length() of negative value: {value!r}")
+    return value.bit_length()
+
 # Portions of the test-world builder adapt tools/book_peer_links_115.py,
 # Copyright (c) 2026 Hyperliquid Source contributors, under the MIT License.
 # See LICENSE at the repository root for permission and warranty terms.
@@ -1214,10 +1225,10 @@ class Machine:
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
-                self.put(row.a, width, source.bit_length() - 1)
+                self.put(row.a, width, strict_bit_length((source)) - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)
-            count = 8 * width - source.bit_length() if source else 8 * width
+            count = 8 * width - strict_bit_length((source)) if source else 8 * width
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
