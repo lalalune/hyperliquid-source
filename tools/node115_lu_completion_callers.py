@@ -54,6 +54,34 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_strict(text):
+    """split() refusing exotic whitespace delimiters.
+
+    Built-in str.split() with no argument splits not only on
+    canonical space/tab/CR/LF but on every Unicode whitespace --
+    \v, \f, \x1c-\x1f, \x85, \xa0, \u1680, \u2000-\u200a,
+    \u2028, \u2029, \u202f, \u205f and \u3000. The
+    evidence/manifest records tokenised in this tool are canonical
+    ASCII text, so a record containing exotic whitespace is
+    silently re-tokenised into extra fields and accepted instead
+    of failing. Reject exotic whitespace anywhere in the text
+    being split; canonical text behaves exactly as split() did.
+    bytes/bytearray split() is ASCII-only already and is
+    delegated unchanged.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split()
+    exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+              "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+    bad = [ch for ch in text if ch in exotic]
+    if bad:
+        raise ValueError(
+            "text contains exotic whitespace %r; only canonical "
+            "space/tab/CR/LF delimiters are accepted" % bad[0])
+    return text.split()
+
+
 
 SLUG = "RE-001-node115-lu-completion-callers"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1838,7 +1866,7 @@ def check_fde(blob, packet_dir, hex_name, objdump_name, start, end,
         fail(f"{label} int3 {len(int3s)} != {int3_n}")
     if min(a for a, _, _ in instrs) != start:
         fail(f"{label} objdump does not start at FDE start")
-    by_addr = {a: field.split()[0] for a, field, _ in instrs}
+    by_addr = {a: _split_strict(field)[0] for a, field, _ in instrs}
     for addr, prefix in key_sites:
         if by_addr.get(addr, "") != prefix:
             fail(f"{label} key site {addr:#x} mnemonic "
@@ -1969,11 +1997,11 @@ def verify(root, packet_dir, binary_path):
         _check_fde_extents(fde_map, pinned)
         # Stored objdumps regenerate exactly from the binary.
         for name, (lo, hi, _nb, _strict) in EXHIBITS.items():
-            stored = [(int(a, 16), b.split(),
+            stored = [(int(a, 16), _split_strict(b),
                        (mn + (" " + op if op else "")))
                       for a, b, mn, op in _exhibit_tuples(
                           stored_lines[name], lo, hi, pinned[name])]
-            regen = [(a, b.split(), m) for a, b, m in
+            regen = [(a, _split_strict(b), m) for a, b, m in
                      _regen_rows(binary_path, lo, hi)]
             if stored != regen:
                 fail("%s objdump regeneration mismatch" % name)
