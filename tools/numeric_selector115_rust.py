@@ -190,5 +190,5 @@ def verify(rustc,output):
 
 if __name__=='__main__':
     import argparse
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out)
+    p=argparse.ArgumentParser(allow_abbrev=False, description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out)
     print(json.dumps(dict(raw_cases=r['raw_corpus_cases'],evaluations=r['evaluations'],mismatches=r['mismatches'],source_controls=len(r['compiled_source_controls']),native_controls=len(r['native_operand_controls']))))
