@@ -230,7 +230,7 @@ def verify(rustc,output,*,live_195=False):
 
 if __name__=='__main__':
     import argparse
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--rustc',type=Path,required=True)
     parser.add_argument('--out-dir',type=Path,required=True)
     parser.add_argument('--live-195',action='store_true',help='use direct Rust 1.95.0 for the separate live replay')
