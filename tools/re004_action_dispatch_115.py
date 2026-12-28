@@ -17,6 +17,17 @@ The interpreter below (ELF/FDE views, decoder, Memory, Machine) only reads ELF b
     python3 tools/re004_action_dispatch_115.py --out research/work-items/RE-004-action-dispatch-115
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import math
@@ -72,7 +83,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -113,7 +124,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -910,7 +921,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2623,7 +2634,7 @@ def generate(out):
     flow_out = [("%d" % arm, ARM_LABEL[arm] + (" (real lookups)" if prefix else ""), status, code,
                  "+".join(shape) or "-", count)
                 for (arm, prefix, status, code, shape), count in sorted(flows.items(), key=lambda kv: str(kv[0]))]
-    pad_start = {region: LANDING_PAD[region] for region in regions}
+    pad_start = strict_dict_comp(((region), (LANDING_PAD[region])) for region in (regions))
     for c in controls:
         if c[5] == "missed" and int(c[3], 16) >= pad_start[c[1]]:
             equivalent.append((c[0], c[1], c[3], "cleanup block entered only through the unwind tables; "
