@@ -27,6 +27,8 @@ class ChannelForwarderInlined(unittest.TestCase):
         cls.labels = REBUILD.labels_of()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-channel-forwarder-inlined/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'compiled.json', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/lib.rs', 'probe/hl/Cargo.toml', 'probe/hl/src/main.rs', 'probe/net_utils/Cargo.toml', 'probe/net_utils/src/channel.rs', 'probe/net_utils/src/lib.rs', 'probe/node/Cargo.toml', 'probe/node/src/channel.rs', 'probe/node/src/lib.rs', 'probe/node/src/node.rs', 'probe/node/src/senders.rs', 'probe/node/src/users.rs', 'rebuild.py', 'rebuilt.bin', 'records.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
