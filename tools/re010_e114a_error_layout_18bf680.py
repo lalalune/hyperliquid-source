@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Verify one E114A payload helper's fixed 40-byte result envelope."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -66,8 +77,7 @@ def relocations(data, all_sections):
     for slot, expected in EXPECTED_RELOCATIONS.items():
         require(found.get(slot) == expected,
                 f'relocation mismatch at {slot:#x}: observed {found.get(slot)!r}, expected {expected!r}')
-    return {hex(slot): {'type': values[0], 'symbol_index': values[1], 'addend': hex(values[2])}
-            for slot, values in sorted(found.items())}
+    return strict_dict_comp(((hex(slot)), ({'type': values[0], 'symbol_index': values[1], 'addend': hex(values[2])})) for slot, values in (sorted(found.items())))
 
 
 def extract(data, *, expected_digest=TARGET_SHA256):
@@ -91,7 +101,7 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     text = section_at(all_sections, '.text')
     rodata = section_at(all_sections, '.rodata')
     _, fdes = eh_frame_records(data, all_sections)
-    extent_map = {fde['start']: fde['end'] for fde in fdes}
+    extent_map = strict_dict_comp(((fde['start']), (fde['end'])) for fde in (fdes))
     bodies = {}
     for start, (end, expected_body_hash) in FDE_BODIES.items():
         require(extent_map.get(start) == end,
