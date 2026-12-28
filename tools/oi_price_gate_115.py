@@ -416,6 +416,15 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] in (0xD8, 0xD9, 0xDC, 0xDD,
+                                 0xE8, 0xE9, 0xEC, 0xED)):
+        name = {0xD8: "psubusb", 0xD9: "psubusw", 0xDC: "paddusb",
+                0xDD: "paddusw", 0xE8: "psubsb", 0xE9: "psubsw",
+                0xEC: "paddsb", 0xED: "paddsw"}[window[pos]]
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish(name, ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1243,6 +1252,29 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("paddusb", "psubusb", "paddusw", "psubusw",
+                    "paddsb", "psubsb", "paddsw", "psubsw"):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            dst = self.xmm[row.a[1]]
+            size = 1 if op.endswith("b") else 2
+            signed = "us" not in op
+            bits = 8 * size
+            low = -(1 << (bits - 1)) if signed else 0
+            high = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+            result = 0
+            for index in range(16 // size):
+                a = (dst >> (bits * index)) & ((1 << bits) - 1)
+                b = (src >> (bits * index)) & ((1 << bits) - 1)
+                if signed:
+                    if a >> (bits - 1):
+                        a -= 1 << bits
+                    if b >> (bits - 1):
+                        b -= 1 << bits
+                value = a + b if op.startswith("padd") else a - b
+                value = min(max(value, low), high)
+                result |= (value & ((1 << bits) - 1)) << (bits * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
