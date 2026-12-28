@@ -78,6 +78,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x17b18e0	0x17b1b49	617	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-decode7-17b18e0	equal-outside-fields
 0x17b1d80	0x17b1fb7	567	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-deserialize-17b1d80	equal-outside-fields
 0x17b2390	0x17b25a6	534	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-decode2-17b2390	equal-outside-fields
+0x17b2c60	0x17b2e79	537	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-rmp-serde-a-17b2c60	equal-outside-fields
 0x17b2e80	0x17b30a8	552	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-decode3-17b2e80	equal-outside-fields
 0x17b3940	0x17b3b4f	527	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-deserialize-17b3940	equal-outside-fields
 0x17b3f50	0x17b41cc	636	action-wire	yes	kept: binary	reached-only: from 0x18edd30		action-wire		serde-family-b-17b3f50	raw-equal
@@ -148,7 +149,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x1828aa0	0x1828c76	470	action-wire	yes	kept: binary	reached-only: from 0x18edd30		action-wire		node115-serde-fields-1828aa0	raw-equal
 0x1831ba0	0x1831d12	370	other:exchange	no	registered	nearest type-naming callers RawRateCurve; no evidence for action-wire beyond a lead		exchange		node115-fp-elf-rmp-struct-reader-1831ba0	raw-equal
 0x1837730	0x183784f	287	other:evm	no	type	derive text names EvmEscrowLimits (held by DelayedAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-w20-serde-core-1837730	equal-outside-fields
-0x183d9b0	0x183ddcd	1053	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		elf-rmp-action-readers-183d9b0	raw-equal
+0x183d9b0	0x183ddcd	1053	action-wire	yes	anchor	RegisterAssetRequest2 MessagePack reader		action-wire		elf-rmp-action-readers-183d9b0	raw-equal
 0x183f430	0x183f5d0	416	action-wire	yes	type	derive text names GasAuctionChangeParams (settled in the type table)		action-wire		serde-family-b-183f430	raw-equal
 0x183f5d0	0x183f632	98	other:orderbook	no	registered	nearest type-naming callers TwapState; no evidence for action-wire beyond a lead		orderbook		elf-rmp-message-readers-183f5d0	raw-equal
 0x183f640	0x183f846	518	other:staking	no	registered	nearest type-naming callers CValidatorState; no evidence for action-wire beyond a lead		staking		node115-staking-fv-c-validator-state-local-bytes-rmp-183f640	raw-equal
@@ -311,6 +312,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x18a3bd0	0x18a3edb	779	action-wire	yes	kept: landed match	the landed match node115-alt-action-deserialize-18a3bd0 is compiled from code of VoteGlobalAction		action-wire		node115-alt-action-deserialize-18a3bd0	raw-equal
 0x18a43f0	0x18a4512	290	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-p02-state-drop-18a43f0	raw-equal
 0x18a5190	0x18a51eb	91	action-wire	yes	kept: binary	reached-only: from 0x19deef0		action-wire		node115-xcopy-18a5190	raw-equal
+0x18a51f0	0x18a5220	48	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-fde-twin-18a51f0	raw-equal
 0x18a5c80	0x18a5f95	789	action-wire	yes	kept: landed match	the landed match node115-alt-action-deserialize-18a5c80 is compiled from code of OutcomeDeployOperation		action-wire		node115-alt-action-deserialize-18a5c80	raw-equal
 0x18a6500	0x18a66e4	484	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-fde-twin-18a6500	raw-equal
 0x18a66f0	0x18a6742	82	action-wire	yes	kept: landed match	the landed match node115-alt-action-deserialize-18a66f0 is compiled from code of ValidatorL1VoteAction		action-wire		node115-alt-action-deserialize-18a66f0	raw-equal
@@ -404,7 +406,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x19ffad0	0x1a001b9	1769	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-anyinner-19ffad0	equal-outside-fields
 0x1a12480	0x1a13717	4759	action-wire	yes	type	derive text names GossipPriorityGasAuctionChange (settled in the type table)		action-wire		elf-rmp-action-readers-1a12480	raw-equal
 0x1a29e50	0x1a2b518	5832	action-wire	yes	type	derive text names SetBole (settled in the type table)		action-wire		elf-rmp-action-readers-1a29e50	raw-equal
-0x1a34f80	0x1a36fd6	8278	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		elf-rmp-action-readers-1a34f80	raw-equal
+0x1a34f80	0x1a36fd6	8278	action-wire	yes	anchor	RegisterAssetRequest2 MessagePack reader		action-wire		elf-rmp-action-readers-1a34f80	raw-equal
 0x1a36fe0	0x1a37961	2433	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-stdv-w15-1a36fe0	equal-outside-fields
 0x1a37970	0x1a38189	2073	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-anyinner-1a37970	equal-outside-fields
 0x1a38190	0x1a389a9	2073	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-anyinner-1a38190	equal-outside-fields
@@ -731,6 +733,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x1deec00	0x1deed9e	414	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-1deec00	raw-equal
 0x1deeda0	0x1deef3d	413	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-1deeda0	raw-equal
 0x1def2b0	0x1def477	455	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-1def2b0	equal-outside-fields
+0x1def7c0	0x1def9a7	487	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-deps-wave-copies-1def7c0	equal-outside-fields
 0x1def9b0	0x1defb31	385	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono3-vendored-crates-1def9b0	raw-equal
 0x1defb40	0x1defcde	414	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-1defb40	raw-equal
 0x1defce0	0x1defe99	441	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-1defce0	raw-equal
@@ -879,7 +882,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x1f354b0	0x1f368ec	5180	action-wire	yes	type	derive text names RegisterTokensAndOutcomeArgs (settled in the type table)		action-wire		node115-alt-action-deserialize-1f354b0	raw-equal
 0x1f38bd0	0x1f39a2b	3675	other:l1-shared	no	type	derive text names UniqueKeyState (held by RawSignatureTracker)		l1-shared		node115-foundation-key-json-1f38bd0	raw-equal
 0x1f3d760	0x1f3dfa3	2115	other:abci	no	type	derive text names AbciStateDe (held by no type)		abci		node115-abci-json-restore-1f3d760	raw-equal
-0x1f3dfb0	0x1f3f217	4711	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		dex-registry		node115-i3920-register-asset-request2-json-1f3dfb0	raw-equal
+0x1f3dfb0	0x1f3f217	4711	action-wire	yes	anchor	RegisterAssetRequest2 JSON reader		action-wire		node115-i3920-register-asset-request2-json-1f3dfb0	raw-equal
 0x1f42c60	0x1f451ac	9548	other:exchange	no	type	derive text names ActionDelayer (held by Exchange)		exchange		node115-exchange-statewalk-1f42c60	raw-equal
 0x1f469c0	0x1f47e18	5208	action-wire	yes	type	derive text names UnvalidatedTemplateInstance (settled in the type table)		action-wire		node115-alt-action-deserialize-1f469c0	raw-equal
 0x1f48870	0x1f497f5	3973	other:l1-shared	no	type	derive text names RawSignatureTracker (held by ActionTracker Bridge2 CStaking Exchange)		l1-shared		node115-re010-signature-tracker-json-1f48870	raw-equal
@@ -1348,9 +1351,9 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2087640	0x208813f	2815	other:orderbook	no	type	derive text names CancelByCloid (held by CancelByCloidAction)		orderbook		node115-deps-wave-content-2087640	raw-equal
 0x2088140	0x2089094	3924	other:exchange	no	type	derive text names UnvalidatedNamedOutcomeTemplateInstance (held by OutcomeDeployOperation UnvalidatedCollection)		exchange		node115-deps-wave-deployments-2088140	raw-equal
 0x20890a0	0x2089f0d	3693	other:orderbook	no	type	derive text names CancelByCloid (held by CancelByCloidAction)		orderbook		node115-deps-wave-content-20890a0	raw-equal
-0x2089f10	0x208b809	6393	other:assets	no	type	derive text names RegisterAssetRequest (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-operations-2089f10	equal-outside-fields
+0x2089f10	0x208b809	6393	action-wire	yes	anchor	RegisterAssetRequest buffered reader		action-wire		node115-deps-wave-operations-2089f10	raw-equal
 0x208b810	0x208c6f3	3811	action-wire	yes	type	derive text names VoteAbciDigestAction (settled in the type table)		action-wire		node115-deps-wave-content-208b810	raw-equal
-0x208c700	0x208da09	4873	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-requests-208c700	equal-outside-fields
+0x208c700	0x208da09	4873	action-wire	yes	anchor	RegisterAssetRequest2 buffered reader		action-wire		node115-deps-wave-requests-208c700	raw-equal
 0x208da10	0x208e6c5	3253	other:bridge	no	type	derive text names BridgeValidatorSet (held by SignValidatorSetUpdateAction VoteEthFinalizedValidatorSetUpdateAction)		foundation	vendored-crates	node115-deps-wave-content-208da10	raw-equal
 0x208e6d0	0x208ef0e	2110	action-wire	yes	type	derive text names L1ValidatorVoteBridgeDepositAction (settled in the type table)		action-wire		node115-deps-wave-content-208e6d0	raw-equal
 0x208fbb0	0x2090cb6	4358	other:dex-registry	no	type	derive text names Hip3SchemaInput (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-operations-208fbb0	equal-outside-fields
@@ -1366,7 +1369,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x209ca80	0x209d8bb	3643	action-wire	yes	type	derive text names StakingLinkDisableTradingUserAction (settled in the type table)		action-wire		node115-deps-wave-content-209ca80	raw-equal
 0x209d8c0	0x209e2f0	2608	action-wire	yes	type	derive text names SystemUsdClassTransferAction (settled in the type table)		action-wire		node115-deps-wave-content-209d8c0	raw-equal
 0x209e2f0	0x20a00d5	7653	action-wire	yes	type	derive text names WithdrawAction3 (settled in the type table)		action-wire		node115-deps-wave-content-209e2f0	raw-equal
-0x20a00e0	0x20a1452	4978	other:assets	no	type	derive text names RegisterAssetRequest (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-requests-20a00e0	equal-outside-fields
+0x20a00e0	0x20a1452	4978	action-wire	yes	anchor	RegisterAssetRequest buffered reader		action-wire		node115-deps-wave-requests-20a00e0	raw-equal
 0x20a1460	0x20a276e	4878	action-wire	yes	type	derive text names Hip3LiquidatorTransferAction (settled in the type table)		action-wire		node115-deps-wave-content-20a1460	raw-equal
 0x20a2770	0x20a3c70	5376	action-wire	yes	type	derive text names LiquidateAction (settled in the type table)		action-wire		node115-deps-wave-requests-20a2770	raw-equal
 0x20a3c70	0x20a5a55	7653	action-wire	yes	type	derive text names UsdSendAction (settled in the type table)		action-wire		node115-deps-wave-content-20a3c70	raw-equal
@@ -1406,7 +1409,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x20cf8e0	0x20d0087	1959	action-wire	yes	type	derive text names ValidatorL1StatusAction (settled in the type table)		action-wire		node115-deps-wave-content-20cf8e0	raw-equal
 0x20d0090	0x20d1081	4081	other:bridge	no	type	derive text names BridgeValidatorSet (held by SignValidatorSetUpdateAction VoteEthFinalizedValidatorSetUpdateAction)		foundation	vendored-crates	node115-deps-wave-content-20d0090	raw-equal
 0x20d1090	0x20d1b23	2707	action-wire	yes	type	derive text names CDepositAction2 (settled in the type table)		action-wire		node115-deps-wave-content-20d1090	raw-equal
-0x20d1b30	0x20d33e5	6325	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-operations-20d1b30	equal-outside-fields
+0x20d1b30	0x20d33e5	6325	action-wire	yes	anchor	RegisterAssetRequest2 buffered reader		action-wire		node115-deps-wave-operations-20d1b30	raw-equal
 0x20d33f0	0x20d4f95	7077	other:orderbook	no	type	derive text names OrderWireSerde (held by ModifyAction ModifyWire OrderAction)		orderbook		fam-a-order-20d33f0	raw-equal
 0x20d4fa0	0x20d5f0f	3951	other:orderbook	no	type	derive text names Cancel (held by CancelAction)		orderbook		node115-deps-wave-content-20d4fa0	raw-equal
 0x20d5f10	0x20d6beb	3291	other:risk	no	type	derive text names RawMarginTable (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-operations-20d5f10	equal-outside-fields
@@ -2639,6 +2642,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2337c00	0x2338756	2902	action-wire	yes	kept: landed match	the landed match node115-i3919-validator-outcomes-2337c00 is compiled from code of ValidatorL1VoteAction		action-wire		node115-i3919-validator-outcomes-2337c00	raw-equal
 0x2338c70	0x2338d39	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-2338c70	raw-equal
 0x23392a0	0x2339369	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-23392a0	raw-equal
+0x2339480	0x2339549	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-2339480	raw-equal
 0x233bca0	0x233be68	456	action-wire	yes	kept: landed match	the landed match node115-fp-abci-template-instance-clone-233bca0 is compiled from code of UnvalidatedTemplateInstance		action-wire		node115-fp-abci-template-instance-clone-233bca0	raw-equal
 0x233be70	0x233c071	513	action-wire	yes	kept: neighbour	calls or is called by 0x2337c00, which has evidence		action-wire		node115-i3919-validator-outcomes-233be70	raw-equal
 0x233d020	0x233d0be	158	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-stdv-w15-233d020	equal-outside-fields
@@ -3418,9 +3422,11 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x25b3720	0x25b38a0	384	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-a-25b3720	raw-equal
 0x25b38a0	0x25b3989	233	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-25b38a0	equal-outside-fields
 0x25b3f10	0x25b4093	387	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-25b3f10	equal-outside-fields
+0x25b4c00	0x25b4e36	566	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-25b4c00	raw-equal
 0x25b4f30	0x25b50b3	387	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-25b4f30	equal-outside-fields
 0x25b50c0	0x25b51ba	250	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-25b50c0	raw-equal
 0x25b51c0	0x25b565e	1182	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-25b51c0	equal-outside-fields
+0x25b5660	0x25b57ba	346	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-25b5660	raw-equal
 0x25b5920	0x25b5b5b	571	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-25b5920	equal-outside-fields
 0x25b5d60	0x25b5f6a	522	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-i3912-direct-ser-25b5d60	equal-outside-fields
 0x25b62d0	0x25b642c	348	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-25b62d0	equal-outside-fields
@@ -3643,8 +3649,12 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x25d5480	0x25d54f2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-25d5480	raw-equal
 0x25d5500	0x25d5511	17	other:foundation	no	generic	container generic; nearest type-naming callers EvmEscrowLimits VoteGlobalAction		foundation		elf-rmp-action-readers-25d5500	raw-equal
 0x25d5520	0x25d55a3	131	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis2-25d5520	raw-equal
+0x25d55b0	0x25d55c1	17	other:foundation	no	generic	container generic; nearest type-naming callers RegisterAssetRequest2 UnvalidatedCollection		foundation		elf-rmp-action-readers-25d55b0	raw-equal
 0x25d55d0	0x25d5642	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-25d55d0	raw-equal
+0x25d5650	0x25d56c2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-25d5650	raw-equal
+0x25d56d0	0x25d56e1	17	other:foundation	no	generic	container generic; nearest type-naming callers RawRateCurve RegisterAssetRequest2 SettleOutcomeArgs UnvalidatedCollection		foundation		elf-rmp-action-readers-25d56d0	raw-equal
 0x25d56f0	0x25d5701	17	other:foundation	no	generic	container generic; nearest type-naming callers BoleAction SetBole		foundation		node115-dcopy-25d56f0	raw-equal
+0x25d5710	0x25d5782	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-25d5710	raw-equal
 0x25d57b0	0x25d57c1	17	action-wire	yes	kept: binary	reached-only: from 0x20365d0 0x2045d70 0x204c8a0 0x204d650 and 20 more		action-wire		node115-p11-newtype-shim-25d57b0	raw-equal
 0x25d57d0	0x25d5842	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-25d57d0	raw-equal
 0x25d7420	0x25d7431	17	undecided	no	callers	nearest type-naming callers UpdateUserLeverageAction; owner on main stays: foundation	the name of the type it decodes or writes (a matched source with that name, or its table of names)	foundation		node115-dcopy-25d7420	raw-equal
@@ -5068,6 +5078,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2835ce0	0x28360e3	1027	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-2835ce0	equal-outside-fields
 0x2836450	0x283682b	987	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-p12-vote-json-2836450	equal-outside-fields
 0x2837720	0x2837b25	1029	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-borrowed-json-label-2837720	equal-outside-fields
+0x2837b30	0x2837e82	850	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-harness-rematch-02-2837b30	equal-outside-fields
 0x2838700	0x2838aea	1002	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-p12-vote-json-2838700	equal-outside-fields
 0x283b5b0	0x283bf9d	2541	action-wire	yes	location	l1/src/action/user_outcome.rs:55 l1/src/action/user_outcome.rs:59		action-wire		node115-fp-action-wire-user-outcome-283b5b0	raw-equal
 0x283bfa0	0x283c020	128	other:action-dispatch	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		action-dispatch		node115-i3924-adm-key-283bfa0	raw-equal
@@ -5655,6 +5666,8 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2865a80	0x2865ac0	64	action-wire	yes	kept: open	no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one	action-wire		node115-fp-serde4-action-wire-2865a80	raw-equal
 0x28685e0	0x2868657	119	other:exchange	no	registered	nearest type-naming callers Hip3DeployerFee; no evidence for action-wire beyond a lead		exchange		node115-fp-w3-enum-account-mode-rmp-28685e0	raw-equal
 0x2868660	0x28687e8	392	other:risk	no	registered	nearest type-naming callers DelayedAction MultiSigPayload RegisterAssetRequest2; no evidence for action-wire beyond a lead		risk		node115-fp-serde3-risk-2868660	raw-equal
+0x28687f0	0x2868986	406	other:risk	no	registered	nearest type-naming callers DelayedAction MultiSigPayload PerpAssetInfo RegisterAssetRequest2; no evidence for action-wire beyond a lead		risk		node115-fp-serde2-risk-28687f0	raw-equal
+0x2868990	0x2868a20	144	other:risk	no	registered	nearest type-naming callers PerpAssetInfo RegisterAssetRequest2; no evidence for action-wire beyond a lead		risk		node115-fp-margin-mode-rmp-2868990	raw-equal
 0x2868b80	0x2868c77	247	other:orderbook	no	registered	nearest type-naming callers TwapWireSerde; no evidence for action-wire beyond a lead		orderbook		node115-re006-obw1-2868b80	raw-equal
 0x2868c80	0x2868d77	247	other:orderbook	no	registered	nearest type-naming callers TwapWireSerde; no evidence for action-wire beyond a lead		orderbook		node115-re006-obw1-2868c80	raw-equal
 0x28691a0	0x28692ea	330	action-wire	yes	kept: binary	reached-only: from 0x2021f80		action-wire		node115-fp-serde3-risk-28691a0	raw-equal
@@ -5767,17 +5780,17 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x28819f0	0x2881abb	203	action-wire	yes	kept: binary	own-names: Question mergeOutcome mergeQuestion negateOutcome splitOutcome; reached-only: from 0x2b84370 0x2bd6140 0x2bd8480		action-wire		node115-fp-w3-enum-outcome-token-op-rmp-28819f0	raw-equal
 0x2881ac0	0x2881d02	578	action-wire	yes	kept: binary	own-names: allowDeposits alwaysCloseOnWithdraw vaultAddress; reached-only: from 0x2048560		action-wire		node115-fp-serde3-vaults-2881ac0	raw-equal
 0x2881d10	0x2881f60	592	action-wire	yes	kept: binary	own-names: allowDeposits alwaysCloseOnWithdraw vaultAddress; reached-only: from 0x209bc80		action-wire		node115-fp-serde2-vaults-2881d10	raw-equal
-0x2881f60	0x28821da	634	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde-2881f60	raw-equal
-0x28821e0	0x288244c	620	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde3-dex-registry-28821e0	raw-equal
-0x2882450	0x2882540	240	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset-json-2882450	raw-equal
-0x2882540	0x288261a	218	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset-rmp-2882540	raw-equal
+0x2881f60	0x28821da	634	action-wire	yes	anchor	RegisterAssetRequest field visit_bytes		action-wire		node115-fp-serde-2881f60	raw-equal
+0x28821e0	0x288244c	620	action-wire	yes	anchor	RegisterAssetRequest field visit_bytes		action-wire		node115-fp-serde3-dex-registry-28821e0	raw-equal
+0x2882450	0x2882540	240	action-wire	yes	anchor	RegisterAssetRequest field visit_str		action-wire		node115-fp-w3-field-register-perp-asset-json-2882450	raw-equal
+0x2882540	0x288261a	218	action-wire	yes	anchor	RegisterAssetRequest field visit_str		action-wire		node115-fp-w3-field-register-perp-asset-rmp-2882540	raw-equal
 0x2882620	0x28826f5	213	undecided	no	callers	nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)	risk		node115-fp-serde4-risk-2882620	raw-equal
 0x2882700	0x28827e3	227	undecided	no	callers	nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)	risk		node115-fp-serde4-risk-2882700	raw-equal
 0x28827f0	0x2882850	96	undecided	no	callers	nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)	risk		node115-fp-serde4-risk-28827f0	raw-equal
-0x2882850	0x2882aaf	607	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde3-dex-registry-2882850	raw-equal
-0x2882ab0	0x2882d1d	621	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde-2882ab0	raw-equal
-0x2882d20	0x2882dff	223	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset2-rmp-2882d20	raw-equal
-0x2882e00	0x2882ef5	245	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset2-json-2882e00	raw-equal
+0x2882850	0x2882aaf	607	action-wire	yes	anchor	RegisterAssetRequest2 field visit_bytes		action-wire		node115-fp-serde3-dex-registry-2882850	raw-equal
+0x2882ab0	0x2882d1d	621	action-wire	yes	anchor	RegisterAssetRequest2 field visit_bytes		action-wire		node115-fp-serde-2882ab0	raw-equal
+0x2882d20	0x2882dff	223	action-wire	yes	anchor	RegisterAssetRequest2 field visit_str		action-wire		node115-fp-w3-field-register-perp-asset2-rmp-2882d20	raw-equal
+0x2882e00	0x2882ef5	245	action-wire	yes	anchor	RegisterAssetRequest2 field visit_str		action-wire		node115-fp-w3-field-register-perp-asset2-json-2882e00	raw-equal
 0x2882f00	0x288333b	1083	action-wire	yes	kept: binary	own-names: cancel cancelAll modifyApproval modifyBackstopLiquidatorApproval sendAsset setReduceOnly; reached-only: from 0x287fd30		action-wire		node115-fp-serde-2882f00	raw-equal
 0x2883340	0x288376d	1069	action-wire	yes	kept: binary	own-names: cancel cancelAll modifyApproval modifyBackstopLiquidatorApproval sendAsset setReduceOnly; reached-only: from 0x2880330		action-wire		node115-fp-serde3-action-wire-2883340	raw-equal
 0x2883770	0x28838ce	350	action-wire	yes	kept: binary	own-names: cancel cancelAll modifyApproval modifyBackstopLiquidatorApproval sendAsse sendAsset; reached-only: from 0x2880330		action-wire		node115-fp-w3-enum-agent-action-json-2883770	raw-equal
@@ -6031,11 +6044,11 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x28dca60	0x28dcd0c	684	action-wire	yes	kept: binary	reached-only: from 0x1e198b0		action-wire		node115-dcopy-28dca60	raw-equal
 0x28dcd10	0x28dcff8	744	action-wire	yes	anchor	TrailingStopSettings JSON at 0x28dcd10, four variants e n t m at mmm with tag 126		action-wire		node115-harness-rematch-01-28dcd10	raw-equal
 0x28dd000	0x28dd252	594	action-wire	yes	kept: binary	type-name: RegisterAssetRequest2		action-wire		node115-alt-action-serialize-28dd000	raw-equal
-0x28dd260	0x28dd3ca	362	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-fp-ser4-assets-28dd260	raw-equal
-0x28dd3d0	0x28dd757	903	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-re004-perp-asset-rmp-28dd3d0	raw-equal
-0x28dd760	0x28dd993	563	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-re004-perp-asset-rmp-28dd760	raw-equal
-0x28dd9a0	0x28ddb09	361	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-fp-ser4-assets-28dd9a0	raw-equal
-0x28ddb10	0x28dde63	851	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-xcopy-28ddb10	raw-equal
+0x28dd260	0x28dd3ca	362	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-fp-ser4-assets-28dd260	raw-equal
+0x28dd3d0	0x28dd757	903	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-re004-perp-asset-rmp-28dd3d0	raw-equal
+0x28dd760	0x28dd993	563	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-re004-perp-asset-rmp-28dd760	raw-equal
+0x28dd9a0	0x28ddb09	361	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-fp-ser4-assets-28dd9a0	raw-equal
+0x28ddb10	0x28dde63	851	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-xcopy-28ddb10	raw-equal
 0x28dde70	0x28de243	979	action-wire	yes	type-name	passes only the type name GasAuctionChangeParams		action-wire		node115-gas-params-content-28dde70	raw-equal
 0x28de250	0x28de60e	958	action-wire	yes	kept: binary	reached-only: from 0x28e7450 0x28ebdf0		action-wire		node115-alt-action-serialize-28de250	raw-equal
 0x28de610	0x28de9cf	959	action-wire	yes	kept: binary	reached-only: from 0x28e9920 0x28ebdf0 0x28eef60		action-wire		node115-i3912-ser-rmp0814-28de610	raw-equal
@@ -6282,9 +6295,11 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x291f0a0	0x291f2d1	561	other:bridge	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		bridge		node115-fp-ser-bridge-291f0a0	raw-equal
 0x291fcb0	0x291fe2d	381	other:bridge	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		bridge		node115-fp-ser3-bridge-291fcb0	raw-equal
 0x29209a0	0x2920c4f	687	other:bridge	no	registered	nearest type-naming callers Bridge2; no evidence for action-wire beyond a lead		bridge		node115-alt-action-deserialize-29209a0	raw-equal
+0x2924bf0	0x2924c7c	140	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-fp-ser-risk-2924bf0	raw-equal
 0x2924c80	0x2924db7	311	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-fp-ser-risk-2924c80	raw-equal
 0x2924ff0	0x2925127	311	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-fp-ser-risk-2924ff0	raw-equal
 0x2925130	0x2925400	720	other:dex-registry	no	registered	nearest type-naming callers Hip3DeployerFee; no evidence for action-wire beyond a lead		dex-registry		node115-dex-decode10-2925130	raw-equal
+0x2925480	0x29254f2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-2925480	raw-equal
 0x2925500	0x29257d0	720	other:assets	no	registered	nearest type-naming callers PerpAssetInfo RegisterAssetRequest2; no evidence for action-wire beyond a lead		assets		node115-dcopy-2925500	raw-equal
 0x2927440	0x29275fa	442	action-wire	yes	kept: binary	reached-only: from 0x2bc95f0 0x2bd0ef0		action-wire		node115-alt-action-serialize-2927440	raw-equal
 0x2927760	0x2927ab3	851	action-wire	yes	kept: binary	reached-only: from 0x28c66b0 0x28cb4b0		action-wire		node115-alt-action-serialize-2927760	raw-equal
@@ -6415,7 +6430,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x292db10	0x292db29	25	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-w4-292db10	raw-equal
 0x292db30	0x292db49	25	action-wire	yes	type	derive text names CValidatorAction (decoded only inside DelayedAction MultiSigPayload VoteGlobalAction)		action-wire		node115-fp-w4-292db30	raw-equal
 0x292db50	0x292db69	25	action-wire	yes	type	derive text names CValidatorAction (decoded only inside DelayedAction MultiSigPayload VoteGlobalAction)		action-wire		node115-fp-w4-292db50	raw-equal
-0x292db70	0x292db89	25	other:assets	no	type	derive text names RegisterAssetRequest (held by Hip3DeployAction)		assets		node115-fp-dbg-w1-assets-292db70	raw-equal
+0x292db70	0x292db89	25	action-wire	yes	anchor	RegisterAssetRequest visitor expectation		action-wire		node115-fp-dbg-w1-assets-292db70	raw-equal
 0x292db90	0x292dba9	25	action-wire	yes	type	derive text names CreateSubAccountAction (settled in the type table)		action-wire		node115-fp-w3-exp-038-struct-createsubaccountaction-292db90	raw-equal
 0x292dbb0	0x292dbc9	25	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-json-expected-literals-292dbb0	raw-equal
 0x292dbd0	0x292dbe9	25	action-wire	yes	type	derive text names Hip3LiquidatorTransferAction (settled in the type table)		action-wire		node115-fp-dbg-w1-dex-registry-292dbd0	raw-equal
@@ -6431,7 +6446,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x292ddd0	0x292dde9	25	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-292ddd0	raw-equal
 0x292ddf0	0x292de09	25	action-wire	yes	type	derive text names SetBole (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-292ddf0	raw-equal
 0x292de10	0x292de29	25	action-wire	yes	type	derive text names TopUpStrictIsolatedMarginAction (settled in the type table)		action-wire		node115-fp-dbg-w1-risk-292de10	raw-equal
-0x292de30	0x292de49	25	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		node115-fp-dbg-w1-assets-292de30	raw-equal
+0x292de30	0x292de49	25	action-wire	yes	anchor	RegisterAssetRequest2 visitor expectation		action-wire		node115-fp-dbg-w1-assets-292de30	raw-equal
 0x292de50	0x292de69	25	action-wire	yes	type	derive text names OutcomeDeployOperation (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-292de50	raw-equal
 0x292de70	0x292de89	25	action-wire	yes	type	derive text names CValidatorAction (decoded only inside DelayedAction MultiSigPayload VoteGlobalAction)		action-wire		node115-fp-w4-292de70	raw-equal
 0x292e390	0x292e3ea	90	action-wire	yes	kept: neighbour	calls or is called by 0x28cd7a0, which has evidence		action-wire		node115-fp-i3912-l1map-into-iter-drop-292e390	raw-equal
@@ -6486,6 +6501,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x293b560	0x293b597	55	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-293b560	raw-equal
 0x293b620	0x293b657	55	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-293b620	raw-equal
 0x293b730	0x293b7f9	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-293b730	raw-equal
+0x293ba20	0x293bae9	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-293ba20	raw-equal
 0x293bc00	0x293bc37	55	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-293bc00	raw-equal
 0x293bc40	0x293bc77	55	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-293bc40	raw-equal
 0x293be10	0x293c0ab	667	action-wire	yes	kept: neighbour	calls or is called by 0x2937a80, which has evidence		action-wire		node115-alt-vote-ordering-293be10	raw-equal
@@ -7269,7 +7285,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x2fbd6c0	0x2fbd7df	287	other:evm	no	type	derive text names EvmEscrowLimits (held by DelayedAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-w20-serde-core-2fbd6c0	equal-outside-fields
 0x2fbdc10	0x2fbdebe	686	action-wire	yes	kept: neighbour	calls or is called by 0x31fe860, which has evidence		action-wire		node115-serde-fields-2fbdc10	raw-equal
 0x2fc0e20	0x2fc1cfc	3804	other:evm	no	type	derive text names HyperEvm (held by Exchange)		evm		node115-evm-hyper-seq-2fc0e20	raw-equal
-0x2fc4710	0x2fc4b2d	1053	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		elf-rmp-action-readers-2fc4710	raw-equal
+0x2fc4710	0x2fc4b2d	1053	action-wire	yes	anchor	RegisterAssetRequest2 MessagePack reader		action-wire		elf-rmp-action-readers-2fc4710	raw-equal
 0x2fc5b70	0x2fc5d10	416	action-wire	yes	type	derive text names GasAuctionChangeParams (settled in the type table)		action-wire		serde-family-b-2fc5b70	raw-equal
 0x2fc5d10	0x2fc5d72	98	other:orderbook	no	registered	nearest type-naming callers TwapState; no evidence for action-wire beyond a lead		orderbook		elf-rmp-message-readers-2fc5d10	raw-equal
 0x2fc5d80	0x2fc5f86	518	other:staking	no	registered	nearest type-naming callers CValidatorState; no evidence for action-wire beyond a lead		staking		node115-staking-fv-c-validator-state-local-bytes-rmp-2fc5d80	raw-equal
@@ -7431,6 +7447,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x302cb40	0x302cc62	290	action-wire	yes	kept: binary	reached-only: from 0x2f98810 0x31ed0f0		action-wire		node115-aw-hip3-star-drop-302cb40	raw-equal
 0x302d110	0x302d14a	58	library	no	dependency	names no first-party type; registered as action-wire/rust-core		action-wire	rust-core	node115-alt-action-deserialize-302d110	raw-equal
 0x302d810	0x302d86b	91	action-wire	yes	kept: binary	reached-only: from 0x31ad940		action-wire		node115-xcopy-302d810	raw-equal
+0x302d870	0x302d8a0	48	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-fde-twin-302d870	raw-equal
 0x302e0d0	0x302e3e5	789	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-alt-decode7-302e0d0	raw-equal
 0x302e9b0	0x302eb94	484	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-fde-twin-302e9b0	raw-equal
 0x302eba0	0x302ebf2	82	action-wire	yes	kept: landed match	the landed match node115-alt-action-deserialize-302eba0 is compiled from code of ValidatorL1VoteAction		action-wire		node115-alt-action-deserialize-302eba0	raw-equal
@@ -7541,7 +7558,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x31b2f60	0x31b4c25	7365	action-wire	yes	type	derive text names RegisterTemplateGroupArgs (settled in the type table)		action-wire		alt-state-extra-31b2f60	raw-equal
 0x31b9840	0x31baf05	5829	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		elf-rmp-action-readers-31b9840	raw-equal
 0x31be270	0x31bebae	2366	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-alt-decode7-31be270	raw-equal
-0x31cc040	0x31ce096	8278	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		elf-rmp-action-readers-31cc040	raw-equal
+0x31cc040	0x31ce096	8278	action-wire	yes	anchor	RegisterAssetRequest2 MessagePack reader		action-wire		elf-rmp-action-readers-31cc040	raw-equal
 0x31d54e0	0x31d5e44	2404	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-decode7-31d54e0	equal-outside-fields
 0x31dfa30	0x31e03d6	2470	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	serde-family-b-31dfa30	equal-outside-fields
 0x31e0c00	0x31e31b6	9654	action-wire	yes	type	derive text names CValidatorAction (decoded only inside DelayedAction MultiSigPayload VoteGlobalAction)		action-wire		node115-alt-decode3-31e0c00	raw-equal
@@ -9035,7 +9052,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x38ccc20	0x38ccc31	17	other:orderbook	no	registered	nearest type-naming callers Cancel; no evidence for action-wire beyond a lead		orderbook		node115-i3912-direct-action-de-38ccc20	raw-equal
 0x38d91b0	0x38d96b8	1288	action-wire	yes	kept: landed match	the landed match node115-abci-action-envelope-38d91b0 is compiled from code of Action		action-wire		node115-abci-action-envelope-38d91b0	raw-equal
 0x38d96c0	0x38d9c54	1428	action-wire	yes	kept: landed match	the landed match node115-i3923-signed-action-selector-38d96c0 is compiled from code of Action		action-wire		node115-i3923-signed-action-selector-38d96c0	raw-equal
-0x38d9c60	0x38d9edc	636	undecided	no	no owner	names no type and holds no first-party Location; 0 of 7 callers are counted (0x294af20 0x2ae41e0 0x2cde430 0x2e098e0 and 3 more); caller: calls 0x3c267e0 through 0x36c5350	a compiled source that equals the body, or the owner of its callers				none
+0x38d9c60	0x38d9edc	636	other:node-runtime	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		node-runtime		node115-runtime-request-builder-38d9c60	raw-equal
 0x38db760	0x38db779	25	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-fde-deptwin-38db760	equal-outside-fields
 0x38e0100	0x38e0693	1427	other:evm	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		evm		node115-evm-bbo-38e0100	raw-equal
 0x38e06a0	0x38e1051	2481	other:unowned	no	location	l1/src/dex_registry/clearinghouses.rs; 0 of 3 callers are counted (0x3879900 0x38be4a0 0x38be800); caller: calls 0x46ef710 through 0x46de430	which of these files is its own: they are inlined in several components				none
@@ -9513,7 +9530,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x39efd10	0x39f0f03	4595	action-wire	yes	type	derive text names VoteEthDepositAction (decoded only inside DelayedAction L1ValidatorVoteBridgeDepositAction MultiSigPayload)		action-wire		node115-deps-wave-content-39efd10	raw-equal
 0x39f0f10	0x39f4123	12819	action-wire	yes	type	derive text names SendToEvmWithDataAction (settled in the type table)		action-wire		node115-deps-wave-requests-39f0f10	raw-equal
 0x39f4130	0x39f5465	4917	action-wire	yes	type	derive text names CUserModifyAction (settled in the type table)		action-wire		node115-deps-wave-content-39f4130	raw-equal
-0x39f5470	0x39f6d69	6393	other:assets	no	type	derive text names RegisterAssetRequest (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-operations-39f5470	equal-outside-fields
+0x39f5470	0x39f6d69	6393	action-wire	yes	anchor	RegisterAssetRequest buffered reader		action-wire		node115-deps-wave-operations-39f5470	raw-equal
 0x39f6d70	0x39f7ad0	3424	action-wire	yes	type	derive text names OutcomeDeployAction (settled in the type table)		action-wire		node115-aw-buffered-actions-39f6d70	raw-equal
 0x39f7ad0	0x39f96b1	7137	action-wire	yes	type	derive text names TokenDelegateAction (settled in the type table)		action-wire		node115-deps-wave-content-39f7ad0	raw-equal
 0x39f96c0	0x39fa4b2	3570	action-wire	yes	type	derive text names CUserModifyAction (settled in the type table)		action-wire		node115-deps-wave-content-39f96c0	raw-equal
@@ -9536,7 +9553,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3a0d260	0x3a0dc2d	2509	action-wire	yes	type	derive text names SetDisplayNameAction (settled in the type table)		action-wire		node115-deps-wave-content-3a0d260	raw-equal
 0x3a0f430	0x3a102f3	3779	action-wire	yes	type	derive text names ModifyAction (settled in the type table)		action-wire		fam-a-order-3a0f430	raw-equal
 0x3a10300	0x3a11723	5155	action-wire	yes	type	derive text names CDepositAction (settled in the type table)		action-wire		node115-deps-wave-content-3a10300	raw-equal
-0x3a11730	0x3a12a39	4873	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-requests-3a11730	equal-outside-fields
+0x3a11730	0x3a12a39	4873	action-wire	yes	anchor	RegisterAssetRequest2 buffered reader		action-wire		node115-deps-wave-requests-3a11730	raw-equal
 0x3a12a40	0x3a144f1	6833	action-wire	yes	type	derive text names UsdClassTransferAction (settled in the type table)		action-wire		node115-deps-wave-content-3a12a40	raw-equal
 0x3a14500	0x3a14ee0	2528	action-wire	yes	type	derive text names ValidatorL1StatusAction (settled in the type table)		action-wire		node115-deps-wave-content-3a14500	raw-equal
 0x3a14ee0	0x3a15a5d	2941	action-wire	yes	type	derive text names EvmRawTxAction (settled in the type table)		action-wire		node115-aw-evm-raw-tx-content-3a14ee0	raw-equal
@@ -9551,7 +9568,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3a200c0	0x3a20c75	2997	action-wire	yes	type	derive text names GasAuctionChangeParams (settled in the type table)		action-wire		serde-family-b-3a200c0	raw-equal
 0x3a20c80	0x3a21a26	3494	action-wire	yes	type	derive text names CWithdrawAction (settled in the type table)		action-wire		node115-deps-wave-content-3a20c80	raw-equal
 0x3a21a30	0x3a22edf	5295	other:dex-registry	no	type	derive text names Hip3SchemaInput (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-operations-3a21a30	equal-outside-fields
-0x3a22ee0	0x3a24795	6325	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-operations-3a22ee0	equal-outside-fields
+0x3a22ee0	0x3a24795	6325	action-wire	yes	anchor	RegisterAssetRequest2 buffered reader		action-wire		node115-deps-wave-operations-3a22ee0	raw-equal
 0x3a247a0	0x3a2513d	2461	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		node115-deps-wave-operations-3a247a0	raw-equal
 0x3a26110	0x3a2779f	5775	action-wire	yes	type	derive text names SettleQuestionArgs (settled in the type table)		action-wire		node115-deps-wave-operations-3a26110	raw-equal
 0x3a277a0	0x3a28583	3555	action-wire	yes	type	derive text names UnvalidatedHip3DeployerFee (settled in the type table)		action-wire		node115-deps-wave-operations-3a277a0	raw-equal
@@ -9623,7 +9640,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3a765d0	0x3a780bc	6892	action-wire	yes	type	derive text names VoteEthFinalizedWithdrawalAction (settled in the type table)		action-wire		node115-deps-wave-content-3a765d0	raw-equal
 0x3a780c0	0x3a7a592	9426	other:orderbook	no	type	derive text names OrderWireSerde (held by ModifyAction ModifyWire OrderAction)		orderbook		fam-a-order-3a780c0	raw-equal
 0x3a7a5a0	0x3a7bd42	6050	action-wire	yes	type	derive text names UserDexAbstractionAction (settled in the type table)		action-wire		node115-deps-wave-content-3a7a5a0	raw-equal
-0x3a7bd50	0x3a7d0c2	4978	other:assets	no	type	derive text names RegisterAssetRequest (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-requests-3a7bd50	equal-outside-fields
+0x3a7bd50	0x3a7d0c2	4978	action-wire	yes	anchor	RegisterAssetRequest buffered reader		action-wire		node115-deps-wave-requests-3a7bd50	raw-equal
 0x3a7d0d0	0x3a7d7fc	1836	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-deps-wave-content-3a7d0d0	equal-outside-fields
 0x3a7d800	0x3a7e91c	4380	action-wire	yes	type	derive text names UpdateUserLeverageAction (settled in the type table)		action-wire		node115-deps-wave-operations-3a7d800	raw-equal
 0x3a7fa70	0x3a81212	6050	action-wire	yes	type	derive text names UserPortfolioMarginAction (settled in the type table)		action-wire		node115-deps-wave-content-3a7fa70	raw-equal
@@ -10725,7 +10742,9 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3c330c0	0x3c3314c	140	action-wire	yes	kept: binary	reached-only: from 0x44d0140		action-wire		node115-fp-ser-action-wire-3c330c0	raw-equal
 0x3c33150	0x3c33420	720	action-wire	yes	kept: points elsewhere	its only type-naming callers are Vote (staking)	the name of its own type: a caller shows a use, not an owner	action-wire		node115-alt-action-deserialize-3c33150	raw-equal
 0x3c410d0	0x3c41207	311	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-fp-ser-risk-3c410d0	raw-equal
+0x3c41440	0x3c414cc	140	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-fp-ser-risk-3c41440	raw-equal
 0x3c41550	0x3c41820	720	other:dex-registry	no	registered	nearest type-naming callers Hip3DeployerFee; no evidence for action-wire beyond a lead		dex-registry		node115-dex-decode11-3c41550	raw-equal
+0x3c41820	0x3c41892	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-3c41820	raw-equal
 0x3c418a0	0x3c41b70	720	other:assets	no	registered	nearest type-naming callers PerpAssetInfo RegisterAssetRequest2; no evidence for action-wire beyond a lead		assets		node115-dcopy-3c418a0	raw-equal
 0x3c44dc0	0x3c45113	851	action-wire	yes	kept: binary	reached-only: from 0x3b58cc0 0x3b5a630		action-wire		node115-xcopy-3c44dc0	raw-equal
 0x3c45120	0x3c453f0	720	action-wire	yes	kept: open	no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one	action-wire		node115-i3912-ser-rmp0814-3c45120	raw-equal
@@ -11304,6 +11323,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3f7f300	0x3f7f4dc	476	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3f7f300	raw-equal
 0x3f7f4e0	0x3f7f67e	414	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3f7f4e0	raw-equal
 0x3f7fb70	0x3f7fcf1	385	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono3-vendored-crates-3f7fb70	equal-outside-fields
+0x3f7fe90	0x3f80077	487	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3f7fe90	raw-equal
 0x3f80220	0x3f803e7	455	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3f80220	equal-outside-fields
 0x3f805c0	0x3f80741	385	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono3-vendored-crates-3f805c0	equal-outside-fields
 0x3f82010	0x3f82fa9	3993	other:l1-shared	no	type	derive text names RawSignatureTracker (held by ActionTracker Bridge2 CStaking Exchange)		l1-shared		node115-re010-signature-tracker-json-3f82010	raw-equal
@@ -11400,6 +11420,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x3fba360	0x3fba4a0	320	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3fba360	equal-outside-fields
 0x3fba5d0	0x3fba71a	330	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3fba5d0	equal-outside-fields
 0x3fba720	0x3fba8ad	397	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3fba720	equal-outside-fields
+0x3fba8b0	0x3fbaa28	376	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3fba8b0	equal-outside-fields
 0x3fbaa30	0x3fbab78	328	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono2-vendored-crates-3fbaa30	equal-outside-fields
 0x3fbab80	0x3fbaca3	291	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono3-vendored-crates-3fbab80	equal-outside-fields
 0x3fbaf10	0x3fbb033	291	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-mono3-vendored-crates-3fbaf10	equal-outside-fields
@@ -11436,7 +11457,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x404a470	0x404af4f	2783	action-wire	yes	type	derive text names SetSubDeployerInput (settled in the type table)		action-wire		alt-trading-json-404a470	raw-equal
 0x404c260	0x404cb22	2242	other:abci	no	type	derive text names AbciStateDe (held by no type)		abci		node115-fp-abci-json-restore-404c260	raw-equal
 0x405be20	0x405cc75	3669	other:l1-shared	no	type	derive text names UniqueKeyState (held by RawSignatureTracker)		l1-shared		node115-re010-signature-tracker-json-405be20	raw-equal
-0x4061e10	0x40630c4	4788	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		dex-registry		node115-i3920-register-asset-request2-json-4061e10	raw-equal
+0x4061e10	0x40630c4	4788	action-wire	yes	anchor	RegisterAssetRequest2 JSON reader		action-wire		node115-i3920-register-asset-request2-json-4061e10	raw-equal
 0x4064c00	0x4065de2	4578	action-wire	yes	type	derive text names RegisterTemplateGroupArgs (settled in the type table)		action-wire		alt-trading-json-4064c00	raw-equal
 0x4066bd0	0x40676f0	2848	action-wire	yes	type	derive text names BoleAction (settled in the type table)		action-wire		alt-trading-json-4066bd0	raw-equal
 0x406a210	0x406a8f1	1761	other:evm	no	type	derive text names EvmEscrowLimits (held by DelayedAction MultiSigPayload UniqueKeyState)		evm		node115-p16-json-struct-reader-406a210	raw-equal
@@ -15518,7 +15539,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x468cff0	0x468d030	64	action-wire	yes	kept: binary	reached-only: from 0x4686df0		action-wire		node115-fp-serde4-action-wire-468cff0	raw-equal
 0x468d030	0x468d0eb	187	action-wire	yes	kept: binary	reached-only: from 0x318b410 0x399f7c0		action-wire		node115-fp-serde4-action-wire-468d030	raw-equal
 0x468d0f0	0x468d130	64	action-wire	yes	kept: binary	reached-only: from 0x318b410		action-wire		node115-fp-serde4-action-wire-468d0f0	raw-equal
-0x468d130	0x468d149	25	other:assets	no	type	derive text names RegisterAssetRequest (held by Hip3DeployAction)		assets		node115-fp-dbg-w1-assets-468d130	raw-equal
+0x468d130	0x468d149	25	action-wire	yes	anchor	RegisterAssetRequest visitor expectation		action-wire		node115-fp-dbg-w1-assets-468d130	raw-equal
 0x468d150	0x468d385	565	action-wire	yes	kept: binary	reached-only: from 0x339e820		action-wire		node115-alt-decode2-468d150	raw-equal
 0x468d390	0x468d526	406	action-wire	yes	kept: binary	reached-only: from 0x3b14bf0		action-wire		node115-i3912-direct-action-de-468d390	raw-equal
 0x468d530	0x468d7b3	643	action-wire	yes	kept: binary	reached-only: from 0x3afd390		action-wire		node115-i3912-direct-action-de-468d530	raw-equal
@@ -15547,19 +15568,19 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x4691040	0x4691283	579	action-wire	yes	kept: binary	own-names: initialUsd maxUsdcFee; reached-only: from 0x3a08700		action-wire		node115-fp-serde-4691040	raw-equal
 0x4691290	0x4691372	226	action-wire	yes	kept: binary	own-names: initialU initialUsd maxUsdcFee; reached-only: from 0x3a08700		action-wire		node115-fp-w3-field-create-vault-action-rmp-4691290	raw-equal
 0x4691380	0x4691478	248	action-wire	yes	kept: binary	own-names: initialU initialUsd maxUsdcFee; reached-only: from 0x3a88d40		action-wire		node115-fp-w3-field-create-vault-action-json-4691380	raw-equal
-0x4691480	0x46916fa	634	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde-4691480	raw-equal
-0x4691700	0x469196c	620	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde3-dex-registry-4691700	raw-equal
-0x4691970	0x4691a4a	218	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset-rmp-4691970	raw-equal
-0x4691a50	0x4691b40	240	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset-json-4691a50	raw-equal
+0x4691480	0x46916fa	634	action-wire	yes	anchor	RegisterAssetRequest field visit_bytes		action-wire		node115-fp-serde-4691480	raw-equal
+0x4691700	0x469196c	620	action-wire	yes	anchor	RegisterAssetRequest field visit_bytes		action-wire		node115-fp-serde3-dex-registry-4691700	raw-equal
+0x4691970	0x4691a4a	218	action-wire	yes	anchor	RegisterAssetRequest field visit_str		action-wire		node115-fp-w3-field-register-perp-asset-rmp-4691970	raw-equal
+0x4691a50	0x4691b40	240	action-wire	yes	anchor	RegisterAssetRequest field visit_str		action-wire		node115-fp-w3-field-register-perp-asset-json-4691a50	raw-equal
 0x4691b40	0x4691c23	227	undecided	no	callers	nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)	risk		node115-fp-serde4-risk-4691b40	raw-equal
 0x4691c30	0x4691d05	213	undecided	no	callers	nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)	risk		node115-fp-serde4-risk-4691c30	raw-equal
 0x4691d10	0x4691d70	96	undecided	no	callers	nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)	risk		node115-fp-serde4-risk-4691d10	raw-equal
 0x4691d70	0x4691e5b	235	other:orderbook	no	registered	nearest type-naming callers CancelByCloid; no evidence for action-wire beyond a lead		orderbook		node115-fp-serde2-orderbook-4691d70	raw-equal
 0x4691e60	0x4691f3d	221	other:orderbook	no	registered	nearest type-naming callers CancelByCloid; no evidence for action-wire beyond a lead		orderbook		node115-fp-serde3-orderbook-4691e60	raw-equal
-0x4691f40	0x46921ad	621	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde-4691f40	raw-equal
-0x46921b0	0x469240f	607	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde3-dex-registry-46921b0	raw-equal
-0x4692410	0x46924ef	223	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset2-rmp-4692410	raw-equal
-0x46924f0	0x46925e5	245	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset2-json-46924f0	raw-equal
+0x4691f40	0x46921ad	621	action-wire	yes	anchor	RegisterAssetRequest2 field visit_bytes		action-wire		node115-fp-serde-4691f40	raw-equal
+0x46921b0	0x469240f	607	action-wire	yes	anchor	RegisterAssetRequest2 field visit_bytes		action-wire		node115-fp-serde3-dex-registry-46921b0	raw-equal
+0x4692410	0x46924ef	223	action-wire	yes	anchor	RegisterAssetRequest2 field visit_str		action-wire		node115-fp-w3-field-register-perp-asset2-rmp-4692410	raw-equal
+0x46924f0	0x46925e5	245	action-wire	yes	anchor	RegisterAssetRequest2 field visit_str		action-wire		node115-fp-w3-field-register-perp-asset2-json-46924f0	raw-equal
 0x46925f0	0x46926e5	245	action-wire	yes	kept: binary	reached-only: from 0x39e79c0		action-wire		node115-i3912-direct-de-w2-46925f0	raw-equal
 0x46926f0	0x4692845	341	action-wire	yes	kept: binary	reached-only: from 0x39ba360		action-wire		node115-i3912-direct-de-w2-46926f0	raw-equal
 0x4692850	0x46929a5	341	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-decode7-4692850	equal-outside-fields
@@ -15691,12 +15712,14 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x469a570	0x469a66d	253	action-wire	yes	kept: binary	reached-only: from 0x3b5c720 0x3b5d0a0 0x3b5da00		action-wire		node115-alt-action-serialize-469a570	raw-equal
 0x469a670	0x469a76d	253	action-wire	yes	kept: binary	reached-only: from 0x36a7190 0x36a7520 0x36aef70 0x36b1600 and 6 more		action-wire		node115-aw-unvalidated-token-content-469a670	raw-equal
 0x469a770	0x469a781	17	action-wire	yes	kept: binary	reached-only: from 0x3a90120		action-wire		node115-xcopy-469a770	raw-equal
+0x469a790	0x469a802	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-469a790	raw-equal
 0x469a810	0x469a821	17	other:foundation	no	generic	container generic; nearest type-naming callers BoleAction SetBole		foundation		node115-dcopy-469a810	raw-equal
 0x469a830	0x469a8a2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-469a830	raw-equal
 0x469a930	0x469a941	17	action-wire	yes	kept: binary	reached-only: from 0x36b8c90 0x36bf4f0 0x3996680 0x39d0f20 and 20 more		action-wire		node115-p11-newtype-shim-469a930	raw-equal
 0x469a950	0x469a9c2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-469a950	raw-equal
 0x469a9d0	0x469a9e1	17	other:foundation	no	generic	container generic; nearest type-naming callers VoteGlobalAction		foundation		elf-rmp-action-readers-469a9d0	raw-equal
 0x469a9f0	0x469aa01	17	other:foundation	no	generic	container generic; nearest type-naming callers EvmEscrowLimits VoteGlobalAction		foundation		elf-rmp-action-readers-469a9f0	raw-equal
+0x469aa90	0x469aaa1	17	other:foundation	no	generic	container generic; nearest type-naming callers RawRateCurve RegisterAssetRequest2 SettleOutcomeArgs UnvalidatedCollection		foundation		elf-rmp-action-readers-469aa90	raw-equal
 0x469aab0	0x469ab22	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-469aab0	raw-equal
 0x469ab30	0x469ab41	17	action-wire	yes	kept: binary	reached-only: from 0x3b179b0 0x3b2db30		action-wire		node115-set-bole-content-469ab30	raw-equal
 0x469abf0	0x469ac73	131	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis2-469abf0	raw-equal
@@ -15705,6 +15728,8 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x469ad20	0x469ad92	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-469ad20	raw-equal
 0x469ada0	0x469adb1	17	other:foundation	no	generic	container generic; nearest type-naming callers SpotDeployAction		foundation		node115-dcopy-469ada0	raw-equal
 0x469adc0	0x469ae32	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-469adc0	raw-equal
+0x469aee0	0x469aef1	17	other:foundation	no	generic	container generic; nearest type-naming callers RegisterAssetRequest2 UnvalidatedCollection		foundation		elf-rmp-action-readers-469aee0	raw-equal
+0x469af00	0x469af72	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-469af00	raw-equal
 0x469af80	0x469af91	17	other:foundation	no	generic	container generic; nearest type-naming callers RawMarginTier		foundation		node115-dcopy-469af80	raw-equal
 0x469afa0	0x469b012	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-469afa0	raw-equal
 0x469b0b0	0x469b13d	141	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-market-id-469b0b0	raw-equal
@@ -15743,7 +15768,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x46aef60	0x46aefd2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-46aef60	raw-equal
 0x46aefe0	0x46af28c	684	action-wire	yes	kept: binary	reached-only: from 0x3f9b5e0		action-wire		node115-dcopy-46aefe0	raw-equal
 0x46af290	0x46af5b5	805	action-wire	yes	anchor	TrailingStopSettings JSON, complete e n t m selector set at mmm with tag 126					none
-0x46af5c0	0x46af7ca	522	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-fp-i3908-assets-rmp-w3-46af5c0	raw-equal
+0x46af5c0	0x46af7ca	522	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-fp-i3908-assets-rmp-w3-46af5c0	raw-equal
 0x46af7d0	0x46afc58	1160	action-wire	yes	kept: open	no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one	action-wire		node115-vote-msgpack-46af7d0	raw-equal
 0x46afc60	0x46b0339	1753	action-wire	yes	type-name	passes DecimalString and the same names as 0x46b06a0, a serializer that passes only action names or is registered here		action-wire		node115-fp-i3908-p02v-46afc60	raw-equal
 0x46b0340	0x46b0697	855	action-wire	yes	kept: binary	reached-only: from 0x36b1600 0x36b3f80 0x46bf3a0		action-wire		node115-i3912-direct-ser-46b0340	raw-equal
@@ -15929,7 +15954,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x46de110	0x46de129	25	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-46de110	raw-equal
 0x46de130	0x46de149	25	action-wire	yes	kept: binary	derive text names GasAuctionName (held by no type)		action-wire		node115-fp-dbg-w1-action-wire-46de130	raw-equal
 0x46de150	0x46de169	25	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-46de150	raw-equal
-0x46de170	0x46de189	25	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		node115-fp-dbg-w1-assets-46de170	raw-equal
+0x46de170	0x46de189	25	action-wire	yes	anchor	RegisterAssetRequest2 visitor expectation		action-wire		node115-fp-dbg-w1-assets-46de170	raw-equal
 0x46de190	0x46de1a9	25	action-wire	yes	type	derive text names SetUsdcEvmContract (decoded only inside DelayedAction MultiSigPayload UniqueKeyState)		action-wire		node115-fp-dbg-w1-action-wire-46de190	raw-equal
 0x46de250	0x46de269	25	other:risk	no	type	derive text names RawMarginTier (held by RawMarginTable UnvalidatedCollection)		risk		node115-fp-dbg-w1-risk-46de250	raw-equal
 0x46de270	0x46de289	25	other:risk	no	type	derive text names RawMarginTable (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		risk		node115-fp-dbg-w1-risk-46de270	raw-equal
@@ -16225,6 +16250,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x478e840	0x478ea3d	509	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-deserialize-478e840	equal-outside-fields
 0x478f040	0x478f2a9	617	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-decode7-478f040	equal-outside-fields
 0x478fcd0	0x478ff4c	636	action-wire	yes	kept: binary	reached-only: from 0x4acfff0		action-wire		serde-family-b-478fcd0	raw-equal
+0x4790560	0x4790779	537	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-rmp-serde-a-4790560	equal-outside-fields
 0x4790780	0x4790996	534	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-decode2-4790780	equal-outside-fields
 0x4790e70	0x47910a7	567	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-deserialize-4790e70	equal-outside-fields
 0x47912b0	0x47914b1	513	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-deserialize-47912b0	equal-outside-fields
@@ -16282,7 +16308,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x4801eb0	0x4802086	470	action-wire	yes	kept: binary	reached-only: from 0x4acfff0		action-wire		node115-serde-fields-4801eb0	raw-equal
 0x4809dd0	0x4809f42	370	other:exchange	no	registered	nearest type-naming callers RawRateCurve; no evidence for action-wire beyond a lead		exchange		node115-fp-elf-rmp-struct-reader-4809dd0	raw-equal
 0x480fb40	0x480fc5f	287	other:evm	no	type	derive text names EvmEscrowLimits (held by DelayedAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-w20-serde-core-480fb40	equal-outside-fields
-0x4815a90	0x4815ead	1053	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		elf-rmp-action-readers-4815a90	raw-equal
+0x4815a90	0x4815ead	1053	action-wire	yes	anchor	RegisterAssetRequest2 MessagePack reader		action-wire		elf-rmp-action-readers-4815a90	raw-equal
 0x4816e70	0x4817010	416	action-wire	yes	type	derive text names GasAuctionChangeParams (settled in the type table)		action-wire		serde-family-b-4816e70	raw-equal
 0x4817010	0x4817072	98	other:orderbook	no	registered	nearest type-naming callers TwapState; no evidence for action-wire beyond a lead		orderbook		elf-rmp-message-readers-4817010	raw-equal
 0x4817080	0x4817286	518	other:staking	no	registered	nearest type-naming callers CValidatorState; no evidence for action-wire beyond a lead		staking		node115-staking-fv-c-validator-state-local-bytes-rmp-4817080	raw-equal
@@ -16454,6 +16480,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x4877f90	0x487829b	779	action-wire	yes	kept: landed match	the landed match node115-alt-action-deserialize-4877f90 is compiled from code of VoteGlobalAction		action-wire		node115-alt-action-deserialize-4877f90	raw-equal
 0x48787b0	0x48788d2	290	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-p02-state-drop-48787b0	raw-equal
 0x48791d0	0x487922b	91	action-wire	yes	kept: binary	reached-only: from 0x494a520		action-wire		node115-xcopy-48791d0	raw-equal
+0x4879230	0x4879260	48	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-fde-twin-4879230	raw-equal
 0x4879c60	0x4879f75	789	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-alt-decode7-4879c60	raw-equal
 0x487a4e0	0x487a6c4	484	library	no	dependency	names no first-party type; registered as foundation/rust-core		foundation	rust-core	node115-w20-unattributed-b-487a4e0	raw-equal
 0x487a6d0	0x487a722	82	action-wire	yes	kept: landed match	the landed match node115-alt-action-deserialize-487a6d0 is compiled from code of ValidatorL1VoteAction		action-wire		node115-alt-action-deserialize-487a6d0	raw-equal
@@ -16645,7 +16672,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x4ba8260	0x4ba89ce	1902	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-ser-w14-4ba8260	equal-outside-fields
 0x4ba89d0	0x4ba91e9	2073	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-anyinner-4ba89d0	equal-outside-fields
 0x4ba91f0	0x4ba9a09	2073	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-anyinner-4ba91f0	equal-outside-fields
-0x4ba9a10	0x4baba66	8278	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		elf-rmp-action-readers-4ba9a10	raw-equal
+0x4ba9a10	0x4baba66	8278	action-wire	yes	anchor	RegisterAssetRequest2 MessagePack reader		action-wire		elf-rmp-action-readers-4ba9a10	raw-equal
 0x4bb4720	0x4bb5b4a	5162	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-elf-rmp-struct-reader-4bb4720	raw-equal
 0x4bb7ac0	0x4bb81a9	1769	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-anyinner-4bb7ac0	equal-outside-fields
 0x4bcc1a0	0x4bcccdc	2876	action-wire	yes	type	derive text names ValidatorL1VoteAction (decoded only inside DelayedAction MultiSigPayload UniqueKeyState ValidatorL1VoteTracker)		action-wire		node115-alt-decode7-4bcc1a0	raw-equal
@@ -17483,6 +17510,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x5074c60	0x50750c7	1127	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-aw-order-grouping-5074c60-5074c60	equal-outside-fields
 0x5075170	0x50753d4	612	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-5075170	equal-outside-fields
 0x50756d0	0x5075853	387	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-50756d0	equal-outside-fields
+0x50768e0	0x5076b16	566	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-50768e0	raw-equal
 0x5076b20	0x5076fbe	1182	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-alt-action-serialize-5076b20	equal-outside-fields
 0x5077120	0x507720a	234	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5077120	raw-equal
 0x5077210	0x50773fc	492	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5077210	raw-equal
@@ -17517,6 +17545,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x50858d0	0x5085a74	420	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-50858d0	equal-outside-fields
 0x5085b20	0x5085bb7	151	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5085b20	raw-equal
 0x50860d0	0x5086250	384	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-50860d0	raw-equal
+0x5086250	0x508634b	251	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-aw-pretty-newtype-entry-5086250	equal-outside-fields
 0x50870c0	0x50871aa	234	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-50870c0	raw-equal
 0x50871b0	0x50873f5	581	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-50871b0	equal-outside-fields
 0x50882e0	0x508843a	346	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-jsonentry-variant-50882e0	equal-outside-fields
@@ -17536,6 +17565,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x508f540	0x508f724	484	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-508f540	raw-equal
 0x508fda0	0x508ff20	384	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-508fda0	raw-equal
 0x5091430	0x50915b0	384	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5091430	raw-equal
+0x5091bf0	0x5091d4a	346	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5091bf0	raw-equal
 0x5091df0	0x5091f70	384	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5091df0	raw-equal
 0x5093050	0x509340e	958	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5093050	raw-equal
 0x5094d00	0x5094e5d	349	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-5094d00	equal-outside-fields
@@ -17752,16 +17782,20 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x50baaf0	0x50babed	253	action-wire	yes	kept: binary	reached-only: from 0x57a4510 0x57a4e90 0x57a5810 0x57a6170		action-wire		node115-alt-action-serialize-50baaf0	raw-equal
 0x50babf0	0x50baced	253	action-wire	yes	kept: binary	reached-only: from 0x57a4510 0x57a4e90 0x57a5810 0x57a6170		action-wire		node115-alt-action-serialize-50babf0	raw-equal
 0x50bacf0	0x50bae00	272	action-wire	yes	kept: binary	type-name: DecimalString		action-wire		node115-alt-action-serialize-50bacf0	raw-equal
+0x50bae20	0x50bae92	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50bae20	raw-equal
 0x50baea0	0x50baf12	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50baea0	raw-equal
 0x50baf40	0x50baf51	17	other:foundation	no	generic	container generic; nearest type-naming callers VoteGlobalAction		foundation		elf-rmp-action-readers-50baf40	raw-equal
 0x50baf60	0x50bafd2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50baf60	raw-equal
+0x50bb060	0x50bb071	17	other:foundation	no	generic	container generic; nearest type-naming callers RawRateCurve RegisterAssetRequest2 SettleOutcomeArgs UnvalidatedCollection		foundation		elf-rmp-action-readers-50bb060	raw-equal
 0x50bb100	0x50bb172	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50bb100	raw-equal
 0x50bb180	0x50bb1f2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50bb180	raw-equal
 0x50bb200	0x50bb272	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50bb200	raw-equal
 0x50bb280	0x50bb291	17	other:foundation	no	generic	container generic; nearest type-naming callers EvmEscrowLimits VoteGlobalAction		foundation		elf-rmp-action-readers-50bb280	raw-equal
 0x50bb2a0	0x50bb312	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50bb2a0	raw-equal
 0x50bb320	0x50bb331	17	other:foundation	no	generic	container generic; nearest type-naming callers RawMarginTier		foundation		node115-dcopy-50bb320	raw-equal
+0x50bb3c0	0x50bb432	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50bb3c0	raw-equal
 0x50bb440	0x50bb451	17	other:foundation	no	generic	container generic; nearest type-naming callers BoleAction SetBole		foundation		node115-dcopy-50bb440	raw-equal
+0x50bb460	0x50bb471	17	other:foundation	no	generic	container generic; nearest type-naming callers RegisterAssetRequest2 UnvalidatedCollection		foundation		elf-rmp-action-readers-50bb460	raw-equal
 0x50bb500	0x50bb511	17	action-wire	yes	kept: binary	reached-only: from 0x56c9040		action-wire		node115-i3912-direct-action-de-50bb500	raw-equal
 0x50bb520	0x50bb592	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-50bb520	raw-equal
 0x50bb5a0	0x50bb623	131	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis2-50bb5a0	raw-equal
@@ -18730,6 +18764,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x5326af0	0x5326ecb	987	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-p12-vote-json-5326af0	equal-outside-fields
 0x53284d0	0x53288ab	987	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-p12-vote-json-53284d0	equal-outside-fields
 0x53293a0	0x532978a	1002	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-p12-vote-json-53293a0	equal-outside-fields
+0x532b6c0	0x532ba12	850	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-harness-rematch-02-532b6c0	equal-outside-fields
 0x532ee30	0x532ee8e	94	action-wire	yes	kept: landed match	the landed match node115-i3914-l1-w1-532ee30 is compiled from code of OutcomeDeployOperation		action-wire		node115-i3914-l1-w1-532ee30	raw-equal
 0x532f980	0x532fa38	184	action-wire	yes	location	l1/src/action/vault_transfer.rs:27		action-wire		node115-fp-w8-action-wire-532f980	raw-equal
 0x532fa40	0x532faf8	184	action-wire	yes	location	l1/src/action/vault_transfer.rs:27		action-wire		node115-fp-w8-action-wire-532fa40	raw-equal
@@ -19189,12 +19224,12 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x5358f10	0x5358ff2	226	action-wire	yes	kept: binary	own-names: initialU initialUsd maxUsdcFee; reached-only: from 0x56aa8a0		action-wire		node115-fp-w3-field-create-vault-action-rmp-5358f10	raw-equal
 0x5359000	0x53590b6	182	action-wire	yes	kept: binary	reached-only: from 0x56ade20 0x5736540		action-wire		node115-fp-dbg-w2-action-dispatch-5359000	raw-equal
 0x53590c0	0x5359310	592	action-wire	yes	kept: binary	own-names: allowDeposits alwaysCloseOnWithdraw vaultAddress; reached-only: from 0x5708fc0		action-wire		node115-fp-serde2-vaults-53590c0	raw-equal
-0x5359310	0x535958a	634	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde-5359310	raw-equal
-0x5359590	0x535966a	218	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset-rmp-5359590	raw-equal
+0x5359310	0x535958a	634	action-wire	yes	anchor	RegisterAssetRequest field visit_bytes		action-wire		node115-fp-serde-5359310	raw-equal
+0x5359590	0x535966a	218	action-wire	yes	anchor	RegisterAssetRequest field visit_str		action-wire		node115-fp-w3-field-register-perp-asset-rmp-5359590	raw-equal
 0x5359670	0x5359753	227	undecided	no	callers	nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)	risk		node115-fp-serde4-risk-5359670	raw-equal
 0x5359760	0x53597c0	96	undecided	no	callers	nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)	risk		node115-fp-serde4-risk-5359760	raw-equal
-0x53597c0	0x5359a2d	621	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-serde-53597c0	raw-equal
-0x5359a30	0x5359b0f	223	other:dex-registry	no	registered	nearest type-naming callers RegisterAssetRequest2; no evidence for action-wire beyond a lead		dex-registry		node115-fp-w3-field-register-perp-asset2-rmp-5359a30	raw-equal
+0x53597c0	0x5359a2d	621	action-wire	yes	anchor	RegisterAssetRequest2 field visit_bytes		action-wire		node115-fp-serde-53597c0	raw-equal
+0x5359a30	0x5359b0f	223	action-wire	yes	anchor	RegisterAssetRequest2 field visit_str		action-wire		node115-fp-w3-field-register-perp-asset2-rmp-5359a30	raw-equal
 0x5359b10	0x5359bf3	227	action-wire	yes	kept: binary	reached-only: from 0x48f5720 0x56df2e0		action-wire		node115-fp-serde4-risk-5359b10	raw-equal
 0x5359c00	0x5359c60	96	action-wire	yes	kept: binary	name: hyperliquidChain		action-wire		node115-fp-serde4-risk-5359c00	raw-equal
 0x5359c60	0x5359f4f	751	action-wire	yes	kept: binary	name: hyperliquidChain		action-wire		node115-fp-serde-5359c60	raw-equal
@@ -19369,11 +19404,11 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x53a6870	0x53a6bb3	835	action-wire	yes	kept: open	no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one	action-wire		node115-alt-action-serialize-53a6870	raw-equal
 0x53a6bc0	0x53a6cea	298	action-wire	yes	kept: landed match	the landed match node115-i3912-direct-ser-53a6bc0 is compiled from code of Action		action-wire		node115-i3912-direct-ser-53a6bc0	raw-equal
 0x53a6cf0	0x53a6d62	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-53a6cf0	raw-equal
-0x53a6d70	0x53a6ed9	361	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-fp-ser4-assets-53a6d70	raw-equal
+0x53a6d70	0x53a6ed9	361	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-fp-ser4-assets-53a6d70	raw-equal
 0x53a6ee0	0x53a7132	594	action-wire	yes	kept: binary	type-name: RegisterAssetRequest2		action-wire		node115-alt-action-serialize-53a6ee0	raw-equal
 0x53a7140	0x53a734a	522	action-wire	yes	kept: landed match	the landed match node115-i3912-direct-ser-53a7140 is compiled from code of Action		action-wire		node115-i3912-direct-ser-53a7140	raw-equal
-0x53a7350	0x53a76a3	851	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-re004-register-asset-content-53a7350	raw-equal
-0x53a76b0	0x53a781a	362	other:assets	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		assets		node115-fp-ser4-assets-53a76b0	raw-equal
+0x53a7350	0x53a76a3	851	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-re004-register-asset-content-53a7350	raw-equal
+0x53a76b0	0x53a781a	362	action-wire	yes	anchor	RegisterAssetRequest2 five-field writer		action-wire		node115-fp-ser4-assets-53a76b0	raw-equal
 0x53a7820	0x53a7b77	855	action-wire	yes	kept: landed match	the landed match node115-i3912-direct-ser-53a7820 is compiled from code of Action		action-wire		node115-i3912-direct-ser-53a7820	raw-equal
 0x53a7b80	0x53a7cce	334	action-wire	yes	kept: neighbour	calls or is called by 0x53c2a70, which has evidence		action-wire		node115-alt-action-serialize-53a7b80	raw-equal
 0x53a7cd0	0x53a80a3	979	action-wire	yes	type-name	passes only the type name GasAuctionChangeParams		action-wire		node115-gas-params-content-53a7cd0	raw-equal
@@ -19589,7 +19624,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x53d60f0	0x53d6109	25	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-w4-53d60f0	raw-equal
 0x53d6150	0x53d6169	25	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-53d6150	raw-equal
 0x53d6170	0x53d6189	25	action-wire	yes	type	derive text names CValidatorAction (decoded only inside DelayedAction MultiSigPayload VoteGlobalAction)		action-wire		node115-fp-w4-53d6170	raw-equal
-0x53d6190	0x53d61a9	25	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		assets		node115-fp-dbg-w1-assets-53d6190	raw-equal
+0x53d6190	0x53d61a9	25	action-wire	yes	anchor	RegisterAssetRequest2 visitor expectation		action-wire		node115-fp-dbg-w1-assets-53d6190	raw-equal
 0x53d61d0	0x53d61e9	25	action-wire	yes	type	derive text names VaultModifyAction (settled in the type table)		action-wire		node115-fp-w3-exp-162-struct-vaultmodifyaction-53d61d0	raw-equal
 0x53d61f0	0x53d6209	25	action-wire	yes	type	derive text names SetBole (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-53d61f0	raw-equal
 0x53d6210	0x53d6229	25	action-wire	yes	type	derive text names RegisterReferrerAction (settled in the type table)		action-wire		node115-fp-dbg-w1-fees-53d6210	raw-equal
@@ -19618,7 +19653,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x53d6670	0x53d6689	25	action-wire	yes	type	derive text names BoleAction (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-53d6670	raw-equal
 0x53d6690	0x53d66a9	25	action-wire	yes	type	derive text names SetUsdcRouting (decoded only inside DelayedAction MultiSigPayload UniqueKeyState)		action-wire		node115-fp-dbg-w1-action-wire-53d6690	raw-equal
 0x53d66b0	0x53d66c9	25	action-wire	yes	type	derive text names VaultTransferAction (settled in the type table)		action-wire		node115-fp-w3-exp-163-struct-vaulttransferaction-53d66b0	raw-equal
-0x53d66f0	0x53d6709	25	other:assets	no	type	derive text names RegisterAssetRequest (held by Hip3DeployAction)		assets		node115-fp-dbg-w1-assets-53d66f0	raw-equal
+0x53d66f0	0x53d6709	25	action-wire	yes	anchor	RegisterAssetRequest visitor expectation		action-wire		node115-fp-dbg-w1-assets-53d66f0	raw-equal
 0x53d6710	0x53d6729	25	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-53d6710	raw-equal
 0x53d6730	0x53d6749	25	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-json-expected-literals-53d6730	raw-equal
 0x53d6750	0x53d6769	25	action-wire	yes	type	derive text names VoteGlobalAction (settled in the type table)		action-wire		node115-fp-dbg-w1-action-wire-53d6750	raw-equal
@@ -19708,6 +19743,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x5432bf0	0x5432c27	55	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5432bf0	raw-equal
 0x5432c70	0x5432ca7	55	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5432c70	raw-equal
 0x5432cb0	0x5432dac	252	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-5432cb0	equal-outside-fields
+0x5432df0	0x5432eb9	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5432df0	raw-equal
 0x5432f00	0x5432f37	55	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5432f00	raw-equal
 0x54330d0	0x5433291	449	action-wire	yes	kept: landed match	the landed match node115-alt-vote-ordering-54330d0 is compiled from code of ValidatorL1VoteAction		action-wire		node115-alt-vote-ordering-54330d0	raw-equal
 0x54332a0	0x5433391	241	library	no	dependency	names no first-party type; registered as action-wire/vendored-crates		action-wire	vendored-crates	node115-alt-action-serialize-54332a0	equal-outside-fields
@@ -20135,7 +20171,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x56b9380	0x56ba283	3843	other:risk	no	type	derive text names ScalarUpdates (held by ValidatorL1UpdateReferenceOracleAction)		foundation	vendored-crates	node115-deps-wave-content-56b9380	equal-outside-fields
 0x56ba290	0x56bac3d	2477	action-wire	yes	type	derive text names CreateSubAccountAction (settled in the type table)		action-wire		node115-deps-wave-content-56ba290	raw-equal
 0x56bac40	0x56bd9c8	11656	action-wire	yes	type	derive text names SendAssetAction (settled in the type table)		action-wire		node115-deps-wave-content-56bac40	raw-equal
-0x56bd9d0	0x56bf285	6325	other:assets	no	type	derive text names RegisterAssetRequest2 (held by DelayedAction Hip3DeployAction MultiSigPayload UniqueKeyState)		foundation	vendored-crates	node115-deps-wave-operations-56bd9d0	equal-outside-fields
+0x56bd9d0	0x56bf285	6325	action-wire	yes	anchor	RegisterAssetRequest2 buffered reader		action-wire		node115-deps-wave-operations-56bd9d0	raw-equal
 0x56bf290	0x56c0bf1	6497	action-wire	yes	type	derive text names ValidatorSignWithdrawalAction (settled in the type table)		action-wire		node115-deps-wave-content-56bf290	raw-equal
 0x56c0c00	0x56c13fb	2043	action-wire	yes	type	derive text names EvmUserModifyAction (settled in the type table)		action-wire		node115-deps-wave-content-56c0c00	raw-equal
 0x56c1400	0x56c1dc9	2505	action-wire	yes	type	derive text names ValidatorL1StreamAction (settled in the type table)		action-wire		node115-deps-wave-content-56c1400	raw-equal
@@ -20143,7 +20179,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x56c3120	0x56c3eac	3468	action-wire	yes	type	derive text names SystemUsdClassTransferAction (settled in the type table)		action-wire		node115-deps-wave-content-56c3120	raw-equal
 0x56c3eb0	0x56c4d1d	3693	other:orderbook	no	type	derive text names CancelByCloid (held by CancelByCloidAction)		orderbook		node115-deps-wave-content-56c3eb0	raw-equal
 0x56c4d20	0x56c57c1	2721	action-wire	yes	type	derive text names VoteEthFinalizedValidatorSetUpdateAction (settled in the type table)		action-wire		node115-aw-oid-global-set-56c4d20	raw-equal
-0x56c57d0	0x56c70c9	6393	other:assets	no	type	derive text names RegisterAssetRequest (held by Hip3DeployAction)		foundation	vendored-crates	node115-deps-wave-operations-56c57d0	equal-outside-fields
+0x56c57d0	0x56c70c9	6393	action-wire	yes	anchor	RegisterAssetRequest buffered reader		action-wire		node115-deps-wave-operations-56c57d0	raw-equal
 0x56c70d0	0x56c9031	8033	action-wire	yes	type	derive text names TrailingStopOrderAction (settled in the type table)		action-wire		node115-deps-wave-content-56c70d0	raw-equal
 0x56c9040	0x56ca0af	4207	action-wire	yes	type	derive text names UpdateIsolatedMarginAction (settled in the type table)		action-wire		node115-deps-wave-content-56c9040	raw-equal
 0x56ca0b0	0x56cb3e5	4917	action-wire	yes	type	derive text names CUserModifyAction (settled in the type table)		action-wire		node115-deps-wave-content-56ca0b0	raw-equal
@@ -21644,6 +21680,8 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x59fc0b0	0x59fc29f	495	action-wire	yes	kept: binary	reached-only: from 0x51737a0 0x56bd9d0		action-wire		node115-i3912-direct-de-w2-59fc0b0	raw-equal
 0x59fc4e0	0x59fc635	341	action-wire	yes	kept: binary	reached-only: from 0x56f0e90		action-wire		node115-i3912-direct-de-w2-59fc4e0	raw-equal
 0x59fdca0	0x59fdd17	119	other:exchange	no	registered	nearest type-naming callers Hip3DeployerFee; no evidence for action-wire beyond a lead		exchange		node115-fp-w3-enum-account-mode-rmp-59fdca0	raw-equal
+0x59fdd20	0x59fdeb6	406	other:risk	no	registered	nearest type-naming callers DelayedAction MultiSigPayload PerpAssetInfo RegisterAssetRequest2; no evidence for action-wire beyond a lead		risk		node115-fp-serde2-risk-59fdd20	raw-equal
+0x59fdec0	0x59fdf50	144	other:risk	no	registered	nearest type-naming callers PerpAssetInfo RegisterAssetRequest2; no evidence for action-wire beyond a lead		risk		node115-fp-margin-mode-rmp-59fdec0	raw-equal
 0x59fe180	0x59fe1c1	65	other:orderbook	no	registered	nearest type-naming callers Trigger; no evidence for action-wire beyond a lead		orderbook		node115-fp-w3-enum-tpsl-kind-rmp-59fe180	raw-equal
 0x59fea60	0x59feb70	272	action-wire	yes	kept: points elsewhere	its only type-naming callers are SpotMeta (assets)	the name of its own type: a caller shows a use, not an owner	action-wire		node115-fp-serde3-action-wire-59fea60	raw-equal
 0x59feb70	0x59febcb	91	action-wire	yes	kept: binary	own-names: jailSelf jail_until unjailSelf voteJail		action-wire		node115-fp-serde3-action-wire-59feb70	raw-equal
@@ -21675,7 +21713,9 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x5a25b20	0x5a25d5e	574	action-wire	yes	type-name	passes only the type name CSignerAction		action-wire		node115-alt-action-serialize-5a25b20	raw-equal
 0x5a25d60	0x5a25f83	547	action-wire	yes	type-name	passes only the type name CSignerAction		action-wire		node115-alt-action-serialize-5a25d60	raw-equal
 0x5a273a0	0x5a274d7	311	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-fp-ser-risk-5a273a0	raw-equal
+0x5a274e0	0x5a2756c	140	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-fp-ser-risk-5a274e0	raw-equal
 0x5a277a0	0x5a278d7	311	other:risk	no	registered	nearest type-naming callers none; no evidence for action-wire beyond a lead		risk		node115-fp-ser-risk-5a277a0	raw-equal
+0x5a27960	0x5a279d2	114	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-serde-core-vis-5a27960	raw-equal
 0x5a29520	0x5a297f0	720	action-wire	yes	kept: open	no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one	action-wire		node115-i3912-ser-rmp0814-5a29520	raw-equal
 0x5a297f0	0x5a29944	340	action-wire	yes	kept: landed match	the landed match node115-i3912-direct-ser-5a297f0 is compiled from code of Action		action-wire		node115-i3912-direct-ser-5a297f0	raw-equal
 0x5a29950	0x5a29b0a	442	action-wire	yes	kept: binary	reached-only: from 0x53855a0 0x538a2b0		action-wire		node115-alt-action-serialize-5a29950	raw-equal
@@ -21817,6 +21857,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x5b65530	0x5b65667	311	action-wire	yes	kept: landed match	the landed match node115-i3912-traits-5b65530 is compiled from code of Action		action-wire		node115-i3912-traits-5b65530	raw-equal
 0x5b665b0	0x5b665e7	55	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5b665b0	raw-equal
 0x5b66790	0x5b66859	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5b66790	raw-equal
+0x5b66aa0	0x5b66b69	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5b66aa0	raw-equal
 0x5b677a0	0x5b67869	201	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-w20-serde-json-b-5b677a0	raw-equal
 0x5b68090	0x5b68120	144	action-wire	yes	kept: landed match	the landed match node115-i3912-traits-5b68090 is compiled from code of Action		action-wire		node115-i3912-traits-5b68090	raw-equal
 0x5b6a4a0	0x5b6a525	133	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-rmp-json-w13-5b6a4a0	raw-equal

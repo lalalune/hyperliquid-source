@@ -9,6 +9,16 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## Perpetual asset registration, #3912
+
+[The two requests](../RE-010-i3912-perp-registration-115/) account
+for 53 R1 moves. Ten buffered readers now match after placement.
+The other 43 already matched across assets and dex-registry. The
+inventory counts 6,040 placed bodies among 6,049 functions. Nine
+(140,206 bytes) remain unmatched. A separate node-runtime registration
+at 0x38d9c60 leaves 251 undecided outside the count, 43 without windows.
+No gate changes.
+
 ## Deposits, spot dusting and validator rebalancing, #3912
 
 [Seventeen R1 readers](../RE-010-i3912-deposit-dusting-rebalance-115/)
