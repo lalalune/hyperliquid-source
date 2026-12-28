@@ -36,6 +36,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 FAILURES = []
 
@@ -158,7 +177,7 @@ def main():
     for site, op, tgt in named:
         off = va_to_off(site)
         got_op = data[off]
-        rel = struct.unpack_from("<i", data, off + 1)[0]
+        rel = _unpack_from_strict("<i", data, off + 1)[0]
         got_tgt = site + 5 + rel
         if got_op != op or got_tgt != tgt:
             fail("site %s: op %s target %s != expected %s -> %s"
@@ -188,7 +207,7 @@ def main():
         for i in range(text_off, text_off + text_size - 5):
             op = data[i]
             if op in (0xE8, 0xE9):
-                rel = struct.unpack_from("<i", data, i + 1)[0]
+                rel = _unpack_from_strict("<i", data, i + 1)[0]
                 tgt = text_va + (i - text_off) + 5 + rel
                 if tgt in counts:
                     counts[tgt][0 if op == 0xE8 else 1] += 1
