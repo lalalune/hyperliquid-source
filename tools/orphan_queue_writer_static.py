@@ -37,6 +37,17 @@ Location count, byte pin or initial value fails
 verification rather than silently rewriting the packet.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -286,7 +297,7 @@ def rel32_census(data, secs, table, targets):
     ts = secs['.text']
     base = ts['addr']
     blob = data[ts['offset']:ts['offset'] + ts['size']]
-    wanted = {v: k for k, v in targets.items()}
+    wanted = strict_dict_comp(((v), (k)) for k, v in (targets.items()))
     out = {}
     for i in range(len(blob) - 5):
         op = blob[i]
