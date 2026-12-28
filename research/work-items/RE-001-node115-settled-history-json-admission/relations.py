@@ -136,6 +136,6 @@ def evaluate(data):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--write',action='store_true');args=parser.parse_args()
     data=verify.TARGET.read_bytes();verify.require(verify.sha(data)==verify.DIGEST,'wrong target');text=verify.encoded(evaluate(data))
-    if args.write:(verify.PACKET/'relations.json').write_text(text)
-    else:verify.require((verify.PACKET/'relations.json').read_text()==text,'relations drift')
+    if args.write:(verify.PACKET/'relations.json').write_text(text, encoding="utf-8")
+    else:verify.require((verify.PACKET/'relations.json').read_text(encoding="utf-8")==text,'relations drift')
     print('PASS: settled-history outer JSON admission relations')
