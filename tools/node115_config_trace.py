@@ -12,6 +12,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -375,7 +395,7 @@ def parser(im):
     cursor=PARSER
     for a,r in sorted(coverage.items()):
         require(a==cursor,f'uncovered or overlapping parser instructions at {cursor:#x}, next {a:#x}')
-        cursor+=len(bytes.fromhex(r['bytes']))
+        cursor+=len(_fromhex_strict(r['bytes']))
     require(cursor==end,'uncovered parser tail')
     return {'table':hex(table),'minimum_length':low,'maximum_length':low+count-1,
             'failure_va':hex(failure),'failure_value':invalid,'rows':rows,'buckets':buckets,
@@ -410,7 +430,7 @@ def json_parser(im):
     cursor=start
     for a,r in sorted(coverage.items()):
         require(a==cursor,f'json uncovered or overlapping instructions at {cursor:#x}, next {a:#x}')
-        cursor+=len(bytes.fromhex(r['bytes']))
+        cursor+=len(_fromhex_strict(r['bytes']))
     require(cursor==end,'uncovered parser tail')
     return {'table':hex(table),'failure_va':hex(failure),'rows':rows,'buckets':buckets,'instructions':[r for _,r in sorted(coverage.items())]}
 
