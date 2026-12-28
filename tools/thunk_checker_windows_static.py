@@ -343,7 +343,7 @@ def disasm_rows(data, start, end):
     pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*'
                      r'\t(.*)$')
     for line in text.splitlines():
-        m = pat.match(line)
+        m = pat.fullmatch(line)
         if m:
             rows.append((int(m.group(1), 16),
                          m.group(3).strip()))
@@ -641,7 +641,7 @@ def dispatcher_loop(data):
     tail = None
     for va, ins in rows:
         text = ins.split('#')[0].strip()
-        m = re.match(r'^(j[a-z]+)\s+([0-9a-f]+)(?:\s*<.*>)?$',
+        m = re.fullmatch(r'^(j[a-z]+)\s+([0-9a-f]+)(?:\s*<.*>)?$',
                      text)
         if m:
             tgt = int(m.group(2), 16)
