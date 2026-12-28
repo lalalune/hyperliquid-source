@@ -297,7 +297,16 @@ def create_registered_encrypted_fs(out_slot, error_string, fail=False):
     Status into the error string (via 0x61cfed0) and returns the
     out-slot contents (None here).
     """
+    # The failure arm is a plain bool: a truthy spelling
+    # ("false", 1, a non-empty list) took the error arm and
+    # reported a failure that never happened, while a falsy
+    # non-bool silently created the object.
+    if type(fail) is not bool:
+        raise ValueError("fail must be an exact bool")
     if fail:
+        if type(error_string) is not list or not error_string:
+            raise ValueError(
+                "error_string must be a non-empty exact list")
         error_string[0] = "Status(error)"
         return None
     _, obj = create_encrypted_fs(SharedPtr(), SharedPtr(), out_slot)
