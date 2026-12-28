@@ -131,6 +131,9 @@ class Mem:
 
     def add(self, base, size, fill=0):
         _require_fields(self, "image", "regions")
+        if any(base < old_base + len(buf) and old_base < base + size
+               for old_base, buf in self.regions.items()):
+            raise Fault('region overlaps an existing region %#x' % base)
         self.regions[base] = bytearray([fill]) * size
 
     def _find(self, va, n):
