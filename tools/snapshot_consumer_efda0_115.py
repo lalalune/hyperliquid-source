@@ -209,7 +209,8 @@ def render_snapshot(snapshot, chain):
         raise ValueError("snapshot carries undocumented keys")
     counts = snapshot["counts"]
     values = snapshot["values"]
-    if len(counts) != 14 or len(values) != 14:
+    if type(counts) is not list or type(values) is not list \
+            or len(counts) != 14 or len(values) != 14:
         raise ValueError("counts and values must each hold 14 slots")
     out = []
     out.append("Block cache ")
