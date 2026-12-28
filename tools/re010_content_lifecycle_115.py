@@ -24,6 +24,37 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_tsv_strict(sep, parts):
+    """Tab-join one TSV record, refusing delimiter-bearing fields.
+
+    A plain "\t".join(fields) happily embeds a tab, CR or LF that
+    happens to sit inside a computed field: the written record then
+    has one extra column (or an extra line), so every column after
+    that field shifts when the evidence TSV is read back, instead of
+    the corruption failing at write time. Reject any field carrying
+    "\t", "\r" or "\n" (bytes fields likewise); clean fields join
+    exactly as "\t".join / b"\t".join joined them, including the
+    empty and single-field cases.
+    """
+    fields = list(parts)
+    for field in fields:
+        if isinstance(sep, str) and isinstance(field, str):
+            bad = [ch for ch in "\t\r\n" if ch in field]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter %r; refusing to "
+                    "shift the record's columns" % bad[0])
+        elif isinstance(sep, (bytes, bytearray)) \
+                and isinstance(field, (bytes, bytearray)):
+            raw = bytes(field)
+            bad = [b for b in (0x09, 0x0D, 0x0A) if b in raw]
+            if bad:
+                raise ValueError(
+                    "TSV field contains delimiter 0x%02x; refusing "
+                    "to shift the record's columns" % bad[0])
+    return sep.join(fields)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1753,7 +1784,7 @@ def generate(out_dir, data=None):
             outcomes[got[0] + ':' + (got[1][0] if got[1] else '-')] = outcomes.get(got[0] + ':' + (got[1][0] if got[1] else '-'), 0) + 1
             digest.update(repr((idx, copy, got)).encode())
             if copy == 0 and idx % 3 == 0 and not c['label'].startswith('grow'):
-                rows.append('\t'.join(case_cols(c) + [got[0], res_text(got[1]), ev_text(got[2]), ev_text(got[4]),
+                rows.append(_join_tsv_strict('\t', case_cols(c) + [got[0], res_text(got[1]), ev_text(got[2]), ev_text(got[4]),
                                                       '-' if got[3] is None else ','.join(map(str, got[3]))]))
     uc = utf8_cases()
     urows = ['input\tref\tresult']
@@ -1765,7 +1796,7 @@ def generate(out_dir, data=None):
         umis += got != want
         digest.update(repr(('u', i, got)).encode())
         if i % 4 == 0:
-            urows.append('\t'.join((raw.hex() or '-', '-'.join(map(str, want)), '-'.join('-' if x is None else str(x) for x in got))))
+            urows.append(_join_tsv_strict('\t', (raw.hex() or '-', '-'.join(map(str, want)), '-'.join('-' if x is None else str(x) for x in got))))
     mismatches += umis
     # coverage, functions, call sites, LSDA rows, jump tables
     func_rows = ['function\tstart\tsize\tlsda\tinsns\tcovered\tpushes\tcall_sites\tlsda_rows']
@@ -1777,7 +1808,7 @@ def generate(out_dir, data=None):
         name = fnname(start)
         hit = sum(1 for i in fn.insns if i.va in w.cov)
         calls = [i for i in fn.insns if i.op in ('call', 'callr')]
-        func_rows.append('\t'.join(map(str, (name, hx(start), fn.end - start, hx(fn.lsda), len(fn.insns), hit,
+        func_rows.append(_join_tsv_strict('\t', map(str, (name, hx(start), fn.end - start, hx(fn.lsda), len(fn.insns), hit,
                                              ','.join(str(p) for p in fn.pushes) or '-', len(calls), len(fn.sites)))))
         for i in calls:
             nxt = i.va + i.size
@@ -1785,17 +1816,17 @@ def generate(out_dir, data=None):
                 t, role = w.target(i, nxt)
             except Fault:
                 t, role = None, 'unknown'
-            call_rows.append('\t'.join((name, hx(start), hx(i.va - start), i.op, hx(t) if t else '-',
+            call_rows.append(_join_tsv_strict('\t', (name, hx(start), hx(i.va - start), i.op, hx(t) if t else '-',
                                         role or fnname(t))))
         for s, e, lp, a in fn.sites:
-            lsda_rows.append('\t'.join((name, hx(start), hx(s - start), hx(e - start), hx(lp - start) if lp else '-', str(a))))
+            lsda_rows.append(_join_tsv_strict('\t', (name, hx(start), hx(s - start), hx(e - start), hx(lp - start) if lp else '-', str(a))))
         if start in {c['vr'] for c in COPIES[:1]} | {c['map'] for c in COPIES[:1]} | {c['seq'] for c in COPIES[:1]} \
                 | {COPIES[0]['ext'], COPIES[0]['drop'], COPIES[0]['drop_result'], UTF8, PRIM, FINISH_GROW, GROW[0]}:
             for i in fn.insns:
                 e = ''
                 if i.op == 'j':
                     e = ('T' if (i.va, True) in w.edges else '') + ('N' if (i.va, False) in w.edges else '')
-                cov_rows.append('\t'.join((name, hx(start), hx(i.va - start), i.op, str(i.size), str(int(i.va in w.cov)), e or '-')))
+                cov_rows.append(_join_tsv_strict('\t', (name, hx(start), hx(i.va - start), i.op, str(i.size), str(int(i.va in w.cov)), e or '-')))
     table_rows = ['table\tindex\ttarget_offset']
     vr = COPIES[0]['vr']
     for name, off, n in (('marker', 0x7e, 0xe1), ('ext', 0xbf, 18)):
