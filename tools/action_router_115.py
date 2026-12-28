@@ -18,6 +18,33 @@ import struct
 import sys
 
 from elf_index import sections
+def _bin_strict(value):
+    """bin() for register/flag values, refusing negative and bool values.
+
+    Built-in bin() happily formats a negative int as '-0b...' and a
+    bool as '0b1'. The unmasked values formatted in this tool feed
+    popcount/parity flag computation from register values read out of
+    parsed input, so a value that underflows or sign-extends below
+    zero (or a bool leaking in from a parsed flag) silently yields a
+    plausible-looking wrong popcount/parity instead of failing --
+    bin(-5).count("1") counts the bits of the magnitude. Reject bool
+    and negative values; every non-negative int (including __index__
+    types) formats exactly as bin().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("bin value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "bin value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("bin value must be non-negative, got %d" % ivalue)
+    return bin(ivalue)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -398,7 +425,7 @@ class Emu:
                 self.cf = False
                 self.sf = bool(res8 >> 7)
                 self.of = False
-                self.pf = bin(res8).count("1") % 2 == 0
+                self.pf = _bin_strict(res8).count("1") % 2 == 0
         elif b in (0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
             imm = self.s32(p)
             p += 4
