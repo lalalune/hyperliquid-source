@@ -36,7 +36,7 @@ def digest(data):
 
 def register(rows):
     reg_path = Path("research/byte-windows.json")
-    reg = json.loads(reg_path.read_text())
+    reg = json.loads(reg_path.read_text(encoding="utf-8"))
     source, proof = [str(p.relative_to(Path.cwd())) for p in (BIN, DOC)]
     windows = []
     for i, row in enumerate(rows):
@@ -55,7 +55,7 @@ def register(rows):
             evidence=proof, relocations=dict(path=proof, pointer=["records", i, "relocations"]))
         prior = [w for w in reg["windows"] if w["id"] == prior_id]
         if not prior and Path(SHARD).exists():
-            prior = [w["prior_candidate"] for w in json.loads(Path(SHARD).read_text())["windows"]
+            prior = [w["prior_candidate"] for w in json.loads(Path(SHARD).read_text(encoding="utf-8"))["windows"]
                      if w["id"] == ident and w.get("prior_candidate")]
         if prior:
             window["prior_candidate"] = prior[0]
@@ -64,8 +64,8 @@ def register(rows):
     if SHARD not in reg["shards"]:
         reg["shards"].append(SHARD)
     if not Path(SHARD).exists():
-        Path(SHARD).write_text(json.dumps(dict(schema_version=1, windows=[]), indent=1) + "\n")
-    reg_path.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+        Path(SHARD).write_text(json.dumps(dict(schema_version=1, windows=[]), indent=1) + "\n", encoding="utf-8")
+    reg_path.write_text(json.dumps(reg, separators=(",", ":")) + "\n", encoding="utf-8")
     base.registry.upsert_windows(windows, shard=SHARD,
                                  evidence={p: digest(Path(p).read_bytes()) for p in (source, proof)})
 
