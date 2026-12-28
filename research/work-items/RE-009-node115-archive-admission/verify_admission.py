@@ -333,7 +333,7 @@ if __name__ == "__main__":
     print(SHA256, "Capstone", cs.__version__)
     report, raw = verify(load_image(), args.directory)
     for path, data in [(HERE/"records.json", json.dumps(report, indent=2)+"\n"), (HERE/"rebuilt.hex", raw)]:
-        if args.write and not same_export(path.read_text(), data):
-            path.write_text(data)
-        require(same_export(path.read_text(), data), path.name)
+        if args.write and not same_export(path.read_text(encoding="utf-8"), data):
+            path.write_text(data, encoding="utf-8")
+        require(same_export(path.read_text(encoding="utf-8"), data), path.name)
 
