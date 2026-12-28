@@ -4,6 +4,27 @@ import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
 import numeric_selector_static as native
 from fde_extents import eh_frame_records
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -44,7 +65,7 @@ def own_machine(path):
     data = Path(path).read_bytes()
     if len(data) < 64:
         raise ValueError('Truncated own Rust object')
-    if data[:6] != b'\x7fELF\x02\x01' or int.from_bytes(data[16:18], 'little') != 1 or int.from_bytes(data[18:20], 'little') != 62:
+    if data[:6] != b'\x7fELF\x02\x01' or _int_from_bytes_strict(data[16:18], 'little', _expected_width=(2)) != 1 or _int_from_bytes_strict(data[18:20], 'little', _expected_width=(2)) != 62:
         raise ValueError('Expected our Linux x86-64 relocatable Rust object')
     image = engine.Image(data)
     if any((name.startswith(('.rela.text', '.rel.text')) for name in image.sec)):
