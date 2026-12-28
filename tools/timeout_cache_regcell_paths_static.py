@@ -112,6 +112,25 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET_SIZE = 105896032
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -283,7 +302,7 @@ def sections(data):
     if shoff and (shnum == 0 or shstrndx == 0xffff):
         if shentsize < 64 or shoff + shentsize > len(data):
             raise ValueError('Invalid or unsupported ELF section table')
-        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, shoff)
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = _unpack_from_strict('<IIQQQQIIQQ', data, shoff)
         if shnum == 0:
             shnum = _sh0_size
         if shstrndx == 0xffff:
@@ -295,10 +314,10 @@ def sections(data):
     raw = []
     for i in range(shnum):
         off = shoff + i * shentsize
-        name_i, typ = struct.unpack_from('<II', data, off)
-        addr, offset, size = struct.unpack_from('<QQQ', data, off + 16)
-        link = struct.unpack_from('<I', data, off + 40)[0]
-        entsize = struct.unpack_from('<Q', data, off + 56)[0]
+        name_i, typ = _unpack_from_strict('<II', data, off)
+        addr, offset, size = _unpack_from_strict('<QQQ', data, off + 16)
+        link = _unpack_from_strict('<I', data, off + 40)[0]
+        entsize = _unpack_from_strict('<Q', data, off + 56)[0]
         raw.append((name_i, typ, addr, offset, size, link, entsize))
     strtab, strtab_size = raw[shstrndx][3], raw[shstrndx][4]
     if strtab > len(data) or strtab + strtab_size > len(data):
@@ -328,11 +347,11 @@ def pt_loads(data):
     loads = []
     for i in range(phnum):
         off = phoff + i * phentsize
-        p_type = struct.unpack_from('<I', data, off)[0]
+        p_type = _unpack_from_strict('<I', data, off)[0]
         if p_type != 1:
             continue
-        p_offset, p_vaddr = struct.unpack_from('<QQ', data, off + 8)
-        p_filesz = struct.unpack_from('<Q', data, off + 32)[0]
+        p_offset, p_vaddr = _unpack_from_strict('<QQ', data, off + 8)
+        p_filesz = _unpack_from_strict('<Q', data, off + 32)[0]
         loads.append((p_vaddr, p_offset, p_filesz))
     return loads
 
@@ -344,7 +363,7 @@ def rela_map(data, secs):
         if typ != 4:  # SHT_RELA
             continue
         for j in range(size // entsize):
-            r_offset, r_info, r_addend = struct.unpack_from(
+            r_offset, r_info, r_addend = _unpack_from_strict(
                 '<QqQ', data, offset + j * entsize)
             r_type = r_info & 0xffffffff
             if r_type == 8:  # R_X86_64_RELATIVE
@@ -356,9 +375,9 @@ def rela_map(data, secs):
 
 def fde_starts(data, secs):
     _typ, addr, offset, _size, _l, _e = secs['.eh_frame_hdr']
-    cnt = struct.unpack_from('<I', data, offset + 8)[0]
+    cnt = _unpack_from_strict('<I', data, offset + 8)[0]
     return sorted(
-        addr + struct.unpack_from('<i', data, offset + 12 + 8 * i)[0]
+        addr + _unpack_from_strict('<i', data, offset + 12 + 8 * i)[0]
         for i in range(cnt))
 
 
@@ -424,11 +443,11 @@ def store_census(buf, base_va):
         if mod == 1:
             if pos >= n:
                 break
-            disp = struct.unpack_from('<b', buf, pos)[0]
+            disp = _unpack_from_strict('<b', buf, pos)[0]
         else:
             if pos + 4 > n:
                 break
-            disp = struct.unpack_from('<i', buf, pos)[0]
+            disp = _unpack_from_strict('<i', buf, pos)[0]
         if disp in (0x10, 0x14):
             hits.append({'site': hex(base_va + i), 'kind': kind,
                          'disp': hex(disp),
@@ -541,7 +560,7 @@ def analyze(data):
     call_sites = {k: [] for k in CALL_TARGETS}
     for m in re.finditer(rb'[\xe8\xe9]', text):
         i = m.start()
-        rel32 = struct.unpack_from('<i', text, i + 1)[0]
+        rel32 = _unpack_from_strict('<i', text, i + 1)[0]
         tgt = text_va + i + 5 + rel32
         if tgt in want:
             call_sites[want[tgt]].append({
@@ -566,7 +585,7 @@ def analyze(data):
     for pat, ln in pats:
         for m in pat.finditer(text):
             i = m.start()
-            disp = struct.unpack_from('<i', text, i + ln - 4)[0]
+            disp = _unpack_from_strict('<i', text, i + ln - 4)[0]
             tgt = text_va + i + ln + disp
             if tgt in targets:
                 rip[targets[tgt]].append({
