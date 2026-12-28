@@ -381,6 +381,85 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x51 and window[pos + 1] & 0x87 == 0x06 and window[pos + 2] == 0x08 and window[pos + 3] == 0x7B:
+        # AVX512F VCVTUSI2SS,
+        # EVEX.LIG.F3.0F.W0 7B
+        # /r register-source
+        # form (pp=F3, m-mmmm=
+        # 0F, EVEX.W=0 selects
+        # a 32-bit unsigned
+        # source; EVEX.W=1 is
+        # the 64-bit source
+        # form and pp=F2 is
+        # VCVTUSI2SD): dest xmm
+        # is ModRM reg (EVEX.R
+        # inverted; EVEX.R'
+        # must be 1 so dest
+        # stays in xmm0-15, the
+        # registers modelled
+        # here), the merge
+        # source xmm is
+        # EVEX.vvvv inverted
+        # (EVEX.V' must be 1,
+        # so it too stays in
+        # xmm0-15) and is
+        # packed into cc, and
+        # the unsigned integer
+        # source is the ModRM
+        # r/m GPR (EVEX.B
+        # inverted for r8d-15d;
+        # EVEX.X is the SIB
+        # index extension and
+        # must be 1 here, the
+        # canonical register
+        # form).  Only the
+        # plain register-source
+        # form is accepted: a
+        # memory source (disp8
+        # scaled by 4), EVEX.W=1
+        # (64-bit source),
+        # L'L != 00 (ignored
+        # natively, LIG), EVEX.b
+        # with a register source
+        # (also ignored
+        # natively), EVEX.R'=0
+        # (dest xmm16-31),
+        # EVEX.V'=0 (merge
+        # source xmm16-31),
+        # EVEX.X=0, z or aaa != 0
+        # (no writemask for this
+        # scalar form), pp other
+        # than F3, m-mmmm other
+        # than 0F, another
+        # opcode, reserved EVEX
+        # bits incl. EVEX.U=0,
+        # and a legacy prefix or
+        # REX before EVEX are
+        # rejected (native #UD
+        # for L'L=11, EVEX.b with
+        # a memory source, z,
+        # aaa != 0, pp=66/none,
+        # m-mmmm other than 0F,
+        # reserved bits incl.
+        # EVEX.U=0 and a legacy
+        # prefix or REX; memory
+        # source, EVEX.W=1,
+        # L'L=01/10, EVEX.b with
+        # a register source,
+        # EVEX.R'=0, EVEX.V'=0,
+        # EVEX.X=0 and pp=F2
+        # execute natively as
+        # separate variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vcvtusi2ss memory source at %#x" % va)
+        return finish("vcvtusi2ss", ("x", reg | vex_r), ("r", rm | vex_b), 4, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1496,6 +1575,72 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtusi2ss":
+            # AVX512F VCVTUSI2SS,
+            # EVEX.LIG.F3.0F.W0 7B
+            # /r, register source:
+            # the 32-bit unsigned
+            # integer in the GPR
+            # source (row.b, ModRM
+            # r/m; only its low 32
+            # bits are read) is
+            # converted to a
+            # scalar single-
+            # precision float in
+            # the low dword of
+            # dest (row.a xmm,
+            # ModRM reg), while
+            # dest bits 127:32 are
+            # copied from the
+            # merge source xmm
+            # (EVEX.vvvv, packed
+            # into row.cc), not
+            # kept from the old
+            # dest.  Conversion
+            # rounds to nearest
+            # even (the modelled
+            # default; MXCSR
+            # rounding and the
+            # precision exception
+            # are not modelled):
+            # 0 converts to +0.0,
+            # 0xFFFFFFFF rounds up
+            # to 2**32, and values
+            # above 2**24 round to
+            # the nearest float
+            # (16777217 to
+            # 16777216, ties to
+            # even).  No flags are
+            # affected.  The merge
+            # source is read before
+            # dest is written, so
+            # dest may alias it.
+            # Native-verified
+            # incl. high registers,
+            # r8d source, aliasing
+            # and flags preserved;
+            # memory source (disp8
+            # scaled by 4), EVEX.W=1
+            # 64-bit source,
+            # L'L=01/10 and EVEX.b
+            # register source
+            # (both ignored),
+            # EVEX.R'=0, EVEX.V'=0,
+            # EVEX.X=0 and pp=F2
+            # (vcvtusi2sd) execute
+            # natively and are
+            # rejected at decode as
+            # separate variants,
+            # while L'L=11, EVEX.b
+            # memory source, z,
+            # aaa != 0, pp=66/none,
+            # m-mmmm other than 0F,
+            # reserved EVEX bits
+            # incl. EVEX.U=0 and a
+            # legacy prefix or REX
+            # before EVEX raised
+            # #UD natively.
+            self.xmm[row.a[1]] = (self.xmm[row.cc] & ~0xFFFFFFFF) | struct.unpack("<I", struct.pack("<f", float(self.get(row.b, 4))))[0]
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
