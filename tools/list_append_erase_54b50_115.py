@@ -128,8 +128,8 @@ def append(holder):
     size = _qword("size", _field(holder, "size", "holder"))
     node = Node(_field(holder, "source_value", "holder"))
     tail = _field(sentinel, "prev", "sentinel")
-    if type(tail) is not Node:
-        raise ValueError("sentinel prev must be an exact Node")
+    if type(tail) is not Node or _field(tail, "next", "tail") is not sentinel:
+        raise ValueError("sentinel prev must be an exact Node linked to the sentinel")
     node.next = sentinel
     node.prev = tail
     tail.next = node
