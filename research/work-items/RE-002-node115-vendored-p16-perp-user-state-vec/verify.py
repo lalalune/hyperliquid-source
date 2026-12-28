@@ -42,20 +42,20 @@ def harness(tmp):
     dst = Path(tmp, "harness")
     shutil.copytree(HARNESS, dst)
     for toml in [dst / "Cargo.toml"] + sorted(dst.glob("*/Cargo.toml")):
-        t = toml.read_text()
+        t = toml.read_text(encoding="utf-8")
         t = re.sub(r"\"(\.\./)+src/", "\"" + str(ROOT) + "/src/", t)
         t = re.sub(r"\"(\.\./)+RE-", "\"" + str(HERE.parent) + "/RE-", t)
-        toml.write_text(t)
+        toml.write_text(t, encoding="utf-8")
     tr = dst / "l" / "src" / "trackers.rs"
     anchor = "pub fn run() " + chr(123) + "\n"
-    s = tr.read_text()
+    s = tr.read_text(encoding="utf-8")
     check(s.count(anchor) == 1, "one trackers::run")
-    tr.write_text(s.replace(anchor, (HERE / "probe.rs").read_text() + anchor + (HERE / "probe_run.rs").read_text()))
+    tr.write_text(s.replace(anchor, (HERE / "probe.rs").read_text(encoding="utf-8") + anchor + (HERE / "probe_run.rs").read_text(encoding="utf-8")), encoding="utf-8")
     book = dst / "l" / "src" / "book.rs"
     old = "pub l: Option<Time>,"
-    s = book.read_text()
+    s = book.read_text(encoding="utf-8")
     check(s.count(old) == 1, "one PerpUserState.l")
-    book.write_text(s.replace(old, "pub l: chrono::NaiveDateTime,"))
+    book.write_text(s.replace(old, "pub l: chrono::NaiveDateTime,"), encoding="utf-8")
     return dst
 
 
@@ -133,13 +133,13 @@ def controls(target, start, body, rows):
 
 def main(argv):
     target = Target()
-    doc = json.loads((HERE / "records.json").read_text()) if (HERE / "records.json").exists() else None
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8")) if (HERE / "records.json").exists() else None
     if "--rebuild" in argv or "--write" in argv:
         body, rows = build()
         rec = records(target, body, rows)
         if "--write" in argv:
             (HERE / "rebuilt.bin").write_bytes(body)
-            (HERE / "records.json").write_text(json.dumps(rec, indent=1)+"\n")
+            (HERE / "records.json").write_text(json.dumps(rec, indent=1)+"\n", encoding="utf-8")
             doc = rec
         check((HERE / "rebuilt.bin").read_bytes() == body and doc == rec, "committed body and records")
         print(f"rebuild: {UNITS} codegen units, instances with one body, {sha(body)}")
