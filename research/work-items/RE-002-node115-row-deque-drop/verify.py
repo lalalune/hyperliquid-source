@@ -67,12 +67,12 @@ def bindings(t):
 
 
 def build(root, t, va, control=""):
-    src = (HERE / "main.rs").read_text()
+    src = (HERE / "main.rs").read_text(encoding="utf-8")
     if va == TREE:
         marker = "type Queue = std::collections::VecDeque<Batch>;"
         require(src.count(marker) == 1, "stand-in type")
         src = src.replace(marker, "type Queue = std::collections::btree_map::IntoIter<u64, Vec<Row>>;")
-    (root / "main.rs").write_text(src)
+    (root / "main.rs").write_text(src, encoding="utf-8")
     cmd = ["rustc", "+1.95.0", "--target", TRIPLE, "--edition=2021", "--crate-name=app",
            "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=16", "-Clto=thin",
            "-Cllvm-args=-import-instr-limit=180", "-Csave-temps", "-Clinker=/usr/bin/true",
@@ -175,7 +175,7 @@ def main():
                 for va in SIZES:
                     (HERE / NAMES[va]).write_bytes(raw[va])
                 code.write_bytes(placed)
-                json_path.write_text(json.dumps(doc, indent=2) + "\n")
+                json_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
                 opts.write = False
             require(placed == code.read_bytes() and doc == json.loads(json_path.read_bytes()), "rebuild")
             require(all(raw[va] == (HERE / NAMES[va]).read_bytes() for va in SIZES), "objects")
