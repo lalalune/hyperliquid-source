@@ -30,7 +30,7 @@ CARGO = os.environ.get('CARGO_BIN', 'cargo')
 WORK = ROOT / 'work/dloc'
 HL = '/home/ubuntu/hl/code_Mainnet/'
 JOBS = os.environ.get('DLOC_JOBS', '4')
-VARIANTS = json.loads((HERE / 'variants.json').read_text())
+VARIANTS = json.loads((HERE / 'variants.json').read_text(encoding="utf-8"))
 
 
 def directories():
@@ -43,9 +43,9 @@ def tools():
     cc = WORK / 'cc-linux'      # build scripts' C code is not compared; an empty object stands in when it fails
     cc.write_text('#!/bin/sh\nclang --target=x86_64-unknown-linux-gnu "$@" 2>/dev/null && exit 0\n'
                   'out=\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && out=$2; shift; done\n'
-                  '[ -n "$out" ] && echo | clang --target=x86_64-unknown-linux-gnu -x c -c - -o "$out"\nexit 0\n')
+                  '[ -n "$out" ] && echo | clang --target=x86_64-unknown-linux-gnu -x c -c - -o "$out"\nexit 0\n', encoding="utf-8")
     ar = WORK / 'ar-linux'
-    ar.write_text('#!/bin/sh\nfor a in "$@"; do case "$a" in *.a) printf "!<arch>\\n" > "$a"; exit 0;; esac; done\nexit 0\n')
+    ar.write_text('#!/bin/sh\nfor a in "$@"; do case "$a" in *.a) printf "!<arch>\\n" > "$a"; exit 0;; esac; done\nexit 0\n', encoding="utf-8")
     for p in (cc, ar):
         p.chmod(0o755)
     (WORK / 'libjemalloc.a').write_bytes(b'!<arch>\n')
@@ -70,12 +70,12 @@ class Swap:
         for path in self.files:
             self.files[path] = path.read_bytes()
         for path, rows in self.edits.items():
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             for old, new in rows:
                 if text.count(old) != 1:
                     raise ValueError(f'variant edit not found once in {path}: {old}')
                 text = text.replace(old, new)
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         if self.new_lock is not None:
             shutil.copy(self.new_lock, self.lock)
         return self
@@ -87,7 +87,7 @@ class Swap:
 
 def manifest_of(tag):
     path = ROOT / VARIANTS[tag]['manifest']
-    if not any(path.parent.glob('src/*.rs')) and '[lib]' in path.read_text() and not (path.parent / 'src').exists():
+    if not any(path.parent.glob('src/*.rs')) and '[lib]' in path.read_text(encoding="utf-8") and not (path.parent / 'src').exists():
         # vendor census harnesses: an empty library that only names its dependencies
         (path.parent / 'src').mkdir()
         (path.parent / 'src/lib.rs').touch()
@@ -110,7 +110,7 @@ def lock(tag):
                                  env=env, capture_output=True, text=True)
             log.append(f'{spec} -> {version}: ' + ('ok' if run.returncode == 0 else 'refused: ' + run.stderr.strip().splitlines()[-1]))
         shutil.copy(manifest.with_name('Cargo.lock'), out / 'Cargo.lock')
-    (out / 'update.log').write_text('\n'.join(log) + '\n')
+    (out / 'update.log').write_text('\n'.join(log) + '\n', encoding="utf-8")
     print(tag, *log, sep='\n  ')
 
 
