@@ -15,6 +15,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -278,7 +297,7 @@ def rip(image, site, prefix):
     raw = image.read(site, len(op) + 4)
     if raw[:len(op)] != op:
         raise ValueError(f"RIP-relative opcode mismatch at {site:#x}")
-    target = site + len(raw) + struct.unpack_from("<i", raw, len(op))[0]
+    target = site + len(raw) + _unpack_from_strict("<i", raw, len(op))[0]
     image.locate(target, 1)
     return raw, target
 
@@ -342,7 +361,7 @@ def symbol_name(image, index):
         _entsize = struct.unpack_from('<H', image.data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(image.data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(image.sections) or image.sections[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = image.sections[_sh_link]
@@ -351,7 +370,7 @@ def symbol_name(image, index):
     if index < 0 or index * 24 + 24 > sym["size"]:
         raise ValueError("dynamic symbol index out of bounds")
     pos = sym["offset"] + index * 24
-    name_off = struct.unpack_from("<I", image.data, pos)[0]
+    name_off = _unpack_from_strict("<I", image.data, pos)[0]
     if name_off >= strings["size"]:
         raise ValueError("dynamic symbol string out of bounds")
     begin = strings["offset"] + name_off
@@ -368,7 +387,7 @@ def collect_relocs(image, expected_relocs=None):
         raise ValueError("unaligned RELA section")
     selected = {}
     for pos in range(sec["offset"], sec["offset"] + sec["size"], 24):
-        slot, info, addend = struct.unpack_from("<QQq", image.data, pos)
+        slot, info, addend = _unpack_from_strict("<QQq", image.data, pos)
         if slot not in expected_relocs:
             continue
         if slot in selected:
@@ -513,7 +532,7 @@ def collect_bridge(image, reloc_rows):
         store = image.read(store_va, len(prefix) + 4)
         if not store.startswith(prefix):
             raise ValueError("unexpected bridge store opcode")
-        stack_offset = struct.unpack_from("<I", store, len(prefix))[0]
+        stack_offset = _unpack_from_strict("<I", store, len(prefix))[0]
         dest = stack_offset - record_stack_offset
         if not 0 <= dest <= len(assembled) - length:
             raise ValueError("bridge copy outside fourth record")
