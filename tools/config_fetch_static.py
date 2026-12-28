@@ -1117,6 +1117,9 @@ def read(va, data, size=None):
             offset = section['offset'] + va - section['address']
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
+            if end > section['offset'] + section['size'] \
+                    or end > len(data):
+                raise ValueError(hex(va))
             return offset, bytes(data[offset:end])
     raise ValueError(hex(va))
 
