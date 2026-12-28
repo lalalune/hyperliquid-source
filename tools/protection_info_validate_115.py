@@ -165,17 +165,29 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     # rejected fold leaves no callee side effects behind. It stays
     # unread on every earlier failure arm, as pinned.
     protection = _qword(protection_qword, "protection_qword")
+    # Snapshot and pin the fold seeds before any hash callee
+    # runs: a callee rebinding SEED_KEY (etc.) mid-fold otherwise
+    # changed the seed of the hashes not yet computed, and a
+    # pre-rebound seed silently folded at a foreign seed.
+    seeds = (globals().get("SEED_SHIFTED_TRAILER"),
+             globals().get("SEED_KEY"),
+             globals().get("SEED_VALUE"),
+             globals().get("SEED_TAG_BYTE"))
+    if seeds != (0x77A00858DDD37F21, 0, 0xD28AAD72F49BD50B,
+                 0xA5155AE5E937AA16) or \
+            any(type(seed) is not int for seed in seeds):
+        raise ValueError("protection fold seeds are not the pinned seeds")
     key_payload = buffer[key_start:key_start + key_len - 8]
     value_payload = buffer[value_start:value_start + value_len]
     shifted = struct.pack("<Q", trailer >> 8)
     tag = bytes([trailer & 0xFF])
     fold = (
-        _qword(hash_fn(shifted, SEED_SHIFTED_TRAILER), "hash result")
-        ^ _qword(hash_fn(key_payload, SEED_KEY), "hash result")
+        _qword(hash_fn(shifted, seeds[0]), "hash result")
+        ^ _qword(hash_fn(key_payload, seeds[1]), "hash result")
         ^ protection
-        ^ _qword(hash_fn(value_payload, SEED_VALUE), "hash result")
+        ^ _qword(hash_fn(value_payload, seeds[2]), "hash result")
     )
-    if fold != _qword(hash_fn(tag, SEED_TAG_BYTE), "hash result"):
+    if fold != _qword(hash_fn(tag, seeds[3]), "hash result"):
         return (False, MSG_PROTECTION)
     return (True, None)
 
