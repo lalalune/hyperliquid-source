@@ -24,6 +24,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-chain-top'
@@ -181,10 +206,10 @@ def call_census(data, targets):
             if tgt in by_va:
                 own = owner(site)
                 role = next((r for r, rng in OWNERS.items() if rng[0] == own), None)
-                found[by_va[tgt]].append({'site': hex(site),
+                found[by_va[tgt]].append({'site': _hex_strict(site),
                                           'kind': 'call' if opcode == b'\xe8' else 'jump',
                                           'owner': role,
-                                          'owner_start': hex(own) if own else None})
+                                          'owner_start': _hex_strict(own) if own else None})
             idx = blob.find(opcode, idx + 1)
     return found
 
@@ -204,7 +229,7 @@ def rip_relative_refs(data, target):
         while idx != -1:
             site = base + idx
             if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == target:
-                found.append({'site': hex(site), 'kind': kind, 'encoding': opcode.hex()})
+                found.append({'site': _hex_strict(site), 'kind': kind, 'encoding': opcode.hex()})
             idx = blob.find(opcode, idx + 1)
     for rex in (b'\x48', b'\x4c'):
         for op in (b'\x8b', b'\x8d'):
@@ -215,7 +240,7 @@ def rip_relative_refs(data, target):
                     site = base + idx
                     if idx + 7 <= len(blob) and \
                             site + 7 + struct.unpack_from('<i', blob, idx + 3)[0] == target:
-                        found.append({'site': hex(site),
+                        found.append({'site': _hex_strict(site),
                                       'kind': 'mov' if op == b'\x8b' else 'lea',
                                       'encoding': pat.hex()})
                     idx = blob.find(pat, idx + 1)
@@ -250,8 +275,8 @@ def analyze(data):
             raise ValueError(f'FDE extent mismatch for {role}')
         body = read(data, start, end - start)
         bodies[role] = body
-        owners[role] = {'role': role, 'start': hex(start), 'end': hex(end),
-                        'file_offset': hex(text_sec['offset'] + start - text_sec['address']),
+        owners[role] = {'role': role, 'start': _hex_strict(start), 'end': _hex_strict(end),
+                        'file_offset': _hex_strict(text_sec['offset'] + start - text_sec['address']),
                         'bytes': end - start, 'sha256': hashlib.sha256(body).hexdigest(),
                         'frames': {}}
     # The chain this packet extends, re-verified: the serializer's tag
@@ -280,7 +305,7 @@ def analyze(data):
         raise ValueError('caller_b call census mismatch')
     # Grand_a: exactly one direct call site in the whole .text, inside
     # the top FDE; no jump sites, no relocation or raw references.
-    if [s['site'] for s in census['grand_a']] != [hex(TOP_CALL_SITE)] or \
+    if [s['site'] for s in census['grand_a']] != [_hex_strict(TOP_CALL_SITE)] or \
             census['grand_a'][0]['kind'] != 'call' or census['grand_a'][0]['owner'] != 'top':
         raise ValueError('grand_a call census mismatch')
     # Grand_b: no direct call or jump sites anywhere.
@@ -288,7 +313,7 @@ def analyze(data):
         raise ValueError('grand_b unexpectedly has direct call or jump sites')
     # The top FDE is itself called directly exactly once, from the
     # top_caller FDE; the boundary FDEs' own censuses are recorded.
-    if [s['site'] for s in census['top']] != [hex(TOP_CALLER_CALL_SITE)] or \
+    if [s['site'] for s in census['top']] != [_hex_strict(TOP_CALLER_CALL_SITE)] or \
             census['top'][0]['owner'] != 'top_caller':
         raise ValueError('top call census mismatch')
     if census['grand_b_caller'] != []:
@@ -344,7 +369,7 @@ def analyze(data):
     if rip_relative_refs(data, GRAND_B[0]) != []:
         raise ValueError('unexpected RIP-relative reference to grand_b')
     slot_refs = rip_relative_refs(data, GRAND_B_SLOT)
-    if [r['site'] for r in slot_refs] != [hex(GBC_CALL_SITE)] or slot_refs[0]['kind'] != 'call':
+    if [r['site'] for r in slot_refs] != [_hex_strict(GBC_CALL_SITE)] or slot_refs[0]['kind'] != 'call':
         raise ValueError('grand_b slot reference census mismatch')
     gbc_slot_refs = rip_relative_refs(data, GRAND_B_CALLER_SLOT)
     if len(gbc_slot_refs) != 12 or any(r['kind'] != 'call' for r in gbc_slot_refs):
@@ -394,8 +419,8 @@ def analyze(data):
     return {'target_sha256': TARGET_SHA256,
             'owners': [owners[r] for r in OWNERS],
             'serializer_tag_rule': {'argument': 'third argument (edx)', 'compared_against': TAG_EQUAL,
-                                    'byte_if_equal': hex(tag_byte(TAG_EQUAL)),
-                                    'byte_otherwise': hex(tag_byte(TAG_EQUAL + 1))},
+                                    'byte_if_equal': _hex_strict(tag_byte(TAG_EQUAL)),
+                                    'byte_otherwise': _hex_strict(tag_byte(TAG_EQUAL + 1))},
             'caller_forwarding': {
                 'caller_a': {'call_site': '0x36aae0d', 'tag': 'its own third argument (edx), '
                              'forwarded unchanged; only rdi is replaced'},
@@ -408,7 +433,7 @@ def analyze(data):
                                    'raw_occurrences_4byte': 0},
             'top_call_sites': census['top'],
             'top_tag_provenance': {
-                'call_site': hex(TOP_CALL_SITE), 'owner': 'top',
+                'call_site': _hex_strict(TOP_CALL_SITE), 'owner': 'top',
                 'argument': 'third argument (edx)',
                 'source': 'a byte loaded through two dereferences of the top '
                           'entry third argument: the qword at [arg3+0x10] is '
@@ -426,25 +451,25 @@ def analyze(data):
             'grand_b_references': {
                 'direct_call_sites': [], 'direct_jump_sites': [],
                 'rip_relative_references': [],
-                'relocations': [{'slot': hex(GRAND_B_SLOT), 'type': RELA_RELATIVE,
+                'relocations': [{'slot': _hex_strict(GRAND_B_SLOT), 'type': RELA_RELATIVE,
                                  'type_name': 'R_X86_64_RELATIVE',
-                                 'addend': hex(GRAND_B[0]),
+                                 'addend': _hex_strict(GRAND_B[0]),
                                  'slot_section': '.got',
                                  'slot_file_content': 'zero; filled by the dynamic '
                                                       'linker from the relocation'},
                                 ],
-                'slot_references': [{'site': hex(GBC_CALL_SITE), 'kind': 'call',
+                'slot_references': [{'site': _hex_strict(GBC_CALL_SITE), 'kind': 'call',
                                      'encoding': 'ff15',
                                      'owner': 'grand_b_caller',
-                                     'owner_start': hex(GRAND_B_CALLER[0])}],
-                'raw_occurrences': {'eight_byte_file_offsets': [hex(gb_relocs[0][2])],
-                                    'four_byte_file_offsets': [hex(gb_relocs[0][2])],
+                                     'owner_start': _hex_strict(GRAND_B_CALLER[0])}],
+                'raw_occurrences': {'eight_byte_file_offsets': [_hex_strict(gb_relocs[0][2])],
+                                    'four_byte_file_offsets': [_hex_strict(gb_relocs[0][2])],
                                     'identity': 'the addend field of the single '
                                                 'relocation entry above; the VA '
                                                 'occurs nowhere else in the file'}},
             'grand_b_tag_provenance': {
-                'call_site': hex(GBC_CALL_SITE), 'owner': 'grand_b_caller',
-                'slot': hex(GRAND_B_SLOT),
+                'call_site': _hex_strict(GBC_CALL_SITE), 'owner': 'grand_b_caller',
+                'slot': _hex_strict(GRAND_B_SLOT),
                 'argument': 'third argument (edx)',
                 'source': 'the byte at [arg2+0x11d] of the calling FDE '
                           'entry, captured into ebp at entry (0x38d9c77), '
@@ -465,9 +490,9 @@ def analyze(data):
                                             '0x3ebdd80, 0x3ebdd85, 0x3ebdd8a); '
                                             'its own arguments are not traced'},
                 'grand_b_caller': {'direct_call_sites': census['grand_b_caller'],
-                                   'relocation': {'slot': hex(GRAND_B_CALLER_SLOT),
+                                   'relocation': {'slot': _hex_strict(GRAND_B_CALLER_SLOT),
                                                   'type': RELA_RELATIVE,
-                                                  'addend': hex(GRAND_B_CALLER[0])},
+                                                  'addend': _hex_strict(GRAND_B_CALLER[0])},
                                    'slot_references': gbc_slot_refs}},
             'tag_provenance': ('the chain is now grounded at both dispatcher '
                                'entries. grand_a path: the tag is a byte loaded '
@@ -552,7 +577,7 @@ def generate(binary, output):
     def record(line):
         off, size = int(line.split()[0], 16), int(line.split()[1], 16)
         raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
-        return {'va': hex(eh['address'] + off), 'bytes_hex': raw.hex()}
+        return {'va': _hex_strict(eh['address'] + off), 'bytes_hex': raw.hex()}
 
     exports = {}
     for owner in result['owners']:
@@ -593,7 +618,7 @@ def generate(binary, output):
         pin_vas[entry['owner']].add(int(entry['site'], 16))
     for role, (start, end) in OWNERS.items():
         starts = set(decode_export(exports[role], start, end, read(data, start, end - start)))
-        missing = {hex(v) for v in pin_vas[role] if v not in starts}
+        missing = {_hex_strict(v) for v in pin_vas[role] if v not in starts}
         if missing:
             raise ValueError(f'pinned addresses are not instruction starts in {role}: {missing}')
     output = Path(output)
