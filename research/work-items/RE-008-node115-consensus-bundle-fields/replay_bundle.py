@@ -35,8 +35,8 @@ def compile_fields(dest, archive, itoa):
     check(sha(src.read_bytes()) == "f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f",
           "serde_json source")
     name = "fn invalid_raw_value()"
-    check(src.read_text().count(name) == 1, "inlining site")
-    src.write_text(src.read_text().replace(name, "#[inline(always)] "+name))
+    check(src.read_text(encoding="utf-8").count(name) == 1, "inlining site")
+    src.write_text(src.read_text(encoding="utf-8").replace(name, "#[inline(always)] "+name), encoding="utf-8")
     deps = dest / "release/deps"
     common = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
               "-Crelocation-model=pie", f"-Ldependency={deps}", f"-Ldependency={dest}"]
