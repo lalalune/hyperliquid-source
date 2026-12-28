@@ -116,7 +116,7 @@ def survey(out, image, frames, body, links):
     matches = OLD["candidates"](defs, frames, body)
     previous = {}
     witnesses = {}
-    for line in (HERE / "previous.txt").read_text().splitlines():
+    for line in (HERE / "previous.txt").read_text(encoding="utf-8").splitlines():
         va, uid, status, original, digest = line.split()
         a = int(va, 16)
         require(a in matches and a not in previous and sha(body(a)) == digest, "prior body")
@@ -275,7 +275,7 @@ def run(out):
                   unmatched_leaves=sorted(missed-leaves), recovered_leaves=sorted(missed & leaves))
     for name, data in zip(ARCHIVES, (original, placed, finite), strict=True):
         (out / name).write_bytes(data)
-    (out / "linked-comparison.json").write_text(json.dumps(report, indent=2)+"\n")
+    (out / "linked-comparison.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
     for status in ("new", "upgrade", "unchanged"):
         for masked in (False, True):
             group = [q for q in records if q["status"] == status and bool(q["relocations"]) == masked]
