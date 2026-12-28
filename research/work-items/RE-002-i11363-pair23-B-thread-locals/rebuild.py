@@ -39,10 +39,10 @@ def compile_perf(out, archive):
         h = read("include/rocksdb/perf_level.h")
         ns = read("include/rocksdb/rocksdb_namespace.h")
     (out / "rocksdb").mkdir()
-    (out / "rocksdb/rocksdb_namespace.h").write_text(ns)
+    (out / "rocksdb/rocksdb_namespace.h").write_text(ns, encoding="utf-8")
     enum = h[h.index("namespace ROCKSDB_NAMESPACE {"):h.index("void SetPerfLevel(")]
     init = cc[cc.index("thread_local PerfLevel"):cc.index("void SetPerfLevel(")]
-    (out / "perf.cc").write_text('#include "rocksdb/rocksdb_namespace.h"\n' + enum + init + '}\n')
+    (out / "perf.cc").write_text('#include "rocksdb/rocksdb_namespace.h"\n' + enum + init + '}\n', encoding="utf-8")
     subprocess.run(["clang++", "--target=" + ARCH, "-std=c++17", "-fPIC", "-O3", "-fdata-sections",
                     "-I", out, "-c", out/"perf.cc", "-o", out/"perf.o"], check=True)
 
