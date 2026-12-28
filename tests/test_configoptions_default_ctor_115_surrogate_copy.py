@@ -30,6 +30,15 @@ class SurrogateCopyTest(unittest.TestCase):
         copied.destroy([])
         options.destroy([])
 
+    def test_malformed_weak_count_copy_refuses(self):
+        m = _load()
+        options = m.ConfigOptions()
+        options.registry.cb.weak_count = "x"
+        before = options.registry.cb.use_count
+        with self.assertRaises(ValueError):
+            options.copy([])
+        self.assertEqual(options.registry.cb.use_count, before)
+
 
 if __name__ == "__main__":
     unittest.main()
