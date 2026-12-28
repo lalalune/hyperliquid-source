@@ -876,7 +876,7 @@ def collect(image):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--compare-94', type=Path,
                         help='optional authenticated historical capture; comparison goes to stdout')
