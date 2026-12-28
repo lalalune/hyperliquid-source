@@ -12,14 +12,14 @@ SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 START,END=0x5b2fd20,0x5b30155
 capture='--capture' in sys.argv
 if not capture and (P/'MANIFEST.sha256').exists():
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest, name = line.split('  ', 1)
         assert hashlib.sha256((P/name).read_bytes()).hexdigest() == digest, name
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def record(name,data):
     text=json.dumps(data,indent=2,sort_keys=True)+'\n'
-    if capture: (P/name).write_text(text)
-    else: assert (P/name).read_text()==text,name
+    if capture: (P/name).write_text(text, encoding="utf-8")
+    else: assert (P/name).read_text(encoding="utf-8")==text,name
 blob=(R/'artifacts/node/115/hl-node').read_bytes()
 assert sha(blob)==SHA
 elf=ELFFile(io.BytesIO(blob))
@@ -35,8 +35,8 @@ md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);md.detail=True
 ins=list(md.disasm(read(START,END-START),START));by={i.address:i for i in ins}
 assert sum(i.size for i in ins)==END-START
 raw='\n'.join(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
-if capture:(P/'native.txt').write_text(raw)
-else:assert (P/'native.txt').read_text()==raw
+if capture:(P/'native.txt').write_text(raw, encoding="utf-8")
+else:assert (P/'native.txt').read_text(encoding="utf-8")==raw
 # Focused facts independently selected from objdump before authoring Rust.
 facts={0x5b2fd77:'add rbx, 0x20',0x5b2fd7b:'mov qword ptr [r15 + 8], rbx',
 0x5b2fd8d:'call 0x5a31640',0x5b2fd9a:'cmp r14, 2',0x5b2fd9e:'jne 0x5b2fde2',
@@ -131,7 +131,7 @@ with tempfile.TemporaryDirectory(prefix='w22-collector-',dir=work) as tmp:
         command(['rustc','+1.95.0','--edition=2021','--test',str(P/'candidate.rs'),f'-Copt-level={opt}','-o',str(exe)])
         results.append(command([str(exe),'--test-threads=1']).stdout)
     # Semantic corruptions compile; unchanged test suite must reject each.
-    source=(P/'candidate.rs').read_text()
+    source=(P/'candidate.rs').read_text(encoding="utf-8")
     mutants=[('sentinel','row.0[0] != 2','row.0[0] != 1'),
              ('later_sentinel','row.0[0] == 2','row.0[0] == 1'),
              ('input_cleanup','drop(input);','core::mem::forget(input);'),
@@ -139,7 +139,7 @@ with tempfile.TemporaryDirectory(prefix='w22-collector-',dir=work) as tmp:
              ('empty_sentinel','pointer: 8usize as *mut Row','pointer: 16usize as *mut Row')]
     for name,old,new in mutants:
         assert old in source
-        (t/'candidate.rs').write_text(source.replace(old,new));(t/'tests.rs').write_text((P/'tests.rs').read_text())
+        (t/'candidate.rs').write_text(source.replace(old,new), encoding="utf-8");(t/'tests.rs').write_text((P/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
         command(['rustc','+1.95.0','--edition=2021','--test',str(t/'candidate.rs'),'-o',str(t/'mutant')])
         r=subprocess.run([str(t/'mutant'),'--test-threads=1'],capture_output=True,text=True,env=env)
         assert r.returncode!=0,name
@@ -173,6 +173,6 @@ with tempfile.TemporaryDirectory(prefix='w22-collector-',dir=work) as tmp:
     bindings={'slice':'0x5a31640','grow':'0x5963a10','allocate':hex(relocs[0x64df480]['r_addend']),'release':hex(relocs[0x64df4a0]['r_addend']),'allocation_error':hex(relocs[0x64df498]['r_addend']),'_Unwind_Resume':'0x63f0a50'}
     record('comparison.json',{'compiler':version,'flags':['--edition=2021','--crate-type=lib','--emit=obj','-Copt-level=3','-Cpanic=unwind'],'candidate_length':len(body),'candidate_sha256':sha(body),'target_length':END-START,'target_sha256':sha(read(START,END-START)),'comparison':'extent-mismatch' if len(body)!=END-START else 'unequal','raw_equal':body==read(START,END-START),'masks':[],'compiler_relocations':rr,'proposed_helper_bindings':bindings,'two_build_bodies_and_relocations_equal':True})
     candidate_raw='\n'.join(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in md.disasm(body,0))+'\n'
-    if capture:(P/'candidate.txt').write_text(candidate_raw)
-    else:assert (P/'candidate.txt').read_text()==candidate_raw
+    if capture:(P/'candidate.txt').write_text(candidate_raw, encoding="utf-8")
+    else:assert (P/'candidate.txt').read_text(encoding="utf-8")==candidate_raw
     print(json.dumps({'target_sha256':SHA,'native_bytes':END-START,'candidate_bytes':len(body),'instruction_controls':len(facts),'compiled_mutants':len(mutants),'test_profiles':[0,3],'tests_per_profile':5,'target_executed':False},sort_keys=True))
