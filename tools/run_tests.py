@@ -200,6 +200,7 @@ def test_command(python, start, path):
     if tree is not None:
         nodes = list(_module_nodes(tree.body))
         module_aliases, case_aliases, testcase_names = set(), set(), set()
+        class_snapshots = []
         for node in nodes:
             if isinstance(node, ast.Import):
                 for alias in node.names:
@@ -229,20 +230,27 @@ def test_command(python, start, path):
                     testcase_names.discard(name)
             elif isinstance(node, (ast.ClassDef, ast.FunctionDef,
                                    ast.AsyncFunctionDef)):
+                if isinstance(node, ast.ClassDef):
+                    class_snapshots.append((node, set(module_aliases),
+                                            set(case_aliases),
+                                            set(testcase_names)))
                 module_aliases.discard(node.name)
                 case_aliases.discard(node.name)
                 testcase_names.discard(node.name)
-        def is_testcase_base(base):
+        def is_testcase_base(base, snapshot=None):
+            mods, cases_, names_ = snapshot or (module_aliases,
+                                                case_aliases,
+                                                testcase_names)
             if isinstance(base, ast.Name):
-                return base.id in testcase_names
+                return base.id in names_
             if not (isinstance(base, ast.Attribute) and base.attr == 'TestCase'):
                 return False
             owner = base.value
             if isinstance(owner, ast.Name):
-                return owner.id in module_aliases or owner.id in case_aliases
+                return owner.id in mods or owner.id in cases_
             return (isinstance(owner, ast.Attribute) and owner.attr == 'case'
                     and isinstance(owner.value, ast.Name)
-                    and owner.value.id in module_aliases)
+                    and owner.value.id in mods)
         def has_test_methods(node):
             return any(
                 (isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
@@ -251,7 +259,9 @@ def test_command(python, start, path):
                     and any(name.startswith('test_')
                             for name in _assigned_names(child)))
                 for child in node.body)
-        classes = [node for node in nodes if isinstance(node, ast.ClassDef)]
+        classes = [node for node, *_ in class_snapshots]
+        snapshot_of = {id(node): (mods, cases_, names_)
+                       for node, mods, cases_, names_ in class_snapshots}
         functions = any(
             (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
              and node.name.startswith('test_'))
@@ -266,12 +276,14 @@ def test_command(python, start, path):
                         for name in _assigned_names(node)))
             for node in nodes)
         pytest_classes = any(node.name.startswith('Test')
-                             and not any(is_testcase_base(base)
-                                         for base in node.bases)
+                             and not any(is_testcase_base(
+                                 base, snapshot_of[id(node)])
+                                 for base in node.bases)
                              for node in classes)
         plain_classes = any(
             not node.name.startswith('Test')
-            and not any(is_testcase_base(base) for base in node.bases)
+            and not any(is_testcase_base(base, snapshot_of[id(node)])
+                        for base in node.bases)
             and has_test_methods(node)
             for node in classes)
         if functions or pytest_classes or plain_classes:
@@ -279,8 +291,9 @@ def test_command(python, start, path):
                 *(['-o', 'python_classes=*'] if plain_classes else []),
                 str(candidate)]
         methods = any(has_test_methods(node) for node in classes)
-        unittest_classes = any(any(is_testcase_base(base) for base in node.bases)
-                               for node in classes)
+        unittest_classes = any(any(is_testcase_base(
+            base, snapshot_of[id(node)]) for base in node.bases)
+            for node in classes)
         module_checks = any(
             isinstance(node, (ast.For, ast.While))
             or (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
