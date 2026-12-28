@@ -339,6 +339,38 @@ class HashQuorumStateWireSurrogateRenderTest(unittest.TestCase):
                 tool.render(bad)
 
 
+class MemoryAccessLengthTests(unittest.TestCase):
+    def test_inexact_or_non_positive_lengths_refused(self):
+        # Negative read lengths slice-wrapped (read(va, -1) returned all
+        # but the last section byte), load(addr, -1/0) returned 0 without
+        # touching memory, and store(..., 0) was a silent no-op.
+        img = object.__new__(tool.Image)
+        img.data = b'ABCDEFGH'
+        img.secs = [{'type': 1, 'address': 0x1000, 'size': 8, 'offset': 0, 'name': '.text'}]
+        img.cache = {}
+        self.assertEqual(img.read(0x1000, 8), b'ABCDEFGH')
+        self.assertEqual(img.read(0x1000, 0), b'')
+        machine = object.__new__(tool.Machine)
+        machine.image, machine.mem = img, {0x1000_0000: 0x41}
+        self.assertEqual(machine.load(0x1000_0000, 1), 0x41)
+        machine.store(0x1000_0000, 0x42, 1)
+        self.assertEqual(machine.load(0x1000_0000, 1), 0x42)
+        class Va(int):
+            pass
+        for fn, args in ((img.read, (0x1000, -1)), (img.read, (0x1004, -2)),
+                         (img.read, (0x1000, True)), (img.read, (Va(0x1000), 2)),
+                         (machine.load, (0x1000_0000, -1)),
+                         (machine.load, (0x1000_0000, 0)),
+                         (machine.load, (0x1000_0000, True)),
+                         (machine.load, (0x1000_0000, 17)),
+                         (machine.store, (0x1000_0000, 0x42, 0)),
+                         (machine.store, (0x1000_0000, 0x42, -1)),
+                         (machine.store, (0x1000_0000, True, 1)),
+                         (machine.store, (0x1000_0000, 0x42, 17))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+
 class DeletedModuleFieldTests(unittest.TestCase):
     def test_deleted_module_fields_refused(self):
         cases = [('MASK', lambda: tool.u64(1)), ('SHA115', lambda: tool.check_digest(b'')), ('STACK_TOP', lambda: tool.on_stack(0)), ('WORD_TAG', lambda: tool.desc_word(0))]
