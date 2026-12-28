@@ -334,8 +334,8 @@ def main():
         rec = {"schema_version": 1, "issue": "#11388", "target": {"path": "artifacts/node/115/hl-node", "sha256": SHA},
                "rustc": subprocess.run(["rustc", "+1.95.0", "--version"], capture_output=True, text=True).stdout.strip(),
                "target_facts": facts, "probe": probe_records(image), "result": "negative"}
-        RECORDS.write_text(json.dumps(rec, indent=1) + "\n")
-    rec = json.loads(RECORDS.read_text())
+        RECORDS.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    rec = json.loads(RECORDS.read_text(encoding="utf-8"))
     validate(rec, facts)
     if a.build and not a.write:
         live = probe_records(image)
