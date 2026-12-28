@@ -23,6 +23,25 @@ import sys
 from byte_progress import relaxation_bytes
 from elf_index import sections
 from fde_extents import INDIRECT_PCREL_SDATA4, PCREL_SDATA4, eh_frame_records, parse_cie, sdata4, sleb, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'artifacts/node/115/hl-node'
@@ -211,7 +230,7 @@ class Image:
         require(s['size'] % 24 == 0, f'{table} size is not a multiple of 24')
         names = self.data[t['offset']:t['offset'] + t['size']]
         for pos in range(s['offset'], s['offset'] + s['size'], 24):
-            name, info, _, _, value, _ = struct.unpack_from('<IBBHQQ', self.data, pos)
+            name, info, _, _, value, _ = _unpack_from_strict('<IBBHQQ', self.data, pos)
             require(name < len(names), f'{table} name offset outside {strings}')
             end = names.find(b'\0', name)
             require(end >= 0, f'{table} name is unterminated in {strings}')
@@ -235,7 +254,7 @@ class Image:
     def _record_bytes(self, va):
         _require_fields(self, "data", "secs")
         at = self._offset('.eh_frame', va)
-        return self.data[at:at + 4 + struct.unpack_from('<I', self.data, at)[0]]
+        return self.data[at:at + 4 + _unpack_from_strict('<I', self.data, at)[0]]
 
     def frame(self, start):
         _require_fields(self, "_frames")
@@ -291,11 +310,11 @@ class Object:
         # extent and the string-table index must be inside the file
         # before any header is trusted.
         require(shoff + 64 <= len(data), 'section header table outside the file')
-        first = struct.unpack_from('<IIQQQQIIQQ', data, shoff)
+        first = _unpack_from_strict('<IIQQQQIIQQ', data, shoff)
         count, names = count or first[5], first[6] if names == 0xffff else names
         require(shoff + 64 * count <= len(data), 'section header table outside the file')
         require(names < count, 'section name string table index outside the section table')
-        self.sh = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + 64 * i) for i in range(count)]
+        self.sh = [_unpack_from_strict('<IIQQQQIIQQ', data, shoff + 64 * i) for i in range(count)]
         for s in self.sh:
             # SHT_NOBITS occupies no file bytes; every other section's
             # bytes must be present, or reads silently truncate.
@@ -321,14 +340,14 @@ class Object:
             require(table[5] % 24 == 0, 'symbol table size is not a multiple of 24')
             self._strtab = self.section(table[6])
             for i in range(table[5] // 24):
-                name, info, _, shndx, value, size = struct.unpack_from('<IBBHQQ', data, table[4] + 24 * i)
+                name, info, _, shndx, value, size = _unpack_from_strict('<IBBHQQ', data, table[4] + 24 * i)
                 # Names live in the linked string table and nowhere
                 # else, as on the linked side (Image._symtab).
                 require(name < len(self._strtab), 'symbol name offset outside .strtab')
                 if shndx == 0xffff:
                     require(bool(wide), 'symbol section index needs a SHT_SYMTAB_SHNDX section')
                     require(4 * i + 4 <= wide[0][5], 'SHT_SYMTAB_SHNDX entry outside its section')
-                    shndx = struct.unpack_from('<I', data, wide[0][4] + 4 * i)[0]
+                    shndx = _unpack_from_strict('<I', data, wide[0][4] + 4 * i)[0]
                 self.syms.append((name, info & 15, shndx, value, size))
         self._rel, self._sites = {}, None
 
@@ -425,7 +444,7 @@ class Object:
             data, rels, pos, cies = self.section(i), self.relocations(i), 0, {}
             while pos < len(data):
                 require(pos + 4 <= len(data), 'truncated .eh_frame record')
-                length = struct.unpack_from('<I', data, pos)[0]
+                length = _unpack_from_strict('<I', data, pos)[0]
                 if not length:
                     break
                 end = pos + 4 + length
@@ -433,7 +452,7 @@ class Object:
                 # a record of this object, however plausible its
                 # first bytes look.
                 require(pos + 8 <= end <= len(data), '.eh_frame record outside .eh_frame')
-                back = struct.unpack_from('<I', data, pos + 4)[0]
+                back = _unpack_from_strict('<I', data, pos + 4)[0]
                 if not back:
                     cies[pos] = (data[pos:end], parse_cie(data, pos, pos + 8, end, 0, 0))
                 else:
@@ -476,7 +495,7 @@ class Object:
                 return None
             blob2 = self.section(table)
             lsda = parse_lsda(blob2, at, len(blob2), name_of)
-        out = record(None, struct.unpack_from('<I', data, pos + 12)[0],
+        out = record(None, _unpack_from_strict('<I', data, pos + 12)[0],
                      strip_lsda(data[pos + 16:end], cie['lsda_encoding']), blob, personality, lsda)
         return out
 
