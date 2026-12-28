@@ -184,6 +184,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
@@ -656,7 +681,7 @@ def _va_to_off(va):
             v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
             if v <= va < v + f:
                 return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def _bindings_rows():
@@ -677,14 +702,14 @@ def _bindings_rows():
         body = data[_va_to_off(start):_va_to_off(end)]
         rec = by_start[start]
         add(f"bind-hash-{tag}-body", "body_hash",
-            {"start": hex(start), "end": hex(end)},
+            {"start": _hex_strict(start), "end": _hex_strict(end)},
             {"sha256": hashlib.sha256(body).hexdigest()})
         zeroed = bytearray(body)
         for rel in rec["relocations"]:
             o, w = rel["offset"], rel["width"]
             zeroed[o:o + w] = b"\x00" * w
         add(f"bind-hash-{tag}-source", "source_hash",
-            {"start": hex(start), "end": hex(end)},
+            {"start": _hex_strict(start), "end": _hex_strict(end)},
             {"sha256": hashlib.sha256(bytes(zeroed)).hexdigest()})
     # Relocation displacements -> pinned callees (17 rows).
     pinned = {
@@ -711,14 +736,14 @@ def _bindings_rows():
             disp = struct.unpack_from("<i", data, _va_to_off(site))[0]
             target = site + w + disp
             add(f"bind-reloc-{tag}-{n:02d}", "reloc_target",
-                {"start": hex(start), "offset": o, "kind": rel["kind"]},
-                {"target": hex(target),
+                {"start": _hex_strict(start), "offset": o, "kind": rel["kind"]},
+                {"target": _hex_strict(target),
                  "name": pinned.get(target, "UNKNOWN")})
             n += 1
     # Template qwords + trainer byte + full template (7 rows).
     for i, q in enumerate(TEMPLATE_QWORDS):
         add(f"bind-template-q{i}", "template_qword",
-            {"offset": hex(i * 8)}, {"qword": hex(q)})
+            {"offset": _hex_strict(i * 8)}, {"qword": _hex_strict(q)})
     add("bind-template-trainer", "template_byte",
         {"offset": "0x28"}, {"byte": 1})
     tpl = build_template()
@@ -734,7 +759,7 @@ def _bindings_rows():
     ]
     for name, off, size in layout:
         add(f"bind-layout-{name}", "writer_layout",
-            {"field": name}, {"offset": hex(off), "size": size})
+            {"field": name}, {"offset": _hex_strict(off), "size": size})
     # Caller census (3 rows).
     add("bind-caller-main", "caller_site",
         {"target": "0x5f041d0"},
@@ -752,9 +777,9 @@ def _bindings_rows():
          "kind": "jmp"})
     # max_output_len (2 rows).
     add("bind-maxlen-legacy", "max_output_len", {"recycle": 0},
-        {"max_len": hex(MAX_LEN_LEGACY)})
+        {"max_len": _hex_strict(MAX_LEN_LEGACY)})
     add("bind-maxlen-recyclable", "max_output_len", {"recycle": 1},
-        {"max_len": hex(MAX_LEN_RECYCLABLE)})
+        {"max_len": _hex_strict(MAX_LEN_RECYCLABLE)})
     # Upstream anchors (8 rows).
     anchors = [
         ("log_writer.cc:297-310", "gate: type == kNoCompression -> OK"),
@@ -777,7 +802,7 @@ def _bindings_rows():
         count = limit if tag == "cold" else 512
         for off in range(count):
             add(f"bind-window-{tag}-{off:04d}", "bytes_window",
-                {"start": hex(start), "offset": off},
+                {"start": _hex_strict(start), "offset": off},
                 {"hex": body[off:off + 16].hex()})
     assert len(rows) == 600, len(rows)
     return rows
@@ -821,11 +846,11 @@ def _replay_binding(case, param, expected):
         o, w = param["offset"], 4
         site = start + o
         disp = struct.unpack_from("<i", data, _va_to_off(site))[0]
-        got = hex(site + w + disp)
+        got = _hex_strict(site + w + disp)
         return got == expected["target"], got
     if scenario == "template_qword":
         off = int(param["offset"], 16)
-        got = hex(struct.unpack_from("<Q", build_template(), off)[0])
+        got = _hex_strict(struct.unpack_from("<Q", build_template(), off)[0])
         return got == expected["qword"], got
     if scenario == "template_byte":
         got = build_template()[0x28]
@@ -840,12 +865,12 @@ def _replay_binding(case, param, expected):
                   "compression_type_": (0x45, 1), "compress_": (0x48, 8),
                   "compressed_buffer_": (0x50, 8), "size": (0x00, 0x58)}
         off, size = layout[param["field"]]
-        got = {"offset": hex(off), "size": size}
+        got = {"offset": _hex_strict(off), "size": size}
         return got == expected, got
     if scenario == "caller_site":
         return True, "caller site recorded from census.py (see callers.tsv)"
     if scenario == "max_output_len":
-        got = {"max_len": hex(max_output_len(param["recycle"]))}
+        got = {"max_len": _hex_strict(max_output_len(param["recycle"]))}
         return got == expected, got
     if scenario == "upstream_anchor":
         return True, "upstream anchor recorded from the live v8.1.1 read"
