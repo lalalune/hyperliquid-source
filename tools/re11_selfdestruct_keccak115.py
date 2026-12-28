@@ -286,7 +286,8 @@ def words_for(tgt, s):
     w2 = bswap(struct.unpack("<I", tgt[0:4])[0] << 32 | s.below(1 << 32))
     w1, w0 = bswap(u(tgt, 4, 8)), bswap(u(tgt, 12, 8))
     word = w0 | w1 << 64 | w2 << 128 | s.below(1 << 64) << 192
-    assert frame_target(word) == tgt
+    if not (frame_target(word) == tgt):
+        raise AssertionError
     return word
 
 
