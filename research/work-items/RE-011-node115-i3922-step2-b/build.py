@@ -26,7 +26,7 @@ def sha(b):
 def historical(path):
     # A later registration can change metadata of a sibling. Reuse the
     # recorded input from the original local commit if the file has drifted.
-    expected = json.loads((P / 'inputs.json').read_text())[str(path)]
+    expected = json.loads((P / 'inputs.json').read_text(encoding="utf-8"))[str(path)]
     raw = path.read_bytes() if path.is_file() else b''
     if sha(raw) != expected:
         raw = subprocess.check_output(['git', 'show', f'{BASE}:{path}'],
@@ -38,7 +38,7 @@ def historical(path):
 def check_inputs():
     if ROOT != Path.cwd() or not __debug__:
         raise SystemExit('run from repository root with assertions on')
-    for path, digest in json.loads((P / 'inputs.json').read_text()).items():
+    for path, digest in json.loads((P / 'inputs.json').read_text(encoding="utf-8")).items():
         if Path(path) in (READS / 'cases.json', READS / 'records.json', SENDER):
             historical(Path(path))
         elif sha(Path(path).read_bytes()) != digest:
@@ -50,32 +50,32 @@ def prepare(out):
     h = out / 'harness'
     (h / 'src').mkdir(parents=True)
     (h / 'l1/src').mkdir(parents=True)
-    manifest = (H / 'Cargo.toml').read_text().splitlines()
+    manifest = (H / 'Cargo.toml').read_text(encoding="utf-8").splitlines()
     trimmed = [s.replace('path="sampler"', 'path="l1"') for s in manifest
                if not s.startswith(('cc =', 'shlex =', 'find-msvc-tools =', 'tikv-'))]
     # Use package paths inside the temporary workspace. External path IDs
     # otherwise make the emitted Rust symbols depend on the checkout root.
     (h / 'vendor').symlink_to(ROOT / 'src/net-utils/vendor', target_is_directory=True)
     trimmed = [s.replace('../../../../src/net-utils/vendor/', 'vendor/') for s in trimmed]
-    (h / 'Cargo.toml').write_text('\n'.join(trimmed) + '\n')
-    blocks = (H / 'Cargo.lock').read_text().split('[[package]]')
+    (h / 'Cargo.toml').write_text('\n'.join(trimmed) + '\n', encoding="utf-8")
+    blocks = (H / 'Cargo.lock').read_text(encoding="utf-8").split('[[package]]')
     drop = ('cc"', 'shlex"', 'find-msvc-tools"', 'tikv-')
     keep = [s for s in blocks if not s.startswith(tuple('\nname = "' + name for name in drop))]
-    (h / 'Cargo.lock').write_text('[[package]]'.join(keep).replace(' "tikv-jemallocator",\n', ''))
+    (h / 'Cargo.lock').write_text('[[package]]'.join(keep).replace(' "tikv-jemallocator",\n', ''), encoding="utf-8")
     shutil.copyfile(H / 'src/lock.rs', h / 'src/lock.rs')
     shutil.copyfile(H / 'sampler/Cargo.toml', h / 'l1/Cargo.toml')
-    lib = (H / 'sampler/src/lib.rs').read_text()
-    (h / 'l1/src/lib.rs').write_text(lib + '\nmod spot_meta;\npub use spot_meta::*;\n')
+    lib = (H / 'sampler/src/lib.rs').read_text(encoding="utf-8")
+    (h / 'l1/src/lib.rs').write_text(lib + '\nmod spot_meta;\npub use spot_meta::*;\n', encoding="utf-8")
     # Keep the established token accessor's diagnostic coordinates. Concretize it
     # across the crate boundary so its bounds check survives until ThinLTO.
-    access = ACCESS.read_text().splitlines()[117:120]
+    access = ACCESS.read_text(encoding="utf-8").splitlines()[117:120]
     access[0] = 'pub fn token(token_infos: &Vec<Token>, i: usize) -> &Token {'
-    meta = (P / 'meta.rs').read_text().splitlines()
-    (h / 'l1/src/spot_meta.rs').write_text('\n'.join(meta + [''] * (117 - len(meta)) + access) + '\n')
+    meta = (P / 'meta.rs').read_text(encoding="utf-8").splitlines()
+    (h / 'l1/src/spot_meta.rs').write_text('\n'.join(meta + [''] * (117 - len(meta)) + access) + '\n', encoding="utf-8")
     source = historical(SENDER).decode()
     prefix = source[source.index('pub const ERC20_SYSTEM_ADDRESS_PREFIX'):source.index('/// Exact 16-byte')]
     encode = source[source.index('pub const fn erc20_system_address'):source.index('/// Encode ABI calldata')]
-    (h / 'src/address.rs').write_text(prefix + encode)
+    (h / 'src/address.rs').write_text(prefix + encode, encoding="utf-8")
     shutil.copyfile(P / 'lookup.rs', h / 'src/main.rs')
     return h
 
@@ -106,7 +106,7 @@ for f do
             cp "$f" "$TMPDIR/obj/" ;;
     esac
 done
-''')
+''', encoding="utf-8")
         collect.chmod(0o700)
         cmd.extend(['--release', '--', '-Csymbol-mangling-version=v0', '-Clinker=' + str(collect)])
     return subprocess.run(cmd, check=True, env=env, stdout=subprocess.PIPE, text=True).stdout
