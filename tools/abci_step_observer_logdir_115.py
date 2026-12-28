@@ -36,6 +36,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -285,8 +310,8 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'writer_constructors': {
-            'daily': {'fn': hex(DAILY), 'slot': hex(DAILY_SLOT), 'calls': len(daily)},
-            'hourly': {'fn': hex(HOURLY), 'slot': hex(HOURLY_SLOT), 'calls': len(hourly),
+            'daily': {'fn': _hex_strict(DAILY), 'slot': _hex_strict(DAILY_SLOT), 'calls': len(daily)},
+            'hourly': {'fn': _hex_strict(HOURLY), 'slot': _hex_strict(HOURLY_SLOT), 'calls': len(hourly),
                        'hourly_byte': hex(0x1546046) + ' mov byte [rbx+0xa8], 1'},
             'functions_calling_either': len(writer_fns),
         },
@@ -295,17 +320,17 @@ def bind(data, fdes):
             'slash_branch': hex(0x154698a),
             'directory_template': hex(0x448b77) + ' ' + data_template.hex() + ' = {}/data/{}',
             'root_argument': 'slot %s -> cell %s, Once state +0x50, value +0x18, display %s'
-                             % (hex(ROOT_SLOT), hex(ROOT_CELL), hex(0x15433a0)),
-            'constant_name': '%s %r (len %d)' % (hex(DAILY_NAME[0]), DAILY_NAME[1].decode(), len(DAILY_NAME[1])),
+                             % (_hex_strict(ROOT_SLOT), _hex_strict(ROOT_CELL), hex(0x15433a0)),
+            'constant_name': '%s %r (len %d)' % (_hex_strict(DAILY_NAME[0]), DAILY_NAME[1].decode(), len(DAILY_NAME[1])),
         },
         'root_cell': {
-            'cell': hex(ROOT_CELL),
-            'initializer': hex(ROOT_INIT) + ' (R_X86_64_RELATIVE value word)',
+            'cell': _hex_strict(ROOT_CELL),
+            'initializer': _hex_strict(ROOT_INIT) + ' (R_X86_64_RELATIVE value word)',
             'code_template': hex(0x43de2f) + ' ' + code_template.hex() + ' = {}/code, used at ' + hex(0x177866c),
         },
-        'observer_constructor': {'fn': hex(CTOR), 'slot': hex(CTOR_SLOT), 'calls': len(ctor),
+        'observer_constructor': {'fn': _hex_strict(CTOR), 'slot': _hex_strict(CTOR_SLOT), 'calls': len(ctor),
                                  'functions': len(ctor_fns)},
-        'functions_calling_both': [hex(a) for a, _ in shared],
+        'functions_calling_both': [_hex_strict(a) for a, _ in shared],
         'placement': {
             '0x51c9cb0': 'observers (0x260) -> parent +0x0, +0x260, +0x4c0; daily writer (0xb0) -> parent +0x720',
             '0x5a6bfb0': 'observer (0x260) -> rsp+0x1260; two writers (0xb0) -> rsp+0x14c0, rsp+0x1570',
@@ -313,7 +338,7 @@ def bind(data, fdes):
         'writer_copy_census': {
             'mov_edx_0xb0': total,
             'with_lea_rdi_base_disp': decoded,
-            'non_stack_state_offset_mod_0x260': [[hex(v), hex(d)] for v, d in state_like],
+            'non_stack_state_offset_mod_0x260': [[_hex_strict(v), _hex_strict(d)] for v, d in state_like],
         },
         'gates_changed': False,
     }
