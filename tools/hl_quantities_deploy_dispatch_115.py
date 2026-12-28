@@ -2532,7 +2532,7 @@ def detect(image, case_lists, patch):
             for index, case in enumerate(lists[kind]):
                 result, _ = compare(image, machine, case)
                 if result:
-                    return True, result.split(" ")[0].rstrip(":"), index, stage
+                    return True, result.split(" ")[0].removesuffix(":"), index, stage
     return False, "", -1, len(case_lists)
 
 
