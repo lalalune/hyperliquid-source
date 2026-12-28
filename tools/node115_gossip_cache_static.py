@@ -12,6 +12,26 @@ import decimal_scaled_u64 as elf
 from elf_index import sections
 from fde_extents import eh_frame_records
 import capstone
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -101,7 +121,7 @@ def core(data, identity=True, body_hashes=True, _layout=None):
                        'file_offset': hex(image.file_offset(lo)), 'sha256': sha(raw), 'fde': matches[0]})
     anchors = []
     for label, va, raw in ANCHORS:
-        actual = data[image.file_offset(va):image.file_offset(va)+len(bytes.fromhex(raw))]
+        actual = data[image.file_offset(va):image.file_offset(va)+len(_fromhex_strict(raw))]
         need(actual.hex() == raw, 'instruction obligation: ' + label)
         anchors.append({'label': label, 'va': hex(va), 'raw_hex': raw})
     raw, length, line, column = struct.unpack_from('<QQII', data, image.file_offset(LOCATION))
@@ -129,7 +149,7 @@ def observe(data):
         for line in text.splitlines():
             match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)', line)
             if match:
-                gnu.append((int(match[1],16), bytes.fromhex(match[2])))
+                gnu.append((int(match[1],16), _fromhex_strict(match[2])))
         need(gnu == [(row.address, bytes(row.bytes)) for row in rows], 'GNU/Capstone boundary mismatch')
         exports[body['role']+'.objdump.txt'] = text
         body['instructions'] = len(rows); body['gnu_command'] = command; body['calls'] = []
@@ -168,7 +188,7 @@ def observe(data):
 def controls(data):
     image, baseline = core(data)
     _, fdes = eh_frame_records(data, sections(data))
-    mutations = [(image.file_offset(va)+len(bytes.fromhex(raw))-1,label) for label,va,raw in ANCHORS]
+    mutations = [(image.file_offset(va)+len(_fromhex_strict(raw))-1,label) for label,va,raw in ANCHORS]
     mutations += [(image.file_offset(LOCATION)+8, 'Location length'), (image.file_offset(LOCATION)+16, 'Location line')]
     out=[]
     for offset,label in mutations:
