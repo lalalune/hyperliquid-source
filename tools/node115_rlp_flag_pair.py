@@ -161,7 +161,7 @@ def collect(artifact, packet, objdump):
     return verify(data,packet)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
+    p=argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     p.add_argument("--artifact",type=Path,default=ROOT/"artifacts/node/115/hl-node")
     p.add_argument("--packet",type=Path,default=PACKET)
     p.add_argument("--collect",action="store_true")
