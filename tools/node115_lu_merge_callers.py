@@ -65,6 +65,38 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _splitlines_strict(text, keepends=False):
+    """splitlines() refusing exotic Unicode/byte line boundaries.
+
+    Built-in str.splitlines() also breaks on \\v, \\f, \\x1c-\\x1e,
+    \\x85, \\u2028 and \\u2029 (bytes.splitlines() on \\v, \\f,
+    \\x1c-\\x1e and the raw byte \\x85), not only on \\n / \\r\\n.
+    The evidence/manifest text split in this tool is canonical
+    newline-delimited text, so one of those exotic boundaries inside
+    a record silently splits it into two lines and shifts every
+    line-based check that follows instead of failing. Reject them;
+    canonical text (including \\r\\n and keepends) splits exactly as
+    splitlines() split it.
+    """
+    if isinstance(text, str):
+        exotic = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        bad = [ch for ch in exotic if ch in text]
+        if bad:
+            raise ValueError(
+                "text contains exotic line boundary %r; only canonical "
+                "newlines are accepted" % bad[0])
+        return text.splitlines(keepends)
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        bad = [b for b in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85) if b in raw]
+        if bad:
+            raise ValueError(
+                "bytes contain exotic line boundary 0x%02x; only "
+                "canonical newlines are accepted" % bad[0])
+        return raw.splitlines(keepends)
+    return text.splitlines(keepends)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-merge-callers")
@@ -1003,7 +1035,7 @@ def strict_count(objdump_path):
     without following symlinks."""
     text = _decode_text(
         _read_file(objdump_path, "objdump exhibit"), "objdump exhibit")
-    return len(_instruction_addrs(text.splitlines()))
+    return len(_instruction_addrs(_splitlines_strict(text)))
 
 
 def check_manifest(packet_dir=None):
@@ -1035,9 +1067,9 @@ def parse_objdump(path):
     a strict instruction line, read without following symlinks;
     the old regex silently dropped any line it did not match.
     """
-    lines = _decode_text(
+    lines = _splitlines_strict(_decode_text(
         _read_file(path, "objdump exhibit"),
-        "objdump exhibit").splitlines()
+        "objdump exhibit"))
     _strict_tuples(lines)
     ins = []
     for line in lines:
@@ -1485,10 +1517,10 @@ def objdump_lines(lo, hi, packet_dir=None):
     lines = []
     for name in chosen:
         start, end = EXHIBITS[name][0], EXHIBITS[name][1]
-        part = _decode_text(
+        part = _splitlines_strict(_decode_text(
             _read_file(packet / (name + ".objdump.txt"),
                        "objdump exhibit"),
-            "objdump exhibit").splitlines()
+            "objdump exhibit"))
         claimed = _hex_bytes(
             _read_file(packet / (name + ".hex"), "hex exhibit"),
             name + ".hex")
