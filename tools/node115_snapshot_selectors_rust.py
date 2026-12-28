@@ -1,4 +1,15 @@
 """Compare node115 selected worker/wrapper/mode/exit routes with real Rust."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -32,7 +43,7 @@ class Image:
  read_only=cpu.Image.read_only
  def __init__(self,data):
   self.data=data
-  self.sections={s['name']:(s['address'],s['offset'],s['size']) for s in sections(data) if s['type']!=8}
+  self.sections=strict_dict_comp(((s['name']), ((s['address'],s['offset'],s['size']))) for s in (sections(data)) if (s['type']!=8))
   self.text_va,self.text_off,self.text_size=self.sections['.text']
   self.rodata=self.sections['.rodata']
   self.fdes=self._fdes();self.starts=[r[0] for r in self.fdes]
