@@ -31,7 +31,7 @@ check(hashlib.sha256(data).hexdigest() == DIGEST, 'target digest mismatch')
 with tempfile.TemporaryDirectory() as td:
     out = pathlib.Path(td)
     subprocess.run([sys.executable, str(ROOT/'tools/fde_extents.py'), '--release', '115', '--output-dir', td], check=True, stdout=subprocess.DEVNULL)
-    rows = (out/'node-115-fde.tsv').read_text().splitlines()
+    rows = (out/'node-115-fde.tsv').read_text(encoding="utf-8").splitlines()
     check(any(row.startswith(FDE + '\t') for row in rows), 'exact FDE row missing')
     p = subprocess.run(['objdump', '-d', '--insn-width=16', f'--start-address={START:#x}', f'--stop-address={END:#x}', str(BIN)], check=True, text=True, capture_output=True)
     got = {}
