@@ -50,6 +50,17 @@ Python from its whole-FDE disassembly. Data pointers are
 deterministic ids, not real addresses.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -254,7 +265,7 @@ def write_cases(path=CASES):
 
 def verify_cases(path=CASES):
     rows = gen_cases()
-    by_id = {r[1]: r for r in rows}
+    by_id = strict_dict_comp(((r[1]), (r)) for r in (rows))
     mismatches = []
     with open(path) as fh:
         header = fh.readline()
