@@ -29,9 +29,9 @@ def build(base, out):
     shutil.copytree(original, project, dirs_exist_ok=True)
     path = project / "lib_rj/Cargo.toml"
     old = 'serde_json = { version = "=1.0.154", features = ["raw_value"] }'
-    source = path.read_text()
+    source = path.read_text(encoding="utf-8")
     require(source.count(old) == 1, "original serde_json dependency")
-    path.write_text(source.replace(old, old.replace("1.0.154", "1.0.152")))
+    path.write_text(source.replace(old, old.replace("1.0.154", "1.0.152")), encoding="utf-8")
     shutil.copyfile(HERE / "Cargo.lock", project / "Cargo.lock")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked",
                     "--target", "x86_64-unknown-linux-gnu", "--manifest-path", project / "Cargo.toml",
