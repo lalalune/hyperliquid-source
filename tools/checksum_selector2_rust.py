@@ -3,6 +3,26 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _fromhex_strict(text):
+    """bytes.fromhex() refusing spaced/padded hex.
+
+    Built-in bytes.fromhex() silently ignores ASCII whitespace
+    anywhere between byte pairs and as padding, so a non-canonical
+    spaced/padded hex field in a packet/registry record decodes
+    instead of being refused. Require a plain hex string (empty
+    allowed, odd length still raises via fromhex); canonical hex
+    behaves exactly as bytes.fromhex() did.
+    """
+    if not isinstance(text, str):
+        raise TypeError("hex text must be str, got %r" % type(text).__name__)
+    bad = [ch for ch in text if ch not in "0123456789abcdefABCDEF"]
+    if bad:
+        raise ValueError(
+            "hex text contains non-hex character %r; only plain "
+            "unspaced hex is accepted" % bad[0])
+    return bytes.fromhex(text)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -67,12 +87,12 @@ class NativeFormula:
         self.avalanche=[self.imm(0x61daa37,'69c0'),self.imm(0x61daa44,'69c0')]
 
     def imm(self,va,prefix):
-        prefix=bytes.fromhex(prefix);raw=self.image.read(va,len(prefix)+4)
+        prefix=_fromhex_strict(prefix);raw=self.image.read(va,len(prefix)+4)
         if raw[:len(prefix)]!=prefix:raise ValueError('Native immediate form changed')
         return int.from_bytes(raw[len(prefix):],'little')
 
     def byte(self,va,prefix):
-        prefix=bytes.fromhex(prefix);raw=self.image.read(va,len(prefix)+1)
+        prefix=_fromhex_strict(prefix);raw=self.image.read(va,len(prefix)+1)
         if raw[:len(prefix)]!=prefix:raise ValueError('Native byte operand form changed')
         return raw[-1]
 
@@ -177,7 +197,7 @@ def native_record(data,listing=None):
     selected={0x616bcbe:'4080ff02',0x616bcc8:'4883c408',0x616bccc:'4889de',
               0x616bccf:'4889ef',0x616bcd2:'31d2',0x616bcd4:'5b5d'}
     for va,text in selected.items():
-        raw=bytes.fromhex(text)
+        raw=_fromhex_strict(text)
         if im.read(va,len(raw))!=raw:raise ValueError('Selected wrapper transfer changed')
     jump=im.read(0x616bcd6,5)
     if jump[0]!=0xe9 or 0x616bcdb+struct.unpack_from('<i',jump,1)[0]!=oracle.START:
