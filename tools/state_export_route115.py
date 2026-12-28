@@ -12,6 +12,17 @@ return value must equal the model's.
 
 Usage: python3 tools/state_export_route115.py --out research/work-items/<dir>
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -293,7 +304,7 @@ class StubMachine(base.Machine):
         super().__init__(binary.image)
         self.start, self.path, self.rep = start, path, rep
         self.trace = []
-        self.sites = {off: ROLES[i] for i, (off, _, _) in enumerate(binary.inspect(start))}
+        self.sites = strict_dict_comp(((off), (ROLES[i])) for i, (off, _, _) in (enumerate(binary.inspect(start))))
         self.fb = FRAME_BASE
         self.ret = None
 
