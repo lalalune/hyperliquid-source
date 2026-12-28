@@ -99,7 +99,7 @@ def main():
         checks += 3
     # field offsets: the pointer handed to each field writer (rcx), read from the instruction stream
     text = subprocess.run(["llvm-objdump", "-d", "--no-show-raw-insn", "--start-address=0x299e070",
-                           "--stop-address=0x299e249", str(x.BINARY)], capture_output=True, text=True).stdout
+                           "--stop-address=0x299e249", str(x.BINARY)], capture_output=True, text=True, check=True).stdout
     for needle in ("leaq\t0x78(%rbx), %rcx", "leaq\t0x40(%rbx), %rcx", "leaq\t0x58(%rbx), %rcx",
                    "leaq\t0x90(%rbx), %rcx", "movq\t%rbx, (%rsp)", "leaq\t0x10(%rbx), %rax",
                    "leaq\t0xb1(%rbx), %rcx", "leaq\t0x20(%rbx), %rax", "leaq\t0x30(%rbx), %rax",
