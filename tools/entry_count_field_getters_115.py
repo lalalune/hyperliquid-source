@@ -121,11 +121,17 @@ def guarded_field_getter(obj):
 
 
 if __name__ == "__main__":
-    assert count_getter({"sub30": {"begin": 0x1000, "end": 0x1050}}) == (1, 5)
-    assert signed_field_getter({"f1438": 0xFFFFFFFF}) == (1, -1)
-    assert field_770_getter({"f770": 42}) == (1, 42)
-    assert field_1228_getter({"f1228": 42}) == (1, 42)
-    assert guarded_field_getter({"ptr": 0x2000, "sentinel": 0x2000}) == (1, 0)
-    assert guarded_field_getter(
-        {"ptr": 0x3000, "sentinel": 0x2000, "field30": 7}) == (1, 7)
+    if not (count_getter({"sub30": {"begin": 0x1000, "end": 0x1050}}) == (1, 5)):
+        raise AssertionError
+    if not (signed_field_getter({"f1438": 0xFFFFFFFF}) == (1, -1)):
+        raise AssertionError
+    if not (field_770_getter({"f770": 42}) == (1, 42)):
+        raise AssertionError
+    if not (field_1228_getter({"f1228": 42}) == (1, 42)):
+        raise AssertionError
+    if not (guarded_field_getter({"ptr": 0x2000, "sentinel": 0x2000}) == (1, 0)):
+        raise AssertionError
+    if not (guarded_field_getter(
+        {"ptr": 0x3000, "sentinel": 0x2000, "field30": 7}) == (1, 7)):
+        raise AssertionError
     print("entry_count_field_getters_115 smoke OK")
