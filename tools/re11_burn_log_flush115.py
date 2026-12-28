@@ -221,7 +221,9 @@ def layout(nb, entries, tombs, decoys):
         slots[key] = slot
         ctrl[slot] = h >> 57
         at = ctrl_off - (slot + 1) * BUCKET
+        if len(key) != 20: raise ValueError('strict-slice-assign: value must be exactly 20 bytes')
         mem[at:at + 20] = key
+        if len(payload) != 32: raise ValueError('strict-slice-assign: value must be exactly 32 bytes')
         mem[at + 0x40:at + 0x40 + 32] = payload
     if 0xff not in ctrl:
         fail("table has no EMPTY slot")
