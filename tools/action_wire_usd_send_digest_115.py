@@ -2,6 +2,17 @@
 """Static #115 evidence and synthetic EIP-712 vector for one UsdSend path."""
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -329,7 +340,7 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
         "fde_count": fde_summary["fde_records"],
         "fde_extents_are_unwind_ranges_not_validated_function_bounds": True,
         "selected_fdes": fde_facts,
-        "relative_relocations": {hex(k): hex(relocs[k]) for k in sorted(RELOCS_EXPECTED)},
+        "relative_relocations": strict_dict_comp(((hex(k)), (hex(relocs[k]))) for k in (sorted(RELOCS_EXPECTED))),
         "call_bytes": call_bytes,
         "literals": {"domain_name_va": hex(DOMAIN_NAME_VA), "domain_name": DOMAIN_NAME.decode(),
                      "final_prefix_va": hex(PREFIX_VA), "final_prefix": hex0(PREFIX)},
