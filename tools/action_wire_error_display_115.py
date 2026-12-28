@@ -715,8 +715,8 @@ def display_segments(img, rows, tag):
     ('text', bytes) is written verbatim; ('arg', formatter_va, source_kind, source_value) is one
     formatted argument. A static arm is a single text segment. Tags outside the table are undefined
     in the binary (the dispatch has no range check), so they are an error here."""
-    if not 0 <= tag < SLOTS:
-        raise IndexError('tag %d is outside the 418-slot table' % tag)
+    if type(tag) is not int or not 0 <= tag < SLOTS:
+        raise ValueError('tag is outside the 418-slot table')
     row = rows[tag]
     if row[2] == 'S':
         return [('text', img.read(row[3], row[4]))]
