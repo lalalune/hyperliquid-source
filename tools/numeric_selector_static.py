@@ -228,5 +228,5 @@ def generate(binary,output):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'work/numeric-selector')
+    p=argparse.ArgumentParser(allow_abbrev=False, description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'work/numeric-selector')
     a=p.parse_args();r=generate(TARGET,a.output);print(json.dumps({'bytes':sum(f['end']-f['start'] for f in r['functions']),'instructions':sum(f['instructions'] for f in r['functions']),'captured_execution':False}))
