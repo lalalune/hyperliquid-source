@@ -11,6 +11,7 @@
 //! schema, and HTTP handler / snapshot-guard invariants statically observed in #115.
 
 mod cached_role;
+pub mod daily_volume;
 mod exchange_status;
 pub mod follow_up_query;
 pub mod handler;
