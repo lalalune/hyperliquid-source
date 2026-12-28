@@ -34,9 +34,9 @@ def _exact_qword(value, name):
     # Do not render the refused value: a callee component whose
     # __repr__ raises would escape as that exception instead of
     # the ValueError every other malformed spelling refuses with.
-    if type(value) is not int:
+    if type(value) is not int or value < 0 or value > MASK:
         raise ValueError("%s is not an exact integer" % name)
-    return value & MASK
+    return value
 
 
 def _field(obj, name, what):
