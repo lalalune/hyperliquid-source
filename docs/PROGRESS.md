@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 4/4 | 100% | 111,507 | 130 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 148,917 | 238 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 376,267 | 759 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 691,918 | 868 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 694,166 | 869 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,087,461 | 2,359 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,270,056 | 6,040 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 790,653 | 755 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17960 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17961 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
-| Target .text bytes compared | 79,053,824/83,719,936 | 94.42652% |
-| Target .text bytes raw-equal | 78,008,976/83,719,936 | 93.17849% |
-| Target .text bytes relocation-qualified | 79,014,745/83,719,936 | 94.37984% |
+| Target .text bytes compared | 79,056,072/83,719,936 | 94.42921% |
+| Target .text bytes raw-equal | 78,011,224/83,719,936 | 93.18118% |
+| Target .text bytes relocation-qualified | 79,016,993/83,719,936 | 94.38253% |
 | Non-.text file-backed bytes compared | 20,472,829/22,176,096 | 92.31936% |
 | Non-.text file-backed bytes raw-equal | 20,472,829/22,176,096 | 92.31936% |
-| Whole-ELF bytes compared | 99,526,653/105,896,032 | 93.98525% |
-| Whole-ELF bytes raw-equal | 98,481,805/105,896,032 | 92.99858% |
-| First-party .text bytes compared | 30,926,569/83,719,936 | 36.94051% |
-| Indexed unwind starts with a comparison window at the same address | 134,520/135,313 | 99.41395% |
+| Whole-ELF bytes compared | 99,528,901/105,896,032 | 93.98738% |
+| Whole-ELF bytes raw-equal | 98,484,053/105,896,032 | 93.00070% |
+| First-party .text bytes compared | 30,928,817/83,719,936 | 36.94319% |
+| Indexed unwind starts with a comparison window at the same address | 134,521/135,313 | 99.41469% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,858/17,960 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,859/17,961 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -99,7 +99,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Assets: set or unset the USDC EVM contract of spot token 0 (zero-address unset with hold check, in-use scan over 0x158-byte tokens, system-address total moved through three apply_delta calls, locked i64::MAX); unmatched same-extent candidate, partial, unequal extent: build 1450 B vs 1439 B, 231 of 312 instructions equal with registers masked (0x55c86c0, l1/src/spot_meta.rs) | assets | 1,439 | 1,450 | Unmatched; no aligned-byte comparison |
 | node115: Orderbook: per-maker match step (self-trade, reduce-only clamp, maker and taker size quotes, two fill records, netting check; 0x2a8-byte result); unmatched same-extent candidate, partial, unequal extent: build 2171 B vs 2415 B, 200 of 445 instructions equal with registers masked, 327 with registers and stack masked (0x5911dd0, exchange layout with the dex table at +0x7c8) | orderbook | 2,415 | 2,171 | Unmatched; no aligned-byte comparison |
 | node115: Orderbook: per-maker match step (self-trade, reduce-only clamp, maker and taker size quotes, two fill records, netting check; 0x2a8-byte result); unmatched same-extent candidate, partial, unequal extent: build 2171 B vs 2415 B, 200 of 445 instructions equal with registers masked, 327 with registers and stack masked (0x5912740, exchange layout with the dex table at +0x1338) | orderbook | 2,415 | 2,171 | Unmatched; no aligned-byte comparison |
-| node115: unmatched extent-mismatch candidate (2261 against 2248 bytes, no byte credit): profiled RwLock compute_write in a scope closure, timed result passed through the write sampler; applies a request through 0x56186c0 and returns the exchange freeze status (scheduled_freeze_height assert) (0x4fcb590; 443/443 instructions, 355 equal before register normalisation; residual: register and stack-slot assignment, samples-mutex address hoisted in the model, cleanup pad order) | node-runtime | 2,248 | 2,261 | Unmatched; no aligned-byte comparison |
 | node115: Perpetual pending and resting removal 0x58e2a80 | orderbook | 3,136 | 3,072 | Unmatched; no aligned-byte comparison |
 | node115: Perpetual pending and resting removal 0x58e36c0 | orderbook | 3,136 | 3,072 | Unmatched; no aligned-byte comparison |
 | node115: Perpetual matching loop at 0x5901dd0 | orderbook | 16,153 | 13,193 | Unmatched; no aligned-byte comparison |
@@ -123,11 +122,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 79,053,824/83,719,936 bytes (94.42652%). Raw-equal positions: 78,008,976/83,719,936 (93.17849%). Whole ELF reproduced: no.
+Compared .text: 79,056,072/83,719,936 bytes (94.42921%). Raw-equal positions: 78,011,224/83,719,936 (93.18118%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,472,829/22,176,096 bytes (92.31936%). Raw-equal positions: 20,472,829/22,176,096 (92.31936%).
 
-Of 135,313 node #115 unwind-index entries, 134,520 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,521 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -125370,6 +125369,7 @@ Of 135,313 node #115 unwind-index entries, 134,520 start at the address of a com
 | [profiled RwLock read: L1Map iterator filtered by a predicate on the guarded value, keys collected into a Vec of 20-byte keys through the out-of-line from_iter 0x5acc1a0 (0x4fc62e0)](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x4fc62e0..0x4fc6ac1` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 2,017/2,017 (100.00%) |
 | [profiled RwLock read in a scope closure: BTreeSet<[u8; 20]> collected (out-of-line from_iter 0x451d7f0) from the chain configuration map of ChainExt::chain_config 0x46f3fc0 for the record chain byte, filtered by a captured record member, then contains(key); result bool (0x4fc3dc0)](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x4fc3dc0..0x4fc4766` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 2,470/2,470 (100.00%) |
 | [profiled RwLock counted read in a scope closure: the operation runs through the out-of-line rayon Registry::in_worker instance 0x59ed8f0 (node.rs:1023) on the owner pool and returns a 0x58-byte value with two owned byte buffers (drop 0x4f2fdd0); call counter 0x4770c90 (0x4fc99a0)](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x4fc99a0..0x4fca1bb` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 2,075/2,075 (100.00%) |
+| [Profiled freeze writer, receipt cleanup and sampled return (0x4fcb590)](../research/work-items/RE-012-i3927-freeze-writer-placement/records.json) | `0x4fcb590..0x4fcbe58` | Rust 1.95.0, scheduled LLVM IR with six greedy allocation hints and a tied pointer operand, placed RELA fields | 2,248/2,248 (100.00%) |
 | [node-runtime validator -> staking signer_of filter_map closure (0x5a321c0) [Error is a layout stand-in with the same 0x1a2 Ok niche]](../research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json) | `0x5a321c0..0x5a32261` | audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified | 161/161 (100.00%) |
 | [node/src/group_and_seq_sampler.rs step-key latency sample, daily minimum and cadence gate (0x5b2a130)](../research/work-items/RE-012-i3927-step-sampler/records.json) | `0x5b2a130..0x5b2aa61` | Rust 1.95.0 ThinLTO, one IR address calculation rescheduled, LLVM 23.1.5, 30 observed placements | 2,353/2,353 (100.00%) |
 | [Two-stage operation drop under state 4 of the stream reader (0x2ac07c0)](../research/work-items/RE-012-i3927-two-await-drop/records.json) | `0x2ac07c0..0x2ac08af` | Rust 1.95.0 nested async drop glue with eight PLT32 bindings applied | 239/239 (100.00%) |
