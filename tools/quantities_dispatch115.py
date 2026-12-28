@@ -362,6 +362,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] == 0x21:
+        # AVX512F/VL VPMOVSDB
+        # (EVEX.128.F3.0F38 21 /r),
+        # the unmasked form only
+        # (pp=F3, m-mmmm=0F38,
+        # EVEX.W=0, EVEX.vvvv=1111
+        # reserved, EVEX.U=1): source
+        # xmm (4 dword lanes) is
+        # ModRM reg (EVEX.R inverted;
+        # EVEX.R' must be 1 so it
+        # stays in xmm0-15, the
+        # registers modelled here) and
+        # dest is ModRM r/m: xmm with
+        # mod=3 (EVEX.B inverted;
+        # EVEX.X must be 1 so dest
+        # stays in xmm0-15) or mem32
+        # (EVEX.X/B GPR extension,
+        # disp8 scaled by 4).  Only
+        # the low 4 dest bytes are
+        # written (upper 12 zeroed in
+        # register form).  Only this
+        # form is accepted: a
+        # writemask (aaa != 0, with
+        # or without z; no mask
+        # registers modelled), L'L !=
+        # 00 (ymm/zmm source forms),
+        # EVEX.R' = 0 (source
+        # xmm16-31), EVEX.X = 0 with
+        # mod=3 (dest xmm16-31), z
+        # with aaa=0, EVEX.b,
+        # EVEX.W = 1, EVEX.vvvv !=
+        # 1111, EVEX.U = 0, EVEX.V' = 0,
+        # pp other than F3 (pp=66 with
+        # opcode 21 is VPMOVSXBD, a
+        # different instruction),
+        # m-mmmm other than 0F38,
+        # another opcode (11 is
+        # VPMOVUSDB, 31 is VPMOVDB, 20
+        # is VPMOVSWB and 23 is
+        # VPMOVSDW, different
+        # instructions), and a legacy
+        # prefix or REX or a VEX
+        # prefix are all rejected
+        # (native #UD for W=1, vvvv !=
+        # 1111, U=0, V'=0, pp=F2/none,
+        # m-mmmm 0F/0F3A/00, EVEX.b, z
+        # with aaa=0, L'L=11, a legacy
+        # prefix or REX, and VEX).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpmovsdb dest xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpmovsdb", operand, ("x", reg | vex_r), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1544,47 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovsdb":
+            # AVX512F/VL VPMOVSDB
+            # (EVEX.128.F3.0F38 21 /r),
+            # unmasked: dest row.a (xmm
+            # or mem32) gets each of the
+            # 4 signed dword lanes of
+            # source xmm row.b narrowed
+            # to a byte with saturation
+            # (clamp to [-128, 127]),
+            # packed into the low 4 dest
+            # bytes; in register form
+            # the upper 12 dest bytes
+            # are zeroed, in memory form
+            # exactly 4 bytes are
+            # written.  The source is
+            # read before dest is
+            # written, so dest may alias
+            # the source.  aaa != 0,
+            # L'L=01/10 and the xmm16-31
+            # forms execute natively and
+            # are rejected at decode as
+            # separate variants; W=1,
+            # vvvv != 1111, U=0, V'=0,
+            # EVEX.b, z with aaa=0,
+            # L'L=11, pp=F2/none, m-mmmm
+            # 0F/0F3A/00, a legacy prefix
+            # or REX and VEX are native
+            # #UD, and pp=66 / opcodes
+            # 11/31/20/23 are different
+            # instructions.
+            src = self.xmm[row.b[1]]
+            result = 0
+            for lane in range(4):
+                dword = src >> (32 * lane) & 0xFFFFFFFF
+                signed = dword - (1 << 32) if dword & (1 << 31) else dword
+                byte = max(-128, min(127, signed)) & 0xFF
+                result |= byte << (8 * lane)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = result
+            else:
+                self.memory.write(self.address(row.a), 4, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
