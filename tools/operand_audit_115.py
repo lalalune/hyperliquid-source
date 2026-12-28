@@ -78,8 +78,11 @@ def same_data(T, O, shn, off, va, depth=0):
 
 def audit_exit(wins, found):
     """1 when any window mismatched or no compiled function was found for it."""
+    # No windows at all is not a clean audit either: a mistyped
+    # PACKET_DIR matches no registry evidence, so wins is empty and
+    # the old verdict exited 0 having checked nothing.
     bad = [v for v in found.values() if v[0] != "ok"]
-    return 1 if bad or len(found) < len(wins) else 0
+    return 1 if bad or not wins or len(found) < len(wins) else 0
 
 
 B.same_data = same_data
