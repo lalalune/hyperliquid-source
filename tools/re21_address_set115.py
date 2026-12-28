@@ -610,6 +610,8 @@ def probe_insert(controls, keys, key, hash_value, growth):
     Controls are the real buckets only. A valid table has at least one empty
     control. This model intentionally does not implement reservation itself.
     """
+    if type(key) not in (bytes, bytearray):
+        raise ValueError("probe key must be exact bytes/bytearray")
     n = len(controls)
     if n < 4 or n & (n - 1) or len(keys) != n or len(key) != 20:
         raise ValueError("invalid synthetic table shape")
@@ -618,7 +620,8 @@ def probe_insert(controls, keys, key, hash_value, growth):
             or 0xFF not in controls):
         raise ValueError("probe requires growth and at least one empty control")
     if any(type(c) is not int or not (0 <= c < 0x80 or c in (0x80, 0xFF))
-           or (c < 0x80 and (keys[i] is None or len(keys[i]) != 20))
+           or (c < 0x80 and (type(keys[i]) not in (bytes, bytearray)
+                              or len(keys[i]) != 20))
            for i, c in enumerate(controls)):
         raise ValueError("invalid synthetic control or key")
     mask = n - 1
