@@ -601,7 +601,7 @@ def main(argv=None):
                 arg.encode('utf-8')
         except UnicodeEncodeError:
             raise ValueError('main requires an exact argv list of strings')
-    parser = argparse.ArgumentParser(
+    parser = argparse.ArgumentParser(allow_abbrev=False, 
         description='Reconstruct node #115 BijectiveHash2x64.')
     parser.add_argument('--verify', action='store_true',
                         help='verify the pinned bytes against the binary')
