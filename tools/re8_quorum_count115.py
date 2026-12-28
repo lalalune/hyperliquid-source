@@ -343,6 +343,77 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] == 0x7E and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x7A:
+        # AVX512DQ/VL VCVTUDQ2PD masked
+        # EVEX.128, merging or zeroing
+        # (EVEX.128.F3.0F.W0 7A /r, aaa=k1-k7,
+        # pp=F3, m-mmmm=0F; P0 low nibble 0001
+        # fixes reserved bits/m-mmmm, P1==0x7E
+        # fixes W=0, vvvv=1111 unused, U=1,
+        # pp=F3, P2 bits 6:3=0001 fix L'L=00,
+        # b=0, V'=1, aaa=1-7, z either): dest
+        # ModRM reg xmm, source r/m low 64 of
+        # xmm or mem64 (disp8 scaled by 8);
+        # cc=aaa<<12|z<<15. Registers above
+        # xmm15 rejected (only xmm0-15
+        # modelled). Unmasked, EVEX.256/512
+        # (dest ymm/zmm, src xmm/ymm), b=1
+        # (mem dword {1to2} broadcast or reg
+        # SAE/rounding), vcvtdq2pd (E6),
+        # vcvtuqq2pd (W=1), vcvtudq2ps (pp=F2),
+        # vcvttps2qq (pp=66), xmm16-31 execute
+        # natively as separate variants;
+        # vvvv!=1111, V'=0, pp=00, U=0, m-mmmm
+        # 00/0F38/0F3A, L'L=11, opcode 79, z
+        # without mask, reserved P0 bit, and
+        # legacy prefix/REX before EVEX are
+        # native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]; pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vcvtudq2pd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcvtudq2pd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]; pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4: index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip: rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vcvtudq2pd", ("x", dest), operand, 8,
+                      cc=aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -754,6 +825,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1481,6 +1553,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtudq2pd":
+            # AVX512DQ/VL VCVTUDQ2PD
+            # (EVEX.128.F3.0F.W0 7A /r, masked
+            # unsigned dword to packed
+            # double convert, merging or
+            # zeroing): source 2 uint32
+            # lanes in low 64 bits (reg bits
+            # 127:64 ignored, mem source
+            # mem64), result 2 float64
+            # lanes. Set writemask lane gets
+            # exact float64 of source dword
+            # (every uint32 exact); clear
+            # lane keeps old qword merging
+            # or zeroed under z; mask bits
+            # above 1 ignored. cc packs aaa
+            # bits 14:12 and z bit 15.
+            # Mask/source/old read before
+            # write, may alias source.
+            # Native-verified.
+            src = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            for lane in range(2):
+                if (writemask >> lane) & 1:
+                    value = (src >> (32 * lane)) & 0xFFFFFFFF
+                    lane_bits = struct.unpack(
+                        "<Q", struct.pack("<d", float(value)))[0]
+                elif row.cc >> 15:
+                    lane_bits = 0
+                else:
+                    lane_bits = (old >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane_bits << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
