@@ -5,6 +5,17 @@ Byte reads only; the node binary is never executed. All exhibits are
 .text windows; .text file offset = VA - 0x1000. .hex files contain raw
 binary bytes (not hex text), matching packets #255/#256.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -154,7 +165,7 @@ def main():
 
     # Single-pass raw E8/E9 census over .text.
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
-    found = {t: ([], []) for t in CENSUS}
+    found = strict_dict_comp(((t), (([], []))) for t in (CENSUS))
     for i in range(len(text) - 5):
         b = text[i]
         if b in (0xE8, 0xE9):
