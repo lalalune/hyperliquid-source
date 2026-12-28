@@ -1155,6 +1155,8 @@ def extents(image):
 
 # ---------------------------------------------------------------- reconstruction
 def mp_str_head(n):
+    if type(n) is not int or not 0 <= n <= 0xffffffff:
+        raise ValueError('mp_str_head length must be an exact u32')
     if n < 32:
         return bytes([0xa0 | n])
     if n < 0x100:
