@@ -3,6 +3,17 @@
 Reads the authenticated ELF only. Selected instruction starts are manual anchors;
 this is not an x86 decoder or an instruction/function census.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -394,7 +405,7 @@ def maintenance_flow(mode, first_error, second_error, name, params):
 def frame_records(im):
     secs, index = unwind_index(im.data)
     _, all_fdes = eh_frame_records(im.data, secs)
-    by_fde = {f['fde']: f for f in all_fdes}
+    by_fde = strict_dict_comp(((f['fde']), (f)) for f in (all_fdes))
     if len(by_fde) != len(all_fdes):
         raise ValueError('duplicate FDE address')
     by_start = {}
@@ -696,7 +707,7 @@ def compare_old(current, old_bytes):
                       'new_text_va':hex(na),'new_relocation_file_offset':hex(nro)})
     old_secs,old_index=unwind_index(old.data)
     _,old_fdes=eh_frame_records(old.data,old_secs)
-    indexed={row['fde']:row for row in old_index}
+    indexed=strict_dict_comp(((row['fde']), (row)) for row in (old_index))
     containing=[f for f in old_fdes if f['start']<=0x13cbcf7<f['end'] and f['fde'] in indexed]
     if len(containing)!=1 or indexed[containing[0]['fde']]['start']!=containing[0]['start']:
         raise ValueError('historical gate FDE/index mismatch')
