@@ -191,6 +191,51 @@ Removing one recorded copy per body breaks the corresponding data flow
 nine times. This is a static argument about the receiver, without a claim
 that all paths are feasible or that the source symbols are known.
 
+## Which DD labels reach the borrow-lend operations?
+
+Starting at d46a8c117a4, [bole.py](bole.py) reads the [#115 writer
+corpus](../RE-005-node115-global-votes/records.tsv) with the instruction
+interpreter at 0x38d96c0. It takes the scalar values and key names from
+each named input, then compares the resulting memory for both named and
+array records. The [log](bole.log) covers 184 inputs and all 18 labels.
+The comparison follows the reader's string pointers, ignores padding and
+absent payloads, and checks the option tags. It uses the existing
+[reader hooks](../RE-010-i3912-written-action-bodies/), selector zero,
+an initialized scalar CPU feature cache and an eight million step limit.
+
+* DD.r holds four optional caps from +0. Its b tag gives word 0 or 1,
+  even for the corpus rows originally constructed with word 3. Mp goes
+  to +0xb8 (lower), mp to +0xd0 (upper). DD.btp uses p for lower and P
+  for upper. See [reserve fields](../RE-010-node115-reserve-vote-text/).
+* DD.rl puts pmdl, pmln, ubgln and ubuln in four tagged options from +8.
+  The nonzero periods pmbm, ubglm and ubulm follow at +72, +80 and +88.
+  This differs from [the order in which the vote changes the limits](../RE-010-node115-set-bole-votes/).
+* DD.adl is word 18 with t at +8 and w at +16. DD.ri is word 19 with
+  t at +8 and s at +16. The latter byte is zero for borrow and one for
+  supply, opposite to the [reset operation's flag](../RE-010-node115-set-bole-reset-index/).
+
+The [earlier write-off replay](../RE-010-node115-set-bole-adl/) inferred
+the name from the effect. Here each of 25 distinct inputs per encoding
+goes through the body reader. Its complete 24 bytes replace the
+synthetic vote in that replay. All 57 rows, their reserve and user
+changes, and the invalid-token checks agree in 690 runs per encoding.
+The calls through 0x64e6bc0 at 0x28d6066, 0x53950f8 and 0x539ff18 reach
+0x369be70 with state +0x670, token and amount in rsi, rdx and rcx.
+The [type review](../RE-001-node115-ownership-rules/types.tsv) leaves
+BolePool undecided. No new ownership claim follows.
+
+The [Rust projection](../../../src/exchange/src/set_bole.rs) routes a
+decoded global vote to SetBole, ReserveVote or TestnetAction. The existing
+[settings](../../../src/exchange/tests/set_bole.rs),
+[reserves](../../../src/exchange/tests/reserve_vote.rs) and
+[write-off and reset](../../../src/exchange/tests/set_bole_reset_index.rs)
+tests now check both encodings and reject truncated bodies for 1,018
+fixture rows. They compare projected inputs before applying the existing
+state checks. The [focused log](rust-bole.log) omits dependency warnings.
+The testnet path ends at the arguments to the user operation. The
+projection needs caller-supplied borrow-lend state and does not wire an
+absent pool into Exchange::apply_global. No byte-match or gate change.
+
 ## Reproduction
 
 Run from the repository root. The assets scan caches its digest-bound
@@ -199,12 +244,13 @@ decode in work/. The Rust integration test decodes both container modes.
 ```sh
 p=research/work-items/RE-010-i3912-exchange-receivers-115
 python3 -B "$p/receivers.py" | diff - "$p/receivers.log"
+python3 -B "$p/bole.py" | diff - "$p/bole.log"
 python3 -B "$p/annotation.py" | diff - "$p/annotation.log"
 python3 -B "$p/forward.py" | diff - "$p/forward.log"
 python3 -B "$p/contract.py" | diff - "$p/contract.log"
 python3 -B "$p/reset.py" | diff - "$p/reset.log"
 python3 -B "$p/held.py" | diff - "$p/held.log"
 python3 -B "$p/release.py" | diff - "$p/release.log"
-cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --locked --offline --test global_usdc_contract_115
+cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --locked --offline --test global_usdc_contract_115 --test set_bole --test set_bole_reset_index --test reserve_vote
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```

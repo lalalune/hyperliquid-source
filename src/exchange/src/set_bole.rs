@@ -13,7 +13,7 @@ use action_dispatch::{
     account_preparation::borrow_lend::Settings as BorrowLendSettings, account_windows::Limits,
     accounts::decimal_f64,
 };
-use action_wire::user::BorrowLendOperation;
+use action_wire::user::{nested::global::GlobalVote, BorrowLendOperation};
 use l1_shared::decimal_scaler::{scale_decimal_to_u64, ScalerMode};
 use node115_element_builder::{Change, Reserve, CAP_LIMIT};
 
@@ -22,7 +22,9 @@ use crate::bole_reserve::{
     shares_to_wei_ceil, shares_to_wei_floor, BoleMathError, BoleReserve, YearlyRateCurve,
     BOLE_SCALE,
 };
-use crate::reserve_vote::{fraction_text, number, ReserveVoteError, SpotView, MAX_NUMBER_LEN};
+use crate::reserve_vote::{
+    fraction_text, number, ReserveVote, ReserveVoteError, SpotView, MAX_NUMBER_LEN,
+};
 
 /// Limits for one token, in the map at `+0x680`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -111,10 +113,91 @@ pub enum SetBole<'a> {
     RateLimit(RateLimit),
     /// 17
     Amount7b0(u64),
-    /// 18. The name is matched by effect.
+    /// 18. DD.adl holds t and w.
     Adl { token: u64, amount: u64 },
-    /// 19. The name is matched by effect.
+    /// 19. DD.ri holds t and s.
     ResetIndex { token: u64, side: Side },
+}
+
+/// The three execution paths for the 18 DD payloads in node #115. Reserve
+/// updates require accrual state. Testnet actions use the user's operation
+/// handler. The other variants can go directly to [`SetBole::apply`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BoleVote<'a> {
+    Set(SetBole<'a>),
+    Reserve(ReserveVote<'a>),
+    Testnet(TestnetAction<'a>),
+}
+
+impl<'a> BoleVote<'a> {
+    /// Project the decoded payload without checking it early. In particular
+    /// RateLimit can commit a prefix of its fields before a later error.
+    pub fn from_global(vote: &GlobalVote<'a>) -> Option<Self> {
+        use GlobalVote as V;
+        let change = match vote {
+            V::DD_e(enabled) => SetBole::Enabled(*enabled),
+            V::DD_r(r) => {
+                return Some(Self::Reserve(ReserveVote {
+                    token: r.t,
+                    borrow_mint_cap: r.b,
+                    supply_mint_cap: r.s,
+                    borrow_user_mint_cap: r.ub,
+                    supply_user_mint_cap: r.us,
+                    ltv: r.l,
+                    rate_curve: r
+                        .y
+                        .as_ref()
+                        .map(|y| [y.min_rate, y.max_rate, y.kink_rate, y.kink_utilization]),
+                    // The reader places Mp at +0xb8 and mp at +0xd0.
+                    min_oracle_px: r.upper_mp,
+                    max_oracle_px: r.mp,
+                }));
+            }
+            V::DD_b(text) => SetBole::TimeConstant(*text),
+            V::DD_btp(v) => SetBole::BackstopLiquidatorTokenParams {
+                token: v.t,
+                min_px: v.p,
+                max_px: v.upper_p,
+                cap: v.c,
+            },
+            V::DD_P(value) => SetBole::BlockBorrow(*value),
+            V::DD_Ps(value) => SetBole::RequireSupplyLiquidity(*value),
+            V::DD_mu(value) => SetBole::Flag6f0(*value),
+            V::DD_f(value) => SetBole::Fraction6e8(value),
+            V::DD_t(t) => {
+                return Some(Self::Testnet(TestnetAction {
+                    user: t.u,
+                    token: t.a.token,
+                    operation: t.a.operation,
+                    amount: t.a.amount,
+                }));
+            }
+            V::DD_dp(value) => SetBole::Flag7b8(*value),
+            V::DD_du(value) => SetBole::Flag7b9(*value),
+            V::DD_pmv(value) => SetBole::Amount790(*value),
+            V::DD_pma(value) => SetBole::Amount798(*value),
+            V::DD_pmu(value) => SetBole::Amount788(*value),
+            V::DD_rl(r) => SetBole::RateLimit(RateLimit {
+                account_maxima: [r.pmdl, r.pmln],
+                account_second_period_ms: r.pmbm,
+                global_maximum: r.ubgln,
+                global_period_ms: r.ubglm,
+                user_maximum: r.ubuln,
+                user_period_ms: r.ubulm,
+            }),
+            V::DD_mbs(value) => SetBole::Amount7b0(*value),
+            V::DD_adl(v) => SetBole::Adl {
+                token: v.t,
+                amount: v.w,
+            },
+            V::DD_ri(v) => SetBole::ResetIndex {
+                token: v.t,
+                side: if v.s { Side::Supply } else { Side::Borrow },
+            },
+            _ => return None,
+        };
+        Some(Self::Set(change))
+    }
 }
 
 /// The side of a reserve, with its value in the vote.
