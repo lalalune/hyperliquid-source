@@ -23,7 +23,7 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
     let mut r = Reader::body(bytes, None);
     let (variant, fields) = r.header()?;
     match variant.index {
-        17 | 27 | 60 if fields == 1 && r.mode == ContainerMode::Map => {
+        17 | 27 | 60 | 68 if fields == 1 && r.mode == ContainerMode::Map => {
             // Buffered variants use the Serde ordinals. In particular,
             // enableFreezePrivilege precedes freezeUser on the wire.
             let names: &[&str] = match variant.index {
@@ -46,12 +46,36 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
                     "enableQuoteToken",
                     "disableQuoteToken",
                 ],
+                68 => &[
+                    "registerAsset",
+                    "registerAsset2",
+                    "setOracle",
+                    "haltTrading",
+                    "insertMarginTable",
+                    "setFeeRecipient",
+                    "setMarginTableIds",
+                    "setOpenInterestCaps",
+                    "setFundingMultipliers",
+                    "setFundingInterestRates",
+                    "setFundingClamps",
+                    "setSubDeployers",
+                    "setMarginModes",
+                    "setDeployerFees",
+                    "disableDex",
+                    "setPerpAnnotation",
+                    "migrateDexQuoteToken",
+                    "star",
+                ],
                 _ => &["unjailSelf", "jailSelf", "voteJail"],
             };
             let mut input = Pack(r.remaining());
-            let key = names[input.buffered_key(names)?];
-            if key == "changeProfile" {
-                return input.change_profile(mode);
+            let index = input.buffered_key(names)?;
+            let key = names[index];
+            match key {
+                "changeProfile" => return input.change_profile(mode),
+                "registerAsset" | "registerAsset2" => return input.register_asset(index, mode),
+                "setMarginTableIds" => return input.margin_table_ids(mode),
+                _ => {}
             }
             if matches!(r.peek()?, 0xa0..=0xbf) {
                 return named::rewrite(bytes, mode, DataMode::Binary, &mut [], false);
@@ -81,13 +105,6 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
             }
             .encode(mode)
             .ok()
-        }
-        68 if fields == 1 && r.mode == ContainerMode::Map => {
-            let mut input = Pack(r.remaining());
-            match input.buffered_key(&["registerAsset", "registerAsset2"]) {
-                Some(index) => input.register_asset(index, mode),
-                None => named::rewrite(bytes, mode, DataMode::Binary, &mut [], false),
-            }
         }
         91 if fields == 1 => {
             let mut input = Pack(r.remaining());
@@ -730,22 +747,59 @@ impl<'a> Pack<'a> {
         Some(fields)
     }
 
+    fn next_unsigned(&mut self) -> Option<u64> {
+        match self.head()? {
+            Head::Uint(n) => Some(n),
+            Head::Int(n) => n.try_into().ok(),
+            _ => None,
+        }
+    }
+
     fn unsigned(&mut self) -> Option<u64> {
-        let n = match self.head()? {
-            Head::Uint(n) => n,
-            Head::Int(n) => n.try_into().ok()?,
-            _ => return None,
-        };
+        let n = self.next_unsigned()?;
         self.0.is_empty().then_some(n)
     }
 
+    fn next_str(&mut self) -> Option<&'a str> {
+        match self.head()? {
+            Head::Text(s) => Some(s),
+            Head::Bytes(b) => std::str::from_utf8(b).ok(),
+            _ => None,
+        }
+    }
+
     fn buffered_str(&mut self) -> Option<&'a str> {
-        let s = match self.head()? {
-            Head::Text(s) => s,
-            Head::Bytes(b) => std::str::from_utf8(b).ok()?,
+        let s = self.next_str()?;
+        self.0.is_empty().then_some(s)
+    }
+
+    // #115 requires a nonzero u32 in both registration requests and table updates.
+    fn margin_table_id(&mut self) -> Option<u32> {
+        let id = u32::try_from(self.next_unsigned()?).ok()?;
+        (id != 0).then_some(id)
+    }
+
+    fn margin_table_ids(&mut self, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{perp::PerpDeploy, NestedAction};
+        let (count, pairs) = match self.head()? {
+            Head::Map(n) => (n, false),
+            Head::Array(n) => (n, true),
             _ => return None,
         };
-        self.0.is_empty().then_some(s)
+        let mut ids = std::collections::BTreeMap::new();
+        for _ in 0..count {
+            if pairs && !matches!(self.head()?, Head::Array(2)) {
+                return None;
+            }
+            if ids
+                .insert(self.next_str()?, self.margin_table_id()?)
+                .is_some()
+            {
+                return None;
+            }
+        }
+        let update = PerpDeploy::SetMarginTableIds(ids.into_iter().collect());
+        NestedAction::PerpDeploy(update).encode(mode).ok()
     }
 
     fn margin_mode(&mut self) -> Option<super::nested::perp::MarginMode> {
@@ -820,7 +874,7 @@ impl<'a> Pack<'a> {
         let coin = Pack(coin?).buffered_str()?;
         let sz_decimals = Pack(sz?).unsigned()?.try_into().ok()?;
         let oracle_px = Pack(px?).buffered_str()?;
-        let margin_table_id = Pack(table?).unsigned()?.try_into().ok()?;
+        let margin_table_id = Pack(table?).margin_table_id()?;
         let deploy = if index == 0 {
             PerpDeploy::RegisterAsset(RegisterAsset {
                 max_gas,
