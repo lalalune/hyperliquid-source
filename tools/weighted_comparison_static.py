@@ -27,8 +27,8 @@ U64=(1<<64)-1
 
 
 def read(data,va,n):
-    if type(data) not in (bytes,bytearray) or type(va) is not int or type(n) is not int or va<0 or n<0:
-        raise ValueError('read requires an exact image and non-negative int va/length')
+    if type(data) not in (bytes,bytearray) or type(va) is not int or type(n) is not int or va<0 or n<=0:
+        raise ValueError('read requires an exact image, non-negative int va and positive int length')
     rows=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
