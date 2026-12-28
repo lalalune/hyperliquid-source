@@ -102,7 +102,7 @@ def capture(shared, directory, binary):
                 arms.append(v + a - pos)
     shared.require(len(arms) == 8, "cleanup arms")
     # The destructor shape comes from the shared packet's registered object.
-    old = json.loads((shared.HERE / "records.json").read_text())["object"]["destructor"]
+    old = json.loads((shared.HERE / "records.json").read_text(encoding="utf-8"))["object"]["destructor"]
     return source, dict(symbol=shared.stable(name), relocations=refs, cleanup_offsets=arms,
                         destructor=old)
 
@@ -110,13 +110,13 @@ def capture(shared, directory, binary):
 def replay(directory=None, write=False):
     paths = [HERE / n for n in ("rebuilt.hex", "placed.hex", "records.json")]
     sources, placed, rows = b"", b"", []
-    old = None if write else json.loads(paths[2].read_text())["records"]
+    old = None if write else json.loads(paths[2].read_text(encoding="utf-8"))["records"]
     for i, (binary, message, start, caller) in enumerate(ENCODERS):
         shared = bind(start, caller)
         if directory:
             source, obj = capture(shared, directory, binary)
         else:
-            source = bytes.fromhex(paths[0].read_text())[i*SIZE:(i+1)*SIZE]
+            source = bytes.fromhex(paths[0].read_text(encoding="utf-8"))[i*SIZE:(i+1)*SIZE]
             obj = old[i]["object"]
         body, row = shared.build(shared.image(), source, obj)
         shared.require(row["comparison"]["raw_equal"], f"placed code {start:#x}")
@@ -128,14 +128,14 @@ def replay(directory=None, write=False):
     placed += body
     if write:
         shared.require(directory is not None, "writing requires a rebuild")
-        paths[0].write_text(sources.hex() + "\n")
-        paths[1].write_text(placed.hex() + "\n")
+        paths[0].write_text(sources.hex() + "\n", encoding="utf-8")
+        paths[1].write_text(placed.hex() + "\n", encoding="utf-8")
         paths[2].write_text(json.dumps(
-            dict(target_sha256=shared.SHA256, records=rows, outlined=last), indent=1) + "\n")
-    saved = json.loads(paths[2].read_text())
+            dict(target_sha256=shared.SHA256, records=rows, outlined=last), indent=1) + "\n", encoding="utf-8")
+    saved = json.loads(paths[2].read_text(encoding="utf-8"))
     shared.require(rows == saved["records"] and last == saved["outlined"]
-                   and placed == bytes.fromhex(paths[1].read_text())
-                   and sources == bytes.fromhex(paths[0].read_text()), "replay drift")
+                   and placed == bytes.fromhex(paths[1].read_text(encoding="utf-8"))
+                   and sources == bytes.fromhex(paths[0].read_text(encoding="utf-8")), "replay drift")
     return rows + [dict(message="outlined", target_sha256=shared.SHA256, **last)]
 
 
