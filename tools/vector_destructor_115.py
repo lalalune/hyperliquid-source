@@ -47,9 +47,9 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if type(value) is not int:
+    if type(value) is not int or not 0 <= value <= MASK64:
         raise ValueError("%s is not a qword" % name)
-    return value & MASK64
+    return value
 
 
 def _is_null_qword(value):
@@ -58,7 +58,7 @@ def _is_null_qword(value):
     the heads, `test %r14,%r14` at 0x5d5e303/0x5d5e36a on +0x10,
     and `test %rdi,%rdi` at 0x5d4cfd0 on the +0x18 child.
     """
-    return value is None or (type(value) is int and (value & MASK64) == 0)
+    return value is None or (type(value) is int and value == 0)
 
 
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
