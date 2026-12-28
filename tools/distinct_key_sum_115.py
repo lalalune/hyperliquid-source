@@ -167,10 +167,9 @@ def _u64(value):
         # below, so the seen-set key / summed field would not be
         # the value the caller wrote.
         raise ValueError("field value is not an integer qword")
-    # The key at F + 0x0 and the field at F + 0x10 are qwords: read
-    # them at 64-bit width instead of rejecting a representation
-    # whose bits above bit 63 the binary never sees.
-    return value & MASK64
+    if not 0 <= value <= MASK64:
+        raise ValueError("field value is outside the unsigned 64-bit range")
+    return value
 
 def _field(record, name):
     # A str-subclass key hash/eq-matches the documented field name, so
