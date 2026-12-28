@@ -151,7 +151,7 @@ def main():
             ["objdump", "-d", "--start-address=0x63d4497",
              "--stop-address=0x63d463e",
              os.path.join(ROOT, "artifacts", "node", "115", "hl-node")],
-            capture_output=True, text=True).stdout.splitlines()
+            capture_output=True, text=True, check=True).stdout.splitlines()
 
         def body(ls):
             for idx, l in enumerate(ls):
