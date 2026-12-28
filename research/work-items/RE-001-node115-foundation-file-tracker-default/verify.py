@@ -123,5 +123,5 @@ need(0xf6401a >> 13 == 1970 and (0xf6401a >> 4) & 0x1ff == 1, '0xf6401a is the c
 text = '\n'.join(out) + '\n'
 sys.stdout.write(text)
 if '--check' in sys.argv:
-    need((HERE / 'static.log').read_text() == text, 'static.log reproduces')
+    need((HERE / 'static.log').read_text(encoding="utf-8") == text, 'static.log reproduces')
     print('check: static.log reproduces')
