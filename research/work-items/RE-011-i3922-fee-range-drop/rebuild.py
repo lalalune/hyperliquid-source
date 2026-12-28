@@ -47,15 +47,15 @@ def build(control):
                 shutil.copyfile(src, out)
         store = path/"evm_rpc/src/evm_store.rs"
         reader = path/"db/src/block_reader.rs"
-        before, _ = store.read_text().split("fn main()")
+        before, _ = store.read_text(encoding="utf-8").split("fn main()")
         require(before.count("pad: [u64; 10],") == 1, "store layout")
         before = before.replace("pad: [u64; 10],", "first: Reader, second: Reader,")
-        source = before + INPUTS[0].read_text()
+        source = before + INPUTS[0].read_text(encoding="utf-8")
         if control:
             source = source.replace("first: Reader,", "first: Reader, extra_reader: Reader,")
             source = source.replace("first: reader.clone(),", "first: reader.clone(), extra_reader: reader.clone(),")
-        store.write_text(source)
-        reader.write_text(reader.read_text().replace("db: Arc<u64>", "db: Arc<archive::Handle>"))
+        store.write_text(source, encoding="utf-8")
+        reader.write_text(reader.read_text(encoding="utf-8").replace("db: Arc<u64>", "db: Arc<archive::Handle>"), encoding="utf-8")
         archive = path/"libarchive.rlib"
         subprocess.run(["rustc", "+1.95.0", "--crate-name", "archive", "--crate-type=rlib",
                         "--edition=2021", "-O", "-Coverflow-checks=yes", "-Cembed-bitcode=yes",
