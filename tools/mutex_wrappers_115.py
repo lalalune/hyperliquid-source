@@ -96,7 +96,7 @@ def run_wrapper(op, mutex, result, error_text):
     result &= MASK32
     if result >= 1 << 31:
         result -= 1 << 32
-    if result in ACCEPTED_RESULTS:
+    if result in (0, 16, 110):
         return "ok", []
     return "fatal", [
         "build_error_string:%d" % result,
