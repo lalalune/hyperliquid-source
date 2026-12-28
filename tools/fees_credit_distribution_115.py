@@ -13,6 +13,17 @@ writes evidence.json, instructions.tsv, vectors.tsv, controls.tsv and measure.js
 used: no objdump, readelf or other external program runs, so the results cannot depend on a binutils version.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import hashlib
@@ -549,7 +560,7 @@ class Arena:
 class Machine:
     def __init__(self, img, insns):
         self.img = img
-        self.code = {i.va: i for i in insns}
+        self.code = strict_dict_comp(((i.va), (i)) for i in (insns))
         self.arenas = []
         self.next_base = 0x7000_0000_0000
         self.regs = [0] * 16
@@ -973,7 +984,7 @@ def addr_of(uid):
     return bytes((0x40 + uid * 7 + k) & 0xff for k in range(20))
 
 
-ADDR_UID = {addr_of(u): u for u in range(USERS)}
+ADDR_UID = strict_dict_comp(((addr_of(u)), (u)) for u in (range(USERS)))
 ENTRY_BUCKET = 0x6000_0000_0000
 
 
@@ -1780,7 +1791,7 @@ def survey(data, vectors):
 def wrong_spec_rows(img, insns, vectors):
     rows = []
     for name, change in WRONG_SPECS:
-        old = {k: SPEC[k] for k in change}
+        old = strict_dict_comp(((k), (SPEC[k])) for k in (change))
         SPEC.update(change)
         try:
             hit = None
@@ -1862,18 +1873,18 @@ def analyse(data, patches=None, vectors=all_vectors, controls=True):
         'component': 'fees', 'binary': GROUND, 'sha256': digest, 'coordinates': 'virtual addresses (ELF VA)',
         'question': 'fee credit distribution 0x3c1ae50, credit 0x3c1a250, extra credit 0x3c1a3f0',
         'fde_table_entries': fdes.count,
-        'subjects': {hex(f): {'start': hex(fdes.range_of(f)['start']), 'end': hex(fdes.range_of(f)['end']),
+        'subjects': strict_dict_comp(((hex(f)), ({'start': hex(fdes.range_of(f)['start']), 'end': hex(fdes.range_of(f)['end']),
                               'size': fdes.range_of(f)['end'] - fdes.range_of(f)['start'],
                               'direct_callers': [hex(x) for x in callers(img, fdes, f)],
-                              'slot_callers': []} for f in SUBJECTS},
-        'helpers_stubbed': {hex(v): n for n, v in (('hash', S_HASH), ('find', S_FIND), ('entry', S_ENTRY),
+                              'slot_callers': []})) for f in (SUBJECTS)),
+        'helpers_stubbed': strict_dict_comp(((hex(v)), (n)) for n, v in ((('hash', S_HASH), ('find', S_FIND), ('entry', S_ENTRY),
                                                   ('entry_keyed', S_ENTRY_KEYED), ('inner', S_INNER),
                                                   ('cell', S_CELL), ('sub', S_SUB), ('subrow', S_SUBROW),
-                                                  ('subinner', S_SUBINNER), ('scell', S_SCELL))},
+                                                  ('subinner', S_SUBINNER), ('scell', S_SCELL)))),
         'hook_slot': hex(HOOK_SLOT),
         'hook_slot_callers_in_subjects': [{'va': hex(v), 'location': hex(loc)} for v, loc in hooks],
-        'locations': {hex(v): decode_location(img, v) for v in (LOC_ADD, LOC_SUB, LOC_EXT)},
-        'constants': {k: (c[k] if k != 'inf' else 'inf') for k in sorted(c)},
+        'locations': strict_dict_comp(((hex(v)), (decode_location(img, v))) for v in ((LOC_ADD, LOC_SUB, LOC_EXT))),
+        'constants': strict_dict_comp(((k), (c[k] if k != 'inf' else 'inf')) for k in (sorted(c))),
         'instructions': len(insns),
         'evaluation': {'vectors': sum(groups.values()), 'groups': dict(sorted(groups.items())),
                        'status': dict(sorted(statuses.items())), 'mismatches': 0,
