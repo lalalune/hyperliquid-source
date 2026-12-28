@@ -846,6 +846,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if self.of is None and code >> 1 in (0, 6, 7):
+            raise Halt("condition reads OF, undefined after a multi-bit rotate")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1033,10 +1035,14 @@ class Machine:
                 result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
             self.put(row.a, width, result)
             if count:
-                # CF is the last bit rotated; OF is defined for count 1.
-                # SF/ZF/PF are not affected by rotates.
+                # CF is the last bit rotated; OF is defined only for
+                # count 1 and undefined for a multi-bit rotate, so it
+                # is poisoned instead of left stale. SF/ZF/PF are not
+                # affected by rotates.
                 self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
-                if count == 1:
+                if count > 1:
+                    self.of = None
+                elif count == 1:
                     if op == "rol":
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
