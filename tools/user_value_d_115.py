@@ -28,6 +28,17 @@ size 0x18. It left open the D keys. This tool checks:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -168,7 +179,7 @@ def rel32(data, va, length):
 
 def extents(data):
     _, entries = unwind_index(data)
-    starts = {e['start']: e['next_index_upper_bound'] for e in entries}
+    starts = strict_dict_comp(((e['start']), (e['next_index_upper_bound'])) for e in (entries))
     out = {}
     for fn in FUNCTIONS + (KEY_DECODER,):
         if fn not in starts:
@@ -254,8 +265,7 @@ def key_names(data, ext):
         if pcmpeqb[hex(fn)]:
             raise ValueError(f'{fn:#x} has a 16-byte constant compare')
     code = read_va(data, VALUE_DECODER, ext[VALUE_DECODER] - VALUE_DECODER)
-    letters = {VALUE_DECODER + i: chr(code[i + 1]) for i in range(len(code) - 1)
-               if code[i] == 0x3c and 0x41 <= code[i + 1] <= 0x7a and chr(code[i + 1]).isalpha()}
+    letters = strict_dict_comp(((VALUE_DECODER + i), (chr(code[i + 1]))) for i in (range(len(code) - 1)) if (code[i] == 0x3c and 0x41 <= code[i + 1] <= 0x7a and chr(code[i + 1]).isalpha()))
     if letters != KEY_COMPARES:
         raise ValueError(f'value decoder letter compares changed: {letters}')
     guards = {0x1be17b7: read_va(data, 0x1be17b7, 4) == bytes.fromhex('4183ff01'),
@@ -265,10 +275,10 @@ def key_names(data, ext):
         raise ValueError('value decoder length-1 guard changed')
     return {
         'value_decoder_key_index': {'a': 0, 'c': 1, 'other': 2},
-        'key_compares': {hex(k): v for k, v in KEY_COMPARES.items()},
-        'length_guards': {hex(k): v for k, v in LENGTH_GUARDS.items()},
+        'key_compares': strict_dict_comp(((hex(k)), (v)) for k, v in (KEY_COMPARES.items())),
+        'length_guards': strict_dict_comp(((hex(k)), (v)) for k, v in (LENGTH_GUARDS.items())),
         'pcmpeqb_rip_sites': pcmpeqb,
-        'lea_targets': {hex(fn): {hex(t): n for t, n in sorted(w.items())} for fn, w in LEA_TARGETS.items()},
+        'lea_targets': strict_dict_comp(((hex(fn)), (strict_dict_comp(((hex(t)), (n)) for t, n in (sorted(w.items()))))) for fn, w in (LEA_TARGETS.items())),
         'long_key_names': [],
     }
 
@@ -344,7 +354,7 @@ def bind(data):
     ext = extents(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'functions': {hex(k): hex(v) for k, v in sorted(ext.items())},
+        'functions': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (sorted(ext.items()))),
         'markers': markers(data),
         'calls': calls(data, ext),
         'strings': strings(data),
