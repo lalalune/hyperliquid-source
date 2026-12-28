@@ -32,6 +32,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -247,24 +272,24 @@ def bind(data, fdes):
         'component': 'abci',
         'subcommands': {
             'run-non-validator': 'match at %s (16 bytes %s + %s); reader slot %s -> %s writes enum +0x8; tag 2 at %s'
-                                 % (hex(0x56550a2), hex(NON_VALIDATOR[0]), hex(NON_VALIDATOR[2]), hex(READER_SLOT),
-                                    hex(READER), hex(0x56550e4)),
+                                 % (hex(0x56550a2), _hex_strict(NON_VALIDATOR[0]), _hex_strict(NON_VALIDATOR[2]), _hex_strict(READER_SLOT),
+                                    _hex_strict(READER), hex(0x56550e4)),
             'run-validator': 'match at %s (%r at +0, +5); reader writes enum +0x8; tag 3 at %s'
                              % (hex(0x5654e03), words, hex(0x56551ef)),
         },
         'parent_future': {
-            'fn': hex(PARENT),
+            'fn': _hex_strict(PARENT),
             'copy': '+0x10..+0x50 -> +0xc0..+0x100 (%s)' % hex(0x2ae4548),
-            'switch': 'qword +0xc0 minus 2 indexes table %s, else case 12' % hex(JUMP_TABLE),
-            'cases': {str(k): hex(v) for k, v in cases.items()},
+            'switch': 'qword +0xc0 minus 2 indexes table %s, else case 12' % _hex_strict(JUMP_TABLE),
+            'cases': {str(k): _hex_strict(v) for k, v in cases.items()},
             'poller_argument': 'both cases copy +0xc8..+0xf0 (0x28 bytes) to future +0x220..+0x248 '
-                               'and call %s with rdi = +0x220' % hex(POLLER),
+                               'and call %s with rdi = +0x220' % _hex_strict(POLLER),
             'mode_byte_future_plus_0x28': {'tag 2': 2, 'tag 3': 1},
         },
         'setter_plus_0x18': {
             'copy': hex(0x51cf387) + ' mov [rsp+0x13], al',
             'test': hex(0x51d0856) + ' cmp byte [rsp+0x13], 0',
-            'rsp13_accesses_in_setter_fde': [hex(v) for v in accesses],
+            'rsp13_accesses_in_setter_fde': [_hex_strict(v) for v in accesses],
             'set': 'two 0x38-byte values: qword 0 (tag), 8 (dangling ptr), 0, 0, f64 15.0, dword 0',
             'clear': 'both tags = rbp + 1 (%s)' % hex(0x51d08bc),
             'stored': ['output +0xae0 (%s)' % hex(0x51d09eb), 'output +0xb18 (%s)' % hex(0x51d0a59)],
