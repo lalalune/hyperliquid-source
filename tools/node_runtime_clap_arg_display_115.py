@@ -17,6 +17,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2653,7 +2674,7 @@ def run_controls(image, sink, equiv_sink, gap_sink):
     for table_va, label_text in ((0x46CF60, "mask table entry 0"), (0x46CF64, "mask table entry 1"),
                                  (0x46CF70, "mask table entry 4")):
         total += 1
-        old = int.from_bytes(image.blob[image.offset(table_va):image.offset(table_va) + 4], "little")
+        old = _int_from_bytes_strict(image.blob[image.offset(table_va):image.offset(table_va) + 4], "little", _expected_width=(4))
         rig = AccessorRig(image)
         rig.m.memory.statics[table_va] = old ^ 0x10
         found = not check_settings(image, None, counters, rig, limit=1)
@@ -2727,7 +2748,7 @@ def classify(rows):
 def le(blob, disp, width):
     if type(blob) is not bytes or type(disp) is not int or type(width) is not int:
         raise ValueError('le requires exact bytes blob and int disp/width')
-    return int.from_bytes(blob[disp:disp + width], "little")
+    return _int_from_bytes_strict(blob[disp:disp + width], "little", _expected_width=(width))
 
 
 def model_accessor(cls, params, record):
@@ -2827,7 +2848,7 @@ def accessor_compare(cls, params, got, want):
 def table_entries(image, fn_lo, fn_hi, table_va):
     out, at = [], image.offset(table_va)
     while True:
-        rel = int.from_bytes(image.blob[at:at + 4], "little", signed=True)
+        rel = _int_from_bytes_strict(image.blob[at:at + 4], "little", signed=True, _expected_width=(4))
         target = table_va + rel
         if not fn_lo <= target < fn_hi:
             return out
@@ -2841,7 +2862,7 @@ def lea_rip(image, lo, hi, opcode_tail):
     blob = image.blob
     for k in range(hi - lo - 7):
         if blob[at + k] in (0x48, 0x4C) and blob[at + k + 1] == 0x8D and blob[at + k + 2] == opcode_tail:
-            rel = int.from_bytes(blob[at + k + 3:at + k + 7], "little", signed=True)
+            rel = _int_from_bytes_strict(blob[at + k + 3:at + k + 7], "little", signed=True, _expected_width=((at + k + 7) - (at + k + 3)))
             return lo + k + 7 + rel
     raise EvidenceError("no rip-relative table load in %#x" % lo)
 
@@ -2864,11 +2885,11 @@ def setting_tables(image, is_set_va, set_va):
     jump = lea_rip(image, lo, hi, 0x15)
     bits = [shift_bit(image, t) for t in table_entries(image, lo, hi, jump)]
     at = image.offset(lo)
-    disp = int.from_bytes(image.blob[at + 2:at + 6], "little")
+    disp = _int_from_bytes_strict(image.blob[at + 2:at + 6], "little", _expected_width=((at + 6) - (at + 2)))
     s_lo, s_hi = set_va, image.exact_fde(set_va)[1]
     mask_va = lea_rip(image, s_lo, s_hi, 0x0D)
     mat = image.offset(mask_va)
-    masks = [int.from_bytes(image.blob[mat + 4 * k:mat + 4 * k + 4], "little") for k in range(len(bits))]
+    masks = [_int_from_bytes_strict(image.blob[mat + 4 * k:mat + 4 * k + 4], "little", _expected_width=(4)) for k in range(len(bits))]
     return disp, bits, masks
 
 
@@ -3016,13 +3037,13 @@ def check_aliases(rig, va, params, rounds, rng_seed, mut=None, sink=None):
         if want is None:
             ok = out[0:8] == NICHE.to_bytes(8, "little") and live == 0
         else:
-            ptr, length = int.from_bytes(out[8:16], "little"), int.from_bytes(out[16:24], "little")
+            ptr, length = _int_from_bytes_strict(out[8:16], "little", _expected_width=(8)), _int_from_bytes_strict(out[16:24], "little", _expected_width=(8))
             names = []
             for k in range(length):
                 sptr = rig.m.memory.read(ptr + 16 * k, 8)
                 slen = rig.m.memory.read(ptr + 16 * k + 8, 8)
                 names.append(rig.rig.text(sptr, slen).decode("utf-8", "backslashreplace"))
-            ok = names == want and int.from_bytes(out[0:8], "little") == cap and live == 1
+            ok = names == want and _int_from_bytes_strict(out[0:8], "little", _expected_width=(8)) == cap and live == 1
         if not ok:
             return False
         if sink and round_ < 2:
