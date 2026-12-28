@@ -105,7 +105,7 @@ def measure(source, helper, refs):
     require(found['helper'] == 0x3d19870 and found['got'] == 0x64e4e88, 'wrong cap binding')
     for a, b in zip(found['literals'], refs['literals'], strict=True):
         require(a['offset'] == b['offset'] and a['value'] == b['value'], 'literal differs')
-    prior = json.loads((CAP / 'windows.json').read_text())
+    prior = json.loads((CAP / 'windows.json').read_text(encoding="utf-8"))
     target_cap = image.read(found['helper'], 545)
     require(digest(target_cap) == prior['windows'][0]['target_body_sha256'], 'cap hash')
     cap_offsets = [r['offset'] for r in prior['relocations'][0]]
@@ -116,7 +116,7 @@ def measure(source, helper, refs):
 
 
 def verify(live=False):
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     source = (HERE / 'body.bin').read_bytes()
     helper = (HERE / 'cap.bin').read_bytes()
     refs = records['source_refs']
@@ -126,7 +126,7 @@ def verify(live=False):
         # references again, including the GOT slot, before comparing code.
         measure(live_body, live_cap, live_refs)
         compare(source, live_body, [120, 162, 170, 190])
-        prior = json.loads((CAP / 'windows.json').read_text())
+        prior = json.loads((CAP / 'windows.json').read_text(encoding="utf-8"))
         compare(helper, live_cap, [r['offset'] for r in prior['relocations'][0]])
     require(measure(source, helper, refs) == records, 'record mismatch')
     print(HERE.name, SHA, 'raw', records['body']['raw_equal'], '/ 223, 40 literal bytes equal')
