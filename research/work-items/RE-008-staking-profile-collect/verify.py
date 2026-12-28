@@ -54,7 +54,7 @@ def run(t, folder):
         for fn in o.funcs:
             funcs.setdefault(fn[0], []).append((o, fn))
     (obj, root), = [item for n, group in funcs.items() if "14spec_from_iter" in n for item in group]
-    old = json.loads((prior/"records.json").read_text())["bodies"]
+    old = json.loads((prior/"records.json").read_text(encoding="utf-8"))["bodies"]
     call, = [r for r in old["0x23a6840"]["fields"] if r["destination"] == hex(ROOT)]
     pc = 0x23a6840 + call["offset"] - 1
     q = shared["instructions"](t, 0x23a6840)[pc]
