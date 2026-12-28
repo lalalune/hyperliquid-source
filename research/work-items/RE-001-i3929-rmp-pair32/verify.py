@@ -136,27 +136,27 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     for crate in ("g2", "lib", "app"):
         shutil.copytree(base / crate, p / crate)
     app = p / "app/Cargo.toml"
-    app.write_text(app.read_text().split("[dependencies.tikv")[0] +
-                   '[dependencies.p19_g2]\npath="../g2"\n')
+    app.write_text(app.read_text(encoding="utf-8").split("[dependencies.tikv")[0] +
+                   '[dependencies.p19_g2]\npath="../g2"\n', encoding="utf-8")
     (p / "app/src/main.rs").write_bytes((here / "probe.rs").read_bytes())
     shutil.copytree("src/node-runtime/vendor/rmp-0.8.15", p / "rmp")
     shutil.copytree("src/node-runtime/vendor/rmp-serde-1.3.0", p / "codec")
     codec = p / "codec/src/encode.rs"
-    writer = codec.read_text().split("#[repr(transparent)]\nstruct FallibleWriter")[1]
-    codec.write_text(codec.read_text().replace("    fn serialize_newtype_struct<T: ?Sized + serde::Serialize>",
-                                              "    #[inline(never)] fn serialize_newtype_struct<T: ?Sized + serde::Serialize>"))
+    writer = codec.read_text(encoding="utf-8").split("#[repr(transparent)]\nstruct FallibleWriter")[1]
+    codec.write_text(codec.read_text(encoding="utf-8").replace("    fn serialize_newtype_struct<T: ?Sized + serde::Serialize>",
+                                              "    #[inline(never)] fn serialize_newtype_struct<T: ?Sized + serde::Serialize>"), encoding="utf-8")
     rmp = p / "rmp/src/encode/mod.rs"
-    rmp.write_text(rmp.read_text().replace("pub fn write_array_len<", "#[inline] pub fn write_array_len<"))
+    rmp.write_text(rmp.read_text(encoding="utf-8").replace("pub fn write_array_len<", "#[inline] pub fn write_array_len<"), encoding="utf-8")
     source = p / "lib/src/lib.rs"
-    src = source.read_text().replace("pub buy: u64,", "pub buy: u64,\n    #[serde(skip)] pub other: [u64;2],")
+    src = source.read_text(encoding="utf-8").replace("pub buy: u64,", "pub buy: u64,\n    #[serde(skip)] pub other: [u64;2],")
     src = src.replace("let _ = std::hint::black_box(rmp_serde::to_vec(v));",
                       "let mut buf = FallibleWriter(Vec::new()); let _ = std::hint::black_box(v.serialize(&mut rmp_serde::Serializer::new(&mut buf)));")
     src = src.replace("rmp_serde::to_vec_named(v)", "v.serialize(&mut rmp_serde::Serializer::new(&mut buf).with_struct_map())")
     source.write_text(src + "\nuse std::io::Write;\n#[repr(transparent)]\nstruct FallibleWriter" +
-                      writer.replace("#[inline]", "#[inline(always)]"))
+                      writer.replace("#[inline]", "#[inline(always)]"), encoding="utf-8")
     group = p / "g2/src/lib.rs"
-    group.write_text(group.read_text().replace("    go!(", "    ser_all(&std::hint::black_box(SideMap(Default::default())));\n    gop!("))
-    (p / "Cargo.toml").write_text(manifest)
+    group.write_text(group.read_text(encoding="utf-8").replace("    go!(", "    ser_all(&std::hint::black_box(SideMap(Default::default())));\n    gop!("), encoding="utf-8")
+    (p / "Cargo.toml").write_text(manifest, encoding="utf-8")
     (p / "Cargo.lock").write_bytes((here / "Cargo.lock").read_bytes())
     triple = "x86_64-unknown-linux-gnu"
     subprocess.run(["cargo", "+1.95.0", "rustc", "-p", "p19_app", "--target", triple,
