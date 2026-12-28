@@ -17,6 +17,27 @@ import math
 import pathlib
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1685,7 +1706,7 @@ class Image2:
 
     def r(self, addr, size=8):
         at = addr - HEAP_BASE
-        return int.from_bytes(self.data[at:at + size], "little")
+        return _int_from_bytes_strict(self.data[at:at + size], "little", _expected_width=(size))
 
     def w(self, addr, value, size=8):
         at = addr - HEAP_BASE
@@ -1751,7 +1772,7 @@ class ChannelModel:
         chan, arc = m.r(sender), m.r(sender + 8)
         m.w(arc + 0x10, m.r(arc + 0x10) + 1)
         body = m.bytes(msg, 64)
-        tag = int.from_bytes(body[:8], "little")
+        tag = _int_from_bytes_strict(body[:8], "little", _expected_width=(8))
         sem = m.r(chan + 0x1C0)
         if sem & 1:
             if tag == NICHE4:
@@ -1892,7 +1913,7 @@ def get64(data, addr):
     if type(data) not in (bytes, bytearray) or type(addr) is not int:
         raise ValueError('get64 requires exact bytes/bytearray data and int addr')
     at = addr - HEAP_BASE
-    return int.from_bytes(data[at:at + 8], "little")
+    return _int_from_bytes_strict(data[at:at + 8], "little", _expected_width=(8))
 
 
 def init_channel(data, rng, sem=0):
