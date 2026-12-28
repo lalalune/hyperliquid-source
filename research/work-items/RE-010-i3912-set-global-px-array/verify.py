@@ -34,13 +34,13 @@ def build(which, form, tmp):
     env = dict(os.environ, CARGO_HOME=str(home), CARGO_INCREMENTAL="0", RUSTFLAGS="-C link-arg=-Wl,--unresolved-symbols=ignore-all")
     if which == "action":
         shutil.copytree(SIBLING, src)
-        toml = src / "Cargo.toml"; toml.write_text(toml.read_text().replace('path = "../../../../', f'path = "{ROOT}/'))
+        toml = src / "Cargo.toml"; toml.write_text(toml.read_text(encoding="utf-8").replace('path = "../../../../', f'path = "{ROOT}/'), encoding="utf-8")
         path, sel, glob = src / "src/action.rs", ["--bin", "payload_clones_probe"], "payload_clones_probe-*.payload_clones*.rcgu.o"
     else:
         shutil.copytree(HERE / "probe", src, ignore=shutil.ignore_patterns("target"))
         path, sel, glob = src / "set_global/src/lib.rs", ["-p", "app", "--bin", "app"], "app-*.set_global-*.rcgu.o.rcgu.o"
-    text = path.read_text(); assert text.count(TUPLE) + text.count(ARRAY) == 1
-    path.write_text(text.replace(TUPLE, form).replace(ARRAY, form))
+    text = path.read_text(encoding="utf-8"); assert text.count(TUPLE) + text.count(ARRAY) == 1
+    path.write_text(text.replace(TUPLE, form).replace(ARRAY, form), encoding="utf-8")
     subprocess.run(["cargo", "+1.95.0", "rustc", "-j4", "-q", "--release", "--offline", "--locked", "--manifest-path", str(src / "Cargo.toml"),
                     *sel, "--target-dir", str(out), "--", "-Csave-temps"], check=True, env=env, stderr=subprocess.PIPE)
     objs = [lib.Elf(p.read_bytes()) for p in sorted((out / "release/deps").glob(glob))]
@@ -103,14 +103,14 @@ def rebuild(node, write):
             print(f"  control: tuple of two instead of an array of two: no body of {end - start} bytes, Vec clones have {sizes}")
     if write:
         (HERE / "bodies.bin").write_bytes(bodies)
-        (HERE / "records.json").write_text(json.dumps(dict(target="node115", target_sha256=lib.SHA, records=records), indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(dict(target="node115", target_sha256=lib.SHA, records=records), indent=1) + "\n", encoding="utf-8")
     assert (HERE / "bodies.bin").read_bytes() == bodies
-    assert json.loads((HERE / "records.json").read_text())["records"] == records
+    assert json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"] == records
 
 
 def check(node):
     bodies = (HERE / "bodies.bin").read_bytes()
-    for rec, (start, end, _, _, callers) in zip(json.loads((HERE / "records.json").read_text())["records"], FUNCS.values(), strict=True):
+    for rec, (start, end, _, _, callers) in zip(json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"], FUNCS.values(), strict=True):
         assert (rec["start"], rec["end"]) == (start, end)
         src, dst, rel = bodies[rec["source_offset"]:][:end - start], node.va(start, end - start), rec["relocations"]
         assert lib.sha(src) == rec["source_body_sha256"] and lib.sha(dst) == rec["target_body_sha256"]
