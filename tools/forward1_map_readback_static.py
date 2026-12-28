@@ -63,6 +63,17 @@ raw scans and every E8 site is re-validated as an instruction
 start inside its containing FDE.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -564,8 +575,8 @@ MEM_STORE = re.compile(
 def analyze(data, binary=TARGET):
     section_list = sections(data)
     summary, fdes, _gaps = fde_extents(data)
-    by_range = {(item['start'], item['end']): item for item in fdes}
-    by_start = {item['start']: item for item in fdes}
+    by_range = strict_dict_comp((((item['start'], item['end'])), (item)) for item in (fdes))
+    by_start = strict_dict_comp(((item['start']), (item)) for item in (fdes))
     ordered_starts = sorted(by_start)
     relas = relative_relocations(data)
     for slot, target in SLOT_BINDINGS.items():
@@ -620,7 +631,7 @@ def analyze(data, binary=TARGET):
     text_body = data[text['offset']:text['offset'] + text['size']]
 
     def census(opcode, targets):
-        hits = {target: [] for target in targets}
+        hits = strict_dict_comp(((target), ([])) for target in (targets))
         cursor = text_body.find(bytes([opcode]))
         while cursor != -1:
             site = text['address'] + cursor
@@ -642,11 +653,8 @@ def analyze(data, binary=TARGET):
             'direct caller census changed')
     require(not any(jump_census.values()),
             'direct jump census changed')
-    addend_census = {
-        hx(target): [hx(offset) for offset, value in sorted(relas.items())
-                     if value == target]
-        for target in census_targets
-    }
+    addend_census = strict_dict_comp(((hx(target)), ([hx(offset) for offset, value in sorted(relas.items())
+                     if value == target])) for target in (census_targets))
     require(not any(addend_census.values()),
             'relocation addend census changed')
 
@@ -773,9 +781,7 @@ def analyze(data, binary=TARGET):
             'relative_relocation_count': len(relas),
             'body_slot_references': body_refs,
             'body_addend_references': addend_refs,
-            'slot_bindings': {hx(slot): hx(target)
-                              for slot, target in
-                              sorted(SLOT_BINDINGS.items())},
+            'slot_bindings': strict_dict_comp(((hx(slot)), (hx(target))) for slot, target in (sorted(SLOT_BINDINGS.items()))),
             'glob_dat_bindings': {},
         },
         'capture': {
@@ -808,14 +814,8 @@ def analyze(data, binary=TARGET):
             },
         },
         'boundaries': {
-            'direct_e8_call_sites': {
-                hx(target): [hx(site) for site in call_census[target]]
-                for target in census_targets
-            },
-            'direct_e9_references': {
-                hx(target): [hx(site) for site in jump_census[target]]
-                for target in census_targets
-            },
+            'direct_e8_call_sites': strict_dict_comp(((hx(target)), ([hx(site) for site in call_census[target]])) for target in (census_targets)),
+            'direct_e9_references': strict_dict_comp(((hx(target)), ([hx(site) for site in jump_census[target]])) for target in (census_targets)),
             'relative_addend_references': addend_census,
             're006_contains_sites': {
                 name: [hx(va) for va in sites]
@@ -825,10 +825,7 @@ def analyze(data, binary=TARGET):
             'probe_signature_census': {
                 'hash_constant_raw_hits': len(const_sites),
                 'fdes_with_constant': len(const_fdes),
-                'signature_fdes': {
-                    hx(start): signature[start]
-                    for start in SIGNATURE_FDES
-                },
+                'signature_fdes': strict_dict_comp(((hx(start)), (signature[start])) for start in (SIGNATURE_FDES)),
                 'rejected_near_misses': {
                     '0x4ef3170': ('insert for a different map: '
                                   '32-byte entries, key at +0x18'),
