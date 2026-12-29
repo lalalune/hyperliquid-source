@@ -1569,7 +1569,7 @@ def imm_mutation(ins):
         return None
     val = ops[0][1] & U64
     raw = bytearray(ins.raw)
-    size = next((n for n in (1, 2, 4, 8) if int.from_bytes(raw[-n:], 'little') == val), None)
+    size = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((n for n in (1, 2, 4, 8) if int.from_bytes(raw[-n:], 'little') == val)), object())
     if size is None:
         return None
     # bit 1 of the 4000 cap compare would keep the cmov below it equivalent, so flip bit 4 there
