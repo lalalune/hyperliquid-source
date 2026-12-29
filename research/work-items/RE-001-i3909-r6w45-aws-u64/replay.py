@@ -92,7 +92,7 @@ def main():
     report['tools'].update(python=platform.python_version(),capstone=capstone.__version__,pyelftools=elftools.__version__)
     report['source_hashes']={str(f.relative_to(ROOT)):V.sha(f.read_bytes()) for f in [P/'harness/Cargo.toml',P/'harness/Cargo.lock',P/'harness/probe.rs',ROOT/'src/global-constants/src/aws_name.rs']}
     report['build_environment']={'CARGO_BUILD_JOBS':'2','CARGO_NET_OFFLINE':'true','RUSTFLAGS':V.EMIT_RELOCS,'profile':{'opt-level':3,'lto':'thin','overflow-checks':True}}
-    (out/'measurements.json').write_text(json.dumps(report,indent=2)+'\n')
+    (out/'measurements.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
     (out/'probe.bin').write_bytes(ours)
     print(json.dumps(report,indent=2))
 if __name__=='__main__': main()
