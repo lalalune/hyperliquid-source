@@ -28,6 +28,20 @@ import struct
 import sys
 import types
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
@@ -215,7 +229,7 @@ class Machine(cpu.Machine):
         two, data = key[1], self.image.data
         operand = self.operand(insn)
         reg = ((data[insn.modrm] >> 3) & 7) | rexr
-        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
+        count = _strict_prev(data, insn.off + insn.size, 1) if two in (0xa4, 0xac) else self.get(RCX, 8)
         value, fill = self.read(operand, bits), self.get(reg, bits)
         if value is None or fill is None or count is None:
             fail(f"double shift of an unknown value at {here:#x}")
@@ -282,7 +296,7 @@ class Machine(cpu.Machine):
         elif two == 0x76:                                                  # pcmpeqd
             self.xmm[reg] = b"".join(b"\xff" * 4 if dst[i:i + 4] == src[i:i + 4] else bytes(4) for i in range(0, 16, 4))
         elif two == 0x70:
-            imm = data[insn.off + insn.size - 1]
+            imm = _strict_prev(data, insn.off + insn.size, 1)
             if insn.rep == 0xf2:                                           # pshuflw
                 words = [src[2 * ((imm >> (2 * i)) & 3):2 * ((imm >> (2 * i)) & 3) + 2] for i in range(4)]
                 self.xmm[reg] = b"".join(words) + src[8:]
@@ -522,12 +536,12 @@ def build_tree(rng, pairs, height):
         cap.append(12 * cap[-1] + LEAF_CAP)
         low.append(1 + 2 * low[-1])
     k = 1 + rng.below(3)
-    while k > 1 and k + (k + 1) * low[height - 1] > len(pairs):
+    while k > 1 and k + (k + 1) * _strict_prev(low, height, 1) > len(pairs):
         k -= 1
-    sizes = [low[height - 1]] * (k + 1)
+    sizes = [_strict_prev(low, height, 1)] * (k + 1)
     for _ in range(len(pairs) - k - sum(sizes)):
         j = rng.below(k + 1)
-        if sizes[j] < cap[height - 1]:
+        if sizes[j] < _strict_prev(cap, height, 1):
             sizes[j] += 1
     seps, kids, at = [], [], 0
     for j, size in enumerate(sizes):
@@ -1118,7 +1132,7 @@ def mutation_sites(image, body):
         elif isinstance(key, tuple) and key[0] == 0x0f and len(key) == 2 and 0x80 <= key[1] <= 0x8f:
             out.append((insn.va + 1, "jcc-flip", data[insn.off + 1] ^ 1))
         elif key in (0x83, 0xc1, 0x6b, 0x80) and data[insn.modrm] & 7 != 4 and key != 0xc1:
-            out.append((insn.va + insn.size - 1, "imm8+1", (data[insn.off + insn.size - 1] + 1) & 0xff))
+            out.append((insn.va + insn.size - 1, "imm8+1", (_strict_prev(data, insn.off + insn.size, 1) + 1) & 0xff))
     return out
 
 
