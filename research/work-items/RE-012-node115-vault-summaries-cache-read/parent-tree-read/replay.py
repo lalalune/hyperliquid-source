@@ -108,7 +108,7 @@ if __name__ == '__main__':
     for a, size in [(e.COLLECT, 792), (e.NEXT, 542), (e.READ_SUBTREE_CLONE, 968)]:
         check(img.exact_fde(a), (a, a+size))
         print(hex(a), size)
-    rows = Path(sys.argv[1]).read_text().splitlines()
+    rows = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
     print("rust trace", sha256(Path(sys.argv[1]).read_bytes()).hexdigest())
     r = TreeReader(img)
     for i, shape in enumerate(SHAPES):
