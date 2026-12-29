@@ -380,6 +380,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.zf = self.sf = self.cf = self.pf = False
+        self.af = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -477,6 +478,10 @@ class Machine:
             self.regs[r] = (self.regs[r] & ~mask & M64) | (value & mask)
 
     def flags_logic(self, res, size):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result). Poison it instead of
+        # keeping the previous instruction's value (or no value).
+        self.af = None
         res &= (1 << size) - 1
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0
@@ -503,6 +508,8 @@ class Machine:
         return res
 
     def flags_add(self, a, b, size):
+        # add defines AF as the bit-3 carry.
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -513,6 +520,10 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        # adc defines AF as the bit-3 carry including carry-in;
+        # an unknown carry-in leaves AF unknown too, so poison it
+        # before evaluating instead of leaving it stale.
+        self.af = None if self.cf is None else (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -523,6 +534,9 @@ class Machine:
         return res
 
     def flags_sbb(self, a, b, size):
+        # sbb defines AF as the bit-3 borrow including carry-in;
+        # an unknown carry-in leaves AF unknown too.
+        self.af = None if self.cf is None else (a & 0xF) < (b & 0xF) + (1 if self.cf else 0)
         cin = 1 if self.cf else 0
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
@@ -533,6 +547,8 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        # sub/cmp define AF as the bit-3 borrow.
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
@@ -641,6 +657,7 @@ class Machine:
                 else:
                     res = ((a >> turn) | (a << (w - turn))) & mask if turn else a
                 if count:
+                    self.af = None  # AF is undefined after rol (Intel SDM)
                     self.cf = bool(res & 1) if kind == 0 else bool(res >> (w - 1))
                     self.of = (bool(res >> (w - 1)) != self.cf if kind == 0
                                else bool(res >> (w - 1)) != bool(res >> (w - 2))) if count == 1 else None
@@ -654,6 +671,7 @@ class Machine:
                     val = ((val >> turn) | (val << (w + 1 - turn))) & full
                 res = val & mask
                 if count:
+                    self.af = None  # AF is undefined after rcl/rcr (Intel SDM)
                     self.cf = bool(val >> w)
                     self.of = (bool(res >> (w - 1)) != self.cf if kind == 2
                                else bool(res >> (w - 1)) != bool(res >> (w - 2))) if count == 1 else None
@@ -698,6 +716,7 @@ class Machine:
                     self.set_reg(0, w, prod, f)
                     self.set_reg(2, w, prod >> w, f)
                 self.cf = self.of = prod != sx(prod & mask, w) if kind == 5 else prod >> w != 0
+                self.af = None  # AF is undefined after mul/imul (Intel SDM)
             else:  # div / idiv, truncating toward zero, #DE on zero/overflow
                 if a == 0:
                     fail(f"divide by zero at {va:#x}")
@@ -725,7 +744,7 @@ class Machine:
                         fail(f"divide overflow at {va:#x}")
                     self.set_reg(0, w, q, f)
                     self.set_reg(2, w, r, f)
-                self.cf = self.of = None
+                self.cf = self.of = self.af = None
             return nxt
         byte_alu = {0x00: 0, 0x10: 2, 0x18: 3, 0x30: 6}        # add/adc/sbb/xor r/m8, r8
         byte_alu_r = {0x02: 0, 0x12: 2, 0x1A: 3, 0x2A: 5, 0x32: 6, 0x3A: 7}
@@ -839,6 +858,7 @@ class Machine:
             res = prod & ((1 << size) - 1)
             self.set_reg(f["reg"], size, res, f)
             self.cf = self.of = prod != sx(res, size)
+            self.af = None  # AF is undefined after imul (Intel SDM)
             return nxt
         return None
 
@@ -980,6 +1000,7 @@ class Machine:
                 turn = count % size
                 res = ((a << turn) | (a >> (size - turn))) & mask if turn else a
                 if count:
+                    self.af = None  # AF is undefined after rol (Intel SDM)
                     self.cf = bool(res & 1)
                     if count == 1:
                         self.of = self.cf != bool(res >> (size - 1))
@@ -1013,6 +1034,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
+                self.af = None  # AF is undefined after mul (Intel SDM)
             elif kind == 6:  # unsigned div of rdx:rax (or edx:eax) by r/m
                 if a == 0:
                     fail(f"divide by zero at {va:#x}")
@@ -1023,7 +1045,7 @@ class Machine:
                     fail(f"divide overflow at {va:#x}")
                 self.set_reg(0, size, q, f)
                 self.set_reg(2, size, r, f)
-                self.cf = self.of = None
+                self.cf = self.of = self.af = None
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -1106,6 +1128,7 @@ class Machine:
             prod = a * f["imm"]
             self.set_reg(f["reg"], size, prod & mask, f)
             self.of = None  # flags of imul are not modelled; reading them fails
+            self.af = None  # AF is undefined after imul (Intel SDM)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
@@ -1283,7 +1306,7 @@ class Machine:
                 fail("lzcnt is outside the supported subset")
             a = self.get(f["rm"], size, f, va)
             self.zf = a == 0
-            self.cf = self.of = None
+            self.cf = self.of = self.af = None
             if a:
                 self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0feb:  # por
