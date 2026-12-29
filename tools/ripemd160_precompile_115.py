@@ -432,6 +432,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x3F:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmaxud", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1259,6 +1263,15 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "pmaxud":
+            left = self.xmm[row.a[1]]
+            right = self.vector(row.b)
+            result = 0
+            for index in range(4):
+                a_lane = (left >> (32 * index)) & 0xffffffff
+                b_lane = (right >> (32 * index)) & 0xffffffff
+                result |= (max(a_lane, b_lane)) << (32 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
