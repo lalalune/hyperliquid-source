@@ -579,6 +579,19 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if 0x60 <= two <= 0x6B and not (opsize or rep or repne):
+            # Plain 0F 60-6B are the MMX pack/unpack/compare
+            # forms (the 66 forms are SSE2); mm state is not
+            # modeled.
+            reg, rm = modrm(True)
+            return finish({0x60: "punpcklbwmm", 0x61: "punpcklwdmm",
+                           0x62: "punpckldqmm", 0x63: "packsswbmm",
+                           0x64: "pcmpgtbmm", 0x65: "pcmpgtwmm",
+                           0x66: "pcmpgtdmm", 0x67: "packuswbmm",
+                           0x68: "punpckhbwmm", 0x69: "punpckhwdmm",
+                           0x6A: "punpckhdqmm",
+                           0x6B: "packssdwmm"}[two],
+                          ("x", reg), rm, 8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1804,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("punpcklbwmm", "punpcklwdmm", "punpckldqmm", "packsswbmm", "pcmpgtbmm", "pcmpgtwmm", "pcmpgtdmm", "packuswbmm", "punpckhbwmm", "punpckhwdmm", "punpckhdqmm", "packssdwmm"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
