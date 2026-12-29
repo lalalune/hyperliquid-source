@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-002: digest-bound node115 XCR0 probe leaf 0x5cae3e0 and its refresh-helper branch."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -70,7 +78,7 @@ def _pin(body,base,va,hexbytes,what):
     # vacuously and an empty label names nothing. Refuse all of those.
     if type(body) not in (bytes,bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str or not 0<=base<=(1<<64)-1 or not 0<=va<=(1<<64)-1 or not hexbytes.strip() or not what.strip():
         raise ValueError('consumer xcr0 pin requires exact body/base/va/hex')
-    off=va-base;want=bytes.fromhex(hexbytes)
+    off=va-base;want=strict_fromhex(hexbytes)
     if off<0 or off+len(want)>len(body):
         raise ValueError(f'consumer xcr0 {what} changed')
     if body[off:off+len(want)]!=want:
