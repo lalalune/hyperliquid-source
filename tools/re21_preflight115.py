@@ -995,7 +995,7 @@ def type3_list_model(records, limit_enabled, limit):
 
 def json_output(value):
     _require_fields('json')
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def tsv_output(rows, columns):
@@ -1087,7 +1087,7 @@ def main():
     args = ap.parse_args()
     files = generate(TARGET.read_bytes())
     if args.legacy is not None:
-        print(json.dumps(legacy_check(args.legacy.read_bytes()), sort_keys=True))
+        print(json.dumps(legacy_check(args.legacy.read_bytes()), sort_keys=True, allow_nan=False))
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
         (args.out / name).write_bytes(files[name])
