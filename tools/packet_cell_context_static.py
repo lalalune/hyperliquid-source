@@ -941,7 +941,7 @@ def frame_lines(data):
                           text=True).stdout
     wanted = []
     for start, end, _ in OWNERS.values():
-        needle = (f'pc={start:016x}..{end:016x}')
+        needle = (f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(start)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(end)}')
         wanted += [ln for ln in text.splitlines() if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
