@@ -109,6 +109,10 @@ def decode(body, base):
         else:raise EvidenceError('unsupported opcode '+hex(op)+' at '+hex(base+start))
         if modrm:
             m=take(1)[0];mod=m>>6;group=(m>>3)&7;rm=m&7
+            if row['kind']=='lea' and mod==3:
+                # LEA r, r/m with mod=3 is #UD natively; the source
+                # must be a memory operand.
+                raise EvidenceError('lea with a register operand at '+hex(base+start))
             row['reg']=REG[group+(((rex>>2)&1)<<3)]
             if mod==3:
                 row['rm']=REG[rm+((rex&1)<<3)]
