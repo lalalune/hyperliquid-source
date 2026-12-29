@@ -415,9 +415,9 @@ def main():
     record = json.dumps(data, indent=1) + "\n"
     path = HERE / "comparison.json"
     if args.write:
-        path.write_text(record)
+        path.write_text(record, encoding="utf-8")
     else:
-        require(record == path.read_text(), "record drift")
+        require(record == path.read_text(encoding="utf-8"), "record drift")
     print("RE-012 #3921 node #115", q["SHA"])
     for row in rows:
         drops = row["cleanup"]
