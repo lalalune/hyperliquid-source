@@ -36,7 +36,7 @@ SHARD = ROOT / "research/byte-windows/fp-foundation-alt-dec24-seqmap-visitors.js
 
 
 def rows_of(path):
-    return [line.split("\t") for line in (HERE / path).read_text().splitlines()[1:]]
+    return [line.split("\t") for line in (HERE / path).read_text(encoding="utf-8").splitlines()[1:]]
 
 
 # build -> (codegen units, features); start -> (map, reader)
@@ -193,9 +193,9 @@ def main():
     a = ap.parse_args()
     if a.write:
         census, blob = census_from(a.objects)
-        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
+        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n", encoding="utf-8")
         (HERE / "bodies.bin").write_bytes(blob)
-        SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n", encoding="utf-8")
         register()
     census = json.loads((HERE / "census.json").read_bytes())
     check_shard(census)
