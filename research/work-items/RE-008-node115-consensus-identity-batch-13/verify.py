@@ -111,8 +111,8 @@ def main():
                   got=slots(target), callers=caller(target), records=records)
     for name, text in (("records.json", json.dumps(result, indent=2)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(text+"\n")
-        check((HERE / name).read_text() == text+"\n", name)
+            (HERE / name).write_text(text+"\n", encoding="utf-8")
+        check((HERE / name).read_text(encoding="utf-8") == text+"\n", name)
     print("PASS #115 QC signature checks and L1Map equality,", len(code), "bytes, two builds")
 
 
