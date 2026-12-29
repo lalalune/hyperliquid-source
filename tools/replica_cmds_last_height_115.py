@@ -113,8 +113,8 @@ def glob_dat_symbol(data, slot):
         raise ValueError('glob dat symbol requires exact bytes data and int slot')
     """Name of the dynamic symbol a GLOB_DAT slot points at, or None."""
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
+    dynstr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in secs if s['name'] == '.dynstr'])
     for sec in secs:
         if sec['type'] != 4:
             continue
