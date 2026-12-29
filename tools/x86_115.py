@@ -556,6 +556,29 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] in (0x14, 0x16, 0x17, 0x20, 0x22):
+            # SSE4.1 insert/extract: PINSRB (66 0F 3A 20), PEXTRB
+            # (14), PINSRD/PINSRQ (22, REX.W picks the qword form),
+            # PEXTRD/PEXTRQ (16) and EXTRACTPS (17), each with an
+            # imm8 lane index. Insert destinations are the xmm reg
+            # field; extract sources are.
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            if three in (0x20, 0x22):
+                if rm[0] == "x":
+                    rm = ("r", rm[1])
+                return finish("pinsrb" if three == 0x20 else "pinsrq" if wide else "pinsrd",
+                              ("x", reg), rm, 1 if three == 0x20 else 8 if wide else 4,
+                              target=value)
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            return finish({0x14: "pextrb", 0x17: "extractps"}.get(
+                              three, "pextrq" if wide else "pextrd"),
+                          rm, ("x", reg),
+                          1 if three == 0x14 else 8 if three == 0x16 and wide else 4,
+                          target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1791,6 +1814,18 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pinsrb", "pinsrd", "pinsrq"):
+            index = row.target & (1 if op == "pinsrq" else 3)
+            shift = 8 * row.width * index
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~(MASK[row.width] << shift)
+                                  | self.get(row.b, row.width) << shift) & ((1 << 128) - 1)
+        elif op in ("pextrb", "pextrd", "pextrq", "extractps"):
+            index = row.target & (1 if op == "pextrq" else 3)
+            value = (self.xmm[row.b[1]] >> (8 * row.width * index)) & MASK[row.width]
+            # A register destination is r32 (or r64 for PEXTRQ) and
+            # zero-extends; a memory destination stores the lane
+            # width only.
+            self.put(row.a, row.width if row.a[0] == "m" or row.width == 8 else 4, value)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
