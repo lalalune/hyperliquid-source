@@ -163,6 +163,61 @@ import random
 import sys
 import tempfile
 from pathlib import Path
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
@@ -619,7 +674,7 @@ def live_engine_check():
         # line number counts, the final call is False with OK status.
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "opts.txt"
-            p.write_bytes(b"[Version]\nrocksdb_version=8.1.1\n\n"
+            _atomic_write_bytes(p, b"[Version]\nrocksdb_version=8.1.1\n\n"
                           b"[DBOptions]\nmax_open_files=12345\n")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
@@ -638,7 +693,7 @@ def live_engine_check():
         # (EOF, not an error).
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "empty.txt"
-            p.write_bytes(b"")
+            _atomic_write_bytes(p, b"")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr(b"sentinel")
             assert reader.read_line(out) is False
@@ -653,7 +708,7 @@ def live_engine_check():
         # discards it.
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "notrail.txt"
-            p.write_bytes(b"first\nsecond-no-newline")
+            _atomic_write_bytes(p, b"first\nsecond-no-newline")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
             got = []
@@ -672,7 +727,7 @@ def live_engine_check():
         # out (the final chunk is never appended).
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "notrail-long.txt"
-            p.write_bytes(b"x" * 9000 + b"tail-no-newline")
+            _atomic_write_bytes(p, b"x" * 9000 + b"tail-no-newline")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
             assert reader.read_line(out) is False
@@ -684,7 +739,7 @@ def live_engine_check():
         # comes back whole.
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "long.txt"
-            p.write_bytes(b"L" * 20000 + b"\nshort\n")
+            _atomic_write_bytes(p, b"L" * 20000 + b"\nshort\n")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
             assert reader.read_line(out) is True
@@ -700,7 +755,7 @@ def live_engine_check():
         # boundary) -- the newline is found only after the refill.
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "boundary.txt"
-            p.write_bytes(b"B" * 8192 + b"\nend\n")
+            _atomic_write_bytes(p, b"B" * 8192 + b"\nend\n")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
             assert reader.read_line(out) is True
@@ -714,7 +769,7 @@ def live_engine_check():
         # EOF is learned only by a zero-byte refill Read.
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "exact.txt"
-            p.write_bytes(b"E" * 8191 + b"\n")
+            _atomic_write_bytes(p, b"E" * 8191 + b"\n")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
             assert reader.read_line(out) is True
@@ -731,7 +786,7 @@ def live_engine_check():
         # sticky, and the next call leaves out untouched.
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "fail.txt"
-            p.write_bytes(b"A" * 9000 + b"\ntwo\nthree\n")
+            _atomic_write_bytes(p, b"A" * 9000 + b"\ntwo\nthree\n")
             reader = LineFileReader(RealSequentialFile(
                 p, script={"fail_at_read": 1,
                            "fail_status": IOStatus.io_error(
@@ -749,7 +804,7 @@ def live_engine_check():
         # and '\\r' stays in the line (only '\\n' splits).
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "crlf.txt"
-            p.write_bytes(b"\n\r\na\r\nb\n")
+            _atomic_write_bytes(p, b"\n\r\na\r\nb\n")
             reader = LineFileReader(RealSequentialFile(p))
             out = OutStr()
             got = []
