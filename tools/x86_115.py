@@ -579,6 +579,20 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xC7 and not repne and window[pos] >> 6 != 3 \
+                and ((window[pos] >> 3) & 7 == 6
+                     or (not (opsize or rep or repne)
+                         and (window[pos] >> 3) & 7 == 7)):
+            # VMPTRLD (0F C7 /6), VMPTRST (0F C7 /7), VMCLEAR
+            # (66 0F C7 /6) and VMXON (F3 0F C7 /6) take a
+            # 64-bit VMCS/VMXON pointer in memory; VMX state
+            # is not modeled. (mod=3 /6, /7 are RDRAND/RDSEED.)
+            kind = (window[pos] >> 3) & 7
+            _, rm = modrm()
+            return finish("vmclear" if opsize else
+                          "vmxon" if rep else
+                          "vmptrld" if kind == 6 else "vmptrst",
+                          rm, w=8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1805,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vmptrld", "vmptrst", "vmclear", "vmxon"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
