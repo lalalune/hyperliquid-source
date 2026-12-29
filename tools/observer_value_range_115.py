@@ -39,6 +39,20 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-observer-value-range-115'
@@ -203,9 +217,9 @@ def disp32_operands(data, disp):
     out = []
     for m in re.finditer(re.escape(struct.pack('<i', disp)), code):
         i = m.start()
-        if i >= 1 and code[i - 1] >> 6 == 2 and code[i - 1] & 7 != 4:
+        if i >= 1 and _strict_prev(code, i, 1) >> 6 == 2 and _strict_prev(code, i, 1) & 7 != 4:
             out.append(base + i - 1)
-        elif i >= 2 and code[i - 2] >> 6 == 2 and code[i - 2] & 7 == 4 and code[i - 1] & 7 != 4:
+        elif i >= 2 and _strict_prev(code, i, 2) >> 6 == 2 and _strict_prev(code, i, 2) & 7 == 4 and _strict_prev(code, i, 1) & 7 != 4:
             out.append(base + i - 2)
     return out
 
