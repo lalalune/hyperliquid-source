@@ -41,8 +41,11 @@ pub enum FollowingChunk {
 /// the active bootstrap query. Supply the refreshed receive baseline for the
 /// terminal comparison; the nonterminal transition does not use it.
 pub fn after_consumed_chunk(last: u64, target: u64, observed: u64) -> FollowingChunk {
-    let first = last.saturating_add(1);
-    if first <= target {
+    // Compare before adding: when last == target == u64::MAX the
+    // saturating increment stays at u64::MAX, so first <= target held
+    // forever and the terminal chunk repeated instead of completing.
+    if last < target {
+        let first = last + 1;
         return FollowingChunk::More {
             first,
             last: inclusive_end(first, target),
