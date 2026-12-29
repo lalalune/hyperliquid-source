@@ -544,7 +544,11 @@ def decode(read, va):
         if two == 0x1E and rep and window[pos] == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
-        if two == 0x18 and not (opsize or rep or repne):
+        if two == 0x18 and not rep:
+            # The 66 and F2 prefixes are ignored on the 0F 18
+            # prefetch hints (data16/repnz prefetchnta decode as
+            # the plain hint); F3 selects PREFETCHIT and is not
+            # decoded here.
             # PREFETCHNTA/T0/T1/T2 m8: a cache hint only. The address is
             # never dereferenced and a bad one faults nothing, so the
             # interpreter state is untouched; /4-/7 are reserved hints.
