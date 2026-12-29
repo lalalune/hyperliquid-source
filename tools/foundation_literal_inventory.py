@@ -310,17 +310,19 @@ def load_evidence():
     return recorded
 
 
-def _exact_equal(recorded, derived):
+def _exact_equal(recorded, derived, _depth=0):
+    if _depth > 64:
+        return False
     '''Equality under exact spellings: bool/float never alias an int.'''
     if type(recorded) is not type(derived):
         return False
     if type(derived) is dict:
         return (set(recorded) == set(derived)
-                and all(_exact_equal(recorded[key], derived[key])
+                and all(_exact_equal(recorded[key], derived[key], _depth + 1)
                         for key in derived))
     if type(derived) is list:
         return (len(recorded) == len(derived)
-                and all(_exact_equal(item, want)
+                and all(_exact_equal(item, want, _depth + 1)
                         for item, want in zip(recorded, derived)))
     return recorded == derived
 
