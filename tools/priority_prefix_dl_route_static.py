@@ -27,6 +27,14 @@ This checker establishes, against the pinned capture only:
    decoder (offset +0x1066), behind a shared .got gate function, pinned
    here with its argument setup.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import hashlib
@@ -185,7 +193,7 @@ def _pin(body,off,hexbytes,what,who):
     # could match the wrong bytes or record a bad label.
     if type(body) not in (bytes, bytearray) or type(off) is not int or type(hexbytes) is not str or type(what) is not str or type(who) is not str:
         raise ValueError('_pin requires exact body/off/hexbytes/what/who')
-    want=bytes.fromhex(hexbytes)
+    want=strict_fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'{who} {what} changed')
 
@@ -213,7 +221,7 @@ def caller_boundary(data,key,spec,fdes):
     # displacement fields; the ff 15 gate names the shared slot and the E8
     # names this decoder's own alternate.
     lo,hi,hx=SITE2_WINDOW
-    want=bytearray(bytes.fromhex(hx));got=bytearray(body[lo:hi])
+    want=bytearray(strict_fromhex(hx));got=bytearray(body[lo:hi])
     for mlo,mhi in SITE2_MASKS:
         want[mlo-lo:mhi-lo]=b'\0'*(mhi-mlo);got[mlo-lo:mhi-lo]=b'\0'*(mhi-mlo)
     if bytes(want)!=bytes(got):
@@ -331,7 +339,7 @@ def analyze(data):
               'helper_slot_fn':SLOTS['helper_first']}[name]
         if rela.get(slot)!=(8,a):
             raise ValueError(f'dl route {name} slot binding changed')
-    if read(data,PIECE_VA,len(bytes.fromhex(PIECE_HEX)))[1].hex()!=PIECE_HEX:
+    if read(data,PIECE_VA,len(strict_fromhex(PIECE_HEX)))[1].hex()!=PIECE_HEX:
         raise ValueError('dl route message piece changed')
     # Reference census over the six FDE starts.
     targets={}
