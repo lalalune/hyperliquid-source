@@ -36,6 +36,12 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-user-value-d-115'
@@ -261,7 +267,7 @@ def key_names(data, ext):
     guards = {0x1be17b7: read_va(data, 0x1be17b7, 4) == bytes.fromhex('4183ff01'),
               0x1be17c1: read_va(data, 0x1be17c1, 6) == bytes.fromhex('48837c241001'),
               0x1be1866: read_va(data, 0x1be1866, 4) == bytes.fromhex('4883fa01')}
-    if not all(guards.values()):
+    if not _strict_all(guards.values()):
         raise ValueError('value decoder length-1 guard changed')
     return {
         'value_decoder_key_index': {'a': 0, 'c': 1, 'other': 2},
