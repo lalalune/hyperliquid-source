@@ -223,15 +223,15 @@ def main(dirs):
             sum(r.get('callee') == 'fde' for r in records),
             ', '.join('%s %d' % (k, v) for k, v in sorted(collections.Counter(
                 r['section'] for r in records if 'section' in r and 'callee' not in r).items()))))
-        (HERE / (f['key'] + '.placed.hex')).write_text(placed.hex() + '\n')
-        (HERE / (f['key'] + '.rebuilt.hex')).write_text(first['body'].hex() + '\n')
+        (HERE / (f['key'] + '.placed.hex')).write_text(placed.hex() + '\n', encoding="utf-8")
+        (HERE / (f['key'] + '.rebuilt.hex')).write_text(first['body'].hex() + '\n', encoding="utf-8")
         all_records[f['key']] = dict(start=hex(f['start']), size=f['size'], target_body_sha256=f['body'],
                                      rebuilt_symbol=first['name'], rebuilt_sha256=sha(first['body']),
                                      placed_sha256=sha(placed), call_site_rows=trows, fields=records)
         results[f['key']] = dict(stats, size=f['size'], call_sites=len(trows), builds=len(pair),
                                  placed_sha256=sha(placed), rebuilt_sha256=sha(first['body']))
-    (HERE / 'records.json').write_text(json.dumps(dict(target=SHA, functions=all_records), indent=1) + '\n')
-    (HERE / 'results.json').write_text(json.dumps(dict(target=SHA, functions=results), indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(dict(target=SHA, functions=all_records), indent=1) + '\n', encoding="utf-8")
+    (HERE / 'results.json').write_text(json.dumps(dict(target=SHA, functions=results), indent=1) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
