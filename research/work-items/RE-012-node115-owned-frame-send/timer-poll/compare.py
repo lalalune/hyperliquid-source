@@ -13,7 +13,7 @@ for i in [caller[0x5ceaa76],*code.values()]:
 for pc,op in [(0x5cf6597,'ja'),(0x5cf6654,'jae'),(0x5cf665d,'ja'),(0x5cf665f,'lock cmpxchg'),(0x5cf66c2,'bsr'),(0x5cf6779,'ja')]:
     assert code[pc].mnemonic==op
 rows=[list(map(int,l.split('pollrow ')[1].split())) for l in
-      (here/'tests.log').read_text().splitlines() if 'pollrow ' in l]
+      (here/'tests.log').read_text(encoding="utf-8").splitlines() if 'pollrow ' in l]
 assert len(rows)==1152
 def score(c):
     def imm(pc):
@@ -51,7 +51,7 @@ if len(sys.argv)>1:
         reloc=subprocess.check_output(['objdump','-r','-j',section,obj],text=True).splitlines()[3:]
         print(section,len(raw),sha(raw),("\n".join(reloc)).rstrip(),sep='\n')
     assert len(outputs)==2 and outputs[0]==outputs[1]
-    (here/'compiler.hex').write_text(raw.hex()+'\n')
+    (here/'compiler.hex').write_text(raw.hex()+'\n', encoding="utf-8")
     results=[]
     for name,code in [('TimerQueue poll_due',code)]:
         target=b''.join(i.bytes for i in code.values())
@@ -60,4 +60,4 @@ if len(sys.argv)>1:
            elf_sha256=digest,dependency='Tokio',source_sha256=sha(Path('src/node115-owned-frame-send/lib.rs').read_bytes()),
            candidate=section,offset=0,compiler_size=len(raw),compiler_sha256=sha(raw),
            raw_equal=raw==target,status='different extent and ABI, combined semantics only',registration=False))
-    (here/'result.json').write_text(json.dumps(results,indent=2)+'\n')
+    (here/'result.json').write_text(json.dumps(results,indent=2)+'\n', encoding="utf-8")
