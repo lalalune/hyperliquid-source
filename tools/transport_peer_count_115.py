@@ -469,7 +469,7 @@ class Machine:
     def fresh(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.f = dict(c=0, z=0, s=0, o=0, p=0)
+        self.f = dict(c=0, z=0, s=0, o=0, p=0, a=0)
         self.mem = Memory()
         self.mem.map(STACK_TOP - STACK_SIZE, STACK_SIZE)
         self.regs[4] = STACK_TOP - 64
@@ -513,18 +513,34 @@ class Machine:
         m, s = MASK[w], SIGN[w]
         carry = self.f["c"]
         if op in ("add", "adc"):
-            c = carry if op == "adc" else 0
+            c = 0
+            if op == "adc":
+                if carry is None:
+                    self.f["a"] = None  # AF depends on the unknown carry-in
+                    raise Fault("adc with undefined carry flag")
+                c = carry
             r = (a + b + c) & m
             self.f["c"] = int(a + b + c > m)
             self.f["o"] = int(bool(~(a ^ b) & (a ^ r) & s))
+            self.f["a"] = int((a & 0xF) + (b & 0xF) + c > 0xF)  # add/adc define AF
         elif op in ("sub", "cmp", "sbb"):
-            c = carry if op == "sbb" else 0
+            c = 0
+            if op == "sbb":
+                if carry is None:
+                    self.f["a"] = None  # AF depends on the unknown borrow-in
+                    raise Fault("sbb with undefined carry flag")
+                c = carry
             r = (a - b - c) & m
             self.f["c"] = int(a < b + c)
             self.f["o"] = int(bool((a ^ b) & (a ^ r) & s))
+            self.f["a"] = int((a & 0xF) < (b & 0xF) + c)  # sub/sbb/cmp define AF
         else:
             r = {"and": a & b, "or": a | b, "xor": a ^ b, "test": a & b}[op] & m
+            # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+            # cleared, SF/ZF/PF from the result); poison it instead of
+            # keeping the previous instruction's value.
             self.f["c"] = self.f["o"] = 0
+            self.f["a"] = None
         self.f["z"], self.f["s"] = int(r == 0), int(bool(r & s))
         self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
         return r
@@ -618,6 +634,7 @@ class Machine:
             r = full & mask
             sr = r - (1 << bits) if r & SIGN[w] else r
             self.f["c"] = self.f["o"] = int(sr != full)
+            self.f["a"] = None  # AF undefined after imul
             self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
             self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
             self.put(i.a, r, w, i)
@@ -648,6 +665,7 @@ class Machine:
             if not n:  # flags stay; a 32-bit register's upper half clears
                 self.put(i.a, v, w, i)
             if n:
+                self.f["a"] = None  # AF undefined after shifts/rotates
                 if name in ("rol", "ror"):
                     m = n % bits
                     r = ((v << m) | (v >> (bits - m))) & mask if name == "rol" and m else ((v >> m) | (v << (bits - m))) & mask if m else v
@@ -706,10 +724,12 @@ class Machine:
                     self.put(("r", 2), (full >> bits) & mask, w, i)
                     cf = full != (sxv(full & mask, bits) if op == "imul" else full & mask)
                 self.f["c"] = self.f["o"] = int(cf)
+                self.f["a"] = None  # AF undefined after mul/imul
                 low = full & mask
                 self.f["z"], self.f["s"] = int(low == 0), int(bool(low & SIGN[w]))
                 self.f["p"] = 1 - bin(low & 0xFF).count("1") % 2
             else:
+                self.f["a"] = None  # AF undefined after div/idiv
                 if v == 0:
                     raise Fault("division by zero")
                 if w == 1:

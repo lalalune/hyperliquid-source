@@ -104,6 +104,7 @@ class Emu:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = 0
+        self.af = 0
         self.heap = HEAP
         self.frees = []
         self.pads = []
@@ -176,18 +177,34 @@ class Emu:
         m = (1 << (8 * size)) - 1
         sb = 1 << (8 * size - 1)
         if op in (0, 2):
-            c = self.cf if op == 2 else 0
+            c = 0
+            if op == 2:  # adc
+                if self.cf is None:
+                    self.af = None  # AF depends on the unknown carry-in
+                    raise Unsupported('adc with undefined carry flag')
+                c = self.cf
             r = a + b + c
             self.cf = int(r > m)
             self.of = int(bool(~(a ^ b) & (a ^ r) & sb))
+            self.af = int((a & 0xF) + (b & 0xF) + c > 0xF)  # add/adc define AF
         elif op in (5, 7, 3):
-            c = self.cf if op == 3 else 0
+            c = 0
+            if op == 3:  # sbb
+                if self.cf is None:
+                    self.af = None  # AF depends on the unknown borrow-in
+                    raise Unsupported('sbb with undefined carry flag')
+                c = self.cf
             r = a - b - c
             self.cf = int(a < b + c)
             self.of = int(bool((a ^ b) & (a ^ r) & sb))
+            self.af = int((a & 0xF) < (b & 0xF) + c)  # sub/sbb/cmp define AF
         else:
             r = {1: a | b, 4: a & b, 6: a ^ b}[op]
+            # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+            # cleared, SF/ZF/PF from the result; TEST reaches here as
+            # op 4); poison it instead of keeping the previous value.
             self.cf = self.of = 0
+            self.af = None
         self.szp(r, size)
         return r & m
 
@@ -492,6 +509,7 @@ class Emu:
             m = (1 << 8 * w) - 1
             kind = reg & 7
             if cnt:
+                self.af = None  # AF undefined after shl/shr
                 if kind == 4:
                     res = (cur << cnt) & m
                     self.cf = (cur >> (8 * w - cnt)) & 1 if cnt <= 8 * w else 0
@@ -556,12 +574,14 @@ class Emu:
             elif kind == 3:
                 res = (-cur) & m
                 self.cf = int(cur != 0)
+                self.af = int((cur & 0xF) != 0)  # neg defines AF
                 self.szp(res, size)
                 self.of = int(cur == 1 << (8 * size - 1))
             elif kind == 4 and size == 8:
                 prod = R[0] * cur
                 R[0], R[2] = prod & M64, prod >> 64
                 self.cf = self.of = int(R[2] != 0)
+                self.af = None  # AF undefined after mul
                 return
             else:
                 raise Unsupported('f7 kind %d' % kind)
