@@ -663,7 +663,7 @@ def tsv(rows, fields):
 
 
 def json_bytes(obj):
-    return (json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def collect(data):
