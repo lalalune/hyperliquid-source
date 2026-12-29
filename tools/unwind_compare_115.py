@@ -24,6 +24,20 @@ from byte_progress import relaxation_bytes
 from elf_index import sections
 from fde_extents import INDIRECT_PCREL_SDATA4, PCREL_SDATA4, eh_frame_records, parse_cie, sdata4, sleb, uleb
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -139,7 +153,7 @@ def blank_personality(blob, augmentation):
         return blob, None
     require(augmentation == 'zPLR', 'CIE augmentation order')
     at = 9 + len(augmentation) + 1 + 4 + 1  # header, version, string, three alignments/registers, length, encoding
-    require(blob[at - 1] == INDIRECT_PCREL_SDATA4, 'CIE personality encoding')
+    require(_strict_prev(blob, at, 1) == INDIRECT_PCREL_SDATA4, 'CIE personality encoding')
     return blob[:at] + bytes(4) + blob[at + 4:], at
 
 
