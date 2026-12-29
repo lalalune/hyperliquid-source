@@ -466,7 +466,7 @@ def generate(binary,output):
         specs+=[v[0:2] for v in SHIMS.values()]
         specs+=[DESCRIPTOR_FN[0:2],GATE_FN[0:2],HELPER_SLOT_FN[0:2]]
         for a,b in specs:
-            rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows=[l for l in native.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(a)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(b)}' in l]
             if len(rows)!=1:
                 raise ValueError('native dl route FDE disagreement')
             lines.extend(rows)
