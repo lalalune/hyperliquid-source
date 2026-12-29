@@ -220,7 +220,7 @@ def scan_direct(data, text, target):
 
 
 def relocations(data, secs):
-    section = next(s for s in secs if s['name'] == '.rela.dyn')
+    section = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     require(section['size'] % 24 == 0, 'malformed RELA size')
     rows = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
@@ -250,7 +250,7 @@ def inspect_static(data):
     if isinstance(data, mmap.mmap):
         data = data[:]  # The ELF reader requires an immutable snapshot.
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     require((text['address'], text['size'], text['offset'], text['flags']) ==
             (0x1419300, 0x4fd7700, 0x1418300, 6), 'text geometry changed')
     _, frames = eh_frame_records(data, secs)
