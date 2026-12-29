@@ -98,8 +98,8 @@ raw='\n'.join(f'{i.address:08x} {i.bytes.hex():32s} {i.mnemonic} {i.op_str}'.rst
 obs=dict(target_sha256=DIGEST,bodies=records,pinned_facts={hex(a):s for a,s in facts.items()},failure_reachable=[hex(a) for a in sorted(failure)])
 record='--record' in sys.argv
 for name,content in [('observations.json',json.dumps(obs,sort_keys=True,indent=2)+'\n'),('selected-disassembly.txt',raw)]:
-    if record: (HERE/name).write_text(content)
-    else: assert (HERE/name).read_text()==content,name
+    if record: (HERE/name).write_text(content, encoding="utf-8")
+    else: assert (HERE/name).read_text(encoding="utf-8")==content,name
 print('PASS static: 3 complete FDEs,',len(facts),'ABI/arithmetic facts, error CFG excludes publication and free')
 # Independent arbitrary-precision reference for the complete valid-input helper.
 M=(1<<64)-1; LIMIT=(1<<63)-16
@@ -130,7 +130,7 @@ for c in caps:
 version=subprocess.check_output(['rustc','--version'],text=True).strip()
 assert version.startswith('rustc 1.95.0 '),version
 (ROOT/'work').mkdir(exist_ok=True)
-source=(HERE/'helper.rs').read_text()
+source=(HERE/'helper.rs').read_text(encoding="utf-8")
 with tempfile.TemporaryDirectory(dir=ROOT/'work',prefix='alloc-result-') as td:
     td=Path(td); hashes=[]
     for n in range(2):
@@ -146,12 +146,12 @@ with tempfile.TemporaryDirectory(dir=ROOT/'work',prefix='alloc-result-') as td:
     mutations=[('cap < 4','cap < 3'),('cap < 15','cap < 16'),('i64::MAX as u64 - 15','u64::MAX - 15'),('p.buckets + 16','p.buckets + 15'),('"alloc_error"','"overflow"')]
     for old,new in mutations:
         assert old in source
-        path=td/'mutant.rs'; path.write_text(source.replace(old,new))
+        path=td/'mutant.rs'; path.write_text(source.replace(old,new), encoding="utf-8")
         exe=td/'mutant'
         subprocess.run(['rustc','--edition=2024','-O',str(path),'-o',str(exe)],check=True)
         assert subprocess.check_output([str(exe)],input=inputs,text=True)!=expected,(old,new)
 result=dict(cases=len(cases),source_sha256=sha(source.encode()),input_sha256=sha(inputs.encode()),output_sha256=sha(expected.encode()),two_builds_equal=hashes[0]==hashes[1],model_mutations_rejected=len(mutations),storage_max_capacity=7<<53,storage_max_buckets=1<<56,storage_max_layout=105*(1<<56)+16)
 encoded=json.dumps(result,sort_keys=True,indent=2)+'\n'
-if record: (HERE/'results.json').write_text(encoded)
-else: assert (HERE/'results.json').read_text()==encoded
+if record: (HERE/'results.json').write_text(encoded, encoding="utf-8")
+else: assert (HERE/'results.json').read_text(encoding="utf-8")==encoded
 print(encoded,end=''); print(version,'Capstone',cs.__version__)
