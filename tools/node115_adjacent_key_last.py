@@ -17,6 +17,12 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -111,7 +117,7 @@ def decode(code, start):
         if op == 0x0f:
             second = integer(1)
             if second == 0x1f:
-                require(all(p in (0x66, 0x2e) for p in prefixes) and not rex, 'Bad NOP prefix')
+                require(_strict_all(p in (0x66, 0x2e) for p in prefixes) and not rex, 'Bad NOP prefix')
                 _, memory, group = modrm(32, 32)
                 require(group == 0 and memory['kind'] == 'mem', 'Bad NOP ModRM')
                 mnemonic = 'nop'
@@ -177,7 +183,7 @@ def decode(code, start):
 
 def compact_model(records):
     """Independent grouping specification: last complete record of each key run."""
-    require(all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
+    require(_strict_all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
     result = []
     for record in records:
         if result and result[-1][:20] == record[:20]:
@@ -199,7 +205,7 @@ def byte_walk_model(records):
     This is an authored Python algorithm, not a CPU interpreter or target run.
     The returned count is the stored length, not a native return-register claim.
     """
-    require(all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
+    require(_strict_all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
     rows, n = list(records), len(records)
     first = next((i for i in range(n - 1) if rows[i][:20] == rows[i + 1][:20]), None)
     if first is None:
@@ -335,7 +341,7 @@ def _analyze(data):
             edges.append([pc, nxt])
             pending.append(nxt)
     unreachable = [r for r in instructions if r['address'] not in visited]
-    require(all(r['mnemonic'] == 'nop' for r in unreachable), 'Unreachable non-padding instruction')
+    require(_strict_all(r['mnemonic'] == 'nop' for r in unreachable), 'Unreachable non-padding instruction')
     next_start = min(f['start'] for f in fdes if f['start'] > START)
     require(next_start == 0x5b2d650, 'Following FDE moved')
     padding = read_va(data, secs, END, next_start - END)
@@ -695,7 +701,7 @@ def verify_packet(packet=PACKET):
         require(len(fields) == 2, 'Malformed manifest row')
         sha, name = fields
         require(name in allowed and name not in seen, 'Manifest whitelist/duplicate mismatch')
-        require(len(sha) == 64 and all(c in '0123456789abcdef' for c in sha), 'Invalid digest')
+        require(len(sha) == 64 and _strict_all(c in '0123456789abcdef' for c in sha), 'Invalid digest')
         path = packet / name if name in PACKET_FILES else ROOT / name
         require(path.is_file() and not path.is_symlink(), 'Missing file or symlink')
         require(digest(path.read_bytes()) == sha, 'Manifest digest mismatch')
