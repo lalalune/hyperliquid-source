@@ -485,6 +485,14 @@ def recon_serialize(tag, cap, length):
 
     Returns (appended bytes, grow calls as (length, additional), final length, result word).
     """
+    # A Vec<u8> invariant is 0 <= length <= cap and tag indexes
+    # NAMES: length>cap (or negatives) produced grow records for
+    # an impossible vector, and tag=-1/True silently aliased the
+    # last/second name instead of being refused.
+    if type(tag) is not int or not 0 <= tag < len(NAMES):
+        raise ValueError('recon_serialize tag must index NAMES')
+    if type(cap) is not int or type(length) is not int or not 0 <= length <= cap:
+        raise ValueError('recon_serialize requires exact ints with 0 <= length <= cap')
     name = NAMES[tag]
     grows = []
     if cap == length:
