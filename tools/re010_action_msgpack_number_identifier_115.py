@@ -207,7 +207,7 @@ def decode(img, va):
     op = b[p]
     p += 1
     if repne and op != 0x0f:
-        raise Fault(f'f2 prefix on {op:02x} at {va:#x}')
+        raise Fault(f'f2 prefix on {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(op)} at {va:#x}')
     if op < 0x40 and op & 7 < 4:
         reg, rm = modrm()
         ins.op = ALU_NAMES[op >> 3]
@@ -358,9 +358,9 @@ def decode(img, va):
         elif op2 == 0x0b:
             ins.op = 'ud2'
         else:
-            raise Fault(f'unsupported 0f {op2:02x} at {va:#x}')
+            raise Fault(f'unsupported 0f {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(op2)} at {va:#x}')
     else:
-        raise Fault(f'unsupported opcode {op:02x} at {va:#x}')
+        raise Fault(f'unsupported opcode {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(op)} at {va:#x}')
     dst = ins.raw if ins.op in ('movzx', 'movsx') else None
     ins.size = p
     ins.raw = bytes(b[:p])
