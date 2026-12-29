@@ -93,8 +93,8 @@ def main():
     text = "\n".join(lines) + "\n"
     path = HERE / "native.tsv"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(text)
-    assert text == path.read_text()
+        path.write_text(text, encoding="utf-8")
+    assert text == path.read_text(encoding="utf-8")
     print("native.tsv", hashlib.sha256(text.encode()).hexdigest())
 
 
