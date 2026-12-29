@@ -79,7 +79,11 @@ def new_capacity_for_size(size):
         raise ReallocInsertError("size must be an exact integer")
     if size < 0:
         raise ReallocInsertError("negative size")
-    if size == MAX_ELEMENTS:
+    if size >= MAX_ELEMENTS:
+        # Above the maximum the capped doubling returned
+        # MAX_ELEMENTS itself -- a new capacity smaller than
+        # the current size, which no realloc insert can spell;
+        # the native arm throws length_error at the maximum.
         raise LengthError("vector::_M_realloc_insert: size at maximum")
     if size == 0:
         return 1
