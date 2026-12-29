@@ -314,12 +314,28 @@ THROW_SITES = {
 }
 
 
+def _validate_options(db_options, cf_options):
+    # compaction_style is a u8 enum (0..3) and the path counts
+    # are vector sizes: a negative style compared <= 1 and
+    # passed as level/universal, and a negative count never
+    # exceeded one DbPath, so nonsense options attested as
+    # supported. Refuse spellings the fields cannot hold.
+    style = cf_options["compaction_style"]
+    if type(style) is not int or not 0 <= style <= 3:
+        raise ValueError("compaction_style must be an enum in 0..3")
+    for count in (cf_options["cf_paths_count"],
+                  db_options["db_paths_count"]):
+        if type(count) is not int or count < 0:
+            raise ValueError("path counts must be non-negative ints")
+
+
 def _failing_check(db_options, cf_options):
     """The first failing check number (1-2), or 0 when all pass.
     Follows the binary's control flow exactly: the
     compaction_style gate first (style <= 1 passes regardless of
     paths), then the cf_paths size test, then the empty-cf_paths
     db_paths size test."""
+    _validate_options(db_options, cf_options)
     if cf_options["compaction_style"] <= 1:
         return 0
     if cf_options["cf_paths_count"] * 0x28 > 0x28:
@@ -367,6 +383,7 @@ def check_cf_paths_supported(db_options, cf_options, canary_ok=True,
             raise StackCheckFailed("stack canary mismatch")
         return result
 
+    _validate_options(db_options, cf_options)
     # 1. compaction_style (+0xe8, u8) <= 1: level or universal ->
     # OK regardless of paths (0x5d8bb6b cmpb; jbe 0x5d8bb97).
     if cf_options["compaction_style"] <= 1:
