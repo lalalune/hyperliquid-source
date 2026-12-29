@@ -37,7 +37,7 @@ def _qword(name, value):
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
-    return value & MASK64
+    return value & ((1 << 64) - 1)  # frozen mask: a rebound MASK64 must not respell qwords
 
 
 def _begin_nonnull(holder):
@@ -64,7 +64,7 @@ def nested_array_teardown(holder):
     # already read it. Exact ints only, so an int subclass whose
     # __and__ masks to zero cannot spell the null.
     if holder is None or (type(holder) is int
-                          and holder & MASK64 == 0):
+                          and holder & ((1 << 64) - 1) == 0):
         return []
     # Exact dict only, as the element maps already require: a
     # dict subclass can lie through __getitem__ and change its
@@ -89,7 +89,7 @@ def nested_array_teardown(holder):
         # The slot is a qword pointer (0x5d58f38), and `test rbp,rbp;
         # je` at 0x5d58f3b skips every zero spelling, not only None.
         if element is None or (type(element) is int
-                               and element & MASK64 == 0):
+                               and element & ((1 << 64) - 1) == 0):
             continue
         if type(element) is not dict or not {
                 "string_alloc"} <= set(element) <= {
@@ -102,8 +102,8 @@ def nested_array_teardown(holder):
             if "capacity" not in element:
                 raise ValueError("element is missing 'capacity'")
             capacity = _qword("capacity", element["capacity"])
-            ops.append(("free_string", (capacity + 1) & MASK64))
-        ops.append(("free_element", ELEMENT_SIZE))
+            ops.append(("free_string", (capacity + 1) & ((1 << 64) - 1)))
+        ops.append(("free_element", 0x20))  # frozen size, not rebound ELEMENT_SIZE
     # The empty branch at 0x5d58f31 bypasses the reload at 0x5d58f70.
     if walked:
         begin = _begin_nonnull(holder)
@@ -114,5 +114,5 @@ def nested_array_teardown(holder):
             raise ValueError("holder is missing 'buffer_bytes'")
         size = _qword("buffer_bytes", buffer_bytes)
         ops.append(("free_buffer", size))
-    ops.append(("free_inner", INNER_SIZE))
+    ops.append(("free_inner", 0x18))  # frozen size, not rebound INNER_SIZE
     return ops
