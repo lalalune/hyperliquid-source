@@ -15,6 +15,25 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = Path('artifacts/node/115/hl-node')
@@ -86,7 +105,7 @@ class Image:
                 continue
             need(s['size'] % 24 == 0, 'Truncated RELA')
             for p in range(s['offset'], s['offset'] + s['size'], 24):
-                slot, info, addend = struct.unpack_from('<QQq', self.data, p)
+                slot, info, addend = _unpack_from_strict('<QQq', self.data, p)
                 rows.append({'slot': slot, 'type': info & 0xffffffff,
                              'symbol_index': info >> 32, 'addend': addend,
                              'record_offset': p, 'bytes': self.data[p:p + 24].hex()})
@@ -101,7 +120,7 @@ class Image:
              'Symbol index must be exact non-negative int')
         need(index * 24 + 24 <= sym['size'], 'Symbol index outside table')
         pos = sym['offset'] + index * 24
-        name = struct.unpack_from('<I', self.data, pos)[0]
+        name = _unpack_from_strict('<I', self.data, pos)[0]
         need(name < strings['size'], 'Symbol name outside strings')
         lo = strings['offset'] + name
         hi = self.data.find(b'\0', lo, strings['offset'] + strings['size'])
