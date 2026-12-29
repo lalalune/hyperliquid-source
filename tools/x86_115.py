@@ -274,6 +274,38 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 1 and not vex_l and vex_pp == 1 and not vex_w \
+                and opcode in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F):
+            reg, rm = modrm(True)
+            names = {0x58: "vaddpd", 0x59: "vmulpd", 0x5C: "vsubpd",
+                      0x5D: "vminpd", 0x5E: "vdivpd", 0x5F: "vmaxpd"}
+            return finish(names[opcode], ("x", reg), rm, 16, cc=vex_v)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1823,22 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vaddpd", "vmulpd", "vsubpd",
+                    "vminpd", "vdivpd", "vmaxpd"):
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            size = 8
+            lanes = []
+            for shift in range(0, 128, 8 * size):
+                one_bits = left >> shift & MASK[size]
+                two_bits = right >> shift & MASK[size]
+                if op in ("vminpd", "vmaxpd"):
+                    one = to_float(one_bits)
+                    two = to_float(two_bits)
+                    take_first = one < two if op == "vminpd" else one > two
+                    lanes.append(one_bits if take_first else two_bits)
+                else:
+                    lanes.append(sse_arith(op[1:4], one_bits, two_bits))
+            self.xmm[row.a[1]] = sum(lane << (8 * size * i) for i, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
