@@ -130,10 +130,19 @@ def validate_binary_session(state, expected_version):
     if type(candidates) is not list:
         raise RuntimeError('binary_session state carries no provider candidates')
     ghidra = None
+    seen_providers = set()
     for candidate in candidates:
         provider = candidate.get('provider') if type(candidate) is dict else None
         if type(provider) is not dict or type(provider.get('id')) is not str:
             raise RuntimeError('analysis provider candidate is malformed')
+        # Candidates are keyed by provider id: a repeated id is ambiguous,
+        # and last-wins let an 'available' second ghidra entry mask an
+        # 'unavailable' first one (or the reverse) in the --require-ghidra
+        # verdict instead of failing closed.
+        if provider['id'] in seen_providers:
+            raise RuntimeError(
+                f"duplicate analysis provider candidate: {provider['id']}")
+        seen_providers.add(provider['id'])
         if provider['id'] == 'ghidra':
             ghidra = candidate
     if ghidra is None:
