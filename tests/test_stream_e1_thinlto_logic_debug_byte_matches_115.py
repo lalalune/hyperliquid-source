@@ -34,6 +34,8 @@ class StreamE1ThinLtoLogicDebugByteMatches115Test(unittest.TestCase):
         self.assertEqual(records["summary"]["by_component"]["assets"]["bytes"], 2974)
         self.assertEqual(records["summary"]["by_component"]["orderbook"]["windows"], 2)
         self.assertEqual(records["summary"]["by_component"]["orderbook"]["bytes"], 1272)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'logic.rs', 'main.rs', 'records.json', 'verify.py'])
         proc = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET,
