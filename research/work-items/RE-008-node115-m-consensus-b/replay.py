@@ -38,7 +38,7 @@ def dynamic(e):
 sr, tr = dynamic(src), dynamic(dst)
 symbols = {s.name:s for s in src.get_section_by_name(".symtab").iter_symbols()}
 fde = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     a, _, n = line.split()[:3]
     fde[int(a,16)] = int(n)
 
