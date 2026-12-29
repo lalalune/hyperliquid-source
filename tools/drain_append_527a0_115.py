@@ -110,8 +110,14 @@ class Source:
         self.base = base
 
     def count(self):
-        # Base count is the qword at +0x148; the sum wraps at width.
-        return (_qword("base", self.base) + len(self.heap)) & MASK64
+        # Base count is the qword at +0x148 plus the heap tail:
+        # a base near 2**64 wrapped that sum to a small (or
+        # zero) count, so drain stored nothing and left the
+        # heap tail and base untouched behind a guard-only trace.
+        _base = _qword("base", self.base)
+        if _base > MASK64 - len(self.heap):
+            raise ValueError("source count wraps the qword")
+        return _base + len(self.heap)
 
     def element(self, i):
         if i < INLINE_CAPACITY:
