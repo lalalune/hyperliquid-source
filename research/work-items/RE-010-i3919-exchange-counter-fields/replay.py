@@ -205,7 +205,7 @@ def main():
     require(first == second, 'build drift')
     fields, stamp, parent = first
     evidence = sinks.compare(image, stamp, 'BorrowedClock', 0)
-    old = json.loads((BASE/'census.json').read_text())['windows'][0]
+    old = json.loads((BASE/'census.json').read_text(encoding="utf-8"))['windows'][0]
     for prev, new in zip(old['copies'], evidence['copies'], strict=True):
         require(prev['unwind'] == 'padding' and new['unwind'] == 'equal', 'stamp unwind')
         require({**prev, 'unwind': 'equal'} == new, 'stamp operands')
