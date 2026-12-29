@@ -27,6 +27,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
@@ -108,10 +122,10 @@ def census(data, disp):
             # code[i - 1]/code[i - 2] would wrap to the section tail
             # and invent an operand starting before the section.
             continue
-        modrm = code[i - 1]
+        modrm = _strict_prev(code, i, 1)
         if modrm >> 6 != 2 or modrm & 7 == 4:
             continue
-        op = code[i - 2]
+        op = _strict_prev(code, i, 2)
         if op in (0x8b, 0x89, 0x80, 0xc6, 0x88, 0x8a, 0xc7, 0x83, 0x81, 0x39, 0x3b, 0xb6):
             hits.append(base + i - 1)
     return hits
