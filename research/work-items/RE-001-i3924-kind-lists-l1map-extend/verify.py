@@ -520,7 +520,18 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-001-i3924-kind-lists-l1map-extend/harness/Cargo.toml', '$ HLM_TARGET=<scratch> python3 -B research/work-items/RE-001-i3924-kind-lists-l1map-extend/verify.py --rebuild --controls   (clean target dir)', 'rebuilt 2 bodies equal to bodies.bin', '0x2cf9c20 602 bytes 596 raw equal 2 fields 0 lsda', '0x4d52900 602 bytes 596 raw equal 2 fields 0 lsda', 'verified 2 functions 1204 bytes', 'controls rejected: 8 not applicable: 10', 'exit=0', '$ python3 research/work-items/RE-001-i3924-kind-lists-l1map-extend/control.py <scratch>   (negative controls: one source detail changed per variant)', 'packet extend body [602] bytes (node FDE 602)', 'zip-lists-first extend body [598] bytes (node FDE 602)', 'extend-for-each extend body [235, 34] bytes (node FDE 602)', 'value-dead-stub extend body [586] bytes (node FDE 602)', 'exit=0', '$ python3 -B research/work-items/RE-001-i3924-kind-lists-l1map-extend/verify.py   (replay of committed records)', '0x2cf9c20 602 bytes 596 raw equal 2 fields 0 lsda', '0x4d52900 602 bytes 596 raw equal 2 fields 0 lsda', 'verified 2 functions 1204 bytes', 'exit=0']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
