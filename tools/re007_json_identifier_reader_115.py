@@ -412,7 +412,7 @@ def classify_name(text, mode):
     if mode == 'exact':
         return NAMES.index(text) if text in NAMES else None
     if mode == 'prefix':
-        return next((k for k, n in enumerate(NAMES) if text[:len(n)] == n), None)
+        return (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((k for k, n in enumerate(NAMES) if text[:len(n)] == n)), object())
     if mode == 'casefold':
         low = [n.lower() for n in NAMES]
         return low.index(text.lower()) if text.lower() in low else None
@@ -420,9 +420,9 @@ def classify_name(text, mode):
         k = classify_name(text, 'exact')
         return {0: 1, 1: 0}.get(k, k)
     if mode == 'length':
-        return next((k for k, n in enumerate(NAMES) if len(text) == len(n)), None)
+        return (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((k for k, n in enumerate(NAMES) if len(text) == len(n))), object())
     if mode == 'first4':
-        return next((k for k, n in enumerate(NAMES) if len(text) == len(n) and text[:4] == n[:4]), None)
+        return (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((k for k, n in enumerate(NAMES) if len(text) == len(n) and text[:4] == n[:4])), object())
     if mode == 'no_strict':
         return NAMES.index(text) if text in NAMES[:2] else None
     raise Reject('classify mode')
@@ -672,13 +672,13 @@ def damage_sites(rows):
     sites = []
     cmp22 = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == 0x22]
     first_cmp22, quote_cmp = cmp22[0], cmp22[-1]
-    mask = next(r for r in rows if r.op == 'movimm' and r.size == 8)
+    mask = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'movimm' and r.size == 8)), object())
     sites.append(('mask_drops_tab', mask.va + 2 + 1, (mask.imm >> 8 & 0xff) ^ 0x02))
     sites.append(('mask_drops_space', mask.va + 2 + 4, 0x00))
     sites.append(('bound_guard_cmp_0x22', first_cmp22.va + first_cmp22.length - 1, 0x23))
     sites.append(('quote_compare', quote_cmp.va + quote_cmp.length - 1, 0x23))
     for ln in (6, 7, 0xe):
-        r = next(r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ln and r.rm[0] == 'reg')
+        r = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ln and r.rm[0] == 'reg')), object())
         sites.append(('length_%d' % ln, r.va + r.length - 1, ln + 1))
     return sites
 
@@ -816,9 +816,9 @@ def build(data, step=4):
     for va, kind, pool, stubs, rows in plan:
         battery = inputs[kind][::17]
         sites = damage_sites(rows)
-        lit = next(r for r in rows if r.op == 'xor' and r.ext == 'to_reg' and r.rm[0] == 'mem' and r.rm[5])
+        lit = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'xor' and r.ext == 'to_reg' and r.rm[0] == 'mem' and r.rm[5])), object())
         sites.append(('first_name_literal_byte', lit.rm[4], image.read(lit.rm[4], 1)[0] ^ 0x01))
-        code_store = next(r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8)
+        code_store = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8)), object())
         sites.append(('code_store_immediate', code_store.va + code_store.length - 8, (code_store.imm & 0xff) ^ 0x01))
         for label, addr, newbyte in sites:
             bad = PatchedImage(data, {addr: newbyte})
