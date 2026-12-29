@@ -24,15 +24,15 @@ rows = json.loads((base/"records.json").read_bytes())["records"][:3]
 
 
 def build(folder, revised, test):
-    ext = (base/"ext.rs").read_text()
-    src = (base/"hip3_check.rs").read_text()
+    ext = (base/"ext.rs").read_text(encoding="utf-8")
+    src = (base/"hip3_check.rs").read_text(encoding="utf-8")
     if revised:
         ext = ext.replace("[u64; 2]", "std::collections::BTreeSet<usize>").replace("0x4d8", "0x4e0")
         start = src.index("#[inline(never)]\npub fn check_4c8")
         end = src.index("#[repr(u16)]", start)
-        src = src[:start]+fragment.read_text()+"\n"+src[end:]
-    (folder/"ext.rs").write_text(ext)
-    (folder/"hip3_check.rs").write_text(src)
+        src = src[:start]+fragment.read_text(encoding="utf-8")+"\n"+src[end:]
+    (folder/"ext.rs").write_text(ext, encoding="utf-8")
+    (folder/"hip3_check.rs").write_text(src, encoding="utf-8")
 
     def run(*args):
         return subprocess.check_output(args, cwd=folder, text=True)
