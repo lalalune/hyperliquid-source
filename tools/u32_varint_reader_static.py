@@ -23,6 +23,25 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-u32-varint-reader'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -419,14 +438,13 @@ def analyze(data):
         if role in copies:
             entry['dispatch_table'] = copies[role]['dispatch_table']
         owners.append(entry)
-    fast_classes = [{'markers': '0..250', **fast_marker_outcome(0)}]
+    fast_classes = [_strict_merge_pinned({'markers': '0..250'}, fast_marker_outcome(0))]
     for marker in (251, 252, 253, 254, 255):
-        fast_classes.append({'marker': marker, **fast_marker_outcome(marker)})
+        fast_classes.append(_strict_merge_pinned({'marker': marker}, fast_marker_outcome(marker)))
     slow_grid = []
     for marker in (0, 250, 251, 252, 253, 254, 255):
         for total in range(7):
-            slow_grid.append({'marker': marker, 'total_remaining': total,
-                              **slow_outcome(marker, total)})
+            slow_grid.append(_strict_merge_pinned({'marker': marker, 'total_remaining': total}, slow_outcome(marker, total)))
     return {
      'target_sha256': SHA,
      'owners': owners,
