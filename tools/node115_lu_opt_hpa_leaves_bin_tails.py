@@ -348,7 +348,7 @@ def main():
             continue
         slug = doc.get("packet") if isinstance(doc, dict) else None
         if not isinstance(slug, str):
-            slug = json.dumps(slug, sort_keys=True) if slug else None
+            slug = json.dumps(slug, sort_keys=True, allow_nan=False) if slug else None
         if slug is not None and (slug in seen_slugs or
                                  slug == rec["packet"]):
             continue
