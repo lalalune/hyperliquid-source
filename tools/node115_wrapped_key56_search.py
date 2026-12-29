@@ -504,7 +504,7 @@ def render_readme(r):
 # README renderer is defined below; output has no local paths or clock fields.
 def _readme(r):
     m, w, source = r['metrics'], r['window'], r['source_association']
-    instructions = '\n'.join(f"{i['va']:08x}  {i['bytes']:<20}  {asm(i)}" for i in w['instructions'])
+    instructions = '\n'.join(f"{(lambda _v: format(_v, '08x') if type(_v) is int and 0 <= _v < 16**8 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 08x')))(i['va'])}  {i['bytes']:<20}  {asm(i)}" for i in w['instructions'])
     callers = '\n'.join(f"| `0x{c['call']['va']:x}` | `0x{c['owner_fde']['start']:x}..0x{c['owner_fde']['end']:x}` | `{asm(c['result_test'])}` |" for c in r['caller_scan']['sites'])
     return f'''# RE-001: node #115 wrapped-key search with its pivot-equality shortcut
 
