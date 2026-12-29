@@ -117,7 +117,10 @@ FIX_FAST = {}   # filled lazily: unused, kept for readability of `normalise`
 
 
 def normalise(b):
-    if type(b) is not int:
+    if type(b) is not int or not 0 <= b <= 0xFF:
+        # A marker is one byte: 256 normalised to the negative-
+        # fixint family with payload 256 and -1 to fixint -1,
+        # tags/payloads no marker byte can carry.
         raise ValueError('normalise requires exact int b')
     """Marker byte -> (cached tag, payload).  Fix families keep the family tag and their value."""
     if b < 0x80:
