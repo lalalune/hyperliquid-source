@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-001: selected node115 byte-fed first-value rejection; no target execution."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -151,7 +159,7 @@ def analyze(data):
     if not has_path(graph, 0x18be120, 0x18be1a0) or has_path(graph, 0x18be120, 0x18be1a0, 0x18be19d):
         raise ValueError('normal-return path bypasses carrier tag write')
     for va, value in CONTROLS.items():
-        expected = bytes.fromhex(value)
+        expected = strict_fromhex(value)
         if read(data, va, len(expected))[1] != expected:
             raise ValueError(f'rejection instruction changed at {va:#x}')
     for site, target in CALLS.items():
