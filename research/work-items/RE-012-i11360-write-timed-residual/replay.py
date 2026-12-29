@@ -369,9 +369,9 @@ def validate(report, candidate_body, matched_body, image=None):
 
 
 def retained():
-    report = json.loads((HERE / 'records.json').read_text())
-    candidate = bytes.fromhex((HERE / 'candidate.hex').read_text())
-    matched = bytes.fromhex((HERE / 'matched.hex').read_text())
+    report = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
+    candidate = bytes.fromhex((HERE / 'candidate.hex').read_text(encoding="utf-8"))
+    matched = bytes.fromhex((HERE / 'matched.hex').read_text(encoding="utf-8"))
     return report, candidate, matched
 
 
@@ -389,9 +389,9 @@ def main():
         require(all(directories), 'all four build directories are required')
         report, candidate, matched = extract(directories)
         if args.write:
-            (HERE / 'records.json').write_text(json.dumps(report, indent=1) + '\n')
-            (HERE / 'candidate.hex').write_text(candidate.hex() + '\n')
-            (HERE / 'matched.hex').write_text(matched.hex() + '\n')
+            (HERE / 'records.json').write_text(json.dumps(report, indent=1) + '\n', encoding="utf-8")
+            (HERE / 'candidate.hex').write_text(candidate.hex() + '\n', encoding="utf-8")
+            (HERE / 'matched.hex').write_text(matched.hex() + '\n', encoding="utf-8")
         else:
             old_report, old_candidate, old_matched = retained()
             require(report == old_report and candidate == old_candidate and matched == old_matched,
