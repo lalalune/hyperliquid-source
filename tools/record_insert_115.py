@@ -204,6 +204,8 @@ def hash32(data, seed):
         # bytes that are not adjacent in the caller's buffer;
         # only a contiguous 1-D view spells the buffer.
         raise ValueError("data must be a contiguous byte buffer")
+    if type(data) is memoryview:
+        data = data.cast("B")
     h = ((len(data) * HASH32_MULT) & MASK32) ^ (seed & MASK32)
     n = len(data)
     i = 0
