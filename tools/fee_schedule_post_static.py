@@ -247,7 +247,7 @@ def _analyze(data):
             and cert['add_range']['positive_minimum'] == 'continue if 0.0001 jbe x, else fail', 'add range changed')
     gate._analyze(data)
     _, fs, _ = gate.fde_extents(data)
-    fde = next((f for f in fs if (f['start'], f['end']) == CHAIN), None)
+    fde = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((f for f in fs if (f['start'], f['end']) == CHAIN)), object())
     require(fde is not None, 'chain iterator FDE changed')
     raw = code(data, CHAIN[0], CHAIN[1]-CHAIN[0])
     records = {}
