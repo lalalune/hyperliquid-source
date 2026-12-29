@@ -163,8 +163,8 @@ def main():
     record['reader_sha256']={p:sha((ROOT/p).read_bytes()) for p in ('tools/elf_index.py','tools/fde_extents.py')}
     output=json.dumps(record,indent=2)+'\n'
     if '--write' in sys.argv:
-        (HERE/'records.json').write_text(output)
-        (HERE/'raw.txt').write_text('\n'.join(f"{w['pc']} {w['bytes']} {w['text']}" for w in record['witnesses'])+'\n')
-    else:need((HERE/'records.json').read_text()==output,'saved evidence equality')
+        (HERE/'records.json').write_text(output, encoding="utf-8")
+        (HERE/'raw.txt').write_text('\n'.join(f"{w['pc']} {w['bytes']} {w['text']}" for w in record['witnesses'])+'\n', encoding="utf-8")
+    else:need((HERE/'records.json').read_text(encoding="utf-8")==output,'saved evidence equality')
     print(f'PASS: two stack receivers bound to 80-byte owner; {len(record["witnesses"])} instruction witnesses; {controls} corruption/boundary controls rejected; five FDEs authenticated')
 if __name__=='__main__':main()
