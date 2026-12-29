@@ -6,6 +6,45 @@ import nonce_ordering_static as native
 ROOT=Path(__file__).resolve().parents[1]
 CRATE=ROOT/'src/node115-nonce-ring'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ring-rust'
+class Machine(engine.Machine):
+    def reset(self):
+        super().reset()
+        self.af = False
+
+    def logic(self, ops, fn, store=True):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result). Poison it instead of
+        # keeping the previous instruction's value (or no value).
+        self.af = None
+        super().logic(ops, fn, store)
+
+    def i_xor(self, ops):
+        # The xor r,r shortcut in the base bypasses logic().
+        self.af = None
+        super().i_xor(ops)
+
+    def arith(self, ops, carry_in, subtract, store=True):
+        # add/adc/sub/sbb/cmp define AF as the bit-3 carry/borrow,
+        # carry-in included. Poison AF before delegating when the
+        # carry-in is unknown (adc/sbb), since the base evaluator
+        # fails on it and AF must not stay stale.
+        if carry_in and self.cf is None:
+            self.af = None
+            super().arith(ops, carry_in, subtract, store)
+            return
+        try:
+            mask = (1 << (self.size(ops[0]) * 8)) - 1
+            a, b = self.rd(ops[0]), self.rd(ops[1]) & mask
+            c = int(self.cf) if carry_in else 0
+        except Exception:
+            self.af = None
+            raise
+        super().arith(ops, carry_in, subtract, store)
+        if subtract:
+            self.af = (a & 0xF) < (b & 0xF) + c
+        else:
+            self.af = (a & 0xF) + (b & 0xF) + c > 0xF
+
 class NoExternalMemory:
     def in_rodata(self,*args): return False
     def read(self,*args): raise engine.Unmodelled('Only initialized own RAM is permitted')
@@ -40,7 +79,7 @@ def own_machine(path):
             else:raise ValueError('Unsupported operand')
         if ins.mnemonic=='call':raise ValueError('Opaque compiled helper call')
         rows.append((ins.address,ins.mnemonic,tuple(operands),ins.address+ins.size))
-    return engine.Machine(rows,NoExternalMemory(),{}),body,instructions
+    return Machine(rows,NoExternalMemory(),{}),body,instructions
 
 
 def evaluate(machine,values,head,count,offset=0):
