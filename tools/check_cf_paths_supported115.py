@@ -65,6 +65,20 @@ import sys
 from pathlib import Path
 
 
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -421,7 +435,7 @@ def run_case(inputs):
             return {"status": _status_dict(st)}
         if kind == "error":
             n = inputs["check"]
-            _n, _k, code_name = CHECKS[n - 1]
+            _n, _k, code_name = _strict_prev(CHECKS, n, 1)
             msg = MESSAGES["cf_paths" if n == 1 else "db_paths"][0]
             st = status_ctor(CODE[code_name], msg, "")
             return {"status": _status_dict(st),
@@ -580,7 +594,7 @@ def _gen_group(rng, group, n):
                 check = (i // 6) % 2 + 1
                 site = {1: "status-ctor:cf-paths",
                         2: "status-ctor:db-paths"}[check]
-                _n, overrides = _CHECK_FAIL_OVERRIDES[check - 1]
+                _n, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, check, 1)
                 inputs.update(overrides)
                 inputs["fail_at"] = site
             elif mode == 1:
@@ -920,7 +934,7 @@ def live_engine_check():
                      default_db_options(),
                      default_cf_options()).is_ok(), None))
     for n, _k, code_name in CHECKS:
-        _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
+        _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, n, 1)
         db_opts, cf_opts = _opts(overrides)
         st = check_cf_paths_supported(db_opts, cf_opts)
         msg = MESSAGES["cf_paths" if n == 1 else "db_paths"][0]
