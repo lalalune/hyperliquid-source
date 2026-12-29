@@ -3,6 +3,20 @@ from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -143,7 +157,7 @@ def corpus():
  for length in (0,1,7,8,15,16,17,31,32,33,63,64,65,127,128,129):
   samples={b'a'*length,bytes([10])*length,bytes((i*31)&255 for i in range(length))}
   for at in {0,length//2,length-1,7,8,15,16,31,32,63,64}:
-   if 0<=at<length:samples.add(b'a'*at+b'\n'+b'a'*(length-at-1))
+   if 0<=at<length:samples.add(b'a'*at+b'\n'+_strict_repeat(b'a', length-at-1))
   for data in sorted(samples):
    for initial in (0,1,2,128,255):
     for actions in scripts:add(data,initial,actions,'boundary/script matrix')
