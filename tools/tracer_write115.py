@@ -247,6 +247,12 @@ def encode_varint32(value):
     the emitted bytes are identical to this loop.  Returns the
     1..5 encoded bytes.
     """
+    # Exact int only: True encoded as 1, an int subclass masked
+    # through its own __and__ (spelling 5 as 0), and a str value
+    # crashed with a raw TypeError. The u32 mask (wide/negative
+    # values wrap) is preserved. Mirrors the tracer_get115 guard.
+    if type(value) is not int:
+        raise ValueError("encode_varint32 requires exact int value")
     value &= 0xFFFFFFFF
     out = bytearray()
     while value >= 0x80:
