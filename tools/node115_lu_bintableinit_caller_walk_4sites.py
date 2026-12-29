@@ -13,6 +13,20 @@ import re
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk"
 EXPECTED_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 EXPECTED_SIZE = 105896032
@@ -407,7 +421,7 @@ def _elf_sections(data):
     _elf_span(data, strtab[4], strtab[5], "section-name table")
     str_off, str_size = strtab[4], strtab[5]
     if str_size == 0 or data[str_off] != 0 \
-            or data[str_off + str_size - 1] != 0:
+            or _strict_prev(data, str_off + str_size, 1) != 0:
         raise ValueError("section-name table is not NUL framed")
     secs = {}
     for index, (nm, typ, flags, addr, offset, size, _link, _info,
@@ -855,7 +869,7 @@ def main(argv=None):
         if hits != [row["je"]]:
             ok_branch = False
             break
-        prev = strict[by_addr[hits[0]] - 1]
+        prev = _strict_prev(strict, by_addr[hits[0]], 1)
         if prev[1] != "test" or prev[2] != "%rbp,%rbp":
             ok_branch = False
             break
