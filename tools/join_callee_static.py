@@ -198,7 +198,7 @@ def analyze(data):
     extents = {f['start']: (f['start'], f['end']) for f in fdes}
 
     # --- the slot: section, relocation, initialised content ---
-    got = next(s for s in secs if s['name'] == '.got')
+    got = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.got'")))([s for s in secs if s['name'] == '.got'])
     if (got['address'], got['address'] + got['size']) != GOT_RANGE:
         raise AssertionError('.got extent differs from its pin')
     if not (GOT_RANGE[0] <= SLOT < GOT_RANGE[1]):
