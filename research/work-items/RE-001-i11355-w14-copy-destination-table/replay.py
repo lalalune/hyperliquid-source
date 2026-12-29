@@ -160,7 +160,7 @@ def discover():
     result = dict(target_sha256=DIGEST, registry_revision=REV, text_fde_count=len(FDE),
                   registered_window_count=len(rows), registered_full_fde_starts=len(source_by_start),
                   unregistered_decodable_fdes=len(candidates), decode_failures=skipped, pairs=selection)
-    (HERE/'selection.json').write_text(json.dumps(result, indent=2)+'\n')
+    (HERE/'selection.json').write_text(json.dumps(result, indent=2)+'\n', encoding="utf-8")
     print('selected', len(selection), 'copy candidates', flush=True)
 
 
@@ -216,7 +216,7 @@ def source_check(r, cb, sb, decoded):
 
 
 def audit():
-    selection = json.loads((HERE/'selection.json').read_text())
+    selection = json.loads((HERE/'selection.json').read_text(encoding="utf-8"))
     assert selection['registry_revision'] == REV and selection['target_sha256'] == DIGEST
     windows = {r['id']: r for r in registry()}
     records = []
@@ -281,7 +281,7 @@ def main():
     if args.discover:
         discover()
     if not args.record:
-        versions = json.loads((HERE/'tools.json').read_text())
+        versions = json.loads((HERE/'tools.json').read_text(encoding="utf-8"))
         assert capstone.__version__ == versions['capstone'], 'decoder version drift'
         for filename in ('elf_index', 'fde_extents', 'byte_progress'):
             assert sha((ROOT/'tools'/str(filename+'.py')).read_bytes()) == versions[filename+'_sha256'], 'parser/comparator drift'
@@ -295,20 +295,20 @@ def main():
     index_text = '\n'.join(index)+'\n'
     if args.record:
         table = ''.join(json.dumps(row, separators=(',',':'))+'\n' for row in result['pairs']).encode()
-        (HERE/'pairs.jsonl.gz.hex').write_text(gzip.compress(table, mtime=0).hex()+'\n')
-        (HERE/'pairs.tsv').write_text(index_text)
-        (HERE/'measurements.json').write_text(json.dumps(result['summary'], indent=2)+'\n')
+        (HERE/'pairs.jsonl.gz.hex').write_text(gzip.compress(table, mtime=0).hex()+'\n', encoding="utf-8")
+        (HERE/'pairs.tsv').write_text(index_text, encoding="utf-8")
+        (HERE/'measurements.json').write_text(json.dumps(result['summary'], indent=2)+'\n', encoding="utf-8")
         versions = dict(python=platform.python_version(), capstone=capstone.__version__, platform=platform.platform(),
                         objdump=subprocess.check_output(['objdump','--version'], text=True).splitlines()[0],
                         elf_index_sha256=sha((ROOT/'tools/elf_index.py').read_bytes()),
                         fde_extents_sha256=sha((ROOT/'tools/fde_extents.py').read_bytes()),
                         byte_progress_sha256=sha((ROOT/'tools/byte_progress.py').read_bytes()))
-        (HERE/'tools.json').write_text(json.dumps(versions, indent=2)+'\n')
+        (HERE/'tools.json').write_text(json.dumps(versions, indent=2)+'\n', encoding="utf-8")
     else:
-        expected = [json.loads(l) for l in gzip.decompress(bytes.fromhex((HERE/'pairs.jsonl.gz.hex').read_text())).splitlines()]
-        assert (HERE/'pairs.tsv').read_text() == index_text, 'TSV index drift'
+        expected = [json.loads(l) for l in gzip.decompress(bytes.fromhex((HERE/'pairs.jsonl.gz.hex').read_text(encoding="utf-8"))).splitlines()]
+        assert (HERE/'pairs.tsv').read_text(encoding="utf-8") == index_text, 'TSV index drift'
         assert result['pairs'] == expected, 'pair table drift'
-        assert result['summary'] == json.loads((HERE/'measurements.json').read_text()), 'summary drift'
+        assert result['summary'] == json.loads((HERE/'measurements.json').read_text(encoding="utf-8")), 'summary drift'
     print(json.dumps(result['summary'], indent=2))
 
 if __name__ == '__main__':
