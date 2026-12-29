@@ -8,7 +8,7 @@ from pathlib import Path
 root = Path("research/work-items/RE-001-node115-integration-20261217/info-query-links")
 with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
     v = runpy.run_path(str(root / "verify.py"))
-assert out.getvalue() == (root / "routes.tsv").read_text()
+assert out.getvalue() == (root / "routes.tsv").read_text(encoding="utf-8")
 print(err.getvalue().splitlines()[-3:])
 print(v["digest"])
 for row in out.getvalue().splitlines():
