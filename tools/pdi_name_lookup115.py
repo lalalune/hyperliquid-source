@@ -23,6 +23,62 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -1003,8 +1059,7 @@ def fmt_outcome(outcome):
 def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
          controls, sample, sites, secs, data):
     outdir.mkdir(parents=True, exist_ok=True)
-    (outdir / 'function-rows.tsv').write_text(
-        'function_start\tfunction_end\tsize\tbody_sha256\tlsda\trole\n'
+    _atomic_write_text(outdir / 'function-rows.tsv', 'function_start\tfunction_end\tsize\tbody_sha256\tlsda\trole\n'
         f'{BODY_START:#x}\t{BODY_END:#x}\t{BODY_END - BODY_START}\t'
         f'{BODY_SHA256}\tnone\tPDI asset-name lookup behind slot '
         f'{LOOKUP_SLOT:#x}: linear scan of the front record name table, '
@@ -1023,11 +1078,10 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                             f'caller inside FDE {owner:#x}' if owner else
                             f'{site:#x}\tslot {LOOKUP_SLOT:#x}\t'
                             f'{BODY_START:#x}\tcaller outside every FDE')
-    (outdir / 'call-sites.tsv').write_text('\n'.join(call_lines) + '\n')
+    _atomic_write_text(outdir / 'call-sites.tsv', '\n'.join(call_lines) + '\n')
     loc_bytes = data[va_to_offset(secs, LOCATION_STR_VA):
                      va_to_offset(secs, LOCATION_STR_VA) + len(LOCATION_STR)]
-    (outdir / 'constants.tsv').write_text(
-        'constant\tvalue\tnote\n'
+    _atomic_write_text(outdir / 'constants.tsv', 'constant\tvalue\tnote\n'
         f'ok_tag\t{OK_TAG:#x}\tstored by the hit path\n'
         f'err_tag\t{ERR_TAG:#x}\tstored by the miss path\n'
         f'multiplier\t{MULTIPLIER}\tpage to global index scale (0x2710)\n'
@@ -1043,9 +1097,8 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                    f'page={fx.page}')
         outcome_lines.append(f'{name}\t{summary}\t{fmt_outcome(got)}\t'
                              f'{"match" if got == want else "MISMATCH"}')
-    (outdir / 'outcomes.tsv').write_text('\n'.join(outcome_lines) + '\n')
-    (outdir / 'sweep-outcomes.tsv').write_text(
-        'seed\tcases\tmismatches\n20261109\t'
+    _atomic_write_text(outdir / 'outcomes.tsv', '\n'.join(outcome_lines) + '\n')
+    _atomic_write_text(outdir / 'sweep-outcomes.tsv', 'seed\tcases\tmismatches\n20261109\t'
         f'{sweep_count}\t{sweep_mismatches}\n')
     control_lines = ['control\tresult\tnote']
     for name, result, note in controls:
@@ -1055,7 +1108,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
         f'{sample["survived"]} survived, {sample["undecodable"]} undecodable '
         f'of {sample["sampled"]}\tsingle-bit flips over the whole extent, '
         'fixed seed 20261109')
-    (outdir / 'controls.tsv').write_text('\n'.join(control_lines) + '\n')
+    _atomic_write_text(outdir / 'controls.tsv', '\n'.join(control_lines) + '\n')
     measure = {
         'target': 'artifacts/node/115/hl-node',
         'target_sha256': TARGET_SHA256,
@@ -1078,8 +1131,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                        'an owned copy of the suffix under tag 0x68; the two '
                        'overflow guards share l1/src/asset/pdi.rs:32:14'),
     }
-    (outdir / 'measure.json').write_text(
-        json.dumps(measure, indent=2, sort_keys=True) + '\n')
+    _atomic_write_text(outdir / 'measure.json', json.dumps(measure, indent=2, sort_keys=True) + '\n')
     evidence = {
         'target_sha256': TARGET_SHA256,
         'tool': 'tools/pdi_name_lookup115.py',
@@ -1130,8 +1182,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
             'registration caller question',
         ],
     }
-    (outdir / 'evidence.json').write_text(
-        json.dumps(evidence, indent=2, sort_keys=True) + '\n')
+    _atomic_write_text(outdir / 'evidence.json', json.dumps(evidence, indent=2, sort_keys=True) + '\n')
 
 
 # ---------------------------------------------------------------------------
