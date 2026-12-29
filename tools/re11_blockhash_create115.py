@@ -1215,7 +1215,7 @@ def bh_model(c, mut=frozenset()):
         key = bh_key_bytes(num)
         if "ignore_padding" in mut:
             pool = list(c["entries"].items()) + [(k, bytes(32)) for _, _, k in c["decoys"]]
-            hit = next((v for k, v in pool if k[:8] == key[:8]), None)
+            hit = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((v for k, v in pool if k[:8] == key[:8])), object())
         else:
             hit = None if "never_hit" in mut else c["entries"].get(key)
         if hit is not None:
@@ -1315,17 +1315,17 @@ def bh_run_case(m, c):
     m.reset()
     events = bh_setup(m, c)
     keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (BH_HOST_AT, m.image.word(BH_SEED_GOT))}
-    before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT))
-    stk_before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_STK_AT))
-    cache_before = bytes(next(buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT))
+    before = bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT)), object()))
+    stk_before = bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == BH_STK_AT)), object()))
+    cache_before = bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT)), object()))
     for k, v in zip((3, 12, 13, 14, 15, 5), BH_SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6] = BH_INTERP_AT, BH_HOST_AT
     got = {"events": events}
-    it = next(buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT)
-    stk = next(buf for lo, hi, buf in m.regions if lo == BH_STK_AT)
-    cache = next(buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT)
-    table = next(buf for lo, hi, buf in m.regions if lo == BH_TABLE_AT)
+    it = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == BH_INTERP_AT)), object())
+    stk = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == BH_STK_AT)), object())
+    cache = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == BH_CACHE_AT)), object())
+    table = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == BH_TABLE_AT)), object())
     try:
         m.run(c["entry"], limit=20000)
     except Boundary as b:
