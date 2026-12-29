@@ -52,7 +52,7 @@ def callees(t, objs, index, obj, fn, start):
 
 def main(objdir, save):
     t = C.Target()
-    plan = json.loads((HERE / 'plan.json').read_text())
+    plan = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
     want = {int(a, 16): (c, d) for a, c, d in plan['addresses']}
     for size in t.bylen:
         t.bylen[size] = [a for a in t.bylen[size] if a in want]
@@ -117,7 +117,7 @@ def main(objdir, save):
         (HERE / 'census.json').write_text(json.dumps(
             {'target_sha256': C.SHA, 'crate': plan['crate'], 'windows_total': len(windows), 'bytes_total': total,
              'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(where),
-             'windows': windows}, separators=(',', ':')) + '\n')
+             'windows': windows}, separators=(',', ':')) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
