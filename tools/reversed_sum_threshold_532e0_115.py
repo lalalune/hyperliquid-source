@@ -136,6 +136,15 @@ def sum_second_fields(elements):
     raw 2**64 + 0x8000 contributes 0x8000 and a raw -1
     contributes 2**64 - 1.
     """
+    # Each range slot is a distinct 16-byte element: the same
+    # element tuple filed twice is one element, yet its second
+    # field was summed twice (and len() counted it twice in
+    # evaluate_range). Refuse a duplicated element.
+    seen = set()
+    for element in _elements(elements, "elements"):
+        if id(element) in seen:
+            raise ValueError("element appears more than once")
+        seen.add(id(element))
     total = 0
     for element in _elements(elements, "elements"):
         total = (total + _second_field(element)) & MASK64
