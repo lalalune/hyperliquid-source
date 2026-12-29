@@ -75,19 +75,19 @@ def deps(w):
         if name == "indexmap":
             src = shutil.copytree(src, w / name)
             core = src / "map/core.rs"
-            code = core.read_text()
+            code = core.read_text(encoding="utf-8")
             for key in ("get_index_of<", "swap_remove_full<", "pop("):
                 needle = "pub(crate) fn " + key
                 assert code.count(needle) == 1
                 code = code.replace(needle, "#[inline(never)] " + needle)
-            core.write_text(code)
+            core.write_text(code, encoding="utf-8")
             extra = ["--cfg", 'feature="std"', "-L", f"dependency={w}",
                      "--extern", f"hashbrown={w}/libhashbrown.rlib",
                      "--extern", f"equivalent={w}/libequivalent.rlib"]
         build(w, src / "lib.rs", name, "--edition=2021", "--crate-type=rlib",
               "-Ccodegen-units=1", *extra)
-    peer = (P / "peer.rs").read_text()
-    (w / "peer.rs").write_text(peer.replace("../../../src/node115-base/src/l1_map.rs", "l1_map.rs"))
+    peer = (P / "peer.rs").read_text(encoding="utf-8")
+    (w / "peer.rs").write_text(peer.replace("../../../src/node115-base/src/l1_map.rs", "l1_map.rs"), encoding="utf-8")
     shutil.copyfile(MAP, w / "l1_map.rs")
     shutil.copyfile(P / "display.rs", w / "display.rs")
 
@@ -121,12 +121,12 @@ def extract(f):
 
 def trial(w, changed, threshold):
     print("explicit spot match", changed, "threshold", threshold)
-    code = (P / "lib.rs").read_text()
+    code = (P / "lib.rs").read_text(encoding="utf-8")
     if changed:
         needle = "if self.users.entry(*user).or_default().active.remove(&i)"
         assert code.count(needle) == 1
-        code = code.replace(needle, (HERE / "owner.rs").read_text().strip())
-    (w / "lib.rs").write_text(code)
+        code = code.replace(needle, (HERE / "owner.rs").read_text(encoding="utf-8").strip())
+    (w / "lib.rs").write_text(code, encoding="utf-8")
     build(w, w / "lib.rs", "book_unlink", "--edition=2024", "--crate-type=lib",
           "-Ccodegen-units=8", "-Cllvm-args=-inline-cold-callsite-threshold=900",
           "-Cllvm-args=-import-instr-limit=1500", f"-Cllvm-args=-inline-threshold={threshold}",
