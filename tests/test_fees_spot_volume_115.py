@@ -29,6 +29,9 @@ class SpotVolume(unittest.TestCase):
 
     def test_manifests(self):
         for packet in (BUILT, FILLED):
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-i3913-fees-spot-volume/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'compiled.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/l1/src/ledger.rs', 'harness/l1/src/main.rs', 'harness/l1/src/outcomes.rs', 'harness/l1/src/qtys/impl_ntl.rs', 'harness/l1/src/qtys/impl_wei.rs', 'harness/l1/src/qtys/mod.rs', 'harness/l1/src/spot.rs', 'harness/l1/src/spot_meta.rs', 'harness/outside/Cargo.toml', 'harness/outside/src/lib.rs', 'offline.log', 'plan.json', 'records.json'])
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-i3913-fees-spot-volume-relocations-final/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'packet.json', 'placed.bin', 'previous.json', 'rebuild.py', 'windows.json', 'witnesses.json'])
             for line in (packet / "MANIFEST.sha256").read_text().splitlines():
                 digest, name = line.split("  ")
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
