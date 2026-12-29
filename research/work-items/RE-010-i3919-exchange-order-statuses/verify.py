@@ -34,7 +34,7 @@ RECORDS = dict(
     cancel_status_rmp=dict(start=0x518A440, size=484, symbol="ostat..CancelStatus$GT$9serialize",
                            callers=[0x52A7E5B, 0x52B2AF8, 0x52B2B29, 0x52B2C2D, 0x52B2C5B]),
 )
-TABLE = json.loads((HERE / "operands.json").read_text())
+TABLE = json.loads((HERE / "operands.json").read_text(encoding="utf-8"))
 
 
 def norm(symbol):
@@ -250,8 +250,8 @@ def main():
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": records}
     for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", code.hex())):
         if args.save:
-            (HERE / name).write_text(data + "\n")
-        require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
+            (HERE / name).write_text(data + "\n", encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == data + "\n", "archive differs: " + name)
 
 
 if __name__ == "__main__":
