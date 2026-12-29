@@ -156,7 +156,7 @@ def main():
     for name in sys.argv[2:]:
         objects = pickle.loads(lzma.decompress((work / 'objs' / f'{name}.pkl.xz').read_bytes()))
         rows = compare([b for _, b in objects], library, callers, wanted)
-        (work / 'alt' / f'{name}.json').write_text(json.dumps(rows))
+        (work / 'alt' / f'{name}.json').write_text(json.dumps(rows), encoding="utf-8")
         print(name, len(objects), 'objects,', len(rows), 'rows', flush=True)
 
 
