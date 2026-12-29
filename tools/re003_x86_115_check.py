@@ -81,9 +81,9 @@ def prefix_key(window):
     if type(window) is not bytes:
         raise ValueError('prefix_key requires exact bytes window')
     pos = 0
-    while window[pos] in (0x66, 0xF3, 0xF2, 0xF0, 0x2E):
+    while pos < len(window) and window[pos] in (0x66, 0xF3, 0xF2, 0xF0, 0x2E):
         pos += 1
-    if 0x40 <= window[pos] <= 0x4F:
+    if pos < len(window) and 0x40 <= window[pos] <= 0x4F:
         pos += 1
     return window[pos:pos + 3].hex()
 
