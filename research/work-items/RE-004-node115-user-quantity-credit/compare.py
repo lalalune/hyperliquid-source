@@ -287,9 +287,9 @@ def run():
     report = json.dumps(info, sort_keys=True, indent=2) + '\n'
     path = HERE / 'comparison.json'
     if sys.argv[1:] == ['--save']:
-        path.write_text(report)
+        path.write_text(report, encoding="utf-8")
     else:
-        assert not sys.argv[1:] and path.read_text() == report
+        assert not sys.argv[1:] and path.read_text(encoding="utf-8") == report
     print('RE-004 #115', DIGEST, '0x3bfac10')
     print('two fresh compiler bodies and relocations agree')
     print(json.dumps(info['metrics'], sort_keys=True))
