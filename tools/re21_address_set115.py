@@ -313,7 +313,7 @@ def collect_functions(image):
         raise ValueError("selected FDE missing or duplicated")
     records = []
     for start, role, expected in FUNCTIONS:
-        row = next(x for x in chosen if x["start"] == start)
+        row = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((x for x in chosen if x["start"] == start)), object())
         if by_index.get(start) != row["fde"] or row["cie"] not in cies or row["end"] <= start:
             raise ValueError("selected FDE/index mismatch")
         size = row["end"] - start
@@ -526,7 +526,7 @@ def collect_bridge(image, reloc_rows):
                        "size": length, "source_bytes": part.hex()})
     if bytes(assembled) != record or len(covered) != len(record):
         raise ValueError("bridge copies do not reconstruct the source record")
-    callback = next(row[3] for row in reloc_rows if row[0] == record_va + callback_offset)
+    callback = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((row[3] for row in reloc_rows if row[0] == record_va + callback_offset)), object())
     call, call_target = branch(image, 0x5C1894B, "e8")
     _, reserve_slot = rip(image, 0x5C18B87, "ff15")
     _, growth_target = branch(image, 0x5C18533, "0f86")
@@ -698,8 +698,8 @@ def generate(data, out):
                        image.read(start, end - start).hex()))
 
     # The secret pointer is a relocation to mutable NOBITS, not seed bytes.
-    secret_slot = next(row[0] for row in relocs if row[0] == 0x64DFA78)
-    secret_va = next(row[3] for row in relocs if row[0] == secret_slot)
+    secret_slot = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((row[0] for row in relocs if row[0] == 0x64DFA78)), object())
+    secret_va = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((row[3] for row in relocs if row[0] == secret_slot)), object())
     secret_section, _ = image.locate(secret_va, 8, file_backed=False)
     if secret_section["type"] != 8:
         raise ValueError("expected secret state to be NOBITS")
