@@ -65,6 +65,12 @@ import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_RIP
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -492,7 +498,7 @@ def analyze(data):
                 data, exec_secs, base, md) if h['form'] == 'ripmem']
         all_targets.add(base)
         assert base_refs, 'no reference to base %#x' % base
-        assert all(h['mnemonic'] == 'lea' for h in base_refs), \
+        assert _strict_all(h['mnemonic'] == 'lea' for h in base_refs), \
             'non-lea reference to base %#x' % base
 
         # Method run: consecutive relocation entries from the slot
