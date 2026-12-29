@@ -224,8 +224,8 @@ def main():
     encoded = json.dumps(result, indent=2, sort_keys=True) + '\n'
     dest = HERE / 'measurements.json'
     if args.write:
-        dest.write_text(encoded)
-    require(dest.read_text() == encoded, 'committed measurements drift')
+        dest.write_text(encoded, encoding="utf-8")
+    require(dest.read_text(encoding="utf-8") == encoded, 'committed measurements drift')
     if not args.write:
         subprocess.run([sys.executable, '-B', str(HERE / 'check_main.py')], cwd=ROOT, check=True)
     print(json.dumps(result['totals'], sort_keys=True))
