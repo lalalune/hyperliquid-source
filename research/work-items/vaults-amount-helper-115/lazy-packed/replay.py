@@ -98,8 +98,8 @@ import tempfile
 with tempfile.TemporaryDirectory() as tmp:
     source = Path(tmp)/"early.rs"
     exe = Path(tmp)/"early"
-    source.write_text((here/"probe.rs").read_text().replace(
-        "let result = packed_amount", "amounts.held.lookup(&key); let result = packed_amount"))
+    source.write_text((here/"probe.rs").read_text(encoding="utf-8").replace(
+        "let result = packed_amount", "amounts.held.lookup(&key); let result = packed_amount"), encoding="utf-8")
     subprocess.run(["rustc", "--edition=2021", source, "-L", "dependency=work/vault/release/deps",
                     "--extern", "vaults=work/vault/release/libvaults.rlib", "-o", exe], check=True)
     out = subprocess.check_output([exe], text=True, input="".join(inputs)).splitlines()
