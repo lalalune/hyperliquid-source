@@ -368,6 +368,103 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 7 == 5 and window[pos + 2] in (0x28, 0x38, 0x48, 0x58) and window[pos + 3] in (0x65, 0x88, 0x8A) and window[pos + 4] >> 6 != 3 and (window[pos + 3] == 0x65 or window[pos + 2] & 0x10 == 0) and (window[pos + 3] == 0x65 or window[pos + 1] & 0x78 == 0x78):
+        # AVX512F/VL unmasked EVEX.256/512
+        # vexpandps/pd (66.0F38.W0/W1 88,
+        # memory source), vcompressps/pd
+        # (66.0F38.W0/W1 8A, memory
+        # destination) and vblendmps/pd
+        # (66.0F38.W0/W1 65, src1 in
+        # EVEX.vvvv, src2 memory, with
+        # EVEX.b broadcast of one
+        # element), aaa=0 and z=0: P0
+        # low bits 10010 fix R'=1
+        # (register in 0-15), the
+        # reserved bits and m-mmmm=0F38,
+        # P1 fixes pp=66 and U=1 with W
+        # selecting ps/pd (and the vvvv
+        # field 1111 for expand and
+        # compress), P2 is one of
+        # 0x28/0x38/0x48/0x58 fixing
+        # L'L=01/10 (ymm/zmm), V'=1,
+        # aaa=0, z=0, with b the
+        # broadcast bit (blendm only;
+        # b on expand/compress memory
+        # is #UD). Expand and blendm
+        # take the destination from the
+        # ModRM reg field and the source
+        # (blendm src2) from the r/m
+        # memory operand; compress
+        # reverses them (source in reg,
+        # destination memory), mod != 3.
+        # Disp8 is scaled by the element
+        # size (4/8) for expand,
+        # compress and blendm broadcast,
+        # and by the full vector width
+        # (32/64) for blendm without
+        # broadcast. Masked forms
+        # (aaa=1-7, z either way),
+        # L'L=00/11, V'=0, R'=0, pp/U
+        # other values, expand or
+        # compress vvvv field other than
+        # 1111, m-mmmm other than 0F38, a
+        # register operand, and a legacy
+        # prefix or REX before EVEX are
+        # separate variants or #UD and
+        # fall through. cc packs src1 |
+        # W << 4 | L'L << 5 | kind << 7
+        # | broadcast << 9 (kind 0
+        # expand, 1 compress, 2 blendm;
+        # src1 is 0 except for blendm).
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        wbit = window[pos + 1] >> 7
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        ll = window[pos + 2] >> 5 & 3
+        bcast = window[pos + 2] >> 4 & 1
+        opcode = window[pos + 3]
+        kind = 0 if opcode == 0x88 else 1 if opcode == 0x8A else 2
+        vec = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                factor = (8 if wbit else 4) if kind != 2 or bcast else (32 if ll == 1 else 64)
+                disp = struct.unpack_from("<b", window, pos)[0] * factor
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        cc = src1 | wbit << 4 | ll << 5 | kind << 7 | bcast << 9
+        name = ("vexpand" if kind == 0 else "vcompress" if kind == 1 else "vblendm") + ("pd" if wbit else "ps")
+        if kind == 1:
+            return finish(name, operand, ("x", vec), 32 if ll == 1 else 64, cc=cc)
+        return finish(name, ("x", vec), operand, 32 if ll == 1 else 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -788,6 +885,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.zmm = [0] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -883,6 +981,7 @@ class Machine:
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
+        self.zmm = [0] * 16
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1452,6 +1551,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vexpandps", "vexpandpd", "vcompressps", "vcompresspd", "vblendmps", "vblendmpd"):
+            # AVX512F/VL unmasked EVEX.256/512
+            # expand/compress/blendm memory
+            # forms (row.cc packs src1 |
+            # W << 4 | L'L << 5 | kind << 7
+            # | broadcast << 9; row.width
+            # 32/64): with aaa=0 the implied
+            # writemask is all ones, so
+            # expand loads the full vector
+            # from memory, compress stores
+            # the full source vector to
+            # memory, and blendm selects
+            # src2 (the memory operand,
+            # row.b, one element broadcast
+            # to every lane when EVEX.b is
+            # set) for every lane, ignoring
+            # src1. The ymm form zeroes
+            # bits above 255. The 512-bit
+            # vector file self.zmm holds
+            # ymm/zmm state with its low
+            # 128 bits kept in sync with
+            # self.xmm.
+            # Native-verified (unmasked
+            # 256/512 memory checks for all
+            # three instructions, ps and
+            # pd, blendm broadcast and
+            # scaled disp8).
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 16
+            kind = row.cc >> 7 & 3
+            if kind == 1:
+                src = (self.zmm[row.b[1]] & ~((1 << 128) - 1)) | self.xmm[row.b[1]]
+                self.memory.write(self.address(row.a), row.width,
+                                  src & ((1 << (row.width * 8)) - 1))
+            else:
+                if row.cc & 512:
+                    elem = 8 if row.cc & 16 else 4
+                    value = self.memory.read(self.address(row.b), elem)
+                    result = 0
+                    for lane in range(row.width // elem):
+                        result |= value << (elem * 8 * lane)
+                else:
+                    result = self.memory.read(self.address(row.b), row.width)
+                self.zmm[row.a[1]] = result
+                self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
