@@ -73,7 +73,7 @@ def compile_in(root, *args):
 def build(root, joined, reverse=False):
     src = root / 'l1/src'
     src.mkdir(parents=True)
-    caller = NAME.read_text()
+    caller = NAME.read_text(encoding="utf-8")
     require(sha256(caller.encode()).hexdigest() ==
             '91d6a34d14433309ebb56ac879e06f61e7c417eef833372cfdb9d0cb8531b134', 'name input')
     deps = []
@@ -87,7 +87,7 @@ def build(root, joined, reverse=False):
             compile_in(root, '--crate-name', crate, '--crate-type=rlib', *flags,
                        VENDOR / f'{crate}-{version}/src/lib.rs')
         deps = ['--extern', 'indexmap=libindexmap.rlib']
-        book = BOOK.read_text()
+        book = BOOK.read_text(encoding="utf-8")
         require(sha256(book.encode()).hexdigest() ==
                 'bdf69f11eb02da11e5d621c9e55f847f7cbd1b16fe1b3f51a14858b754134730', 'book input')
         # Export existing entry points from the cdylib. no_mangle is an unsafe
@@ -96,14 +96,14 @@ def build(root, joined, reverse=False):
         book = book.replace('\npub fn ', '\n#[no_mangle]\npub fn ')
         if reverse:
             book = book.replace('Some((id, Side::A))', 'Some((id, Side::B))', 1)
-        (src / 'book.rs').write_text(book)
+        (src / 'book.rs').write_text(book, encoding="utf-8")
         (src / 'contract.rs').write_bytes((HERE / 'contract.rs').read_bytes())
         start = caller.index('extern "Rust"')
         end = caller.index('}', start) + 1
         caller = caller[:start] + 'pub mod book;\ninclude!("contract.rs");\n' + caller[end:]
         caller = caller.replace('source: [u64; 28]', 'source: book::Book').replace(
             'unsafe { outcome(&table.source, key) }', 'side_of(&table.source, key)')
-    (src / 'spot_meta.rs').write_text(caller)
+    (src / 'spot_meta.rs').write_text(caller, encoding="utf-8")
     compile_in(root, '--edition=2021', *deps, '--crate-type=cdylib', '-Clto=thin',
                '--emit=obj', '-Cllvm-args=-inline-threshold=225',
                '-Cllvm-args=-inline-cold-callsite-threshold=25', 'l1/src/spot_meta.rs')
