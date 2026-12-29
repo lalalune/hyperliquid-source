@@ -113,5 +113,5 @@ for arm,start,slot,miss,join in [(35,0x2c0a633,0,0x2c0a654,0x2c0a735),
     controls=reject(check,raw,[1,4,len(raw)-1])
     callers.append(dict(arm=arm,start=start,hex=raw.hex(),miss=miss,join=join,mutations_rejected=controls))
     print('arm',arm,'bypass',hex(join))
-(Q/'compiler.hex').write_text(code.hex()+'\n')
-(Q/'comparison.json').write_text(json.dumps(dict(bodies=results,callers=callers),indent=2)+'\n')
+(Q/'compiler.hex').write_text(code.hex()+'\n', encoding="utf-8")
+(Q/'comparison.json').write_text(json.dumps(dict(bodies=results,callers=callers),indent=2)+'\n', encoding="utf-8")
