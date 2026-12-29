@@ -101,7 +101,13 @@ def probe(words, base, rounds, hash32):
     h = ((_exact(hash32, "hash32") & MASK32) * MASK_CONST) & MASK64
     for k in range(max(rounds, 1)):
         b0, b1 = mask_bits(h)
-        word = _exact(words[base ^ k], "probe word") & MASK64
+        # The sparse map must supply the probed index under an
+        # exact-int key: a missing index crashed raw, and a
+        # float key hash-equal to it spelled a word not held.
+        _idx = base ^ k
+        if not any(type(key) is int and key == _idx for key in words):
+            raise ValueError("probe word index is not supplied")
+        word = _exact(words[_idx], "probe word") & MASK64
         if not (word & (1 << b0)) or not (word & (1 << b1)):
             return False
         h = ror12(h)
