@@ -242,7 +242,7 @@ print("Packet manifest and whitelist OK")
 def generate(data, out):
     r = inspect(data)
     out.mkdir(parents=True, exist_ok=True)
-    files = {'README.md': readme(r), 'records.json': json.dumps(r, indent=2) + '\n',
+    files = {'README.md': readme(r), 'records.json': json.dumps(r, indent=2, sort_keys=True) + '\n',
              'verify.py': verify_script()}
     for name, contents in files.items():
         (out / name).write_text(contents, encoding='utf-8')
