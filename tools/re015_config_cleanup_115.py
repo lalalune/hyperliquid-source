@@ -14,6 +14,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
@@ -587,7 +593,7 @@ def produce(image, out):
                 18: 'Ee', 19: 'SoloTestnet', 20: 'SoloMainnet',
                 32: 'SoloSandbox', 33: 'NvTestnet', 34: 'NvTestnet2', 78: 'EbHlPerp'}
     names = [name_entry(image, NAME_TABLE_115, i) for i in sorted(expected)]
-    require(all(row['text'] == expected[row['index']] for row in names), 'name mapping changed')
+    require(_strict_all(row['text'] == expected[row['index']] for row in names), 'name mapping changed')
     protected = [n['index'] for n in names if n['index'] <= bound and mask & (1 << n['index'])]
     require(protected == [0, 5, 7, 19, 33] and mask.bit_count() == len(protected),
             'name policy and selected descriptors disagree')
