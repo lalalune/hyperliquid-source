@@ -459,6 +459,16 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and (window[pos] & 31) == 3 and window[pos + 1] & 7 == 5
+            and window[pos + 2] == 0x19):
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("vextractf128", rm, ("x", reg), w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1532,18 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "vextractf128":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            src = ymm[row.b[1]] if row.b[1] < len(ymm) else 0
+            lane = (src >> 128) & ((1 << 128) - 1) if row.target & 1 else src & ((1 << 128) - 1)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = lane
+                if row.a[1] < len(ymm):
+                    ymm[row.a[1]] = lane
+            else:
+                self.memory.write(self.address(row.a), 16, lane)
         else:
             self.step_vector(row, op)
         return row.next
