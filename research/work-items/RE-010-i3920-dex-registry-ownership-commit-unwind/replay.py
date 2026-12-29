@@ -169,8 +169,8 @@ def main():
     _,fs,_=fde_extents(b);records,text,off=derive(b,fs)
     outputs={'observations.json':json.dumps(records,indent=2)+'\n','contracts.tsv':text}
     for name,value in outputs.items():
-        if args.write:(HERE/name).write_text(value)
-        else:need((HERE/name).read_text()==value,name+' drift')
+        if args.write:(HERE/name).write_text(value, encoding="utf-8")
+        else:need((HERE/name).read_text(encoding="utf-8")==value,name+' drift')
     controls=0
     # Changes below the digest guard must fail the structural proof itself.
     for a in (0x38b456a,0x38b45b9,0x38b45ba,0x38b4609,0x38b460d,0x38b4626,
