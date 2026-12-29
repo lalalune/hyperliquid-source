@@ -128,6 +128,62 @@ class LengthError(Exception):
 
 import math
 import struct
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 NODE115_DIGEST = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -522,12 +578,12 @@ def region_init(mem, owner, arg4_first, arg9):
     mem.write_qword(owner + 0xAC0, owner + 0xAD0)
     mem.write_qword(owner + 0xAC8, 0)
     mem.write_byte(owner + 0xAD0, 0)    # 0x5f1063c: movb
-    mem.write_bytes(owner + 0xAE0, bytes(16))
+    _atomic_write_bytes(mem, owner + 0xAE0, bytes(16))
     mem.write_qword(owner + 0xAF0, 0)
     mem.write_u32(owner + 0xAF8, 0)     # 0x5f1064e: movl
-    mem.write_bytes(owner + 0xB00, bytes(16))
+    _atomic_write_bytes(mem, owner + 0xB00, bytes(16))
     mem.write_qword(owner + 0xB10, 0)
-    mem.write_bytes(owner + 0xB18, bytes(16))
+    _atomic_write_bytes(mem, owner + 0xB18, bytes(16))
     mem.write_qword(owner + 0xB28, 0)
     mem.write_u32(owner + 0xB38, 0)
     mem.write_qword(owner + 0xB40, 0)
@@ -610,12 +666,12 @@ def tail_init(mem, owner, options, arg4):
     mem.write_u32(owner + 0xCA0, 0x3F800000)
     mem.write_qword(owner + 0xCA8, 0)
     mem.write_qword(owner + 0xCB0, 0)
-    mem.write_bytes(owner + 0xCB8, TAIL_CONST_CB8)
-    mem.write_bytes(owner + 0xCC8, TAIL_CONST_CC8)
+    _atomic_write_bytes(mem, owner + 0xCB8, TAIL_CONST_CB8)
+    _atomic_write_bytes(mem, owner + 0xCC8, TAIL_CONST_CC8)
     # 0x5f108fa, 0x5f10905, 0x5f1090c: movups %xmm0 stores 16 bytes
     # at each offset, so +0xcd8..+0xd08 is zeroed without gaps.
     for off in (0xCD8, 0xCE8, 0xCF8):
-        mem.write_bytes(owner + off, bytes(16))
+        _atomic_write_bytes(mem, owner + off, bytes(16))
     mem.write_qword(owner + 0xD08, 0)
     return owner
 
