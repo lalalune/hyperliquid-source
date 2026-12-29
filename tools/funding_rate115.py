@@ -349,6 +349,8 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0x9C and not opsize and not rep and not repne and not rex:
+        return finish("pushfq", ("r", 0), ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1180,6 +1182,12 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "pushfq":
+            flags = 0x2
+            flags |= int(self.cf) | int(self.pf) << 2 | int(getattr(self, "af", False)) << 4
+            flags |= int(self.zf) << 6 | int(self.sf) << 7 | int(getattr(self, "interrupt_flag", False)) << 9
+            flags |= int(getattr(self, "df", False)) << 10 | int(self.of) << 11
+            self.push(flags)
         else:
             self.step_vector(row, op)
         return row.next
