@@ -6,6 +6,61 @@ ROOT=Path(__file__).resolve().parents[1]
 C=ROOT/'src/node115-gossip-response-record'
 D=ROOT/'research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a'
 import gossip_response_record as oracle
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 def digest(raw): return hashlib.sha256(raw).hexdigest()
 def main():
@@ -37,7 +92,7 @@ def main():
  def run(args,name,input=None,ok=True):
   print('$ '+name,flush=True)
   q=subprocess.run(list(map(str,args)),input=input,stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=ROOT,timeout=120)
-  (a.output/(name+'.stdout')).write_bytes(q.stdout);(a.output/(name+'.stderr')).write_bytes(q.stderr)
+  _atomic_write_bytes(a.output/(name+'.stdout'), q.stdout);_atomic_write_bytes(a.output/(name+'.stderr'), q.stderr)
   calls.append({'command':list(map(str,args)),'label':name,'exitCode':q.returncode,'stdoutSHA256':digest(q.stdout),'stderrSHA256':digest(q.stderr)})
   if ok and q.returncode: raise RuntimeError(name+': '+q.stderr.decode(errors='replace'))
   return q
@@ -53,7 +108,7 @@ def main():
  probe=subprocess.run([str(a.rustc),'--version','--verbose'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=ROOT,timeout=120)
  if probe.returncode: raise RuntimeError('rustc-version: '+probe.stderr.decode(errors='replace'))
  a.output.mkdir(parents=True,exist_ok=False)
- (a.output/'rustc-version.stdout').write_bytes(probe.stdout);(a.output/'rustc-version.stderr').write_bytes(probe.stderr)
+ _atomic_write_bytes(a.output/'rustc-version.stdout', probe.stdout);_atomic_write_bytes(a.output/'rustc-version.stderr', probe.stderr)
  calls.append({'command':[str(a.rustc),'--version','--verbose'],'label':'rustc-version','exitCode':probe.returncode,'stdoutSHA256':digest(probe.stdout),'stderrSHA256':digest(probe.stderr)})
  version=probe.stdout.decode()
  common=['--edition=2024','-Dwarnings']
@@ -72,7 +127,7 @@ def main():
   if output!=expected:
    actual=output.decode().splitlines();wanted=expected.decode().splitlines()
    mismatch=[{'row':i,'input':rows[i][:4],'expected':e,'actual':v} for i,(e,v) in enumerate(zip(wanted,actual)) if e!=v]
-   (a.output/'mismatches.json').write_bytes((json.dumps(mismatch[:20],indent=2)+'\n').encode())
+   _atomic_write_bytes(a.output/'mismatches.json', (json.dumps(mismatch[:20],indent=2)+'\n').encode())
    raise AssertionError('frozen corpus mismatch')
   assert run([exe],f'probe-repeat-opt{opt}',inputs).stdout==output
   test=folder/'tests.exe'
@@ -88,7 +143,7 @@ def main():
  ext=['--extern','node115_u64_reader_state='+str(dep),'-L','dependency='+str(folder)]
  for label,(old,new) in mutations.items():
   assert raw.count(old)==1
-  f=a.output/(label+'.rs');f.write_bytes(raw.replace(old,new).encode());lib=a.output/('lib'+label.replace('-','_')+'.rlib')
+  f=a.output/(label+'.rs');_atomic_write_bytes(f, raw.replace(old,new).encode());lib=a.output/('lib'+label.replace('-','_')+'.rlib')
   run([a.rustc,f,'--crate-name','node115_gossip_response_record','--crate-type=rlib',*common,*ext,'-o',lib],'mutant-lib-'+label)
   exe=a.output/(label+'.exe')
   run([a.rustc,C/'probe.rs',*common,*link,*ext,'--extern','node115_gossip_response_record='+str(lib),'-o',exe],'mutant-probe-'+label)
@@ -122,5 +177,5 @@ def main():
    run([a.rustc,C/'lib.rs','--crate-name','node115_gossip_response_record','--crate-type=rlib',*flags,'--extern','node115_u64_reader_state='+str(dep),'-o',lib],f'linux-lib-opt{opt}')
    linux.append({'target':'x86_64-unknown-linux-gnu','optLevel':opt,'rlibSHA256':digest(lib.read_bytes()),'executed':False})
  result={'status':'PASS','target':oracle.SHA,'rustc':version,'compilerSHA256':digest(a.rustc.read_bytes()),'linkerSHA256':digest(a.linker.read_bytes()) if a.linker else None,'frozen':frozen,'sourceSHA256':digest((C/'lib.rs').read_bytes()),'dependencySHA256':digest((D/'lib.rs').read_bytes()),'dependencyCommit':'45e91f8499f1a78460407d235f580c1625f44d1a','dependencyNewReconstructionCredit':False,'profiles':results,'compiledMutants':mutants,'nativeCorruptionControls':controls,'linuxLibraryBuilds':linux,'commands':calls,'captureExecution':False,'targetMachineCodeEquivalence':'unmeasured; logical relation only, no registered byte credit'}
- (a.output/'RESULT.json').write_bytes((json.dumps(result,indent=2)+'\n').encode());print(json.dumps({'status':'PASS','cases':len(rows),'profiles':2,'compiledMutants':len(mutants),'nativeControls':len(controls)}),flush=True)
+ _atomic_write_bytes(a.output/'RESULT.json', (json.dumps(result,indent=2)+'\n').encode());print(json.dumps({'status':'PASS','cases':len(rows),'profiles':2,'compiledMutants':len(mutants),'nativeControls':len(controls)}),flush=True)
 if __name__=='__main__': main()
