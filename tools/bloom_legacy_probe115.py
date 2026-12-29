@@ -727,8 +727,8 @@ def generate(out):
     }
     measure = {"cases": res["cases"] - res["mismatches"], "negative_controls": len(controls), "negative_detected": detected}
     files = {
-        "summary.json": json.dumps(summary, indent=2, sort_keys=True) + "\n",
-        "measure.json": json.dumps(measure, indent=2, sort_keys=True) + "\n",
+        "summary.json": json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        "measure.json": json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + "\n",
         "decoded-instructions.tsv": "function\tva\tlength\tbytes\topcode_key\n" + "\n".join(listing) + "\n",
         "hash-cases.tsv": "length\tdata\tseed\texpected\tgot\tsteps\n" + "\n".join(lines["hash"]) + "\n",
         "single-cases.tsv": "probes\tlines\tlog2_line\tfilter_sha12\tkey\texpected\tgot\tsteps\n" + "\n".join(lines["single"]) + "\n",
@@ -750,7 +750,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     bad = summary["mismatches"] + summary["negative_controls"] - summary["negative_detected"]
     return 1 if bad else 0
 
