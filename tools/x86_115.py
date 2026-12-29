@@ -191,19 +191,22 @@ def decode(read, va):
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
     while True:
         byte = window[pos]
+        if 0x40 <= byte <= 0x4F:
+            # A REX prefix takes effect only immediately before the
+            # opcode byte: a later REX replaces it and a following
+            # legacy prefix makes it ignored.
+            rex = byte
+            pos += 1
+            continue
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
             rep = True
         elif byte == 0xF2:
             repne = True
-        elif byte == 0xF0:
-            pass
-        elif byte != 0x2E:
+        elif byte not in (0xF0, 0x2E):
             break
-        pos += 1
-    if 0x40 <= window[pos] <= 0x4F:
-        rex = window[pos]
+        rex = 0
         pos += 1
     wide = bool(rex & 8)
     width = 8 if wide else (2 if opsize else 4)
@@ -906,10 +909,16 @@ class Machine:
 
     def encoding_rex(self, row):
         raw = self.read_code(row.va, row.size)
-        pos = 0
-        while pos < len(raw) and raw[pos] in (0x66, 0xF2, 0xF3, 0xF0, 0x2E):
+        pos, rex = 0, 0
+        while pos < len(raw):
+            if raw[pos] in (0x66, 0xF2, 0xF3, 0xF0, 0x2E):
+                rex = 0
+            elif 0x40 <= raw[pos] <= 0x4F:
+                rex = raw[pos]
+            else:
+                break
             pos += 1
-        return raw[pos] if pos < len(raw) and 0x40 <= raw[pos] <= 0x4F else 0
+        return rex
 
     def set_logic(self, result, width):
         self.cf = self.of = False
