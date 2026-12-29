@@ -77,6 +77,11 @@ def backslash_root_prefix(buf):
     # Exact bytes/bytearray/memoryview only: a subclass can lie
     # through __bytes__/__getitem__ about the buffer whose first
     # bytes the routine reads.
+    # BACKSLASH/COLON are the two bytes the routine
+    # compares against: rebound, a buffer like b"C.\\"
+    # was reported as a drive root it does not spell.
+    if globals().get("BACKSLASH") != 0x5C or globals().get("COLON") != 0x3A:
+        raise ValueError("prefix constants are not the pinned bytes")
     if type(buf) not in (bytes, bytearray, memoryview):
         raise TypeError("buf must be bytes")
     if type(buf) is memoryview and (buf.ndim != 1
