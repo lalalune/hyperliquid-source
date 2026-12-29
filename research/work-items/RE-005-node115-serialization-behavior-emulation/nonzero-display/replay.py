@@ -88,7 +88,7 @@ def evidence(tag, arm, edges, sites, extra=()):
     windows = {}
     for registry in ("fp-serialization", "dep-rust-core-01"):
         path = Path(f"research/byte-windows/{registry}.json")
-        windows.update({w["start"]: w for w in json.loads(path.read_text())["windows"]})
+        windows.update({w["start"]: w for w in json.loads(path.read_text(encoding="utf-8"))["windows"]})
     for s, dst in (common | edges).items():
         assert rel[s] == dst
         print("RELATIVE", hex(s), hex(dst))
