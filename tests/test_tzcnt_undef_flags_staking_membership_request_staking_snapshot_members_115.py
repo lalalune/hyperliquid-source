@@ -95,7 +95,38 @@ class TzcntUndefFlags(unittest.TestCase):
             self.assertIs(m.sf, False, mod.__name__)
             self.assertIs(m.zf, True, mod.__name__)
             self.assertIs(m.pf, True, mod.__name__)
+            self.assertIs(m.af, False, mod.__name__)  # cmp defines AF
             self.assertTrue(m.condition(4), mod.__name__)  # je
+
+
+    def test_bsf_bsr_lzcnt_poison_undef_flags_both(self):
+        for case in CASES:
+            mod, _, src, dst, bits = case
+            # bsf rcx, rax / bsr rcx, rax define only ZF.
+            for code in ("480fbcc8", "480fbdc8"):
+                m = mod.Machine(None)
+                m.regs[src] = 0x10
+                for flag in UNDEF + ("cf", "zf"):
+                    setattr(m, flag, True)
+                step(mod, m, code)
+                self.assertEqual(m.regs[dst], 4, (mod.__name__, code))
+                self.assertIs(m.zf, False, (mod.__name__, code))
+                for flag in UNDEF + ("cf",):
+                    self.assertIsNone(getattr(m, flag),
+                                      (mod.__name__, code, flag))
+                with self.assertRaises(mod.Halt, msg=mod.__name__):
+                    m.condition(8)  # js reads undefined SF
+            # lzcnt rcx, rax defines only CF/ZF.
+            m = mod.Machine(None)
+            m.regs[src] = 0x10
+            for flag in UNDEF + ("cf", "zf"):
+                setattr(m, flag, True)
+            step(mod, m, "f3480fbdc8")
+            self.assertEqual(m.regs[dst], bits - 5, mod.__name__)
+            self.assertIs(m.cf, False, mod.__name__)
+            self.assertIs(m.zf, False, mod.__name__)
+            for flag in UNDEF:
+                self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
 
 
 if __name__ == "__main__":
