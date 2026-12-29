@@ -15,6 +15,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -376,7 +395,7 @@ def scan_direct(data, text, target):
             if pos == -1:
                 break
             va = text['address'] + pos - first
-            delta = struct.unpack_from('<i', data, pos + 1)[0]
+            delta = _unpack_from_strict('<i', data, pos + 1)[0]
             if va + 5 + delta == target:
                 rows.append({'site': va, 'file_offset': pos, 'kind': 'call' if opcode == 0xe8 else 'jmp',
                              'target': target, 'bytes': bytes(data[pos:pos + 5]).hex()})
@@ -438,7 +457,7 @@ def inspect_static(data):
     rel = rels[0]
     found = []
     for offset in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, offset)
+        slot, info, addend = _unpack_from_strict('<QQq', data, offset)
         if slot == LOCATION_VA:
             found.append({'file_offset': offset, 'slot': slot, 'info': info, 'addend': addend,
                           'bytes': bytes(data[offset:offset + 24]).hex()})
