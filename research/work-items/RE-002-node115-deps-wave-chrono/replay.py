@@ -26,7 +26,7 @@ def inputs():
     require(daily["target_sha256"] == SHA, "daily input")
     sources = {}
     for folder, report, wanted in ((DAILY, daily, {FMT, DROP, WRITER}), (LINER, liner, {DISPLAY})):
-        code = bytes.fromhex((folder / "rebuilt.hex").read_text())
+        code = bytes.fromhex((folder / "rebuilt.hex").read_text(encoding="utf-8"))
         for row in report["records"]:
             a = row["start"]
             if a in wanted:
