@@ -15,7 +15,7 @@ address=i.address+i.size+i.disp
 message=data[address:address+code[0x5cf696b].operands[-1].imm]
 assert message==b'Timer already fired'
 print(hex(address),message.hex())
-rows=[list(map(int,l.split('insertrow ')[1].split())) for l in (here/'tests.log').read_text().splitlines() if 'insertrow ' in l]
+rows=[list(map(int,l.split('insertrow ')[1].split())) for l in (here/'tests.log').read_text(encoding="utf-8").splitlines() if 'insertrow ' in l]
 assert len(rows)==150
 def score(c):
     def word(p):
@@ -52,7 +52,7 @@ if len(sys.argv)>1:
         reloc=subprocess.check_output(['objdump','-r','-j',section,obj],text=True).splitlines()[3:]
         print(section,len(raw),sha(raw),("\n".join(reloc)).rstrip(),sep='\n')
     assert len(outputs)==2 and outputs[0]==outputs[1]
-    (here/'compiler.hex').write_text(raw.hex()+'\n')
+    (here/'compiler.hex').write_text(raw.hex()+'\n', encoding="utf-8")
     results=[]
     for name,code in [('insert_timer',code)]:
         target=b''.join(i.bytes for i in code.values())
@@ -61,4 +61,4 @@ if len(sys.argv)>1:
            elf_sha256=digest,dependency='Tokio',source_sha256=sha(Path('src/node115-owned-frame-send/lib.rs').read_bytes()),
            candidate=section,offset=0,compiler_size=len(raw),compiler_sha256=sha(raw),
            raw_equal=raw==target,status='detached entries, different extent and ABI',registration=False))
-    (here/'result.json').write_text(json.dumps(results,indent=2)+'\n')
+    (here/'result.json').write_text(json.dumps(results,indent=2)+'\n', encoding="utf-8")
