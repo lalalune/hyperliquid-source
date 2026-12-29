@@ -380,6 +380,96 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x77, 0x7F):
+        # AVX512F/VL VPERMI2PS (77) and
+        # VPERMT2PS (7F), the unmasked
+        # EVEX.128 forms (EVEX.128.66.
+        # 0F38.W0 77/7F /r, pp=66,
+        # m-mmmm=0F38): dest xmm is
+        # ModRM reg (EVEX.R inverted;
+        # EVEX.R' must be 1 so dest
+        # stays in xmm0-15, the
+        # registers modelled here),
+        # EVEX.vvvv xmm is carried in
+        # cc (EVEX.V' must be 1 so it
+        # stays in xmm0-15) and table2
+        # is ModRM r/m (xmm, EVEX.B
+        # inverted, or mem128 with
+        # EVEX.X/B GPR extension, disp8
+        # scaled by 16).  For VPERMI2PS
+        # dest initially holds the
+        # dword indices and EVEX.vvvv
+        # is table1; for VPERMT2PS dest
+        # is table1 and EVEX.vvvv holds
+        # the indices.  Only the
+        # unmasked, non-broadcast form
+        # is accepted: a writemask
+        # (aaa != 0, no mask registers
+        # modelled), L'L != 00 (ymm/zmm
+        # forms), EVEX.R' = 0 (dest
+        # xmm16-31), EVEX.V' = 0
+        # (EVEX.vvvv xmm16-31), EVEX.X
+        # = 0 with a register table2
+        # (table2 xmm16-31), z with
+        # aaa=0, EVEX.b (the dword
+        # broadcast form is a separate
+        # variant; EVEX.b with a
+        # register table2 raises #UD),
+        # pp other than 66, EVEX.W = 1
+        # (the pd forms), m-mmmm other
+        # than 0F38, another opcode, a
+        # legacy prefix or REX before
+        # the EVEX prefix, and the VEX
+        # form are all rejected
+        # (native #UD for z/aaa=0,
+        # EVEX.b register, wrong pp,
+        # m-mmmm 0F/0F3A, a legacy
+        # prefix and the VEX form).
+        opcode = window[pos + 3]
+        vvvv = (~(window[pos + 1] >> 3)) & 0xF
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpermi2ps/vpermt2ps table2 xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpermi2ps" if opcode == 0x77 else "vpermt2ps", ("x", reg | vex_r), operand, 16, cc=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1455,6 +1545,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermi2ps", "vpermt2ps"):
+            # AVX512F/VL VPERMI2PS /
+            # VPERMT2PS (EVEX.128.66.
+            # 0F38.W0 77/7F /r, unmasked):
+            # for VPERMI2PS dest row.a
+            # initially holds the four
+            # dword indices and table1 is
+            # xmm[cc] (EVEX.vvvv); for
+            # VPERMT2PS dest row.a is
+            # table1 and xmm[cc] holds
+            # the indices.  Table2 is
+            # row.b (xmm or mem128).
+            # Each index dword selects,
+            # by its low 3 bits (upper
+            # bits ignored), one of the 8
+            # dwords of the two tables:
+            # bit 2 chooses the table,
+            # bits 1:0 the lane.  Indices
+            # and both tables are read
+            # before dest is written, so
+            # dest may alias either table
+            # or the index register.
+            # Native-verified incl.
+            # indices selecting both
+            # tables, index high bits
+            # ignored, mem128 source,
+            # disp8 scaling, high
+            # registers, aliasing, and
+            # #UD for EVEX.b register, z
+            # with aaa=0, wrong pp,
+            # m-mmmm 0F/0F3A, a legacy
+            # prefix and the VEX form.
+            if op == "vpermi2ps":
+                indices = self.xmm[row.a[1]]
+                table1 = self.xmm[row.cc & 15]
+            else:
+                indices = self.xmm[row.cc & 15]
+                table1 = self.xmm[row.a[1]]
+            table2 = self.vector(row.b)
+            dwords = [table1 >> (32 * lane) & 0xFFFFFFFF
+                      for lane in range(4)] +                 [table2 >> (32 * lane) & 0xFFFFFFFF
+                 for lane in range(4)]
+            self.xmm[row.a[1]] = sum(
+                dwords[indices >> (32 * lane) & 0x7] << (32 * lane)
+                for lane in range(4))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
