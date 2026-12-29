@@ -169,7 +169,11 @@ def classify(r8, a0):
             return 'can-move'
         return 'early-exit' if r8[1] == 0 else 'unresolved'
     if r8[0] == 'sete' and a0[0] == 'const':
-        return 'can-move' if any(v != a0[1] for v in r8[1]) else 'unresolved'
+        # sete leaves r8 in {0, 1}: can-move needs r8 != arg0
+        # for EVERY value sete can produce. any() attested
+        # can-move against arg0 0/1, where sete can still land
+        # exactly on arg0 and take the early exit.
+        return 'can-move' if all(v != a0[1] for v in r8[1]) else 'unresolved'
     return 'unresolved'
 
 
