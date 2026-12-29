@@ -29,7 +29,7 @@ TRIPLE = 'x86_64-unknown-linux-gnu'
 CROSS = [] if (os.uname().sysname, os.uname().machine) == ('Linux', 'x86_64') else ['--target', TRIPLE, *(x for k in ('rustc-link-lib=["jemalloc"]',
          'rustc-cfg=["prefixed"]') for x in ('--config', f'target.{TRIPLE}.jemalloc.{k}'))]
 KINDS = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 19: 'TLSGD', 22: 'GOTTPOFF', 23: 'TPOFF32', 41: 'GOTPCRELX', 42: 'REX_GOTPCRELX'}
-DOC = json.loads((HERE / 'cases.json').read_text())
+DOC = json.loads((HERE / 'cases.json').read_text(encoding="utf-8"))
 
 
 def need(ok, *what):
@@ -398,7 +398,7 @@ def rebuild(name, target_root=None):
     manifest = HERE / b.get('manifest', 'harness/Cargo.toml')
     t = Path(target_root or os.environ.get('CARGO_TARGET_DIR', ROOT / 'work/hlm-target')) / HERE.name / name
     import tomllib
-    toml = tomllib.loads(manifest.read_text())
+    toml = tomllib.loads(manifest.read_text(encoding="utf-8"))
     need(b.get('package') or 'package' in toml, 'the harness manifest is a workspace: name the final crate as "package" in the build entry of cases.json')
     pkg = b.get('package') or toml['package']['name']
     stem = (b.get('target') or pkg).replace('-', '_')
@@ -464,7 +464,7 @@ def basis(node, built, symbol, t):
 
 
 def load():
-    rec, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    rec, blob = json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     out = []
     for m in rec['models']:
         body = blob[m['source_offset']:m['source_offset'] + m['bytes']]
@@ -594,7 +594,7 @@ def main():
                     referents[e['symbol'], e['target']] = basis(node, b, e['symbol'], e['target'])
         doc = json.dumps(dict(target_sha256=SHA, models=models, referents=[dict(symbol=a, target=t, basis=v) for (a, t), v in sorted(referents.items())]), indent=1) + '\n'
         if '--write' in sys.argv:
-            (HERE / 'records.json').write_text(doc)
+            (HERE / 'records.json').write_text(doc, encoding="utf-8")
             (HERE / 'bodies.bin').write_bytes(blob)
         need(blob == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ from bodies.bin')
         print('rebuilt', len(models), 'bodies equal to bodies.bin')
@@ -606,9 +606,9 @@ def main():
     if '--controls' in sys.argv or '--check' in sys.argv:
         controls(node)
     if '--windows' in sys.argv:
-        shard().write_text(json.dumps(dict(schema_version=1, windows=windows(rec)), indent=1) + '\n')
+        shard().write_text(json.dumps(dict(schema_version=1, windows=windows(rec)), indent=1) + '\n', encoding="utf-8")
     if '--check' in sys.argv:
-        need(json.loads(shard().read_text())['windows'] == windows(rec), 'registry windows differ from the records')
+        need(json.loads(shard().read_text(encoding="utf-8"))['windows'] == windows(rec), 'registry windows differ from the records')
         print('registry windows', len(rec['models']))
 
 
