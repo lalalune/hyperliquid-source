@@ -168,7 +168,7 @@ def parse_instructions(text):
 def decode(binary, start, end, objdump='objdump'):
     command = [objdump, '-d', '-z', '--insn-width=15', f'--start-address={start:#x}',
                f'--stop-address={end:#x}', str(binary)]
-    rows = parse_instructions(subprocess.check_output(command, text=True))
+    rows = parse_instructions(subprocess.check_output(command, text=True, timeout=600))
     if not rows or rows[0]['va'] != start:
         raise ValueError(f'Decode does not start at {start:#x}')
     return rows
