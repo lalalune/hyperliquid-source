@@ -564,7 +564,7 @@ def produce(data=None):
     # (0x1681e40) each load a static message pointer and a length immediate.
     def shim_string(shim, msg_va, msg, len_imm):
         sbody, _ = read(shim, 0x14)
-        ins = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(sbody, shim))
+        ins = list((lambda _strict_disasm_fn, _strict_disasm_code, _strict_disasm_addr: (lambda _strict_disasm_rows: _strict_disasm_rows if sum(_strict_disasm_i.size for _strict_disasm_i in _strict_disasm_rows) == len(_strict_disasm_code) and (not _strict_disasm_rows or _strict_disasm_rows[0].address == _strict_disasm_addr) else (_ for _ in ()).throw(ValueError('strict-disasm-trailing: incomplete decode, trailing bytes unattested')))(list(_strict_disasm_fn(_strict_disasm_code, _strict_disasm_addr))))(Cs(CS_ARCH_X86, CS_MODE_64).disasm, sbody, shim))
         dec = {i.address: i for i in ins}
         lea = [i for i in ins if i.mnemonic == 'lea']
         movs = [i for i in ins if i.mnemonic == 'mov' and i.op_str.startswith('esi,')]
