@@ -193,6 +193,13 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     summary_path = prefix.with_name(prefix.name + '.json')
     if binary.resolve() in (tsv.resolve(), summary_path.resolve()):
         raise ValueError('Unwind output would overwrite the binary')
+    # The outputs can also alias each other through a dangling symlink
+    # (out.tsv -> out.json before out.json exists): stat() follows the
+    # link to nothing, so the inode comparison below cannot see it, yet
+    # the summary write then overwrites the TSV payload through the
+    # link. Resolved spellings name the same target either way.
+    if tsv.resolve() == summary_path.resolve():
+        raise ValueError('Unwind outputs alias each other')
     # resolve() compares spellings, not files: a hardlink alias of the
     # binary at the .tsv/.json name resolves to a different path yet is
     # the same inode, so writing the output overwrote the binary the
