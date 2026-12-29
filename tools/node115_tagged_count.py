@@ -78,8 +78,8 @@ def build(output):
         for opt in (('0', '3') if name == 'original' else ('3',)):
             executable = output / f'{name}-o{opt}'
             subprocess.run([rustc, '--edition=2021', '--test', '-D', 'warnings', '-C',
-                            f'opt-level={opt}', str(path), '-o', str(executable)], check=True)
-            result = subprocess.run([str(executable)], capture_output=True, text=True)
+                            f'opt-level={opt}', str(path), '-o', str(executable)], check=True, timeout=600)
+            result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=600)
             (output / f'{name}-o{opt}.log').write_text(result.stdout + result.stderr)
             if name == 'original':
                 if result.returncode:
