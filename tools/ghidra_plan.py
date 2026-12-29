@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 import re
-from pathlib import Path
+from pathlib import Path, PosixPath, WindowsPath
 import shlex
 
 from artifacts import ROOT, check, manifest_item
@@ -23,6 +23,15 @@ def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
     # PowerShell/.bat plan for a POSIX host (or vice versa).
     if type(windows) is not bool:
         raise ValueError(f'windows must be an exact bool: {windows!r}')
+    # The four paths are exact Path values: an int/str spelling
+    # was str()-coerced into the rendered plan (naming a project
+    # directory/binary/log nobody passed), a str ghidra crashed
+    # raw on the / join, and a Path subclass spells its text
+    # through __str__/__truediv__.
+    for label, path in (('ghidra', ghidra), ('project_dir', project_dir),
+                        ('binary', binary), ('log', log)):
+        if type(path) not in (PosixPath, WindowsPath):
+            raise ValueError(f'{label} must be an exact Path: {path!r}')
     launcher = ghidra / 'support' / ('analyzeHeadless.bat' if windows else 'analyzeHeadless')
     if not launcher.is_file():
         raise ValueError(f'Selected Ghidra has no native headless launcher: {launcher}')
