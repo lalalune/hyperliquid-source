@@ -10,7 +10,7 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 if not __debug__: raise SystemExit('Assertions must be enabled')
 os.chdir(ROOT)
-for path,digest in json.loads((PACKET/'inputs.json').read_text())['files'].items():
+for path,digest in json.loads((PACKET/'inputs.json').read_text(encoding="utf-8"))['files'].items():
     assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 data = Path('artifacts/node/115/hl-node').read_bytes()
@@ -71,7 +71,7 @@ observations='\n'.join(f'{a:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(
 assert ranges[0x43bd550] == 0x43bd639
 assert body(0x43bd56d,0x43bd580).hex() == '48b900000000000000804c29f94939ce0f97c1'
 observations+='\n'.join(f'xref {a:#x} {body(a,a+5).hex()} -> {dest:#x}' for a,dest in xrefs.items())+'\n'
-assert observations == (PACKET/'observations.txt').read_text()
+assert observations == (PACKET/'observations.txt').read_text(encoding="utf-8")
 
 def expected(cap,n,fail,value):
     requests=[];current=cap;prefix=bytes([0xa5])*n
@@ -98,24 +98,24 @@ def check_output(output):
     return count,statuses
 
 source=ROOT/'src/node115-twap-action-wire/u64_growth.rs'
-probe=(PACKET/'probe.rs').read_text()
+probe=(PACKET/'probe.rs').read_text(encoding="utf-8")
 work=ROOT/'work/round8-16';work.mkdir(parents=True,exist_ok=True)
 version=subprocess.check_output(['rustc','--version'],text=True).strip()
 assert version.startswith('rustc 1.95.0 ')
 with tempfile.TemporaryDirectory(prefix='u64-growth-',dir=work) as temp:
     temp=Path(temp)
     def build_run(text,opt):
-        (temp/'candidate.rs').write_text(text)
-        (temp/'probe.rs').write_text(probe.replace('../../../src/node115-twap-action-wire/u64_growth.rs','candidate.rs'))
+        (temp/'candidate.rs').write_text(text, encoding="utf-8")
+        (temp/'probe.rs').write_text(probe.replace('../../../src/node115-twap-action-wire/u64_growth.rs','candidate.rs'), encoding="utf-8")
         subprocess.run(['rustc','--edition=2024','-C',f'opt-level={opt}','-C','overflow-checks=yes',str(temp/'probe.rs'),'-o',str(temp/'probe')],check=True)
         return subprocess.check_output([str(temp/'probe')],text=True)
     subprocess.run(['rustc','--edition=2024','--test',str(source),'-o',str(temp/'unit')],check=True)
     subprocess.run([str(temp/'unit')],check=True)
-    original=source.read_text()
+    original=source.read_text(encoding="utf-8")
     first=build_run(original,0);count,statuses=check_output(first)
     second=build_run(original,3);assert second==first
     sample='\n'.join(line+'-' if line.endswith('\t') else line for line in first.splitlines() if tuple(map(int,line.split('\t')[:4])) in {(0,0,0,0x0123456789abcdef),(0,0,1,0x0123456789abcdef),(0,0,2,0x0123456789abcdef),(8,0,1,0x0123456789abcdef),(9,0,1,0x0123456789abcdef),(8,8,1,0x0123456789abcdef),(8,8,2,0x0123456789abcdef),(17,8,0,0x0123456789abcdef)})+'\n'
-    assert sample == (PACKET/'cases.tsv').read_text()
+    assert sample == (PACKET/'cases.tsv').read_text(encoding="utf-8")
     controls=[('marker','push(0xcf)','push(0xce)'),('endian','to_be_bytes()','to_le_bytes()'),('growth','max(8)','max(16)'),('failure','return WriteStatus::DataFailure','return WriteStatus::MarkerFailure')]
     for name,a,b in controls:
         assert a in original
