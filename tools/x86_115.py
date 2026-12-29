@@ -459,6 +459,25 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte in (0xF4, 0xFA, 0xFB, 0xCF):
+        # HLT/CLI/STI/IRET: privileged at CPL3; IF and the interrupt
+        # return state are not modeled.
+        return finish({0xF4: "hlt", 0xFA: "cli", 0xFB: "sti",
+                       0xCF: "iret"}[byte])
+    if byte == 0xCD:
+        # INT imm8: a software interrupt, like INT3.
+        return finish("int", target=immediate(1) & 0xFF)
+    if byte in (0xE4, 0xE5, 0xE6, 0xE7):
+        # IN/OUT with an imm8 port.
+        return finish({0xE4: "in", 0xE5: "in", 0xE6: "out",
+                       0xE7: "out"}[byte],
+                      w=1 if byte in (0xE4, 0xE6) else width,
+                      target=immediate(1) & 0xFF)
+    if byte in (0xEC, 0xED, 0xEE, 0xEF):
+        # IN/OUT with the port in DX.
+        return finish({0xEC: "in", 0xED: "in", 0xEE: "out",
+                       0xEF: "out"}[byte],
+                      w=1 if byte in (0xEC, 0xEE) else width)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1791,6 +1810,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("hlt", "cli", "sti", "iret", "int", "in", "out"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch (privilege, descriptors, VMCS/SGX, shadow stack)
+            # is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
