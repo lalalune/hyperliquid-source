@@ -22,7 +22,7 @@ RE010 = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RE010)
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import load_registry  # noqa: E402
-PLAN = json.loads((HERE / 'plan.json').read_text())
+PLAN = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
 
 
 def digest(data):
@@ -119,7 +119,7 @@ def register(doc):
     prefix = 'node115-vc15-content-'
     others = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                     if w['target'] == 'node115' and not w['id'].startswith(prefix))
-    shard = json.loads(SHARD.read_text()) if SHARD.exists() else dict(schema_version=1, windows=[])
+    shard = json.loads(SHARD.read_text(encoding="utf-8")) if SHARD.exists() else dict(schema_version=1, windows=[])
     shard['windows'] = [w for w in shard['windows'] if not w['id'].startswith(prefix)]
     added = 0
     for i, r in enumerate(doc['records']):
@@ -138,16 +138,16 @@ def register(doc):
             evidence=f'{REL}/comparison.json',
             relocations=dict(path=f'{REL}/comparison.json', pointer=['records', i, 'relocations'])))
         added += 1
-    SHARD.write_text(json.dumps(shard, separators=(',', ':')) + chr(10))
+    SHARD.write_text(json.dumps(shard, separators=(',', ':')) + chr(10), encoding="utf-8")
     index, name = ROOT / 'research/byte-windows.json', SHARD.relative_to(ROOT).as_posix()
-    old = index.read_text()
+    old = index.read_text(encoding="utf-8")
     top = json.loads(old)
     require(json.dumps(top, separators=(',', ':')) + chr(10) == old, 'unknown index format')
     if name not in top['shards']:
         top['shards'] = sorted(top['shards'] + [name])
     for file in ('bodies.bin', 'comparison.json'):
         top['evidence_sha256'][f'{REL}/{file}'] = digest((HERE / file).read_bytes())
-    index.write_text(json.dumps(top, separators=(',', ':')) + chr(10))
+    index.write_text(json.dumps(top, separators=(',', ':')) + chr(10), encoding="utf-8")
     return added
 
 
@@ -161,9 +161,9 @@ def main():
     if a.build:
         doc, blob = build_doc(img, a.build)
         if a.write:
-            (HERE / 'comparison.json').write_text(json.dumps(doc, indent=1) + chr(10))
+            (HERE / 'comparison.json').write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
             (HERE / 'bodies.bin').write_bytes(blob)
-    doc = json.loads((HERE / 'comparison.json').read_text())
+    doc = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))
     print('verified', json.dumps(measure(img, doc, (HERE / 'bodies.bin').read_bytes())))
     for r in doc['records']:
         print(hex(r['start']), r['type'], r['raw_equal_bytes'], '/', r['end'] - r['start'],
