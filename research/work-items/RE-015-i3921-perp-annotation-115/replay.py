@@ -398,7 +398,7 @@ def main():
         require(result.split(" (")[0].split(" len=")[0] == model(coin), f"{coin!r}: {result}")
         lines.append(f"query {text(coin)!r:24} -> {result}; reply {status} {body}")
     rows = ["coin\tresult\tstatus\tbody"] + [f"{text(c)}\t{model(c)}\t{s}\t{b}" for c, _, s, b in vec]
-    (HERE / "vectors.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     status, key, hv, body = D.respond(img, 4, 500)
     require((status, hv, body) == (500, "application/json", "null"), "error reply")
