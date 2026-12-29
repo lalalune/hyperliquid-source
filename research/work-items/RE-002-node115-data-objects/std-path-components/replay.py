@@ -24,7 +24,7 @@ def link(tmp, layout, pool, got):
             script.append(".text : { *(.text*) } .plt 0x63f0a40 : { *(.plt) }")
             script.append(".tdata : { *(.tdata*) } .tbss : { *(.tbss*) }")
     script.append(f".got {got:#x} : {{ *(.got) }} }}")
-    (tmp/"layout").write_text("\n".join(script))
+    (tmp/"layout").write_text("\n".join(script), encoding="utf-8")
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     run(lld, "-flavor", "gnu", "-pie", "--unresolved-symbols=ignore-all", "--no-relax",
         "-e", "0", "-z", "norelro", "-T", tmp/"layout", *sorted(tmp.glob("glue*.rcgu.o")),
@@ -113,7 +113,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for e in info["functions"]:
         h["validate"](c, rows, e)
         if e["va"] in REFS:
@@ -126,7 +126,7 @@ def main():
         c.compare(".rela.dyn", c.relative[slot][0], bytes.fromhex(e["record"]))
     assert info["initial_got_record"] != info["got_record"]
     c.compare(".rela.dyn", c.relative[SLOT][0], bytes.fromhex(info["got_record"]))
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
