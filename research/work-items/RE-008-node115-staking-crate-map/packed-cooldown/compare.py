@@ -45,7 +45,7 @@ for line in output("readelf", "-rW", elf).splitlines():
         fields = line.split()
         relative[int(fields[0], 16)] = int(fields[3], 16)
 assert relative[0x64e7e88] == base
-windows = json.loads(Path("research/byte-windows.json").read_text())["windows"]
+windows = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["windows"]
 spec = [
     (0x1b, "profile_duration", 0x64e0f70, 0x15ed960),
     (0x76, "overflowing_add_signed", 0x64e0f78, 0x162a9a0),
@@ -94,5 +94,5 @@ record = dict(label="staking packed cooldown deadline", component="staking",
               compiler_hex=body.hex(), raw_equal=body == target,
               raw_equal_bytes=sum(a == b for a, b in zip(body, target)),
               resolved_equal_bytes=len(body), relocations=edges)
-(tmp / "candidate.json").write_text(json.dumps(record, indent=2) + "\n")
+(tmp / "candidate.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 print("raw", record["raw_equal_bytes"], "resolved", len(body))
