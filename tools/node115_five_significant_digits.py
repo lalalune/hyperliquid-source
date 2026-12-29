@@ -11,6 +11,25 @@ import mmap
 from pathlib import Path
 import struct
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-five-significant-digits'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -347,9 +366,7 @@ def checked_records(data):
                          'body_sha256': BODY_HASH, 'body_hex': raw.hex(), 'padding_hex': pad.hex(),
                          'instructions': rows, 'frame': frame(bytes(data[FDE:FDE + 20]), bytes(data[CIE:CIE + 24])),
                          'callees': [], 'memory_accesses': []},
-            'closed_form': {'statement': 'rax = (x // s) * s, s = 10**max(0, digits(x) - 5), x = rdi as u64',
-                            'method': 'monotone-threshold partition; both ends of every cell evaluated',
-                            **cert},
+            'closed_form': _strict_merge_pinned({'statement': 'rax = (x // s) * s, s = 10**max(0, digits(x) - 5), x = rdi as u64', 'method': 'monotone-threshold partition; both ends of every cell evaluated'}, cert),
             'direct_references': scan(data),
             'direct_reference_scan': {'start': TEXT_START, 'end': TEXT_END, 'method': 'every-byte e8/e9 rel32'},
             'caller_context': {'sites': caller_context(data),
