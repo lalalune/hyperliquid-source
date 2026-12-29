@@ -1008,7 +1008,7 @@ def collect(data, expected=SHA256):
     evaluation_sites = sorted(x[2] for x in buckets)
     bucket_rows = []
     for rank, (label, condition, test_site, copy_site, key) in enumerate(sorted(buckets, key=lambda x: x[3]), 1):
-        bucket_rows.append((label, condition, evaluation_sites.index(test_site) + 1, hex(test_site),
+        bucket_rows.append((label, condition, (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(evaluation_sites, test_site) + 1, hex(test_site),
                             field_values[f'bucket_{key}_length_stack'],
                             field_values[f'bucket_{key}_pointer_stack'],
                             field_values[f'merge_{key}_input_offset'], rank, hex(copy_site)))
