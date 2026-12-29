@@ -76,7 +76,7 @@ def link(tmp, rows, ordinary):
     include = tmp / "members.rs"
     include.write_text('extern "C" {\n' + declarations + '}\n#[used]\n'
                        '#[link_section = ".init_array"]\n'
-                       f'static NATIVE: [Entry; {len(names)-2}] = [' + ",".join(names[2:]) + "];\n")
+                       f'static NATIVE: [Entry; {len(names)-2}] = [' + ",".join(names[2:]) + "];\n", encoding="utf-8")
     script = tmp / "place.ld"
     script.write_text("""
 SECTIONS {
@@ -85,7 +85,7 @@ SECTIONS {
   .init_array : { KEEP(*(SORT_BY_INIT_PRIORITY(.init_array.*))) KEEP(*(.init_array)) }
 }
 """ + "".join(f"HIDDEN({n} = ADDR(.anchor) + {r[0]-0x10000});\n"
-              for n, r in zip(names, rows)))
+              for n, r in zip(names, rows)), encoding="utf-8")
     obj, argv = tmp / "reg.o", tmp / "argv.o"
     out = tmp / "link"
     for dest, flags in [(obj, []), (argv, ["--cfg", "argv_only"] +
@@ -120,7 +120,7 @@ def main():
     print("RE-002 #11391 node #115", SHA)
     rows, first = sources()
     fdes = {int(a, 16): int(b, 16) for a, b, *_ in
-            (line.split() for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:])}
+            (line.split() for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:])}
     with NODE.open("rb") as f:
         text = ELFFile(f).get_section_by_name(".text")
         raw, base = text.data(), text["sh_addr"]
