@@ -111,6 +111,16 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
     the list of (kind, args) allocator calls made, in order.
     """
     old_size = _word("old_size", old_size)
+    # An alignment is a power of two (or the zero the plain test
+    # accepts first): the dispatch only ever conveys tzcnt(align)
+    # to the aligned callee, so align=24 reached it as alignment
+    # 8 and align=12 took the plain form with no alignment at
+    # all -- a weaker guarantee than the caller asked for,
+    # reported as success. Refuse alignments no allocator
+    # contract spells, before the guard or any call.
+    _align_word = _word("align", align)
+    if _align_word and _align_word & (_align_word - 1):
+        raise ValueError("align is not a power of two")
     # old_ptr is read only on the reallocation arm, below.
     count = _word("count", count)
     align = _word("align", align)
