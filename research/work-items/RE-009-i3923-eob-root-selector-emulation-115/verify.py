@@ -1277,14 +1277,14 @@ RUST_MUTANTS = (
 
 
 def run_rust_mutants() -> None:
-    lib_rs = (ROOT / "src" / "node115-abci" / "src" / "lib.rs").read_text()
-    test_rs = (ROOT / "src" / "node115-abci" / "tests" / "eob_root_selector_115.rs").read_text()
+    lib_rs = (ROOT / "src" / "node115-abci" / "src" / "lib.rs").read_text(encoding="utf-8")
+    test_rs = (ROOT / "src" / "node115-abci" / "tests" / "eob_root_selector_115.rs").read_text(encoding="utf-8")
     require("#![forbid(unsafe_code)]" in lib_rs, "missing #![forbid(unsafe_code)] in src/node115-abci/src/lib.rs")
     require(
         "#![forbid(unsafe_code)]" in test_rs,
         "missing #![forbid(unsafe_code)] in src/node115-abci/tests/eob_root_selector_115.rs",
     )
-    orig = ENGINE_RS.read_text()
+    orig = ENGINE_RS.read_text(encoding="utf-8")
     for name, old, _ in RUST_MUTANTS:
         require(orig.count(old) == 1, f"Rust mutant {name} target not unique (count={orig.count(old)})")
 
@@ -1325,7 +1325,7 @@ def run_rust_mutants() -> None:
         print("RUST_BASELINE rc=0 test result: ok.")
 
         for name, old, new in RUST_MUTANTS:
-            tmp_engine.write_text(orig.replace(old, new, 1))
+            tmp_engine.write_text(orig.replace(old, new, 1), encoding="utf-8")
             proc = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, text=True)
             combined = proc.stdout + "\n" + proc.stderr
             require(
@@ -1334,7 +1334,7 @@ def run_rust_mutants() -> None:
             )
             print(f"RUST_MUTANT {name:30s} rc=101 test result: FAILED. KILLED")
 
-    require(ENGINE_RS.read_text() == orig, "tracked engine.rs changed unexpectedly")
+    require(ENGINE_RS.read_text(encoding="utf-8") == orig, "tracked engine.rs changed unexpectedly")
     print(f"RUST_MUTANTS_OK {len(RUST_MUTANTS)}/{len(RUST_MUTANTS)} killed")
 
 
@@ -1397,11 +1397,11 @@ def main() -> int:
     payload = "\n".join(lines) + "\n"
     vec_sha = hashlib.sha256(payload.encode()).hexdigest()
     if args.write:
-        VECTORS_PATH.write_text(payload)
+        VECTORS_PATH.write_text(payload, encoding="utf-8")
         print(f"WROTE vectors.jsonl sha256={vec_sha}")
     else:
         require(VECTORS_PATH.is_file(), f"missing {VECTORS_PATH}")
-        committed = VECTORS_PATH.read_text()
+        committed = VECTORS_PATH.read_text(encoding="utf-8")
         require(committed == payload, "vectors.jsonl mismatch vs live #115 emulation")
         print(f"VECTORS_OK count={len(cases)} sha256={vec_sha}")
 
