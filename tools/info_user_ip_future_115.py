@@ -33,6 +33,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 def _require_fields(*names):
@@ -159,7 +178,7 @@ def rip_target(data, va, prefix, length):
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
-    target = va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + length + _unpack_from_strict('<i', raw, len(prefix))[0]
     if not 0 <= target < 1 << 64:
         raise ValueError('rip-relative target must be a qword address')
     return target
@@ -237,7 +256,7 @@ def lea_refs(data, lo, hi, target):
     out = []
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
-        if i + 7 <= len(code) and lo + i + 7 + struct.unpack_from('<i', code, i + 3)[0] == target:
+        if i + 7 <= len(code) and lo + i + 7 + _unpack_from_strict('<i', code, i + 3)[0] == target:
             out.append(lo + i)
     return out
 
