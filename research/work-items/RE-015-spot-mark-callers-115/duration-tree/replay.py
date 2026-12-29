@@ -18,7 +18,7 @@ cases = [
     (0x5140ab0, 0x64a3718, 0x64a2068, 0x528bbf0, 0x5299f70, 0x5319a20),
 ]
 census = packet.parent.parent/'RE-002-node115-rust-tls-runtime-census'
-records = {r['start']: r for r in json.loads((census/'census.json').read_text())['records']}
+records = {r['start']: r for r in json.loads((census/'census.json').read_text(encoding="utf-8"))['records']}
 bodies = (census/'bodies.bin').read_bytes()
 
 
