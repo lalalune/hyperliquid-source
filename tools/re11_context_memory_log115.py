@@ -2262,7 +2262,7 @@ MR_CHECKED = (
 def mr_hexs(b):
     if type(b) not in (bytes, bytearray):
         raise ValueError('mr_hexs requires exact bytes/bytearray b')
-    return " ".join(f"{x:02x}" for x in b)
+    return " ".join(f"{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(x)}" for x in b)
 
 
 def mr_empty_hash_imm(image):
@@ -2455,7 +2455,7 @@ def mr_generate(out):
             "/".join(f"{c['p'][k]:#x}" for k in (MR_P_COPY, MR_P_MCOPY, MR_P_KECCAK, MR_P_LINEAR, MR_P_QUAD)),
             f"{want['ret']:#04x}" if want["panic"] is None else f"panic@{want['panic']:#x}",
             str(want["len"]), str(want["words"]), f"{want['cost']:#x}", f"{want['gas']:#x}", f"{want['mlen']:#x}",
-            "-" if res is None else f"{res:064x}",
+            "-" if res is None else f"{(lambda _v: format(_v, '064x') if type(_v) is int and 0 <= _v < 16**64 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 064x')))(res)}",
             hashlib.sha256(bytes(want["mem"])).hexdigest()[:16], "yes" if ok else "no"]))
     (out / "memory-range-cases.tsv").write_text("\n".join(lines) + "\n")
     oc_lines = ["opcode\toutcome\tcases"] + [f"{a}\t{b}\t{n}" for (a, b), n in sorted(classes.items())]
@@ -2487,7 +2487,7 @@ def mr_generate(out):
         "pinned_bytes": [{"va": f"{va:#x}", "bytes": b, "meaning": t} for va, b, t in MR_CHECKED],
         "got_slots": [{"slot": f"{g:#x}", "target": f"{t:#x}", "import": n} for g, t, n in mr_got_rows(image)],
         "panic_sites": {f"{k:#x}": v for k, v in sorted(MR_PANIC_SITES.items())},
-        "empty_hash_immediate": f"{mr_empty_hash_imm(image):064x}",
+        "empty_hash_immediate": f"{(lambda _v: format(_v, '064x') if type(_v) is int and 0 <= _v < 16**64 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 064x')))(mr_empty_hash_imm(image))}",
         "fields": {"interp": {"memory_record": MR_I_MEM, "memory_base": MR_I_BASE, "stack_ptr": MR_I_STACK_PTR,
                               "stack_len": MR_I_STACK_LEN, "bytecode_record": MR_I_CODE, "words": MR_I_WORDS,
                               "memory_cost": MR_I_COST, "gas_remaining": MR_I_GAS, "spec": MR_I_SPEC},
