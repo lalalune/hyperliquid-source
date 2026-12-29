@@ -198,7 +198,7 @@ fn write_key<F: Formatter>(map: &mut Compound<&mut Vec<u8>, F>, key: &str) {
 """)
     (p / "src/main.rs").write_bytes((here / "probe.rs").read_bytes())
     (p / "Cargo.lock").write_bytes((here / "Cargo.lock").read_bytes())
-    (p / "Cargo.toml").write_text(manifest)
+    (p / "Cargo.toml").write_text(manifest, encoding="utf-8")
     triple = "x86_64-unknown-linux-gnu"
     subprocess.run(["cargo", "+1.95.0", "rustc", "--target", triple, "--manifest-path", str(p / "Cargo.toml"),
                     "--offline", "--locked", "--release", "--quiet", "--",
