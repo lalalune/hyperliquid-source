@@ -39,6 +39,8 @@ def _filter_evidence(ev: dict, wins: list[dict]) -> dict:
 class StorageRelocationsWave3Test(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-relocations-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'inputs.json', 'placed.bin', 'rebuild.py'])
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 5)
         for line in manifest.read_text(encoding="utf-8").splitlines():
