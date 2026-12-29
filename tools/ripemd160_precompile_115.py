@@ -848,6 +848,16 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction (OF after a rotate with count > 1); a
+        # condition reading it must halt instead of consuming stale.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that "
+                           "leaves it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -963,6 +973,10 @@ class Machine:
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
+            for flag in ("cf", "pf", "zf", "sf", "of"):
+                if getattr(self, flag) is None:
+                    raise Halt("%s flag read by pushf after an instruction "
+                               "that leaves it undefined" % flag.upper())
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
                      | int(self.of) << 11)
@@ -1062,7 +1076,11 @@ class Machine:
                     result = ring & MASK[width]
                     self.put(row.a, width, result)
                     self.cf = bool(ring >> bits & 1)
-                    if count == 1:
+                    if count > 1:
+                        # OF is undefined for a rotate count > 1
+                        # (Intel SDM); poison it, not stale OF.
+                        self.of = None
+                    elif count == 1:
                         if op == "rcl":
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
@@ -1077,7 +1095,11 @@ class Machine:
                     # CF is the last bit rotated; OF is defined for count 1.
                     # SF/ZF/PF are not affected by rotates.
                     self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
-                    if count == 1:
+                    if count > 1:
+                        # OF is undefined for a rotate count > 1
+                        # (Intel SDM); poison it, not stale OF.
+                        self.of = None
+                    elif count == 1:
                         if op == "rol":
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
