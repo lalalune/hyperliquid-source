@@ -42,7 +42,10 @@ def _dword(name, value):
     # Exact int only: an int subclass masks through its own
     # __and__, so its face value is not the tag dword.
     if type(value) is not int:
-        raise ValueError("%s is not a dword: %r" % (name, value))
+        # Static refusal: formatting the rejected value with %r
+        # invoked its __repr__, so a raising repr replaced this
+        # ValueError with its own exception on the refusal path.
+        raise ValueError("%s is not a dword" % name)
     return value & MASK32
 
 
