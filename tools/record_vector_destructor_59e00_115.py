@@ -123,6 +123,13 @@ def shared_vector(elements, buffer_size):
     """
     if type(elements) is not list:
         raise ValueError("elements must be an exact list")
+    # The buffer is the vector's 0x10-byte element array: a
+    # span smaller than 0x10 * len(elements) spells elements
+    # past the capacity end that were still released as if
+    # stored. Refuse it before any release.
+    if buffer_size is not None and \
+            _qword("buffer_size", buffer_size) < len(elements) * 0x10:
+        raise ValueError("shared buffer cannot hold the elements")
     ops = []
     for ctrl in elements:
         outcome = release(ctrl)
