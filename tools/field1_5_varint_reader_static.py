@@ -87,7 +87,7 @@ def require(condition, message):
 
 
 def relocations(data):
-    sec = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
+    sec = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     require(sec is not None, 'missing.rela.dyn section')
     require(sec['size'] % 24 == 0, 'truncated.rela.dyn section')
     by_offset = {}
@@ -298,7 +298,7 @@ def slow_outcome(marker, total):
 
 def census(data):
     """Direct E8 call sites and rip-relative references to the slow slot."""
-    sec = next((s for s in sections(data) if s['name'] == '.text'), None)
+    sec = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     require(sec is not None, 'missing.text section')
     base, off, size = sec['address'], sec['offset'], sec['size']
     body = data[off:off + size]
