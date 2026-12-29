@@ -118,9 +118,9 @@ def check(write: bool = False) -> dict:
     records_path = HERE / "records.json"
     if write:
         bodies_path.write_bytes(bodies)
-        records_path.write_text(rec_text)
+        records_path.write_text(rec_text, encoding="utf-8")
     require(bodies_path.read_bytes() == bytes(bodies), "bodies.bin differs from fresh build")
-    require(records_path.read_text() == rec_text, "records.json differs from fresh build")
+    require(records_path.read_text(encoding="utf-8") == rec_text, "records.json differs from fresh build")
     return summary
 
 
