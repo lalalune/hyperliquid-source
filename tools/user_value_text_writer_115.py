@@ -227,7 +227,7 @@ def call_census(data):
 def loads(data, function, addr):
     _, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
-    end = starts[starts.index(function) + 1]
+    end = starts[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(starts, function) + 1]
     code = read_va(data, function, end - function)
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         p = m.start()
