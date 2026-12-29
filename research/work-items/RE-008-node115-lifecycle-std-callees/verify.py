@@ -126,8 +126,8 @@ def main():
                 assert none_store in body, "None niche store not found"
             src_hash = hashlib.sha256(code).hexdigest()
             if "--write" in sys.argv:
-                (HERE / w["hex"]).write_text(code.hex() + "\n")
-            assert (HERE / w["hex"]).read_text().strip() == code.hex(), w["hex"] + " is stale"
+                (HERE / w["hex"]).write_text(code.hex() + "\n", encoding="utf-8")
+            assert (HERE / w["hex"]).read_text(encoding="utf-8").strip() == code.hex(), w["hex"] + " is stale"
             records["records"].append({
                 "start": w["start"], "end": w["end"], "fde": fde, "file_offset": va_off(data, w["start"]),
                 "source_offset": 0, "symbol": w["symbol"], "source_body_sha256": src_hash,
@@ -147,8 +147,8 @@ def main():
         assert dest in fdes, hex(dest)
     report["got_slots"] = {hex(k): {"relative": hex(v), "fde_end": hex(fdes[v]["end"])} for k, v in GOT.items()}
     if "--write" in sys.argv:
-        (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
+        (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n", encoding="utf-8")
+    assert json.loads((HERE / "records.json").read_text(encoding="utf-8")) == records, "records.json is stale"
     report["rustc"] = ver.splitlines()[0]
     print(json.dumps(report, indent=1))
     return 0
