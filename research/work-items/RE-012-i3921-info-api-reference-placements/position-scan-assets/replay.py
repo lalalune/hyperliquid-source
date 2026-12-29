@@ -101,7 +101,7 @@ stdin = "".join(" ".join(map(str,k))+"\n" for k in cases)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     root = pathlib.Path(tmp)
     main = root/"main.rs"
-    main.write_text(f'#[path="{asset.resolve()}"] mod asset;\n'+driver)
+    main.write_text(f'#[path="{asset.resolve()}"] mod asset;\n'+driver, encoding="utf-8")
     for opt in ["0","3"]:
         flags = ["rustc","--edition=2021","-C","opt-level="+opt]
         lib = root/"libnode115_risk_candidate_scan.rlib"
