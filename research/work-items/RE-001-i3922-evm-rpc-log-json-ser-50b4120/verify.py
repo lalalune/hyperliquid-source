@@ -602,7 +602,18 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
     return res, len(provenance["direct_call_sites"]), len(rejected)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['# Offline verification log for RE-001-i3922-evm-rpc-log-json-ser-50b4120', '# Base: origin/main 8b933abf | Toolchain: rustc 1.95.0 (59807616e 2026-04-14)', '   Compiling evm_rpc_log_json_ser_50b4120 v0.1.0 (/tmp/neon_798b_repo/research/work-items/RE-001-i3922-evm-rpc-log-json-ser-50b4120/harness)', '    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s', '     Running unittests src/main.rs (/tmp/neon_798b_ct/debug/deps/evm_rpc_log_json_ser_50b4120-a4273a7c700c61aa)', '', 'running 5 tests', 'test tests::end_map_empty_state_skips_closing_brace ... ok', 'test tests::end_map_raw_value_panics_unreachable - should panic ... ok', 'test tests::end_map_rest_state_appends_closing_brace ... ok', 'test tests::layout_and_field_offsets_match_binary ... ok', 'test tests::serialize_log_json_emits_braces_in_non_empty_state ... ok', '', 'test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '', '$ python3 -B research/work-items/RE-001-i3922-evm-rpc-log-json-ser-50b4120/verify.py --check --controls --rebuild', 'OK: 0x50b4120..0x50b423b (283 B) verified against a6e2897cd051... (raw_equal=245/283, non_reloc=243/243, relocation_qualified=True, 10/10 external witnesses, 2 direct callers)', 'OK: offline rebuild reproduced body.hex and all relocations bit-for-bit', 'OK: 9/9 single-byte tamper controls rejected:', '  - open_brace_0x7b: Byte mismatch in segment_0 at +0x0..+0x3d', '  - compound_init_0x100: Byte mismatch in segment_0 at +0x0..+0x3d', '  - topics_len_6: Byte mismatch in segment_2 at +0x51..+0x5d', '  - data_offset_0x18: Byte mismatch in segment_3 at +0x61..+0x6d', '  - close_brace_0x7d: Byte mismatch in segment_5 at +0x81..+0xd4', '  - header_call_disp: Witness disp at +0x3d (insn +0x3c, direct call 0x5083220 (node115-dcopy-5083220, flattened header serializer)) resolved to 0x508321f, expected 0x5083220', '  - topics_key_disp: Witness disp at +0x4d (insn +0x4a, .rodata 0x93e634 ("topics", len 6)) resolved to 0x93e633, expected 0x93e634', '  - panic_got_disp: Witness disp at +0xf9 (insn +0xf7, GOT 0x64df730 -> 0x1680e60 (node115-std-1680e60, core::panicking::panic)) resolved to 0x64df72f, expected 0x64df730', '  - compiled_open_brace: relocation_qualified=False (equal_non_reloc=242/243)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> None:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
