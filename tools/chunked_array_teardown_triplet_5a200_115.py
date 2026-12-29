@@ -72,6 +72,13 @@ def chunked_array_teardown(holder, chunk_size):
     # spellings and read wide values at native width, before any
     # chunk is freed.
     chunk_size = _qword("chunk_size", chunk_size)
+    # The three routines free fixed-size chunks only (0x200
+    # for 0x5d5a200/0x5d5a2e0, 0x1f8 for 0x5d5a270): any other
+    # size reported sized deletes no routine performs, at a
+    # size the chunk blocks do not have. Refuse it before any
+    # chunk is freed; both pinned sizes free as before.
+    if chunk_size not in ROUTINES.values():
+        raise ValueError("chunk_size is not a routine chunk size")
     # A missing field crashed raw with KeyError instead of
     # refusing, as the 0x5d58fb0 sibling already refuses it.
     # inner_count stays unread until the tail, below.
