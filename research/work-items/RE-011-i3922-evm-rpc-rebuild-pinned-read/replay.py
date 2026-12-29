@@ -168,8 +168,8 @@ def main():
      'controls':controls,'shim_sha256':sha(SHIM.read_bytes()),'options_error_sha256':sha(OPTIONS_ERROR),
      'versions':{'rustc':run(['rustc','+1.95.0','-Vv']).strip(),'cc':run(['cc','--version']).splitlines()[0],
        'capstone':capstone.__version__,'pyelftools':elftools.__version__}}
-    (WORK/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-    (WORK/'target.asm').write_text(asm(body,START));(WORK/'source.asm').write_text(asm(source,0));(WORK/'source-body.bin').write_bytes(source)
+    (WORK/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    (WORK/'target.asm').write_text(asm(body,START), encoding="utf-8");(WORK/'source.asm').write_text(asm(source,0), encoding="utf-8");(WORK/'source-body.bin').write_bytes(source)
     for f in ['observations.json','target.asm','source.asm','source-body.bin']:
         if (HERE/f).exists():assert (HERE/f).read_bytes()==(WORK/f).read_bytes(),f
     env=os.environ.copy();env['CARGO_TARGET_DIR']=str(WORK/'cargo')
@@ -180,8 +180,8 @@ def main():
         run(['rustc','+1.95.0','--edition=2021','--test',HERE/'checks.rs','--extern',f'evm_rpc={WORK / "cargo" / mode / "libevm_rpc.rlib"}',
              '-L',f'dependency={WORK / "cargo" / mode / "deps"}','-o',out]+(['-O'] if release else []))
         run([out])
-    original=(ROOT/'src/evm-rpc/src/pinned_read.rs').read_text()
-    test=(HERE/'checks.rs').read_text().replace('use evm_rpc::store::pinned_read::','#[path="mutant.rs"] mod recovered;\nuse recovered::')
+    original=(ROOT/'src/evm-rpc/src/pinned_read.rs').read_text(encoding="utf-8")
+    test=(HERE/'checks.rs').read_text(encoding="utf-8").replace('use evm_rpc::store::pinned_read::','#[path="mutant.rs"] mod recovered;\nuse recovered::')
     mutations={
       'error_precedence':('if let Some(error) = outcome.error {','if let Some(error) = outcome.error.filter(|_| outcome.pin.is_none()) {'),
       'skip_pin_release':('self.backend.destroy_pin(self.token);','let _ = self.token;'),
@@ -191,7 +191,7 @@ def main():
     for label,(before,after) in mutations.items():
         assert original.count(before)==1
         folder=WORK/label;folder.mkdir(exist_ok=True)
-        (folder/'mutant.rs').write_text(original.replace(before,after));(folder/'checks.rs').write_text(test)
+        (folder/'mutant.rs').write_text(original.replace(before,after), encoding="utf-8");(folder/'checks.rs').write_text(test, encoding="utf-8")
         run(['rustc','+1.95.0','--edition=2021','--test',folder/'checks.rs','-o',folder/'test'])
         run([folder/'test'],good=False)
         print('source control rejected:',label)
