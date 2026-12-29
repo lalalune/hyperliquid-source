@@ -116,9 +116,9 @@ def fixtures():
 def run(args,**kw): return subprocess.run(args,check=True,text=True,capture_output=True,**kw).stdout
 
 def main():
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         sha,name=line.split(None,1); assert digest((ROOT/name).read_bytes())==sha,name
-    original=json.loads((P/'target.json').read_text())
+    original=json.loads((P/'target.json').read_text(encoding="utf-8"))
     actual=target_record((ROOT/'artifacts/node/115/hl-node').read_bytes()); assert actual==original
     # Deep CFG rejection bypasses the image and body digests.
     body=bytes.fromhex(actual['body_hex']); controls=0
@@ -141,8 +141,8 @@ def main():
         mutations=[('tx.prefix < 2','tx.prefix < 3'),('cap.saturating_sub(*input.base as u128)','cap.wrapping_sub(*input.base as u128)'),('current - input.previous','current.wrapping_sub(input.previous)'),('input.index >= input.end','input.index + 1 >= input.end')]
         rejected=[]
         for i,(old,new) in enumerate(mutations):
-            d=tmp/str(i); d.mkdir(); source=(P/'candidate.rs').read_text(); assert old in source
-            (d/'candidate.rs').write_text(source.replace(old,new)); (d/'checks.rs').write_bytes((P/'checks.rs').read_bytes())
+            d=tmp/str(i); d.mkdir(); source=(P/'candidate.rs').read_text(encoding="utf-8"); assert old in source
+            (d/'candidate.rs').write_text(source.replace(old,new), encoding="utf-8"); (d/'checks.rs').write_bytes((P/'checks.rs').read_bytes())
             run(['rustc',*FLAGS,'checks.rs','-o',str(d/'checks')],cwd=d)
             got=run([str(d/'checks')],input=data).splitlines(); assert got!=expected
             rejected.append(sum(a!=b for a,b in zip(got,expected)))
@@ -152,6 +152,6 @@ def main():
             comparison_mode='extent-mismatch',normalization_masks=[],cfg_corruptions_rejected=controls,
             vectors=len(expected),panic_vectors=expected.count('panic'),fixture_sha256=digest(data.encode()),
             mutation_changed_cases=rejected,two_builds_equal=True)
-        frozen=json.loads((P/'comparison.json').read_text()); assert report==frozen
+        frozen=json.loads((P/'comparison.json').read_text(encoding="utf-8")); assert report==frozen
         print(json.dumps({k:v for k,v in report.items() if k not in ['source','compiler','flags']},indent=2))
 if __name__=='__main__': main()
