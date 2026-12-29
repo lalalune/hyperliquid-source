@@ -579,6 +579,16 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] == 0x41:
+            # DPPD (66 0F 3A 41) forms the dot product of the two
+            # double lanes: imm8[5:4] selects which products are
+            # summed (an unselected product counts as zero) and
+            # imm8[1:0] broadcasts the sum to the result lanes,
+            # zeroing the lanes whose broadcast bit is clear.
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("dppd", ("x", reg), rm, 16, target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1801,34 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "dppd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            total = None
+            for index in range(2):
+                if not row.target >> (4 + index) & 1:
+                    continue
+                one = (left >> (64 * index)) & MASK[8]
+                two = (right >> (64 * index)) & MASK[8]
+                nan = [bits for bits in (one, two)
+                       if (bits >> 52) & 0x7FF == 0x7FF
+                       and bits & ((1 << 52) - 1)]
+                if nan:
+                    total = nan[0] | QUIET_BIT
+                    break
+                product = to_float(one) * to_float(two)
+                if product != product:
+                    total = INDEFINITE
+                    break
+                total = product if total is None else total + product
+                if total != total:
+                    total = INDEFINITE
+                    break
+            if total is None:
+                total = 0.0
+            bits = total if isinstance(total, int) else to_bits(total)
+            self.xmm[row.a[1]] = sum(
+                (bits if row.target >> index & 1 else 0) << (64 * index)
+                for index in range(2))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
