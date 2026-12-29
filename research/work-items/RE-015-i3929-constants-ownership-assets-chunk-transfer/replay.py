@@ -209,10 +209,10 @@ def main():
   assert (a+b>M)==(((a+b)&M)<a); cases+=1
  result.update(corruption_controls=controls,algebraic_boundary_cases=cases)
  rendered=json.dumps(result,indent=2,sort_keys=True)+'\n'
- if sys.argv[1:]==['--record']:(P/'observations.json').write_text(rendered)
+ if sys.argv[1:]==['--record']:(P/'observations.json').write_text(rendered, encoding="utf-8")
  else:
   assert not sys.argv[1:]
-  assert rendered==(P/'observations.json').read_text()
+  assert rendered==(P/'observations.json').read_text(encoding="utf-8")
  print('Python',platform.python_version(),'Capstone',capstone.__version__)
  print(f'PASS: {len(BOUNDS)} FDE bounds/hashes; {len(expected)} operand checks; {len(result["appender_direct_cfg"])} CFG edges; memcpy relocation; {len(controls)} semantic corruption rejections; {cases} algebraic boundary cases')
  print('Static only; no target execution, normalization, new comparison windows or gate credit.')
