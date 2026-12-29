@@ -62,7 +62,7 @@ def target_contract(code):
         require(0x4e0dbf0 + at + 5 + struct.unpack_from('<i',code,at+1)[0] == dest, 'helper destination')
 
 # Every packet file is authenticated independently of crate/registry hashes.
-for line in (P/'MANIFEST.sha256').read_text().splitlines():
+for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
     digest, name = line.split('  ',1)
     require(hashlib.sha256((P/name).read_bytes()).hexdigest() == digest, f'packet digest: {name}')
 data = TARGET.read_bytes()
@@ -70,7 +70,7 @@ require(hashlib.sha256(data).hexdigest() == SHA, 'artifact #115 digest')
 elf = ELFFile(io.BytesIO(data))
 extents = {x['initial_location']: x['initial_location']+x['address_range']
            for x in elf.get_dwarf_info().EH_CFI_entries() if isinstance(x,FDE)}
-records = json.loads((P/'target-records.json').read_text())
+records = json.loads((P/'target-records.json').read_text(encoding="utf-8"))
 require(records['sha256'] == SHA, 'record identity')
 for r in records['functions']:
     a,z = int(r['start'],16),int(r['end'],16)
