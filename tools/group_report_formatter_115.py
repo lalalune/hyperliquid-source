@@ -70,7 +70,14 @@ def _c_percent_d(value64):
 def _group_element_count(begin, end):
     """(end - begin) >> 3, arithmetic shift on the wrapped 64-bit
     difference, as the formatter's group loop computes it."""
-    return _s64((_u64(end) - _u64(begin)) & MASK) >> 3
+    # Group entries hold 8-byte pointers in [begin, end):
+    # an end below the begin printed a negative element
+    # count, and a span that is not a whole number of
+    # pointers truncated the partial element away.
+    _span = _s64((_u64(end) - _u64(begin)) & MASK)
+    if _span < 0 or _span % 8:
+        raise ValueError("group range is not a whole pointer range")
+    return _span >> 3
 
 
 def _compaction_count(bd0, bc8, b38):
