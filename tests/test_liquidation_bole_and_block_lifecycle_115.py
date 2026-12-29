@@ -126,6 +126,8 @@ class LiquidationBoleAndBlockLifecycleNode115Tests(unittest.TestCase):
             self.assertEqual(self.data[off : off + len(want)], want, msg=name)
 
     def test_manifest_and_negative_controls(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-liquidation-bole-and-block-lifecycle/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'evidence.json'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 2)
