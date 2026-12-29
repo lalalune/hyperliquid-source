@@ -1064,6 +1064,62 @@ def reconstructed(case, form, variant=None, display=FUNCS[0][4]):
 
 # cases ---------------------------------------------------------------------------
 import random  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 KEY_HEADS = tuple(range(0x16)) + (0x18, 0x1f, 0x80, 0xff)
 IDX = (0, 1, 2, 45, 90, 91, NO_TAG)
@@ -1286,8 +1342,8 @@ def generate(out_dir, data=None, huge=True):
         'coverage.tsv': cov, 'mutants.tsv': mt,
     }
     for name, lines in files.items():
-        (out / name).write_text('\n'.join(lines) + '\n')
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+        _atomic_write_text(out / name, '\n'.join(lines) + '\n')
+    _atomic_write_text(out / 'summary.json', json.dumps(summary, indent=1, sort_keys=True) + '\n')
     return summary
 
 
