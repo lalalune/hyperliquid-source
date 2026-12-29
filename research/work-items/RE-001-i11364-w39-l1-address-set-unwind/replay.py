@@ -163,9 +163,9 @@ def main():
         measurements=measurements)
     text=json.dumps(report,indent=2)+'\n'
     if '--write' in sys.argv:
-        (HERE/'measurements.json').write_text(text)
+        (HERE/'measurements.json').write_text(text, encoding="utf-8")
     else:
-        require(json.loads((HERE/'measurements.json').read_text())==report, 'committed measurements drift')
+        require(json.loads((HERE/'measurements.json').read_text(encoding="utf-8"))==report, 'committed measurements drift')
     print(json.dumps(report['summary'],sort_keys=True))
     print('PASS: two fresh builds; body/callee/key bindings; 18 unwind corruption controls plus original body controls')
 
