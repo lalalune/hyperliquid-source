@@ -159,6 +159,13 @@ def destroy_chain(obj):
     # (end - begin) / 8 term of the total, even when no
     # second-chunk slot is visited.
     second_chunk = _chunk("second_chunk", _field(obj, "second_chunk", "object"))
+    # The total is first_count plus the second chunk
+    # length: a first_count within len(second_chunk) of
+    # 2**64 wrapped the total back to a small walk that
+    # destroyed a prefix and left the rest of both chunks
+    # undisposed, instead of refusing the over-long walk.
+    if first_count > MASK64 - len(second_chunk):
+        raise ValueError("element total wraps the qword")
     total = (first_count + len(second_chunk)) & MASK64
     first_needed = min(total, FIRST_CHUNK_LIMIT)
     second_needed = total - FIRST_CHUNK_LIMIT if total > FIRST_CHUNK_LIMIT else 0
