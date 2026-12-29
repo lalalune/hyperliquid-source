@@ -3,6 +3,12 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -228,7 +234,7 @@ def native_record(data,listing=None):
                       combine_shape=oracle.combine==[1,7,12,18],
                       tail_shape=oracle.word_rot==[17]*3 and oracle.byte_rot==[11]*3,
                       avalanche_shape=oracle.shifts==[15,13,16])
-    if not all(certificates.values()):raise ValueError('Native algebraic correspondence changed')
+    if not _strict_all(certificates.values()):raise ValueError('Native algebraic correspondence changed')
     return oracle,dict(target_sha256=SHA256,owners=owners,parameters=parameters,certificates=certificates,selected_raw_tag=2,
                        selected_tail_site='0x616bcd6',selected_tail_target=hex(oracle.START),selected_seed=0,
                        scope='Complete leaf value contract; wrapper context proves selected tag2 forwarding. Other selectors, source provenance and indirect/caller reachability remain unclosed.')
