@@ -92,7 +92,7 @@ SECTIONS {{
     .bss {bss:#x} : {{ *(.bss) *(COMMON) }}
     /DISCARD/ : {{ *(.eh_frame) *(.note.*) *(.init_array) *(.comment) }}
 }}
-""")
+""", encoding="utf-8")
     subprocess.run([ld, "-T", "layout.ld", "-o", "linked.elf", "cpuid.o", "assembly.o"],
                    cwd=scratch, check=True)
     return Image((scratch / "linked.elf").read_bytes())
