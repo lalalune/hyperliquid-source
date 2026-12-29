@@ -201,7 +201,8 @@ def capture(data):
     destinations = {e.get('linked_target', e.get('target'))
                     for b in bodies for e in b['edges']
                     if e['kind'] == 'call' or (e['kind'] == 'jmp' and
-                       not b['start'] <= e.get('target', b['start']) < b['end'])}
+                       not b['start'] <= e.get('linked_target',
+                                               e.get('target', b['start'])) < b['end'])}
     tls_writers=[r for r in elf.relas_at(0x64b7070,8) if r['address']==0x64b7070 and r['kind']==8]
     if len(tls_writers)!=1: raise ValueError('no-TLS adapter data writer')
     destinations.add(tls_writers[0]['addend'])
