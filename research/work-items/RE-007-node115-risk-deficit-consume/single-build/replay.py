@@ -35,7 +35,7 @@ def replay():
     new = objects(a, 32)
     check(new == objects(b, 32), "two builds")
     t = v.Target()
-    ref = json.loads((base/"consumer-placement/result.json").read_text())
+    ref = json.loads((base/"consumer-placement/result.json").read_text(encoding="utf-8"))
     check(ref["target"] == v.TARGET_SHA256, "target")
     for n in new:
         record = ref[n]
