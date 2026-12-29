@@ -318,7 +318,7 @@ def generate(binary, output):
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
-        rows = [l for l in frames.splitlines() if f'pc={CALLEE[0]:016x}..{CALLEE[1]:016x}' in l]
+        rows = [l for l in frames.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(CALLEE[0])}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(CALLEE[1])}' in l]
         require(len(rows) == 1, 'native FDE disagreement')
         for name, (a, b) in {'callee': CALLEE, 'caller_state': (0x36a2429, 0x36a265e)}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
