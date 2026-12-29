@@ -28,7 +28,7 @@ for tool in ("rustc", "objdump", "objcopy", "readelf"):
 slots = {int(a, 16): int(d, 16) for line in output("readelf", "-Wr", node).splitlines()
          if "R_X86_64_RELATIVE " in line for a, _, _, d in [line.split()]}
 fde = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     a, b, _, _, f, _, lsda, _ = line.split("\t")
     fde[int(a, 16)] = int(b, 16), int(f, 16), int(lsda or "0", 16)
 
