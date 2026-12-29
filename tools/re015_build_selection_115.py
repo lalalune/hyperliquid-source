@@ -10,6 +10,25 @@ import sys
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA115 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -716,7 +735,7 @@ def collect(data):
     branch_rows = []
     for role, va, target in BRANCHES:
         decoded = checked_branch(get(data, secs, va, 6), va, target)
-        branch_rows.append({'role': role, 'site_va': hex(va), **decoded})
+        branch_rows.append(_strict_merge_pinned({'role': role, 'site_va': hex(va)}, decoded))
 
     literal_rows = []
     for role, va, expected in LITERALS:
