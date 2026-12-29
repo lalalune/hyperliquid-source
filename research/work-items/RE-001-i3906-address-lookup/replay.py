@@ -147,7 +147,7 @@ def evidence(image):
                 == (13, line, column), "call location")
     prior["imports"](image)
     # Bind the new interpretation to the whole earlier independent decode.
-    rows = (HOST/"owners.capstone.tsv").read_text().splitlines()[:928]
+    rows = (HOST/"owners.capstone.tsv").read_text(encoding="utf-8").splitlines()[:928]
     for i, line in zip(ops.values(), rows, strict=True):
         require(line.rstrip() == f"{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}".rstrip(),
                 f"caller instruction {i.address:#x}")
@@ -315,9 +315,9 @@ def main():
     for file, item in [(path, doc), (HERE/"observed.json", result)]:
         text = json.dumps(item, indent=2)+"\n"
         if args.write:
-            file.write_text(text)
+            file.write_text(text, encoding="utf-8")
         else:
-            require(file.read_text() == text, "replay differs "+file.name)
+            require(file.read_text(encoding="utf-8") == text, "replay differs "+file.name)
     if args.write:
         packed.write_bytes(lzma.compress(trace))
     require(lzma.decompress(packed.read_bytes()) == trace, "matrix trace")
