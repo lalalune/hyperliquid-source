@@ -144,7 +144,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     for f in [position,position.with_suffix("")]:
         (root/f.name).symlink_to(f.resolve())
     main=root/"main.rs"
-    main.write_text(driver)
+    main.write_text(driver, encoding="utf-8")
     for opt in ["0","3"]:
         flags=["rustc","--edition=2021","-C","opt-level="+opt]
         lib=root/"libnode115_risk_candidate_scan.rlib"
