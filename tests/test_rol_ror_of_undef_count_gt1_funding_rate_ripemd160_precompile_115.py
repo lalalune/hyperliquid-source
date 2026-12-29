@@ -93,6 +93,19 @@ class RolRorOfUndefCountGt1(unittest.TestCase):
             self.assertIs(m.of, False, mod.__name__)
             self.assertFalse(m.condition(0), mod.__name__)  # jo
 
+    def test_pushf_after_count_gt1_halts_ripemd(self):
+        # funding_rate115 does not decode pushf at all; ripemd does and
+        # must Halt on the poisoned OF instead of int(None) TypeError.
+        m = machine(ripemd)
+        step(ripemd, m, "48c1c00d")  # rol rax, 13: OF undefined
+        with self.assertRaises(ripemd.Halt):
+            step(ripemd, m, "9c")  # pushf reads OF
+        m = machine(ripemd, 0x4000000000000000)
+        step(ripemd, m, "48d1c0")  # rol rax, 1: OF defined
+        rsp = m.regs[ripemd.RSP]
+        step(ripemd, m, "9c")  # pushf succeeds on defined flags
+        self.assertEqual(m.regs[ripemd.RSP], rsp - 8)
+
 
 if __name__ == "__main__":
     unittest.main()

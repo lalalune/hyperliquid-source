@@ -973,6 +973,10 @@ class Machine:
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
+            for flag in ("cf", "pf", "zf", "sf", "of"):
+                if getattr(self, flag) is None:
+                    raise Halt("%s flag read by pushf after an instruction "
+                               "that leaves it undefined" % flag.upper())
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
                      | int(self.of) << 11)
