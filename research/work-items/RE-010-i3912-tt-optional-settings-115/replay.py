@@ -67,7 +67,7 @@ if __name__ == '__main__':
     print(HERE.name, TARGET)
     data = capture()
     if len(sys.argv) == 2:
-        Path(sys.argv[1]).write_text(data)
+        Path(sys.argv[1]).write_text(data, encoding="utf-8")
     else:
-        require(data == (HERE / 'settings.tsv').read_text(), 'wire bytes')
+        require(data == (HERE / 'settings.tsv').read_text(encoding="utf-8"), 'wire bytes')
     print('36 cases x 2 struct modes x 2 data modes, 144 modeled serializer calls')
