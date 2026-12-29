@@ -29,6 +29,21 @@ import struct
 import sys
 import types
 
+
+def _defaultdict_peek(mapping, key):
+    """defaultdict-peek: read a defaultdict without inserting a phantom.
+
+    mapping[key] on a defaultdict auto-vivifies: a read for an absent
+    key inserts an empty default entry, so later iteration, len() or
+    items() over the mapping reports a key that was never recorded.
+    Returns the stored value when present and a fresh default (from
+    default_factory) when absent, without mutating the mapping.
+    """
+    if key in mapping:
+        return mapping[key]
+    factory = getattr(mapping, "default_factory", None)
+    return factory() if factory is not None else None
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -830,7 +845,7 @@ def analyse(count=7000, mutant_pool=160, image=None):
     mutants = []
     for entry in (FOLD,) + BRIDGES:
         pool = [c for c in cases if c.name.startswith("fold" if entry == FOLD else "bridge")][:mutant_pool]
-        mutants += run_mutants(image, entry, mutants_of(image, hits[entry], entry), pool)
+        mutants += run_mutants(image, entry, mutants_of(image, _defaultdict_peek(hits, entry), entry), pool)
     return {"image": image, "stats": stats, "caught": caught, "sample": sample, "hits": hits, "controls": controls,
             "mutants": mutants, "sites": scan_call_sites(image), "harness": harness}
 
