@@ -61,7 +61,7 @@ def main():
  # Join authenticated predecessor evidence; no inherited interpretation without replay.
  prior=R/'research/work-items/RE-009-i3923-abci-ownership-unwind-staging'
  prior_log=run([sys.executable,'-B',str(prior/'replay.py')]);need('PASS' in prior_log,'caller replay')
- observations=json.loads((prior/'observations.json').read_text());caller=observations['cleanup_calls'][0]
+ observations=json.loads((prior/'observations.json').read_text(encoding="utf-8"));caller=observations['cleanup_calls'][0]
  need(caller['callee']==A and caller['origin']==['value',0x2758] and caller['second_argument']==['value',0x2760,8],'caller pair')
  builds=[]
  for source in ['owner','boxed']:
@@ -96,11 +96,11 @@ def main():
  raw=''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins)
  result={'target':SHA,'fde':f,'body_sha256':sha(body),'capstone':capstone.__version__,'rustc':run(['rustc','+1.95.0','--version']).strip(),'release_got':'0x64df4a0','release_target':hex(allocator),'release_slot_file_value':slot_contents,'release_relocation':dict(reloc.entry),'caller_site':hex(caller['site']),'caller_offsets':['0x2758','0x2760'],'lsda_bytes':table.hex(),'lsda_rows':rows,'builds':builds,'rust_tests':tests,'caller_replay':prior_log.strip(),'boundary_controls':6,'dependencies':{str(q.relative_to(R)):sha(q.read_bytes()) for q in [R/'tools/fde_extents.py',R/'tools/elf_index.py',prior/'replay.py',prior/'observations.json']}}
  if '--record' in sys.argv:
-  (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(P/'instructions.tsv').write_text(raw)
+  (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'instructions.tsv').write_text(raw, encoding="utf-8")
  else:
-  old=json.loads((P/'observations.json').read_text())
+  old=json.loads((P/'observations.json').read_text(encoding="utf-8"))
   # Test harness elapsed time is not a deterministic observation.
   result.pop('rust_tests');old.pop('rust_tests')
-  need(result==old,'record drift');need(raw==(P/'instructions.tsv').read_text(),'raw drift')
+  need(result==old,'record drift');need(raw==(P/'instructions.tsv').read_text(encoding="utf-8"),'raw drift')
  print(json.dumps({'status':'PASS','full_function_comparisons':'2 extent mismatches: 104 vs 135 bytes','diagnostic_prefix':'78/78 non-relocation bytes, NOT full identity','rust_tests':3,'allocation_cases':135,'caller_pair_verified':True}))
 if __name__=='__main__':main()
