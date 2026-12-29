@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 15 tests
+test tests::asset_to_oi_cap ... ok
+test tests::deployer ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::fee_recipient ... ok
+test tests::full_name ... ok
+test tests::length_13_first_byte_dispatch ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::name ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::oracle_updater ... ok
+test tests::override_fee_recipient ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test tests::sub_deployers ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xdb0f8 [0x2b94600, 0x2b949d7), 983 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 bc72a7cc81b9c9616f945ccdf024478174589ca1ab52474abd03d90013f40b3f
+Before placement 4/983 differing bytes
+Placed 1 text, 19 jump table and 1 unwind PC32 fields in memory
+Verified 19 destinations at 0x607470 with 0/76 differing jump table bytes
+Jump table SHA-256 a94d73c46eb6954696714d555551b1d08f03c7a029a55cac22237ee25b772f3d
+Length  4 -> +0x021 name -> (9, 0)
+Length 15 -> +0x051 asset_to_oi_cap -> (9, 5)
+Length  8 -> +0x0ed deployer -> (9, 2)
+Length 22 -> +0x143 override_fee_recipient -> (9, 4)
+Length  9 -> +0x225 full_name -> (9, 1)
+Length 13 -> +0x285 fee_recipient -> (9, 4)
+Length 14 -> +0x319 oracle_updater -> (9, 3)
+Length 13 -> +0x384 sub_deployers -> (9, 6)
+All 98 byte comparisons verified, default +0x3ce -> (9, 7)
+Target SHA-256 8eb4f077ce9f805aa3bc71dcb799d20156df5ee11950bb9e62fe6f4ee2c5de2b
+Placed SHA-256 8eb4f077ce9f805aa3bc71dcb799d20156df5ee11950bb9e62fe6f4ee2c5de2b
+After placement 0/983 differing bytes
+Rejected one-byte name literal corruption at +0x23
+Rejected one-byte PC32 displacement corruption at +0x14
