@@ -264,7 +264,7 @@ def gpg_path(path):
     if converter is None or not converter.is_file():
         return str(path)
     return subprocess.check_output(
-        [str(converter), '-u', '-a', str(path)], text=True, encoding='utf-8').strip()
+        [str(converter), '-u', '-a', str(path)], text=True, encoding='utf-8', stdin=subprocess.DEVNULL).strip()
 
 
 def verify_signatures(root, manifest):
@@ -275,12 +275,12 @@ def verify_signatures(root, manifest):
         # require starting a secret-key agent or other helper in a sandbox.
         base = ['gpg', '--batch', '--no-options', '--no-autostart', '--homedir', gpg_path(home)]
         subprocess.run(base + ['--import', gpg_path(_contained_path(root, KEY))],
-                       check=True, capture_output=True)
+                       check=True, capture_output=True, stdin=subprocess.DEVNULL)
         for relative, signature in pairs:
             binary = _contained_path(root, relative)
             try:
                 result = subprocess.run(base + ['--status-fd', '1', '--verify', gpg_path(_contained_path(root, signature)), gpg_path(binary)],
-                                        check=True, capture_output=True, text=True, encoding='utf-8')
+                                        check=True, capture_output=True, text=True, encoding='utf-8', stdin=subprocess.DEVNULL)
             except subprocess.CalledProcessError as error:
                 lines = [line for line in (error.stderr or '').strip().splitlines() if line.strip()]
                 detail = next((line for line in lines if 'BADSIG' in line or 'BAD signature' in line),
