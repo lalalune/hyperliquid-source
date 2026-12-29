@@ -36,6 +36,7 @@ binary claim.
 _DELETED_SIZE = 0x48
 _HOOK_THIRD_ARG = 3
 _MASK64 = (1 << 64) - 1
+_DESTROYING = set()
 
 
 def _is_null_pointer(value, name):
@@ -144,7 +145,20 @@ def destroy_chain(head):
         if kind == "exit":
             name, hook, _child, _nxt = snapshots[id(node)]
             if not _is_null_pointer(hook, "hook"):
-                hook(node, node, _HOOK_THIRD_ARG)
+                # The hook runs while this node is mid-destruction:
+                # re-entering destroy_chain on it from the hook
+                # invoked the hook again and deleted the node a
+                # second time. Refuse a node already being
+                # destroyed; the guard clears when the hook
+                # returns or raises.
+                if id(node) in _DESTROYING:
+                    raise ValueError(
+                        "node %s is already being destroyed" % name)
+                _DESTROYING.add(id(node))
+                try:
+                    hook(node, node, _HOOK_THIRD_ARG)
+                finally:
+                    _DESTROYING.discard(id(node))
                 events.append(("hook", name, _HOOK_THIRD_ARG))
             events.append(("node", name, _DELETED_SIZE))
             continue
