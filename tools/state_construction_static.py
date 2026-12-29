@@ -350,9 +350,9 @@ def ctor_bulk_b_semantics(data):
     require(call_target(body, 0x339, base) ==
             OWNERS['fwd_bulk_b_high'][0],
             f'{role} downward call target changed')
-    require(body.count(bytes.fromhex('48894c2418')) == 1,
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(body, bytes.fromhex('48894c2418')) == 1,
             f'{role} mode slot stored more than once')
-    require(body.count(bytes.fromhex('4c89442420')) == 1,
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(body, bytes.fromhex('4c89442420')) == 1,
             f'{role} limit slot stored more than once')
     return {'state': 'rsp+0x18', 'call_site': hex(base + 0x339),
             'downward_target': hex(OWNERS['fwd_bulk_b_high'][0]),
