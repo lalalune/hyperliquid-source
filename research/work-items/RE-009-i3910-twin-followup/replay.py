@@ -31,7 +31,7 @@ MODES = {'selected': 'twin-followup', 'partition': 'twin-followup-partition', 'o
 
 
 def pins(path):
-    return {f: sha for sha, f in (line.split('  ', 1) for line in path.read_text().splitlines())}
+    return {f: sha for sha, f in (line.split('  ', 1) for line in path.read_text(encoding="utf-8").splitlines())}
 
 
 def sources():
@@ -170,10 +170,10 @@ def main():
         for name, rows in zip(names, generated, strict=True):
             text = '[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n'
             if args.record:
-                (HERE / name).write_text(text)
-            require((HERE / name).read_text() == text, 'compiler replay changed ' + name)
+                (HERE / name).write_text(text, encoding="utf-8")
+            require((HERE / name).read_text(encoding="utf-8") == text, 'compiler replay changed ' + name)
         print('PASS compiler object search and linked ELF replay')
-    selected, trials, children = (json.loads((HERE / name).read_text()) for name in names)
+    selected, trials, children = (json.loads((HERE / name).read_text(encoding="utf-8")) for name in names)
     compare(target, selected, trials)
     combined(target, selected)
     linked.diagnostic(target, selected, children)
