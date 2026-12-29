@@ -606,6 +606,13 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0xE6 and (opsize or rep or repne):
+            # CVTDQ2PD (F3 0F E6, xmm/m64 source), CVTPD2DQ
+            # (F2 0F E6) and CVTTPD2DQ (66 0F E6). The unprefixed
+            # form is an MMX instruction and stays undecodable.
+            reg, rm = modrm(True)
+            return finish("cvttpd2dq" if opsize else "cvtdq2pd" if rep else "cvtpd2dq",
+                          ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x75, True): "pcmpeqw", (0x76, True): "pcmpeqd",
@@ -1791,6 +1798,33 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("cvtdq2pd", "cvtpd2dq", "cvttpd2dq"):
+            if op == "cvtdq2pd":
+                # Only the low two dwords of the source are read.
+                source = self.low(row.b)
+                lanes = []
+                for shift in (0, 32):
+                    lane = (source >> shift) & MASK[4]
+                    signed = lane - (1 << 32) if lane & SIGN[4] else lane
+                    lanes.append(to_bits(float(signed)))
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+            else:
+                source = self.vector(row.b)
+                lanes = []
+                for shift in (0, 64):
+                    value = to_float((source >> shift) & MASK[8])
+                    if value != value:
+                        lanes.append(0x80000000)
+                    elif op == "cvttpd2dq":
+                        lanes.append(int(value) & MASK[4]
+                                     if -(1 << 31) - 1 < value < (1 << 31) else 0x80000000)
+                    else:
+                        rounded = round(value) if abs(value) < (1 << 63) else None
+                        lanes.append(rounded & MASK[4]
+                                     if rounded is not None and -(1 << 31) <= rounded < (1 << 31)
+                                     else 0x80000000)
+                # The high half of the destination is zeroed.
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 32
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
