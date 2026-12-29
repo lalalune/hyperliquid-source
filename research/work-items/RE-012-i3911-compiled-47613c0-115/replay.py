@@ -20,7 +20,7 @@ here = Path(__file__).resolve().parent
 root = Path(sys.argv[1])
 rust = ["rustup", "run", "1.95.0", "rustc"]
 print(subprocess.check_output(rust + ["--version"], text=True).strip(), elftools.__version__)
-source = (here / "probe.rs").read_text()
+source = (here / "probe.rs").read_text(encoding="utf-8")
 
 
 def sha(data):
@@ -33,7 +33,7 @@ def build(text, linked=True):
     cmd = rust + ["--crate-type", "cdylib", "-O", "--target", "x86_64-unknown-linux-gnu",
                   "-Cpanic=abort", "-Ccodegen-units=1", *opts, "probe.rs"]
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / "probe.rs").write_text(text)
+        (Path(d) / "probe.rs").write_text(text, encoding="utf-8")
         subprocess.run(cmd, cwd=d, env=dict(os.environ, TMPDIR=d), check=True)
         data = (Path(d) / ("libprobe.so" if linked else "probe.o")).read_bytes()
     print(" ".join(cmd), sha(text.encode()), sha(data))
