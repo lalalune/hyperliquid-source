@@ -780,7 +780,7 @@ def wrong_prefix(text, names):
 
 def wrong_casefold(text, names):
     low = [n.lower() for n in names]
-    return low.index(text.lower()) if text.lower() in low else None
+    return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(low, text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text, names):
