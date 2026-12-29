@@ -669,8 +669,14 @@ def map_update_model(pairs, key, length):
     if not 0 <= key <= 3 or not isinstance(length, int) or not 0 <= length < (1 << 63):
         raise ValueError('invalid synthetic key or value length')
     keys = [k for k, _ in pairs]
-    if keys != sorted(set(keys)) or any(not 0 <= k <= 3 for k in keys):
+    # Validate the stored entries too, not only the incoming
+    # length: a negative/text/bool old length (or a bool key
+    # aliasing key 1) rode through and was returned as the
+    # replaced value the handoff would release.
+    if keys != sorted(set(keys)) or any(type(k) is not int or not 0 <= k <= 3 for k in keys):
         raise ValueError('invalid synthetic entries')
+    if any(type(old) is not int or not 0 <= old < (1 << 63) for _, old in pairs):
+        raise ValueError('invalid synthetic entry length')
     result = list(pairs)
     for i, (existing, old_length) in enumerate(result):
         if existing == key:
