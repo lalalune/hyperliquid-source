@@ -93,6 +93,11 @@ def _dispose_temp(temp, events):
     if type(temp) is not TempString or type(temp.inline) is not bool:
         raise ValueError("temp must be an exact TempString")
     if not temp.inline:
+        if type(temp.capacity) is int and temp.capacity < 0:
+            # Capacity is a cardinality: -2 wrapped through
+            # capacity+1 masking into a near-2**64 delete size
+            # no heap temp string can spell.
+            raise ValueError("temp capacity must not be negative")
         events.append("delete temp pointer size %d"
                       % ((_qword(temp.capacity, "temp capacity") + 1)
                          & MASK64))
