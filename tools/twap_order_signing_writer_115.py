@@ -2,6 +2,14 @@
 """Statically verify the node #115 TWAP-order signing writer field trace."""
 from __future__ import annotations
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import hashlib
 import json
@@ -127,7 +135,7 @@ def verify(data: bytes, check_identity: bool = True) -> dict:
     # Check each independent instruction anchor. The shared +0x40 load also
     # appears in the longer input-descriptor anchor above.
     for va, raw in writer_loads.items():
-        require(read(va, len(bytes.fromhex(raw))) == bytes.fromhex(raw),
+        require(read(va, len(strict_fromhex(raw))) == strict_fromhex(raw),
                 f"field-load anchor {va:#x}")
 
     # `twapOrder` signing writer uses map/array helper routes. These exact direct
