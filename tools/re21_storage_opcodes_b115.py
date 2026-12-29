@@ -13,6 +13,17 @@ concrete x86-64 evaluator (no external programs, the binary is never executed) a
 pure-Python reconstruction of the handlers and the store.  Negative controls show that wrong reconstructions and
 corrupted code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1089,7 +1100,7 @@ def sstore_refund(p, flag, o, cur, new, mut=frozenset()):
 
 def initial(c):
     """Initial bytes of every region for a case; the model mutates a copy, the machine mutates the real regions."""
-    R = {k: bytearray(bytes([FILLS[k]]) * SIZES[k]) for k in SIZES}
+    R = strict_dict_comp(((k), (bytearray(bytes([FILLS[k]]) * SIZES[k]))) for k in (SIZES))
     n = len(c["stack"])
     R["stack"] = bytearray(b"".join(w32(w) for w in c["stack"]) + bytes([STACK_FILL]) * 0x20)
     put(R["interp"], I_STACK_PTR, 8, BASES["stack"])
@@ -1307,7 +1318,7 @@ def setup(m, c):
     image, events = m.image, []
     R = initial(c)
     m.regions[0][2][:] = bytes([STACK_FILL]) * len(m.regions[0][2])
-    bufs = {k: m.add_region(BASES[k], len(R[k]), bytes(R[k])) for k in R}
+    bufs = strict_dict_comp(((k), (m.add_region(BASES[k], len(R[k]), bytes(R[k])))) for k in (R))
     lookups = (LOOKUP_B, LOOKUP_C)
 
     def lookup(mc):
@@ -1343,7 +1354,7 @@ def setup(m, c):
         events.append(("tstore", hp - BASES["host"], bytes(mc.load(ap + i, 1) for i in range(20)).hex(),
                        bytes(mc.load(kp + i, 1) for i in range(32)).hex(), bytes(mc.load(vp + i, 1) for i in range(32)).hex()))
 
-    m.stubs = {t: lookup for t in lookups}
+    m.stubs = strict_dict_comp(((t), (lookup)) for t in (lookups))
     m.stubs[image.word(LOAD_SLOT)] = load
     m.stubs[image.word(GROW_SLOT)] = grow
     m.stubs[TLOAD_CALL] = m.stubs[TLOAD_CALL_C] = tload
@@ -1411,7 +1422,7 @@ def rand_u64(s, scale):
 
 
 def make_case(s, kind, k):
-    params = {off: s.below(30000) + 1 for off in PARAM_OFFS}
+    params = strict_dict_comp(((off), (s.below(30000) + 1)) for off in (PARAM_OFFS))
     if s.below(4) == 0:
         params[0x150] = 0
     if s.below(9) == 0:
@@ -1526,7 +1537,7 @@ def static_evidence(image):
             fail(f"byte pattern at {va:#x} is {got}, expected {want}")
         checked.append({"address": f"{va:#x}", "bytes": got, "note": note})
     consts = {"binary_sha256": SHA256, "functions": funcs, "opcode_table_slots": slots, "checked_bytes": checked,
-              "got_words": {f"{s:#x}": f"{image.word(s):#x}" for s in (LOAD_SLOT, GROW_SLOT) + PANIC_GOTS},
+              "got_words": strict_dict_comp(((f"{s:#x}"), (f"{image.word(s):#x}")) for s in ((LOAD_SLOT, GROW_SLOT) + PANIC_GOTS)),
               "text_section": {"address": f"{image.text['address']:#x}", "offset": f"{image.text['offset']:#x}"}}
     return consts, decoded
 
