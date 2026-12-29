@@ -731,15 +731,15 @@ def _positional(names):
 
 
 MUTANTS = {
-    'case_insensitive': lambda s, w: next((('ok', i) for n, i in w if s.lower() == n.lower()), _err(s)),
+    'case_insensitive': lambda s, w: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _err(s) if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((('ok', i) for n, i in w if s.lower() == n.lower())), object()),
     'prefix_match': lambda s, w: next((('ok', i) for n, i in w if s and n.startswith(s)), _err(s)),
     'drop_last_variant': lambda s, w: reconstructed_match(s, w[:-1]),
     'drop_first_variant_shift': lambda s, w: reconstructed_match(s, [(n, i - 1) for n, i in w[1:]]),
     'off_by_one_index': lambda s, w: (lambda r: ('ok', r[1] + 1) if r[0] == 'ok' else r)(reconstructed_match(s, w)),
     'swap_indices_3_4': lambda s, w: reconstructed_match(s, w[:3] + [(w[3][0], w[4][1]), (w[4][0], w[3][1])] + w[5:]),
     'sorted_order': lambda s, w: reconstructed_match(s, _positional(sorted(n for n, _ in w))),
-    'ignore_last_byte': lambda s, w: next((('ok', i) for n, i in w if len(s) == len(n) and s[:-1] == n[:-1]), _err(s)),
-    'first_byte_only': lambda s, w: next((('ok', i) for n, i in w if len(s) == len(n) and s[:1] == n[:1]), _err(s)),
+    'ignore_last_byte': lambda s, w: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _err(s) if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((('ok', i) for n, i in w if len(s) == len(n) and s[:-1] == n[:-1])), object()),
+    'first_byte_only': lambda s, w: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _err(s) if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((('ok', i) for n, i in w if len(s) == len(n) and s[:1] == n[:1])), object()),
     'accept_trailing_nul': lambda s, w: reconstructed_match(s.rstrip(b'\0'), w),
     'strip_whitespace': lambda s, w: reconstructed_match(s.strip(), w),
     'strict_utf8_text': lambda s, w: (lambda r: ('unknown', s.decode('utf-8', 'ignore').encode('utf-8'), r[2]) if r[0] == 'unknown' else r)(reconstructed_match(s, w)),
