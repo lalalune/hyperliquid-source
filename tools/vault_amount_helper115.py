@@ -2500,7 +2500,7 @@ def render(result):
         "cases": stats["cases"], "mismatches": stats["mismatches"], "first_mismatch": stats["first_mismatch"],
         "instructions_reached": len(result["reached"]), "mutants": len(result["mutants"]), "mutant_survivors": len(survivors),
     }
-    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True, default=str) + "\n"
+    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True) + "\n"
     files["measure.json"] = json.dumps({"cases": stats["cases"], "negative_controls": controls, "negative_detected": detected,
                                         "equivalent": len(survivors), "mismatches": stats["mismatches"]}, indent=1, sort_keys=True) + "\n"
     return files
