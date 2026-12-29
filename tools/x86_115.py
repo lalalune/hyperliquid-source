@@ -579,6 +579,15 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] in (0xEE, 0xEF):
+            # RDPKRU (0F 01 EE) reads the protection-key rights
+            # register into EAX (EDX zeroed); WRPKRU (0F 01 EF)
+            # writes it from EAX. ECX selects the register and
+            # must be zero, as must EDX on WRPKRU.
+            name = "rdpkru" if window[pos] == 0xEE else "wrpkru"
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -847,6 +856,7 @@ class Machine:
         self.keep_rdx = False
         self.step_limit = STEP_LIMIT
         self.xmm_result = None
+        self.pkru = 0
 
     def read_code(self, va, count):
         offset = self.image.offset(va)
@@ -1791,6 +1801,16 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("rdpkru", "wrpkru"):
+            if self.regs[RCX] & MASK[4]:
+                raise Halt("unmodeled PKRU selector at %#x" % row.va)
+            if op == "rdpkru":
+                self.put(("r", RAX), 4, self.pkru)
+                self.put(("r", RDX), 4, 0)
+            else:
+                if self.regs[RDX] & MASK[4]:
+                    raise Halt("wrpkru with EDX set at %#x" % row.va)
+                self.pkru = self.regs[RAX] & MASK[4]
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
