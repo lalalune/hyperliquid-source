@@ -453,14 +453,14 @@ def compare(recorded, expected):
         raise AssertionError('evidence schema mismatch; missing %s; unrecorded %s' % (missing, extra))
     for key in sorted(expected):
         if not _exact_equal(recorded[key], expected[key]):
-            raise AssertionError('evidence field %s is %r, target bytes give %r' % (key, recorded[key], expected[key]))
+            raise AssertionError('evidence field %s mismatch' % key)
 
 
 def _unique_object(pairs):
     out = {}
     for key, value in pairs:
         if key in out:
-            raise AssertionError('duplicate evidence key %r' % key)
+            raise AssertionError('duplicate evidence key')
         out[key] = value
     return out
 
