@@ -86,6 +86,13 @@ def next_token(text, start):
         end += 1
     if end < size and text[end] != ";":
         return AFTER_NESTED, "", None
+    # The documented end is None when the value ran to the end
+    # of the text, as the plain arm returns; the nested arm
+    # returned the byte length instead (also after trailing
+    # spaces), so a caller resuming from end walked past the
+    # text it was told had ended.
+    if end >= size:
+        return None, trim(text[start + 1:close]), None
     return None, trim(text[start + 1:close]), _byte_offset(text, end)
 
 
