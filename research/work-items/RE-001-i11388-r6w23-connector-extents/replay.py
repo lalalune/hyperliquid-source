@@ -101,7 +101,7 @@ assert len({h['prefix_sha256'] for h in helpers})==1
 metrics={'target_sha256':SHA,'coordinate_system':'ELF virtual addresses','tools':{'python':sys.version.split()[0],'capstone':capstone.__version__,'rustc':subprocess.check_output(['rustc','--version'],text=True).strip(),'objdump':subprocess.check_output(['objdump','--version'],text=True).splitlines()[0]},'extents':rows,'target_twin_comparison':{'left':hex(a),'right':hex(b),'length':len(x),'raw_equal_bytes':raw_equal,'normalized_equal_bytes':normalized_equal,'normalized_sha256_left':digest(x),'normalized_sha256_right':digest(y),'masks':masks,'different_referents':mismatched_targets,'unmasked_mismatch_offsets':[k for k,(u,v) in enumerate(zip(x,y)) if u!=v]},'formatter_adapters':helpers,'controls':{'opcode_mutation_detected':True,'different_referents_retained':True,'masked_retargeting_hidden_by_bytes_but_detected_by_operand_audit':True},'source_compiled_comparison':'blocked: hyper 0.14.16 source/archive absent within assigned repository; external caches/downloads not accessed'}
 outputs={'measurements.json':json.dumps(metrics,indent=2)+'\n','anchors.txt':'\n'.join(evidence)+'\n'}
 if '--record' in sys.argv:
-    for name,text in outputs.items(): (P/name).write_text(text)
+    for name,text in outputs.items(): (P/name).write_text(text, encoding="utf-8")
 else:
-    for name,text in outputs.items(): assert (P/name).read_text()==text, name+' differs'
+    for name,text in outputs.items(): assert (P/name).read_text(encoding="utf-8")==text, name+' differs'
 print(json.dumps({'extents':[(r['start'],r['length']) for r in rows],'twin_raw_equal':raw_equal,'twin_normalized_equal':normalized_equal,'denominator':len(x),'different_referents':len(mismatched_targets),'controls':'pass'}))
