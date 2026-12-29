@@ -9,7 +9,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, __version__ as capstone_versio
 from model import interpret, BASE
 P=Path(__file__).resolve().parent
 ROOT=next(p for p in P.parents if (p/'artifacts/node/115/hl-node').is_file())
-E=json.loads((P/'evidence.json').read_text())
+E=json.loads((P/'evidence.json').read_text(encoding="utf-8"))
 
 def require(ok, message):
     if not ok: raise AssertionError(message)
@@ -61,11 +61,11 @@ for case in cases:
 require(visited==all_pcs, f'unvisited instructions: {sorted(all_pcs-visited)}')
 require(len(reserves)==7,'reserve branch coverage')
 inputs=''.join(f'{t} {n} {cap} {prefix.decode() or "-"}\n' for t,n,cap,prefix in cases)
-source=(P/'question.rs').read_text()
+source=(P/'question.rs').read_text(encoding="utf-8")
 with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as work:
     work=Path(work)
     def build_run(text):
-        rs=work/'question.rs'; rs.write_text(text)
+        rs=work/'question.rs'; rs.write_text(text, encoding="utf-8")
         exe=work/'question'
         subprocess.run(['rustc','--edition=2021','-C','opt-level=3',str(rs),'-o',str(exe)],check=True,capture_output=True)
         return subprocess.run([str(exe)],input=inputs,text=True,capture_output=True,check=True).stdout.splitlines()
