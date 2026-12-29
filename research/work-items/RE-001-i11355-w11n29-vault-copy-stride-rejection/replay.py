@@ -107,7 +107,7 @@ report={'target_sha256':sha(im.raw),'base':'28db14324','candidate':hex(A),'vault
  'controls':{'body_mutations':N,'cfi_mutations':52,'extent_mutations':3,'key_mutations':4},
  'disassembly':disassembly,'verdict':'REJECT exact-copy: key length/data and element stride differ; collect helper differs too'}
 expected=HERE/'observations.json'
-if expected.exists(): assert json.loads(expected.read_text())==json.loads(json.dumps(report)), 'observation drift'
+if expected.exists(): assert json.loads(expected.read_text(encoding="utf-8"))==json.loads(json.dumps(report)), 'observation drift'
 else: print(json.dumps(report,indent=2))
 print('Static comparison and controls PASS')
 print('Python',sys.version.split()[0],'capstone',capstone.__version__)
