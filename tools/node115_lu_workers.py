@@ -245,6 +245,13 @@ def check_manifest():
             entries.append((digest, path))
     for digest, path in entries:
         full = os.path.normpath(os.path.join(PACKET_DIR, path))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(PACKET_DIR))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(full)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (path,))
         with open(full, "rb") as f:
             actual = hashlib.sha256(f.read()).hexdigest()
         if actual != digest:
