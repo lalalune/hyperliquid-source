@@ -17,6 +17,25 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-012-worker-completion-115'
@@ -210,7 +229,7 @@ def zero_fill(image, va, length):
             hits.append({'zero_start': hex(base + filesz), 'zero_end': hex(base + memsz)})
     require(len(hits) == 1, 'global not uniquely writable zero-fill')
     require(not any(dst < va + length and va < dst + 8 for dst in image.relocations), 'global relocated')
-    return {'va': hex(va), 'length': length, 'initial_zero_only': True, **hits[0]}
+    return _strict_merge_pinned({'va': hex(va), 'length': length, 'initial_zero_only': True}, hits[0])
 
 
 def extract(image, expected=None):
@@ -239,7 +258,7 @@ def extract(image, expected=None):
     for name, row in expected['anchors'].items():
         va, raw = int(row['va'], 16), bytes.fromhex(row['hex'])
         require(va in sites and bytes(sites[va].bytes) == raw, 'semantic instruction changed: ' + name)
-        anchors.append({'name': name, **row})
+        anchors.append(_strict_merge_pinned({'name': name}, row))
     for row in bodies:
         require(row['sha256'] == expected['body_sha256'][row['name']], 'complete-body hash changed: ' + row['name'])
     constants = []
@@ -263,11 +282,11 @@ def extract(image, expected=None):
                 and binding['addend'] == int(row['text_va'], 16), 'source location pointer changed')
         raw = image.read(binding['addend'], row['length'])
         require(raw.decode() == row['text'], 'source path changed')
-        locations.append({'name': name, **row, 'binding': binding})
+        locations.append(_strict_merge_pinned({'name': name}, row, {'binding': binding}))
     literals = []
     for name, row in expected['literals'].items():
         require(image.read(int(row['va'], 16), len(row['text'])).decode() == row['text'], 'literal changed')
-        literals.append({'name': name, **row})
+        literals.append(_strict_merge_pinned({'name': name}, row))
     tables = []
     for label, row in expected['jump_tables'].items():
         base = int(row['va'], 16)
@@ -278,12 +297,12 @@ def extract(image, expected=None):
         require(all(t in sites for t in targets), 'jump table destination not decoded start')
         require(not any(slot < base + len(raw) and base < slot + 8 for slot in image.relocations),
                 'jump table relocation changed')
-        tables.append({'name': label, **row})
+        tables.append(_strict_merge_pinned({'name': label}, row))
     calls, rip = [], []
     for name, insns in decoded.items():
         for ins in insns:
             if ins.mnemonic in ('call', 'jmp'):
-                row = {'owner': name, **instruction(ins)}
+                row = _strict_merge_pinned({'owner': name}, instruction(ins))
                 operand = ins.operands[0]
                 if operand.type == X86_OP_IMM:
                     row['target'] = hex(operand.imm)
@@ -299,8 +318,7 @@ def extract(image, expected=None):
             for operand in ins.operands:
                 if operand.type == X86_OP_MEM and operand.mem.base == X86_REG_RIP:
                     va = ins.address + ins.size + operand.mem.disp
-                    row = {'owner': name, **instruction(ins), 'referenced_va': hex(va), 'width': operand.size,
-                           'binding': image.binding(va)}
+                    row = _strict_merge_pinned({'owner': name}, instruction(ins), {'referenced_va': hex(va), 'width': operand.size, 'binding': image.binding(va)})
                     rip.append(row)
     for va, target in expected['calls_expected'].items():
         matches = [r for r in calls if r['va'] == va and r['mnemonic'] == 'call']
