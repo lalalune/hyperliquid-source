@@ -6,6 +6,7 @@ on this VM): ``python3 tests/test_distinct_key_sum_115.py`` prints
 """
 
 import json
+import numbers
 import sys
 from pathlib import Path
 
@@ -440,7 +441,37 @@ def test_decimal_fraction_complex_pointer_spellings_refuse():
         raise AssertionError("numeric pointer spelling accepted")
 
 
+def test_unreachable_raising_numeric_keys_stay_unread():
+    # _lookup promises records at addresses the walk never touches
+    # stay unread, so an unreachable numeric key whose conversion
+    # or equality raises must not refuse the walk.
+    class RaisingNumber(numbers.Number):
+        def __hash__(self):
+            return 999999
+
+        def __int__(self):
+            raise RuntimeError("raising __int__")
+
+        def __eq__(self, other):
+            raise RuntimeError("raising __eq__")
+
+    class RaisingInt(int):
+        def __int__(self):
+            raise RuntimeError("raising __int__")
+
+    nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(7, 5, 0)])})
+    assert distinct_key_sum("h", nodes, objects) == 67
+    for bad in (RaisingNumber(), RaisingInt(12345)):
+        with_node = dict(nodes)
+        with_node[bad] = {"next": "h", "entries": []}
+        assert distinct_key_sum("h", with_node, objects) == 67
+        with_object = dict(objects)
+        with_object[bad] = {"key": 1, "field10": 1}
+        assert distinct_key_sum("h", nodes, with_object) == 67
+
+
 TESTS = [
+    test_unreachable_raising_numeric_keys_stay_unread,
     test_none_record_does_not_hide_reached_collision,
     test_respelled_field_keys_refuse_and_duplicate_field10_unread,
     test_inexact_maps_records_and_pointer_spellings_refuse,
