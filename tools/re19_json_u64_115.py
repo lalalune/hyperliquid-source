@@ -22,6 +22,62 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re16_state_materialize115 as mat  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = mat.BINARY
 SHA256 = mat.SHA256
@@ -620,18 +676,16 @@ def generate(out):
                         f"{'yes' if ok else 'NO'}")
         if case["id"] < 2400:
             cases.append(case)
-    (out / "cases.tsv").write_text("\n".join(rows) + "\n")
-    (out / "outcome-classes.tsv").write_text(
-        "class\tcases\n" + "".join(f"{key}\t{classes[key]}\n" for key in sorted(classes)))
-    (out / "constants.json").write_text(json.dumps(k, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "cases.tsv", "\n".join(rows) + "\n")
+    _atomic_write_text(out / "outcome-classes.tsv", "class\tcases\n" + "".join(f"{key}\t{classes[key]}\n" for key in sorted(classes)))
+    _atomic_write_text(out / "constants.json", json.dumps(k, indent=2, sort_keys=True) + "\n")
     ctl = controls(image, cases)
-    (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\tfirst_case\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "negative-controls.tsv", "kind\tcontrol\tdetected\tfirst_case\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
     total = sum(classes.values())
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad, "outcome_digest": digest.hexdigest(),
                "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps(
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(
         {"cases": total, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)},
         indent=2, sort_keys=True) + "\n")
     return summary
