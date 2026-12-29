@@ -16,6 +16,62 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from fde_extents import eh_frame_records
 from elf_index import sections
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -320,7 +376,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
 def export(args):
     data = args.target.read_bytes(); result = inspect(data)
     args.out.mkdir(parents=True, exist_ok=False)
-    (args.out / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    _atomic_write_text(args.out / 'records.json', json.dumps(result, indent=2, sort_keys=True) + '\n')
     commands = []
     for start, (end, _, _) in BODIES.items():
         for name, exe in [('gnu', args.objdump), ('llvm', args.llvm_objdump)]:
@@ -332,11 +388,11 @@ def export(args):
             p.stderr = p.stderr.replace(str(args.target).encode(), b'<authenticated-node115>')
             need(p.returncode == 0, name + ' disassembler failed')
             prefix = f'{start:x}.{name}'
-            (args.out / (prefix + '.stdout')).write_bytes(p.stdout)
-            (args.out / (prefix + '.stderr')).write_bytes(p.stderr)
+            _atomic_write_bytes(args.out / (prefix + '.stdout'), p.stdout)
+            _atomic_write_bytes(args.out / (prefix + '.stderr'), p.stderr)
             commands.append({'argv': [s.replace(str(args.target), '<authenticated-node115>') for s in argv], 'exit': p.returncode,
                              'stdout_sha256': sha(p.stdout), 'stderr_sha256': sha(p.stderr)})
-    (args.out / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    _atomic_write_text(args.out / 'commands.json', json.dumps(commands, indent=2) + '\n')
     print(json.dumps({'bodies': len(result['bodies']), 'bytes': sum(x['bytes'] for x in result['bodies']),
                       'instructions': sum(x['instructions'] for x in result['bodies']), 'imports': len(IMPORTS)}))
 
