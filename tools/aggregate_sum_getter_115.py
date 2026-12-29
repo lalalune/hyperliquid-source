@@ -79,8 +79,12 @@ def aggregate_sum(obj):
     if count <= 0:
         return 0
     groups = _exact_shape(obj["groups"], list, "groups")
-    if len(groups) < count:
-        raise ValueError("fewer groups than count")
+    # The documented shape is len(groups) == count: extra groups
+    # beyond the count were silently dropped, so a state carrying
+    # more element groups than its count field claims summed as
+    # if they did not exist. Refuse either direction of mismatch.
+    if len(groups) != count:
+        raise ValueError("groups length must equal count")
     total = 0
     for group in groups[:count]:
         _exact_shape(group, list, "group")
