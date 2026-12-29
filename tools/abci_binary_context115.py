@@ -9,6 +9,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
@@ -791,7 +797,7 @@ def derive_flow(v):
         v['outer_stage_length'] == v['outer_allocation_copy_length'],
         v['outer_stage_length'] > h + 7,
     ]
-    if not all(require):
+    if not _strict_all(require):
         raise ValueError('selected data-flow projection is inconsistent')
     return {'conditional': True, 'context_initial_offset': hex(i),
             'context_height_offset': hex(h), 'locus_output_initial_offset': hex(i),
@@ -922,7 +928,7 @@ def verify_wrapper_initial(v):
               v['wrapper_full_source'] == v['wrapper_record_base'],
               v['wrapper_full_dest'] == v['wrapper_return_source'],
               v['wrapper_return_length'] > i + 7]
-    if not all(checks):
+    if not _strict_all(checks):
         raise ValueError('selected initial-height projection is inconsistent')
     return len(checks)
 
@@ -936,7 +942,7 @@ def verify_sequence_flow(v):
               v['sequence_height_load'] + 8 == v['sequence_height_save'],
               v['sequence_initial_output'] == v['context_initial_output'],
               v['sequence_height_output'] + 8 == v['context_height_output']]
-    if not all(checks):
+    if not _strict_all(checks):
         raise ValueError('sequence data-flow projection is inconsistent')
     return len(checks)
 
