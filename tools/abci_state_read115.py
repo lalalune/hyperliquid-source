@@ -1131,7 +1131,7 @@ def analyse(data):
             item['role'] = name
             unwind.append(item)
     witnesses = selected_unwind_witnesses(unwind)
-    field = next(item for item in constants['literals'] if item['role'] == 'exchange')
+    field = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((item for item in constants['literals'] if item['role'] == 'exchange')), object())
     models = synthetic_models(int(constants['whitespace_mask'], 16), bytes.fromhex(field['bytes']),
                               constants['decimal_threshold'])
     summary = {'target': 'linux-x86_64-node-115', 'target_sha256': TARGET_SHA256,
