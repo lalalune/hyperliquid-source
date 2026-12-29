@@ -579,6 +579,17 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and rep and not (opsize or repne) \
+                and window[pos] >> 6 == 3 and (window[pos] >> 3) & 7 <= 3:
+            # RDFSBASE/WRFSBASE/RDGSBASE/WRGSBASE (F3 0F AE /0-/3)
+            # move the FS/GS segment base to or from a register;
+            # the width is 32 by default or 64 with REX.W and the
+            # operand is register-only.
+            reg, rm = modrm()
+            if reg > 3 or rm[0] != "r":
+                raise EvidenceError("fsgsbase operand at %#x" % va)
+            return finish(("rdfsbase", "wrfsbase", "rdgsbase",
+                           "wrgsbase")[reg], rm, w=8 if wide else 4)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -847,6 +858,8 @@ class Machine:
         self.keep_rdx = False
         self.step_limit = STEP_LIMIT
         self.xmm_result = None
+        self.fs_base = 0
+        self.gs_base = 0
 
     def read_code(self, va, count):
         offset = self.image.offset(va)
@@ -1791,6 +1804,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase"):
+            attr = "fs_base" if op in ("rdfsbase", "wrfsbase") else "gs_base"
+            if op.startswith("rd"):
+                self.put(row.a, row.width, getattr(self, attr))
+            else:
+                setattr(self, attr, self.get(row.a, row.width))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
