@@ -14,7 +14,7 @@ def require(b,message):
     if not b: raise ValueError(message)
 def main():
     out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-    for p,h in json.loads((HERE/'inputs.json').read_text()).items():
+    for p,h in json.loads((HERE/'inputs.json').read_text(encoding="utf-8")).items():
         require(sha((ROOT/p).read_bytes())==h,'input digest '+p)
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes();require(sha(data)==SHA,'target digest')
     elf=ELFFile(io.BytesIO(data)); segs=[s for s in elf.iter_segments() if s['p_type']=='PT_LOAD']
@@ -55,13 +55,13 @@ def main():
     observations.append(f'Location {location:#x} raw={rd(location,24).hex()} RELATIVE={links[location]:#x} path={filename.decode()} line={line} column={column}')
     observations.append(f'Panic GOT {panic:#x} RELATIVE={links[panic]:#x}')
     # Freeze three proven helper identities from a compact snapshot of existing registry rows.
-    helpers=json.loads((HERE/'helpers.json').read_text())
+    helpers=json.loads((HERE/'helpers.json').read_text(encoding="utf-8"))
     for w in helpers:
         s=w['source'];b=(ROOT/s['path']).read_bytes()[s['offset']:s['offset']+w['end']-w['start']]
         require(sha(b)==s['body_sha256']==w['target_body_sha256'],'helper digest')
         require(frames[w['start']]==w['end'] and b==rd(w['start'],len(b)),'helper full raw equality')
     previous=ROOT/'research/work-items/RE-001-i3925-vaults-json-u64-entry'
-    rec=json.loads((previous/'records.json').read_text())['records'][1]
+    rec=json.loads((previous/'records.json').read_text(encoding="utf-8"))['records'][1]
     source=(previous/'bodies.bin').read_bytes();require(sha(source)==rec['body_sha256'],'compiler body')
     start=0x2ebf720
     # Destinations determined before reading measured body: helper identities + disjoint witness.
@@ -97,7 +97,7 @@ def main():
         require(struct.unpack('<QII',b[8:])!=(59,641,42),'location corruption rejected')
     result=dict(target_sha256=SHA,start=hex(start),end=hex(frames[start]),source_sha256=sha(source),linked_sha256=sha(linked),raw_equal_before=sum(a==b for a,b in zip(source,target)),raw_equal_after=len(linked),relocations=bindings,helpers=[dict(id=w['id'],start=hex(w['start']),bytes=w['end']-w['start'],raw_equal=True) for w in helpers],panic_location=dict(va=hex(location),filename=filename.decode(),line=line,column=column),controls=dict(byte_flips=len(linked),relocation_shifts=9,boundary_shifts=2,signed_substitution=1,location_mutations=16),fresh_build='blocked: missing offline cc 1.14.0; retained compiler artifact replay only')
     (out/'linked.bin').write_bytes(linked)
-    (out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
-    (out/'observations.txt').write_text('\n'.join(observations)+'\n')
+    (out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    (out/'observations.txt').write_text('\n'.join(observations)+'\n', encoding="utf-8")
     print(f'PASS {len(linked)}/{len(linked)} raw bytes; 9 relocations; 3 prior helpers raw-equal; code/data/boundary controls passed')
 if __name__=='__main__':main()
