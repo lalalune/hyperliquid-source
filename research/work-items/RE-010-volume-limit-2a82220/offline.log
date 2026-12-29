@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 17 tests
+test tests::action_layouts_and_return_tags ... ok
+test tests::add_before_division_and_ignore_unrelated_rows ... ok
+test tests::blocked_indirect_skips_predicate ... ok
+test tests::direct_requires_clear_flag_and_mode_two ... ok
+test tests::empty_groups_and_missing_global_use_floor ... ok
+test tests::exact_max_is_not_an_overflow ... ok
+test tests::exempt_account_precedes_block ... ok
+test tests::global_division_rounds_down_at_step_boundary ... ok
+test tests::group_only_volume_caps_limit_at_five_thousand ... ok
+test tests::group_saturation_is_preserved_for_both_global_additions ... ok
+test tests::other_stops_at_floor_even_for_special_key ... ok
+test tests::raw_overflow_reports_without_increasing_limit ... ok
+test tests::record_miss_and_below_floor_return_immediately ... ok
+test tests::scaled_overflow_leaves_room_in_raw_total ... ok
+test tests::sentinel_requires_all_twenty_bytes ... ok
+test tests::special_uses_strict_ten_thousand_and_skips_both_maps ... ok
+test tests::state_and_row_layouts ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x2a82220, 0x2a825b2) and 12 related FDEs verified
+Matching zR CIE and FDE instructions, no LSDA or landing pads
+Verified three GOT slots, mask, LazyLocks, vtables and source locations
+Verified caller tag and copy, lookup layouts and default stores
+Raw rustc SHA-256 ade53516442180b9c1672c233eb6001dac64127304b95514d1576f4c388d67d1
+Before placement 106/914 differing bytes
+27 RELA fields placed (3 PLT32, 7 GOTPCREL, 17 PC32)
+Target SHA-256 7e3c0fe5a30e8311ebe21551b701b6b79833ce2fb1cc57d9841345519a2e7fc6
+Placed SHA-256 7e3c0fe5a30e8311ebe21551b701b6b79833ce2fb1cc57d9841345519a2e7fc6
+After placement 0/914 differing bytes
+Rejected one-byte call opcode corruption at +0x52
+Rejected one-byte GOT displacement corruption at +0xea
