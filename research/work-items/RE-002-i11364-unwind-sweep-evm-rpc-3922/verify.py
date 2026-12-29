@@ -117,7 +117,7 @@ def build_sources(out):
 
 def linked_body_equal(image, symbol, start, size):
     """The linked duration body equals the committed duration.bin outside its relocation fields."""
-    rec = json.loads((WI / DUR / 'duration.json').read_text())
+    rec = json.loads((WI / DUR / 'duration.json').read_text(encoding="utf-8"))
     ref = (WI / DUR / 'duration.bin').read_bytes()
     unwind.require(sha256(ref).hexdigest() == rec['source_body_sha256'] and rec['start'] == start, 'duration.bin')
     va = image.symbols[symbol]
@@ -173,10 +173,10 @@ def build(target):
         shutil.rmtree(out, ignore_errors=True)
         if 'dur' in locals():
             shutil.rmtree(dur, ignore_errors=True)
-    (HERE / 'results.tsv').write_text('\n'.join(rows) + '\n')
-    (HERE / 'records.jsonl').write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in records))
+    (HERE / 'results.tsv').write_text('\n'.join(rows) + '\n', encoding="utf-8")
+    (HERE / 'records.jsonl').write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in records), encoding="utf-8")
     summary = dict(sources=sorted({v[0] for v in WINDOWS.values()}), totals=totals(target, rows[1:]))
-    (HERE / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n', encoding="utf-8")
     return summary
 
 
@@ -195,9 +195,9 @@ def totals(target, rows):
 def check(target, rows=None, records=None):
     """Recheck every row: registered evm-rpc full-FDE window, compiled record digest and verdict against #115."""
     if rows is None:
-        rows = (HERE / 'results.tsv').read_text().splitlines()
+        rows = (HERE / 'results.tsv').read_text(encoding="utf-8").splitlines()
     if records is None:
-        records = [json.loads(line) for line in (HERE / 'records.jsonl').read_text().splitlines() if line.strip()]
+        records = [json.loads(line) for line in (HERE / 'records.jsonl').read_text(encoding="utf-8").splitlines() if line.strip()]
     unwind.require(rows[0] == HEADER, 'header')
     reg = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w.get('target', 'node115') == 'node115'}
     kept = {r['start']: r for r in records}
@@ -219,14 +219,14 @@ def check(target, rows=None, records=None):
         unwind.require(unwind.cause(compiled, tframe) == result, f'{start}: verdict {result}')
         unwind.require((compare.digest(tframe) == ident) == (result == 'equal'), f'{start}: target digest')
     unwind.require(seen == set(WINDOWS), 'missing rows')
-    saved = json.loads((HERE / 'summary.json').read_text())['totals']
+    saved = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))['totals']
     unwind.require(totals(target, rows[1:]) == saved, 'totals mismatch')
     return len(rows) - 1, saved
 
 
 def controls(target):
-    rows = (HERE / 'results.tsv').read_text().splitlines()
-    records = [json.loads(line) for line in (HERE / 'records.jsonl').read_text().splitlines() if line.strip()]
+    rows = (HERE / 'results.tsv').read_text(encoding="utf-8").splitlines()
+    records = [json.loads(line) for line in (HERE / 'records.jsonl').read_text(encoding="utf-8").splitlines() if line.strip()]
     cases = []
     bad = list(rows)
     p = bad[1].split('\t')
