@@ -172,7 +172,7 @@ def main():
     for lo,hi in [(0x58f87fe,0x58f890d),(0x58f8cc2,0x58f8d2e),(0x58ee2c5,0x58ee311)]:
         windows.append({'start':hex(lo),'end':hex(hi),'instructions':[[hex(r.address),r.bytes.hex(),r.mnemonic+' '+r.op_str] for r in allrows.values() if lo<=r.address<hi]})
     result={'target_sha256':PIN,'records':records,'bindings':bindings,'windows':windows,'cleanup_paths':paths,'half_open_boundaries':boundaries,'negative_controls':controls}
-    if '--write' in sys.argv:(HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-    else:require(result==json.loads((HERE/'observations.json').read_text()),'retained observations')
+    if '--write' in sys.argv:(HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else:require(result==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'retained observations')
     print(f'PASS: 2 FDEs; 14 LSDA rows; {sum(len(p) for p in paths.values())} cleanup paths; {len(controls)} negative controls; no target execution')
 if __name__=='__main__':main()
