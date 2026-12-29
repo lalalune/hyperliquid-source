@@ -345,6 +345,7 @@ class Machine:
         self.xmm = [0] * 16
         self.mem = {}
         self.zf = self.cf = self.sf = self.of = self.pf = False
+        self.af = False
         self.log = []
         self.steps = 0
         self.heap = HEAP_BASE
@@ -457,16 +458,33 @@ class Machine:
         sign = 1 << (8 * size - 1)
         a &= m
         b &= m
-        if mn == 'add':
-            r = a + b
+        if mn in ('add', 'adc'):
+            c = 0
+            if mn == 'adc':
+                if self.cf is None:
+                    self.af = None  # AF depends on the unknown carry-in
+                    raise Reject('adc with undefined carry flag')
+                c = int(self.cf)
+            r = a + b + c
             self.flags(r, size, r > m, bool((a ^ r) & (b ^ r) & sign))
+            self.af = (a & 0xF) + (b & 0xF) + c > 0xF  # add/adc define AF
         elif mn in ('sub', 'cmp', 'sbb'):
-            c = int(self.cf) if mn == 'sbb' else 0
+            c = 0
+            if mn == 'sbb':
+                if self.cf is None:
+                    self.af = None  # AF depends on the unknown borrow-in
+                    raise Reject('sbb with undefined carry flag')
+                c = int(self.cf)
             r = (a - b - c) & m
             self.flags(r, size, a < b + c, bool((a ^ b) & (a ^ r) & sign))
+            self.af = (a & 0xF) < (b & 0xF) + c  # sub/sbb/cmp define AF
         else:
             r = {'and': a & b, 'or': a | b, 'xor': a ^ b, 'test': a & b}[mn]
+            # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+            # cleared, SF/ZF/PF from the result); poison it instead of
+            # keeping the previous instruction's value.
             self.flags(r, size, False, False)
+            self.af = None
         return r & m
 
     def push(self, v):
@@ -534,6 +552,7 @@ class Machine:
                 a = self.get(ins.a, size)
                 r = (-a) & mask(size)
                 self.flags(r, size, a != 0, a == 1 << (8 * size - 1))
+                self.af = (a & 0xF) != 0  # neg defines AF
                 self.put(ins.a, r, size)
             elif mn == 'mul':
                 # Operand size governs: 66 f7 is DX:AX = AX * r/m16 (upper
@@ -544,12 +563,14 @@ class Machine:
                 self.put(('r', 2), r >> (8 * size), size)
                 self.cf = self.of = bool(r >> (8 * size))
                 self.zf = self.sf = self.pf = None
+                self.af = None  # AF undefined after mul
             elif mn in ('inc', 'dec'):
                 a = self.get(ins.a, size)
                 r = (a + (1 if mn == 'inc' else -1)) & mask(size)
                 sign = 1 << (8 * size - 1)
                 cf = self.cf
                 self.flags(r, size, cf, (a == sign - 1) if mn == 'inc' else (a == sign))
+                self.af = (a & 0xF) == 0xF if mn == 'inc' else (a & 0xF) == 0  # inc/dec define AF
                 self.put(ins.a, r, size)
             elif mn in ('shl', 'shr', 'rol', 'ror', 'sar'):
                 bits = 8 * size
@@ -573,6 +594,7 @@ class Machine:
                         else:
                             self.of = None
                 elif cnt:
+                    self.af = None  # AF undefined after shl/shr/sar
                     if mn == 'shl':
                         r = (a << cnt) & mask(size)
                         cf = bool((a >> (bits - cnt)) & 1) if cnt <= bits else False
@@ -599,6 +621,7 @@ class Machine:
                 r = (v & -v).bit_length() - 1 if v else 8 * size
                 self.flags(r, size, v == 0, None)
                 self.pf = None
+                self.af = None  # AF undefined after tzcnt
                 self.put(ins.a, r, size)
             elif mn.startswith('set'):
                 self.put(ins.a, int(self.cond(CC.index(mn[3:]))), 1)
