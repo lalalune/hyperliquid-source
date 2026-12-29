@@ -116,7 +116,7 @@ class Tree:
         return pack('<4Q',1<<63,self.root[0],self.height,len(data))
 
 def compare(probe,limit,first):
-    out=iter(a['common']['run_probe'](probe.read_text()).splitlines())
+    out=iter(a['common']['run_probe'](probe.read_text(encoding="utf-8")).splitlines())
     for mode in range(5):
         def pair(i):
             return [(i,200-i),(200-i,i),(i,i),(200-i,200-i),(37*i%211,83*i%211)][mode]
