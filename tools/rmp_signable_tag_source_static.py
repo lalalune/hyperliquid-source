@@ -417,7 +417,7 @@ def store_census_count(body, prefixes, modrms, disps):
         pb = bytes.fromhex(prefix)
         for modrm in modrms:
             for disp in disps:
-                n += body.count(pb + bytes([modrm, disp]))
+                n += (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(body, pb + bytes([modrm, disp]))
     return n
 
 
@@ -563,7 +563,7 @@ def analyze(data):
                                  'grand_b_caller slot')
     for role, counts in GB_COUNTS.items():
         for hexbytes, want, what in counts:
-            if bodies[role].count(bytes.fromhex(hexbytes)) != want:
+            if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(bodies[role], bytes.fromhex(hexbytes)) != want:
                 raise ValueError(f'{role} {what} count mismatch')
     return {'target_sha256': TARGET_SHA256,
             'owners': [owners[r] for r in OWNERS],
