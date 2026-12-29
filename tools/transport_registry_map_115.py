@@ -2757,7 +2757,7 @@ def generate(out):
                "undetected_unexplained": len(undetected), "cases_hash": totals["hash"], "cases_entry": totals["entry"],
                "cases_reserve": totals["reserve"], "cases_record": totals["record"]}
     with open(out / "measure.json", "w", newline="\n") as handle:
-        handle.write(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+        handle.write(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2789,7 +2789,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     summary = generate(args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0 if summary["undetected_unexplained"] == 0 else 1
 
 
