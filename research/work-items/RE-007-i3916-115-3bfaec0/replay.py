@@ -106,7 +106,7 @@ with tempfile.TemporaryDirectory() as td:
     subprocess.run(flags + [src, "-o", exe], check=True)
     print(subprocess.check_output([exe, "--nocapture"], text=True).strip())
     mutant = Path(td) / "wrong.rs"
-    mutant.write_text(src.read_text().replace("report(*pair);", "pair[1] = 0; report(*pair);"))
+    mutant.write_text(src.read_text(encoding="utf-8").replace("report(*pair);", "pair[1] = 0; report(*pair);"), encoding="utf-8")
     subprocess.run(flags + [mutant, "-o", exe], check=True)
     failure = subprocess.run([exe], capture_output=True, text=True)
     check(failure.returncode == 101 and "assertion" in failure.stdout)
