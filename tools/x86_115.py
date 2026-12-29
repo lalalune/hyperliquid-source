@@ -578,6 +578,17 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three in (0xCB, 0xCC, 0xCD) \
+                    and not (opsize or rep or repne):
+                # SHA256RNDS2 (0F 38 CB) runs two SHA-256 rounds
+                # from the C:D:G:H destination and A:B:E:F source
+                # with W+K in implicit XMM0, writing A:B:E:F;
+                # SHA256MSG1/SHA256MSG2 (0F 38 CC/CD) are the two
+                # halves of the message schedule step.
+                reg, rm = modrm(True)
+                return finish({0xCB: "sha256rnds2", 0xCC: "sha256msg1",
+                               0xCD: "sha256msg2"}[three],
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1791,6 +1802,42 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("sha256rnds2", "sha256msg1", "sha256msg2"):
+            def ror32(value, count):
+                return ((value >> count) |
+                        (value << (32 - count))) & MASK[4]
+            def sigma0(value):
+                return ror32(value, 7) ^ ror32(value, 18) ^ value >> 3
+            def sigma1(value):
+                return ror32(value, 17) ^ ror32(value, 19) ^ value >> 10
+            left = [(self.xmm[row.a[1]] >> (32 * i)) & MASK[4]
+                    for i in range(4)]
+            right = [(self.vector(row.b) >> (32 * i)) & MASK[4]
+                     for i in range(4)]
+            if op == "sha256msg1":
+                lanes = [(left[0] + sigma0(left[1])) & MASK[4],
+                         (left[1] + sigma0(left[2])) & MASK[4],
+                         (left[2] + sigma0(left[3])) & MASK[4],
+                         (left[3] + sigma0(right[0])) & MASK[4]]
+            elif op == "sha256msg2":
+                lanes = [(left[0] + sigma1(right[2])) & MASK[4],
+                         (left[1] + sigma1(right[3])) & MASK[4], 0, 0]
+                lanes[2] = (left[2] + sigma1(lanes[0])) & MASK[4]
+                lanes[3] = (left[3] + sigma1(lanes[1])) & MASK[4]
+            else:
+                c, d, g, h = left[3], left[2], left[1], left[0]
+                a, b, e, f = right[3], right[2], right[1], right[0]
+                for index in range(2):
+                    wk = (self.xmm[0] >> (32 * index)) & MASK[4]
+                    big1 = ror32(e, 6) ^ ror32(e, 11) ^ ror32(e, 25)
+                    big0 = ror32(a, 2) ^ ror32(a, 13) ^ ror32(a, 22)
+                    t1 = (h + big1 + ((e & f) ^ (~e & g)) + wk) & MASK[4]
+                    t2 = (big0 + ((a & b) ^ (a & c) ^ (b & c))) & MASK[4]
+                    h, g, f, e = g, f, e, (d + t1) & MASK[4]
+                    d, c, b, a = c, b, a, (t1 + t2) & MASK[4]
+                lanes = [f, e, b, a]
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
