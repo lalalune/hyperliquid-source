@@ -337,6 +337,12 @@ class BlockBuilder:
     # -- Add (0x612a1b0) -------------------------------------------
 
     def add(self, key, value, value_delta=None):
+        # A finished builder's buffer already ends with the restart
+        # array and trailer; appending another entry after it (or
+        # finishing twice, below) silently produced a block no
+        # reader can parse. Reset is the reuse path.
+        if self.finished:
+            raise ValueError("builder is finished; reset before reuse")
         # Key/value/delta are native Slices: refuse non-buffer
         # spellings up front, before any restart bookkeeping or
         # buffer append, so a refusal leaves the builder intact
@@ -408,6 +414,27 @@ class BlockBuilder:
     # -- Finish (0x6129c10) ----------------------------------------
 
     def finish(self):
+        if self.finished:
+            raise ValueError("builder is finished; reset before reuse")
+        # The restart array geometry: at least the initial restart
+        # at offset 0, every restart an exact offset inside the
+        # entry buffer, non-decreasing. An empty array emitted a
+        # trailer claiming num_restarts 0, a nonzero first restart
+        # pointed into the middle of the first entry, and offsets
+        # past the buffer or out of order named entries that do
+        # not exist -- all silently, after the trailer was already
+        # appended. Refuse before appending anything.
+        if type(self.restarts) is not list or not self.restarts:
+            raise ValueError("restarts must hold the initial restart")
+        size = len(self.buffer)
+        previous = 0
+        for restart in self.restarts:
+            if type(restart) is not int or not previous <= restart <= size:
+                raise ValueError(
+                    "restart offsets must be exact, ordered, in-buffer")
+            previous = restart
+        if self.restarts[0] != 0:
+            raise ValueError("first restart must be offset 0")
         for restart in self.restarts:
             self.buffer.append((restart & MASK32).to_bytes(4, "little"))
         flag = 0
@@ -426,10 +453,10 @@ class BlockBuilder:
 
     def reset(self):
         self.buffer = _GuardedBuffer()
-        if not self.restarts:
-            self.restarts = [0]
-        elif len(self.restarts) > 1:
-            self.restarts = self.restarts[:1]
+        # Reset restores the single initial restart at offset 0; a
+        # mutated restarts[0] kept through truncation would start
+        # the next block with a restart into its first entry.
+        self.restarts = [0]
         self.estimate = 8
         self.counter = 0
         self.finished = 0
