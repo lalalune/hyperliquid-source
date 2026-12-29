@@ -167,7 +167,16 @@ def clone_tree(src, link=None):
     src = _null_to_none(src)
     if src is None:
         raise ValueError("clone called on a null source node")
-    return _clone_chain(src, link, frozenset())
+    if isinstance(link, bool):
+        # A bool is not a pointer spelling (the sibling
+        # tree_teardown_hook model refuses it as one); it was
+        # stored verbatim as the root +0x08 qword.
+        raise ValueError("link must not be a bool pointer spelling")
+    # link is the +0x08 qword, the same pointer class as child
+    # (+0x18) and next (+0x10), which _null_to_none already
+    # normalises: 0 and 1<<64 are the null pointer, yet the
+    # clone kept them distinct from None.
+    return _clone_chain(src, _null_to_none(link), frozenset())
 
 
 def _walk(root, path):
