@@ -38,6 +38,20 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT  # noqa: E402
 from elf_index import sections  # noqa: E402
@@ -910,8 +924,8 @@ class ProvState:
 
 def read_reg(st, name):
     base, w, o = REGINFO[name]
-    V = [st.V[base][o + i] for i in range(w)] + [EMPTY] * (64 - w)
-    C = [st.C[base][o + i] for i in range(w)] + [EMPTY] * (64 - w)
+    V = [st.V[base][o + i] for i in range(w)] + _strict_repeat([EMPTY], 64 - w)
+    C = [st.C[base][o + i] for i in range(w)] + _strict_repeat([EMPTY], 64 - w)
     val = None
     if st.vals[base] is not None:
         val = (st.vals[base] >> o) & ((1 << w) - 1)
