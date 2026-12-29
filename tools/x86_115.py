@@ -578,6 +578,14 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF6 and not repne and bool(opsize) != bool(rep):
+                # ADCX (66) reads/writes CF only, ADOX (F3) OF only;
+                # the mandatory prefix is not an operand-size prefix,
+                # so the width is 32, or 64 with REX.W. Plain and F2
+                # forms do not exist outside VEX (MULX).
+                reg, rm = modrm()
+                return finish("adcx" if opsize else "adox", ("r", reg), rm,
+                              8 if wide else 4)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1406,6 +1414,16 @@ class Machine:
                 for _ in range(8):
                     crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
             self.put(row.a, width, crc)
+        elif op in ("adcx", "adox"):
+            # Only the carry flag of the pair is read and written;
+            # every other flag (and its modeled/undefined state) is
+            # preserved exactly, unlike ADC.
+            flag = "cf" if op == "adcx" else "of"
+            self.require_flags((flag,))
+            total = self.get(row.a, width) + self.get(row.b, width) + int(getattr(self, flag))
+            self.put(row.a, width, total)
+            setattr(self, flag, total > MASK[width])
+            self.unsupported_flags.discard(flag)
         elif op == "movbe":
             self.put(row.a, width,
                      int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
