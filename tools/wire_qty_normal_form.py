@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-001: static certificates for node115 WireQty-associated scalar preparation."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -341,7 +349,7 @@ def generate(binary,output):
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         rows=[l for l in frames.splitlines() if f'pc={START:016x}..{END:016x}' in l]
-        frame_len=len(bytes.fromhex(report['frames']['fde']['bytes_hex']))-4
+        frame_len=len(strict_fromhex(report['frames']['fde']['bytes_hex']))-4
         if len(rows)!=1 or re.fullmatch(
                 rf'[0-9a-f]{{8}} {frame_len:016x} [0-9a-f]{{8}} FDE '
                 rf'cie=[0-9a-f]{{8}} pc={START:016x}\.\.{END:016x}',rows[0]) is None:
