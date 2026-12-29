@@ -370,6 +370,51 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos] & 0x50 != 0x50 and window[pos + 1] & 0x7F == 0x7C and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x87 != 0x80 and window[pos + 3] in (0x78, 0x79) and window[pos + 4] >> 6 == 3:
+        # AVX512DQ/VL EVEX.128 vcvtps2udq
+        # (0F.W0 79) / vcvttps2udq
+        # (0F.W0 78) / vcvtpd2udq
+        # (0F.W1 79) / vcvttpd2udq
+        # (0F.W1 78), masked (aaa=1-7, z
+        # either way) and unmasked
+        # (aaa=0, z=0) register forms
+        # with a vector register above
+        # 15: P0 fixes m-mmmm=0F and
+        # requires EVEX.R'=0 (ModRM reg
+        # operand 16-31) or EVEX.X=0
+        # (r/m operand 16-31), inverted
+        # R/B extend reg/r-m by 8 and
+        # inverted R'/X by 16, P1 fixes
+        # pp=none, U=1 and vvvv=1111
+        # with W selecting ps/pd, P2
+        # fixes L'L=00 (xmm), b=0
+        # (EVEX.b rounding/SAE on a
+        # register operand is a separate
+        # variant) and V'=1, with aaa/z
+        # in the low bits and z=1 with
+        # aaa=0 rejected. Destination is
+        # the ModRM reg field, source
+        # the r/m field, register only
+        # (mod=3); both registers in
+        # 0-15, memory operands,
+        # L'L=01/10/11, V'=0, pp/U other
+        # values, vvvv other than 1111,
+        # m-mmmm other than 0F, another
+        # opcode, and a legacy prefix or
+        # REX before EVEX are separate
+        # variants or #UD and fall
+        # through. cc packs aaa | z << 3
+        # | W << 4 | trunc << 6.
+        wbit = window[pos + 1] >> 7
+        aaa = window[pos + 2] & 7
+        zbit = window[pos + 2] >> 7
+        trunc = 1 if window[pos + 3] == 0x78 else 0
+        vec = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8) | (0 if window[pos] & 0x10 else 16)
+        rm = (window[pos + 4] & 7) | (0 if window[pos] & 0x20 else 8) | (0 if window[pos] & 0x40 else 16)
+        pos += 5
+        cc = aaa | zbit << 3 | wbit << 4 | trunc << 6
+        name = ("vcvtt" if trunc else "vcvt") + ("pd" if wbit else "ps") + "2udq"
+        return finish(name, ("x", vec), ("x", rm), 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -794,7 +839,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -888,7 +935,8 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.zmm = [0] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1429,6 +1477,75 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtps2udq", "vcvttps2udq", "vcvtpd2udq", "vcvttpd2udq"):
+            # AVX512DQ/VL EVEX.128 packed
+            # float to unsigned dword
+            # converts, masked and
+            # unmasked register forms with
+            # a vector register above 15
+            # (row.cc packs aaa | z << 3 |
+            # W << 4 | trunc << 6;
+            # row.width 16). W=0 converts
+            # 4 single-precision lanes,
+            # W=1 converts 2 double lanes
+            # into the low 64 bits.
+            # Rounding forms use round to
+            # nearest even, truncating
+            # forms truncate; NaN,
+            # infinity, a result below zero
+            # or above 2^32-1 gives the
+            # indefinite 0xFFFFFFFF.
+            # Masked-off lanes merge the
+            # old destination dword or are
+            # zeroed per z; aaa=0 is the
+            # all-ones mask. Bits above the
+            # converted width (127 for ps,
+            # 63 for pd) are zeroed even
+            # when merging (self.zmm kept
+            # in sync with self.xmm, both
+            # files holding 32 registers
+            # so 16-31 are addressable).
+            # Native-verified (xmm17/xmm18
+            # masked merging ps,
+            # xmm25/xmm26 unmasked tt ps,
+            # xmm17/xmm2 zeroing pd,
+            # xmm1/xmm18 unmasked tt pd,
+            # upper zeroing).
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            aaa = row.cc & 7
+            zbit = row.cc >> 3 & 1
+            wbit = row.cc >> 4 & 1
+            trunc = row.cc >> 6 & 1
+            lanes = 2 if wbit else 4
+            mask = (1 << lanes) - 1 if aaa == 0 else self.k[aaa] & ((1 << lanes) - 1)
+            src = self.xmm[row.b[1]]
+            old = self.xmm[row.a[1]]
+            result = 0
+            for lane in range(lanes):
+                if mask >> lane & 1:
+                    if wbit:
+                        value = struct.unpack("<d", struct.pack("<Q", src >> (64 * lane) & 0xFFFFFFFFFFFFFFFF))[0]
+                    else:
+                        value = struct.unpack("<f", struct.pack("<I", src >> (32 * lane) & 0xFFFFFFFF))[0]
+                    if value != value or value in (float("inf"), float("-inf")):
+                        converted = 0xFFFFFFFF
+                    else:
+                        rounded = int(value) if trunc else round(value)
+                        converted = rounded if 0 <= rounded <= 0xFFFFFFFF else 0xFFFFFFFF
+                elif zbit:
+                    converted = 0
+                else:
+                    converted = old >> (32 * lane) & 0xFFFFFFFF
+                result |= converted << (32 * lane)
+            self.xmm[row.a[1]] = result
+            self.zmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
