@@ -25,9 +25,9 @@ def check(condition, message):
 def record(name, text):
     path = HERE / name
     if "--write" in sys.argv:
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
     else:
-        check(path.read_text() == text, f"drift in {name}")
+        check(path.read_text(encoding="utf-8") == text, f"drift in {name}")
 
 
 def bindings(vm):
