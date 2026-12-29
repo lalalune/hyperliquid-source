@@ -513,6 +513,8 @@ def generate(records):
 
 
 def main(argv):
+    if tuple(argv) not in ((), ('--generate',)):
+        raise SystemExit('usage: orphan_queue_writer_static.py [--generate]')
     if '--generate' in argv:
         generate(analyze(TARGET.read_bytes()))
         return 0
