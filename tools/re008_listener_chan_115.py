@@ -2153,7 +2153,7 @@ def build(out):
         "equivalent": len(equivalent) - 1,
         "binary_sha256": SHA256,
     }
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -2161,7 +2161,7 @@ def main(argv):
     if len(argv) != 3 or argv[1] != "--out":
         print("usage: re008_listener_chan_115.py --out <dir>")
         return 2
-    print(json.dumps(build(argv[2]), sort_keys=True))
+    print(json.dumps(build(argv[2]), sort_keys=True, allow_nan=False))
     return 0
 
 
