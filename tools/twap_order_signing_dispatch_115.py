@@ -25,6 +25,12 @@ def require(condition, message):
         raise EvidenceError('require condition must be exact bool')
     if type(message) is not str:
         raise EvidenceError('require message must be exact str')
+    # A lone-surrogate message is exact str yet unrenderable: it
+    # passed silently when the condition held, and when it did not
+    # the EvidenceError itself crashed any UTF-8 log/report encoding
+    # it. Refuse statically, as the sibling freeze tools do.
+    if any(0xD800 <= ord(ch) <= 0xDFFF for ch in message):
+        raise EvidenceError('require message must not contain lone surrogates')
     if not condition:
         raise EvidenceError(message)
 
