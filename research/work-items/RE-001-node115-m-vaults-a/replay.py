@@ -112,7 +112,7 @@ def run(tmp):
     print('7/7 object operand bit flips rejected')
     for name,digest in [('src/node115-base/src/l1_map.rs','92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2'),('src/vaults/tests/vault_modify_115.tsv','a40ed7e2db811ba3ec9dbe174c5ea4615170787d300b57039daa3a5beca3620a')]:
         assert sha(Path(name).read_bytes())==digest
-    source=(P/'modify.rs').read_text()
+    source=(P/'modify.rs').read_text(encoding="utf-8")
     for mode in ['original','mutant']:
         src=P/'modify.rs'
         if mode=='mutant':
@@ -120,7 +120,7 @@ def run(tmp):
             changed=source.replace('if c > 1000','if c >= 1000').replace('../../../src/',str(Path('src').resolve())+'/')
             for module in ('hooks','cases'):
                 changed=changed.replace(f'mod {module};',f'#[path="{P.resolve()}/{module}.rs"] mod {module};')
-            src.write_text(changed)
+            src.write_text(changed, encoding="utf-8")
         exe=tmp/mode
         subprocess.run(flags+['--test',str(src),'-o',exe],check=True)
         res=subprocess.run([exe,'cases::','--test-threads=1','--nocapture'],capture_output=True,text=True)
