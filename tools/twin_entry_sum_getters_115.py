@@ -90,6 +90,10 @@ def getter_b(entries):
     return total
 
 
+_GETTER_A = getter_a
+_GETTER_B = getter_b
+
+
 def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
     entries = _exact_dict(_exact_dict(_exact_dict(
@@ -100,7 +104,11 @@ def run_getter(getter, outer):
     # getter computes, and a non-callable crashes raw where
     # the walk calls it. It is checked at the call site,
     # after the entry range is read.
-    if getter is not getter_a and getter is not getter_b:
+    # Compare against the pinned originals, not the module
+    # globals: rebinding getter_a to a foreign callable made
+    # the identity check pass for that callable, fabricating
+    # a total neither modelled getter computes.
+    if getter is not _GETTER_A and getter is not _GETTER_B:
         raise ValueError("getter must be getter_a or getter_b")
     return 1, getter(entries)
 
