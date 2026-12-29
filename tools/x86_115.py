@@ -622,6 +622,11 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two in (0x5D, 0x5F) and not (opsize or rep or repne):
+            # 0F 5D MINPS / 0F 5F MAXPS (packed single); the 66 forms
+            # are MINPD/MAXPD and the F2/F3 forms are scalar.
+            reg, rm = modrm(True)
+            return finish("minps" if two == 0x5D else "maxps", ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1788,6 +1793,21 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("minps", "maxps"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for index in range(4):
+                one_bits = (left >> (32 * index)) & MASK[4]
+                two_bits = (right >> (32 * index)) & MASK[4]
+                one = struct.unpack("<f", struct.pack("<I", one_bits))[0]
+                two = struct.unpack("<f", struct.pack("<I", two_bits))[0]
+                # Hardware takes the second operand when the first
+                # loses or the comparison is unordered (a NaN on
+                # either side), and keeps the first otherwise --
+                # including signed-zero ties.
+                take_two = one != one or two != two or (one > two if op == "minps" else one < two)
+                lanes.append(two_bits if take_two else one_bits)
+            self.xmm[row.a[1]] = sum(lane << (32 * index) for index, lane in enumerate(lanes))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
