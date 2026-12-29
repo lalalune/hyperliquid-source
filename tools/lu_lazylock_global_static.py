@@ -59,6 +59,20 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = (ROOT / 'research/work-items'
@@ -530,8 +544,8 @@ def text_census(data):
                 acc_slot_sites.append(tbase + i)
         r = tbase + i + 4 + unpack('<i', tb, i)[0]
         if CELL <= r < RANGE_HI:
-            if i >= 2 and (tb[i - 1] & 0xC7) == 0x05:
-                op = tb[i - 2]
+            if i >= 2 and (_strict_prev(tb, i, 1) & 0xC7) == 0x05:
+                op = _strict_prev(tb, i, 2)
                 range_hits.append((tbase + i, r, op))
                 body = containing(tbase + i)
                 if r == CELL and op == 0x8d:
@@ -541,8 +555,8 @@ def text_census(data):
                 elif r == ONCE and op == 0x8d:
                     feat(body, 'lea_once')
         elif r == VTABLE or r == CALL_LOCATION:
-            if (i >= 2 and (tb[i - 1] & 0xC7) == 0x05
-                    and tb[i - 2] == 0x8d):
+            if (i >= 2 and (_strict_prev(tb, i, 1) & 0xC7) == 0x05
+                    and _strict_prev(tb, i, 2) == 0x8d):
                 if r == VTABLE:
                     vt_hits += 1
                     feat(containing(tbase + i), 'lea_vtable')
