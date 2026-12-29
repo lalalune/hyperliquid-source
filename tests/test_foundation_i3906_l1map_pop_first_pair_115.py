@@ -49,6 +49,8 @@ class TestFoundationI3906L1MapPopFirstPair(unittest.TestCase):
         cls.bodies = BODIES_PATH.read_bytes()
 
     def test_manifest_and_hygiene(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/l1_map/entry.rs', 'probe/base/src/l1_map/mod.rs', 'probe/base/src/lib.rs', 'probe/hl/Cargo.toml', 'probe/hl/src/main.rs', 'probe/n32/Cargo.toml', 'probe/n32/src/lib.rs', 'probe/node/Cargo.toml', 'probe/node/src/lib.rs', 'probe/node/src/maps.rs', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(MANIFEST_PATH)
         self.assertGreaterEqual(len(entries), 15)
         listed = set()
