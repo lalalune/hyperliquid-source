@@ -783,7 +783,7 @@ def collect(image):
         ('negative_infinity', 0xfff0000000000000), ('positive_quiet_nan', 0x7ff8000000000001),
         ('negative_quiet_nan', 0xfff8000000000001),
     )
-    case_rows = [(name, f'{bits:016x}', f'{normalize_product(bits, constants):016x}')
+    case_rows = [(name, f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(bits)}', f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(normalize_product(bits, constants))}')
                  for name, bits in cases]
     prefix_cases = (('empty', b''), ('one_byte_short', prefix[:-1]),
                     ('exact', prefix), ('exact_with_suffix', prefix + b'_x'),
@@ -796,9 +796,9 @@ def collect(image):
         index = by_name[name]
         factor = factor_at(values, index)
         product = product_bits(input_bits, factor)
-        samples.append({'name': name, 'index': index, 'factor_bits': f'{factor:016x}',
-                        'input_bits': f'{input_bits:016x}', 'product_bits': f'{product:016x}',
-                        'stored_bits_after_normalizer': f'{normalize_product(product, constants):016x}'})
+        samples.append({'name': name, 'index': index, 'factor_bits': f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(factor)}',
+                        'input_bits': f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(input_bits)}', 'product_bits': f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(product)}',
+                        'stored_bits_after_normalizer': f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(normalize_product(product, constants))}'})
 
     results = {
         'functions.tsv': tsv(('role', 'start_va', 'end_va_exclusive', 'size', 'file_offset',
@@ -845,7 +845,7 @@ def collect(image):
         'lookup_length_cases': len(lookup_rows),
         'poll_prefix': prefix.decode('ascii'),
         'poll_prefix_length': length_check[4],
-        'poll_scale_bits': f'{duration_bits:016x}',
+        'poll_scale_bits': f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(duration_bits)}',
         'name_descriptor_count': count,
         'name_array_agreements': sum(a[0] == b[0] for a, b in zip(left, right)),
         'factor_table_va': hex(table_va),
@@ -855,7 +855,7 @@ def collect(image):
         'factor_runs': len(factor_runs),
         'initializer_label': label.decode('ascii'),
         'initializer_label_va': hex(name_va),
-        'initializer_input_bits': f'{input_bits:016x}',
+        'initializer_input_bits': f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(input_bits)}',
         'scheduled_cell_va': hex(cell),
         'scheduled_cell_guard_offset': hex(guard),
         'initial_guard_file_value': struct.unpack('<I', image.read(cell + guard, 4))[0],
