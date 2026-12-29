@@ -227,9 +227,9 @@ def controls(t):
 if __name__=='__main__':
  t=Target();out,raw=prove(t);n=controls(t);assert prove(t)==(out,raw)
  if '--record' in sys.argv:
-  (HERE/'observations.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
-  (HERE/'selected.tsv').write_text(raw)
+  (HERE/'observations.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n', encoding="utf-8")
+  (HERE/'selected.tsv').write_text(raw, encoding="utf-8")
  else:
-  assert json.loads((HERE/'observations.json').read_text())==out
-  assert (HERE/'selected.tsv').read_text()==raw
+  assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==out
+  assert (HERE/'selected.tsv').read_text(encoding="utf-8")==raw
  print(json.dumps({'sha256':SHA,'fde_extents':len(ENDS),'input_tables':len(TABLES),'post_clone_cleanup_targets':3,'handler_to_preparation_paths':len(CASES),'cleanup_sites':6,'negative_controls_rejected':n,'selected_instructions':out['selected_instruction_count'],'capstone':capstone.__version__,'target_executed':False},sort_keys=True))
