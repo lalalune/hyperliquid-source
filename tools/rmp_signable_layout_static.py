@@ -307,7 +307,7 @@ def direct_callers(data):
         if site + 5 + struct.unpack_from('<i', blob, idx + 1)[0] == SERIALIZER[0]:
             i = bisect.bisect_right(starts, site) - 1
             owner = starts[i] if i >= 0 and starts[i] <= site < ends[starts[i]] else None
-            role = next((r for r, rng in OWNERS.items() if rng[0] == owner), None)
+            role = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r, rng in OWNERS.items() if rng[0] == owner)), object())
             sites.append({'site': hex(site), 'caller': role, 'caller_start': hex(owner) if owner else None})
         idx = blob.find(b'\xe8', idx + 1)
     return sites
