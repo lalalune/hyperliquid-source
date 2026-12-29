@@ -375,6 +375,103 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and ((window[pos + 1] == 0xFD and window[pos + 3] in (0x59, 0x19)) or (window[pos + 1] == 0x7D and window[pos + 3] == 0x18)) and not window[pos + 2] & 0x10 and window[pos + 2] & 8 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 in (0, 1, 2) and not (window[pos + 3] == 0x19 and window[pos + 2] >> 5 & 3 == 0) and window[pos + 4] >> 6 != 3:
+        # AVX512F/VL vpbroadcastq/
+        # vbroadcastss/vbroadcastsd
+        # (66.0F38 59/18/19,
+        # broadcast one memory
+        # qword/dword/qword to all
+        # destination elements;
+        # vbroadcastsd is the
+        # EVEX.256/512-only form),
+        # masked EVEX.128/256/512
+        # memory-source forms with
+        # destination register above
+        # 15, writemask k1-k7 merging
+        # or zeroing: P0 low bits
+        # 00010 fix m-mmmm 0F38 and
+        # EVEX.R'=0 (dest 16-31),
+        # inverted R adds 8 to dest,
+        # inverted X/B extend SIB
+        # index/base, P1 is exactly
+        # 0xFD for vpbroadcastq/
+        # vbroadcastsd (W=1) or 0x7D
+        # for vbroadcastss (W=0),
+        # both with reserved
+        # vvvv=1111, U=1, pp=66 and
+        # no register source, P2 fixes
+        # b=0 and reserved V'=1,
+        # aaa=k1-k7 with z either
+        # way and L'L=00/01/10.
+        # Source is r/m memory
+        # (mod != 3, SIB/RIP-
+        # relative) holding a
+        # single element: 8 bytes
+        # (q), 4 bytes (ss) or 8
+        # bytes (sd), and disp8 is
+        # scaled by that element
+        # size (8/4/8), assembler-
+        # verified for every form
+        # (ss/sd are FP bit-exact
+        # copies). Writemask is per
+        # qword/dword/qword
+        # destination element.
+        # vbroadcastsd with L'L=00,
+        # dest 0-15 (R'=1),
+        # unmasked aaa=0, register
+        # source, EVEX.b=1, V'=0,
+        # vvvv != 1111, L'L=11, W=1,
+        # pp/U other values, another
+        # m-mmmm or opcode, and
+        # legacy prefix or REX
+        # before EVEX fall through.
+        # cc packs aaa | z << 3 |
+        # L'L << 4 | kind << 6
+        # (kind 0=q, 1=ss, 2=sd);
+        # row.width is destination
+        # width 16/32/64.
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        ll = window[pos + 2] >> 5 & 3
+        kind = {0x59: 0, 0x18: 1, 0x19: 2}[window[pos + 3]]
+        dest = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8) | 16
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (8, 4, 8)[kind]
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        cc = aaa | z << 3 | ll << 4 | kind << 6
+        name = ("vpbroadcastq", "vbroadcastss", "vbroadcastsd")[kind]
+        return finish(name, ("x", dest), operand, 16 << ll, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -797,7 +894,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -891,7 +990,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1453,6 +1552,57 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpbroadcastq", "vbroadcastss", "vbroadcastsd"):
+            # AVX512F/VL masked
+            # EVEX.128/256/512 memory-
+            # source forms with
+            # destination above 15
+            # (row.cc packs aaa | z << 3
+            # | L'L << 4 | kind << 6,
+            # row.width destination
+            # 16/32/64, b=0): memory
+            # holds a single element
+            # (8/4/8 bytes q/ss/sd),
+            # broadcast bit-exactly to
+            # every writemask-selected
+            # lane (per qword/dword/
+            # qword).
+            # Masked-off lanes merge old
+            # destination or zero with
+            # z=1, bits above
+            # destination width zeroed.
+            # Vector files hold 32 regs
+            # so dest 16-31 is
+            # addressable, low 128 bits
+            # of self.zmm synced with
+            # self.xmm. Native-verified
+            # on AVX512F/VL (incl FP
+            # NaN payload bit-exact).
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            elem = (8, 4, 8)[(row.cc >> 6) & 3]
+            lanes = row.width // elem
+            writemask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            mem_vec = self.memory.read(self.address(row.b), elem)
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            mask_bits = (1 << (8 * elem)) - 1
+            result = 0
+            for lane in range(lanes):
+                if writemask >> lane & 1:
+                    value = mem_vec & mask_bits
+                elif row.cc & 8:
+                    value = 0
+                else:
+                    value = old >> (8 * elem * lane) & mask_bits
+                result |= value << (8 * elem * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
