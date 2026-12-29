@@ -441,7 +441,7 @@ def run_case(image, entry, form, stubs, rec, case):
         role = next((r for r in ('invalid_value', 'unknown_variant', 'invalid_type') if blob == fill_for(r)), None)
     else:
         word = m.load(OUT_BASE + 8, 8)
-        role = next((r for r, s in SENTINEL.items() if s == word), None)
+        role = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r, s in SENTINEL.items() if s == word)), object())
     if role is None:
         raise Reject('error payload is not one of the recorded error records')
     return ('err', role), list(rec.events), len(m.trace)
@@ -458,12 +458,12 @@ def int_tables(image, rows, entries):
     out = {}
     targets = dict(entries)
     for tag in (1, 4):
-        start = next(i for i, r in enumerate(rows) if r.va == targets[tag])
-        stop = next(i for i in range(start, len(rows)) if rows[i].op == 'jmpind')
+        start = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, r in enumerate(rows) if r.va == targets[tag])), object())
+        stop = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in range(start, len(rows)) if rows[i].op == 'jmpind')), object())
         window = rows[start:stop + 1]
-        lea = next(q for q in reversed(window) if q.op == 'lea' and q.rm[5])
-        cmp_ = next(q for q in window if q.op == 'cmp' and q.ext == 'imm')
-        ja = next(q for q in window if q.op == 'ja')
+        lea = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((q for q in reversed(window) if q.op == 'lea' and q.rm[5])), object())
+        cmp_ = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((q for q in window if q.op == 'cmp' and q.ext == 'imm')), object())
+        ja = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((q for q in window if q.op == 'ja')), object())
         table = lea.rm[4]
         ops = []
         for k in range(cmp_.imm + 1):
