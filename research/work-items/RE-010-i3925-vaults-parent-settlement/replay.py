@@ -46,7 +46,7 @@ def join(items):
 
 def vectors(image):
     """Project the original inputs and observed outputs. Keep the sparse cases labelled."""
-    saved = json.loads((PARENT / "verification.json").read_text())
+    saved = json.loads((PARENT / "verification.json").read_text(encoding="utf-8"))
     _, rows, mutations = p.checks(image)
     p.require(json.loads(json.dumps(rows)) == saved["rows"], "parent rows changed")
     p.require(mutations == saved["mutations"], "parent mutations changed")
@@ -108,6 +108,6 @@ if __name__ == "__main__":
     for name, data in [("records.json", observed), ("parent.tsv", tsv)]:
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
-            path.write_text(data)
-        p.require(path.read_text() == data, name)
+            path.write_text(data, encoding="utf-8")
+        p.require(path.read_text(encoding="utf-8") == data, name)
         print(name, hashlib.sha256(data.encode()).hexdigest())
