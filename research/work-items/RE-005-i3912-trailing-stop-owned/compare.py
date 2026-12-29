@@ -35,7 +35,7 @@ def build(out, single):
         subprocess.run(['patch', '-p1', '-i', HERE / 'candidate.patch'], cwd=tree, check=True)
         if single:
             types = tree / M.PKG / 'src/types.rs'
-            types.write_text(types.read_text().replace('Px(DecimalString),', 'Px(Text),'))
+            types.write_text(types.read_text(encoding="utf-8").replace('Px(DecimalString),', 'Px(Text),'), encoding="utf-8")
         env = dict(os.environ, CARGO_BUILD_JOBS='5', RUSTFLAGS='-C save-temps',
                    CARGO_TARGET_DIR=str(out.resolve()), CARGO_PROFILE_RELEASE_CODEGEN_UNITS='16')
         subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked',
