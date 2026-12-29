@@ -31,6 +31,60 @@ import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER, FAIL, RANGE_FAIL
 from fee_schedule_sources_static import match, disp
 
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-post'
 CHAIN = (0x36e1b90, 0x36e1bff)
 CC = {0x76: 'jbe', 0x77: 'ja', 0x86: 'jbe', 0x87: 'ja', 0x84: 'je', 0x85: 'jne'}
@@ -309,7 +363,7 @@ def generate(binary, output):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         snap = Path(directory)/'node115.elf'
-        snap.write_bytes(data)
+        _atomic_write_bytes(snap, data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
         rows = [l for l in frames.splitlines() if f'pc={CHAIN[0]:016x}..{CHAIN[1]:016x}' in l]
         require(len(rows) == 1, 'native FDE disagreement')
@@ -317,7 +371,7 @@ def generate(binary, output):
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
                                            f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True)
             gate.decode_export(asm, a, b, code(data, a, b-a))
-            (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
+            _atomic_write_bytes(output/f'{name}.objdump.txt', asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
         full = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
                                         f'--start-address={CALLER[0]:#x}', f'--stop-address={CALLER[1]:#x}', str(snap)], text=True)
     succ, text, indirect = gate.native_cfg(full, *CALLER)
@@ -332,9 +386,9 @@ def generate(binary, output):
         'scope': 'direct-edge GNU decode of the caller; indirect jumps listed, not followed'}
     require(not any(v for k, v in flow.items() if k.startswith(('r12', 'rsp'))) and not flow['indirect_jumps_reachable_0x36a2576_to_0x36a2dae'],
             'native dataflow disagreement')
-    (output/'frames.txt').write_bytes((rows[0]+'\n').encode('utf-8'))
-    (output/'dataflow.json').write_bytes((json.dumps(flow, indent=2)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report, indent=2)+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'frames.txt', (rows[0]+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'dataflow.json', (json.dumps(flow, indent=2)+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'records.json', (json.dumps(report, indent=2)+'\n').encode('utf-8'))
     return report
 
 
