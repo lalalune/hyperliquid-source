@@ -144,8 +144,12 @@ def element_reset(obj, node_callback):
         if type(obj[buf_key]) is not bytearray or not obj[buf_key]:
             raise ValueError("null/empty buffer at %s would fault" % buf_key)
     if type(obj["block_0x48"]) is not bytearray or \
-            len(obj["block_0x48"]) < 0x38:
-        raise ValueError("block_0x48 shorter than 0x38 bytes")
+            len(obj["block_0x48"]) != 0x38:
+        # The block is exactly +0x48..+0x7f (0x38 bytes). A longer
+        # bytearray was accepted and the zero loop below ran over
+        # its whole length, wiping bytes past the field end that
+        # the routine never writes.
+        raise ValueError("block_0x48 is not exactly 0x38 bytes")
     _exact_dict(obj["list_0xa8"], "list_0xa8")
     seen = set()
     node = obj["list_0xa8"]["head"]
