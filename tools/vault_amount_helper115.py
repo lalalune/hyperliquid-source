@@ -373,6 +373,8 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xCF and not rep and not repne:
+        return finish("iret", w=8 if wide else 2 if opsize else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1120,6 +1122,23 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "iret":
+            rip = self.pop(width)
+            self.pop(width)
+            flags = self.pop(width)
+            if width == 8:
+                rsp = self.pop(8)
+                self.pop(8)
+                self.regs[RSP] = rsp
+            self.cf = bool(flags & 1)
+            self.pf = bool(flags >> 2 & 1)
+            self.af = bool(flags >> 4 & 1)
+            self.zf = bool(flags >> 6 & 1)
+            self.sf = bool(flags >> 7 & 1)
+            self.interrupt_flag = bool(flags >> 9 & 1)
+            self.df = bool(flags >> 10 & 1)
+            self.of = bool(flags >> 11 & 1)
+            return rip & MASK[width]
         else:
             self.step_vector(row, op)
         return row.next
