@@ -9,7 +9,7 @@ base = runpy.run_path(str(items/'RE-012-node115-registry-keys/getter-placement/r
 key, place = base['key'], base['place']
 sha = place.sha
 data, fdes, rel = place.image()
-registry = json.loads(Path('research/byte-windows.json').read_text())['windows']
+registry = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))['windows']
 md = Cs(CS_ARCH_X86, CS_MODE_64)
 print(place.SHA,sys.version.split()[0],subprocess.check_output(['rustc','+1.95.0','-V'],text=True).strip())
 
@@ -116,5 +116,5 @@ if __name__=='__main__':
     a,b = sys.argv[1:]
     result,blob = run(a)
     assert (result,blob)==run(b)
-    (here/'placed.hex').write_text(blob.hex()+'\n')
-    (here/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    (here/'placed.hex').write_text(blob.hex()+'\n', encoding="utf-8")
+    (here/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
