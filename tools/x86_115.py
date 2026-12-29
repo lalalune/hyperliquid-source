@@ -586,6 +586,13 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0xE7 and opsize and not (rep or repne):
+            # MOVNTDQ m128, xmm (66 0F E7): non-temporal store hint
+            # only; the stored value is exactly MOVDQA's 16 bytes.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntdq register operand at %#x" % va)
+            return finish("movx", rm, ("x", reg), 16)
         if two == 0x13:
             reg, rm = modrm(True)
             if rm[0] == "x":
