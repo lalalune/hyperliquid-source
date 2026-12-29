@@ -25,7 +25,7 @@ def va(start, length):
             off = s['p_offset'] + start - s['p_vaddr']
             return image[off:off+length]
     raise ValueError(hex(start))
-seeds = [r for r in json.loads(SEED.read_text())['records'] if r['crate'] == 'zmij']
+seeds = [r for r in json.loads(SEED.read_text(encoding="utf-8"))['records'] if r['crate'] == 'zmij']
 assert len(seeds) == 2
 frames = run(['readelf', '-wf', TARGET]).decode()
 for r in seeds:
@@ -114,9 +114,9 @@ for r in raw:
         lines.append('SOURCE '+r['symbol'])
         lines += [f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in cs.disasm(bytes.fromhex(r['hex']),0)]
 text='\n'.join(lines)+'\n'
-if '--write' in sys.argv: (HERE/'matched-disassembly.txt').write_text(text)
-else: assert (HERE/'matched-disassembly.txt').read_text()==text
+if '--write' in sys.argv: (HERE/'matched-disassembly.txt').write_text(text, encoding="utf-8")
+else: assert (HERE/'matched-disassembly.txt').read_text(encoding="utf-8")==text
 for name,data in [('measurements.json',result),('raw-bodies.json',raw)]:
     text=json.dumps(data,indent=2)+'\n'
-    if '--write' in sys.argv: (HERE/name).write_text(text)
-    else: assert (HERE/name).read_text()==text, name+' drift'
+    if '--write' in sys.argv: (HERE/name).write_text(text, encoding="utf-8")
+    else: assert (HERE/name).read_text(encoding="utf-8")==text, name+' drift'
