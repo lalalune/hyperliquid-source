@@ -373,6 +373,96 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x03 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] & 0x60 != 0x60 and window[pos + 2] & 0x18 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x55 and window[pos + 4] >> 6 != 3:
+        # AVX512F VFIXUPIMMSS/SD, masked
+        # scalar memory-table form
+        # (EVEX.NDS.LIG.66.0F3A.W0/W1
+        # 55 /r ib, mem32 for W=0 and
+        # mem64 for W=1, writemask
+        # aaa=k1-k7 merging or zeroing,
+        # pp=66, m-mmmm=0F3A; P0 low
+        # nibble 0011 fixes reserved
+        # bits and m-mmmm=0F3A, P1
+        # masked 0x07 == 0x05 fixes
+        # EVEX.U=1 and pp=66 with
+        # EVEX.vvvv the inverted first
+        # source and EVEX.W selecting
+        # ss/sd, P2 fixes EVEX.b=0 and
+        # EVEX.V'=1 with aaa=1-7 and z
+        # either way, and EVEX.L'L !=
+        # 11 as L'L is ignored (LIG)
+        # for 00/01/10; the first
+        # source is therefore xmm0-15):
+        # destination is ModRM reg,
+        # fixup table is memory only
+        # (mod != 3, disp8 scaled by
+        # width), then imm8; first
+        # source, imm8, aaa and z pack
+        # into cc as src1 | imm8 << 4
+        # | aaa << 12 | z << 15.
+        # Registers above xmm15
+        # (EVEX.R' for destination or
+        # EVEX.V'=0 for first source)
+        # are rejected, only xmm0-15
+        # modelled. Masked register-
+        # table, unmasked, EVEX.b with
+        # register (SAE) and opcode 54
+        # packed forms are separate
+        # variants; L'L=11, EVEX.b
+        # with memory, z without mask,
+        # pp != 66, EVEX.U=0, m-mmmm
+        # != 0F3A, reserved P0 bit,
+        # legacy prefix or REX before
+        # EVEX are native #UD.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        width = 8 if window[pos + 1] & 0x80 else 4
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | evex_rr
+        if dest > 15:
+            raise EvidenceError("vfixupimm register at %#x" % va)
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * width
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vfixupimmsd" if width == 8 else "vfixupimmss",
+                      ("x", dest), operand, width,
+                      cc=src | imm8 << 4 | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -796,6 +886,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1458,6 +1549,105 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfixupimmss", "vfixupimmsd"):
+            # AVX512F VFIXUPIMMSS/SD
+            # (EVEX.NDS.LIG.66.0F3A.W0/W1
+            # 55 /r ib, masked scalar
+            # memory-table form): only
+            # writemask bit 0 selects the
+            # low lane (float32 for ss,
+            # float64 for sd). Bit 0 set:
+            # src1 (EVEX.vvvv low lane)
+            # is classified QNaN, SNaN,
+            # zero either sign, +1.0,
+            # -inf, +inf, negative finite
+            # (incl -1.0, denormals) or
+            # positive finite (incl
+            # denormals, excl +1.0); the
+            # 4-bit response for that
+            # token is nibble token of
+            # the low 32 bits of the
+            # memory table. Responses:
+            # 0 old dest low, 1 src1,
+            # 2 src1 sign/payload with
+            # exponent all-ones and quiet
+            # bit set, 3 -indefinite QNaN,
+            # 4 -inf, 5 +inf, 6 signed
+            # inf, 7 -0, 8 +0, 9 -1,
+            # 10 +1, 11 0.5, 12 90.0,
+            # 13 pi/2, 14 largest finite,
+            # 15 negative largest finite.
+            # Bit 0 clear keeps old dest
+            # low under merging or zeroes
+            # it under z. Bits above the
+            # low lane copy src1 in every
+            # case. imm8 affects only
+            # MXCSR fault reporting,
+            # unmodelled, not the result.
+            # row.cc packs src1 (3:0),
+            # imm8 (11:4), aaa (14:12),
+            # z (15). Mask bits above
+            # bit 0 ignored. Writemask,
+            # src1, table and old dest
+            # read before dest write, so
+            # dest may alias src1.
+            # Native-verified.
+            src1 = self.xmm[row.cc & 0x0F]
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            table = self.vector(row.b) & 0xFFFFFFFF
+            if op == "vfixupimmss":
+                a = src1 & 0xFFFFFFFF
+                if not writemask & 1:
+                    lane = 0 if row.cc >> 15 else old & 0xFFFFFFFF
+                else:
+                    if (a >> 23) & 0xFF == 0xFF and a & 0x7FFFFF:
+                        token = 0 if a & 0x400000 else 1
+                    elif not a & 0x7FFFFFFF:
+                        token = 2
+                    elif a == 0x3F800000:
+                        token = 3
+                    elif a == 0xFF800000:
+                        token = 4
+                    elif a == 0x7F800000:
+                        token = 5
+                    else:
+                        token = 6 if a >> 31 else 7
+                    lane = (old & 0xFFFFFFFF, a, a | 0x7FC00000,
+                            0xFFC00000, 0xFF800000, 0x7F800000,
+                            (a & 0x80000000) | 0x7F800000, 0x80000000,
+                            0, 0xBF800000, 0x3F800000, 0x3F000000,
+                            0x42B40000, 0x3FC90FDB, 0x7F7FFFFF,
+                            0xFF7FFFFF)[(table >> (4 * token)) & 15]
+                self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFF) | lane
+            else:
+                a = src1 & 0xFFFFFFFFFFFFFFFF
+                if not writemask & 1:
+                    lane = 0 if row.cc >> 15 else old & 0xFFFFFFFFFFFFFFFF
+                else:
+                    if (a >> 52) & 0x7FF == 0x7FF and a & 0xFFFFFFFFFFFFF:
+                        token = 0 if a & 0x8000000000000 else 1
+                    elif not a & 0x7FFFFFFFFFFFFFFF:
+                        token = 2
+                    elif a == 0x3FF0000000000000:
+                        token = 3
+                    elif a == 0xFFF0000000000000:
+                        token = 4
+                    elif a == 0x7FF0000000000000:
+                        token = 5
+                    else:
+                        token = 6 if a >> 63 else 7
+                    lane = (old & 0xFFFFFFFFFFFFFFFF, a,
+                            a | 0x7FF8000000000000,
+                            0xFFF8000000000000, 0xFFF0000000000000,
+                            0x7FF0000000000000,
+                            (a & 0x8000000000000000) | 0x7FF0000000000000,
+                            0x8000000000000000, 0, 0xBFF0000000000000,
+                            0x3FF0000000000000, 0x3FE0000000000000,
+                            0x4056800000000000, 0x3FF921FB54442D18,
+                            0x7FEFFFFFFFFFFFFF,
+                            0xFFEFFFFFFFFFFFFF)[(table >> (4 * token)) & 15]
+                self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFFFFFFFFFF) | lane
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
