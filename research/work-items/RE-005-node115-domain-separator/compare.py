@@ -219,7 +219,7 @@ def extract(image, folder, ids):
                             symbol=name[6:], relocations=fields, comparison=result))
         source += body
     require(helpers == HELPERS.keys(), "helper coverage")
-    pkgs = tomllib.loads(LOCK.read_text())["package"]
+    pkgs = tomllib.loads(LOCK.read_text(encoding="utf-8"))["package"]
     versions = {p["name"]: [p["version"], p["checksum"]] for p in pkgs
                 if p["name"] in ("ethers-core", "ethabi", "tikv-jemallocator", "tiny-keccak")}
     meta = dict(target_sha256=TARGET, lock_sha256=sha(LOCK.read_bytes()), packages=versions, records=records)
@@ -245,8 +245,8 @@ def main():
     for name, data in one.items():
         file = HERE/name
         if sys.argv[1:] == ["--write"]:
-            file.write_text(data)
-        require(portable(data) == portable(file.read_text()), "stale "+name)
+            file.write_text(data, encoding="utf-8")
+        require(portable(data) == portable(file.read_text(encoding="utf-8")), "stale "+name)
         print(name, sha(file.read_bytes()))
     for r in json.loads(one["records.json"])["records"]:
         c = r["comparison"]
