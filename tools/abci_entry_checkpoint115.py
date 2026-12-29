@@ -585,7 +585,7 @@ def verify_location(data, secs, relocs):
     loc = 0x64767a8
     record = read_va(data, secs, loc, 24)
     length, line, column = struct.unpack_from('<QII', record, 8)
-    pointer = next(int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path')
+    pointer = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path')), object())
     path = read_va(data, secs, pointer, length)
     require(path == b'l1/src/abci/state.rs' and (line, column) == (123, 37), 'Location record mismatch')
     return {'record_va': hex(loc), 'record_file_offset': hex(file_offset(data, secs, loc, 24)),
@@ -665,7 +665,7 @@ def generate(data):
     fields, field_rows = extract_fields(data, secs)
     proj = projection(fields)
     funcs = selected_fdes(data, secs, table, fdes)
-    fde = next(f for f in fdes if f['start'] == 0x5c99970)
+    fde = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((f for f in fdes if f['start'] == 0x5c99970)), object())
     exception = [dict(row, scope='context') for row in lsda_rows(data, secs, fde)]
     covering = [r for r in exception if int(r['start_va'], 16) <= 0x5c99e21 < int(r['end_va_exclusive'], 16)]
     require(len(covering) == 1 and covering[0]['landing_va'] == '0x5c99f54', 'runtime call LSDA mismatch')
