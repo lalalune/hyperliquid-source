@@ -164,7 +164,7 @@ if __name__=='__main__':
  args=parser.parse_args()
  result=measure()
  p=Path(__file__).resolve().parent/'measurements.json'
- if args.write:p.write_text(json.dumps(result,indent=2)+'\n')
- else:assert result==json.loads(p.read_text()),'Evidence differs; inspect input and analysis versions'
+ if args.write:p.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+ else:assert result==json.loads(p.read_text(encoding="utf-8")),'Evidence differs; inspect input and analysis versions'
  print('PASS: authenticated ELF; FDEs; full primary call census; callers; locations; tables; helper; boundary controls')
  print('No captured binary execution. No byte normalization or implementation comparison.')
