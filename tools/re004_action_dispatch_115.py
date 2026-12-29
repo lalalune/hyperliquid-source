@@ -428,6 +428,23 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not repne and not rex
+            and window[pos] == 0x01 and window[pos + 1] in (0xFA, 0xFE, 0xFF)):
+        if window[pos + 1] == 0xFA and not rep:
+            raise EvidenceError("monitorx form at %#x" % va)
+        name = {0xFA: "mcommit", 0xFE: "invlpgb",
+                0xFF: "tlbsync"}[window[pos + 1]]
+        if name != "mcommit" and rep:
+            raise EvidenceError("prefixed %s at %#x" % (name, va))
+        pos += 2
+        return finish(name)
+    if (byte == 0x0F and not opsize and rep and not repne and not rex
+            and window[pos] == 0x3A and window[pos + 1] == 0xF0
+            and window[pos + 2] >> 6 == 3 and (window[pos + 2] & 0x38) == 0):
+        pos += 3
+        value = immediate(1) & 0xFF
+        return finish("hreset", ("r", window[pos - 1] & 7), w=4,
+                      target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1247,6 +1264,16 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("invlpgb", "tlbsync", "mcommit", "hreset"):
+            ops = getattr(self, "tlb_ops", None)
+            if ops is None:
+                ops = self.tlb_ops = []
+            if op == "invlpgb":
+                ops.append((op, self.regs[0], self.regs[2], self.regs[3]))
+            elif op == "hreset":
+                ops.append((op, row.a[1], row.target))
+            else:
+                ops.append((op,))
         else:
             self.step_vector(row, op)
         return row.next
