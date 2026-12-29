@@ -129,6 +129,11 @@ def decimal_index_group_count(bound, groups, text):
     # no element range can spell, and the arithmetic shift below
     # would silently floor it onto an honest count (12 as 8,
     # 4 as the empty range, -10 as -16).
+    if diff < 0:
+        # begin/end are the entry-array pointers: end before
+        # begin is no element range at all, yet a reversed
+        # whole-multiple span formatted a negative count.
+        raise ValueError("group end precedes group begin")
     if diff % 8 != 0:
         raise ValueError(
             "group span is not a whole number of 8-byte elements")
