@@ -14,12 +14,12 @@ common=a['common']
 print(common['digest'],common['cs'].__version__,a['sp'].check_output(['rustc','-V'],text=True).strip())
 print('collision conversion replay passed',prior['seps'])
 def extend(folder,stop,tail):
-    src=(here.parent/folder/'probe.rs').read_text()
+    src=(here.parent/folder/'probe.rs').read_text(encoding="utf-8")
     assert src.count(stop)==1
     head=src.split(stop)[0]
     if folder=='modify-trees':
         head+='        let _ = prior;\n    }\n'
-    return head+(here/tail).read_text()+('\n}\n}\n' if folder=='collision-conversion' else '\n}\n')
+    return head+(here/tail).read_text(encoding="utf-8")+('\n}\n}\n' if folder=='collision-conversion' else '\n}\n')
 src=extend('collision-conversion','        for b in &state[248..280]', 'mixed.rs')
 out=common['run_probe'](src)
 r=a['verify']([(0x3c193d0,0x3c1a24b),(0x3ccb770,0x3ccbba4)],[
