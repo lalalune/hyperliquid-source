@@ -138,7 +138,11 @@ def drain(chunks, label, destroy_size, entry_guard=True):
         if type(chunk) is not list:
             raise ValueError("chunk must be an exact list")
         if not chunk:
-            continue
+            # A chunk in the chain owns a 0x200 buffer that only
+            # the last pop resets; an empty chunk has no pop, so
+            # skipping it reported a drained list while that
+            # buffer was never freed. No drain arm produces one.
+            raise ValueError("empty chunk in pending list")
         for position, element in enumerate(chunk):
             if position == len(chunk) - 1:
                 ops.append(("chunk_reset", CHUNK_SIZE))
