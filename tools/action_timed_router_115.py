@@ -432,6 +432,8 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0x05 and not opsize and not rep and not repne and not rex:
+            return finish("syscall", ("r", 0), ("r", 0), w=8)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1236,6 +1238,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "syscall":
+            raise EvidenceError("syscall transfers to kernel entry, not modeled")
         else:
             self.step_vector(row, op)
         return row.next
