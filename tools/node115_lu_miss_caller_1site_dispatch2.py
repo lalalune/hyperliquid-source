@@ -1108,7 +1108,7 @@ def main(argv=()):
         sorted((addr_of(l), mnemonic_of(l), operands_of(l)) for l in lines))}
     ordered = sorted(by_addr)
     for site in [0x63568C4, 0x6356AFA, 0x6356BC1, 0x6356DFC, 0x6357651, 0x63576FF]:
-        k = ordered.index(site)
+        k = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(ordered, site)
         before = ordered[max(0, k - 6):k]
         after = ordered[k + 1:k + 7]
         check("2nd-handler %s lea rdx 0x64da4b0 before" % hex(site),
