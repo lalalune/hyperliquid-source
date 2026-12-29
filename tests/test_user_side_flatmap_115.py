@@ -14,6 +14,8 @@ ALREADY = (0x5B0E280, 0x5B0E308)  # registered by RE-001-node115-p08-small-drops
 
 class TestUserSideFlatMap115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-user-side-flatmap/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/src/lib.rs', 'match.json', 'match.py', 'offline.log', 'rebuilt.bin'])
         res = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
