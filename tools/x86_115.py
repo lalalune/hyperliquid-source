@@ -579,6 +579,20 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x30, 0x32, 0x34, 0x35) \
+                and not (opsize or rep or repne):
+            # WRMSR/RDMSR/SYSENTER/SYSEXIT (0F 30/32/34/35):
+            # privileged; MSR and entry state are not modeled.
+            return finish({0x30: "wrmsr", 0x32: "rdmsr",
+                           0x34: "sysenter", 0x35: "sysexit"}[two])
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] in (0xF8, 0xF9, 0xFD, 0xFE, 0xFF):
+            # SWAPGS/RDTSCP/RDPRU/INVLPGB/TLBSYNC
+            # (0F 01 F8/F9/FD/FE/FF).
+            name = {0xF8: "swapgs", 0xF9: "rdtscp", 0xFD: "rdpru",
+                    0xFE: "invlpgb", 0xFF: "tlbsync"}[window[pos]]
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1805,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("wrmsr", "rdmsr", "sysenter", "sysexit", "swapgs", "rdtscp", "rdpru", "invlpgb", "tlbsync"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch (privilege, descriptors, VMCS/SGX, shadow stack)
+            # is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
