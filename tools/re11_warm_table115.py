@@ -27,6 +27,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -1657,8 +1713,8 @@ def generate(out):
             f"{c.get('additional', 0):#x}", str(c.get("infallible", 0)), oc,
             f"{got['rax']:#x}" if "rax" in got else "-", str(tb[1] + 1 if tb and tb[1] else 0) if tb else "-",
             str(tb[2]) if tb else "-", ev_text(got.get("events", [])), digest(got), "yes" if ok else "NO"]))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "outcome-classes.tsv").write_text("kind\toutcome\tcases\n" + "".join(
+    _atomic_write_text(out / "cases.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "outcome-classes.tsv", "kind\toutcome\tcases\n" + "".join(
         f"{k}\t{o}\t{v}\n" for (k, o), v in sorted(classes.items())))
     insn_rows = ["function\taddress\tlength\tbytes\texecuted"]
     covered = {}
@@ -1673,15 +1729,15 @@ def generate(out):
             hit += ex
             insn_rows.append(f"{start:#x}\t{va:#x}\t{form['len']}\t{form['bytes'].hex()}\t{'yes' if ex else 'no'}")
         covered[f"{start:#x}"] = {"instructions": len(rows), "executed": hit}
-    (out / "decoded-instructions.tsv").write_text("\n".join(insn_rows) + "\n")
+    _atomic_write_text(out / "decoded-instructions.tsv", "\n".join(insn_rows) + "\n")
     ctl = controls(image, cases, results)
-    (out / "negative-controls.tsv").write_text("class\tmutation\twhat\tresult\n" + "".join("\t".join(r) + "\n" for r in ctl))
+    _atomic_write_text(out / "negative-controls.tsv", "class\tmutation\twhat\tresult\n" + "".join("\t".join(r) + "\n" for r in ctl))
     summary = {"binary_sha256": SHA256, "cases": len(results), "mismatches": len(mism),
                "cases_by_kind": {k: sum(1 for c in cases if c["kind"] == k) for k in ("map", "set", "drop")},
                "coverage": covered, "negative_controls": len(ctl),
                "negative_controls_detected": sum(1 for r in ctl if r[3] == "detected")}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    (out / "constants.json").write_text(json.dumps(static, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "constants.json", json.dumps(static, indent=1, sort_keys=True) + "\n")
     return summary
 
 
