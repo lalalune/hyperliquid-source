@@ -7,7 +7,7 @@ from capstone import Cs,CS_ARCH_X86,CS_MODE_64
 from elf import Elf,check,sha
 P=Path(__file__).resolve().parent
 S=P/'.scratch';S.mkdir(exist_ok=True)
-T=json.loads((P/'target.json').read_text())
+T=json.loads((P/'target.json').read_text(encoding="utf-8"))
 MD=Cs(CS_ARCH_X86,CS_MODE_64);MD.detail=True
 
 def run(args):
@@ -57,7 +57,7 @@ def main():
   check(pos==f['fde_offset'] and raw.hex()==f['fde_bytes'],'FDE record')
   check(body.hex()==f['body'],'body corruption');bodies[a]=body
   print('FDE',hex(a),n,sha(body))
- for r in json.loads((P/'focused-inputs.json').read_text())['records']:
+ for r in json.loads((P/'focused-inputs.json').read_text(encoding="utf-8"))['records']:
   check(sha(E.read(r['start'],r['end']-r['start']))==r['target_body_sha256'],'focused input mismatch')
  rels={r['r_offset']:r['r_addend'] for r in E.elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_info_type']==8}
  for row in T['vtables']:
