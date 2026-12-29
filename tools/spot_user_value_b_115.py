@@ -157,7 +157,14 @@ def jump(data, site, op, length, target):
 def lea(data, site, target=None):
     if type(site) is not int or (target is not None and type(target) is not int):
         raise ValueError('lea requires exact int site and target')
-    if read_va(data, site, 3)[1:2] != b'\x8d':
+    head = read_va(data, site, 3)
+    # Only REX.W/R lea with a RIP-relative ModRM (mod=00,
+    # r/m=101) names the 7-byte form rel_target decodes: any
+    # other xx 8d .. byte triple (a nop before an 8d, or a
+    # SIB/register ModRM) was attested as a lea to a target
+    # computed from bytes that are not its displacement.
+    if not 0x40 <= head[0] <= 0x4f or head[1] != 0x8d \
+            or head[2] & 0xc7 != 0x05:
         raise ValueError(f'no lea at {site:#x}')
     got = rel_target(data, site, 7)
     if target is not None and got != target:
