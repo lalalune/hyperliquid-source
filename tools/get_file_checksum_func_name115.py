@@ -387,7 +387,7 @@ def _bin_path():
 def _load_text():
     _require_fields('_bin_path', 're', 'subprocess')
     BIN = _bin_path()
-    out = subprocess.check_output(["readelf", "-SW", str(BIN)]).decode()
+    out = subprocess.check_output(["readelf", "-SW", str(BIN)], stdin=subprocess.DEVNULL).decode()
     m = re.search(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+"
                   r"([0-9a-f]+)", out)
     va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
@@ -421,7 +421,7 @@ def live_check():
     leg(hashlib.sha256(bytes(src)).hexdigest() == SOURCE_SHA256,
         "source hash (zero 1 kind-2 reloc @35)")
     # FDE record: parse .eh_frame for the record at FDE_SECTION_OFFSET.
-    out = subprocess.check_output(["readelf", "-SW", str(BIN)]).decode()
+    out = subprocess.check_output(["readelf", "-SW", str(BIN)], stdin=subprocess.DEVNULL).decode()
     m = re.search(r"\.eh_frame\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+"
                   r"([0-9a-f]+)", out)
     eh_va, eh_off, _eh_size = (int(m.group(i), 16) for i in (1, 2, 3))
@@ -468,7 +468,7 @@ def live_check():
     # Caller census: raw whole-.text scan for E8/E9/LEA landing on
     # START, validated by decoding from the enclosing FDE start.
     out2 = subprocess.check_output(
-        ["readelf", "--debug-dump=frames-interp", str(BIN)]).decode()
+        ["readelf", "--debug-dump=frames-interp", str(BIN)], stdin=subprocess.DEVNULL).decode()
     fdes = {}
     for line in out2.splitlines():
         mm = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
