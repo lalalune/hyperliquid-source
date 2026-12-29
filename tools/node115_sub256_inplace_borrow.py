@@ -469,7 +469,7 @@ def collect(data):
 
 
 def encoded(record):
-    return (json.dumps(record, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    return (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 def readme_counts(record):
@@ -492,7 +492,7 @@ def main():
     parser.add_argument('--out', type=Path, default=PACKET)
     args = parser.parse_args()
     record = generate(args.binary, args.out)
-    print(json.dumps({'target_sha256': SHA, 'start': hex(START), 'counts': record['counts']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, 'start': hex(START), 'counts': record['counts']}, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
