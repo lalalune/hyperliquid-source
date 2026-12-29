@@ -285,10 +285,10 @@ def compare_cases(trace):
 def run_rust(binary,rows):
     paths = [OUTDIR/(s+".txt") for s in ("inputs","target","rust")]
     for i,file in enumerate(paths[:2]):
-        file.write_text("".join(row[i]+"\n" for row in rows))
+        file.write_text("".join(row[i]+"\n" for row in rows), encoding="utf-8")
     with paths[0].open() as src, paths[2].open("w") as dst:
         subprocess.run([binary],stdin=src,stdout=dst,check=True)
-    actual = paths[2].read_text().splitlines()
+    actual = paths[2].read_text(encoding="utf-8").splitlines()
     for i,(got,(line,want,seq,step)) in enumerate(zip(actual,rows,strict=True),1):
         check(got==want,f"{i}, seq {seq}, step {step} {line}: {want} vs {got}")
     return {path.name:digest(path.read_bytes()) for path in paths}
@@ -348,7 +348,7 @@ def exercise_limit(trace,binary):
                 for listed in [False,True]
                 for n,k,exists in [(2200,0,True),(2200,0,False),(2199,1,False),(2199,0,False)]]
     raw = subprocess.check_output([binary,"census"],text=True)
-    (OUTDIR/"census.txt").write_text(raw)
+    (OUTDIR/"census.txt").write_text(raw, encoding="utf-8")
     for row,n in zip(outcomes,raw.splitlines(),strict=True):
         check(row["after"] == int(n), f"limit {row} vs {n}")
         check(row["checked_count"] != row["existing"], "candidate hit bypasses count")
@@ -451,8 +451,8 @@ def main():
     text = json.dumps(record,indent=2)+"\n"
     dest = HERE/"records.json"
     if args.save:
-        dest.write_text(text)
-    check(dest.read_text()==text,"archive")
+        dest.write_text(text, encoding="utf-8")
+    check(dest.read_text(encoding="utf-8")==text,"archive")
     print(TARGET)
 
 
