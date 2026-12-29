@@ -429,6 +429,9 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xe1 and not opsize and not rep and not repne:
+        rel = immediate(1)
+        return finish("loope", target=va + pos + rel, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1262,10 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "loope":
+            count = (self.regs[1] - 1) & 18446744073709551615
+            self.regs[1] = count
+            return row.target if count != 0 and self.zf else row.next
         else:
             self.step_vector(row, op)
         return row.next
