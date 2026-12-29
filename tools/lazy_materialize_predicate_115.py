@@ -186,6 +186,13 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     # stuck and no retry could repair them. Each copy is a qword
     # mov (0x5f7722b..0x5f77260), so the stored value is the
     # source's low 64 bits.
+    # The element must already carry the five destination
+    # fields (documented layout): assignment created any
+    # missing one, inventing layout the element never had
+    # and reporting a match on a malformed element. Refuse
+    # before any copy write, like the source reads below.
+    for _src, dst in COPY_FIELDS:
+        _need(elt, dst)
     copies = [(int.__and__(_int_field(src, _need(result, src)),
                            MASK64), dst)
               for src, dst in COPY_FIELDS]
