@@ -208,11 +208,11 @@ versions=dict(python=sys.version.split()[0],capstone=capstone.__version__,rustc=
 parsers={p:hashlib.sha256((ROOT/'tools'/p).read_bytes()).hexdigest() for p in ('elf_index.py','fde_extents.py')}
 evidence=dict(tool_versions=versions,parser_sha256=parsers,sample_transitions=samples,leaf_bindings=leaf_bindings,caller_slices=callers,target_sha256=SHA,start=hex(A),end=hex(B),file_offset=hex(off(A)),fde_file_offset=hex(fdes[A]['fde']),bytes=body.hex(),body_sha256=hashlib.sha256(body).hexdigest(),instructions=[[hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str] for i in ins],calls=[[hex(i.address),hex(i.operands[0].imm)] for i in ins if i.mnemonic=='call'],branches=[[hex(i.address),i.mnemonic,hex(i.operands[0].imm)] for i in ins if i.group(capstone.CS_GRP_JUMP)],case_count=len(cases),instruction_coverage=len(coverage),unvisited_instructions=[[hex(i.address),i.mnemonic] for i in ins if i.address not in coverage],uncovered_conditional_edges=missing_edges,controls=controls,malformed_memory_controls=3,model_result_sha256=outputs[0])
 if '--record' in sys.argv:
- (HERE/'observations.json').write_text(json.dumps(evidence,indent=2)+'\n')
- (HERE/'cases.tsv').write_text('\n'.join('\t'.join(map(str,row)) for row in records)+'\n')
+ (HERE/'observations.json').write_text(json.dumps(evidence,indent=2)+'\n', encoding="utf-8")
+ (HERE/'cases.tsv').write_text('\n'.join('\t'.join(map(str,row)) for row in records)+'\n', encoding="utf-8")
 else:
- assert evidence==json.loads((HERE/'observations.json').read_text())
- assert records==[list(map(int,row.split())) for row in (HERE/'cases.tsv').read_text().splitlines()]
+ assert evidence==json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
+ assert records==[list(map(int,row.split())) for row in (HERE/'cases.tsv').read_text(encoding="utf-8").splitlines()]
 print(json.dumps({k:evidence[k] for k in ('target_sha256','body_sha256','case_count','instruction_coverage','unvisited_instructions','uncovered_conditional_edges','controls','malformed_memory_controls','model_result_sha256')},indent=2))
 print('PASS: full 341-byte body decoded; synthetic-state static evaluation = independently authored Rust model; two build outputs agree')
 print('Rust executable hashes (not target byte comparison):',*binary_hashes)
