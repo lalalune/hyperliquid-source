@@ -763,7 +763,7 @@ def analyze(data):
     zbody, zbase = bodies['b4_caller_stager']
     require(_slot_target(zbody, zbase, 0x2af784b) == 0x64df508,
             'Z staging memcpy slot changed')
-    require(zbody.count(b'\xd5\x0b\x00\x00') == 0,
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(zbody, b'\xd5\x0b\x00\x00') == 0,
             'Z body +0xbd5 displacement census changed')
 
     # The ctx and temp templates: only the first word of each copied
