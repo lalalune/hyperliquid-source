@@ -378,6 +378,47 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte in (0xC4, 0xC5):
+        # AVX VMOVMSKPS / VMOVMSKPD, the VEX.128 forms
+        # (VEX.128.0F.W0 50 /r and VEX.128.66.0F.W0
+        # 50 /r): the destination is the ModRM reg
+        # field, a 32-bit GPR (upper bits zeroed),
+        # VEX.R inverted; the source is the ModRM r/m
+        # field, an xmm register (VEX.B inverted in
+        # the three-byte form). VEX.vvvv must be 1111
+        # and pp selects ps (00) or pd (01, the 66
+        # form). There is no EVEX form of either
+        # instruction. VEX.W and, with mod=3, VEX.X are
+        # ignored by the hardware (verified natively)
+        # and accepted either way. Rejected: VEX.L = 1
+        # (the 256-bit ymm form, native-valid but
+        # unmodelled here, as only xmm state is kept),
+        # pp = 10/11, VEX.vvvv other than 1111,
+        # m-mmmm other than 0F, another opcode, a
+        # memory source (mod != 3), and a legacy
+        # prefix or REX before the VEX prefix (all
+        # native #UD except the L = 1 form).
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_r = 0 if vex & 0x80 else 8
+            vex_b = 0
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            if window[pos] & 0x1F != 1:
+                raise EvidenceError("vmovmsk m-mmmm at %#x" % va)
+            vex = window[pos + 1]
+            pos += 2
+        if (vex >> 3) & 0xF != 0xF or vex & 4 or vex & 3 not in (0, 1) or window[pos] != 0x50:
+            raise EvidenceError("unsupported vmovmsk form at %#x" % va)
+        pos += 1
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vmovmsk memory operand at %#x" % va)
+        return finish("vmovmskps" if vex & 3 == 0 else "vmovmskpd", ("r", reg | vex_r), ("x", rm | vex_b), 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1460,6 +1501,25 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vmovmskps", "vmovmskpd"):
+            # AVX VMOVMSKPS / VMOVMSKPD (VEX.128 0F 50 /
+            # 66 0F 50): row.a is the 32-bit GPR
+            # destination (upper bits zeroed by put at
+            # width 4) and row.b the xmm source. The
+            # mask collects the sign bits of the four
+            # single-precision lanes (vmovmskps, bits
+            # 31/63/95/127 into mask bits 0-3) or the
+            # two double-precision lanes (vmovmskpd,
+            # bits 63/127 into mask bits 0-1); all
+            # other destination bits are zero. The
+            # source is read before the destination is
+            # written.
+            value = self.xmm[row.b[1]]
+            if op == "vmovmskps":
+                mask = sum(((value >> (32 * index + 31)) & 1) << index for index in range(4))
+            else:
+                mask = (value >> 63 & 1) | (value >> 127 & 1) << 1
+            self.put(row.a, 4, mask)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
