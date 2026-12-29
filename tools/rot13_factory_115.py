@@ -194,5 +194,8 @@ def create_cipher(spec: str, out_slot):
     destroy = getattr(old, "destroy", None)
     if callable(destroy):
         destroy()
-        return out_slot[0], old
-    return cipher, old
+    # Reload in every arm, not only after a callable destroy: the
+    # destroy lookup itself can run code (a property on the old
+    # object) that replaces *out_slot, and the native return is
+    # the reloaded slot, never the pre-lookup cipher local.
+    return out_slot[0], old
