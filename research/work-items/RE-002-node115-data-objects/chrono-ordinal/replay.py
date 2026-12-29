@@ -66,9 +66,9 @@ def main():
     assert __debug__
     node = Path("artifacts/node/115/hl-node").read_bytes()
     assert digest(node) == SHA
-    assert json.loads(Path("work/index/node-115-fde.json").read_text())["binary_sha256"] == SHA
+    assert json.loads(Path("work/index/node-115-fde.json").read_text(encoding="utf-8"))["binary_sha256"] == SHA
     rows = {int(r[0], 16): r for r in (line.split() for line in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:])}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:])}
     result = build()
     assert result == build()
     listing, obj, data, code = result
@@ -123,7 +123,7 @@ def main():
         wrong = windows[j-1]["address"]
         for s in w["sites"]:
             assert struct.pack("<i", wrong-int(s["va"], 16)-7).hex() != s["pc32"]
-    Path(__file__).with_name("ordinal.hex").write_text(data.hex()+"\n")
+    Path(__file__).with_name("ordinal.hex").write_text(data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=SHA, builds=2, rust=digest(RUST), object=digest(obj),
                           compiled=digest(data), listing=listing, calendar_days=731,
                           rejected_data_controls=30, rejected_wrong_copy=36, windows=windows), indent=2))
