@@ -622,6 +622,10 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two == 0x77 and not (opsize or rep or repne):
+            # EMMS: marks the MMX registers empty; no MMX state is
+            # modelled, so this changes no interpreter state.
+            return finish("emms")
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1392,7 +1396,7 @@ class Machine:
                         break
                     if row.target == 2 and self.zf:
                         break
-        elif op in ("nop", "lfence", "mfence", "sfence",
+        elif op in ("nop", "emms", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
         elif op == "crc32":
