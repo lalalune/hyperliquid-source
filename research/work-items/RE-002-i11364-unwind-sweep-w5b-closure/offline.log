@@ -1,0 +1,97 @@
+# RE-002 #11364 — Wave 5b Multi-Component FP Unwind Closure (Node #115)
+target: artifacts/node/115/hl-node
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base_commit: bdf0209e0c6575b86b7744231799e5ca62c6ec45
+compiler: rustc 1.95.0 (59807616e 2026-04-14)
+captured_binaries_executed: false
+network_access: offline
+
+summary:
+  total_records: 74
+  equal: 66
+  padding: 8
+  fde_bytes: 5736
+  lsda_bytes: 5721
+  lsda_count: 68
+  by_component: l1-shared=29 orderbook=39 foundation=6
+  source_packets: 23
+  ledger_total_before: 131419
+  ledger_total_after: 131493
+  overlap_committed_ledgers: 0
+  overlap_open_and_staged_prs: 0
+
+verified_records:
+  orderbook    0x23f9980 equal   01f96df504906aa3 fde= 68 lsda= 45 RE-006-i3915-book-user-state-encoders
+  orderbook    0x23f9df0 equal   de142c2e6a942f3a fde= 84 lsda= 41 RE-006-i3915-book-user-state-encoders
+  orderbook    0x23fa1f0 equal   01f96df504906aa3 fde= 68 lsda= 45 RE-006-i3915-book-user-state-encoders
+  orderbook    0x23fa660 equal   de142c2e6a942f3a fde= 84 lsda= 41 RE-006-i3915-book-user-state-encoders
+  orderbook    0x23faa60 equal   729ee43c62881e75 fde= 52 lsda= 41 RE-006-i3915-book-user-state-encoders
+  orderbook    0x23fac20 equal   729ee43c62881e75 fde= 52 lsda= 41 RE-006-i3915-book-user-state-encoders
+  l1-shared    0x28ad910 equal   7e3eaf151c73029d fde= 84 lsda=121 RE-001-i3914-round-prune-115
+  l1-shared    0x28aeac0 equal   a0f378caff8ec7b1 fde= 84 lsda=153 RE-001-i3914-digest-vote-pair-115
+  l1-shared    0x28b2f10 equal   a0f378caff8ec7b1 fde= 84 lsda=153 RE-001-i3914-digest-vote-pair-115
+  orderbook    0x2d31530 equal   6f207f12a38fa371 fde= 84 lsda= 17 RE-006-i3915-twap-due-drain
+  orderbook    0x2d319c0 equal   6f207f12a38fa371 fde= 84 lsda= 17 RE-006-i3915-twap-due-drain
+  orderbook    0x2d34a60 equal   3beab9df43f2bb90 fde= 84 lsda= 22 RE-006-i3915-twap-user-cancel
+  orderbook    0x2d34fc0 equal   3beab9df43f2bb90 fde= 84 lsda= 22 RE-006-i3915-twap-user-cancel
+  l1-shared    0x3689150 padding 91d364220cb274ba fde= 60 lsda= 37 RE-011-i3917-bridge-tracker-start
+  l1-shared    0x368c5b0 equal   15645f1383cc8d6f fde= 84 lsda= 65 RE-011-i3917-bridge-withdrawal-final-votes
+  orderbook    0x38cef40 equal   01f96df504906aa3 fde= 68 lsda= 45 RE-006-i3915-book-user-state-encoders
+  orderbook    0x38cf3b0 equal   de142c2e6a942f3a fde= 84 lsda= 41 RE-006-i3915-book-user-state-encoders
+  orderbook    0x38cf7b0 equal   729ee43c62881e75 fde= 52 lsda= 41 RE-006-i3915-book-user-state-encoders
+  orderbook    0x38cf970 equal   de142c2e6a942f3a fde= 84 lsda= 41 RE-006-i3915-book-user-state-encoders
+  orderbook    0x38cfd70 equal   01f96df504906aa3 fde= 68 lsda= 45 RE-006-i3915-book-user-state-encoders
+  orderbook    0x38d01e0 equal   729ee43c62881e75 fde= 52 lsda= 41 RE-006-i3915-book-user-state-encoders
+  l1-shared    0x3d973d0 equal   ce4aab4b9dccbbe9 fde= 76 lsda=  0 RE-010-node115-agent-link-collect
+  l1-shared    0x3f0e380 equal   bfb0783111d69e52 fde= 64 lsda= 29 RE-001-i3917-bridge-vote-tracker-new
+  l1-shared    0x3f0e460 padding bdda8b6fbceed0e9 fde= 76 lsda= 37 RE-001-i3917-bridge-signature-accept
+  orderbook    0x3fda730 equal   d6fb020000e490da fde= 84 lsda=201 RE-002-node115-vendored-p16-json-readers
+  l1-shared    0x3fea760 equal   4bae8f09826e688f fde= 84 lsda=205 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x4008df0 equal   5d5c310c9dac2cfb fde= 84 lsda=205 RE-001-node115-foundation-p07-json-second-band
+  foundation   0x4018390 equal   af74067c17dbdae4 fde= 84 lsda=269 RE-002-node115-vendored-p16-json-readers
+  foundation   0x4029300 equal   1d68fe505204b148 fde= 84 lsda=157 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x402b240 equal   5d5c310c9dac2cfb fde= 84 lsda=205 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x4035850 equal   828e86f1e84aa88a fde= 84 lsda=209 RE-001-node115-foundation-p07-json-second-band
+  foundation   0x403fd60 equal   af74067c17dbdae4 fde= 84 lsda=269 RE-002-node115-vendored-p16-json-readers
+  l1-shared    0x4041a60 equal   828e86f1e84aa88a fde= 84 lsda=209 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x404db80 equal   016c00d7dcc6768a fde= 84 lsda=189 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x40c3180 equal   d7f50882eeacde25 fde= 84 lsda=209 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x40cc700 equal   b46aff97d9fa37b5 fde= 84 lsda=213 RE-002-node115-vendored-p16-json-readers
+  l1-shared    0x40da1f0 equal   5d5c310c9dac2cfb fde= 84 lsda=205 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x40ead90 equal   016c00d7dcc6768a fde= 84 lsda=189 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x4105ad0 equal   dcb713a54e061a35 fde= 84 lsda=213 RE-002-node115-vendored-p16-json-readers
+  l1-shared    0x411e5d0 equal   33a53756e1a023fc fde= 84 lsda=213 RE-001-node115-foundation-p07-json-second-band
+  l1-shared    0x4228310 equal   188c4015cf4a2152 fde= 76 lsda=  0 RE-010-node115-nonce-admit-wrapper-identity
+  l1-shared    0x430a340 equal   1bb319a19c54aff4 fde= 76 lsda=  0 RE-011-i3917-bridge-stake-quorum
+  l1-shared    0x4351a50 equal   c0bf7e669c189f10 fde= 80 lsda=  0 RE-001-i3914-open-pair-votes-4351a50
+  l1-shared    0x4353610 equal   7a6cc2a685b965f2 fde= 80 lsda=  0 RE-011-i3917-bridge-open-vote-counts
+  l1-shared    0x46e7ec0 equal   010682bf12b38dce fde= 40 lsda=  0 RE-001-node115-l1shared-high-tag3
+  foundation   0x4d54eb0 equal   72a72a64895ae84f fde= 52 lsda= 26 RE-001-i3919-l1map-from-iter-more
+  foundation   0x4d56400 equal   8400f57eed7f77ef fde= 52 lsda= 26 RE-001-i3919-l1map-from-iter-more
+  foundation   0x4d56560 equal   72a72a64895ae84f fde= 52 lsda= 26 RE-001-i3919-l1map-from-iter-more
+  l1-shared    0x5373ab0 equal   8c4b36079462623f fde= 84 lsda= 61 RE-010-node115-votes-quorum-5373ab0
+  l1-shared    0x537aa60 padding 2cd1cdb0ce46499f fde= 84 lsda= 65 RE-001-i3914-hash-signature-add-537b870
+  l1-shared    0x537b870 padding 2cd1cdb0ce46499f fde= 84 lsda= 65 RE-001-i3914-hash-signature-add-537b870
+  l1-shared    0x5483f50 equal   c9a9e6632be13962 fde= 84 lsda= 45 RE-010-i3914-block-start-tip-5483f50
+  orderbook    0x59160a0 equal   4cd59d94bcb4915e fde= 84 lsda= 77 RE-006-i3915-book-user-state-encoders
+  orderbook    0x5916810 equal   6cae1aa0184139c5 fde= 52 lsda= 81 RE-006-i3915-book-user-state-encoders
+  orderbook    0x5916b60 equal   5bb59e407bd4ddd5 fde= 84 lsda= 89 RE-006-i3915-book-user-state-encoders
+  orderbook    0x5917360 equal   6cae1aa0184139c5 fde= 52 lsda= 81 RE-006-i3915-book-user-state-encoders
+  orderbook    0x59176b0 equal   5bb59e407bd4ddd5 fde= 84 lsda= 89 RE-006-i3915-book-user-state-encoders
+  orderbook    0x5917cd0 equal   4cd59d94bcb4915e fde= 84 lsda= 77 RE-006-i3915-book-user-state-encoders
+  orderbook    0x5a10db0 equal   42a6680b79fa520f fde= 84 lsda= 20 RE-006-i3915-twap-cancel-all
+  orderbook    0x5a110a0 equal   42a6680b79fa520f fde= 84 lsda= 20 RE-006-i3915-twap-cancel-all
+  orderbook    0x5a11390 equal   42a6680b79fa520f fde= 84 lsda= 20 RE-006-i3915-twap-cancel-all
+  orderbook    0x5a11680 equal   42a6680b79fa520f fde= 84 lsda= 20 RE-006-i3915-twap-cancel-all
+  orderbook    0x5a15290 equal   6f207f12a38fa371 fde= 84 lsda= 17 RE-006-i3915-twap-due-drain
+  orderbook    0x5a15720 equal   6f207f12a38fa371 fde= 84 lsda= 17 RE-006-i3915-twap-due-drain
+  orderbook    0x5a15bb0 equal   6f207f12a38fa371 fde= 84 lsda= 17 RE-006-i3915-twap-due-drain
+  orderbook    0x5a16040 equal   6f207f12a38fa371 fde= 84 lsda= 17 RE-006-i3915-twap-due-drain
+  orderbook    0x5a164d0 padding 75393a1f28eaa7ed fde= 84 lsda= 34 RE-006-i3915-twap-sweep
+  orderbook    0x5a16b10 padding 75393a1f28eaa7ed fde= 84 lsda= 34 RE-006-i3915-twap-sweep
+  orderbook    0x5a17150 padding 75393a1f28eaa7ed fde= 84 lsda= 34 RE-006-i3915-twap-sweep
+  orderbook    0x5a17790 padding 75393a1f28eaa7ed fde= 84 lsda= 34 RE-006-i3915-twap-sweep
+  orderbook    0x5a1bcb0 equal   3beab9df43f2bb90 fde= 84 lsda= 22 RE-006-i3915-twap-user-cancel
+  orderbook    0x5a1c210 equal   3beab9df43f2bb90 fde= 84 lsda= 22 RE-006-i3915-twap-user-cancel
+  orderbook    0x5a1c770 equal   3beab9df43f2bb90 fde= 84 lsda= 22 RE-006-i3915-twap-user-cancel
+  orderbook    0x5a1ccd0 equal   3beab9df43f2bb90 fde= 84 lsda= 22 RE-006-i3915-twap-user-cancel
