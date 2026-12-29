@@ -7,7 +7,7 @@ from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
 P=pathlib.Path(__file__).resolve().parent
 ROOT=pathlib.Path.cwd()
-obs=json.loads((P/'observations.json').read_text())
+obs=json.loads((P/'observations.json').read_text(encoding="utf-8"))
 raw=(ROOT/'artifacts/node/115/hl-node').read_bytes()
 assert hashlib.sha256(raw).hexdigest()==obs['target_sha256']
 e=ELFFile(io.BytesIO(raw))
@@ -22,7 +22,7 @@ fde=regions['fde'];fb=bytes.fromhex(fde['hex'])
 assert struct.unpack_from('<I',fb)[0]+4==len(fb)
 assert fde['va']+8+struct.unpack_from('<i',fb,8)[0]==0x1838680
 assert struct.unpack_from('<I',fb,12)[0]==162
-assert fde['va']+4-struct.unpack_from('<I',fb,4)[0]==int(json.loads((P/'fde-record.json').read_text())['cie_va'],16)
+assert fde['va']+4-struct.unpack_from('<I',fb,4)[0]==int(json.loads((P/'fde-record.json').read_text(encoding="utf-8"))['cie_va'],16)
 placements={'.text.short_field':0x1838680,'.rodata.short_field':0x4abdb4}
 expected={k:bytes.fromhex(regions[k]['hex']) for k in ['dispatch','table']}
 cmd=['rustc','+1.95.0','--crate-type','lib','--edition','2021','-C','opt-level=3','-C','panic=abort','--emit=obj']
@@ -67,9 +67,9 @@ with tempfile.TemporaryDirectory(prefix='w45-short-replay-',dir=ROOT/'work') as 
         k='dispatch' if r['section']=='.text.short_field' else 'table'
         m=dict(got);x=bytearray(m[k]);struct.pack_into('<i',x,r['offset'],r['value']+1);m[k]=bytes(x);assert not equal(m)
     negatives={}
-    for name,src in [('wrong_result',(P/'dispatch.rs').read_text().replace('b"ln" => { out[1]=0','b"ln" => { out[1]=1')),
-                     ('unrestricted_slice',(P/'dispatch.rs').read_text().replace('unsafe { std::hint::assert_unchecked(key.len() <= u32::MAX as usize); }',''))]:
-        path=d/(name+'.rs');path.write_text(src);out=d/(name+'.o');compile_source(path,out)
+    for name,src in [('wrong_result',(P/'dispatch.rs').read_text(encoding="utf-8").replace('b"ln" => { out[1]=0','b"ln" => { out[1]=1')),
+                     ('unrestricted_slice',(P/'dispatch.rs').read_text(encoding="utf-8").replace('unsafe { std::hint::assert_unchecked(key.len() <= u32::MAX as usize); }',''))]:
+        path=d/(name+'.rs');path.write_text(src, encoding="utf-8");out=d/(name+'.o');compile_source(path,out)
         ef=ELFFile(io.BytesIO(out.read_bytes()));size=ef.get_section_by_name('.text.short_field')['sh_size']
         try:bad,_=placed(out);rejected=not equal(bad)
         except AssertionError:rejected=True
