@@ -154,7 +154,7 @@ def main():
   assert sha(body[:-1])!=sha(body) and sha(body+b'\0')!=sha(body);mutations+=2
  result={'artifact_sha256':SHA,'target_fde':[hex(START),hex(END)],'target_hex':target.hex(),'source_hex':source.hex(),'target_sha256':sha(target),'source_sha256':sha(source),'object_sha256':sha(objs[0]),'compiler':subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),'flags':flags,'edges':edges,'target_instructions':[[hex(i.address),i.mnemonic,i.op_str] for i in ti],'source_instructions':[[i.address,i.mnemonic,i.op_str] for i in si],'data':{'va':'0x4559c0','hex':read(e,0x4559c0,16).hex()},'target_length':len(target),'source_length':len(source),'equal_complete_bodies':0,'masks':[],'cases':count,'target_invalid_prefix_traps':6,'integrity_corruptions':mutations,'source_code_relocations':[],'semantic_corruptions':semantic_mutations}
  path=HERE/'observations.json'
- if '--record' in __import__('sys').argv:path.write_text(json.dumps(result,indent=2)+'\n')
- else:assert json.loads(path.read_text())==result
+ if '--record' in __import__('sys').argv:path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+ else:assert json.loads(path.read_text(encoding="utf-8"))==result
  print(json.dumps({k:result[k] for k in ['target_length','source_length','equal_complete_bodies','cases','target_invalid_prefix_traps','integrity_corruptions']}))
 if __name__=='__main__':main()
