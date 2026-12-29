@@ -290,7 +290,7 @@ def run_install(node, env, windows=None):
     npm = npm_shim(node, 'nt' if windows else 'posix')
     command = [str(npm), 'ci', '--ignore-scripts', '--no-audit', '--no-fund']
     if windows:
-        return subprocess.run(command, env=env).returncode
+        return subprocess.run(command, env=env, timeout=600).returncode
     os.execvpe(command[0], command, env)
     return None
 
