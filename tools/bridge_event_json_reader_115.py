@@ -413,13 +413,13 @@ def reader_damage_sites(rows):
     sites = []
     cmp22 = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg' and r.imm == 0x22]
     quote_cmp = cmp22[-1]
-    mask = next(r for r in rows if r.op == 'movimm' and r.size == 8)
+    mask = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'movimm' and r.size == 8)), object())
     sites.append(('mask_drops_tab', mask.va + 2 + 1, (mask.imm >> 8 & 0xff) ^ 0x02))
     sites.append(('mask_drops_space', mask.va + 2 + 4, 0x00))
     sites.append(('quote_compare', quote_cmp.va + quote_cmp.length - 1, 0x23))
-    code_store = next(r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8)
+    code_store = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8)), object())
     sites.append(('code_store_immediate', code_store.va + code_store.length - 8, (code_store.imm & 0xff) ^ 0x01))
-    tag_store = next(r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1)
+    tag_store = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1)), object())
     sites.append(('error_tag_store', tag_store.va + tag_store.length - 1, ERR_TAG ^ 0x01))
     colon = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == 0x3a]
     if colon:
@@ -430,9 +430,9 @@ def reader_damage_sites(rows):
 
 def visitor_damage_sites(rows):
     """damage inside the real visitor: length bound, the first literal immediate, the table base"""
-    bound = next(r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ev.LENGTH_ROWS - 1)
+    bound = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ev.LENGTH_ROWS - 1)), object())
     sites = [('length_bound', bound.va + bound.length - 1, ev.LENGTH_ROWS - 2)]
-    bias = next(r for r in rows if r.op == 'lea' and not r.rm[5] and r.rm[4] == -ev.LENGTH_BIAS)
+    bias = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rows if r.op == 'lea' and not r.rm[5] and r.rm[4] == -ev.LENGTH_BIAS)), object())
     sites.append(('length_bias', bias.va + bias.length - 1, (-(ev.LENGTH_BIAS + 1)) & 0xff))
     dwords = [r for r in rows if r.op == 'movimm' and r.size == 4 and all(0x20 <= c < 0x7f for c in r.imm.to_bytes(4, 'little'))]
     if dwords:
