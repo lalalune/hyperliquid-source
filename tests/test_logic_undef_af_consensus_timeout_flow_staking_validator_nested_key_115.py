@@ -22,6 +22,7 @@ import node115_consensus_timeout_flow as transport  # noqa: E402
 import staking_validator_nested_key115 as vaults  # noqa: E402
 
 MODULES = (transport, vaults)
+PUSHF_MODULES = (vaults,)  # consensus copy has no pushf/popf handler
 
 
 def run_op(mod, op, left, right):
@@ -108,6 +109,35 @@ class LogicUndefAf(unittest.TestCase):
             self.assertEqual(m.regs[2], 1, mod.__name__)
             for flag in ("cf", "of", "sf", "zf", "pf", "af"):
                 self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
+
+    def test_pushf_popf_af_bit(self):
+        for mod in PUSHF_MODULES:
+            m = mod.Machine(None)
+            m.regs[4] = mod.STACK_TOP  # RSP
+            m.add_sub(0xF, 1, 0, 8, False)
+            self.assertIs(m.af, True, mod.__name__)
+            m.step(mod.Insn(0x1000, 1, "pushf", None, None, 8))
+            image = m.memory.read(m.regs[4], 8)
+            self.assertTrue(image & 0x10, (mod.__name__, hex(image)))
+            m.af = False
+            m.step(mod.Insn(0x1001, 1, "popf", None, None, 8))
+            self.assertIs(m.af, True, mod.__name__)
+            # A poisoned AF has no defined image bit: pushf refuses.
+            m.af = None
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                m.step(mod.Insn(0x1002, 1, "pushf", None, None, 8))
+
+    def test_condition_refuses_poisoned_flags(self):
+        for mod in MODULES:
+            m = mod.Machine(None)
+            m.regs[0] = 3
+            m.regs[1] = 4
+            m.step(mod.Insn(0x1000, 2, "mul", ("r", 1), None, 8))
+            self.assertIs(m.condition(2), False, mod.__name__)  # jb: CF=0
+            self.assertIs(m.condition(0), False, mod.__name__)  # jo: OF=0
+            for code in (4, 8, 10, 12, 14):
+                with self.assertRaises(mod.Halt, msg=(mod.__name__, code)):
+                    m.condition(code)
 
 
 if __name__ == "__main__":

@@ -852,6 +852,15 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A poisoned (undefined) flag must not be read as False: refuse
+        # whenever a flag this condition actually reads is None.
+        reads = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                 4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                 7: ("zf", "sf", "of")}[code >> 1]
+        for flag in reads:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that leaves "
+                           "it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
