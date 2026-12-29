@@ -16,6 +16,20 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-guarded-word-equality'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -384,7 +398,7 @@ def analyze(data):
     padding = []
     for start, end in ((previous_end, START), (END, next_start)):
         raw = bytes_at(data, secs, start, end - start)
-        require(raw == b'\xcc' * (end - start), 'INT3 padding mismatch')
+        require(raw == _strict_repeat(b'\xcc', end - start), 'INT3 padding mismatch')
         padding.append({'start': start, 'end': end, 'size': len(raw), 'bytes': raw.hex()})
     hits = scan_rel32(data, text, START)
     require([(h['va'], h['opcode']) for h in hits] == [(CALL_SITE, 'e8')], 'Direct caller census mismatch')
