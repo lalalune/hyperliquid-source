@@ -137,7 +137,10 @@ def rip_loads(data, fdes, start, target):
     import struct
     base, code = text(data)
     hits = []
-    for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
+    # lea (8d) and mov (8b) alike, with any REX.W spelling: the B bit
+    # is ignored for a RIP-relative operand, so 49/4d decode as the
+    # same load as 48/4c and must not be missed by the census.
+    for m in re.finditer(rb'[\x48\x49\x4c\x4d][\x8b\x8d][\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
         va = base + i
         if i + 7 <= len(code) and va + 7 + struct.unpack_from('<i', code, i + 3)[0] == target:
