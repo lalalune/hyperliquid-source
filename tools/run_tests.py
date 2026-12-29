@@ -163,6 +163,32 @@ def _assigned_names(node):
     return names
 
 
+def _callable_ish(node):
+    """True when an assigned value can bind a callable test.
+
+    A conditional/boolean wrapper counts only when a branch/operand
+    that can actually be selected is callable-ish, so a disabled or
+    data-only binding (``test_x = check if False else None``,
+    ``test_x = None or None``, ``test_data = 1 if True else 2``)
+    does not route a unittest file to a 0-test pytest run.
+    """
+    if isinstance(node, (ast.Lambda, ast.Name, ast.Attribute,
+                         ast.Call, ast.Subscript)):
+        return True
+    if isinstance(node, ast.IfExp):
+        if isinstance(node.test, ast.Constant):
+            return _callable_ish(node.body if node.test.value
+                                 else node.orelse)
+        return _callable_ish(node.body) or _callable_ish(node.orelse)
+    if isinstance(node, ast.BoolOp):
+        if isinstance(node.op, ast.Or):
+            return any(_callable_ish(v) for v in node.values
+                       if not (isinstance(v, ast.Constant)
+                               and not v.value))
+        return _callable_ish(node.values[-1])
+    return False
+
+
 def test_command(python, start, path):
     """Keep unittest isolation while admitting function and script test suites.
 
@@ -265,10 +291,7 @@ def test_command(python, start, path):
                 # function as the direct assignment; without
                 # these arms it routed to unittest discovery,
                 # which ran 0 tests and failed the file unrun.
-                and isinstance(node.value, (ast.Lambda, ast.Name,
-                                            ast.Attribute, ast.Call,
-                                            ast.Subscript, ast.IfExp,
-                                            ast.BoolOp))
+                and _callable_ish(node.value)
                 and any(name.startswith('test_') or name.startswith('Test')
                         for name in _assigned_names(node)))
             for node in nodes)
