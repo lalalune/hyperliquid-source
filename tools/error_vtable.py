@@ -559,7 +559,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
 
 def reference_census(data, rel, fdes):
     import re
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     tb, tl = text['address'], text['size']
     raw = data[text['offset']:text['offset'] + tl]
     starts = sorted(fdes)
