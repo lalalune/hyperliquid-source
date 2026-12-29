@@ -509,9 +509,9 @@ def main():
         for path, table in files.items()}}, indent=1) + "\n"
     if write:
         for path, table in files.items():
-            path.write_text(table)
-        RESULT.write_text(result)
-    elif RESULT.read_text() != result or any(path.read_text() != table for path, table in files.items()):
+            path.write_text(table, encoding="utf-8")
+        RESULT.write_text(result, encoding="utf-8")
+    elif RESULT.read_text(encoding="utf-8") != result or any(path.read_text(encoding="utf-8") != table for path, table in files.items()):
         raise x.EvidenceError("stored rows or result differ")
     for path in files:
         print("%s: %d rows" % (path.relative_to(ROOT), len(tables[path])))
