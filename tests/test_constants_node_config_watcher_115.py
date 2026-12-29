@@ -25,6 +25,8 @@ class NodeConfigWatcherTests(unittest.TestCase):
         cls.elf = verify.Elf((verify.ROOT / verify.TARGET_REL).read_bytes())
 
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-node-config-watcher/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'callers.log', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/loader.rs', 'harness/app/src/main.rs', 'harness/app/src/node_config.rs', 'harness/layout/Cargo.toml', 'harness/layout/src/main.rs', 'harness/libapp/Cargo.toml', 'harness/libapp/src/main.rs', 'harness/modtime/Cargo.toml', 'harness/modtime/src/lib.rs', 'harness/ncl/Cargo.toml', 'harness/ncl/src/lib.rs', 'harness/ncl/src/loader.rs', 'layout.txt', 'libcrate.py', 'offline.log', 'ours.bin', 'ours.json', 'records.json', 'variants.py', 'variants/always.rs', 'variants/asstr.rs', 'variants/closarg.rs', 'variants/closure.rs', 'variants/direct.rs', 'variants/flat.rs', 'variants/gen.rs', 'variants/gendirect.rs', 'variants/genref.rs', 'variants/helper.rs', 'variants/iflet.rs', 'variants/ivl.rs', 'variants/ivlflat.rs', 'variants/ivlflat2.rs', 'variants/ivlflat3.rs', 'variants/late.rs', 'variants/letblock.rs', 'variants/lettup.rs', 'variants/mtch.rs', 'variants/mtchw.rs', 'variants/mutw.rs', 'variants/refpath.rs', 'variants/tailcall.rs', 'variants/tup.rs', 'verify.py'])
         lines = [x for x in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines() if x.strip()]
         self.assertGreaterEqual(len(lines), 30)
         for line in lines:
