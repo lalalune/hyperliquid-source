@@ -421,6 +421,19 @@ def decode(read, va):
         if kind in (2, 3, 4, 5, 6, 7):
             return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div", 7: "idiv"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
+    if byte in (0xCA, 0xCB):
+        # RETF (CB) / RETF imm16 (CA) pop CS:RIP; segment
+        # state is not modeled.
+        return finish("retf",
+                      target=immediate(2) & 0xFFFF if byte == 0xCA else 0)
+    if byte == 0xFF and (window[pos] >> 3) & 7 in (3, 5):
+        # CALLF/JMPF mptr16:32/64 (FF /3, /5) are memory-only
+        # far branches; segment state is not modeled.
+        kind = (window[pos] >> 3) & 7
+        _, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("far branch register operand at %#x" % va)
+        return finish("callf" if kind == 3 else "jmpf", rm, w=width)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
         kind = reg & 7
@@ -1791,6 +1804,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("callf", "jmpf", "retf"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
