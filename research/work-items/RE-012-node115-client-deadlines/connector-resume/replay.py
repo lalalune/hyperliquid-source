@@ -118,8 +118,8 @@ def main():
         result['entries'], result['placed_table'] = dispatch(item, linked, im.read(BASE, 68))
         runs.append((result, linked))
     assert len(runs) == 2 and runs[0] == runs[1]
-    (HERE/'placed.hex').write_text(linked.hex()+'\n')
-    (HERE/'results.json').write_text(json.dumps(result, indent=1)+'\n')
+    (HERE/'placed.hex').write_text(linked.hex()+'\n', encoding="utf-8")
+    (HERE/'results.json').write_text(json.dumps(result, indent=1)+'\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
