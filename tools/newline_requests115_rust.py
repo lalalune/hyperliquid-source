@@ -3,6 +3,12 @@ from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -86,7 +92,7 @@ def short_projection(image,data,initial,actions):
  require((type(actions) is list or type(actions) is tuple),'short projection actions must be exact list or tuple')
  for action in actions:
   require((type(action) is list or type(action) is tuple) and len(action)==3,'short projection action must be an exact 3-item list or tuple')
-  require(all(type(value) is int and 0<=value<=255 for value in action),'short projection action values must be exact u8 int')
+  require(_strict_all(type(value) is int and 0<=value<=255 for value in action),'short projection action values must be exact u8 int')
  require(len(data)<=15,'Only the scalar short scan is parameterized for changed targets')
  scan=image.at(0x1686cd3,1)[0];owned=image.at(0x1686c34,1)[0];skip=image.at(0x1686dff,1)[0];length=int.from_bytes(image.at(0x1686e03,4),'little');literal=int.from_bytes(image.at(0x45a128,4),'little');failure=image.at(0x1686e36,1)[0]
  state=initial;events=[];start=0
