@@ -247,6 +247,20 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-sequential-file-reader-read-115")
@@ -915,7 +929,7 @@ def _run_scenario(p):
             scratch = bytearray(bytes.fromhex(p.get("scratch_hex", "")))
             need = max(n, 1)
             if len(scratch) < need:
-                scratch.extend(b"\x00" * (need - len(scratch)))
+                scratch.extend(_strict_repeat(b"\x00", need - len(scratch)))
         status, result, events = sequential_read(reader, n, scratch,
                                                  prio)
         calls_out.append({"return_status": _status_jsonable(status),
