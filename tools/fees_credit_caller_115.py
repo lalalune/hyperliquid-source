@@ -789,6 +789,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -838,6 +839,16 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction; a condition reading it must halt
+        # instead of consuming a stale value.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that "
+                           "leaves it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -864,6 +875,7 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value, width=8):
@@ -1111,6 +1123,9 @@ class Machine:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
                 self.set_logic(result, width)
+                # AF is undefined after a shift (Intel SDM); poison
+                # it instead of keeping the previous instruction's.
+                self.af = None
                 # CF is the last bit shifted out (0 past the operand width
                 # for shl/shr; the sign bit for sar); OF is defined for a
                 # count of 1. A masked count of 0 leaves flags unchanged.
@@ -1128,6 +1143,10 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is undefined for a masked count above 1;
+                    # poison it rather than clearing it in set_logic.
+                    self.of = None
                 self.pf = bin(result & 0xFF).count("1") % 2 == 0
             self.put(row.a, width, result)
         elif op == "movx":
@@ -1199,8 +1218,13 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                self.af = None  # AF undefined after shld/shrd
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    # OF is undefined for a masked count above 1;
+                    # poison it instead of keeping the previous OF.
+                    self.of = None
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
