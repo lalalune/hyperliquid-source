@@ -206,6 +206,20 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-writable-file-writer-writebuffered-115")
@@ -2121,7 +2135,7 @@ def _binding_outcome(case):
             if rel.get("relaxation") == "gotpcrelx-mov-lea":
                 # GOTPCRELX relaxation: restore the source MOV (0x8B)
                 # over the linker's relaxed LEA (0x8D).
-                assert zeroed[o - 2] == 0x8D
+                assert _strict_prev(zeroed, o, 2) == 0x8D
                 zeroed[o - 2] = 0x8B
         return {"ok": True,
                 "body_sha256": hashlib.sha256(body).hexdigest(),
