@@ -63,8 +63,14 @@ def extract(data):
     _pinned('FDE_RANGE', (0x2406120, 0x24064e4))
     _pinned('KEY_VA', 0x455a90)
     _pinned('KEY_BYTES', b'hyperliquidChain')
-    _pinned_keys('TEXT_SPANS', {0x240627b, 0x2406296, 0x24062ae,
-                                0x24062b5, 0x24062c7})
+    # Pin the span bytes too, not only the keys: a truncated
+    # value is a prefix of the real instruction, so it still
+    # matched the binary and was reported as the full branch /
+    # marker / load evidence.
+    _pinned('TEXT_SPANS', {
+        0x240627b: '41807e1b01', 0x2406296: 'c60402b0',
+        0x24062ae: '0f1005dbf704fe', 0x24062b5: '0f110402',
+        0x24062c7: 'e8b4e82600'})
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
