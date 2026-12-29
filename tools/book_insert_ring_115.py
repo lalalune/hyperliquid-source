@@ -414,6 +414,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if (two == 0xB5 and not rep and not repne
+                and window[pos] >> 6 != 3):
+            reg, rm = modrm()
+            return finish("lgs", ("r", reg), rm, width)
         if two == 0x0B:
             return finish("ud2")
         if two == 0x50 and opsize:
@@ -1172,6 +1176,8 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "lgs":
+            raise EvidenceError("lgs loads a segment register, not modeled")
         else:
             self.step_vector(row, op)
         return row.next
