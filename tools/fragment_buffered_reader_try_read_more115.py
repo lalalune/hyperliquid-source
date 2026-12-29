@@ -273,6 +273,10 @@ class FragmentBufferedReader:
         # out-of-qword offsets, truthy non-bool flags).
         if type(buffer) is not bytes:
             raise ValueError("buffer must be exact bytes")
+        if len(buffer) > K_BLOCK_SIZE:
+            raise ValueError(
+                "buffer of %d bytes passes the %d-byte block"
+                % (len(buffer), K_BLOCK_SIZE))
         for name, value in (
                 ("buffer_offset", buffer_offset),
                 ("end_of_buffer_offset", end_of_buffer_offset),
@@ -302,6 +306,61 @@ class FragmentBufferedReader:
         self.vtable_unmark_eof = vtable_unmark_eof
 
 
+def _check_reader_geometry(reader):
+    """Re-read the reader geometry before any clear/drain/refill.
+
+    The constructor validates, but fields mutated afterwards
+    reached the arithmetic unchecked: eof_offset_ past the
+    block made remaining negative, so the refill read a
+    negative length (script slicing returned bytes anyway),
+    cleared eof_ and reported success over a tail memmoved
+    past the backing store; a float eof_offset_ crashed in
+    slicing after eof_ was already cleared; and
+    end_of_buffer_offset_ grew past its qword.  buffer_ is a
+    Slice over one kBlockSize block, so it can hold at most
+    that many bytes.
+    """
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader is not an exact FragmentBufferedReader")
+    if type(reader.buffer) is not bytes:
+        raise ValueError("buffer must be exact bytes")
+    if len(reader.buffer) > K_BLOCK_SIZE:
+        raise ValueError(
+            "buffer of %d bytes passes the %d-byte block"
+            % (len(reader.buffer), K_BLOCK_SIZE))
+    for name in ("buffer_offset", "end_of_buffer_offset",
+                 "eof_offset", "log_number"):
+        value = getattr(reader, name)
+        if name == "buffer_offset" and value is None:
+            continue
+        if type(value) is not int or not 0 <= value < 2 ** 64:
+            raise ValueError(
+                "%s must be an exact int qword" % name)
+    for name in ("eof", "read_error", "recycled", "reporter"):
+        if type(getattr(reader, name)) is not bool:
+            raise ValueError("%s must be an exact bool" % name)
+    if type(reader.vtable_unmark_eof) is not str:
+        raise ValueError("vtable_unmark_eof must be an exact str")
+    return reader
+
+
+def _check_read_result(data, data_offset, status, limit):
+    """A Read returns at most the requested bytes into the
+    backing store; more (or a non-bytes/foreign-typed result)
+    would grow buffer_/eof_offset_ past the block geometry."""
+    if type(data) is not bytes or len(data) > limit:
+        raise ValueError(
+            "read result must be exact bytes within the "
+            "%d requested bytes" % limit)
+    if data_offset is not None and (
+            type(data_offset) is not int
+            or not 0 <= data_offset < 2 ** 64):
+        raise ValueError("data_offset must be an exact int qword or None")
+    if type(status) is not Status or type(status.code) is not int \
+            or not 0 <= status.code <= 0xFF:
+        raise ValueError("status code must be an exact byte")
+
+
 class Status:
     """A 16-byte IOStatus: code byte 0 = ok, state_ token or None.
 
@@ -311,6 +370,8 @@ class Status:
     """
 
     def __init__(self, code=0, state=None):
+        if type(code) is not int or not 0 <= code <= 0xFF:
+            raise ValueError("status code must be an exact byte")
         self.code = code
         self.state = state
 
@@ -410,6 +471,13 @@ def unmark_eof_internal(reader, file_read, events):
     unconsumed tail of buffer_.
     """
     _require_fields('K_BLOCK_SIZE', '_free_status', '_report_drop')
+    _check_reader_geometry(reader)
+    if reader.eof_offset > K_BLOCK_SIZE:
+        raise ValueError(
+            "eof_offset_ %d passes the %d-byte block: remaining "
+            "would be negative and the tail would memmove past "
+            "the backing store"
+            % (reader.eof_offset, K_BLOCK_SIZE))
     consumed = reader.eof_offset - len(reader.buffer)
     if consumed < 0:
         raise ValueError(
@@ -421,8 +489,10 @@ def unmark_eof_internal(reader, file_read, events):
         events.append(["memmove_tail", {"to": consumed,
                                         "size": len(reader.buffer)}])
     data, data_offset, status = file_read(remaining, reader.eof_offset)
+    _check_read_result(data, data_offset, status, remaining)
     added = len(data)
-    reader.end_of_buffer_offset += added
+    reader.end_of_buffer_offset = (
+        reader.end_of_buffer_offset + added) & ((1 << 64) - 1)
     events.append(["read_call", {"n": remaining, "returned": added,
                                  "ok": status.ok}])
     if not status.ok:
@@ -456,9 +526,18 @@ def fragment_unmark_eof(reader, file_read, events):
     eof_offset_ == 0 early return (unlike Reader::UnmarkEOF).
     """
     _require_fields('unmark_eof_internal')
+    _check_reader_geometry(reader)
     if reader.read_error:
         events.append(["unmark_eof_early_return", {}])
         return
+    # Validate the refill geometry before clearing eof_, so a
+    # refused geometry leaves the reader untouched.
+    if reader.eof_offset > K_BLOCK_SIZE \
+            or len(reader.buffer) > reader.eof_offset:
+        raise ValueError(
+            "eof_offset_ %d with a %d-byte tail names no refill "
+            "geometry inside the %d-byte block"
+            % (reader.eof_offset, len(reader.buffer), K_BLOCK_SIZE))
     reader.eof = False
     events.append(["eof_cleared", {}])
     unmark_eof_internal(reader, file_read, events)
@@ -474,6 +553,11 @@ def try_read_more(reader, drop_size, error, file_read,
     order.
     """
     _require_fields('K_BAD_HEADER', 'K_BLOCK_SIZE', 'K_EOF', '_free_status', '_report_drop', 'fragment_unmark_eof')
+    _check_reader_geometry(reader)
+    for name, slot in (("drop_size", drop_size), ("error", error)):
+        if type(slot) is not list or len(slot) < 1:
+            raise ValueError(
+                "%s must be an exact list out-param slot" % name)
     events = []
 
     def _drain():
@@ -510,9 +594,11 @@ def try_read_more(reader, drop_size, error, file_read,
     reader.buffer_offset = None
     events.append(["buffer_cleared", {}])
     data, _data_offset, status = file_read(K_BLOCK_SIZE, 0)
+    _check_read_result(data, _data_offset, status, K_BLOCK_SIZE)
     reader.buffer = data
     reader.buffer_offset = 0
-    reader.end_of_buffer_offset += len(data)
+    reader.end_of_buffer_offset = (
+        reader.end_of_buffer_offset + len(data)) & ((1 << 64) - 1)
     events.append(["read_call", {"n": K_BLOCK_SIZE,
                                  "returned": len(data),
                                  "ok": status.ok}])
