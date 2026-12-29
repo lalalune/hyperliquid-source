@@ -27,7 +27,7 @@ class Obj:
 def build(out,tests):
     source=out/'source';source.mkdir(parents=True)
     for name in ['probe.rs','Cargo.lock']:shutil.copyfile(P/name,source/name)
-    (source/'Cargo.toml').write_text((P/'Cargo.toml').read_text().replace('../../../src/',str(ROOT/'src')+'/'))
+    (source/'Cargo.toml').write_text((P/'Cargo.toml').read_text(encoding="utf-8").replace('../../../src/',str(ROOT/'src')+'/'), encoding="utf-8")
     env=dict(os.environ,CARGO_BUILD_JOBS='2',CARGO_TARGET_DIR=str(out/'target'))
     for k in list(env):
         if k.startswith('CARGO_PROFILE_'):del env[k]
@@ -144,7 +144,7 @@ class Proof:
                 objects[a]=dict(va=hex(a),length=n,role=role,raw=self.read(a,n).hex(),relocations=[[hex(k),*self.rels[k]] for k in self.rels if a<=k<a+n])
         return dict(readers=records,objects=list(objects.values())), '\n'.join('\t'.join(self.selected[k]) for k in sorted(self.selected))+'\n'
 def main():
-    for path,digest in json.loads((P/'inputs.json').read_text()).items():need(sha((ROOT/path).read_bytes())==digest,'input digest: '+path)
+    for path,digest in json.loads((P/'inputs.json').read_text(encoding="utf-8")).items():need(sha((ROOT/path).read_bytes())==digest,'input digest: '+path)
     work=ROOT/'work/worker31-round7';work.mkdir(parents=True,exist_ok=True)
     out=Path(tempfile.mkdtemp(prefix='replay-',dir=work))
     sources=[build(out/'a',True),build(out/'b',False)];need(sources[0]==sources[1],'two fresh builds agree')
@@ -176,10 +176,10 @@ def main():
             else:raise AssertionError(f'accepted code mutation {b+off:#x}')
     proof.mutation=None;obs['controls']=dict(bytes=byte_controls,relocations=rel_controls,code=code_controls)
     encoded=json.dumps(obs,indent=2)+'\n'
-    if '--record' in sys.argv:(P/'observations.json').write_text(encoded);(P/'selected.tsv').write_text(selected)
+    if '--record' in sys.argv:(P/'observations.json').write_text(encoded, encoding="utf-8");(P/'selected.tsv').write_text(selected, encoding="utf-8")
     else:
-        need((P/'observations.json').read_text()==encoded,'exact observations replay')
-        need((P/'selected.tsv').read_text()==selected,'exact instruction replay')
+        need((P/'observations.json').read_text(encoding="utf-8")==encoded,'exact observations replay')
+        need((P/'selected.tsv').read_text(encoding="utf-8")==selected,'exact instruction replay')
     print('PASS: two fresh Rust builds; 2 source tests; 3 readers; 6 event calls; 15 short-sequence paths')
     print(f"PASS: {len(obs['objects'])} distinct complete code/data objects; controls {obs['controls']}")
     print('Source tests execute authored code only; target inspection is static. No full reader/bridge identity claim.')
