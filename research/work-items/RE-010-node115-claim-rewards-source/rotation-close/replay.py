@@ -30,7 +30,7 @@ assert retry == a['retry'] == 4
 # Verify the one remaining PC32 field of the registered caller against the
 # observed destination, without modifying the registered comparison.
 old = here.parents[1] / 'RE-001-node115-alt-line-writer-placements'
-r = json.loads((old/'records.json').read_text())['records'][44]
+r = json.loads((old/'records.json').read_text(encoding="utf-8"))['records'][44]
 field, = r['relocations']
 assert field['offset'] == 61 and field['kind'] == 4 and field['addend'] == -4
 assert 'BufWriter' in field['symbol'] and 'Drop' in field['symbol']
