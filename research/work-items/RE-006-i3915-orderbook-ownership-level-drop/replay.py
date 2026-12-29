@@ -152,12 +152,12 @@ def main():
         print(f'two identical fresh builds; {mutations} non-relocation byte mutations and 6 relocation-kind controls rejected; equivalent instruction encodings: {equivalent_encodings}')
         exe=td/'tests';run('rustc','--edition','2021','-C','opt-level=2','--test',str(HERE/'candidate.rs'),'-o',str(exe));print(run(str(exe),'--test-threads=1'))
         # Compile a real ownership-order mutant: omit index release (no double free).
-        mutant=td/'mutant.rs';mutant.write_text((HERE/'candidate.rs').read_text().replace('unsafe { ManuallyDrop::drop(&mut self.index) }','std::hint::black_box(&mut self.index);'))
+        mutant=td/'mutant.rs';mutant.write_text((HERE/'candidate.rs').read_text(encoding="utf-8").replace('unsafe { ManuallyDrop::drop(&mut self.index) }','std::hint::black_box(&mut self.index);'), encoding="utf-8")
         run('rustc','--edition','2021','-C','opt-level=2','--test',str(mutant),'-o',str(exe))
         r=subprocess.run([str(exe),'--test-threads=1','all_owned_allocations_once_index_before_queue'],capture_output=True,text=True)
         need(r.returncode!=0 and 'FAILED' in r.stdout,'compiled leak mutant rejected');print('compiled omitted-index-release mutant rejected')
         record={'target':PIN,'fde':f,'body_sha256':sha(tb),'target_instructions':[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in D.disasm(tb,BASE)],'caller_fde':owner,'caller_fde_sha256':sha(im.get(owner['start'],owner['end']-owner['start'])),'caller':[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in sel],'lsda':ls,'deallocator_slot':target_slot,'source_sha256':sha(sb),'source_bytes':len(sb),'source_instructions':[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in rows(sb)],'source_relocations':rels,'source_lsda_hex':sls.hex(),'next_fde':[f for f in fs if f['start']==0x51da3a0][0],'next_sha256':sha(im.get(0x51da3a0,938)),'tools':{'rustc':run('rustc','--version').strip(),'capstone':capstone.__version__},'support':{p:sha((ROOT/p).read_bytes()) for p in ['tools/fde_extents.py','tools/elf_index.py','tools/grow_family_panic_static.py','tools/foundation_millis.py']}}
-        if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n')
-        else:need(record==json.loads((HERE/'records.json').read_text()),'record replay')
+        if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+        else:need(record==json.loads((HERE/'records.json').read_text(encoding="utf-8")),'record replay')
     print('PASS; no raw-byte identity or whole-component gate claim')
 if __name__=='__main__':main()
