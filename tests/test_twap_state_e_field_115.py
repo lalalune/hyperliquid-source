@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-006-node115-twap-state-e-field"
 
 class TestTwapStateEField115(unittest.TestCase):
     def test_manifest_and_offline_lockfile(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-twap-state-e-field/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'objects.py', 'offline.log', 'records.json', 'register.py', 'targets.json', 'verify.py', 'windows.json'])
         rows = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(rows), 8)
         for row in rows:
