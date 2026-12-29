@@ -275,11 +275,18 @@ def lookup_id(map_obj, key, hash_value):
     head = _pointer(map_obj, "small_head")
     node = head
     seen = set()
+    walked = 0
     while node is not None:
         _exact_dict(node, "key node")
         if id(node) in seen:
             raise ValueError("cyclic key chain")
         seen.add(id(node))
+        # The small chain holds exactly the map count of nodes:
+        # a chain longer than count (count=0 with a live head)
+        # returned hits from nodes the map does not contain.
+        walked += 1
+        if walked > count:
+            raise ValueError("key chain longer than map count")
         if key_bytes is None:
             key_bytes = _key_bytes(key, "key")
         node_key = _key_bytes(_require(node, "key"), "node key")
