@@ -59,7 +59,7 @@ fn main() {
 }"""
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
-    (path/"check.rs").write_text(code.replace("ROWS", ",".join(rows)))
+    (path/"check.rs").write_text(code.replace("ROWS", ",".join(rows)), encoding="utf-8")
     subprocess.run(["rustc","--edition=2021",str(path/"check.rs"),"-L","dependency=work/vault/debug/deps",
                     "--extern","vaults=work/vault/debug/libvaults.rlib","-o",str(path/"check")],check=True)
     raise SystemExit(subprocess.run([path/"check"]).returncode)
