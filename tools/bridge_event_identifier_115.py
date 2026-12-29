@@ -249,8 +249,8 @@ def tables_of(image, rows):
     for idx, r in enumerate(rows):
         if r.op != 'jmpind':
             continue
-        lea = next(q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5])
-        cmp_ = next(q for q in reversed(rows[:idx]) if q.op == 'cmp' and q.ext == 'imm' and q.rm[0] == 'reg')
+        lea = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5])), object())
+        cmp_ = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((q for q in reversed(rows[:idx]) if q.op == 'cmp' and q.ext == 'imm' and q.rm[0] == 'reg')), object())
         n = cmp_.imm + 1
         table = lea.rm[4]
         targets = [table + mi.sx(struct.unpack('<I', image.read(table + 4 * k, 4))[0], 32) for k in range(n)]
@@ -402,7 +402,7 @@ def run_case(image, entry, form, stubs, rec, case):
             role = 'unknown_variant'
     else:
         word = m.load(OUT_BASE + 8, 8)
-        role = next((r for r, s in SENT.items() if s == word), None)
+        role = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r, s in SENT.items() if s == word)), object())
         if role is None and word == ev.ERR_SENTINEL:
             role = 'unknown_variant'
     if role is None:
