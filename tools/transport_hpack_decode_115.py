@@ -9,6 +9,14 @@ never executed.
     python3 tools/transport_hpack_decode_115.py --out research/work-items/transport-hpack-decode-115
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import bisect
 import hashlib
 import math
@@ -2072,7 +2080,7 @@ def stream_checks(image, table, sink, counters, coverage):
         check("huffman", "%s+%s" % (src.hex() or "-", initial.hex() or "-"),
               model_huffman(table, src, initial), rig.run_huffman(src, initial))
     for hexed, plain in RFC_VECTORS:
-        check("huffman", "rfc:" + hexed, ("ok", plain, 0), rig.run_huffman(bytes.fromhex(hexed)))
+        check("huffman", "rfc:" + hexed, ("ok", plain, 0), rig.run_huffman(strict_fromhex(hexed)))
     for data, pos in string_cases(COUNTS["string"]):
         check("string", "%s@%d" % (data.hex() or "-", pos), model_string(table, data, pos), rig.run_string(data, pos))
     for index, ring in get_cases(COUNTS["get"]):
