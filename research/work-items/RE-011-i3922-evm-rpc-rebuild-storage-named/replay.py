@@ -7,7 +7,7 @@ if not __debug__:
     raise SystemExit('Python -O is unsupported')
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-record = json.loads((HERE/'observations.json').read_text())
+record = json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
 binary = (ROOT/'artifacts/node/115/hl-node').read_bytes()
 assert hashlib.sha256(binary).hexdigest() == record['artifact_sha256']
 md = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -50,16 +50,16 @@ for optimization in [0,3]:
     exe=work/f'harness-{optimization}'
     compile_harness(HERE/'harness.rs',exe,optimization); run([str(exe)])
 # Independent module mutants must be killed by the exhaustive field oracle.
-source=(ROOT/'src/evm-rpc/src/storage_named.rs').read_text()
+source=(ROOT/'src/evm-rpc/src/storage_named.rs').read_text(encoding="utf-8")
 mutants=[('alias','"blockId" | "block_id"','"blockId" | "block_wrong"'),
          ('duplicate','if slot.replace(value).is_some()','if { slot.replace(value); false }'),
          ('required','index.ok_or(FieldError::MissingIndex)?','index.unwrap_or(address.unwrap())'),
          ('case','"address" =>','"Address" =>')]
 for name,old,new in mutants:
     assert old in source
-    mutant=work/f'mutant-{name}.rs'; mutant.write_text(source.replace(old,new))
+    mutant=work/f'mutant-{name}.rs'; mutant.write_text(source.replace(old,new), encoding="utf-8")
     harness=work/f'probe-{name}.rs'
-    harness.write_text((HERE/'harness.rs').read_text().replace('../../../src/evm-rpc/src/storage_named.rs',str(mutant)))
+    harness.write_text((HERE/'harness.rs').read_text(encoding="utf-8").replace('../../../src/evm-rpc/src/storage_named.rs',str(mutant)), encoding="utf-8")
     exe=work/f'control-{name}'; compile_harness(harness,exe,0)
     result=subprocess.run([str(exe)],cwd=ROOT,env=env,capture_output=True,text=True)
     assert result.returncode != 0 and 'panicked' in result.stderr,(name,result)
