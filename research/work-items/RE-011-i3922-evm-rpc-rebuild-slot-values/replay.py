@@ -16,7 +16,7 @@ def run(args,**kw):
     subprocess.run(args,cwd=ROOT,check=True,**kw)
 def static():
     im=Image((ROOT/'artifacts/node/115/hl-node').read_bytes())
-    facts=json.loads((P/'observations.json').read_text())
+    facts=json.loads((P/'observations.json').read_text(encoding="utf-8"))
     cs=Cs(CS_ARCH_X86,CS_MODE_64)
     for b in facts['bodies']:
         owner=im.owner(b['start'],b['end']-b['start'])
@@ -83,7 +83,7 @@ def build(profile):
     run(args);run([str(binary)])
 
 def source_controls():
-    source=(ROOT/'src/evm-rpc/src/handlers.rs').read_text()
+    source=(ROOT/'src/evm-rpc/src/handlers.rs').read_text(encoding="utf-8")
     body=source[source.index('fn parse_slot_param('):source.index('/// Zero-dependency strict RFC-8259')]
     scaffold='''#![allow(dead_code)]
 #[derive(Clone)] enum JsonVal { Null, Bool(bool), Number(String), Str(String), Array(Vec<JsonVal>) }
@@ -106,7 +106,7 @@ fn main() {
     baseline_scaffold=scaffold+'impl JsonVal {fn as_str(&self)->Option<&str>{if let Self::Str(s)=self{Some(s)}else{None}}}\n'
     for name,value in [('number','JsonVal::Number("1".into())'),('array','JsonVal::Array(vec![JsonVal::Number("0".into());32])')]:
         path=W/('before-'+name+'.rs');binary=W/('before-'+name)
-        path.write_text(baseline_scaffold+base+'fn main(){assert!(parse_slot_param(Some(&'+value+')).is_ok());}')
+        path.write_text(baseline_scaffold+base+'fn main(){assert!(parse_slot_param(Some(&'+value+')).is_ok());}', encoding="utf-8")
         run(['rustc','+1.95.0','--edition=2021',str(path),'-o',str(binary)])
         result=subprocess.run([str(binary)],cwd=ROOT,capture_output=True,text=True)
         require(result.returncode!=0,'baseline unexpectedly accepts '+name)
@@ -122,7 +122,7 @@ fn main() {
             text=text[:text.index('fn storage_slot_unsigned')]+ 'fn storage_slot_unsigned(text:&str)->Option<u64>{text.parse::<f64>().ok().map(|v|v as u64)}\n'
         elif before:
             require(before in text,'mutation anchor');text=text.replace(before,after,1)
-        path=W/(name+'.rs');path.write_text(scaffold+text+probes);binary=W/name
+        path=W/(name+'.rs');path.write_text(scaffold+text+probes, encoding="utf-8");binary=W/name
         run(['rustc','+1.95.0','--edition=2021',str(path),'-o',str(binary)])
         result=subprocess.run([str(binary)],cwd=ROOT,capture_output=True,text=True)
         require((result.returncode==0)==(name=='positive'),'source control '+name)
