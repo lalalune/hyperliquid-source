@@ -1636,6 +1636,62 @@ class Machine:
 # ---------------------------------------------------------------------------------------------------------------------
 
 import json  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 SEND, POP, LOCATE, DROP = 0x2CEDA40, 0x2CCEB30, 0x2CD0010, 0x2C995F0
 FUNCTIONS = (("send", SEND), ("pop", POP), ("locate", LOCATE))
@@ -2112,11 +2168,11 @@ def build(out):
         classes[key] = classes.get(key, 0) + 1
         if index % ROW_SAMPLE == 0:
             lines.append("\t".join(str(item) for item in (row[0], row[1], int(row[2]), row[3], row[4], row[5], row[6])))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "cases.tsv", "\n".join(lines) + "\n")
     lines = ["kind\top\tstatus\tvalue\tcases"]
     for key in sorted(classes):
         lines.append("\t".join(str(item) for item in key) + "\t%d" % classes[key])
-    (out / "outcomes.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "outcomes.tsv", "\n".join(lines) + "\n")
     lines = ["function\tstart\tend\tinstructions\texecuted\tunexecuted"]
     for name, start in FUNCTIONS:
         begin, end = image.fde(start)
@@ -2124,7 +2180,7 @@ def build(out):
         missed = [row.va for row in body if row.va not in seen]
         lines.append("\t".join((name, hex(begin), hex(end), str(len(body)), str(len(body) - len(missed)),
                                 ",".join(hex(va) for va in missed) or "-")))
-    (out / "functions.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "functions.tsv", "\n".join(lines) + "\n")
     lines = ["function\tinstruction\tkind\tpatched_byte\tnew_value\tdetected"]
     equivalent = ["function\tinstruction\tkind\tpatched_byte\tnew_value\treason"]
     detected = 0
@@ -2140,8 +2196,8 @@ def build(out):
             if reason is None:
                 raise EvidenceError("undetected mutant without a reason: %s %#x" % (name, va))
             equivalent.append("\t".join((name, hex(va), kind, hex(at), hex(value), reason)))
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
-    (out / "equivalent-mutants.tsv").write_text("\n".join(equivalent) + "\n")
+    _atomic_write_text(out / "controls.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "equivalent-mutants.tsv", "\n".join(equivalent) + "\n")
     measure = {
         "cases": ran_random + total_seq,
         "random_cases": ran_random,
@@ -2153,7 +2209,7 @@ def build(out):
         "equivalent": len(equivalent) - 1,
         "binary_sha256": SHA256,
     }
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(measure, indent=1, sort_keys=True) + "\n")
     return measure
 
 
