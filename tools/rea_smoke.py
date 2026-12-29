@@ -141,7 +141,7 @@ def parse_evidence(output, expected):
 def _run(command):
     try:
         return subprocess.check_output(
-            command, text=True, encoding='utf-8', stderr=subprocess.PIPE)
+            command, text=True, encoding='utf-8', stderr=subprocess.PIPE, timeout=600)
     except (OSError, subprocess.CalledProcessError) as error:
         detail = ''
         if isinstance(error, subprocess.CalledProcessError):
