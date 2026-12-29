@@ -62,8 +62,8 @@ def compare(rows, target):
     for r in rows+small+old+later:
         verify.check(target,r)
     report, remaining, profiles, active=review.review()
-    assert remaining==(integration/'remaining.tsv').read_text()
-    assert profiles==(integration/'profiles.tsv').read_text()
+    assert remaining==(integration/'remaining.tsv').read_text(encoding="utf-8")
+    assert profiles==(integration/'profiles.tsv').read_text(encoding="utf-8")
     assert report['expanded']==totals(active)
     active=[r for r in active if r['start']!='0x51eb190']
     assert totals(active)==report['first_party']
