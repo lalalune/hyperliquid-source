@@ -18,6 +18,8 @@ class SerializationForwardFrameEncodersTest(unittest.TestCase):
         ).stdout
 
     def test_manifest_and_records_shape(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-serialization-forward-frame-encoders/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/body9_size.rs', 'harness/forward_size.rs', 'harness/forward_vec.rs', 'harness/lib_size.rs', 'harness/lib_vec.rs', 'harness/negatives.rs', 'offline.log', 'rebuild.py', 'records.json'])
         mf = PACKET / 'MANIFEST.sha256'
         self.assertTrue(mf.is_file())
         for line in mf.read_text().splitlines():
