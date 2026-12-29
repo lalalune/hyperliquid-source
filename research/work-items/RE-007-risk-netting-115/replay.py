@@ -39,11 +39,11 @@ def build(src, out, deps, flags):
 
 def extent_controls(src, root, deps):
     # Only refresh the moved qty module path in the previous MIT source.
-    typed = (PRIOR / "typed.rs").read_text()
+    typed = (PRIOR / "typed.rs").read_text(encoding="utf-8")
     typed = once(typed, "/src/qty.rs", "/src/qtys/mod.rs")
     typed = re.sub(r'#\[path = "([^"]+)"\]', lambda m: f'#[path = "{(PRIOR / m[1]).resolve()}"]', typed)
     old = src.parent / "previous.rs"
-    old.write_text(typed)
+    old.write_text(typed, encoding="utf-8")
     for label, path, count in [("previous", old, 987), ("no-hoist", src, 993)]:
         name, functions = build(path, root / label, deps, FLAGS[:3])
         code, fields, _ = functions[name]
@@ -126,7 +126,7 @@ def operands(path, fields, ins, src):
                     0x6483eb0: ("store.rs", "unwrap"),
                 }[dest]
                 need(file == ("netting/" + expected_file).encode(), "source filename")
-                text = (src.parent / expected_file).read_text().splitlines()[line - 1]
+                text = (src.parent / expected_file).read_text(encoding="utf-8").splitlines()[line - 1]
                 need(text[column - 1:].startswith(token), "source Location")
                 item["source_location"] = [file.decode(), line, column]
         else:
