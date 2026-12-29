@@ -380,12 +380,37 @@ class ChunkedStore:
     """
 
     def __init__(self, entries_per_chunk):
+        # entries_per_chunk is the chunk capacity the equality
+        # full-test compares used_in_last against: zero/negative
+        # never equalled the rising used count, so one chunk
+        # grew without bound (or a fresh chunk was stranded
+        # empty), and a float/bool spelling sized chunks by a
+        # capacity no chunk array spells.
+        if type(entries_per_chunk) is not int or entries_per_chunk < 1:
+            raise ValueError(
+                "entries_per_chunk must be a positive exact int")
         self.entries_per_chunk = entries_per_chunk
         self.chunks = [[]]
         self.used_in_last = 0
 
     def append(self, hash_value, arg4):
         _require_fields(self, "entries_per_chunk", "chunks", "used_in_last")
+        # Re-read the geometry at the append point: a capacity
+        # or used count respelled past the chunk (used > cap, or
+        # used not spelling the last chunk's length) also never
+        # hit the equality full-test and grew one chunk forever.
+        cap = self.entries_per_chunk
+        if type(cap) is not int or cap < 1 \
+                or type(self.chunks) is not list or not self.chunks \
+                or any(type(c) is not list for c in self.chunks) \
+                or any(len(c) != cap for c in self.chunks[:-1]) \
+                or type(self.used_in_last) is not int \
+                or self.used_in_last != len(self.chunks[-1]) \
+                or self.used_in_last > cap:
+            raise ValueError(
+                "chunk geometry must spell entries_per_chunk: full "
+                "chunks before the last, used_in_last == len(last) "
+                "<= entries_per_chunk")
         if self.used_in_last != self.entries_per_chunk:
             self.chunks[-1].append(Entry(hash_value, arg4))
             self.used_in_last += 1
