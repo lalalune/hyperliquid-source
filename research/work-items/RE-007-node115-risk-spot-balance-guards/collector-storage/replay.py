@@ -141,12 +141,12 @@ fn main() {
         }
     }
 }
-""")
-    code = (src/"storage.rs").read_text()
+""", encoding="utf-8")
+    code = (src/"storage.rs").read_text(encoding="utf-8")
     for name, before, after in [("base","",""),("strict","<= 64","< 64"),
             ("early","retain_last(&mut rows);\n    if rows.len()", "let n = rows.len(); retain_last(&mut rows); if n")]:
         assert before in code
-        (root/"storage.rs").write_text(code.replace(before,after))
+        (root/"storage.rs").write_text(code.replace(before,after), encoding="utf-8")
         exe = root/"check"
         sp.run(["rustc","--edition=2021","-O",probe,"-o",exe],check=True)
         got = sp.check_output([exe],text=True).splitlines()
