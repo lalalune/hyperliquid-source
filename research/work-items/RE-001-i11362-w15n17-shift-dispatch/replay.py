@@ -16,7 +16,7 @@ def reject(fn):
     except ValueError: return
     raise AssertionError('negative control accepted')
 def digest(b):return hashlib.sha256(b).hexdigest()
-x=json.loads((HERE/'inputs.json').read_text())
+x=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
 b=(ROOT/'artifacts/node/115/hl-node').read_bytes()
 check(digest(b)==SHA==x['target_sha256'],'artifact identity')
 for name,h in x['tools'].items():check(digest((ROOT/name).read_bytes())==h,'parser identity')
@@ -79,8 +79,8 @@ for row in x['records']:
         check(not any(o.type==capstone.x86.X86_OP_MEM and o.mem.base==capstone.x86.X86_REG_RIP for o in i.operands),'no external data')
     for a in range(row['va']+1,row['va']+row['size']):check(a not in fs,'interior not FDE start')
 assembly='\n'.join(assembly)+'\n'
-if '--record' in sys.argv:(HERE/'target.asm').write_text(assembly)
-else:check((HERE/'target.asm').read_text()==assembly,'disassembly replay')
+if '--record' in sys.argv:(HERE/'target.asm').write_text(assembly, encoding="utf-8")
+else:check((HERE/'target.asm').read_text(encoding="utf-8")==assembly,'disassembly replay')
 # Arbitrary-precision oracle, independent of Rust's two-u128 implementation.
 MASK=(1<<256)-1;LIMB=(1<<64)-1
 rng=random.Random(113621517)
@@ -167,14 +167,14 @@ with tempfile.TemporaryDirectory(prefix='replay-',dir=HERE) as tmp:
         for count in [2,3]:add(direction,4,count,1,127,MASK)
     check(output(tmp/'driver','\n'.join(lines[old_length:])+'\n')==expected[old_length:],'revision-four null early return')
     del lines[old_length:];del expected[old_length:]
-    original=(HERE/'handlers.rs').read_text()
+    original=(HERE/'handlers.rs').read_text(encoding="utf-8")
     for label,old,new in [('revision-boundary','revision < 5','revision < 4'),('shift-boundary','amount[0] < 256','amount[0] < 255'),('count-update','(*s).count = n - 1','(*s).count = n'),('direction','shift::<true>(s)','shift::<false>(s)')]:
-        check(old in original,'mutation applicability');(tmp/'handlers.rs').write_text(original.replace(old,new))
+        check(old in original,'mutation applicability');(tmp/'handlers.rs').write_text(original.replace(old,new), encoding="utf-8")
         subprocess.run(['rustc',*flags,str(tmp/'driver.rs'),'-o',str(tmp/'mutant')],check=True)
         actual=output(tmp/'mutant');different=sum(a!=b for a,b in zip(actual,expected));check(different>0,'mutant not detected')
         mutants.append(dict(name=label,distinguished_cases=different))
 report=dict(target_sha256=SHA,comparison=results,cases=len(expected),revision_four_null_cases=4,static_equation_cases=static_cases,byte_corruptions=byte_controls,table_corruptions=6,semantic_mutants=mutants,compiler=subprocess.check_output(['rustc','--version'],text=True).strip(),flags=flags)
-if '--record' in sys.argv:(HERE/'results.json').write_text(json.dumps(report,indent=2)+'\n')
-else:check(report==json.loads((HERE/'results.json').read_text()),'saved results')
+if '--record' in sys.argv:(HERE/'results.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+else:check(report==json.loads((HERE/'results.json').read_text(encoding="utf-8")),'saved results')
 print(json.dumps({k:v for k,v in report.items() if k!='comparison'},indent=2))
 for row in results:print(row['name'],row['comparison'],row['candidate_length'],row['target_length'])
