@@ -362,4 +362,13 @@ def verify_binary(binary_path):
     for start, end in ((0x61C21D0, 0x61C23B9), (0x61C2600, 0x61C26C9)):
         body = binary[start - 0x1000 : end - 0x1000]
         results[start] = hashlib.sha256(body).hexdigest()
+    # Actually check against the census: returning the hashes unchecked
+    # attested any file, including a truncated one whose slices hash to
+    # the empty-string digest.
+    targets = census_targets()
+    for start, digest in results.items():
+        if targets.get(start) != digest:
+            raise ValueError(
+                f"FDE body at {start:#x} hashes to {digest}, "
+                f"census target is {targets.get(start)}")
     return results
