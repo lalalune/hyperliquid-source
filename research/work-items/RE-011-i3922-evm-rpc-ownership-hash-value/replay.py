@@ -63,6 +63,6 @@ assert read(0x2694540,4)==bytes.fromhex('4983fe20')
 assert read(0x298e382,6)==bytes.fromhex('41b820000000')
 out['controls']={'rejections':controls,'success_payload_bytes':32,'target_executed':False}
 if '--check' in sys.argv:
- assert out==json.loads((P/'observations.json').read_text())
+ assert out==json.loads((P/'observations.json').read_text(encoding="utf-8"))
  print('PASS: 4 exact FDE hashes, 7 direct edges, 2 relocated edges, 33 dispatch entries, 40 rejection controls; static only')
 else: print(json.dumps(out,indent=2))
