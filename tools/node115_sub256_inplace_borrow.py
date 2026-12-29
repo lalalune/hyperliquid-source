@@ -324,7 +324,7 @@ def scan_rel32(data, text, target):
 
 
 def source_location(data, secs, owner_rows):
-    lea = next(r for r in owner_rows if r['va'] == 0x4353eb7)
+    lea = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in owner_rows if r['va'] == 0x4353eb7)), object())
     demand(lea['op'] == 'lea' and lea['operands'][0] == 'rdi'
            and lea['operands'][1].get('target') == 0x64768d8, 'source Location LEA changed')
     loc = lea['operands'][1]['target']
