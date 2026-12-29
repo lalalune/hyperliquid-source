@@ -586,7 +586,9 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
-        if two == 0x13:
+        if two == 0x13 and not (opsize or rep or repne):
+            # MOVLPS m64, xmm store is the only 0F 13 form; a 66/F2/F3
+            # prefix is #UD, not a variant of it.
             reg, rm = modrm(True)
             if rm[0] == "x":
                 raise EvidenceError("movlps register operand at %#x" % va)
@@ -601,7 +603,14 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
-        if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+        if two in (0x10, 0x11) or (two in (0x28, 0x29) and not (rep or repne)) \
+                or (two in (0x6F, 0x7F) and (opsize or rep) and not repne):
+            # 128-bit XMM moves only: MOVUPS/MOVUPD (0F 10/11),
+            # MOVAPS/MOVAPD (0F 28/29, no F2/F3 form), MOVDQA (66) /
+            # MOVDQU (F3) 0F 6F/7F. Plain 0F 6F/7F is the 64-bit MMX
+            # MOVQ, which this model does not have; decoding it as a
+            # 16-byte XMM move invents state the instruction never
+            # touches, and F2 forms of 28/29/6F/7F are #UD.
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
