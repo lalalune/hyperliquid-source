@@ -1061,7 +1061,7 @@ def write_evidence(out, code):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument('--out', required=True, help='directory that receives the evidence files')
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args()
