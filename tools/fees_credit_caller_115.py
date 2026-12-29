@@ -2870,7 +2870,7 @@ def generate(out, n_cases=N_CASES, n_mutants=100, n_mutant_cases=N_MUTANT_CASES)
     summary = {"cases": n_cases, "negative_controls": total, "negative_detected": detected, "equivalent": equiv,
                "instructions": len(rows), "unexecuted": len(unexecuted), "statuses": dict(sorted(status_count.items())),
                "mismatches": mismatches}
-    write(os.path.join(out, "measure.json"), json.dumps(summary, indent=1, sort_keys=True).split("\n"))
+    write(os.path.join(out, "measure.json"), json.dumps(summary, indent=1, sort_keys=True, allow_nan=False).split("\n"))
     return summary
 
 
@@ -2884,7 +2884,7 @@ def UNEXECUTED_REASON(va):
 
 def main(argv):
     if len(argv) == 3 and argv[1] == "--out":
-        print(json.dumps(generate(argv[2]), sort_keys=True))
+        print(json.dumps(generate(argv[2]), sort_keys=True, allow_nan=False))
         return 0
     print("usage: fees_credit_caller_115.py --out <folder>")
     return 2
