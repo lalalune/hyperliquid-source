@@ -10,6 +10,12 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-reverse-word256'
@@ -123,7 +129,7 @@ def relocations(data, secs):
     if [r['slot_va'] for r in rows] != [0x64862f0, 0x6487058]:
         raise ValueError('relocation targets mismatch')
     ro = next(s for s in secs if s['name'] == '.data.rel.ro')
-    if not all(ro['address'] <= r['slot_va'] and r['slot_va'] + 8 <= ro['address'] + ro['size'] for r in rows):
+    if not _strict_all(ro['address'] <= r['slot_va'] and r['slot_va'] + 8 <= ro['address'] + ro['size'] for r in rows):
         raise ValueError('relocation slot outside data.rel.ro')
     return rows
 
