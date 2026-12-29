@@ -1222,7 +1222,7 @@ def main(argv=()):
         out = subprocess.run(["git", "ls-tree", "HEAD", "--name-only",
                               "research/work-items/"],
                              cwd=ROOT, capture_output=True, text=True,
-                             timeout=60)
+                             timeout=60, stdin=subprocess.DEVNULL)
         if SLUG in out.stdout.split():
             slug_hit = True
     except Exception:
