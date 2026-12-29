@@ -17,7 +17,7 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGETS = {0x57f6b50: 373, 0x57fba40: 378}
 def digest(data): return hashlib.sha256(data).hexdigest()
 def verify_manifest():
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         h, name = line.split('  ', 1)
         assert digest((P/name).read_bytes()) == h, name
 
@@ -87,7 +87,7 @@ def collect():
         assert fde['initial_location']==entry and fde['address_range']==n
         by_start[dest]['callers'].append(dict(site=hex(site),entry=hex(entry),end=hex(entry+n),caller_sha256=digest(body),call_hex=tb[off:off+5].hex()))
     assert all(r['callers'] for r in rows)
-    focused=json.loads((P/'focused-inputs.json').read_text())
+    focused=json.loads((P/'focused-inputs.json').read_text(encoding="utf-8"))
     for edge in focused['prior_query_edges']:
         assert any(c['site']==edge['site'] and c['call_hex']==edge['bytes'] for c in by_start[int(edge['direct_target'],16)]['callers'])
     Path('work').mkdir(exist_ok=True)
@@ -142,10 +142,10 @@ def collect():
             negative.append(dict(name=w['name'],target=hex(a),target_length=len(target),source_length=len(code),source_sha256=digest(code),comparison='extent-mismatch'))
         # Only newly authored test executables run. Never execute artifacts/.
         test_results=[]
-        source=(P/'probe.rs').read_text()
+        source=(P/'probe.rs').read_text(encoding="utf-8")
         variants=[('positive',source),('reversed',source.replace('r.0.cmp(needle)','needle.cmp(&r.0)')),('first-byte-only',source.replace('r.0.cmp(needle)','r.0.0[0].cmp(&needle.0[0])'))]
         for name,src in variants:
-            path=tmp/(name+'.rs');path.write_text(src);exe=tmp/(name+'-tests')
+            path=tmp/(name+'.rs');path.write_text(src, encoding="utf-8");exe=tmp/(name+'-tests')
             subprocess.run(['rustc','--edition=2024','--crate-name=search_tests','--test','-Copt-level=3','-Coverflow-checks=yes',str(path),'-o',str(exe)],check=True)
             proc=subprocess.run([str(exe),'--nocapture'],capture_output=True,text=True)
             assert (proc.returncode==0)==(name=='positive'),proc.stdout+proc.stderr
@@ -159,6 +159,6 @@ def collect():
 def main():
     verify_manifest()
     result=collect()
-    assert result==json.loads((P/'observations.json').read_text())
+    assert result==json.loads((P/'observations.json').read_text(encoding="utf-8"))
     print(json.dumps(dict(status='pass',functions=2,raw_equal=751,bytes=751,byte_controls=751,extent_controls=4,interior_controls=2,fresh_builds=2,compiled_mutants_rejected=2)))
 if __name__=='__main__': main()
