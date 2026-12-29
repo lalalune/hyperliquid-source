@@ -340,8 +340,8 @@ def write_cases(path=CASES):
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
         for group, case_id, inputs, expected in rows:
             fh.write(f"{group}\t{case_id}\t"
-                     f"{json.dumps(inputs, separators=(',', ':'))}\t"
-                     f"{json.dumps(expected, separators=(',', ':'))}\n")
+                     f"{json.dumps(inputs, separators=(',', ':'), allow_nan=False)}\t"
+                     f"{json.dumps(expected, separators=(',', ':'), allow_nan=False)}\n")
     print(f"wrote {len(rows)} cases to {path}")
     return rows
 
