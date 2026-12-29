@@ -1545,8 +1545,8 @@ def _sections(data):
     out = _tool_on_image(["readelf", "-SW"], data)
     secs = {}
     for line in out.splitlines():
-        m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
-                     line)
+        m = re.match('\\s*\\[\\s*\\d+\\]\\s+(\\S+)\\s+(\\S+)\\s+([0-9a-f]+)\\s+([0-9a-f]+)\\s+([0-9a-f]+)',
+                     line, flags=re.ASCII)
         if m:
             name = m.group(1)
             if name in secs:
@@ -1753,7 +1753,7 @@ def _copy_map(data, secs):
             -int(text[1:], 16)
 
     for line in out.splitlines():
-        m = re.search(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t(.*)$", line)
+        m = re.search('^\\s*[0-9a-f]+:\\t[0-9a-f ]+\\t(.*)\\Z', line, flags=re.ASCII)
         if not m:
             continue
         insn = m.group(1).strip()
@@ -1762,26 +1762,26 @@ def _copy_map(data, secs):
             calls[cm.group(1)] = calls.get(cm.group(1), 0) + 1
             continue
         # movdqu / movups 16-byte moves.
-        mm = re.match(r"movdqu\s+(-?0x[0-9a-f]+)\(%rsi\),%xmm\d", insn)
+        mm = re.match('movdqu\\s+(-?0x[0-9a-f]+)\\(%rsi\\),%xmm\\d', insn, flags=re.ASCII)
         if mm:
             src_ranges.append((0x18 + _off(mm.group(1)), 16))
             continue
-        mm = re.match(r"movdqu\s+0x([0-9a-f]+)\(%rbp\),%xmm\d", insn)
+        mm = re.match('movdqu\\s+0x([0-9a-f]+)\\(%rbp\\),%xmm\\d', insn, flags=re.ASCII)
         if mm:
             src_ranges.append((int(mm.group(1), 16), 16))
             continue
-        mm = re.match(r"movups\s+%xmm\d,(-?0x[0-9a-f]+)\(%rdi\)", insn)
+        mm = re.match('movups\\s+%xmm\\d,(-?0x[0-9a-f]+)\\(%rdi\\)', insn, flags=re.ASCII)
         if mm:
             dst_ranges.append((0x18 + _off(mm.group(1)), 16))
             continue
-        mm = re.match(r"movups\s+%xmm\d,0x([0-9a-f]+)\(%rbx\)", insn)
+        mm = re.match('movups\\s+%xmm\\d,0x([0-9a-f]+)\\(%rbx\\)', insn, flags=re.ASCII)
         if mm:
             dst_ranges.append((int(mm.group(1), 16), 16))
             continue
         # Scalar loads from the source.
         mm = re.match(
-            r"mov(?:zbl|zwl|zbw|l|q)?\s+(-?0x[0-9a-f]+)\(%rsi\),%(r?\w+)",
-            insn)
+            'mov(?:zbl|zwl|zbw|l|q)?\\s+(-?0x[0-9a-f]+)\\(%rsi\\),%(r?\\w+)',
+            insn, flags=re.ASCII)
         if mm:
             size = _REG_SIZE.get(mm.group(2), 8)
             if "movzb" in insn or "movzw" in insn:
@@ -1789,8 +1789,8 @@ def _copy_map(data, secs):
             src_ranges.append((0x18 + _off(mm.group(1)), size))
             continue
         mm = re.match(
-            r"mov(?:zbl|zwl|zbw|l|q)?\s+0x([0-9a-f]+)\(%rbp\),%(r?\w+)",
-            insn)
+            'mov(?:zbl|zwl|zbw|l|q)?\\s+0x([0-9a-f]+)\\(%rbp\\),%(r?\\w+)',
+            insn, flags=re.ASCII)
         if mm:
             size = _REG_SIZE.get(mm.group(2), 8)
             if "movzb" in insn or "movzw" in insn:
