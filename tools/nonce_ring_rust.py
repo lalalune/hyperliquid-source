@@ -184,7 +184,7 @@ def verify(rustc,output,*,live_195=False):
         ('equal','previous >= current','previous > current',[1,1],0,2),
         ('wrap','previous >= current','index != 0 && previous >= current',[0,1],1,2),
         ('first_pair','count - 1','count - 2',[2,1],0,2)):
-        if source.count(old)!=1:raise ValueError('Review changed source and controls')
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, old)!=1:raise ValueError('Review changed source and controls')
         changed=source.replace(old,new);obj=build(name,changed);mutant,mutant_body,_=own_machine(obj)
         full_mutant=build(name+'-live',changed,full=True).read_bytes()
         check_live_section(full_mutant,mutant_body)
