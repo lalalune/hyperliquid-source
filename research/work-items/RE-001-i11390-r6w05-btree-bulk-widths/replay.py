@@ -128,8 +128,8 @@ def main():
                       'objdump':subprocess.check_output(['objdump','--version'],text=True).splitlines()[0]}}
     anchors='\n'.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}' for i in decode(raw,ADDRESSES[0]) if i.address in ANCHORS)+'\n'
     for name,content in [('measurements.json',json.dumps(records,indent=2,sort_keys=True)+'\n'),('operands.tsv',anchors)]:
-        if '--write' in sys.argv:(P/name).write_text(content)
-        else:require((P/name).read_text()==content,'replay differs: '+name)
+        if '--write' in sys.argv:(P/name).write_text(content, encoding="utf-8")
+        else:require((P/name).read_text(encoding="utf-8")==content,'replay differs: '+name)
     print(json.dumps({'target_sha256':SHA,'layout':layout,'siblings':[{k:r[k] for k in ['start','raw_equal_bytes_to_first','normalized_equal_bytes_to_first']} for r in rows],
                       'probes':len(probes),'equal_extent_probes':sum(r['extent_equal'] for r in probes),'negative_controls':len(control)},indent=2))
 if __name__=='__main__':main()
