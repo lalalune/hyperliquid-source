@@ -16,10 +16,10 @@ a['verify']([(0x3ccb770,0x3ccbba4),(0x3cc9c90,0x3cca3a2),(0x3c193d0,0x3c1a24b)],
  0x3c19665:'call 0x3ccb770',0x3c196ec:'call 0x3cc9c90',0x3c196fc:'mov word ptr [rbp], 0xa7',
  0x3cc9e6f:'call 0x4556ea0',0x3cc9e77:'je 0x3cc9f38',0x3cc9e7d:'cmp qword ptr [r15 + 0x18], 0x3f',
  0x3cc9ebf:'call 0x38825b0'})
-source=(base/'probe.rs').read_text()
+source=(base/'probe.rs').read_text(encoding="utf-8")
 marker='        let before ='
 assert source.count(marker)==1
-out=a['common']['run_probe'](source.replace(marker,(here/'retry.rs').read_text()+marker))
+out=a['common']['run_probe'](source.replace(marker,(here/'retry.rs').read_text(encoding="utf-8")+marker))
 assert out==paired['out']
 for rank,line in enumerate(out.splitlines()):
     print(rank,paired['sha256'](bytes.fromhex(line)).hexdigest())
