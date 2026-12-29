@@ -100,6 +100,12 @@ def resolve_value(holder, resolver, events):
     if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
     slot = _qword(_field(holder, "inner_slot"))
+    # RESOLVER_SLOT is the pinned slot the resolver compares
+    # against: rebound to the holder's slot, the fallback
+    # value was taken and the resolver never called.
+    if type(globals().get("RESOLVER_SLOT")) is not int or \
+            globals().get("RESOLVER_SLOT") != 0x5D48710:
+        raise ValueError("resolver slot constant is not 0x5d48710")
     if slot != RESOLVER_SLOT:
         if not callable(resolver):
             raise ValueError("resolver must be callable")
