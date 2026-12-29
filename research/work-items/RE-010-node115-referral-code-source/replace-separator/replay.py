@@ -29,7 +29,7 @@ r=base['verify']([(0x35b8dd0,0x35b90b6)],[(0x35b8ddb,0x35b8fc1)],{
 repair=run_path(str(here.parent/'rotate/oracle.py'))['repair']
 data=prior['data']
 original=[((157*i%2111).to_bytes(20,"big"), f"p{827*i%2111:04}".encode()) for i in range(2000)]
-builder=(here.parent/'modify-trees/probe.rs').read_text().split('        if i == 64 || (i + 1)')[0]
+builder=(here.parent/'modify-trees/probe.rs').read_text(encoding="utf-8").split('        if i == 64 || (i + 1)')[0]
 for n in [120,144,297]:
     data[:]=original
     trees=[prior['Index'](side) for side in range(2)]
@@ -38,7 +38,7 @@ for n in [120,144,297]:
             t.add(k)
     internal=[k for level in trees[1].levels[1:] for _,keys in level for k in keys]
     src=f'const INTERNAL:&[u64]=&{internal}; const N:u64={n};\n'
-    src+=builder.replace('2000u64','N')+'let _=prior;\n}\n'+(here/'probe.rs').read_text()+'\n}'
+    src+=builder.replace('2000u64','N')+'let _=prior;\n}\n'+(here/'probe.rs').read_text(encoding="utf-8")+'\n}'
     out=common['run_probe'](src)
     if '--baseline' in sys.argv:
         assert out.splitlines()==['skip']*(4*len(internal))
