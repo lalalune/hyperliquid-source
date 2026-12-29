@@ -448,7 +448,7 @@ def pending_trees(w, ext):
     # from other, disjoint 849-byte drops in the two units.
     path = ITEMS / 'RE-009-node115-pending-tree-release'
     old = json.loads((path / 'records.json').read_bytes())['records']
-    raw = bytes.fromhex((path / 'rebuilt.hex').read_text())
+    raw = bytes.fromhex((path / 'rebuilt.hex').read_text(encoding="utf-8"))
     selected = {}
     seen = set()
     for kind, owner, ins, drop, width in routes:
