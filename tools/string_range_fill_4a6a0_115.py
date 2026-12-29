@@ -155,6 +155,15 @@ def string_range_fill(dest, source):
     if length <= SSO_LIMIT:
         if length + 1 > len(buffer):
             raise ValueError("short copy would overflow the buffer")
+        # The short path leaves +0x10 untouched, so the capacity
+        # it inherits must already cover the new size: a stale
+        # or non-integer capacity (0, -1, "15") left the object
+        # claiming size > capacity, a state no libstdc++ string
+        # holds and later capacity readers trust. Refuse before
+        # the copy; the fresh inline capacity (15) is unchanged.
+        capacity = _field(dest, "capacity")
+        if type(capacity) is not int or capacity < length:
+            raise ValueError("dest capacity below the filled size")
         # Length 1 takes the single-byte path, every other short
         # length takes memcpy; both copy exactly ``length`` bytes.
         buffer[:length] = source
