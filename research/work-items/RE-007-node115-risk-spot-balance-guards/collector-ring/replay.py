@@ -75,11 +75,11 @@ fn main() {{
     }}
     assert_eq!(count, 216);
 }}
-''')
-    original = (src/"selection.rs").read_text()
+''', encoding="utf-8")
+    original = (src/"selection.rs").read_text(encoding="utf-8")
     for label, source in [("original",original), ("wrong field", original.replace("row[4]", "row[3]")),
                           ("lost error", original.replace("guard(&keys.users[1], token, wei)?;", "let _ = guard(&keys.users[1], token, wei);"))]:
-        (path/"selection.rs").write_text(source)
+        (path/"selection.rs").write_text(source, encoding="utf-8")
         binary = path/"probe"
         subprocess.run(["rustc", "--edition=2021", "-O", "-Adead_code", probe, "-o", binary], check=True)
         result = subprocess.run([binary], capture_output=True)
