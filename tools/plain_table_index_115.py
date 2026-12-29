@@ -553,14 +553,39 @@ class PlainTableIndex:
         key_count][bucket_count x u32 slots][suffix area]."""
         _require_fields(self, "bucket_count", "total_keys",
                         "suffix_size", "allocate", "log_records")
+        count = _u32(self.bucket_count)
+        total_keys = _u32(self.total_keys)
+        suffix_size = _u32(self.suffix_size)
+        # heads/counts are the per-bucket arrays dump() gathered:
+        # one entry per bucket, and suffix_size the exact suffix
+        # area those counts spell. Shorter arrays crashed with a
+        # raw IndexError mid-serialize (after the log/allocate),
+        # longer ones were silently dropped, and a suffix_size
+        # below the counts' suffix truncated the multi-entry
+        # chains out of the returned buffer. Refuse geometry
+        # that does not spell bucket_count before logging or
+        # allocating. (A null head with count > 1 and a chain
+        # shorter/longer than its count stay as pinned.)
+        if type(heads) not in (list, tuple) \
+                or type(counts) not in (list, tuple) \
+                or len(heads) != count or len(counts) != count \
+                or any(type(c) is not int for c in counts):
+            raise ValueError(
+                "heads/counts must be lists with one entry per bucket")
+        needed_suffix = sum(varint_len(_u32(c)) + _u32(c) * 4
+                            for c in counts if _u32(c) > 1)
+        if suffix_size < needed_suffix:
+            raise ValueError(
+                "suffix_size must spell the counts' suffix area")
+        for index, c in enumerate(counts):
+            if _u32(c) == 1 and _is_null_qword(heads[index]):
+                raise ValueError(
+                    "a single-entry bucket must hold its entry")
         for head in heads:
             node = head
             while not _is_null_qword(node):
                 _require_fields(node, "arg4", "next")
                 node = node.next
-        count = _u32(self.bucket_count)
-        total_keys = _u32(self.total_keys)
-        suffix_size = _u32(self.suffix_size)
         # 0x6198409..0x6198428: total is computed at 32-bit width then
         # zero-extended (`mov %esi,%esi`) before calling allocate(total).
         total = _u32(varint_len(count) + varint_len(total_keys)
