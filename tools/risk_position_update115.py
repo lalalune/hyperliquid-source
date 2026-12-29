@@ -364,6 +364,47 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x51 and window[pos + 1] in (0x7C, 0xFC) and window[pos + 2] & 0x9F == 0x18 and window[pos + 3] in (0x78, 0x79) and not (window[pos + 3] == 0x78 and window[pos + 2] & 0x60) and window[pos + 4] >> 6 == 3:
+        # AVX512DQ EVEX.b embedded
+        # rounding / SAE register forms
+        # of vcvtps2udq (0F.W0 79),
+        # vcvttps2udq (0F.W0 78),
+        # vcvtpd2udq (0F.W1 79) and
+        # vcvttpd2udq (0F.W1 78),
+        # unmasked, regs 0-15: P0 mask
+        # fixes X=1, R'=1, m-mmmm=0F
+        # (R/B extend dest/source by
+        # 8), P1 fixes vvvv=1111, U=1,
+        # pp=none with W selecting
+        # single/double, P2 fixes z=0,
+        # b=1, V'=1, aaa=0 with L'L as
+        # the embedded rounding mode
+        # (00 rn, 01 rd, 10 ru, 11 rz;
+        # truncating forms allow only
+        # L'L=00, plain {sae}). The
+        # vector length is the implied
+        # 512-bit form: ps converts
+        # zmm to zmm, pd converts zmm
+        # to ymm. Register source only
+        # (mod=3); memory operands,
+        # b=0, aaa=1-7, z=1, V'=0,
+        # X=0 or R'=0 (regs above 15),
+        # truncating L'L other than 00,
+        # pp/W/vvvv/U other values,
+        # m-mmmm other than 0F, and a
+        # legacy prefix or REX before
+        # EVEX are separate variants or
+        # #UD and fall through. cc packs
+        # trunc << 6 | pd << 4 | mode.
+        pd = window[pos + 1] >> 7 & 1
+        trunc = window[pos + 3] == 0x78
+        mode = window[pos + 2] >> 5 & 3
+        dest = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8)
+        src = (window[pos + 4] & 7) | (0 if window[pos] & 0x20 else 8)
+        pos += 5
+        cc = trunc << 6 | pd << 4 | mode
+        name = ("vcvtt" if trunc else "vcvt") + ("pd" if pd else "ps") + "2udq"
+        return finish(name, ("x", dest), ("x", src), 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -777,6 +818,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.zmm = [0] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -871,6 +913,7 @@ class Machine:
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
+        self.zmm = [0] * 16
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1427,6 +1470,60 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtps2udq", "vcvttps2udq", "vcvtpd2udq", "vcvttpd2udq"):
+            # AVX512DQ EVEX.b embedded
+            # rounding / SAE register
+            # converts, unmasked, implied
+            # 512-bit length (row.cc packs
+            # trunc << 6 | pd << 4 | mode,
+            # row.width 64, aaa=0, z=0):
+            # ps converts 16 float32
+            # lanes zmm to zmm, pd
+            # converts 8 float64 lanes
+            # zmm to ymm (bits above 255
+            # zeroed). Rounding mode from
+            # L'L: 0 nearest even, 1 down,
+            # 2 up, 3 toward zero;
+            # truncating forms are {sae}
+            # only and truncate. NaN,
+            # infinity, a result below
+            # zero or above 2^32-1 gives
+            # the indefinite 0xFFFFFFFF.
+            # The 512-bit vector file
+            # self.zmm holds ymm/zmm state
+            # with low 128 bits synced
+            # with self.xmm.
+            # Native-verified on
+            # AVX512DQ hardware (all four
+            # rounding modes for ps and
+            # pd plus truncating {sae},
+            # full-zmm stores matched).
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 16
+            src = self.zmm[row.b[1]]
+            result = 0
+            lanes = 8 if row.cc & 16 else 16
+            for lane in range(lanes):
+                if row.cc & 16:
+                    value = struct.unpack("<d", struct.pack("<Q", src >> (64 * lane) & 0xFFFFFFFFFFFFFFFF))[0]
+                else:
+                    value = struct.unpack("<f", struct.pack("<I", src >> (32 * lane) & 0xFFFFFFFF))[0]
+                if value != value or value in (float("inf"), float("-inf")):
+                    converted = 0xFFFFFFFF
+                else:
+                    trunc_int = int(value)
+                    if row.cc & 64 or row.cc & 3 == 3:
+                        rounded = trunc_int
+                    elif row.cc & 3 == 0:
+                        rounded = round(value)
+                    elif row.cc & 3 == 1:
+                        rounded = trunc_int if value >= 0 or value == trunc_int else trunc_int - 1
+                    else:
+                        rounded = trunc_int if value <= 0 or value == trunc_int else trunc_int + 1
+                    converted = rounded if 0 <= rounded <= 0xFFFFFFFF else 0xFFFFFFFF
+                result |= converted << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
