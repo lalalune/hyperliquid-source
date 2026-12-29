@@ -25,6 +25,21 @@ import struct
 import sys
 import types
 
+
+def _defaultdict_peek(mapping, key):
+    """defaultdict-peek: read a defaultdict without inserting a phantom.
+
+    mapping[key] on a defaultdict auto-vivifies: a read for an absent
+    key inserts an empty default entry, so later iteration, len() or
+    items() over the mapping reports a key that was never recorded.
+    Returns the stored value when present and a fresh default (from
+    default_factory) when absent, without mutating the mapping.
+    """
+    if key in mapping:
+        return mapping[key]
+    factory = getattr(mapping, "default_factory", None)
+    return factory() if factory is not None else None
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2537,7 +2552,7 @@ def constant_rows(image, k):
     for va, role, size in CONSTANTS:
         raw = read_const(image, va, size).hex()
         value = repr(k[role])
-        rows.append((hexbits(va), role, size, raw, value, " ".join("%#x" % r for r in refs[va])))
+        rows.append((hexbits(va), role, size, raw, value, " ".join("%#x" % r for r in _defaultdict_peek(refs, va))))
     return rows
 
 
