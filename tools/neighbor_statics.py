@@ -440,8 +440,8 @@ def message_census(data, rel):
     no '/'), grouped by string. Each string must map to exactly
     one dword; the twelve known pairs must all be present."""
     secs = sections(data)
-    dr = next(s for s in secs if s['name'] == '.data.rel.ro')
-    ro = next(s for s in secs if s['name'] == '.rodata')
+    dr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.data.rel.ro'")))([s for s in secs if s['name'] == '.data.rel.ro'])
+    ro = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rodata'")))([s for s in secs if s['name'] == '.rodata'])
     found = {}
     for off, entry in rel['map'].items():
         if entry['type'] != 8:
@@ -578,7 +578,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
 
 def text_census(data, fdes):
     import re
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     tb, tl = text['address'], text['size']
     raw = data[text['offset']:text['offset'] + tl]
     starts = sorted(fdes)
