@@ -10,7 +10,7 @@ prior = Path(__file__).resolve().parent.parent / 'take-88-vector-pad'
 log = io.StringIO()
 with redirect_stdout(log):
     model = runpy.run_path(str(prior / 'trace.py'))
-assert log.getvalue() == (prior / 'offline.log').read_text()
+assert log.getvalue() == (prior / 'offline.log').read_text(encoding="utf-8")
 s, r, e = (model[k] for k in ('s', 'r', 'e'))
 elf, va = s['elf'], model['vec']
 print('node', s['sha'](elf), 'pad replay', s['sha'](log.getvalue().encode()))
