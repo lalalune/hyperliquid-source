@@ -37,7 +37,7 @@ for j,group in enumerate(groups):
         pack_into('<20s',node,0x378+20*i,bytes([2*k+1])*20)
         pack_into('<10Q',node,80*i,1,1004+k*8,1,0,4,0,0,0,0,k)
     want+=node
-out=a['common']['run_probe']((here/'probe.rs').read_text()).splitlines()
+out=a['common']['run_probe']((here/'probe.rs').read_text(encoding="utf-8")).splitlines()
 assert out==[want.hex()]*64
 print('separator ranks',seps,'snapshot',sha256(want).hexdigest())
 print('64 collision conversions, 8256 lookups, 320 invalid IDs and 128 earlier rejections passed')
