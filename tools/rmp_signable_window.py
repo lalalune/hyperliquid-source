@@ -381,9 +381,15 @@ def controls(blob, table):
     print("CONTROLS rejected=3")
 
 
-def flatten(node, prefix, out):
+def flatten(node, prefix, out, _active=()):
     if type(node) is not dict:
         _fail("flatten node must be an exact dict")
+    # A cyclic evidence dict recursed until RecursionError
+    # instead of the checker's AssertionError refusal. Track
+    # containers on the current path only, so a shared acyclic
+    # sub-record still flattens in each place it appears.
+    if id(node) in _active:
+        _fail("flatten node must be acyclic")
     if type(prefix) is not tuple or any(type(k) is not str or not k
                                         for k in prefix):
         _fail("flatten prefix must be exact string keys")
@@ -395,7 +401,7 @@ def flatten(node, prefix, out):
         value = node[key]
         path = prefix + (key,)
         if type(value) is dict:
-            flatten(value, path, out)
+            flatten(value, path, out, _active + (id(node),))
         elif type(value) in (str, int):
             out.append((path, value))
         else:
