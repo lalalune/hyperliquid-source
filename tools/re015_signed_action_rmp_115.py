@@ -29,6 +29,20 @@ import struct
 
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2901,7 +2915,7 @@ def fl_make_case(stream, va, k):
     stubs = {off for _, _, kind, off in sa_BODIES[va][3] if kind == "stub"}
     if 0x24599a0 in stubs:
         n = fh_SPECIAL_LENS[stream.below(len(fh_SPECIAL_LENS))] if stream.below(3) == 0 else stream.below(48)
-        if strs[FL_STR_AT - 1] or any(strs[FL_STR_AT:]):
+        if _strict_prev(strs, FL_STR_AT, 1) or any(strs[FL_STR_AT:]):
             fail("flow case string pool overlaps the amount slot")
         strs[FL_STR_AT:FL_STR_AT + n] = sa_ascii_bytes(stream, n)
         put(st, 0x68, 8, STR_AT + FL_STR_AT)
