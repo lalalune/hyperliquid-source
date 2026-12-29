@@ -207,7 +207,7 @@ def frame(fdes, va):
 def slot_calls(data, slot):
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = [], 0
     while True:
