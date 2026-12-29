@@ -142,6 +142,13 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
             raise ValueError("inner query did not return an exact temp triple")
         if type(temp.ptr) in (bool, float):
             raise ValueError("temp pointer is not a pointer token/qword")
+        if (out.code, out.tag, out.ptr) != (0, 0, None):
+            # Step 1 zeroed the output and only the move below
+            # writes it: an inner query that respelled the
+            # output left a pointer the conditional delete
+            # then freed, though the binary's pre-move slot
+            # is always the zeroed null.
+            raise ValueError("inner query respelled the zeroed output")
         old_ptr = out.ptr  # always None after step 1: the conditional
         # delete[] in the binary never fires on this path.
         # The record copy reads code as int32 and tag as uint16;
