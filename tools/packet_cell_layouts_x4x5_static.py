@@ -485,7 +485,7 @@ def check_pins(data):
 
 def rela_entries(data):
     secs = sections(data)
-    dyn = next(s for s in secs if s['name'] == '.rela.dyn')
+    dyn = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     out = {}
     for i in range(dyn['size'] // 24):
         off, info, add = struct.unpack_from(
