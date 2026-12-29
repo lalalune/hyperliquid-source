@@ -333,8 +333,8 @@ def generate(binary, output):
     require(not any(v for k, v in flow.items() if k.startswith(('r12', 'rsp'))) and not flow['indirect_jumps_reachable_0x36a2576_to_0x36a2dae'],
             'native dataflow disagreement')
     (output/'frames.txt').write_bytes((rows[0]+'\n').encode('utf-8'))
-    (output/'dataflow.json').write_bytes((json.dumps(flow, indent=2)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report, indent=2)+'\n').encode('utf-8'))
+    (output/'dataflow.json').write_bytes((json.dumps(flow, indent=2, allow_nan=False)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report, indent=2, allow_nan=False)+'\n').encode('utf-8'))
     return report
 
 
@@ -344,4 +344,4 @@ if __name__ == '__main__':
     p.add_argument('--output', type=Path, default=gate.ROOT/'work/fee-schedule-post115')
     args = p.parse_args()
     r = generate(args.binary, args.output)
-    print(json.dumps({'floor_calls': len(r['certificate']['floor_calls']), 'executed': False}))
+    print(json.dumps({'floor_calls': len(r['certificate']['floor_calls']), 'executed': False}, allow_nan=False))
