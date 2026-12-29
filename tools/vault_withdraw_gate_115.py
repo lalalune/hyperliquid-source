@@ -386,6 +386,19 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and opsize and not rep and not repne and not rex
+            and window[pos] == 0x38
+            and window[pos + 1] in (0x28, 0x2A, 0x2B, 0x38, 0x39, 0x3A,
+                                    0x3B, 0x3C, 0x3D, 0x3E, 0x3F)
+            and not (window[pos + 1] == 0x2A
+                     and window[pos + 2] >> 6 == 3)):
+        name = {0x28: "pmuldq", 0x2A: "movntdqa", 0x2B: "packusdw",
+                0x38: "pminsb", 0x39: "pminsd", 0x3A: "pminuw",
+                0x3B: "pminud", 0x3C: "pmaxsb", 0x3D: "pmaxsd",
+                0x3E: "pmaxuw", 0x3F: "pmaxud"}[window[pos + 1]]
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish(name, ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1174,43 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pmuldq", "movntdqa", "packusdw", "pminsb", "pminsd",
+                    "pminuw", "pminud", "pmaxsb", "pmaxsd", "pmaxuw",
+                    "pmaxud"):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            dst = self.xmm[row.a[1]]
+            def lane_list(value, size, signed=False):
+                out = []
+                for index in range(16 // size):
+                    lane = (value >> (8 * size * index)) & ((1 << (8 * size)) - 1)
+                    if signed and lane >> (8 * size - 1):
+                        lane -= 1 << (8 * size)
+                    out.append(lane)
+                return out
+            if op == "movntdqa":
+                self.xmm[row.a[1]] = src
+            elif op == "pmuldq":
+                left = lane_list(dst, 4, signed=True)
+                right = lane_list(src, 4, signed=True)
+                self.xmm[row.a[1]] = sum(
+                    (left[2 * i] * right[2 * i] & 0xFFFFFFFFFFFFFFFF) << (64 * i)
+                    for i in range(2))
+            elif op == "packusdw":
+                values = lane_list(dst, 4, signed=True) + lane_list(src, 4, signed=True)
+                self.xmm[row.a[1]] = sum(
+                    min(max(value, 0), 0xFFFF) << (16 * i)
+                    for i, value in enumerate(values))
+            else:
+                size = {"b": 1, "w": 2, "d": 4}[op[-1]]
+                signed = op[4] == "s"
+                left = lane_list(dst, size, signed)
+                right = lane_list(src, size, signed)
+                pick = min if op.startswith("pmin") else max
+                mask = (1 << (8 * size)) - 1
+                self.xmm[row.a[1]] = sum(
+                    (pick(a, b) & mask) << (8 * size * i)
+                    for i, (a, b) in enumerate(zip(left, right)))
         else:
             self.step_vector(row, op)
         return row.next
