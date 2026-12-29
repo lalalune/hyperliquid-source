@@ -2440,8 +2440,8 @@ def write_cases(path=None):
             outcome = case_outcome(case)
             fh.write("%s\t%s\t%s\t%s\n" % (
                 case["group"], case["case_id"],
-                json.dumps(case, sort_keys=True),
-                json.dumps(outcome, sort_keys=True)))
+                json.dumps(case, sort_keys=True, allow_nan=False),
+                json.dumps(outcome, sort_keys=True, allow_nan=False)))
     print("wrote %s (%d cases)" % (path, len(cases)))
     return cases
 
@@ -2464,8 +2464,8 @@ def verify_cases(path=None):
                 bad += 1
                 if bad <= 3:
                     print("MISMATCH %s %s" % (group, case_id))
-                    print("  expected:", json.dumps(expected)[:400])
-                    print("  got:     ", json.dumps(got)[:400])
+                    print("  expected:", json.dumps(expected, allow_nan=False)[:400])
+                    print("  got:     ", json.dumps(got, allow_nan=False)[:400])
     print("verify: %d cases, %d mismatches" % (total, bad))
     return bad == 0 and total == 2400
 
@@ -2738,7 +2738,7 @@ def live_engine_check():
     except Exception as exc:  # noqa: BLE001 - report, do not raise
         report["ok"] = False
         report["error"] = repr(exc)
-    print("live engine check:", json.dumps(report))
+    print("live engine check:", json.dumps(report, allow_nan=False))
     return report["ok"], report
 
 
