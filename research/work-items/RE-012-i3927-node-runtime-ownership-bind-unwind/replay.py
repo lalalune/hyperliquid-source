@@ -347,9 +347,9 @@ def main():
     encoded=json.dumps(record,indent=2)+"\n"
     path=HERE/"records.json"
     if args.write:
-        path.write_text(encoded)
+        path.write_text(encoded, encoding="utf-8")
     else:
-        require(json.loads(path.read_text()) == record, "saved evidence replay")
+        require(json.loads(path.read_text(encoding="utf-8")) == record, "saved evidence replay")
     print("PASS: 2 complete poll FDEs and LSDAs; 2 independently compiled 35-byte helpers")
     print("PASS: 31/31 non-relocation bytes per helper; declared tail destinations bound")
     print("PASS: 74/74 byte, relocation and boundary mutations rejected; two identical builds")
