@@ -14,6 +14,61 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -153,7 +208,7 @@ def generate(target, output):
     # Only GNU tools inspect a byte-identical private copy; no captured code is run.
     with tempfile.TemporaryDirectory() as directory:
         copy = Path(directory) / 'node115'
-        copy.write_bytes(data)
+        _atomic_write_bytes(copy, data)
         exports = {}
         for start, end in BOUNDS:
             command = ['objdump', '-d', '-M', 'intel', f'--start-address={start}', f'--stop-address={end}', 'node115']
@@ -163,10 +218,10 @@ def generate(target, output):
         version = subprocess.run(['objdump', '--version'], check=True, capture_output=True, text=True).stdout.splitlines()[0]
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (output / 'native-tools.txt').write_text(version + '\n')
+    _atomic_write_text(output / 'records.json', json.dumps(report, indent=2) + '\n')
+    _atomic_write_text(output / 'native-tools.txt', version + '\n')
     for name, raw in exports.items():
-        (output / name).write_text(raw)
+        _atomic_write_text(output / name, raw)
     return report
 
 
