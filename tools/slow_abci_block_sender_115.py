@@ -159,13 +159,26 @@ def _exact_field(record, name):
 
 
 def extent(fdes, va):
+    # FDE ranges partition the text: two ranges containing one
+    # site (or an inverted range, or a bool/float site spelling)
+    # have no single owning function, but the first match was
+    # returned as the owner and every census bounded by it
+    # attested the wrong function body. Refuse ambiguity.
+    if type(va) is not int:
+        raise ValueError('extent site must be an exact int address')
+    hits = []
     for f in fdes:
         start = _exact_field(f, 'start')
-        if start <= va:
-            end = _exact_field(f, 'end')
-            if va < end:
-                return start, end
-    raise ValueError(f'{va:#x} has no FDE')
+        end = _exact_field(f, 'end')
+        if type(start) is not int or type(end) is not int or end < start:
+            raise ValueError('FDE range must be exact int start <= end')
+        if start <= va < end:
+            hits.append((start, end))
+    if len(hits) > 1:
+        raise ValueError(f'{va:#x} is in overlapping FDEs')
+    if not hits:
+        raise ValueError(f'{va:#x} has no FDE')
+    return hits[0]
 
 
 def r13_disp8_reads(data, lo, hi, disp):
