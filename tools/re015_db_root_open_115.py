@@ -864,7 +864,7 @@ def build(data):
         'guard-cases.tsv':tsv(('root_format_error','first_write_error','first_search_nonzero','second_write_error','second_search_nonzero','selected_local_exit'),outcomes),
         'native-cases.tsv':tsv(('status_byte','duplicated_error_nonnull','native_wrapper_return','adapter_entry_case'),native_cases),
         'bounded-search-probes.tsv':tsv(('label','sample_length','case','sample_hex','contains_or_boundary'),probes),
-        'summary.json':(json.dumps(summary,indent=2,sort_keys=True)+'\n').encode(),
+        'summary.json':(json.dumps(summary,indent=2,sort_keys=True, allow_nan=False)+'\n').encode(),
     }
 
 def compare_old(new_data, old_data):
@@ -916,7 +916,7 @@ def main():
     for name,content in generated.items():
         (args.out/name).write_bytes(content)
     if comparison is not None:
-        print(json.dumps(comparison,indent=2,sort_keys=True))
+        print(json.dumps(comparison,indent=2,sort_keys=True, allow_nan=False))
     return 0
 
 if __name__ == '__main__':
