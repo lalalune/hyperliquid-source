@@ -102,6 +102,13 @@ def _check(value, name):
 def assign_produced(dest, produced):
     _check(dest, "dest")
     _check(produced, "produced")
+    if dest is produced:
+        # Self-assignment: the move path freed the destination's
+        # old heap buffer and then handed that same buffer back
+        # as the new destination -- a sized delete of storage
+        # the result still owns. Assigning a value to itself
+        # frees nothing and keeps the value, either form.
+        return dict(dest), []
     frees = []
     if produced["heap"]:
         # Move path (routine: destination short-form + heap produced,
