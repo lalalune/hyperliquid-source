@@ -151,7 +151,7 @@ def main():
       'capstone':capstone.__version__,'build_flags':flags,
       'instructions':[{'va':hex(i.address),'hex':i.bytes.hex(),'asm':i.mnemonic+' '+i.op_str} for i in ti]}
     path=HERE/'observations.json'
-    if '--write' in sys.argv:path.write_text(json.dumps(result,indent=2)+'\n')
-    else:assert json.loads(path.read_text())==result
+    if '--write' in sys.argv:path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else:assert json.loads(path.read_text(encoding="utf-8"))==result
     print(json.dumps({k:result[k] for k in ['body_length','raw_equal_positions','outside_pc32_equal_positions','static_boundary_cases','corruption_controls','two_object_builds_equal']},sort_keys=True))
 if __name__=='__main__':main()
