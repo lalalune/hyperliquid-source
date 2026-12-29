@@ -624,9 +624,10 @@ def decode(read, va):
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
-            if immediate(1) != 0:
-                raise EvidenceError("unsupported compare predicate at %#x" % va)
-            return finish("cmpeqsd", ("x", reg), rm, 8)
+            # CMPSD: only the low three imm8 bits select the predicate
+            # (EQ/LT/LE/UNORD/NEQ/NLT/NLE/ORD); the rest are ignored.
+            return finish("cmpsd", ("x", reg), rm, 8,
+                          target=immediate(1) & 7)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8)
@@ -1783,9 +1784,13 @@ class Machine:
                 if (one <= two) if row.target == 2 else not one < two:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
-        elif op == "cmpeqsd":
+        elif op == "cmpsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
-            self.set_low(row.a[1], MASK[8] if left == right else 0)
+            unordered = left != left or right != right
+            taken = (left == right, left < right, left <= right, unordered,
+                     left != right, not left < right, not left <= right,
+                     not unordered)[row.target]
+            self.set_low(row.a[1], MASK[8] if taken else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "movmskpd":
