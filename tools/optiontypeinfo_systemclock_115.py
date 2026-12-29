@@ -174,7 +174,7 @@ def copy_record(out, src):
     out["+0x00"] = (src["+0x00"] & 0xFFFFFFFF
                     if isinstance(src["+0x00"], int) else src["+0x00"])
     for off in range(0x08, 0xA8, 0x20):
-        m = f"+0x{off:02x}"
+        m = f"+0x{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(off)}"
         out[m] = {"functor": None, "manager": None, "invoker": None}
         # Each source member is inline record storage, not a pointer the
         # helper tests. Its manager qword is read directly at 0x5e332de,
@@ -189,11 +189,11 @@ def copy_record(out, src):
         # At 0x5fd0266 the flat temporary has two zero data words,
         # followed by manager and invoker. A zero data word does not
         # indicate absence. Only a live manager reaches the pair load.
-        hook = src[f"+0x{off + 16:02x}"]
+        hook = src[f"+0x{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(off + 16)}"]
         if not _is_null_qword(hook):
             manager(2)
             out[m]["manager"] = hook
-            out[m]["invoker"] = src[f"+0x{off + 24:02x}"]
+            out[m]["invoker"] = src[f"+0x{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(off + 24)}"]
     out["+0xa8"] = (src["+0xa8"] & 0xFFFFFFFF
                     if isinstance(src["+0xa8"], int) else src["+0xa8"])
     out["+0xac"] = (src["+0xac"] & 0xFFFFFFFF
