@@ -91,7 +91,7 @@ def main():
     caller=next(f for f in fs if f['start']==0x2ef3f00);assert caller['end']==0x2ef404d
     obs['fde']={k:hex(f[k]) if f[k] is not None else None for k in ('start','end','fde','cie','lsda')}
     obs['caller_fde']=[hex(caller['start']),hex(caller['end'])]
-    if not record:assert raw==(HERE/'target.asm').read_text()
+    if not record:assert raw==(HERE/'target.asm').read_text(encoding="utf-8")
     controls=[]
     for label,va in [('singleton_key',0x4483898),('singleton_branch',0x4483899),('hash_seed',0x44838a8),('probe_presence',0x44838ce),('probe_bound',0x44838d7),('row_stride',0x44838e6),('first_offset',0x44838f2),('second_offset',0x44838f7),('caller_subtract',0x2ef3fef),('caller_slot',0x64e8ba0),('location_line',0x6493b40)]:
         b=bytearray(data)
@@ -128,11 +128,11 @@ def main():
             subprocess.run(['rustc','--edition=2024','-C','opt-level='+opt,str(HERE/'driver.rs'),'-o',str(exe)],check=True)
             out=subprocess.check_output([str(exe)],input=inp);assert out==expected
         rejected=[]
-        source=(HERE/'pair.rs').read_text()
+        source=(HERE/'pair.rs').read_text(encoding="utf-8")
         for name,old,new in [('wrong_second_word','*entry.second.get_unchecked','*entry.first.get_unchecked'),('wrong_row_stride','rows.entries.add(index)','rows.entries.add(0)')]:
             assert old in source
-            (tmp/'pair.rs').write_text(source.replace(old,new))
-            (tmp/'driver.rs').write_text((HERE/'driver.rs').read_text())
+            (tmp/'pair.rs').write_text(source.replace(old,new), encoding="utf-8")
+            (tmp/'driver.rs').write_text((HERE/'driver.rs').read_text(encoding="utf-8"), encoding="utf-8")
             exe=tmp/name
             subprocess.run(['rustc','--edition=2024','-A','unused-variables','-C','opt-level=3',str(tmp/'driver.rs'),'-o',str(exe)],check=True)
             assert subprocess.check_output([str(exe)],input=inp)!=expected
@@ -142,8 +142,8 @@ def main():
     obs['tests']={'fixtures':len(rows),'categories':categories,'input_sha256':digest(inp),'output_sha256':digest(expected),'optimization_levels':[0,3]}
     files={'observations.json':json.dumps(obs,indent=2)+'\n','target.asm':raw,'source.asm':asm,'source.hex':body.hex()+'\n'}
     for name,value in files.items():
-        if record:(HERE/name).write_text(value)
-        else:assert (HERE/name).read_text()==value,name
+        if record:(HERE/name).write_text(value, encoding="utf-8")
+        else:assert (HERE/name).read_text(encoding="utf-8")==value,name
     print('PASS complete 189-byte FDE/CFG, calls, caller second-word use, relocated indexmap Location, 11 corruption controls')
     print(json.dumps(obs['tests'],sort_keys=True))
     print(json.dumps({k:v for k,v in obs['source_comparison'].items() if k!='relocations'},sort_keys=True))
