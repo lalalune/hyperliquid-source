@@ -579,6 +579,17 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] in (0x14, 0x16):
+            # PEXTRB (66 0F 3A 14) extracts a byte, PEXTRD (66 0F 3A 16)
+            # a dword and PEXTRQ (REX.W) a qword from the xmm lane
+            # selected by imm8 into r/m; a register destination is
+            # zero-extended to 32 bits (64 for PEXTRQ).
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            size = 1 if three == 0x14 else (8 if wide else 4)
+            return finish("pextr", rm, ("x", reg), max(size, 4), cc=size, target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1802,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pextr":
+            size = row.cc
+            lane = row.target & (16 // size - 1)
+            value = (self.xmm[row.b[1]] >> (8 * size * lane)) & MASK[size]
+            self.put(row.a, size if row.a[0] == "m" else max(size, 4), value)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
