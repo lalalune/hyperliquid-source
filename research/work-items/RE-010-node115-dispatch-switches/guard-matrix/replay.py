@@ -59,17 +59,17 @@ def guard(code, entry, tag):
 def compile_matrix(matrix, tests):
     with tempfile.TemporaryDirectory(dir=v.ROOT/'work') as tmp:
         d = Path(tmp)
-        roots = (P/'roots.rs').read_text().replace('../../../src/',str(v.ROOT/'src')+'/')
+        roots = (P/'roots.rs').read_text(encoding="utf-8").replace('../../../src/',str(v.ROOT/'src')+'/')
         roots = roots.replace('enabled: bool','enabled: u8').replace('{ self.enabled }','{ self.enabled != 0 }')
         for tag, method in [(61,'cwithdraw'),(63,'cuser_modify'),(64,'reassess_fees'),(75,'send_to_evm_with_data')]:
             start = roots.index('fn '+method+'(&mut self')
             at = roots.index('{',start)+1
             roots = roots[:at] + f'\n#[cfg(test)] cases::hit({tag});' + roots[at:]
-        (d/'roots.rs').write_text(roots)
-        cases = (P/'cases.rs').read_text().replace('enabled: true','enabled: 1')
+        (d/'roots.rs').write_text(roots, encoding="utf-8")
+        cases = (P/'cases.rs').read_text(encoding="utf-8").replace('enabled: true','enabled: 1')
         cases = cases.replace('enabled = true','enabled = 1').replace('enabled = false','enabled = 0')
-        (d/'cases.rs').write_text(cases+(HERE/'matrix.rs').read_text())
-        (d/'matrix.tsv').write_text(matrix)
+        (d/'cases.rs').write_text(cases+(HERE/'matrix.rs').read_text(encoding="utf-8"), encoding="utf-8")
+        (d/'matrix.tsv').write_text(matrix, encoding="utf-8")
         def rust(*args):
             subprocess.run(['rustc',*v.FLAGS,*args],cwd=d,check=True)
         rust('--crate-type=rlib',P/'slots.rs','-o','libslots.rlib')
@@ -123,8 +123,8 @@ def main():
             require(rows==expected[key],'guard mismatch')
             paths[key]['rust'] = path
             print(key,len(rows),'bypass',sum(bool(r) for _,r in rows),'branch and error controls rejected')
-    (HERE/'paths.json').write_text(json.dumps(paths,indent=1)+'\n')
-    (HERE/'matrix.tsv').write_text(matrix)
+    (HERE/'paths.json').write_text(json.dumps(paths,indent=1)+'\n', encoding="utf-8")
+    (HERE/'matrix.tsv').write_text(matrix, encoding="utf-8")
 
 
 if __name__ == '__main__':
