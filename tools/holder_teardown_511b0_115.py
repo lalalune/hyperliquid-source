@@ -195,6 +195,19 @@ def _emit_pointer_list(ptrs, dtor, size, events):
 def teardown_holder(holder):
     """Run the whole routine on a holder dict; return the event list."""
     records, phase2, phase3, tail = _holder_plan(holder)
+    # One nonzero pointer is one allocation: filed in two of the
+    # record/phase/tail lists it was called and deleted once per
+    # filing. Null slots stay exempt (they delete nothing).
+    delete_ptrs = []
+    for _record, _notify, pop, heap, ptrs, _count in records:
+        delete_ptrs += [ptr for ptr, size in pop + heap
+                        if size is not None and ptr]
+        delete_ptrs += [ptr for ptr in ptrs if ptr]
+    delete_ptrs += [ptr for ptr in phase2 + phase3 if ptr]
+    if tail:
+        delete_ptrs.append(tail)
+    if len(set(delete_ptrs)) != len(delete_ptrs):
+        raise ValueError("pointer filed in more than one teardown list")
     events = []
     for record, notify, pop, heap, ptrs, ptr_count in records:
         for idx, slots in notify:
