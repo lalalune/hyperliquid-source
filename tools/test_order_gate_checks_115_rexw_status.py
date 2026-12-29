@@ -6,6 +6,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import order_gate_checks_115 as mod  # noqa: E402
 
+_decode = mod.cpu.decode
+_movw_status_constants = mod.movw_status_constants
+
 
 BASE = 0x1000
 
@@ -19,7 +22,7 @@ class FakeImage:
         self.slots, self.note_target, self.panic_targets = {}, None, set()
 
     def fetch(self, va):
-        return mod.cpu.decode(self.data, va - BASE, va)
+        return _decode(self.data, va - BASE, va)
 
     def fde_of(self, va):
         return BASE, BASE + self.size
@@ -30,7 +33,7 @@ class FakeImage:
 
 class RexWStatusConstants(unittest.TestCase):
     def scan(self, code):
-        return mod.movw_status_constants(FakeImage(bytes.fromhex(code)), "resolve")
+        return _movw_status_constants(FakeImage(bytes.fromhex(code)), "resolve")
 
     def setUp(self):
         saved = mod.START["resolve"]
