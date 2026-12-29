@@ -47,7 +47,7 @@ def verify(e):
   assert all(site in decoded for site in sites)
  assert 0x600060+struct.unpack('<i',bytes.fromhex(rs['request_slot']['hex']))[0]==0x2975ca3
  return bytes.fromhex(rs['conversion']['hex'])
-e=json.loads((P/'evidence.json').read_text());code=verify(e)
+e=json.loads((P/'evidence.json').read_text(encoding="utf-8"));code=verify(e)
 print('Artifact, focused bytes, FDEs, relative relocations and ownership calls PASS')
 for label,mutate in [
  ('digest',lambda x:x.update(target_sha256='0'*64)),
@@ -92,10 +92,10 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as temp:
   el=ELFFile(f);sym=next(s for s in el.get_section_by_name('.symtab').iter_symbols() if s.name=='convert')
   sec=el.get_section(sym['st_shndx']);off=sym['st_value']-sec['sh_addr'];body=sec.data()[off:off+sym['st_size']]
  print('Rust convert extent',len(body),'sha256',sha(body),'target extent',len(code),'sha256',sha(code),'raw_equal',body==code)
- source=(P/'detail.rs').read_text()
+ source=(P/'detail.rs').read_text(encoding="utf-8")
  for label,old,new in [('tag','if tag > 1','if tag > 0'),('number','Ok(Owned::Question { tag, number, name, description })','Ok(Owned::Question { tag, number: 0, name, description })'),('string','let description = clone(description)?;','let description = clone(name.as_slice())?;'),('error','Ok(Owned::Other(bytes))','Ok(Owned::Other([0;112]))')]:
   assert old in source
-  src=temp/(label+'.rs');src.write_text(source.replace(old,new,1));mut=temp/label;build(src,mut)
+  src=temp/(label+'.rs');src.write_text(source.replace(old,new,1), encoding="utf-8");mut=temp/label;build(src,mut)
   assert run(mut)!=expected
   print('Rust semantic mutant rejected:',label)
 for label,address,new in [('result tag',0x2f173de,0xa3),('variant',0x2f17403,2),('name length',0x2f1740d,0x28),('destination',0x2f17568,0x20)]:
