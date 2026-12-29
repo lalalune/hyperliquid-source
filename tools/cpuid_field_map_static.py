@@ -692,7 +692,7 @@ def parse_text(asm):
     """Parse an objdump export into {address: (mnemonic, operands)}."""
     out = {}
     for line in asm.splitlines():
-        m = re.match(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$", line)
+        m = re.match('^\\s*([0-9a-f]+):\\s*((?:[0-9a-f]{2}\\s+)+)(.*)\\Z', line, flags=re.ASCII)
         if not m:
             continue
         addr = int(m.group(1), 16)
@@ -943,7 +943,7 @@ def read_op(st, op):
     op = op.strip()
     if op in REGINFO:
         return read_reg(st, op)
-    if op.startswith("0x") or op.startswith("-0x") or re.fullmatch(r"-?\d+", op):
+    if op.startswith("0x") or op.startswith("-0x") or re.fullmatch('-?\\d+', op, flags=re.ASCII):
         v = int(op, 0) & 0xFFFFFFFFFFFFFFFF
         return [frozenset({CONST}) if (v >> i) & 1 else EMPTY for i in range(64)], [EMPTY] * 64, v
     if "[" in op:
