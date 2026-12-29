@@ -222,11 +222,13 @@ def write_ip_variant(value, ctx, payload_writer):
     if not callable(payload_writer):
         raise ValueError("payload_writer is not callable")
     buf._check_state()
+    _prefix_start = buf.length
     _append_inline(buf, OPEN_BRACE)
     _append_inline(buf, QUOTE)
     buf.append_bytes(KEY)
     _append_inline(buf, QUOTE)
     _append_inline(buf, COLON)
+    _prefix = buf.bytes()[_prefix_start:]
     status = payload_writer(value, ctx)
     # 0x5a2ffd5 tests %rax (test %rax,%rax) and returns %rax verbatim on
     # nonzero status: only the low 64 bits of the status word exist.
@@ -235,5 +237,12 @@ def write_ip_variant(value, ctx, payload_writer):
         return status
     if ctx[0] is not buf:
         raise ValueError("payload writer replaced the context buffer")
+    # The writer appends the payload after the pinned
+    # prefix; it does not rewrite it. A writer that
+    # truncated or overwrote the prefix left a closing
+    # brace appended to bytes that are not {"Ip":...}.
+    if buf.length < _prefix_start + len(_prefix) or \
+            buf.bytes()[_prefix_start:_prefix_start + len(_prefix)] != _prefix:
+        raise ValueError("payload writer rewrote the pinned prefix")
     _append_inline(buf, 0x7D)  # '}'
     return 0
