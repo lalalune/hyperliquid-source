@@ -167,7 +167,7 @@ def generate(binary,output):
             raise ValueError('native comparison/source relocation disagreement')
         (output/'selected-relocations.txt').write_bytes(('\n'.join(chosen)+'\n').encode('utf-8'))
     (output/'frames.txt').write_bytes(('\n'.join(rows)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, allow_nan=False)+'\n').encode('utf-8'))
     return report
 
 
@@ -176,4 +176,4 @@ if __name__=='__main__':
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/tls-lock-id115')
     args=p.parse_args();r=generate(args.binary,args.output)
-    print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}))
+    print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}, allow_nan=False))
