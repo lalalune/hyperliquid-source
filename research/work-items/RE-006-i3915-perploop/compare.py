@@ -1009,13 +1009,13 @@ def controls(image,directory,wide,personality,ref,cleanup):
          [('extra',name) for name in ('tie0_0','tie0_1','tie1_0','tie1_1')]),
     ]
     examples={(suite,case[0]):case for suite,cases in suites() for case in cases()}
-    src=(HERE/'engine.rs').read_text()
+    src=(HERE/'engine.rs').read_text(encoding="utf-8")
     altered=directory/'changed.rs'
     results=[]
     sites=set()
     for name,old,new,cases in mutations:
         require(src.count(old)==1,'unique source alteration '+name)
-        altered.write_text(src.replace(old,new))
+        altered.write_text(src.replace(old,new), encoding="utf-8")
         changed=Rebuild(image,directory,wide,personality,altered)
         changed.cleanup=cleanup
         trial=Reset(run_kind(changed,wide)(image))
@@ -1163,7 +1163,7 @@ def emit(path,blob,save):
 
 def rebuilt_cleanup(image,personality):
     from drops import DropBuild
-    report=json.loads((HERE/'drops.json').read_text())
+    report=json.loads((HERE/'drops.json').read_text(encoding="utf-8"))
     require(report['target']==TARGET and report['source']==digest((HERE/'drop.rs').read_bytes()),
             'cleanup proof provenance')
     bodies={}
