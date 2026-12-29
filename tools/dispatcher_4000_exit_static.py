@@ -88,6 +88,18 @@ import tempfile
 from pathlib import Path
 
 
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts/node/115/hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -373,7 +385,7 @@ def parse_memory(operand):
     disp = 0
     for term in re.findall(r"[+-]?[^+-]+", inside):
         sign = -1 if term.startswith("-") else 1
-        term = term.lstrip("+-")
+        term = _strict_lstrip(term, "+-")
         if term in REG64:
             if base is None:
                 base = REG64[term]
