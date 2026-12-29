@@ -182,7 +182,7 @@ def main():
         objects, bodies = json.loads(path.read_bytes())["objects"], blob.read_bytes()
     result = replay(objects, bodies)
     if args.write:
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         blob.write_bytes(bodies)
     require(blob.read_bytes() == bodies and result == json.loads(path.read_bytes()), "packet drift")
     print(result["target_sha256"], "builds", len(args.builds))
