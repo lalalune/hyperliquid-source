@@ -1728,6 +1728,62 @@ class Machine:
 
 import argparse  # noqa: E402
 import bisect as _bisect  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 MIN = 1 << 63                      # capacity niche that marks the B-tree variant of the hybrid map
 SLOT_MEMCMP = 0x64DFB50            # imported compare, read through the GOT
@@ -2412,11 +2468,11 @@ def generate(out, search_cases=2500, entry_cases=4000, battery=220, debit_cases=
     files["equivalent-mutants.tsv"] = equivalent_lines
     files["digests.tsv"] = ["stream\tsha256"] + ["%s\t%s" % item for item in sorted(digests.items())]
     for name, lines in files.items():
-        (out / name).write_text("\n".join(lines) + "\n")
+        _atomic_write_text(out / name, "\n".join(lines) + "\n")
     measure = {"cases": total_cases, "negative_controls": len(controls), "negative_detected": sum(1 for c in controls if c[3]),
                "equivalent": len(equivalent_lines) - 1,
                "missed": ["%s %s %s" % c[:3] for c in missed]}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(measure, indent=1, sort_keys=True) + "\n")
     return measure
 
 
