@@ -108,6 +108,12 @@ def predicate_getter(outer, out):
     # Exact str only: a str subclass compares through its own
     # __eq__, so a callable override slot could alias the
     # default address and never be called.
+    # DEFAULT_SLOT is the default implementation address the
+    # binary compares against: rebound, the real default slot
+    # missed the default arm and was called as an override.
+    if type(globals().get("DEFAULT_SLOT")) is not str or \
+            globals().get("DEFAULT_SLOT") != "default-0x5d89610":
+        raise ValueError("default slot constant is not pinned")
     if type(slot) is str and slot == DEFAULT_SLOT:
         _check_out(out)
         out[0] = 0
