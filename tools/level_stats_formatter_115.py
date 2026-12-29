@@ -148,6 +148,15 @@ def format_levels(count, groups, out="", out_len=None):
     alone. A missing group raises IndexError, mirroring the native
     code's unchecked array access without inventing data.
     """
+    # HEADER and MAX_STRING_SIZE are the formatter's pinned
+    # rodata/guard constants: a rebound HEADER printed a title
+    # the binary never writes, and a rebound guard let appends
+    # past the native maximum (or refused valid ones).
+    if globals().get("HEADER") != \
+            "Level Files Size(MB)\n--------------------\n" or \
+            type(globals().get("MAX_STRING_SIZE")) is not int or \
+            globals().get("MAX_STRING_SIZE") != 0x3FFFFFFFFFFFFFFF:
+        raise ValueError("formatter constants are not the pinned values")
     if type(out) is not str:
         raise ValueError("out must be an exact str")
     if out_len is None:
