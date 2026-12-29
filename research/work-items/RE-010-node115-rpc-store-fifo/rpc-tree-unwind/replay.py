@@ -10,7 +10,7 @@ from pathlib import Path
 tree = Path(__file__).parent.parent / "rpc-tree-release"
 with redirect_stdout(io.StringIO()) as output:
     d = runpy.run_path(str(tree / "replay.py"))
-assert output.getvalue() == (tree / "offline.log").read_text()
+assert output.getvalue() == (tree / "offline.log").read_text(encoding="utf-8")
 lib, old, get = d["lib"], d["old"], d["get"]
 print("RE-011 #3922 node115", lib["pin"])
 lib["relative"](0x64efa28, 0x5cad7b0)
