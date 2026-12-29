@@ -48,6 +48,7 @@ def teardown(holder):
         # a str-subclass key aliases the field it equals.
         raise ValueError("holder is not an exact A/B/C map")
     frees = []
+    seen_elements = []
     for name in VECTORS:
         vector = holder[name]
         if type(vector) is not tuple or len(vector) != 3:
@@ -65,6 +66,15 @@ def teardown(holder):
             if elements:
                 raise ValueError(f"vector {name}: null begin with elements")
             continue
+        # A, B and C are three distinct vectors with three
+        # distinct buffers: the same elements list spelled in
+        # two of them is one buffer, and walking it under both
+        # names sized-deleted every heap string (and the
+        # buffer) twice.
+        if any(elements is seen for seen in seen_elements):
+            raise ValueError(
+                "vector %s shares its elements with another vector" % name)
+        seen_elements.append(elements)
         for index, element in enumerate(elements):
             if type(element) is not tuple or len(element) != 2:
                 raise ValueError(
