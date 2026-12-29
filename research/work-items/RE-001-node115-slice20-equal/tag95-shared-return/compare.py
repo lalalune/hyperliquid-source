@@ -75,6 +75,6 @@ record = dict(component='l1-shared',dependency='rust-core',target='node115',targ
     raw_equal=False,raw_differences=diff(raw),relocations=relocs,masks=[],
     target_body_sha256=sha(target),placed_sha256=sha(linked),placed_equal=True)
 print(json.dumps(record))
-(out/'candidate.json').write_text(json.dumps(record,indent=2)+'\n')
-(out/'compiler.hex').write_text(raw.hex()+'\n')
-(out/'placed.hex').write_text(linked.hex()+'\n')
+(out/'candidate.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+(out/'compiler.hex').write_text(raw.hex()+'\n', encoding="utf-8")
+(out/'placed.hex').write_text(linked.hex()+'\n', encoding="utf-8")
