@@ -28,8 +28,8 @@ def span(e,a,n):
 
 def save(name,obj):
     data=obj if isinstance(obj,str) else json.dumps(obj,indent=2)+'\n'
-    if WRITE: (P/name).write_text(data)
-    else: assert (P/name).read_text()==data, f'{name}: replay differs'
+    if WRITE: (P/name).write_text(data, encoding="utf-8")
+    else: assert (P/name).read_text(encoding="utf-8")==data, f'{name}: replay differs'
 
 ANCHORS={0x542cc53:'4c8b3e',0x542cc60:'48630481',0x542cd56:'498b5728',
  0x542ce5e:'4d8b7d20',0x542ce82:'498b7518',0x542ce91:'4939c7',
@@ -166,7 +166,7 @@ def rust_checks():
         out=W/f'checks-{profile}'
         run(flags+[P/'checks.rs','-o',out]); report=run([out]).stdout.strip(); print(profile+': '+report); summaries.append(report)
     # Compile each mutated production implementation against the very same fixture checks.
-    source=SOURCE.read_text().split('/// Wire projection of the twelve-way writer')[1]
+    source=SOURCE.read_text(encoding="utf-8").split('/// Wire projection of the twelve-way writer')[1]
     source='/// Wire projection of the twelve-way writer'+source
     mutations={
       'wrong_tag':('Self::V5 => e.write_u32(5)','Self::V5 => e.write_u32(6)'),
@@ -178,9 +178,9 @@ def rust_checks():
     for name,(old,new) in mutations.items():
         assert old in source,name
         altered=source.replace(old,new,1)
-        check=(P/'checks.rs').read_text().replace('use bincode_fork::forward::Envelope12;','use candidate::Envelope12;')
+        check=(P/'checks.rs').read_text(encoding="utf-8").replace('use bincode_fork::forward::Envelope12;','use candidate::Envelope12;')
         check+='\nmod candidate { use bincode_fork::{Encode, EncodeError, EncoderImpl, Writer};\n'+altered+'\n}\n'
-        path=W/f'mutation_{name}.rs'; path.write_text(check); out=W/f'mutation_{name}'
+        path=W/f'mutation_{name}.rs'; path.write_text(check, encoding="utf-8"); out=W/f'mutation_{name}'
         run(flags+[path,'-o',out]); p=run([out],ok=False); assert p.returncode!=0,name
     print('MUTATIONS: 5 compiled production changes rejected')
     return summaries
