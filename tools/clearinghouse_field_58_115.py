@@ -195,7 +195,7 @@ def render(result):
     if type(result) is not dict:
         raise ValueError("result must be an exact dict")
     _check_json(result, set())
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
