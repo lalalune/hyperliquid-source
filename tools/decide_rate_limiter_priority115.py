@@ -52,6 +52,19 @@ import sys
 from pathlib import Path
 
 
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -256,7 +269,7 @@ def verify_cases(path=CASES):
         assert header.startswith("group\tcase_id\t"), header
         for line in fh:
             group, case_id, inputs_json, expected_json = \
-                line.rstrip("\n").split("\t")
+                _strict_rstrip(line, "\n").split("\t")
             inputs = json.loads(inputs_json)
             expected = json.loads(expected_json)
             if case_id not in by_id:
