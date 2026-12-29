@@ -2080,7 +2080,7 @@ def check_ctor(rig, hay, cap, fail_alloc):
         got, executed = run_ctor(rig, hay, cap, fail_alloc, fill)
         seen |= executed
         if got != want:
-            return "ctor-mismatch len=%d fill=%d got=%s want=%s" % (len(hay), FILLS.index(fill), str(got)[:60], str(want)[:60]), seen
+            return "ctor-mismatch len=%d fill=%d got=%s want=%s" % (len(hay), (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(FILLS, fill), str(got)[:60], str(want)[:60]), seen
     return "", seen
 
 
