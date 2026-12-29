@@ -23,6 +23,8 @@ class RmpDataH256115(unittest.TestCase):
 
     def test_manifest(self):
         listed = set()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-rmp-data-h256/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/build.rs', 'harness/app/src/main.rs', 'harness/ctx/Cargo.toml', 'harness/ctx/src/lib.rs', 'offline.log', 'records.json', 'targets.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             listed.add(name)
