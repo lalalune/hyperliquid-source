@@ -162,8 +162,8 @@ def main():
     print("excluded [compiler, target, non-field delta]", report["excluded"])
     out = json.dumps(report, indent=2) + "\n"
     if sys.argv[1:] == ["--write"]:
-        (HERE / "comparison.json").write_text(out)
-    assert (HERE / "comparison.json").read_text() == out
+        (HERE / "comparison.json").write_text(out, encoding="utf-8")
+    assert (HERE / "comparison.json").read_text(encoding="utf-8") == out
 
 
 if __name__ == "__main__":
