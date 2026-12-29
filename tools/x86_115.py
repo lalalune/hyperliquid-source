@@ -586,7 +586,9 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
-        if two == 0x13:
+        if two == 0x13 and not rep and not repne:
+            # MOVLPS/MOVLPD m64, xmm store (plain/66); the F2/F3
+            # prefix forms are reserved and stay undecodable.
             reg, rm = modrm(True)
             if rm[0] == "x":
                 raise EvidenceError("movlps register operand at %#x" % va)
@@ -718,7 +720,9 @@ def decode(read, va):
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
-        if two == 0xBD:
+        if two == 0xBD and not repne:
+            # BSR (plain) / LZCNT (F3); the F2 prefix form is
+            # reserved, exactly as for BSF/TZCNT and POPCNT.
             reg, rm = modrm()
             return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
