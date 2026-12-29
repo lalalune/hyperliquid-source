@@ -205,8 +205,8 @@ def main():
     data = json.dumps(dict(sha256=common.SHA, frame=frame, **first), indent=2) + '\n'
     path = HERE / 'comparison.json'
     if '--write' in sys.argv:
-        path.write_text(data)
-    assert data == path.read_text()
+        path.write_text(data, encoding="utf-8")
+    assert data == path.read_text(encoding="utf-8")
     print('two builds agree', common.sha(data.encode()), '1291 vs 1279, no aligned comparison')
     for k in ['instructions', 'slots', 'call_site_rows', 'controls']:
         print(k, first[k])
