@@ -145,4 +145,12 @@ class JsonLineReader:
         raise RuntimeError('REA stdio handshake deadline exceeded')
 
     def join(self, timeout=10):
+        # Same deadline spelling as receive(): a bool timeout
+        # aliased a 1-second join, a str crashed raw with
+        # TypeError and infinity raised OverflowError from
+        # inside Thread.join. Refuse statically; a negative
+        # finite timeout keeps Thread.join's immediate return.
+        if type(timeout) not in (int, float) or \
+                not math.isfinite(timeout):
+            raise ValueError('timeout must be a finite exact number')
         self.thread.join(timeout)
