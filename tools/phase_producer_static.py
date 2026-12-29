@@ -87,6 +87,18 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
 TARGET_SHA256 = ('a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867'
@@ -996,13 +1008,13 @@ def classify_accesses(text, regs):
 
 
 def _counts(table):
-    return {reg: {off.lstrip('+'): len(vas)
+    return {reg: {_strict_lstrip(off, '+'): len(vas)
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
 
 def _hexsites(table):
-    return {reg: {off.lstrip('+'): [hex(va) for va in vas]
+    return {reg: {_strict_lstrip(off, '+'): [hex(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
@@ -1210,7 +1222,7 @@ def lvl4c_frame_census(data):
                 if r is None:
                     continue
                 key = f'{r}_{label}'
-                records.setdefault(key, {})[off.lstrip('+')] = \
+                records.setdefault(key, {})[_strict_lstrip(off, '+')] = \
                     [hex(va) for va in vas]
     for key, want in LVL4C_FRAME.items():
         if key.startswith('entry_slot'):
