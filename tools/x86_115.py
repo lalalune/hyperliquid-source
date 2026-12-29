@@ -579,6 +579,17 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x0D and not (opsize or rep or repne):
+            # PREFETCH (0F 0D /0) and PREFETCHWT1 (0F 0D /2) are
+            # cache hints only: the address is never dereferenced
+            # and a bad one faults nothing, like PREFETCHT0. /1 is
+            # PREFETCHW; the other reg fields are reserved.
+            if (window[pos] >> 3) & 7 in (0, 2):
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("prefetch register operand at %#x" % va)
+                return finish("prefetch" if reg & 7 == 0
+                              else "prefetchwt1")
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1802,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("prefetch", "prefetchwt1"):
+            pass
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
