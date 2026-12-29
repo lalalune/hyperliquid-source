@@ -90,4 +90,4 @@ if __name__ == '__main__':
             print('rejected stride mutation', hex(pc))
         else:
             raise ValueError(hex(pc))
-    Path('work/i3926-ring.txt').write_text('\n'.join(cases)+'\n')
+    Path('work/i3926-ring.txt').write_text('\n'.join(cases)+'\n', encoding="utf-8")
