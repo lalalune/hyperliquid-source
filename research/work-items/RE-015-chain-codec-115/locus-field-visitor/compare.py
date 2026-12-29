@@ -80,4 +80,4 @@ for va in [0x2a6d7a0, 0x3bd3ad0]:
                         compiler_hex=candidate.hex(), compiler_sha256=sha(candidate),
                         target_body_sha256=sha(target), raw_equal=equal, masks=[],
                         calls=[], external_data=[], body_relocations=[]))
-Path("work/locus-results.json").write_text(json.dumps(results, indent=2)+"\n")
+Path("work/locus-results.json").write_text(json.dumps(results, indent=2)+"\n", encoding="utf-8")
