@@ -92,5 +92,12 @@ def record_teardown(holder):
     if buffer is None:
         ops.append("return_null_buffer")
     else:
-        ops.append(("free_buffer", _qword("buffer", buffer)))
+        size = _qword("buffer", buffer)
+        if size < len(elements) * STRIDE:
+            # Each record occupies STRIDE bytes in this buffer:
+            # a span smaller than the record range cannot hold
+            # the records just disposed, yet it was recorded as
+            # the buffer free.
+            raise ValueError("buffer span smaller than record range")
+        ops.append(("free_buffer", size))
     return ops
