@@ -1769,14 +1769,14 @@ def _engine_calls(data, secs):
                          got == count, got))
         legs.append(("%s endbr64 x%d"
                      % (label, 16 if label == "main" else 0),
-                     dis.count("endbr64") ==
+                     (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "endbr64") ==
                      (16 if label == "main" else 0),
-                     dis.count("endbr64")))
+                     (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "endbr64")))
         legs.append(("%s canary refs %%fs:0x28 x%d"
                      % (label, 2 if label == "main" else 1),
-                     dis.count("%fs:0x28") ==
+                     (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "%fs:0x28") ==
                      (2 if label == "main" else 1),
-                     dis.count("%fs:0x28")))
+                     (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "%fs:0x28")))
     return legs
 
 
@@ -1816,8 +1816,8 @@ def _field_cmps(data, secs):
         ("write_thread_ at DBImpl+0xd40",
          "lea    0xd40(%rbx),%r14" in dis),
         ("s.code checked (cmpb $0x0,0x60(%rsp))",
-         dis.count("cmpb   $0x0,0x60(%rsp)") == 7,
-         dis.count("cmpb   $0x0,0x60(%rsp)")),
+         (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "cmpb   $0x0,0x60(%rsp)") == 7,
+         (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "cmpb   $0x0,0x60(%rsp)")),
         ("SetCapacity vtable slot 0x58",
          "call   *0x58(%rdx)" in dis),
         ("IncBackgroundThreadsIfNeeded slot 0x210",
@@ -1829,7 +1829,7 @@ def _field_cmps(data, secs):
         ("OptimizeForCompactionTableRead slot 0x1b0",
          "call   *0x1b0(%rax)" in dis),
         ("message file lea 0x4451b9 x4",
-         dis.count("# 4451b9") == 4, dis.count("# 4451b9")),
+         (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "# 4451b9") == 4, (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "# 4451b9")),
         ("empty-input msg lea 0x43b417",
          "# 43b417" in dis),
         ("log-empty-input fmt lea 0x95ec48",
