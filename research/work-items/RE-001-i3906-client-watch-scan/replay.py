@@ -25,7 +25,7 @@ def cleanup(sites, pc):
 
 def observe(image):
     # Also check the parent packet's clock, caller, age, start and delay observations.
-    require(prior["observe"](image) == (ORIGINAL / "target.tsv").read_text(), "dispatch")
+    require(prior["observe"](image) == (ORIGINAL / "target.tsv").read_text(encoding="utf-8"), "dispatch")
     frame = image.frame(MONITOR)
     body = image.body(MONITOR, frame["range"])
     ins = {i.address: i for i in prior["decode"](body, MONITOR)}
@@ -103,9 +103,9 @@ def main():
         # Compare the in-memory type tuples with their archived JSON representation.
         records = json.loads(json.dumps(records))
     else:
-        records = json.loads((HERE / "records.json").read_text())
+        records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     require(records["target_sha256"] == uc.SHA256, "node digest")
-    control = json.loads((ORIGINAL / "records.json").read_text())
+    control = json.loads((ORIGINAL / "records.json").read_text(encoding="utf-8"))
     prior["compare"](image, control)
     for mode in MODES:
         require(records[mode]["start"] == control["bound"]["start"], "start control")
@@ -113,9 +113,9 @@ def main():
     for name, content in [("target.tsv", instructions), ("records.json", json.dumps(records, sort_keys=True) + "\n"),
                           ("comparison.json", json.dumps(report, indent=2, sort_keys=True) + "\n")]:
         if args.write:
-            (HERE / name).write_text(content)
+            (HERE / name).write_text(content, encoding="utf-8")
         else:
-            require((HERE / name).read_text() == content, name)
+            require((HERE / name).read_text(encoding="utf-8") == content, name)
     print(uc.SHA256, prior["capstone"].__version__, len(instructions.splitlines()) - 1, "instructions")
     for mode in MODES:
         print(mode, report[mode])
