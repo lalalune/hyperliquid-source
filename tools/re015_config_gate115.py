@@ -14,6 +14,21 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _defaultdict_peek(mapping, key):
+    """defaultdict-peek: read a defaultdict without inserting a phantom.
+
+    mapping[key] on a defaultdict auto-vivifies: a read for an absent
+    key inserts an empty default entry, so later iteration, len() or
+    items() over the mapping reports a key that was never recorded.
+    Returns the stored value when present and a fresh default (from
+    default_factory) when absent, without mutating the mapping.
+    """
+    if key in mapping:
+        return mapping[key]
+    factory = getattr(mapping, "default_factory", None)
+    return factory() if factory is not None else None
+
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 if str(TOOLS) not in sys.path:
@@ -299,7 +314,7 @@ def selected_frames(im):
     require(len(idx) == len(index), 'duplicate unwind start')
     frames, decoded = [], {}
     for name, start, end, body_sha in FRAMES:
-        hits = by_start[start]
+        hits = _defaultdict_peek(by_start, start)
         require(len(hits) == 1 and hits[0]['end'] == end, 'selected FDE mismatch')
         fde = dict(hits[0])
         require(start in idx and idx[start]['fde'] == fde['fde'], 'FDE index mismatch')
