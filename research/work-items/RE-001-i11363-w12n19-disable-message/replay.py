@@ -158,7 +158,7 @@ def main():
     equal([ro['sh_addr']+x for x in hits(rb,TEXT)],[VA,0x929eea])
     duplicates=[{'extent':[hex(a),hex(a+46)],'file_offset':hex(ro['sh_offset']+a-ro['sh_addr']), 'dynamic_addends':[dict(r.entry) for r in rels if a<=r['r_addend']<a+46]} for a in [VA,0x929eea]]
     build=['cargo','+1.95.0','build','--offline','--locked','--release','--manifest-path','src/exchange/Cargo.toml','--target-dir',str(W/'target')]
-    (W/'build.log').write_text(run(build))
+    (W/'build.log').write_text(run(build), encoding="utf-8")
     archive=W/'target/release/libexchange.rlib'; objects=[]
     members=[name for name in run(['ar','t',str(archive)]).splitlines() if name.endswith('.o')]
     check_members(members)
@@ -188,7 +188,7 @@ def main():
     equal(len(selected),1)
     equal(bytes.fromhex(selected[0]['bytes']),payload)
     linked=W/'retain'
-    (W/'link.log').write_text(run(['rustc','+1.95.0','--edition=2021','-C','opt-level=3','-C','link-arg=-Wl,--emit-relocs',str(P/'retain.rs'),'--extern','exchange='+str(archive),'-L','dependency='+str(W/'target/release/deps'),'-o',str(linked)]))
+    (W/'link.log').write_text(run(['rustc','+1.95.0','--edition=2021','-C','opt-level=3','-C','link-arg=-Wl,--emit-relocs',str(P/'retain.rs'),'--extern','exchange='+str(archive),'-L','dependency='+str(W/'target/release/deps'),'-o',str(linked)]), encoding="utf-8")
     le=ELFFile(io.BytesIO(linked.read_bytes())); lr=le.get_section_by_name('.rodata')
     occurrences=[lr['sh_addr']+x for x in hits(lr.data(),TEXT)]
     equal(len(occurrences),1); lv=occurrences[0]
@@ -227,8 +227,8 @@ def main():
     reject(lambda:equal(comparable(bad),comparable(result)))
     result['metadata_controls_rejected']=2
     encoded=json.dumps(result,indent=2)+'\n'
-    (W/'measurements.json').write_text(encoded)
-    if '--capture' in sys.argv:(P/'measurements.json').write_text(encoded)
+    (W/'measurements.json').write_text(encoded, encoding="utf-8")
+    if '--capture' in sys.argv:(P/'measurements.json').write_text(encoded, encoding="utf-8")
     else:
         check_archive(result)
         print('PASS pinned 15- and 16-digit CGU records, 8 record and 2 archive controls')
