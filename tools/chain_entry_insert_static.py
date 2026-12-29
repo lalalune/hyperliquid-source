@@ -638,15 +638,15 @@ def analyze(data):
                        (0x163180c, 0x64e1c40)):
         require(_slot_target(wbody, wbase, site) == slot,
                 f'worker slot call target changed at {site:#x}')
-    require(wbody.count(PSUBQ) == 0
-            and wbody.count(bytes.fromhex('660f74')) == 0
-            and wbody.count(bytes.fromhex('f30fbc')) == 0,
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(wbody, PSUBQ) == 0
+            and (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(wbody, bytes.fromhex('660f74')) == 0
+            and (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(wbody, bytes.fromhex('f30fbc')) == 0,
             'worker gained inline probe or growth-accounting bytes')
     wlea = body_lea_targets(wbody, wbase)
     wlea_targets = {t for _s, t in wlea}
     require(CHAIN_NAME_VA not in wlea_targets,
             'worker gained a reference to the chain key bytes')
-    require(wbody.count(struct.pack('<I', CHAIN_NAME_VA)) == 0,
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(wbody, struct.pack('<I', CHAIN_NAME_VA)) == 0,
             'worker body gained a raw occurrence of the chain key address')
     require({0x165bae0, 0x165bbd0, 0x1666c80, 0x16697c0} <= wlea_targets,
             'worker callback lea census changed')
@@ -679,7 +679,7 @@ def analyze(data):
             capability['calls_get_or_insert'].append(hex(start))
         if direct[REMOVEOP_VA] or REMOVEOP_VA in slot_targets:
             capability['calls_remove_op'].append(hex(start))
-        if body.count(PSUBQ):
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(body, PSUBQ):
             capability['psubq_bodies'].append(hex(start))
     require(capability['calls_insert'] == [hex(GETORINSERT_VA)],
             'worker callee insert-capability census changed')
@@ -700,7 +700,7 @@ def analyze(data):
         cdirect = body_call_census(cbody, cbase, {INSERT_VA, GETORINSERT_VA, REMOVEOP_VA})
         require(all(not v for v in cdirect.values()),
                 f'{role} gained a direct helper call')
-        require(cbody.count(PSUBQ) == 0, f'{role} gained inline growth accounting')
+        require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(cbody, PSUBQ) == 0, f'{role} gained inline growth accounting')
 
     owner_of = _fde_owner(data)
     get_or_insert_sites = slot_census(data, 0x64e1ba8, owner_of)
@@ -734,7 +734,7 @@ def analyze(data):
     blea_targets = {t for _s, t in body_lea_targets(bbody, bbase)}
     require(CHAIN_NAME_VA not in blea_targets,
             'builder gained a reference to the chain key bytes')
-    require(bbody.count(struct.pack('<I', CHAIN_NAME_VA)) == 0,
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(bbody, struct.pack('<I', CHAIN_NAME_VA)) == 0,
             'builder body gained a raw occurrence of the chain key address')
     require(_rip_target(bbody, bbase, 0x1667d95, 7) == 0x6407568,
             'builder base-case template block 2 target changed')
@@ -748,7 +748,7 @@ def analyze(data):
     require(idirect[0x1668f00] == [0x1669649], 'insert unwind call census changed')
     islot = body_slot_census(ibody, ibase, {0x64e1de0})
     require(islot[0x64e1de0] == [0x166961f], 'insert reserve slot call census changed')
-    require(ibody.count(PSUBQ) == 1, 'insert psubq census changed')
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(ibody, PSUBQ) == 1, 'insert psubq census changed')
 
     gbody, gbase = bodies['get_or_insert']
     gdirect = body_call_census(gbody, gbase, {0x1665f10, INSERT_VA})
