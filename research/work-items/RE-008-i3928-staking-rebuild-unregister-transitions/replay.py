@@ -77,7 +77,7 @@ def main():
  for site,dst in [(0x3c3df4e,0x3ce5780),(0x3c3e2b9,0x4562050),(0x3c3e5d7,0x4562190),(0x3c3e77b,0x3c36ba0)]:
   i=allins[site];assert i.mnemonic=='call' and i.operands[0].imm==dst
  raw='\n'.join(f'{a:x}\t{allins[a].bytes.hex()}\t{allins[a].mnemonic} {allins[a].op_str}' for a in sorted(PINS))+'\n'
- (OUT/'original.tsv').write_text(raw)
+ (OUT/'original.tsv').write_text(raw, encoding="utf-8")
  version=run(['rustc','--version']).strip();assert '1.95.0' in version
  opts=['--edition=2021','-C','opt-level=3','-C','overflow-checks=yes','-C','codegen-units=2']
  inputs=[SRC/'lib.rs',SRC/'retirement_transition.rs',SRC/'representation_unregister.rs',HERE/'checks.rs',HERE/'probe.rs',hp]
@@ -85,7 +85,7 @@ def main():
   dest.mkdir(exist_ok=True)
   for p in inputs[:3]:shutil.copyfile(p,dest/('logical.rs' if p.name=='lib.rs' else p.name))
   for p in inputs[3:5]:shutil.copyfile(p,dest/p.name)
-  if source is not None:(dest/'representation_unregister.rs').write_text(source)
+  if source is not None:(dest/'representation_unregister.rs').write_text(source, encoding="utf-8")
  builds=[]
  for n in [1,2]:
   dest=OUT/f'build{n}';prepare(dest)
@@ -106,7 +106,7 @@ def main():
   run(['rustc','--test','checks.rs',*opts,'-o','checks'],dest)
   print(run([str(dest/'checks'),'--nocapture']))
  assert builds[0]==builds[1]
- source=(SRC/'representation_unregister.rs').read_text()
+ source=(SRC/'representation_unregister.rs').read_text(encoding="utf-8")
  mutations={
  'inclusive_demotion':('rows.len() < 32','rows.len() <= 32'),
  'suppress_miss_demotion':('if rows.len() < 32','if result.is_some() && rows.len() < 32'),
@@ -120,12 +120,12 @@ def main():
   assert source.count(old)==1,(name,source.count(old));dest=OUT/name;prepare(dest,source.replace(old,new))
   run(['rustc','--test','checks.rs',*opts,'-o','checks'],dest)
   p=subprocess.run([str(dest/'checks')],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-  (dest/'output.log').write_text(p.stdout);assert p.returncode==101,(name,p.returncode);outcomes[name]=p.returncode
+  (dest/'output.log').write_text(p.stdout, encoding="utf-8");assert p.returncode==101,(name,p.returncode);outcomes[name]=p.returncode
  result={'target_sha256':PIN,'tools':{'rustc':version,'capstone':capstone.__version__},'flags':opts,
  'inputs':{str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in inputs},'target':targets,'source':builds[0],
  'comparison':{'two_compiler_builds_identical':True,'native_identity':False,'reason':'source is unregister arm; enclosing native FDE also contains registration/update; no comparable complete-function scope or aligned denominator','masks':[],'helper_identity':'not established; owned payload/layout differs'},
  'static_anchor_controls':controls,'compiled_mutations':outcomes}
- (OUT/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+ (OUT/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
  print(json.dumps({'source_bytes':builds[0]['unregister']['length'],'static_controls':controls,'compiled_mutations':outcomes}))
  # Ordinary replay must agree with the recorded evidence when present.
  for name in ['results.json','original.tsv']:
