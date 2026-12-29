@@ -349,6 +349,8 @@ def decode(read, va):
             raise EvidenceError("66h jmp rel32 at %#x" % va)
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0x9B and not opsize and not rep and not repne and not rex:
+        return finish("wait", ("r", 0), ("r", 0), w=8)
     if byte == 0xEB:
         if opsize and not wide:
             raise EvidenceError("66h jmp rel8 at %#x" % va)
@@ -1238,6 +1240,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "wait":
+            # x87 exception check only; not modeled by the emulator.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
