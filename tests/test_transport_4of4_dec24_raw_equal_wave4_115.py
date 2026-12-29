@@ -12,6 +12,8 @@ PACKET = ROOT / 'research/work-items/RE-006-node115-transport-4of4-dec24-raw-equ
 
 class RawEqual(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-transport-4of4-dec24-raw-equal-wave4/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/abci-decode/Cargo.lock', 'harness/abci-decode/Cargo.toml', 'harness/consensus-decode/Cargo.lock', 'harness/consensus-decode/Cargo.toml', 'offline.log', 'placed.bin', 'records.json', 'verify.py'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
