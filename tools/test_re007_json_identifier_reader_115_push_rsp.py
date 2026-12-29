@@ -16,6 +16,8 @@ class CodeImage(mod.PatchedImage):
         self.cache, self.icache = {}, {}
 
     def read(self, va, n):
+        if type(va) is not int or type(n) is not int or va < VA or n < 0 or va - VA + n > len(self.bytes):
+            raise ValueError(f"read outside image: va={va!r} n={n!r}")
         return self.bytes[va - VA:va - VA + n]
 
 
