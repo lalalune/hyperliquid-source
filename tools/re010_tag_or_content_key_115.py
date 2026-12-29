@@ -42,6 +42,62 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records, uleb  # noqa: E402,F401
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -1438,7 +1494,7 @@ def generate(out_dir, data=None):
                                 hx(caller + KEY_CALL), str(len(f.insns)), str(len(f.role))]
                                + [hx(f.consts[k]) for k in sorted(anchor.consts)]
                                + [hx(f.tables['marker'][0]), hx(f.tables['ext'][0])]))
-    (out_dir / 'functions.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out_dir / 'functions.tsv', '\n'.join(lines) + '\n')
     # call_sites.tsv
     lines = ['offset\trole\t' + '\t'.join('target_%d' % k for k in range(len(fns))) + '\tlanding_pad\taction']
     for va in sorted(anchor.role):
@@ -1447,7 +1503,7 @@ def generate(out_dir, data=None):
         ts = [hx(f.targets[anchor.role[va]]) for f in fns]
         lines.append('\t'.join([hx(o), anchor.role[va]] + ts +
                                [hx(site[0] - anchor.start) if site and site[0] else '-', str(site[1]) if site else '-']))
-    (out_dir / 'call_sites.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out_dir / 'call_sites.tsv', '\n'.join(lines) + '\n')
     # dispatch.tsv: every jump-table entry, its arm and the class the reconstruction gives it
     lines = ['table\tindex\tmarker\tarm_offset\tarm_covered']
     ins_a = cover[anchor.start][0]
@@ -1457,12 +1513,12 @@ def generate(out_dir, data=None):
             raise Fault(f'{t} table entry {k} leaves the function')
         lines.append('\t'.join([t, str(k), '%02x' % mk, hx(o),
                                 'yes' if anchor.start + o in ins_a else 'no']))
-    (out_dir / 'dispatch.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out_dir / 'dispatch.tsv', '\n'.join(lines) + '\n')
     # lsda.tsv
     lines = ['start\tend\tlanding_pad\taction']
     for s, e, lp, a in anchor.sites:
         lines.append('\t'.join([hx(s - anchor.start), hx(e - anchor.start), hx(lp - anchor.start) if lp else '-', str(a)]))
-    (out_dir / 'lsda.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out_dir / 'lsda.tsv', '\n'.join(lines) + '\n')
     # coverage.tsv (anchor copy; the other copies' totals are in summary.json)
     insns, edges = cover[anchor.start]
     lines = ['offset\tbytes\top\tcovered\tjcc_taken\tjcc_not_taken']
@@ -1471,14 +1527,14 @@ def generate(out_dir, data=None):
         lines.append('\t'.join([hx(i.va - anchor.start), i.raw.hex(), i.op, 'yes' if i.va in insns else 'no',
                                 ('yes' if (i.va, True) in edges else 'no') if j else '-',
                                 ('yes' if (i.va, False) in edges else 'no') if j else '-']))
-    (out_dir / 'coverage.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out_dir / 'coverage.tsv', '\n'.join(lines) + '\n')
     # cases.tsv: base cases with the agreed outcome (anchor constants)
     m = Machine(img, anchor)
     lines = ['id\tinput\tpeek\tname\tflag\tdepth\tvisit\talloc\tthrows\toutcome\tresult\tcalls\tdes_after']
     for n, c in enumerate(base):
         r = m.run(c)
         lines.append('\t'.join([str(n)] + case_row(c) + [r[0], r[1], calls_text(r[2]), r[3]]))
-    (out_dir / 'cases.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out_dir / 'cases.tsv', '\n'.join(lines) + '\n')
     # outcomes by class, all cases
     counts = {}
     for c in cases:
@@ -1498,9 +1554,9 @@ def generate(out_dir, data=None):
         n = run_mutant(img, anchor, mt, mbase)
         killed += bool(n)
         lines.append('\t'.join(['image', '%s %s' % (hx(mt[0]) if isinstance(mt[0], int) else mt[0], mt[3]), str(n)]))
-    (out_dir / 'mutants.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out_dir / 'mutants.tsv', '\n'.join(lines) + '\n')
     summary['mutants'] = {'model': len(MODEL_VARIANTS), 'image': len(IMAGE_MUTANTS), 'killed': killed}
-    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out_dir / 'summary.json', json.dumps(summary, indent=1, sort_keys=True) + '\n')
     return summary
 
 
