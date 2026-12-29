@@ -165,13 +165,13 @@ def main():
         require(linked(a, code, relocs, native) == linked(b, code, relocs, native), "link drift")
     else:
         require(not options.write, "--write needs both builds")
-        code, relocs = blob.read_bytes(), json.loads(record.read_text())["relocations"]
+        code, relocs = blob.read_bytes(), json.loads(record.read_text(encoding="utf-8"))["relocations"]
     result = report(node, code, relocs)
     rows = json.dumps(result, indent=2) + "\n"
     if options.write:
         blob.write_bytes(code)
-        record.write_text(rows)
-    require(record.read_text() == rows and blob.read_bytes() == code, "record drift")
+        record.write_text(rows, encoding="utf-8")
+    require(record.read_text(encoding="utf-8") == rows and blob.read_bytes() == code, "record drift")
     print("raw", result["raw_equal"], "/", SIZE, "outside", result["outside_equal"],
           "/", result["outside_total"], dict(Counter(r[1] for r in relocs)))
     print("differing offsets", *map(hex, result["differing_offsets"]))
