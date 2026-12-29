@@ -93,5 +93,28 @@ class LogicUndefAf(unittest.TestCase):
                 self.assertIsNone(m.af, (cls.__name__, name))
 
 
+class IncDecNegShiftAf(unittest.TestCase):
+    def test_inc_dec_neg_define_af(self):
+        for cls in CLASSES:
+            for val, exp in ((0x0F, True), (0x10, False)):
+                m = make(cls); m.setreg(0, val); m.af = not exp; m.cf = True
+                m.i_inc([RAX]); self.assertIs(m.af, exp, (cls.__name__, val)); self.assertIs(m.cf, True)
+            for val, exp in ((0x10, True), (0x11, False)):
+                m = make(cls); m.setreg(0, val); m.af = not exp; m.cf = False
+                m.i_dec([RAX]); self.assertIs(m.af, exp, (cls.__name__, val)); self.assertIs(m.cf, False)
+            for val, exp in ((0x01, True), (0x10, False), (0, False)):
+                m = make(cls); m.setreg(0, val); m.af = not exp
+                m.i_neg([RAX]); self.assertIs(m.af, exp, (cls.__name__, val))
+
+    def test_shift_poison_af_nonzero_count_only(self):
+        for cls in CLASSES:
+            for name in ("i_shl", "i_shr", "i_sar"):
+                m = make(cls); m.setreg(0, 0x10); m.af = True
+                getattr(m, name)([RAX, ("i", 1)]); self.assertIsNone(m.af, (cls.__name__, name))
+                m = make(cls); m.setreg(0, 0x10); m.af = True
+                getattr(m, name)([RAX, ("i", 64)]); self.assertIs(m.af, True, (cls.__name__, name))
+            m = make(cls); m.setreg(0, 0x10); m.setreg(1, 0x20); m.af = True
+            m.i_shld([RAX, ("r", 1, 8), ("i", 1)]); self.assertIsNone(m.af, cls.__name__)
+
 if __name__ == "__main__":
     unittest.main()

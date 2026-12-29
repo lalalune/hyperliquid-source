@@ -48,6 +48,60 @@ class DateMachine(engine.Machine):
         else:
             self.af = (a & 0xF) + (b & 0xF) + c > 0xF
 
+    def i_inc(self, ops):
+        # INC defines AF as the bit-3 carry of a+1 (CF preserved).
+        try:
+            a = self.rd(ops[0])
+        except Exception:
+            self.af = None
+            raise
+        super(DateMachine, self).i_inc(ops)
+        self.af = (a & 0xF) == 0xF
+
+    def i_dec(self, ops):
+        # DEC defines AF as the bit-3 borrow of a-1 (CF preserved).
+        try:
+            a = self.rd(ops[0])
+        except Exception:
+            self.af = None
+            raise
+        super(DateMachine, self).i_dec(ops)
+        self.af = (a & 0xF) == 0
+
+    def i_neg(self, ops):
+        # NEG is 0-a: AF is the bit-3 borrow, set iff low nibble != 0.
+        try:
+            a = self.rd(ops[0])
+        except Exception:
+            self.af = None
+            raise
+        super(DateMachine, self).i_neg(ops)
+        self.af = (a & 0xF) != 0
+
+    def _af_shift(self, ops, count_idx):
+        # Shifts/double-shifts leave AF undefined for a nonzero masked
+        # count; a masked count of 0 preserves all flags, AF included.
+        try:
+            bits = self.size(ops[0]) * 8
+            count = self.rd(ops[count_idx]) & (63 if bits == 64 else 31)
+        except Exception:
+            self.af = None
+            raise
+        if count:
+            self.af = None
+
+    def shift(self, ops, kind):
+        self._af_shift(ops, 1)
+        super(DateMachine, self).shift(ops, kind)
+
+    def i_shld(self, ops):
+        self._af_shift(ops, 2)
+        super(DateMachine, self).i_shld(ops)
+
+    def i_shrd(self, ops):
+        self._af_shift(ops, 2)
+        super(DateMachine, self).i_shrd(ops)
+
     # Only own compiled scalar instructions enter this scoped extension.
     def i_movsxd(self,ops):
         if ops[0][0]!='r' or self.size(ops[0])!=8 or ops[1][0]!='r' or self.size(ops[1])!=4:raise engine.Unmodelled('Only observed own-code movsxd32to64')
