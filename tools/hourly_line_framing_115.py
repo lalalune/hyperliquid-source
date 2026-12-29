@@ -32,6 +32,25 @@ import sys
 from collections import Counter
 from pathlib import Path
 from types import MappingProxyType
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
@@ -111,7 +130,7 @@ def direct_call_sites(code, base, target):
     out = []
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
-        if i + 5 <= len(code) and base + i + 5 + struct.unpack_from('<i', code, i + 1)[0] == target:
+        if i + 5 <= len(code) and base + i + 5 + _unpack_from_strict('<i', code, i + 1)[0] == target:
             out.append(base + i)
     return out
 
@@ -132,7 +151,7 @@ def callees(code, base, lo, hi):
     for m in re.finditer(rb'\xe8', body):
         k = m.start()
         if k + 5 <= len(body):
-            out.add(lo + k + 5 + struct.unpack_from('<i', body, k + 1)[0])
+            out.add(lo + k + 5 + _unpack_from_strict('<i', body, k + 1)[0])
     return out
 
 
