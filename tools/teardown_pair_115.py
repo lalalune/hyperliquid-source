@@ -29,7 +29,10 @@ def _qword(name, value):
     theirs.
     """
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        # Static refusal: formatting the rejected value with %r
+        # invoked its __repr__, so a raising repr replaced this
+        # ValueError with its own exception on the refusal path.
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
