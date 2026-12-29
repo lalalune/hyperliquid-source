@@ -57,7 +57,7 @@ def analyze(code):
     return [[hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str] for i in ins]
 
 def main():
-    rec = json.loads((HERE / 'records.json').read_text())
+    rec = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     raw = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     require(hashlib.sha256(raw).hexdigest() == DIGEST == rec['target_sha256'], 'target identity')
     elf = ELFFile(io.BytesIO(raw))
