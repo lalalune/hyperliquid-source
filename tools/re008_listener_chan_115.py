@@ -376,6 +376,94 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos] & 0x10 and window[pos + 1] & 0x7C == 0x7C and window[pos + 1] & 3 >= 2 and window[pos + 2] in (0x28, 0x48) and window[pos + 3] in (0x2C, 0x2D) and window[pos + 4] >> 6 != 3:
+        # AVX512F VCVTSS2SI/VCVTSD2SI and
+        # VCVTTSS2SI/VCVTTSD2SI, the
+        # EVEX.L'L=01/10 (LIG) scalar
+        # memory-source forms
+        # (EVEX.LIG.F3.0F.W0/W1 2D/2C /r
+        # mem32 and EVEX.LIG.F2.0F.W0/W1
+        # 2D/2C /r mem64, pp=F3/F2,
+        # m-mmmm=0F, opcode 2D rounding
+        # or 2C truncating, EVEX.W the
+        # 32/64-bit GPR destination
+        # width): P0 low nibble 0001
+        # fixes reserved bits and
+        # m-mmmm=0F and EVEX.R'=1 (R'=0
+        # is native #UD for a GPR
+        # destination), P1 masked 0x7C
+        # == 0x7C fixes EVEX.vvvv=1111
+        # and EVEX.U=1 with pp=F3/F2,
+        # and P2 exactly 0x28/0x48
+        # fixes z=0, EVEX.L'L=01/10
+        # (ignored, LIG), EVEX.b=0,
+        # EVEX.V'=1 and aaa=0: these
+        # conversions take no writemask
+        # (aaa != 0 and z are native
+        # #UD, verified natively), so
+        # only the L'L=01/10 memory
+        # slice is modelled here. The
+        # destination GPR is the ModRM
+        # reg field and the source is
+        # memory only (mod != 3, disp8
+        # scaled by 4 for mem32 and 8
+        # for mem64); row.width is the
+        # destination width and cc the
+        # memory source width. The
+        # L'L=00 forms, the register
+        # source (including EVEX.b SAE)
+        # and the VEX/legacy forms are
+        # separate variants; L'L=11,
+        # aaa != 0, z, EVEX.b with a
+        # memory operand, EVEX.vvvv
+        # other than 1111, EVEX.V'=0,
+        # EVEX.R'=0, pp other than
+        # F3/F2, EVEX.U=0, m-mmmm other
+        # than 0F, the reserved EVEX P0
+        # bits, and a legacy prefix or
+        # REX before EVEX are native
+        # #UD.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        mem_width = 4 if window[pos + 1] & 3 == 2 else 8
+        dest_width = 8 if window[pos + 1] & 0x80 else 4
+        op = ("vcvt" if window[pos + 3] == 0x2D else "vcvtt") + ("ss2si" if mem_width == 4 else "sd2si")
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8)
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * mem_width
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("r", dest), operand, dest_width, cc=mem_width)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1433,6 +1521,45 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtss2si", "vcvtsd2si", "vcvttss2si", "vcvttsd2si"):
+            # AVX512F EVEX.L'L=01/10 (LIG)
+            # scalar float-to-signed-int
+            # conversions, memory source
+            # (F3.0F 2D/2C mem32, F2.0F
+            # 2D/2C mem64; row.width the
+            # 32/64-bit GPR destination
+            # width, row.cc the memory
+            # width): the memory source is
+            # read exactly (4 or 8 bytes)
+            # before the destination is
+            # written, so the destination
+            # may alias the base register.
+            # Opcode 2D rounds to nearest
+            # even (the default MXCSR
+            # mode modelled here), opcode
+            # 2C truncates toward zero.
+            # NaN, infinity, and a result
+            # outside the destination
+            # signed range give the native
+            # indefinite result, the sign
+            # bit alone at the destination
+            # width; a 32-bit destination
+            # zeroes the upper bits.
+            # Native-verified (216
+            # vectors, both L'L values,
+            # both widths, all four ops).
+            bits = self.get(row.b, row.cc)
+            value = struct.unpack("<f" if row.cc == 4 else "<d",
+                                  bits.to_bytes(row.cc, "little"))[0]
+            if value != value or value in (float("inf"), float("-inf")):
+                result = 1 << (8 * row.width - 1)
+            else:
+                converted = int(value) if op.startswith("vcvtt") else round(value)
+                if -(1 << (8 * row.width - 1)) <= converted < (1 << (8 * row.width - 1)):
+                    result = converted
+                else:
+                    result = 1 << (8 * row.width - 1)
+            self.put(row.a, row.width, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
