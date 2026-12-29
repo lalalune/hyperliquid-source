@@ -162,6 +162,11 @@ def release_object(obj):
         raise TypeError("buffer token must be an exact string or None")
     if len(elements) > capacity_slots:
         raise ValueError("vector length exceeds capacity_slots")
+    if capacity_slots > ((1 << 64) - 1) // ELEMENT_SIZE:
+        # capacity_slots is a slot cardinality and the delete
+        # span is capacity*8: above 2**61-1 that product
+        # wraps to a small span under a huge capacity.
+        raise ValueError("capacity wraps the buffer delete span")
     if buffer is None and (elements or capacity_slots):
         raise ValueError("a null begin pointer cannot carry elements"
                          " or capacity (the binary would not iterate"
