@@ -71,15 +71,15 @@ def check(ok, label):
 def build(paths):
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
-        lib = [(HERE / "probe.rs").read_text()]
+        lib = [(HERE / "probe.rs").read_text(encoding="utf-8")]
         for i, path in enumerate(sorted(paths)):
             check(path.startswith("base/src/") and ".." not in Path(path).parts, "source path")
             src = root / path
             src.parent.mkdir(exist_ok=True, parents=True)
             src.write_text(f"#[unsafe(no_mangle)] pub fn location_{i}() -> &'static core::panic::Location<'static> "
-                           "{ core::panic::Location::caller() }\n")
+                           "{ core::panic::Location::caller() }\n", encoding="utf-8")
             lib.append(f'#[path = "{path}"] pub mod site{i};')
-        (root / "probe.rs").write_text("\n".join(lib))
+        (root / "probe.rs").write_text("\n".join(lib), encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--edition=2024", "--crate-type=lib",
                         "--target=x86_64-unknown-linux-gnu", "-O", "--emit=obj",
                         "-Ccodegen-units=1", "probe.rs"], cwd=root, check=True)
@@ -225,7 +225,7 @@ def measure(rebuild_twice):
 
 def shard(records):
     windows = []
-    prior = (HERE / "existing.tsv").read_text().splitlines()[1:]
+    prior = (HERE / "existing.tsv").read_text(encoding="utf-8").splitlines()[1:]
     covered = {int(line.split("\t")[0], 16) for line in prior}
     check(len(covered) == 93, "overlap snapshot")
     for r in records:
