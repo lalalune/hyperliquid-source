@@ -1545,7 +1545,7 @@ def rip_target(image, va):
 def protected(image, fn):
     """The 20-byte addresses an `is one of` predicate accepts: per block, pcmpeqb xmm1 against a 16-byte pool entry
     for the 4-byte tail (a match needs that entry's other 12 bytes to be zero) and pcmpeqb xmm0 against the head."""
-    end = next(f["end"] for f in fde_extents.eh_frame_records(image.data, image.secs)[1] if f["start"] == fn)
+    end = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((f["end"] for f in fde_extents.eh_frame_records(image.data, image.secs)[1] if f["start"] == fn)), object())
     tails, heads, out = None, None, []
     for va, f in sweep(image, fn, end):
         if f["op"] == 0x0f74 and f["rm"][0] == "m" and f["rm"][1] == "rip":
@@ -2607,7 +2607,7 @@ def callee_rows(image, lay):
     for va, f in sweep(image, OWNER, EXT_END):
         if f["op"] == 0xe8:
             t = f["target"]
-            role = next((n for n, a in CALLEES.items() if a == t), None)
+            role = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((n for n, a in CALLEES.items() if a == t)), object())
             rows.append((va, "call", t, role or "?", ("real" if role in HELPERS else "stub") if role else "?"))
         elif f["op"] == 0xff and f["reg"] & 7 == 2 and f["rm"][0] == "m" and f["rm"][1] == "rip":
             slot = (va + f["len"] + f["rm"][4]) & M64
