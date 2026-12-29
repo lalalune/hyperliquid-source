@@ -19,6 +19,25 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-runtime-entry-115'
@@ -308,7 +327,7 @@ def extract(image):
     for name, insns in decoded.items():
         for ins in insns:
             if ins.mnemonic in ('call','jmp'):
-                row={'owner':name,**instruction(ins)}; op=ins.operands[0]
+                row=_strict_merge_pinned({'owner': name}, instruction(ins)); op=ins.operands[0]
                 if op.type == X86_OP_IMM:
                     row['direct_target']=hex(op.imm)
                     f=image.owner(op.imm)
@@ -334,7 +353,7 @@ def extract(image):
             ('sigpipe_explicit',0x64ffffc,1),('argc',0x6500000,8),('argv',0x6500008,8),
             ('exit_owner',0x6500078,8),('cleanup_once',0x64fed90,4)]:
         no_writers(image, va, size)
-        globals_[name]={'va':hex(va),'size':size,**mapped_data(image,va,size)}
+        globals_[name]=_strict_merge_pinned({'va': hex(va), 'size': size}, mapped_data(image,va,size))
     naming=[image.binding(s) for s,r in image.relocations.items()
             if r['kind']==8 and r['addend'] in {RANGES[n][0] for n in PRIMARY}]
     return {'target_sha256':SHA256,'primary_bytes':sum(b['bytes'] for b in bodies if b['role']=='primary'),
