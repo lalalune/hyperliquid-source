@@ -158,14 +158,14 @@ def main():
         exe=td/'tests';run('rustc','--edition','2021','-C','opt-level=2','--test',str(HERE/'candidate.rs'),'-o',str(exe));print(run(str(exe),'--test-threads=1'))
         # Test two plausible wrong ownership operations without touching the target.
         for name,replacement in [('retain_index','std::hint::black_box(&mut level.index);'),('release_queue','level.queue = VecDeque::new();')]:
-            text=(HERE/'candidate.rs').read_text()
+            text=(HERE/'candidate.rs').read_text(encoding="utf-8")
             text=text.replace('level.index = Index::Ring(VecDeque::new());',replacement) if name=='retain_index' else text.replace('level.queue.clear();',replacement)
-            mutant=td/(name+'.rs');mutant.write_text(text)
+            mutant=td/(name+'.rs');mutant.write_text(text, encoding="utf-8")
             run('rustc','--edition','2021','-C','opt-level=2','--test',str(mutant),'-o',str(exe))
             r=subprocess.run([str(exe),'--test-threads=1','index_released_queue_retained'],capture_output=True,text=True)
             need(r.returncode!=0 and 'FAILED' in r.stdout,'ownership mutant '+name);print('compiled '+name+' mutant rejected')
         record={'target_sha256':PIN,'owner_fde':f,'owner_sha256':sha(im.get(f['start'],2473)),'selected_range':[hex(BASE),hex(f['end'])],'target_instructions':[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in target],'incoming':incoming,'context_instructions':[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in context],'caller_fde':caller,'caller_window':[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in cr],'successor_window':[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in edge],'lsda':ls,'allocator_slot':slot,'target_next_fde':[x for x in fs if x['start']==0x51da3a0][0],'target_next_sha256':sha(im.get(0x51da3a0,938)),'source_next':source_next,'source_sha256':sha(sb),'source_instructions':[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in rows(sb)],'source_relocations':rels,'source_lsda_hex':sls.hex(),'controls':{'byte_rejected':rejected,'equivalent_decode':accepted,'relocation_rejected':4,'lsda_endpoints':endpoint_controls},'tools':{'rustc':run('rustc','--version').strip(),'capstone':capstone.__version__},'support':{p:sha((ROOT/p).read_bytes()) for p in ['tools/fde_extents.py','tools/elf_index.py','tools/grow_family_panic_static.py','tools/foundation_millis.py']}}
-        if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n')
-        else:need(record==json.loads((HERE/'records.json').read_text()),'replay records')
+        if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+        else:need(record==json.loads((HERE/'records.json').read_text(encoding="utf-8")),'replay records')
     print('PASS: bounded structural proof; no full FDE, byte identity or gate claim')
 if __name__=='__main__':main()
