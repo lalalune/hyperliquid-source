@@ -616,6 +616,13 @@ def unique_pairs(pairs):
     kept = []
     for pair in pairs:
         _check_pair(pair)
+        # std::unique only collapses adjacent copies, so this
+        # is only a dedup over sorted input: an unsorted list
+        # kept a non-adjacent duplicate pair, and the dispose
+        # phase would run that disposer twice. Refuse a pair
+        # below its predecessor instead of half-deduping.
+        if kept and pair_less(pair, kept[-1]):
+            raise ValueError("unique_pairs requires sorted pairs")
         if not kept or kept[-1] != pair:
             kept.append(pair)
     return kept
