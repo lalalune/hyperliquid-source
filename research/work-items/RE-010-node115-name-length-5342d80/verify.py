@@ -125,9 +125,9 @@ def negative():
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as temp:
         src = Path(temp) / "main.rs"
-        text = (HERE / "main.rs").read_text()
+        text = (HERE / "main.rs").read_text(encoding="utf-8")
         require(text.count(NEGATIVE[0]) == 1, "negative anchor")
-        src.write_text(text.replace(*NEGATIVE))
+        src.write_text(text.replace(*NEGATIVE), encoding="utf-8")
         name, body, rel = build(source=src)
     c = COPIES[0]
     native = target(c["start"], image)
@@ -149,13 +149,13 @@ def main(argv=None):
     record, placed = run()
     text = json.dumps(record, indent=1) + "\n"
     if args.write:
-        (HERE / "records.json").write_text(text)
+        (HERE / "records.json").write_text(text, encoding="utf-8")
         for start, code in placed.items():
-            (HERE / ("%x.hex" % start)).write_text(code.hex() + "\n")
+            (HERE / ("%x.hex" % start)).write_text(code.hex() + "\n", encoding="utf-8")
     else:
-        require((HERE / "records.json").read_text() == text, "records.json is stale")
+        require((HERE / "records.json").read_text(encoding="utf-8") == text, "records.json is stale")
         for start, code in placed.items():
-            require(bytes.fromhex((HERE / ("%x.hex" % start)).read_text()) == code, "hex is stale")
+            require(bytes.fromhex((HERE / ("%x.hex" % start)).read_text(encoding="utf-8")) == code, "hex is stale")
     print(json.dumps(dict(placed_equal=[c["start"] for c in record["copies"]],
                           raw_equal_unplaced=[c["raw_equal_unplaced"] for c in record["copies"]])))
 
