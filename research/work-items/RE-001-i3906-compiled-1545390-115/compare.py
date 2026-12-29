@@ -131,7 +131,7 @@ with Path('artifacts/node/115/hl-node').open('rb') as f:
     check(len(fields) == 9 and linked_constant == bytes(8) + b'\xff'*8)
 
 prior = json.loads(Path('research/work-items/RE-001-node115-foundation-critical-counts/records.json')
-                   .read_text())['negative'][hex(VA)]
+                   .read_text(encoding="utf-8"))['negative'][hex(VA)]
 results = {name: extract(work / (name + '.o'))
            for name in ('base1', 'borrow', 'lazy', 'vector', 'new1')}
 base, new = results['base1'], results['new1']
