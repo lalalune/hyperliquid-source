@@ -274,6 +274,43 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and not vex_l and vex_pp == 1 and opcode in (0x2C, 0x2D, 0x2E, 0x2F, 0x8C, 0x8E):
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("maskmov register operand at %#x" % va)
+            size = 8 if opcode in (0x2D, 0x2F) or (opcode in (0x8C, 0x8E) and vex_w) else 4
+            store = opcode in (0x2E, 0x2F, 0x8E)
+            return finish("vmaskmovstore" if store else "vmaskmovload",
+                          rm if store else ("x", reg),
+                          ("x", reg) if store else rm, 16, cc=vex_v, target=size)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1828,21 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vmaskmovload", "vmaskmovstore"):
+            size, mask = row.target, self.xmm[row.cc]
+            if op == "vmaskmovload":
+                result = 0
+                for index in range(16 // size):
+                    if mask >> (8 * size * index + 8 * size - 1) & 1:
+                        result |= self.memory.read(
+                            self.address(row.b) + size * index, size) << (8 * size * index)
+                self.xmm[row.a[1]] = result
+            else:
+                for index in range(16 // size):
+                    if mask >> (8 * size * index + 8 * size - 1) & 1:
+                        self.memory.write(
+                            self.address(row.a) + size * index, size,
+                            (self.xmm[row.b[1]] >> (8 * size * index)) & MASK[size])
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
