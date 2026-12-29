@@ -19,7 +19,7 @@ ends = {tracker:0x3396772, schedule:0x33816d9, 0x2f932a0:0x2f93f36,
         0x2f8e920:0x2f8f01c, 0x36a54a0:0x36a5536, 0x36a4ac0:0x36a4b43,
         0x2f7fe90:0x2f7feed, format_error:0x30467da}
 # Verify pcrel sdata4 FDE fields against the pinned ELF itself.
-rows = Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]
+rows = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]
 for row in rows:
     start,end,_,section,fde,*_ = row.split()
     a = int(start,16)
