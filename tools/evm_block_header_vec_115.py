@@ -28,6 +28,20 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1972,7 +1986,7 @@ def byte_sites(image, ext):
                 picked.setdefault("tag_one", (v + f["len"] - 1, 0x02))
             elif f["op"] == 0x83 and f.get("imm") == 0x10 and va == HEAD:
                 picked.setdefault("count_base", (v + f["len"] - 1, 0x01))
-            elif f["op"] in (0xb9, 0xba) and raw[0] in (0xb9, 0xba) and i and insns[i - 1][1]["op"] == 0x8d and va == HEAD:
+            elif f["op"] in (0xb9, 0xba) and raw[0] in (0xb9, 0xba) and i and _strict_prev(insns, i, 1)[1]["op"] == 0x8d and va == HEAD:
                 picked.setdefault("name_len", (v + 1, 0x01))
         for kind in sorted(picked):
             at, x = picked[kind]
