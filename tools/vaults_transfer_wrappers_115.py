@@ -409,6 +409,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x2B:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("packusdw", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1219,6 +1223,16 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "packusdw":
+            left = self.xmm[row.a[1]]
+            right = self.vector(row.b)
+            result = 0
+            for index in range(4):
+                a_lane = (left >> (32 * index)) & 0xffffffff
+                b_lane = (right >> (32 * index)) & 0xffffffff
+                result |= max(0, min(65535, (a_lane - 0x100000000 if a_lane & 0x80000000 else a_lane))) << (16 * index)
+                result |= max(0, min(65535, (b_lane - 0x100000000 if b_lane & 0x80000000 else b_lane))) << (16 * (index + 4))
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
