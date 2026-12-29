@@ -129,7 +129,11 @@ def effective_flags(name):
     memtable_insert_with_hint_prefix_extractor (or $0x4,%ch at 0x6083a99)."""
     e = entry_by_name(name)
     if e is None:
-        raise KeyError(name)
+        # Every other entry point reports an unknown name
+        # as a model error (error tuple / ValueError); a
+        # raw KeyError here leaked a dict-lookup crash for
+        # the same unknown-entry spelling.
+        raise ValueError("unknown type-22 entry: %r" % (name,))
     flags = e["flags"]
     if name in ("prefix_extractor", "memtable_insert_with_hint_prefix_extractor"):
         flags |= 0x400
