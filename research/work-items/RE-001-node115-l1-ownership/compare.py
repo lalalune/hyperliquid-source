@@ -120,10 +120,10 @@ def main():
                            source_relocations=fields, raw=compare(code, body(a), [])))
     content = json.dumps(result, indent=2) + '\n'
     if args.write:
-        (HERE / 'comparison.json').write_text(content)
+        (HERE / 'comparison.json').write_text(content, encoding="utf-8")
         (HERE / 'wrapper.bin').write_bytes(compiled['wrapper'][1])
     check((HERE / 'wrapper.bin').read_bytes() == compiled['wrapper'][1], 'compiled excerpt drift')
-    check((HERE / 'comparison.json').read_text() == content, 'comparison drift')
+    check((HERE / 'comparison.json').read_text(encoding="utf-8") == content, 'comparison drift')
     print('comparison.json', sha(content.encode()))
 
 
