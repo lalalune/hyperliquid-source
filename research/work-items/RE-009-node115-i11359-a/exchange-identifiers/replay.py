@@ -107,7 +107,7 @@ for (wire,expected),actual in zip(cases.items(),observed.splitlines(),strict=Tru
     assert expected==actual,(wire,expected,actual)
     lines.append(wire+" "+actual+"\n")
 log="".join(lines)
-(binary.parent/"cases.log").write_text(log)
+(binary.parent/"cases.log").write_text(log, encoding="utf-8")
 print("input and results",*(hashlib.sha256(x.encode()).hexdigest() for x in (inputs,log)))
 print("".join(lines[:22]+lines[-4:]),end="")
 print(len(lines),"passed",Counter(cases.values()))
