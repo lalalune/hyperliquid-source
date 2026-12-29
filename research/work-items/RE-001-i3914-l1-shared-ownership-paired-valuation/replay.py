@@ -175,9 +175,9 @@ def main():
     excerpt=''.join(f'{i.address:#x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in list(ins.values())+list(ci.values()))
     result={'target_sha256':DIGEST,'fde':[hex(START),hex(END)],'file_offset':hex(off),'body_sha256':hashlib.sha256(body).hexdigest(),'body_bytes':len(body),'instructions':len(ins),'visited':len(seen),'unvisited':[hex(a) for a in ins if a not in seen],'caller_slice_sha256':hashlib.sha256(caller).hexdigest(),'slots':{hex(k):hex(v) for k,v in SLOTS.items()},'cases':len(cases),'fixture_sha256':hashlib.sha256(fixtures.encode()).hexdigest(),'result_sha256':hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest(),'behavioral_mutations':mutations,'fde_negative_controls':2,'observations_sha256':hashlib.sha256(excerpt.encode()).hexdigest()}
     if '--write' in sys.argv:
-        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n');(P/'observations.asm').write_text(excerpt)
+        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'observations.asm').write_text(excerpt, encoding="utf-8")
     else:
-        assert json.loads((P/'records.json').read_text())==result
-        assert (P/'observations.asm').read_text()==excerpt
+        assert json.loads((P/'records.json').read_text(encoding="utf-8"))==result
+        assert (P/'observations.asm').read_text(encoding="utf-8")==excerpt
     print(json.dumps(result|{'result':'PASS','rustc':rustc,'capstone':cs.__version__},sort_keys=True))
 if __name__=='__main__':main()
