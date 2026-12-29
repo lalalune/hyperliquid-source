@@ -78,7 +78,7 @@ def snapshot(root, name):
     deps.mkdir(parents=True)
     shutil.copyfile(root/"release/hl_hf_probe", out/"release/hl_hf_probe")
     paths = {Path(line.split(maxsplit=4)[-1].split(":(")[0])
-             for line in mapping.read_text().splitlines() if ".rcgu.o:(.text." in line}
+             for line in mapping.read_text(encoding="utf-8").splitlines() if ".rcgu.o:(.text." in line}
     assert paths and all(p.parent == root/"release/deps" for p in paths)
     for p in paths:
         shutil.copyfile(p, deps/p.name)
@@ -223,7 +223,7 @@ def compiler(root, mode, alloc):
             assert roles.setdefault(v,k) == k
     symbols = {s:roles[u] for u in roles for s in exe.names[u]}
     positions,files,pieces = {},set(),{}
-    for line in (folder/"src/hl_hf_probe.map").read_text().splitlines():
+    for line in (folder/"src/hl_hf_probe.map").read_text(encoding="utf-8").splitlines():
         if ":(.text." not in line:
             continue
         v,lma,n,align,entry = line.split(maxsplit=4)
