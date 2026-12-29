@@ -36,8 +36,8 @@ for offset in [0]+[r['offset'] for r in records]:
     mutant[offset]^=1
     assert mutant!=target
 print('six single-bit controls rejected')
-Path('work/rebuilt.hex').write_text(body.hex()+'\n')
+Path('work/rebuilt.hex').write_text(body.hex()+'\n', encoding="utf-8")
 data=dict(start=start,end=end,source_offset=0,source_body_sha256=sha(body),
           target_body_sha256=sha(target),relocations=records,raw_equal_bytes=sum(a==b for a,b in zip(body,target)),resolved_equal_bytes=len(body))
 print(data)
-Path('work/users.json').write_text(json.dumps(data,indent=2)+'\n')
+Path('work/users.json').write_text(json.dumps(data,indent=2)+'\n', encoding="utf-8")
