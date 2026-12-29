@@ -47,7 +47,7 @@ def norm(code):
 
 def main():
     work = Path(sys.argv[1])
-    packet = json.loads((HERE / 'packet.json').read_text())  # round 6: every configuration of the packet
+    packet = json.loads((HERE / 'packet.json').read_text(encoding="utf-8"))  # round 6: every configuration of the packet
     funcs = engine.build(HERE, work, {'configurations': packet['configurations']})
     image = engine.Image(engine.S.NODE.read_bytes())
     for start, pattern, role in PAIRS:
