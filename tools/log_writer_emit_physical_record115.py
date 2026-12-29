@@ -570,7 +570,7 @@ def _bin_path():
 
 def _va_to_off(va):
     out = subprocess.check_output(
-        ["readelf", "-lW", _bin_path()]).decode()
+        ["readelf", "-lW", _bin_path()], stdin=subprocess.DEVNULL).decode()
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
@@ -586,7 +586,7 @@ def _load_fdes():
         import re
         out = subprocess.check_output(
             ["readelf", "--debug-dump=frames-interp",
-             _bin_path()]).decode()
+             _bin_path()], stdin=subprocess.DEVNULL).decode()
         fdes = {}
         for line in out.splitlines():
             m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
