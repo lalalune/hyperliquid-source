@@ -852,7 +852,7 @@ def _bin_path():
 
 
 def _sections(data):
-    out = subprocess.check_output(["readelf", "-SW", str(_bin_path())]).decode()
+    out = subprocess.check_output(["readelf", "-SW", str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     secs = {}
     for line in out.splitlines():
         m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
@@ -922,7 +922,7 @@ def _rodata_constants(data, secs):
 def _host_id_global(data, secs):
     """The db_host_id default: .rela.dyn RELATIVE addend + literal."""
     out = subprocess.check_output(
-        ["readelf", "-r", str(_bin_path())]).decode()
+        ["readelf", "-r", str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     addend = None
     for line in out.splitlines():
         m = re.match(r"0000064fee88\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)",
@@ -943,7 +943,7 @@ def _caller_scan(data, secs):
     tva, toff, tsize = secs[".text"]
     text = data[toff:toff + tsize]
     out = subprocess.check_output(
-        ["readelf", "--debug-dump=frames-interp", str(_bin_path())]).decode()
+        ["readelf", "--debug-dump=frames-interp", str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     fdes = {}
     for line in out.splitlines():
         m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
@@ -1007,7 +1007,7 @@ def _reparse_image(data, secs):
     """
     out = subprocess.check_output(
         ["objdump", "-d", "--start-address=%#x" % CTOR_START,
-         "--stop-address=%#x" % CTOR_END, str(_bin_path())]).decode()
+         "--stop-address=%#x" % CTOR_END, str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     image = bytearray(DBOPTIONS_SIZE)
     rax = None  # tracked value of %rax (None = unknown/runtime)
     xmm1 = None  # last movdqa constant (16 bytes) or None
