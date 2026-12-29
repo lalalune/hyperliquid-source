@@ -373,6 +373,11 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] in (0x05, 0x07)):
+        name = "syscall" if window[pos] == 0x05 else "sysret"
+        pos += 1
+        return finish(name, w=8 if wide else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1120,6 +1125,24 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "syscall":
+            self.regs[RCX] = row.next
+            self.regs[R11] = (int(self.cf) | 2 | int(getattr(self, "pf", False)) << 2
+                              | int(getattr(self, "af", False)) << 4 | int(self.zf) << 6
+                              | int(self.sf) << 7 | int(getattr(self, "interrupt_flag", False)) << 9
+                              | int(getattr(self, "df", False)) << 10 | int(self.of) << 11)
+            raise Halt("syscall at %#x" % row.va)
+        elif op == "sysret":
+            flags = self.regs[R11]
+            self.cf = bool(flags & 1)
+            self.pf = bool(flags >> 2 & 1)
+            self.af = bool(flags >> 4 & 1)
+            self.zf = bool(flags >> 6 & 1)
+            self.sf = bool(flags >> 7 & 1)
+            self.interrupt_flag = bool(flags >> 9 & 1)
+            self.df = bool(flags >> 10 & 1)
+            self.of = bool(flags >> 11 & 1)
+            return self.regs[RCX] & MASK[width]
         else:
             self.step_vector(row, op)
         return row.next
