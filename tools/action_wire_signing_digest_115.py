@@ -2613,10 +2613,10 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
     summary = dict(actions_found=len(specs), actions_resolved=sum(1 for s in specs if s["status"] == "ok"),
                    unresolved=sorted((s.get("name") or "%#x" % s["wrapper"]) + ":" + s["status"] for s in specs if s["status"] != "ok"),
                    labels=[v.decode() for v in labels], **stats)
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps(dict(cases=stats["cases"], negative_controls=len(negatives),
-                                                      negative_detected=detected, equivalent=len(equivalent)), indent=1, sort_keys=True) + "\n")
-    print(json.dumps(summary, sort_keys=True)[:600])
+                                                      negative_detected=detected, equivalent=len(equivalent)), indent=1, sort_keys=True, allow_nan=False) + "\n")
+    print(json.dumps(summary, sort_keys=True, allow_nan=False)[:600])
     print("negatives", detected, "+", len(equivalent), "equivalent /", len(negatives))
 
 
