@@ -9,8 +9,8 @@ sys.dont_write_bytecode=True
 import oracle
 HERE=Path(__file__).resolve().parent
 DIGEST='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-record=json.loads((HERE/'target.json').read_text())
-raw=bytes.fromhex((HERE/'target.hex').read_text())
+record=json.loads((HERE/'target.json').read_text(encoding="utf-8"))
+raw=bytes.fromhex((HERE/'target.hex').read_text(encoding="utf-8"))
 assert record['artifact_sha256']==DIGEST
 assert hashlib.sha256(raw).hexdigest()==record['body_sha256']
 START,END=record['fde']['start'],record['fde']['end']
@@ -100,18 +100,18 @@ with tempfile.TemporaryDirectory(prefix='connect-native-',dir=scratch) as td:
                         rels.append({'offset':r['r_offset'],'type':r['r_info_type'],'symbol':name,'addend':r['r_addend'],'role':role,'target_binding':hex(target)})
             entry.update(length=len(body),body_sha256=hashlib.sha256(body).hexdigest(),relocations=rels,comparison='extent-mismatch' if len(body)!=len(raw) else 'equal-extent-not-placed')
             candidate='\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in cs.disasm(body,0))+'\n'
-            if '--record' in sys.argv:(HERE/'candidate.txt').write_text(candidate);(HERE/'candidate.hex').write_text(body.hex()+'\n')
-            else:assert (HERE/'candidate.hex').read_text()==body.hex()+'\n';assert (HERE/'candidate.txt').read_text()==candidate
+            if '--record' in sys.argv:(HERE/'candidate.txt').write_text(candidate, encoding="utf-8");(HERE/'candidate.hex').write_text(body.hex()+'\n', encoding="utf-8")
+            else:assert (HERE/'candidate.hex').read_text(encoding="utf-8")==body.hex()+'\n';assert (HERE/'candidate.txt').read_text(encoding="utf-8")==candidate
         results['builds'].append(entry)
     native_controls=[]
-    source=(HERE/'native.rs').read_text()
+    source=(HERE/'native.rs').read_text(encoding="utf-8")
     for label,old,new,case in [
         ('saved-tag-width','cast::<u16>()','cast::<u64>()',(3,3,3,3,65539,17,23,0,1<<32)),
         ('stale-descriptor','Close(p.add(0xa8))','Close(p.add(0xb8))',(3,4,3,3,1,17,23,0,42)),
         ('connect-flag','Flag(p.add(0x62))','Flag(p.add(0x61))',(3,3,3,3,0,17,23,0,1<<32)),
     ]:
         assert old in source
-        path=work/(label+'.rs');path.write_text(source.replace(old,new))
+        path=work/(label+'.rs');path.write_text(source.replace(old,new), encoding="utf-8")
         lib=work/('lib'+label+'.rlib');exe=work/label
         subprocess.run(['rustc','--edition=2021','--crate-name','connect_native','-C','opt-level=3',str(path),'-o',str(lib)],check=True)
         subprocess.run(['rustc','--edition=2021','-C','opt-level=3',str(HERE/'probe.rs'),'--extern',f'connect_native={lib}','-o',str(exe)],check=True)
@@ -122,7 +122,7 @@ with tempfile.TemporaryDirectory(prefix='connect-native-',dir=scratch) as td:
     results['native_controls']=native_controls
 # Instruction and exception-table corruption must have distinguishing cases.
 controls=[]
-witnesses=json.loads((HERE/'control_cases.json').read_text())
+witnesses=json.loads((HERE/'control_cases.json').read_text(encoding="utf-8"))
 for address in [0x2caaf65,0x2caaf79,0x2caaf7e,0x2caaf83,0x2caaf95,0x2caafa5,0x2caafd1,0x2caafe4,0x2caaff4,0x2caaff8,0x2cab033,0x2cab037]:
     b=bytearray(ops[address].bytes);b[-1]^=1
     mutant={**ops,address:next(cs.disasm(b,address))}
@@ -140,7 +140,7 @@ results['controls']=controls
 results['rustc']=subprocess.check_output(['rustc','-V'],text=True).strip()
 results['capstone']=capstone.__version__
 content=json.dumps(results,indent=2)+'\n'
-if '--record' in sys.argv:(HERE/'results.json').write_text(content)
-else:assert (HERE/'results.json').read_text()==content
+if '--record' in sys.argv:(HERE/'results.json').write_text(content, encoding="utf-8")
+else:assert (HERE/'results.json').read_text(encoding="utf-8")==content
 print(json.dumps({k:v for k,v in results.items() if k not in ['controls','builds']},indent=2))
 print('compiled body:',results['builds'][1]['length'],'target:',len(raw),results['builds'][1]['comparison'])
