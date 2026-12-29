@@ -209,9 +209,26 @@ def _select(slots, expected, comparisons):
         raise ValueError("slots must be an indexable chain of slots")
     previous = _qword(expected, "expected slot")
     for index in range(comparisons + 1):
-        if index >= len(slots):
+        # The pinned lazy indexable spells the chain
+        # through __len__/__getitem__: a length that is
+        # not an exact count, or a getitem that raises
+        # for an index the length claims exists, crashed
+        # raw (TypeError/IndexError) instead of refusing
+        # like a missing link.
+        try:
+            count = len(slots)
+        except Exception:
+            raise ValueError("slots length is unreadable") from None
+        if type(count) is not int or count < 0:
+            raise ValueError("slots length is not an exact count")
+        if index >= count:
             raise ValueError("missing chain link %d" % index)
-        slot = _qword(slots[index], "slot")
+        try:
+            raw_slot = slots[index]
+        except Exception:
+            raise ValueError(
+                "missing chain link %d" % index) from None
+        slot = _qword(raw_slot, "slot")
         if index == comparisons or slot != previous:
             # The mismatch paths use the register already loaded. The
             # final unconditional call/jump still reads the last slot.
