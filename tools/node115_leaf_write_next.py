@@ -46,7 +46,15 @@ def check(name, cond, detail=""):
 
 def normalize_objdump_label(text):
     """Ignore only the invoked filename, preserving format and instructions."""
-    return re.sub(r"(?m)^.+(?=: +file format )", "<binary>", text)
+    # Only objdump's file-format header carries the invoked
+    # filename: it starts the output or follows a blank line
+    # and ends at the BFD name. The old any-line pattern also
+    # rewrote an evidence/instruction line that merely
+    # contains ': file format ', masking a real difference
+    # between the regenerated and saved objdump.
+    return re.sub(r"(?m)(\A(?:\r?\n)*|\n\r?\n)[^\r\n]+"
+                  r"(?=: +file format \S+\r?$)",
+                  r"\g<1><binary>", text)
 
 
 def toff(va):
