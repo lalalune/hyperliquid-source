@@ -47,6 +47,62 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records, uleb  # noqa: E402,F401
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -1657,7 +1713,7 @@ def generate(out_dir, data=None, rows_every=None):
     for kind, name, ok in controls:
         tsv['mutants'].append('%s\t%s\t%d' % (kind, name, int(ok)))
     for name, rows in tsv.items():
-        (out / f'{name}.tsv').write_text('\n'.join(rows) + '\n')
+        _atomic_write_text(out / f'{name}.tsv', '\n'.join(rows) + '\n')
     cov = {kind: (sum(1 for i in fn.insns if i.va in hit), len(fn.insns))
            for kind, fn in list(anchor.items()) + [('prim', prim)]}
     summary = {'sha256': SHA256, 'cases': total, 'mismatches': mismatches, 'negative_controls': len(controls),
@@ -1665,10 +1721,10 @@ def generate(out_dir, data=None, rows_every=None):
                'outcomes': dict(sorted(outcomes.items())),
                'instructions_covered': {k: f'{a}/{b}' for k, (a, b) in cov.items()},
                'case_rows': len(tsv['cases']) - 1}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out / 'summary.json', json.dumps(summary, indent=1, sort_keys=True) + '\n')
     measure = {'cases': total, 'negative_controls': len(controls),
                'negative_detected': summary['negative_detected'], 'mismatches': mismatches}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out / 'measure.json', json.dumps(measure, indent=1, sort_keys=True) + '\n')
     return summary
 
 
