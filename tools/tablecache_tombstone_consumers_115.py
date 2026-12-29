@@ -29,6 +29,11 @@ MASK64 = (1 << 64) - 1
 def _qword(value, label):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
+    # Seqnums/masks/offsets are unsigned qwords: masking a
+    # negative spelling turned -1 into u64 max, so a fragment
+    # seqnum of -1 sorted and reported as the maximum seqnum.
+    if value < 0:
+        raise ValueError("%s must be non-negative" % label)
     return value & MASK64
 
 # The slot-0x18 canonical (the null-returning stub). A table reader
