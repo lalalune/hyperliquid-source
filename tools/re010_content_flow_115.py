@@ -43,6 +43,20 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -1350,8 +1364,8 @@ def doc_value(rng, depth):
     if k == 3:
         return bytes([0xc2 + rng.below(2)])
     if k < 8:
-        n = (1, 2, 4, 8)[k - 4]
-        return bytes([(0xcc, 0xcd, 0xce, 0xcf)[k - 4]]) + rng.next().to_bytes(8, 'big')[:n]
+        n = _strict_prev((1, 2, 4, 8), k, 4)
+        return bytes([_strict_prev((0xcc, 0xcd, 0xce, 0xcf), k, 4)]) + rng.next().to_bytes(8, 'big')[:n]
     if k < 12:
         n = (1, 2, 4, 8)[k - 8]
         return bytes([(0xd0, 0xd1, 0xd2, 0xd3)[k - 8]]) + rng.next().to_bytes(8, 'big')[:n]
