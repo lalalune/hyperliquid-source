@@ -416,6 +416,11 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if (two == 0x38 and window[pos] == 0xF6 and not opsize and not rep
+                and not repne and window[pos + 1] >> 6 != 3):
+            pos += 1
+            reg, rm = modrm()
+            return finish("wrss", rm, ("r", reg), 8 if wide else 4)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1220,6 +1225,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "wrss":
+            # Shadow-stack write only; not modeled by the emulator.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
