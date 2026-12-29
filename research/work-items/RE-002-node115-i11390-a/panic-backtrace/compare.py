@@ -9,7 +9,7 @@ with redirect_stdout(StringIO()) as log:
     env = run_path(str(prior/'compare.py'))
 require, digest, compare, sections, rel, ctx, node, body, delta, tls, literal, closure = (
     env[k] for k in 'require digest compare sections rel ctx node body delta tls literal closure'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 #115',digest(node),'cursor',digest(log.getvalue().encode()))
 lock, count = 0x6500080, 0x6500090
 bss = env['bss']
