@@ -579,6 +579,15 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+
+        if two == 0x3A and opsize and not (rep or repne):
+            three = window[pos]
+            pos += 1
+            if three == 0x21:
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("insertps", ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1788,6 +1797,23 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+
+        elif op == "insertps":
+            # imm8[7:6] selects the source lane (register form only;
+            # a memory source is one dword), imm8[5:4] the destination
+            # lane, and imm8[3:0] zeroes lanes after the insert.
+            if row.b[0] == "x":
+                value = (self.xmm[row.b[1]] >> (32 * (row.target >> 6))) & MASK[4]
+            else:
+                value = self.memory.read(self.address(row.b), 4)
+            lanes = [(self.xmm[row.a[1]] >> (32 * index)) & MASK[4]
+                     for index in range(4)]
+            lanes[(row.target >> 4) & 3] = value
+            for index in range(4):
+                if row.target >> index & 1:
+                    lanes[index] = 0
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
