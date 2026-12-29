@@ -6,7 +6,7 @@ from elftools.elf.elffile import ELFFile
 from capstone import Cs,CS_ARCH_X86,CS_MODE_64
 P=Path(__file__).resolve().parent
 ROOT=next(x for x in P.parents if (x/'artifacts/node/115/hl-node').is_file())
-FOCUS=json.loads((P/'focused-input.json').read_text())
+FOCUS=json.loads((P/'focused-input.json').read_text(encoding="utf-8"))
 MD=Cs(CS_ARCH_X86,CS_MODE_64);MD.detail=True
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def require(c,msg):
@@ -53,8 +53,8 @@ def main():
  require(call.mnemonic=='call' and call.operands[0].imm==a,'direct caller')
  registry=ROOT/'research/byte-windows.json'
  if registry.exists():
-  reg=json.loads(registry.read_text());rows=reg['windows'][:]
-  for shard in reg.get('shards',[]):rows+=json.loads((ROOT/shard).read_text())['windows']
+  reg=json.loads(registry.read_text(encoding="utf-8"));rows=reg['windows'][:]
+  for shard in reg.get('shards',[]):rows+=json.loads((ROOT/shard).read_text(encoding="utf-8"))['windows']
   require(not any(r['start']<a+n and r['end']>a for r in rows),'still unregistered on replay snapshot')
  candidates=[s for s in src.syms if 'visit_f64' in s.name and s['st_size']==n]
  require(len(candidates)==1,'unique full source visitor');sym=candidates[0];sa=sym['st_value'];sb=src.at(sa,n)
