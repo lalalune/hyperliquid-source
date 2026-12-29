@@ -37,6 +37,61 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -830,19 +885,19 @@ def decompose_marker(b):
 def parse_spec(text):
     """SPEC text -> {label: [arm, ...]}; arm = [(key, calls, segments), ...] tried in order."""
     spec = {}
-    for line in text.strip().split('\n'):
-        head, *rules = [p.strip() for p in line.split('|')]
+    for line in _strip_strict(text).split('\n'):
+        head, *rules = [_strip_strict(p) for p in line.split('|')]
         label, idx = head.split()
         arm = []
         for rule in rules:
             key, calls, toks = rule.split(' ; ')
-            k = key.strip()
+            k = _strip_strict(key)
             if '/' in k:
                 v, w = k.split('/')
                 k = (int(v, 16), int(w))
             cs = []
             for c in calls.split(','):
-                c = c.strip()
+                c = _strip_strict(c)
                 if not c:
                     continue
                 f = c.split('~')
@@ -1315,7 +1370,7 @@ def image_sites(img, fn):
     Neighbouring jump table entries whose arms have the same SPEC rules (duplicated
     arm bodies, e.g. E114A 25/26) are skipped: swapping them is an equivalent mutant.
     """
-    spec_rules = [ln.split('|', 1)[1] for ln in SPEC.strip().split('\n') if ln.split()[0] == fn.label]
+    spec_rules = [ln.split('|', 1)[1] for ln in _strip_strict(SPEC).split('\n') if ln.split()[0] == fn.label]
     sites = []
     for i in range(0, fn.n - 1, 5):
         a, b = fn.table_va + 4 * i, fn.table_va + 4 * (i + 1)
@@ -1402,9 +1457,9 @@ def generate(out_dir, data=None):
                                    hex(fn.ident), hex(fn.table_va), str(fn.n), hex(fn.err), str(len(fn.insns)),
                                    ','.join('%x' % c for c in fn.callees), ','.join('%x' % s for s in fn.slots),
                                    ','.join('%x/%d' % k for k in knobs(fn))]))
-        lines = [ln for ln in SPEC.strip().split('\n') if ln.split()[0] == fn.label]
+        lines = [ln for ln in _strip_strict(SPEC).split('\n') if ln.split()[0] == fn.label]
         for idx, ln in enumerate(lines):
-            arm_lines.append(f'{fn.label}\t{idx}\t{fn.arms[idx]:#x}\t{ln.split("|", 1)[1].strip()}')
+            arm_lines.append(f'{fn.label}\t{idx}\t{fn.arms[idx]:#x}\t{_strip_strict(ln.split("|", 1)[1])}')
         for i, case, got, ok in rows:
             label, ident, knob, seed, inp, peek = case
             if isinstance(got, tuple) and got and got[0] == 'fault':
