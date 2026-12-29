@@ -84,7 +84,7 @@ for presence in (0, 1):
             for length in (0, 2):
                 args = (presence, 41, local, total, length)
                 cases.append(" ".join(map(str, (*args, *run(*args)))))
-Path(__file__).with_name("cases.txt").write_text("\n".join(cases)+"\n")
+Path(__file__).with_name("cases.txt").write_text("\n".join(cases)+"\n", encoding="utf-8")
 print(len(cases), "append cases")
 for pc, offset in ((0x3bed7e8, 3), (0x3bed7c1, 2), (0x3bed7cf, 2)):
     before = run(*args)
