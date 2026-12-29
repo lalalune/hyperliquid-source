@@ -479,6 +479,11 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
+        # AF is undefined after AND/OR/XOR/TEST (and after a
+        # nonzero-count shift landing here); poison it instead of
+        # keeping a stale value. Rotates/zero-count shifts do not
+        # call this and keep AF.
+        self.af = None
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res

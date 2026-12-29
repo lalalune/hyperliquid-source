@@ -79,6 +79,16 @@ class ShiftUndefAf(unittest.TestCase):
                 m = step(mod, machine(mod), code)
                 self.assertIsNone(m.af, (mod.__name__, code))
 
+    def test_logic_ops_poison_af(self):
+        for mod in MODULES:
+            for code in ("4821d8",   # and rax, rbx
+                         "4809d8",   # or rax, rbx
+                         "4831d8",   # xor rax, rbx
+                         "4831c0",   # xor rax, rax
+                         "4885d8"):  # test rax, rbx
+                m = step(mod, machine(mod), code)
+                self.assertIsNone(m.af, (mod.__name__, code))
+
     def test_zero_count_and_rotate_keep_af(self):
         for mod in MODULES:
             m = step(mod, machine(mod), "48c1e000")  # shl rax, 0

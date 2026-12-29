@@ -118,6 +118,14 @@ class Machine(F.Machine):
         self.branches = {}
         self.counts = {}
 
+    def set_logic(self, result, width):
+        super().set_logic(result, width)
+        # AF is undefined after AND/OR/XOR/TEST (and after a
+        # nonzero-count shift landing here); poison it instead of
+        # keeping a stale value. Rotates/zero-count shifts do not
+        # call this and keep AF.
+        self.af = None
+
     def add_sub(self, left, right, carry, width, subtract):
         result = super().add_sub(left, right, carry, width, subtract)
         # AF is the carry/borrow out of bit 3 for arithmetic.
