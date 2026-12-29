@@ -25,7 +25,7 @@ def section(data, name):
 
 def build(tmp, rust, symbol):
     path = tmp / 'nested.o'
-    (tmp / 'nested.rs').write_text(rust)
+    (tmp / 'nested.rs').write_text(rust, encoding="utf-8")
     sp.run(['rustc', '--edition=2021', '--crate-type=lib', '--emit=obj',
             '-O', '-Coverflow-checks=yes', 'nested.rs'], cwd=tmp, check=True)
     data = path.read_bytes()
@@ -59,7 +59,7 @@ def replay(folder, index, starts, size, slot, writer, symbol):
     assert text['address'] - text['offset'] == 4096 and ro['address'] == ro['offset']
     rel, = [r for r in iter_unpack('<QQq', section(elf, '.rela.dyn')) if r[0] == slot]
     assert rel == (slot, 8, writer)
-    rust = (folder / 'nested.rs').read_text()
+    rust = (folder / 'nested.rs').read_text(encoding="utf-8")
     with TemporaryDirectory(dir='work') as d:
         tmp = Path(d)
         first, _ = build(tmp, rust.replace('len().min(101) == 101', 'len() >= 101'), symbol)
@@ -103,9 +103,9 @@ def replay(folder, index, starts, size, slot, writer, symbol):
         results.append(dict(start=va, end=va+size, target_body_sha256=sha(target),
                             source_sha256=sha(source), raw_equal=size-len(diff),
                             relocations=[dict(field, destination=hex(slot), linked=hex(writer))]))
-    assert (folder / 'rebuilt.hex').read_text().strip() == source.hex()
+    assert (folder / 'rebuilt.hex').read_text(encoding="utf-8").strip() == source.hex()
     print(json.dumps(results, indent=2))
-    assert json.loads((folder / 'records.json').read_text()) == results
+    assert json.loads((folder / 'records.json').read_text(encoding="utf-8")) == results
 
 
 if __name__ == '__main__':
