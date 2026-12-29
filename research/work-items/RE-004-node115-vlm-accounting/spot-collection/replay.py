@@ -7,7 +7,7 @@ here = Path(__file__).resolve().parent
 prev = here.parent/'spot-balance'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     base = runpy.run_path(str(prev/'replay.py'))
-assert log.getvalue() == (prev/'offline.log').read_text()
+assert log.getvalue() == (prev/'offline.log').read_text(encoding="utf-8")
 m, dec, cpu, image, code, slot = (base[k] for k in ['m','dec','cpu','image','code','slot'])
 print('RE-004 #115 fees',m['digest'],m['cs'].__version__)
 for cmd in ['rustc -V','cargo -V','python3 -V']:
