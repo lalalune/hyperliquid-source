@@ -189,8 +189,8 @@ def main():
     for file, data in [("records.json", json.dumps(doc, indent=2)+"\n"),
                        ("placements.json", json.dumps(report, indent=2)+"\n"), ("results.tsv", ledger)]:
         if args.write:
-            (HERE/file).write_text(data)
-        require((HERE/file).read_text() == data, file)
+            (HERE/file).write_text(data, encoding="utf-8")
+        require((HERE/file).read_text(encoding="utf-8") == data, file)
     print(uc.SHA256, "compiled objects" if args.objects else "saved records")
     print(ledger.rstrip())
     print("Joint build", sum(SIZES.values()), "bytes,",
