@@ -27,7 +27,7 @@ def relocate(raw, rels, bindings):
 def same(a,b):
     require(a == b, 'complete body mismatch')
 def main():
-    for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+    for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest, filename = line.split('  ',1)
         require(sha((HERE/filename).read_bytes()) == digest, 'manifest '+filename)
     target_path = ROOT/'artifacts/node/115/hl-node'
@@ -35,7 +35,7 @@ def main():
     require(sha(data) == PIN, 'target digest')
     elf = ELFFile(io.BytesIO(data))
     native = read(elf, START, END-START)
-    observed = json.loads((HERE/'observations.json').read_text())
+    observed = json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
     require(native.hex() == observed['body_hex'], 'pinned target body')
     # Stream real unwind records; an index start alone is insufficient.
     found = {}
@@ -47,7 +47,7 @@ def main():
     require(p.wait() == 0, 'readelf failure')
     require(found == observed['fdes'], 'FDE extent/offset')
     require(found[hex(START)]['end'] == END, 'collector extent')
-    focused = json.loads((HERE/'focused-records.json').read_text())
+    focused = json.loads((HERE/'focused-records.json').read_text(encoding="utf-8"))
     helper = focused['helper_records'][0]
     require(helper['start'] == BINDINGS['next_key'] and helper['end'] == found[hex(helper['start'])]['end'], 'helper record extent')
     require(sha(read(elf,helper['start'],helper['end']-helper['start'])) == helper['target_body_sha256'], 'helper record digest')
@@ -121,9 +121,9 @@ def main():
         for label, (old,new,test_name) in mutants.items():
             directory = build/label
             directory.mkdir()
-            original = (HERE/'collector.rs').read_text()
+            original = (HERE/'collector.rs').read_text(encoding="utf-8")
             require(original.count(old)==1, 'mutation anchor')
-            (directory/'collector.rs').write_text(original.replace(old,new))
+            (directory/'collector.rs').write_text(original.replace(old,new), encoding="utf-8")
             (directory/'tests.rs').write_bytes((HERE/'tests.rs').read_bytes())
             executable = directory/'tests'
             run(['rustc','--edition=2021','--test','-C','opt-level=3','-C','panic=unwind',str(directory/'tests.rs'),'-o',str(executable)])
