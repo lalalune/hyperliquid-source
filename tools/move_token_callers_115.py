@@ -143,6 +143,13 @@ def _operand(pair, name, const_range, allow_sete=False):
 
 def decode_r8(raw):
     raw = _exact_bytes(raw, 'r8 instruction')
+    # A prefix of a pinned encoding is a truncated instruction,
+    # not an ordinary value operand: classifying it 'value'
+    # attested a site whose operand bytes were cut short.
+    if raw[:2] == b'\x41\xb8' and len(raw) != 6:
+        raise ValueError('truncated r8 constant encoding')
+    if raw[:3] in (b'\x45\x31\xc0'[:len(raw)], b'\x41\x0f\x94'[:len(raw)]) and len(raw) < 3:
+        raise ValueError('truncated r8 encoding')
     if raw[:2] == b'\x41\xb8' and len(raw) == 6:
         return ('const', struct.unpack_from('<I', raw, 2)[0])
     if raw == b'\x45\x31\xc0':
@@ -154,6 +161,10 @@ def decode_r8(raw):
 
 def decode_arg(raw):
     raw = _exact_bytes(raw, 'argument-0 instruction')
+    if raw[:4] == b'\x48\xc7\x04\x24' and len(raw) != 8:
+        raise ValueError('truncated argument-0 constant encoding')
+    if raw[:1] == b'\x6a' and len(raw) != 2:
+        raise ValueError('truncated argument-0 push encoding')
     if raw[:4] == b'\x48\xc7\x04\x24' and len(raw) == 8:
         return ('const', struct.unpack_from('<i', raw, 4)[0])
     if raw[:1] == b'\x6a' and len(raw) == 2:
