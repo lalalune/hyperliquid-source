@@ -8,7 +8,7 @@ from capstone.x86 import X86_OP_MEM, X86_OP_REG
 nav = Path(__file__).resolve().parent.parent / "tree-navigation"
 with contextlib.redirect_stdout(io.StringIO()) as log:
     n = runpy.run_path(str(nav / "replay.py"))
-assert log.getvalue() == (nav / "trace.txt").read_text()
+assert log.getvalue() == (nav / "trace.txt").read_text(encoding="utf-8")
 va = n["va"]
 print("node115", n["base"]["digest"], "probe", n["base"]["sha"](n["base"]["expected"]))
 
