@@ -48,10 +48,18 @@ def _bytes_like(value):
     # A multi-dimensional (or 0-d) view is C-contiguous yet
     # flattens through bytes() the same way: the transform
     # would walk a 1-D buffer the caller never supplied.
-    if type(value) not in (bytes, bytearray, memoryview) or (
-            type(value) is memoryview and (value.ndim != 1
-                                           or not value.c_contiguous)):
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("data must be a bytes-like buffer")
+    if type(value) is memoryview:
+        try:
+            shape_ok = value.ndim == 1 and value.c_contiguous
+        except ValueError:
+            # A released view raises ValueError from ndim
+            # itself; refuse it with the same static refusal
+            # as any other malformed buffer.
+            raise ValueError("data must be a bytes-like buffer") from None
+        if not shape_ok:
+            raise ValueError("data must be a bytes-like buffer")
     # Convert first: len() on a multi-byte-format memoryview
     # counts elements, not the bytes the loop walks.
     return bytes(value)
