@@ -214,6 +214,7 @@ class Machine:
         self.sf = 0
         self.cf = 0
         self.pf = 0
+        self.af = 0
         self.events = []
         self.heap = HEAP_BASE
         self.allocs = 0
@@ -336,27 +337,39 @@ class Machine:
     def alu(self, op, a, b, size):
         bits = 8 * size
         mask = (1 << bits) - 1
+        # AF: add/adc define the bit-3 carry and sub/cmp/sbb the
+        # bit-3 borrow (carry-in included; unknown carry-in poisons
+        # AF). AND/OR/XOR/TEST leave AF undefined (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result), so poison it instead
+        # of keeping the previous instruction's value.
         if op == 'add':
             r = a + b
+            self.af = int((a & 0xF) + (b & 0xF) > 0xF)
             self.flags(r, size, int(r > mask))
         elif op in ('sub', 'cmp'):
             r = a - b
+            self.af = int((a & 0xF) < (b & 0xF))
             self.flags(r, size, int(a < b))
         elif op == 'adc':
-            r = a + b + self.cf
+            self.af = None if self.cf is None else int((a & 0xF) + (b & 0xF) + self.cf > 0xF)
+            r = a + b + (self.cf or 0)
             self.flags(r, size, int(r > mask))
         elif op == 'sbb':
-            borrow = b + self.cf
+            self.af = None if self.cf is None else int((a & 0xF) < (b & 0xF) + self.cf)
+            borrow = b + (self.cf or 0)
             r = a - borrow
             self.flags(r, size, int(a < borrow))
         elif op == 'xor':
             r = a ^ b
+            self.af = None
             self.flags(r, size)
         elif op == 'and':
             r = a & b
+            self.af = None
             self.flags(r, size)
         elif op == 'or':
             r = a | b
+            self.af = None
             self.flags(r, size)
         else:
             raise Unsupported(op)
@@ -479,6 +492,7 @@ class Machine:
                 rv = self.regs[reg] & ((1 << (8 * w)) - 1)
                 mv = self.get_rm(kind, loc, w)
                 if op == 'test':
+                    self.af = None  # AF is undefined after TEST
                     self.flags(rv & mv, w)
                 elif mem_dst:
                     res = self.alu('cmp' if op == 'cmp' else op, mv, rv, w)
@@ -528,6 +542,7 @@ class Machine:
             if sub in (0, 1):
                 v = self.get_rm(kind, loc, w)
                 res = (v + (1 if sub == 0 else -1)) & ((1 << (8 * w)) - 1)
+                self.af = int((v & 0xF) == (0xF if sub == 0 else 0))  # inc/dec define AF
                 cf = self.cf
                 self.flags(res, w, cf)
                 self.set_rm(kind, loc, w, res)
