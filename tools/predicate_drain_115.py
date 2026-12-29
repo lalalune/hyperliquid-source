@@ -114,15 +114,38 @@ def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
     dest = _exact_list(_require(collection, dest_name), dest_name)
     _callable(aggregate, "aggregate")
     amount = _exact_int(aggregate(payload), "aggregate return")
-    return count, target, dest, amount
+    return count, target, dest, amount, dest_name
+
+
+def _check_transfer_current(subtract_target, collection, payload,
+                            refcount, count, target, dest, dest_name):
+    # The aggregate ran after count/target/dest were captured:
+    # replacing the destination buffer (or rewriting count, the
+    # subtraction cell, or the payload refcount) left the apply
+    # step appending to a stale buffer and overwriting the new
+    # values with captured ones. Refuse before any store/append.
+    if _require(collection, dest_name) is not dest:
+        raise ValueError("destination buffer replaced during aggregate")
+    if (_exact_int(_require(collection, "count"), "count")
+            & MASK64) != count:
+        raise ValueError("collection count changed during aggregate")
+    if (type(subtract_target) is not list or not subtract_target
+            or _exact_int(subtract_target[0], "subtract target")
+            != target):
+        raise ValueError("subtract target changed during aggregate")
+    if (_exact_int(_require(payload, "refcount"), "refcount")
+            - 1) & MASK32 != refcount:
+        raise ValueError("payload refcount changed during aggregate")
 
 
 def _apply_transfer(subtract_target, collection, payload, refcount,
-                    count, target, dest, amount):
+                    count, target, dest, amount, dest_name):
     # The aggregate ran before this point and may have respelled
     # either store key; refuse before any store/append lands.
     _check_store_key(payload, "refcount")
     _check_store_key(collection, "count")
+    _check_transfer_current(subtract_target, collection, payload,
+                            refcount, count, target, dest, dest_name)
     payload["refcount"] = refcount
     collection["count"] = count
     dest.append(payload)
@@ -144,10 +167,10 @@ def transfer(subtract_target, collection, payload, aggregate):
     if 0 < refcount < (1 << 31):  # signed-positive dword: jle not taken
         payload["refcount"] = refcount
         return False
-    count, target, dest, amount = _transfer_arm_reads(
+    count, target, dest, amount, dest_name = _transfer_arm_reads(
         subtract_target, collection, payload, aggregate)
     _apply_transfer(subtract_target, collection, payload, refcount,
-                    count, target, dest, amount)
+                    count, target, dest, amount, dest_name)
     return True
 
 
@@ -193,8 +216,11 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
         # included) before the pop, so a refused transfer
         # cannot leave the payload popped and the size
         # decremented behind it.
-        count, target, dest, amount = _transfer_arm_reads(
+        count, target, dest, amount, dest_name = _transfer_arm_reads(
             subtract_target, collection, payload, aggregate)
+        _check_transfer_current(subtract_target, collection,
+                                payload, refcount, count, target,
+                                dest, dest_name)
         # The aggregate may have respelled a store key while it
         # ran; refuse before the pop so nothing is half-drained.
         _check_store_key(obj, "size")
@@ -204,5 +230,5 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
         obj["size"] = size - 1
         popped = 1
         _apply_transfer(subtract_target, collection, payload, refcount,
-                        count, target, dest, amount)
+                        count, target, dest, amount, dest_name)
     return popped
