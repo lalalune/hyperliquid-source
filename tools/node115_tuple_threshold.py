@@ -353,7 +353,7 @@ def check_window(data, secs, cies, fdes):
     body = read_va(data, secs, START, END - START)
     rows, graph, rule = certify_body(body)
     ordered = sorted(fdes, key=lambda f: f['start'])
-    k = next(i for i, f in enumerate(ordered) if f['start'] == START)
+    k = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, f in enumerate(ordered) if f['start'] == START)), object())
     before, after = ordered[k - 1]['end'], ordered[k + 1]['start']
     demand((before, after) == (0x2c6f283, 0x2c6f300), 'Neighbor FDE extent mismatch')
     pads = []
