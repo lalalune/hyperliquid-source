@@ -152,6 +152,16 @@ def build_status(view1, view2):
     for label, view in (("view1", view1), ("view2", view2)):
         if type(view) is not str:
             raise ValueError("%s must be an exact string view" % label)
+        # A {ptr, len} view is bytes: a lone surrogate is
+        # exact str yet encodes to no UTF-8 byte string, so
+        # the built message could never be written out --
+        # it only crashed later, at encode time, far from
+        # the view that spelled it.
+        try:
+            view.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError(
+                "%s must be encodable text" % label) from None
     if view2:
         msg = view1 + ": " + view2
     else:
