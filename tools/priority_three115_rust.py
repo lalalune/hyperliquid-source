@@ -156,7 +156,7 @@ def verify(rustc,output):
     changes=[('exponent','1023 + exponent','1022 + exponent'),('cursor','cursor.checked_add(3)','cursor.checked_add(2)'),('counter','count.checked_add(3)','count.checked_add(2)'),('control','control_words: [0, 0]','control_words: [1, 0]'),('marker','marker: 0','marker: 1'),('first_value','integer_binary64(input[0])','integer_binary64(input[0].wrapping_add(1))'),('order','integer_binary64(input[1])','integer_binary64(input[0])')]
     controls=[]
     for name,before,after in changes:
-        require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));m,b,_=own_machine(obj);witness=None
+        require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));m,b,_=own_machine(obj);witness=None
         for triple in values[:3]:
             a=evaluate(m,4096,7,triple);e=native_projection(prefix,4096,7,triple)['probe_words']
             if a!=e:witness=dict(values=list(triple),expected=e,changed=a);break
