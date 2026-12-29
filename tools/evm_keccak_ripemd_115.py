@@ -20,6 +20,12 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2574,7 +2580,7 @@ def constants_report(binary, rc):
 def check_reconstruction_tables(binary, rc):
     """Cross-checks that do not need execution: the constants the model uses are present in the decoded bytes."""
     report = constants_report(binary, rc)
-    if not all(report["ripemd_constants_found_as_instruction_immediates"].values()):
+    if not _strict_all(report["ripemd_constants_found_as_instruction_immediates"].values()):
         raise Mismatch("a RIPEMD constant is missing from the decoded immediates")
     if rc[0] != 1 or rc[1] != 0x8082 or rc[23] != 0x8000000080008008:
         raise Mismatch("round constant table is not the expected Keccak table")
