@@ -2951,7 +2951,7 @@ def integrity_controls(image):
                lambda changed=changed, prefix=prefix:
                require_equal_bytes(changed, prefix))
         expected_save = ARGUMENT_SAVES[site]
-        caller = next(row[1] for row in CALL_SITES if row[0] == site)
+        caller = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((row[1] for row in CALL_SITES if row[0] == site)), object())
         actual_save = bytes_at(image, caller + 0x1e, len(expected_save))
         changed_save = bytearray(actual_save)
         changed_save[0] ^= 1
@@ -2965,7 +2965,7 @@ def integrity_controls(image):
     for body in BODIES:
         rows = decode_range(image, body["entry"], body["end"])
         for kind in ("jcc", "call"):
-            position = next(i for i, row in enumerate(rows) if row.op == kind)
+            position = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, row in enumerate(rows) if row.op == kind)), object())
             altered = list(rows)
             altered[position] = copy.copy(rows[position])
             altered[position].target += 1
