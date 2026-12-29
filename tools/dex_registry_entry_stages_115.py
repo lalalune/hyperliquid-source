@@ -50,6 +50,9 @@ class Insn:
     __slots__ = ('va', 'length', 'raw', 'mn', 'size', 'a', 'b', 'imm', 'target')
 
     def __init__(self, **kw):
+        _unknown = sorted(set(kw) - {'a', 'size', 'b', 'va', 'imm', 'raw', 'target', 'length', 'mn'})
+        if _unknown:
+            raise TypeError("unknown Insn field(s): %r" % (_unknown,))
         for k in self.__slots__:
             setattr(self, k, kw.get(k))
 
