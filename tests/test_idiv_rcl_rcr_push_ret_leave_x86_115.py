@@ -38,7 +38,7 @@ class IdivRclRcrPushRetLeaveTests(unittest.TestCase):
             ([0x68, 0x78, 0x56, 0x34, 0x12], "pushi", 5, 8),
             ([0x66, 0x68, 0x34, 0x12], "pushi", 4, 2),
             ([0xC2, 0x10, 0x00], "ret", 3, 4),
-            ([0xC9], "leave", 1, 4),
+            ([0xC9], "leave", 1, 8),
             # Siblings that already decoded keep decoding.
             ([0x48, 0xF7, 0xF1], "div", 3, 8),
             ([0x48, 0xD1, 0xC0], "rol", 3, 8),

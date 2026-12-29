@@ -44,7 +44,7 @@ class EnterLoopXchgPopmTests(unittest.TestCase):
             ([0x90], "nop", 1, 4),
             ([0xF3, 0x90], "nop", 2, 4),
             ([0x87, 0xC8], "xchg", 2, 4),
-            ([0xC9], "leave", 1, 4),
+            ([0xC9], "leave", 1, 8),
             ([0xFF, 0x30], "pushm", 2, 8),
         )
         for raw, op, size, width in cases:
