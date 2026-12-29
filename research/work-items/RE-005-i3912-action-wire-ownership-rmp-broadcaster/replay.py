@@ -190,8 +190,8 @@ def compare_rust(im):
 def main():
  data=(ROOT/'artifacts/node/115/hl-node').read_bytes();need(hashlib.sha256(data).hexdigest()==DIGEST,'target digest')
  im=Image(data);actual=collect(im)
- if '--write' in sys.argv:(PACKET/'observations.json').write_text(json.dumps(actual,indent=2)+'\n')
- need(actual==json.loads((PACKET/'observations.json').read_text()),'original observations')
+ if '--write' in sys.argv:(PACKET/'observations.json').write_text(json.dumps(actual,indent=2)+'\n', encoding="utf-8")
+ need(actual==json.loads((PACKET/'observations.json').read_text(encoding="utf-8")),'original observations')
  for a in [0x478fd31,0x478fd97+2,0x478feaa+2,0x54723a8+2,0x54724a0+2,0x54723be+1]:
   off=im.offset(a,1);changed=bytearray(data);changed[off]^=1;im.data=changed
   try:semantic(im)
