@@ -95,21 +95,45 @@ class Machine(base.Machine):
             self.cache[va] = form
         return form
 
+    def reset(self):
+        super().reset()
+        self.af = False
+
     def flags_logic(self, res, size):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result). Poison it instead of
+        # keeping the previous instruction's value (or no value).
         res = super().flags_logic(res, size)
         self.of = False
+        self.af = None
         return res
 
     def flags_add(self, a, b, size):
+        # add defines AF as the bit-3 carry.
         res = super().flags_add(a, b, size)
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         sa, sb, sr = a >> (size - 1), b >> (size - 1), res >> (size - 1)
         self.of = sa == sb and sa != sr
         return res
 
     def flags_sub(self, a, b, size):
+        # sub/cmp define AF as the bit-3 borrow.
         res = super().flags_sub(a, b, size)
+        self.af = (a & 0xF) < (b & 0xF)
         sa, sb, sr = a >> (size - 1), b >> (size - 1), res >> (size - 1)
         self.of = sa != sb and sa != sr
+        return res
+
+    def flags_sbb(self, a, b, size):
+        # sbb defines AF as the bit-3 borrow including carry-in;
+        # an unknown carry-in leaves AF unknown too, so poison it
+        # before delegating instead of leaving it stale.
+        if self.cf is None:
+            self.af = None
+            return super().flags_sbb(a, b, size)
+        cin = 1 if self.cf else 0
+        res = super().flags_sbb(a, b, size)
+        self.af = (a & 0xF) < (b & 0xF) + cin
         return res
 
     def cond(self, code, va):
