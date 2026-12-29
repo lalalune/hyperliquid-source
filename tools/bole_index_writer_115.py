@@ -418,6 +418,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if (two == 0x01 and window[pos] == 0xE8 and not opsize and not rep
+                and not repne and not rex):
+            pos += 1
+            return finish("serialize", ("r", 0), ("r", 0), w=8)
         if two == 0x0B:
             return finish("ud2")
         if two == 0x1F:
@@ -1177,6 +1181,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "serialize":
+            # Serialization only; emulator is sequential.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
