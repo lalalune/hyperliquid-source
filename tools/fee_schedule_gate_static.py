@@ -354,7 +354,7 @@ def _analyze(data):
     _, fs, _ = fde_extents(data)
     fdes = {(f['start'], f['end']): f for f in fs}
     secs = sections(data)
-    rs = next(s for s in secs if s['name'] == '.rela.dyn')
+    rs = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     rels = {}
     for a, i, v in struct.iter_unpack('<QQq', data[rs['offset']:rs['offset']+rs['size']]):
         require(a not in rels, 'duplicate relocation slot')
