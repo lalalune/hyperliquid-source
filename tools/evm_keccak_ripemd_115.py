@@ -380,6 +380,98 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0xAC:
+        # AVX512F/VL VFNMADD213PS, the masked
+        # EVEX.128 form (EVEX.NDS.128.66
+        # .0F38.W0 AC /r with writemask
+        # aaa=k1-k7, pp=66, m-mmmm=0F38;
+        # P0 low nibble 0010 fixes the
+        # reserved bits and m-mmmm=0F38,
+        # P1 masked 0x87 == 0x05 fixes
+        # EVEX.W=0, EVEX.U=1 and pp=66 with
+        # EVEX.vvvv the inverted first
+        # factor, P2 bits 6:3 = 0001 fix
+        # L'L=00, EVEX.b=0 and EVEX.V'=1,
+        # aaa=1-7, z either, so the first
+        # factor is xmm0-15): the
+        # destination is the ModRM reg
+        # field (also the second factor)
+        # and the addend the r/m field,
+        # an xmm register or mem128 (disp8
+        # scaled by 16); the first factor,
+        # aaa and z pack into cc as
+        # src1 | aaa << 12 | z << 15.
+        # Registers above xmm15 (EVEX.R/R'
+        # or B/X extension) are rejected,
+        # as only xmm0-15 are modelled. The
+        # unmasked form (aaa=0), wider
+        # EVEX.256/512 forms, EVEX.W=1
+        # (vfnmadd213pd), opcode A8
+        # vfmadd213ps, opcode AA vfmsub213ps,
+        # opcode AE vfnmsub213ps, opcode AD
+        # vfnmadd213ss, EVEX.b
+        # forms (register form and the
+        # mem32 broadcast form) and
+        # xmm16-31 forms execute natively
+        # as separate variants; pp other
+        # than 66, EVEX.U=0, m-mmmm 00 or
+        # 0F3A (m-mmmm 0F is another
+        # instruction), L'L=11, z without
+        # a mask, the reserved EVEX P0
+        # bit, and a legacy prefix or REX
+        # before the EVEX prefix are
+        # native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vfnmadd213ps register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vfnmadd213ps register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vfnmadd213ps", ("x", dest), operand, 16,
+                      cc=src | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -804,6 +896,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1455,6 +1548,108 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfnmadd213ps":
+            # AVX512F/VL VFNMADD213PS
+            # (EVEX.NDS.128.66.0F38.W0 AC /r,
+            # masked EVEX.128 packed single
+            # negated fused multiply-add,
+            # merging or zeroing): a lane
+            # whose writemask bit is set gets
+            # addend - first factor * old
+            # destination (first factor is
+            # EVEX.vvvv, the old destination
+            # is the second factor, row.b the
+            # r/m addend), with a single
+            # rounding to float32; a lane
+            # whose mask bit is clear keeps
+            # the old destination under
+            # merging or is zeroed under z.
+            # row.cc packs src1 (bits 3:0),
+            # writemask aaa (bits 14:12) and
+            # z (bit 15). Mask bits above
+            # lane 3 are ignored. Writemask,
+            # first factor, addend and old
+            # destination are read before the
+            # destination write, so it may
+            # alias either source. Invalid
+            # operations give the canonical
+            # QNaN 0xffc00000; an input NaN
+            # is propagated quieted (first
+            # factor, then old destination,
+            # then addend, native order).
+            # Native-verified exact vectors
+            # and special cases.
+            from fractions import Fraction as _Frac213
+            def _fma213(b_first, b_old, b_add):
+                for _b in (b_first, b_old, b_add):
+                    if (_b >> 23) & 0xFF == 0xFF and _b & 0x7FFFFF:
+                        return _b | 0x400000
+                def _cls(_b):
+                    _e = (_b >> 23) & 0xFF
+                    return (_b >> 31, _e, _b & 0x7FFFFF)
+                s1, e1, m1 = _cls(b_first)
+                s2, e2, m2 = _cls(b_old)
+                s3, e3, m3 = _cls(b_add)
+                prod_sign = 1 ^ s1 ^ s2
+                if e1 == 0xFF or e2 == 0xFF:
+                    if (e1 == 0xFF and e2 == 0 and m2 == 0) or \
+                       (e2 == 0xFF and e1 == 0 and m1 == 0):
+                        return 0xFFC00000
+                    if e3 == 0xFF and s3 != prod_sign:
+                        return 0xFFC00000
+                    return (prod_sign << 31) | 0x7F800000
+                if e3 == 0xFF:
+                    return b_add
+                def _val(_s, _e, _m):
+                    if _e == 0:
+                        _v = _Frac213(_m, 2 ** 149)
+                    else:
+                        _v = _Frac213((1 << 23) | _m) * _Frac213(2) ** (_e - 150)
+                    return -_v if _s else _v
+                exact = _val(s3, e3, m3) - _val(s1, e1, m1) * _val(s2, e2, m2)
+                if exact == 0:
+                    if e3 == 0 and m3 == 0 and (e1 == 0 and m1 == 0 or e2 == 0 and m2 == 0) and s3 == prod_sign:
+                        return s3 << 31
+                    return 0
+                sign = 0x80000000 if exact < 0 else 0
+                mag = -exact if exact < 0 else exact
+                exp = mag.numerator.bit_length() - mag.denominator.bit_length()
+                while _Frac213(2) ** exp > mag:
+                    exp -= 1
+                while _Frac213(2) ** (exp + 1) <= mag:
+                    exp += 1
+                def _round(scaled):
+                    q, r = divmod(scaled.numerator, scaled.denominator)
+                    rem = _Frac213(r, scaled.denominator)
+                    if rem > _Frac213(1, 2) or (rem == _Frac213(1, 2) and q & 1):
+                        q += 1
+                    return q
+                if exp >= -126:
+                    q = _round(mag / _Frac213(2) ** (exp - 23))
+                    if q >> 24:
+                        q >>= 1
+                        exp += 1
+                    if exp > 127:
+                        return sign | 0x7F800000
+                    return sign | ((exp + 127) << 23) | (q & 0x7FFFFF)
+                return sign | _round(mag / _Frac213(2) ** -149)
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            result = 0
+            for lane in range(4):
+                if (writemask >> lane) & 1:
+                    lane_bits = _fma213(
+                        (src1 >> (32 * lane)) & 0xFFFFFFFF,
+                        (old >> (32 * lane)) & 0xFFFFFFFF,
+                        (src2 >> (32 * lane)) & 0xFFFFFFFF)
+                elif row.cc >> 15:
+                    lane_bits = 0
+                else:
+                    lane_bits = (old >> (32 * lane)) & 0xFFFFFFFF
+                result |= lane_bits << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
