@@ -17,6 +17,21 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _env_or_default(name, default=None):
+    """Return the environment override, or default when it is unset/empty.
+
+    environ.get(name, default) returns "" when the variable is set
+    but empty (a common CI misconfiguration), silently overriding the
+    default with an empty command/path instead of falling back to it.
+    An empty or whitespace-only override is treated as unset, matching
+    doctor.py and the existing `environ.get(...) or default` sites.
+    """
+    value = os.environ.get(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip()
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-012-worker-completion-115'
@@ -432,8 +447,8 @@ def export(binary, output):
     report = analyze(data)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    gnu = os.environ.get('GNU_OBJDUMP', 'objdump')
-    llvm = os.environ.get('LLVM_OBJDUMP', 'llvm-objdump')
+    gnu = _env_or_default('GNU_OBJDUMP', 'objdump')
+    llvm = _env_or_default('LLVM_OBJDUMP', 'llvm-objdump')
     exports, commands = {}, []
     # Both providers consume exactly the already authenticated byte snapshot.
     with tempfile.TemporaryDirectory() as directory:
