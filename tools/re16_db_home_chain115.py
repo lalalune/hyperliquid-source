@@ -1793,7 +1793,7 @@ def run_case(m, c, which):
         if which == "c":
             by = {p: bytes(b) for p, s, b in env.allocs}
             got["box"] = by.get(m.regs[0])
-            got["leaf"] = next((bytes(b) for p, s, b in env.allocs if s == 0x70), None)
+            got["leaf"] = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((bytes(b) for p, s, b in env.allocs if s == 0x70)), object())
             got["clone"] = by.get(u(got["box"], 0x18, 8)) if got["box"] else None
     got["inputs_ok"] = all(bytes(regs[k]) == c[k] for k in ("ctx", "ares", "vec", "state") if k in regs)
     return got
