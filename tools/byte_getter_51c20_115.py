@@ -75,7 +75,10 @@ class ByteSource:
         # Exact bytes/bytearray only: a subclass can lie through
         # __bool__/__getitem__ about the vector whose first byte
         # the routine returns, like the exact-int fields above.
-        if type(vector) not in (bytes, bytearray):
+        # Identity, not membership: tuple membership compares
+        # with ==, so a metaclass __eq__ answering True passed
+        # a foreign iterable as the vector byte string.
+        if type(vector) is not bytes and type(vector) is not bytearray:
             raise TypeError("vector must be bytes")
         default = _byte(default, "default")
         self.flag = flag
