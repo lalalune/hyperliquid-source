@@ -16,7 +16,7 @@ def run(args, **kw): return subprocess.run(args, cwd=ROOT, check=True, text=True
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-    rec = json.loads((HERE / 'records.json').read_text())
+    rec = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     assert sha(data) == PIN == rec['target_sha256']
     spec = importlib.util.spec_from_file_location('evidence_support', ROOT / 'research/work-items/RE-001-node115-registry-row-labels/verify.py')
     h = importlib.util.module_from_spec(spec); spec.loader.exec_module(h)
@@ -37,7 +37,7 @@ def main():
             altered = bytearray(body); altered[j] ^= 1
             assert sha(altered) != f['sha256']; controls += 1
         assert sha(body[:-1]) != f['sha256']; controls += 1
-    assert '\n'.join(asm)+'\n' == (HERE/'observations.asm').read_text()
+    assert '\n'.join(asm)+'\n' == (HERE/'observations.asm').read_text(encoding="utf-8")
     tables = []
     for t in rec['tables']:
         b = bytes.fromhex(t['hex']); assert image.get(t['base'],len(b)) == b
@@ -114,7 +114,7 @@ def main():
     assert output==expected
     # Source mutation controls prove the fixture corpus distinguishes recovered
     # branches and order, beyond checking the immutable target digest.
-    original=(ROOT/'src/node115-bridge-word-flatten/src/token_shape.rs').read_text()
+    original=(ROOT/'src/node115-bridge-word-flatten/src/token_shape.rs').read_text(encoding="utf-8")
     mutants=[('Self::FixedBytes(_)', 'Self::Bytes(_)'),
              ('children.iter().any(Self::is_dynamic)', 'children.iter().all(Self::is_dynamic)'),
              ('len.checked_add(31)', 'len.checked_add(32)'),
@@ -123,8 +123,8 @@ def main():
     for i,(before,after) in enumerate(mutants):
         assert before in original, before
         directory=WORK/f'mutant{i}'; directory.mkdir(exist_ok=True)
-        (directory/'lib.rs').write_text(source.read_text().replace('#[path = \"../../../src/node115-bridge-word-flatten/src/token_shape.rs\"]\n', ''))
-        (directory/'token_shape.rs').write_text(original.replace(before,after))
+        (directory/'lib.rs').write_text(source.read_text(encoding="utf-8").replace('#[path = \"../../../src/node115-bridge-word-flatten/src/token_shape.rs\"]\n', ''), encoding="utf-8")
+        (directory/'token_shape.rs').write_text(original.replace(before,after), encoding="utf-8")
         run(base+[str(directory/'lib.rs'),'--out-dir',str(directory)])
         result=execute(directory/'libnode115_bridge_word_flatten.rlib',f'driver-mutant{i}')
         count=sum(a!=b for a,b in zip(result,expected)); assert count>0
@@ -143,8 +143,8 @@ def main():
                         relocations.append({'offset':rel['r_offset'],'type':rel['r_info_type'],'addend':rel['r_addend'],'symbol':syms.get_symbol(rel['r_info_sym']).name})
             bodies.append({'symbol':sym.name,'length':len(b),'sha256':sha(b),'relocations':relocations})
     assert len(bodies)==2
-    assert '\n'.join(fresh)+'\n' == (HERE/'fresh.hex').read_text()
+    assert '\n'.join(fresh)+'\n' == (HERE/'fresh.hex').read_text(encoding="utf-8")
     summary={'target_sha256':PIN,'target_extents':[f['end']-f['start'] for f in rec['functions']], 'static_integrity_controls':controls,'fixtures':len(cases),'fixture_sha256':sha(inputs.encode()),'expected_sha256':sha(('\n'.join(expected)+'\n').encode()),'source_mutants_rejected':killed,'two_fresh_objects_equal':True,'object_sha256':sha(obj),'compiled_helpers':bodies,'raw_identity':'not claimed; semantic enum and error ABI differ; no relocation normalization applied','rustc':run(['rustc','--version']).strip()}
-    (WORK/'results.json').write_text(json.dumps(summary,indent=2)+'\n')
+    (WORK/'results.json').write_text(json.dumps(summary,indent=2)+'\n', encoding="utf-8")
     print(json.dumps(summary,indent=2))
 if __name__=='__main__':main()
