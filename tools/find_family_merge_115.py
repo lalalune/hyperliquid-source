@@ -776,6 +776,14 @@ class NameTable:
     walk does (bucket = hash % bucket_count)."""
 
     def __init__(self, nodes=(), bucket_count=1):
+        # The bucket count is the table's qword divisor on the
+        # >20 hash walk, like OptionsMap/NameSet/EnumMap in this
+        # module: zero crashed that walk with a raw
+        # ZeroDivisionError, and a negative/float/bool spelling
+        # bucketed by a count no bucket array spells. The binary
+        # table always holds at least the inline bucket.
+        if type(bucket_count) is not int or bucket_count < 1:
+            raise ValueError('bucket_count must be a positive exact int')
         self.nodes = list(nodes)
         self.bucket_count = bucket_count
 
@@ -890,6 +898,11 @@ def hash_name_find(key, table):
     stored hash, then the name length, then memcmp. A node
     whose hash falls in a different bucket ends the walk.
     Returns the matched node or None."""
+    # Re-read the divisor at its read point: a count mutated
+    # to zero/non-int after construction crashed the walk raw
+    # instead of refusing like the constructor.
+    if type(table.bucket_count) is not int or table.bucket_count < 1:
+        raise ValueError('bucket_count must be a positive exact int')
     h = hash_bytes(key)
     bucket = h % table.bucket_count
     for node in table._bucket_nodes(bucket):
@@ -2648,7 +2661,16 @@ def rehash_map(options_map, new_count):
     in old-list order; bucket slots point at the node-next
     slots; the old bucket array is freed unless it is the
     inline slot. map+0x08 becomes the new count."""
-    if new_count >> 60:
+    # The new count is the bucket-array size: zero silently
+    # dropped every node (the ordered walk visited no bucket,
+    # first became None, element_count stayed), True aliased
+    # the inline-bucket count 1, and a float crashed raw on
+    # the shift below. Refuse a count no bucket array spells
+    # before anything moves, like the OptionsMap constructor;
+    # the top-bits bad_array_new_length arm is unchanged.
+    if type(new_count) is not int or new_count == 0:
+        raise ValueError('bucket_count must be a positive exact int')
+    if new_count < 0 or new_count >> 60:
         raise ValueError("bad_array_new_length")
     nodes = list(options_map._nodes())
     if new_count == 1:
