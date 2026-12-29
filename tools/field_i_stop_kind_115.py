@@ -83,6 +83,14 @@ def arms(rule, byte):
     if type(byte) is not int:
         raise ValueError('byte must be an exact integer')
     byte &= 0xFF
+    # The byte is an Option<(u64, bool)> discriminant with exactly
+    # three spellings -- 0 Some((h, false)), 1 Some((h, true)),
+    # 2 None. A byte above 2 is no value the decoder writes, yet
+    # the bit test armed the true sites for 3/5/255 and the
+    # equality test silently disarmed both for 4, reporting a
+    # verdict for a discriminant that cannot exist. Refuse it.
+    if byte > 2:
+        raise ValueError('byte is not an Option discriminant: %r' % (byte,))
     if rule == 'Some((h, true))':
         return bool(byte & 1)
     if rule == 'Some((h, false))':
