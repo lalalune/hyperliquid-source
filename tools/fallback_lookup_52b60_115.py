@@ -136,7 +136,14 @@ def fallback_lookup(obj, query, index, callee):
     # wraps at 64 bits, so index bits 61-63 do not select the entry.
     # A masked -1 becomes 2**61 - 1: still out of range, raising
     # IndexError from the list rather than wrapping to the end.
-    entry = _ptr(array[index & ENTRY_INDEX_MASK], "array entry")
+    slot = index & ENTRY_INDEX_MASK
+    if slot >= len(array):
+        # The model raises on an out-of-range index instead of
+        # the binary's unchecked read; that refusal is the
+        # ValueError every other malformed shape here gets,
+        # not a raw IndexError from the list.
+        raise ValueError("array index out of range")
+    entry = _ptr(array[slot], "array entry")
     if entry is not None:
         return entry
     return _ptr(_field(obj, "default_0xd08"), "default")
