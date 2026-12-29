@@ -492,9 +492,9 @@ def compare(image, out):
            "released_sizes": dict(releases), "cold": replay.cold,
            "landing_pads": counters(initial_pads), "pads_with_controls": counters(replay.pads),
            "coverage": coverage, "control_counts": {"allocation": 16, "abort": 6, "synthetic_owned": 2}}
-    (out/"cases.txt").write_text(lines)
-    (out/"rust.txt").write_text(data.stdout)
-    (out/"node.txt").write_text("".join(v+"\n" for v in result))
+    (out/"cases.txt").write_text(lines, encoding="utf-8")
+    (out/"rust.txt").write_text(data.stdout, encoding="utf-8")
+    (out/"node.txt").write_text("".join(v+"\n" for v in result), encoding="utf-8")
     require((out/"rust.txt").read_bytes() == (out/"node.txt").read_bytes(), "transcript mismatch")
     print(f"{len(rows)} paired rows agree, {initial_steps} interpreted steps, {sum(releases.values())} clone releases")
     return raw
