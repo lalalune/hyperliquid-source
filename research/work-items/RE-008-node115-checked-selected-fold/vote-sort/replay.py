@@ -88,7 +88,7 @@ def main():
         print('identical objects', sha256(obj.read_bytes()).hexdigest())
         compare(obj, blob)
         with (t/'votes.rs').open('a') as out:
-            print(test.read_text(), file=out)
+            print(test.read_text(encoding="utf-8"), file=out)
         prev['tests'](t)
     require(sha256(node.read_bytes()).hexdigest() == c['SHA'], 'final digest')
 
