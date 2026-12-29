@@ -167,9 +167,9 @@ def main():
     encoded=json.dumps(record,indent=2)+'\n'
     # First observation capture is opt-in; ordinary replay never writes tracked files.
     if os.environ.get('CAPTURE_PENDING_LOWER_BOUND')=='1':
-        (HERE/'records.json').write_text(encoded);(HERE/'observations.asm').write_text(asm)
-    (work/'latest-records.json').write_text(encoded)
-    saved=json.loads((HERE/'records.json').read_text())
+        (HERE/'records.json').write_text(encoded, encoding="utf-8");(HERE/'observations.asm').write_text(asm, encoding="utf-8")
+    (work/'latest-records.json').write_text(encoded, encoding="utf-8")
+    saved=json.loads((HERE/'records.json').read_text(encoding="utf-8"))
     need({k:v for k,v in saved.items() if k!='result'}=={k:v for k,v in record.items() if k!='result'},'target/source contract drift')
     # Linked addresses vary with checkout-path metadata. Validate their actual
     # destinations above, retain raw per-run records, and compare stable metrics.
@@ -178,7 +178,7 @@ def main():
     need(saved['result']['rejected_controls']==record['result']['rejected_controls'],'controls drift')
     for key in ('bytes','non_relocation_bytes','equal_non_relocation_bytes','non_relocation_difference_offsets'):
         need(saved['result']['unmatched_extract_next'][key]==record['result']['unmatched_extract_next'][key],'unmatched candidate drift')
-    need((HERE/'observations.asm').read_text()==asm,'disassembly drift')
+    need((HERE/'observations.asm').read_text(encoding="utf-8")==asm,'disassembly drift')
     print(json.dumps(dict(target=SHA,helper=hex(START),bytes=548,non_relocation_equal=532,table_edges=4,
        builds=2,rust_tests=3,rejected_controls=results[0]['rejected_controls'],timestamp_next='unmatched',status='PASS')))
 if __name__=='__main__':main()
