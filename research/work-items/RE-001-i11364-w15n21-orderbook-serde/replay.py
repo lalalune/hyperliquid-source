@@ -111,10 +111,10 @@ def controls(body, rels, original, frame, target):
 
 
 def main():
-    inputs = json.loads((HERE / 'inputs.json').read_text())
+    inputs = json.loads((HERE / 'inputs.json').read_text(encoding="utf-8"))
     for path, digest in inputs.items():
         require(sha((ROOT / path).read_bytes()) == digest, 'input drift: ' + path)
-    selection = json.loads((HERE / 'selection.json').read_text())
+    selection = json.loads((HERE / 'selection.json').read_text(encoding="utf-8"))
     require(selection['target_sha256'] == u.SHA256, 'target identity drift')
     raw = (ROOT / u.TARGET).read_bytes()
     require(sha(raw) == u.SHA256, 'target digest mismatch')
@@ -122,7 +122,7 @@ def main():
     view, prior = TargetView(target), load_prior()
     version = subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip()
     require(version == 'rustc 1.95.0 (59807616e 2026-04-14)', 'compiler drift')
-    require('registry+' not in (HERE / 'harness/Cargo.lock').read_text(), 'nonlocal dependency')
+    require('registry+' not in (HERE / 'harness/Cargo.lock').read_text(encoding="utf-8"), 'nonlocal dependency')
     records = selection['records']
     require({r['start'] for r in records} == {int(x, 16) for x in selection['open_record']['starts'].split()}, 'selection drift')
     require(symbol_shape('anon.' + 'a' * 32 + '.3.llvm.12') == 'anon.HASH.3', 'anonymous hash normalization')
@@ -142,7 +142,7 @@ def main():
         # not establish which source bytes the compiler actually opened.
         used = set()
         for dep in (tmp / 'build').rglob('*.d'):
-            for line in dep.read_text().splitlines():
+            for line in dep.read_text(encoding="utf-8").splitlines():
                 if not line.endswith(':'):
                     continue
                 path = Path(line[:-1].replace('\\ ', ' '))
@@ -195,7 +195,7 @@ def main():
                   compiler_source_paths=sorted(used), controls=dict(sorted(all_controls.items())))
     expected = HERE / 'expected.json'
     print(json.dumps(report, indent=2, sort_keys=True))
-    require(report == json.loads(expected.read_text()), 'replay results/path drift')
+    require(report == json.loads(expected.read_text(encoding="utf-8")), 'replay results/path drift')
 
 
 if __name__ == '__main__':
