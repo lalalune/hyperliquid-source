@@ -86,7 +86,7 @@ def tree(reverse,rank,addr,key):
                 pack_into('<20s',node,0x378+20*i,user)
                 pack_into('<10Q',node,80*i,n,ptr,n,0,4,0,0,0,0,quota)
     return b''.join(nodes[i] for i in sorted(nodes))
-out=a['common']['run_probe']((here/'probe.rs').read_text())
+out=a['common']['run_probe']((here/'probe.rs').read_text(encoding="utf-8"))
 assert len(out.splitlines())==65
 for rank,line in enumerate(out.splitlines()):
     j=(37*rank+13)%65
