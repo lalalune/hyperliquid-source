@@ -174,7 +174,7 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
     print('R_X86_64_GOTPCREL close -4', fields)
     start = child['initial_location']
     def link(address):
-        script.write_text(f'SECTIONS {{ .child {start:#x} : {{ *(.text.child) }} .got {address:#x} : {{ *(.got) }} }}')
+        script.write_text(f'SECTIONS {{ .child {start:#x} : {{ *(.text.child) }} .got {address:#x} : {{ *(.got) }} }}', encoding="utf-8")
         subprocess.run(['ld', '-shared', '-T', script, obj, '-o', so], check=True)
         linked = ELFFile(so.open('rb'))
         return linked.get_section_by_name('.child').data()
