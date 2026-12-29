@@ -503,7 +503,7 @@ def render_walk(record):
     for title, rows in [('bound function', record['instructions']), ('caller context (no behavioral bind)', record['caller_context']['instructions'])]:
         lines.append('\n' + title)
         for row in rows:
-            lines.append((f"{row['va']:08x}  {row['bytes']:<30} {row['op']} " + ', '.join(map(str, row['args']))).rstrip())
+            lines.append((f"{(lambda _v: format(_v, '08x') if type(_v) is int and 0 <= _v < 16**8 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 08x')))(row['va'])}  {row['bytes']:<30} {row['op']} " + ', '.join(map(str, row['args']))).rstrip())
     return '\n'.join(lines) + '\n'
 
 
