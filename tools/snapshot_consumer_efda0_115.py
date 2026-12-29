@@ -159,10 +159,18 @@ def fdiv(a, b):
     """IEEE divsd: Python float division, except a zero divisor yields
     the x86 result instead of raising: +inf / -inf, or the indefinite
     QNaN (which the stream prints as "-nan") for 0.0 / 0.0."""
+    # divsd keeps the signs Python's comparisons drop: a
+    # NaN dividend over zero is still NaN (not -inf), and
+    # x / -0.0 flips the infinity's sign. Preserve both.
+    if math.isnan(a):
+        return a
+    if math.isnan(b):
+        return b
     if b == 0.0:
         if a == 0.0:
             return _NEG_QNAN
-        return math.inf if a > 0 else -math.inf
+        sign = math.copysign(1.0, a) * math.copysign(1.0, b)
+        return math.copysign(math.inf, sign)
     return a / b
 
 
