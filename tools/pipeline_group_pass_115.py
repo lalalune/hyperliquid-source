@@ -109,6 +109,12 @@ class PipelineGroupPass:
         for slot in self.inline:
             if type(slot) is not bytes or len(slot) != 16:
                 raise ValueError("inline slot must be exact 16 bytes")
+        # ZERO is the 16-byte zero record the pass fills slots
+        # with: rebound, slots were handed to the callee as a
+        # record the routine never writes.
+        if type(globals().get("ZERO")) is not bytes or \
+                globals().get("ZERO") != b"\x00" * 16:
+            raise ValueError("zero record constant is not 16 zero bytes")
         surviving = self.heap[:count - 8] if count > 8 else []
         for slot in surviving:
             if slot is not None and \
