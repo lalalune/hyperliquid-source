@@ -154,7 +154,11 @@ def _leb(buf, pos, signed, what):
             break
     if signed and byte & 0x40:
         result -= 1 << shift
-    assert -_MASK64 - 1 <= result <= _MASK64, what + ' overflows 64 bits'
+    if signed:
+        assert -(1 << 63) <= result < (1 << 63), \
+            what + ' overflows 64 bits'
+    else:
+        assert 0 <= result <= _MASK64, what + ' overflows 64 bits'
     canonical = _encode_sleb(result) if signed else _encode_uleb(result)
     assert buf[pos:cursor] == canonical, 'non-canonical ' + what
     return result, cursor
