@@ -121,9 +121,9 @@ def collect():
             run(['rustc','+1.95.0','--edition=2021','--test','-Copt-level=3','-Coverflow-checks=yes',f'-Cllvm-args=-inlinecold-threshold={threshold}',str(P/'tests.rs'),'-o',str(exe)])
             tests.append(run([str(exe)]))
         bad=d/'bad';bad.mkdir()
-        source=(P/'probe.rs').read_text();assert source.count('rows.push(row);')==2
-        (bad/'probe.rs').write_text(source.replace('rows.push(row);','rows.push([0;87]);',1))
-        (bad/'tests.rs').write_text((P/'tests.rs').read_text())
+        source=(P/'probe.rs').read_text(encoding="utf-8");assert source.count('rows.push(row);')==2
+        (bad/'probe.rs').write_text(source.replace('rows.push(row);','rows.push([0;87]);',1), encoding="utf-8")
+        (bad/'tests.rs').write_text((P/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
         exe=bad/'tests'
         run(['rustc','+1.95.0','--edition=2021','--test','-Copt-level=3',str(bad/'tests.rs'),'-o',str(exe)])
         r=subprocess.run([str(exe)],text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
@@ -132,7 +132,7 @@ def collect():
     return result
 
 if __name__=='__main__':
-    expected=json.loads((P/'observations.json').read_text())
+    expected=json.loads((P/'observations.json').read_text(encoding="utf-8"))
     actual=collect()
     assert actual==expected,'Evidence, raw function bytes, relocation records or controls drifted'
     for regime,b in actual['builds'].items():
