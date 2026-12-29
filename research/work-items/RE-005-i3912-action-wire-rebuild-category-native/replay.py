@@ -101,20 +101,20 @@ def expected():
     return bytes(result)
 
 def behavior(tmp,opt,source=None):
-    if source is not None:(tmp/'candidate.rs').write_text(source)
+    if source is not None:(tmp/'candidate.rs').write_text(source, encoding="utf-8")
     else:shutil.copyfile(P/'candidate.rs',tmp/'candidate.rs')
     shutil.copyfile(P/'driver.rs',tmp/'driver.rs')
     subprocess.run(['rustc','+1.95.0','--edition=2021','-Copt-level='+str(opt),'-Coverflow-checks=yes',str(tmp/'driver.rs'),'-o',str(tmp/'probe')],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     return subprocess.check_output([str(tmp/'probe')])
 
 def main():
-    inputs=json.loads((P/'inputs.json').read_text())
+    inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
     for path,digest in inputs['files'].items():assert sha((ROOT/path).read_bytes())==digest,path
     body,tab,facts=inspect()
     write='--write' in sys.argv
-    if write:(P/'observations.json').write_text(json.dumps(facts,indent=2)+'\n')
-    else:assert facts==json.loads((P/'observations.json').read_text())
-    oracle=expected();source=(P/'candidate.rs').read_text();mutations=[('mode','writer.mode != 0','writer.mode == 1'),('status','0x8000000000000004','0x8000000000000000'),('stale','status[0] =','status[1] ='),('marker','0xa0 |','0x80 |'),('category','b"ecosystem"','b"electoral"'),('key','b"category"','b"categorx"')]
+    if write:(P/'observations.json').write_text(json.dumps(facts,indent=2)+'\n', encoding="utf-8")
+    else:assert facts==json.loads((P/'observations.json').read_text(encoding="utf-8"))
+    oracle=expected();source=(P/'candidate.rs').read_text(encoding="utf-8");mutations=[('mode','writer.mode != 0','writer.mode == 1'),('status','0x8000000000000004','0x8000000000000000'),('stale','status[0] =','status[1] ='),('marker','0xa0 |','0x80 |'),('category','b"ecosystem"','b"electoral"'),('key','b"category"','b"categorx"')]
     (ROOT/'work').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='category-',dir=ROOT/'work') as d:
         tmp=Path(d);objects=[]
@@ -125,11 +125,11 @@ def main():
         comparison=dict(compiler=subprocess.check_output(['rustc','+1.95.0','-V'],text=True).strip(),target_length=len(body),candidate=info,raw_equal=linked==body,table_equal=ctable==tab,comparison='complete bodies and table; no masks; differing extents preclude a matched-window claim',two_build_section_equality=True)
         assert len(body)==936 and len(raw)==724 and linked!=body and ctable!=tab
         if write:
-            (P/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
-            (P/'candidate-code.hex').write_text(raw.hex()+'\n')
+            (P/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n', encoding="utf-8")
+            (P/'candidate-code.hex').write_text(raw.hex()+'\n', encoding="utf-8")
         else:
-            assert comparison==json.loads((P/'comparison.json').read_text())
-            assert raw.hex()==(P/'candidate-code.hex').read_text().strip()
+            assert comparison==json.loads((P/'comparison.json').read_text(encoding="utf-8"))
+            assert raw.hex()==(P/'candidate-code.hex').read_text(encoding="utf-8").strip()
         for opt in (0,3):
             dest=tmp/('run'+str(opt));dest.mkdir();assert behavior(dest,opt)==oracle
             print('behavior opt',opt,'135168 rows',len(oracle),'bytes sha256',sha(oracle))
