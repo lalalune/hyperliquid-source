@@ -17,6 +17,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -149,7 +163,7 @@ class Emu:
     # ---- registers
     def getr(self, i, size, rex):
         if size == 1 and not rex and 4 <= i < 8:
-            return (self.regs[i - 4] >> 8) & 255
+            return (_strict_prev(self.regs, i, 4) >> 8) & 255
         return self.regs[i] & ((1 << (8 * size)) - 1)
 
     def setr(self, i, size, rex, v):
@@ -160,7 +174,7 @@ class Emu:
         elif size == 2:
             self.regs[i] = (self.regs[i] & ~0xffff) | (v & 0xffff)
         elif not rex and 4 <= i < 8:
-            self.regs[i - 4] = (self.regs[i - 4] & ~0xff00) | ((v & 255) << 8)
+            self.regs[i - 4] = (_strict_prev(self.regs, i, 4) & ~0xff00) | ((v & 255) << 8)
         else:
             self.regs[i] = (self.regs[i] & ~0xff) | (v & 255)
 
