@@ -507,7 +507,7 @@ def metrics(record):
 def readme(record):
     f, rule = record['function'], record['rule']
     metric_rows = '\n'.join(f'| {name} | {value} |' for name, value in metrics(record).items())
-    walk = '\n'.join(f"{r['va']:08x}  {r['bytes']:<22} {r['mnemonic']} {', '.join(r['operands'])}".rstrip()
+    walk = '\n'.join(f"{(lambda _v: format(_v, '08x') if type(_v) is int and 0 <= _v < 16**8 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 08x')))(r['va'])}  {r['bytes']:<22} {r['mnemonic']} {', '.join(r['operands'])}".rstrip()
                      for r in f['instructions'])
     return f'''# RE-001: indirect triplet insertion at {START:#x}
 
