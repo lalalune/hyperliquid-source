@@ -12,6 +12,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -68,14 +87,14 @@ class Image:
         require(len(rs) == 1 and rs[0]['size'] % 24 == 0, 'invalid RELA section')
         s = rs[0]
         for p in range(s['offset'], s['offset'] + s['size'], 24):
-            slot, info, addend = struct.unpack_from('<QQq', blob, p)
+            slot, info, addend = _unpack_from_strict('<QQq', blob, p)
             if info == 8:
                 require(slot not in self.relocations, 'duplicate relative relocation')
                 self.relocations[slot] = (p, addend)
             elif (info & 0xffffffff) == 6:
                 symbol_index = info >> 32
                 require(symbol_index*24+24 <= sym['size'], 'dynamic symbol index outside table')
-                name_offset = struct.unpack_from('<I', blob, sym['offset']+symbol_index*24)[0]
+                name_offset = _unpack_from_strict('<I', blob, sym['offset']+symbol_index*24)[0]
                 require(name_offset < len(string_data), 'dynamic symbol name outside table')
                 name_end = string_data.find(b'\0', name_offset)
                 require(name_end >= name_offset and slot not in self.symbols, 'invalid dynamic symbol name or slot')
@@ -291,9 +310,9 @@ class Chain:
             disp=0
             require(rm != 4, 'SIB not supported in predicate chains')
             if mod == 1:
-                disp=struct.unpack_from('<b',raw,p)[0];p+=1
+                disp=_unpack_from_strict('<b',raw,p)[0];p+=1
             elif mod == 2:
-                disp=struct.unpack_from('<i',raw,p)[0];p+=4
+                disp=_unpack_from_strict('<i',raw,p)[0];p+=4
             require(mod != 0 or rm != 5, 'RIP-relative operand in predicate chain')
             if op == 0x8d:
                 require(mod in [1,2], 'unexpected LEA form')
