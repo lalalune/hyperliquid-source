@@ -9,7 +9,7 @@ here = Path(__file__).resolve().parent
 with contextlib.redirect_stdout(io.StringIO()) as log:
     prior = runpy.run_path(str(here.parent/"seeded-entry-i3918/replay.py"))
 clean = lambda s: "\n".join(x.rstrip() for x in s.splitlines())+"\n"
-assert clean(log.getvalue()) == (here.parent/"seeded-entry-i3918/offline.log").read_text()
+assert clean(log.getvalue()) == (here.parent/"seeded-entry-i3918/offline.log").read_text(encoding="utf-8")
 print("seeded entry replay identical")
 r = prior["r"]
 start = 0x29710e0
