@@ -53,6 +53,61 @@ from artifacts import ROOT  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from foundation_millis import decode_export as _foundation_decode  # noqa: E402
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 
 def _require_fields(*names):
@@ -2657,13 +2712,11 @@ def generate(data, out_dir):
     records = analyze(data)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (out_dir / 'frames.txt').write_text(_frames(data))
+    _atomic_write_text(out_dir / 'records.json', json.dumps(records, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out_dir / 'frames.txt', _frames(data))
     for name in EXPORTED:
         start, end = BODIES[name]['range']
-        (out_dir / _export_name(name, start, end)).write_text(
-            _body_export(data, start, end))
+        _atomic_write_text(out_dir / _export_name(name, start, end), _body_export(data, start, end))
     return records
 
 
