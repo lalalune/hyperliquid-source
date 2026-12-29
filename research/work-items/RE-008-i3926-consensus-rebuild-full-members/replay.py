@@ -16,7 +16,7 @@ def main():
     WORK.mkdir(parents=True,exist_ok=True)
     prior_lookup=ROOT/'research/work-items/RE-008-i3926-consensus-rebuild-signer-lookup'
     lookup=json.loads(run(['python3',str(prior_lookup/'check.py')]))
-    check(lookup==json.loads((prior_lookup/'observations.json').read_text()),'prior lookup and coalescing target observations')
+    check(lookup==json.loads((prior_lookup/'observations.json').read_text(encoding="utf-8")),'prior lookup and coalescing target observations')
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     check(sha(data)==PIN,'target digest')
     spec=importlib.util.spec_from_file_location('image',ROOT/'research/work-items/RE-001-node115-registry-row-labels/verify.py')
@@ -50,7 +50,7 @@ def main():
     check(edge.mnemonic=='call' and edge.operands[0].imm==0x3e33fd0,'scratch to drift direct edge')
     # Revalidate, but do not claim as new, the existing compiler-linked drift witness.
     prior=ROOT/'research/work-items/RE-002-node115-core-sort-link'
-    records=json.loads((prior/'linked-comparison.json').read_text())
+    records=json.loads((prior/'linked-comparison.json').read_text(encoding="utf-8"))
     def find(obj):
         if isinstance(obj,dict):
             if obj.get('id')=='node115-coll-w12-3e33fd0': return obj
@@ -100,7 +100,7 @@ def main():
         rustc=run(['rustc','+1.95.0','--version']),capstone=capstone.__version__,compile_options=options[2:])
     output=json.dumps(report,indent=2)+'\n'
     retained=HERE/'observations.json'
-    (WORK/'report.json').write_text(output)
-    check(retained.read_text()==output,'observations drift')
+    (WORK/'report.json').write_text(output, encoding="utf-8")
+    check(retained.read_text(encoding="utf-8")==output,'observations drift')
     print(f'Static PASS; reused drift {len(original)} bytes; new logical API {len(candidate)} vs producer {len(body)} bytes: 0/1 raw equal, no masks')
 if __name__=='__main__': main()
