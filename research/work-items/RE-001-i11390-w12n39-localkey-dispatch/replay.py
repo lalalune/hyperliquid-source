@@ -60,11 +60,11 @@ def build(tmp):
             syms=elf.get_section(s['sh_link'])
             for r in s.iter_relocations():
                 rel.append({'offset':r['r_offset'],'type':r['r_info_type'],'addend':r['r_addend'],'symbol':syms.get_symbol(r['r_info_sym']).name})
-    original=bytes.fromhex(json.loads((P/'records.json').read_text())['frames'][hex(START)]['hex'])
+    original=bytes.fromhex(json.loads((P/'records.json').read_text(encoding="utf-8"))['frames'][hex(START)]['hex'])
     return {'target_length':len(original),'candidate_length':len(b),'target_sha256':sha(original),'candidate_sha256':sha(b),'raw_equal':b==original,'normalization':None,'mode':'extent-mismatch' if len(b)!=len(original) else 'raw-unequal','candidate_hex':b.hex(),'relocations':rel}
 
 def main():
-    expected=json.loads((P/'records.json').read_text());actual=capture();check(actual,expected)
+    expected=json.loads((P/'records.json').read_text(encoding="utf-8"));actual=capture();check(actual,expected)
     for field in ['body','extent','callee','location','digest']:
         bad=json.loads(json.dumps(actual))
         if field=='body':bad['frames'][hex(START)]['hex']='00'+bad['frames'][hex(START)]['hex'][2:]
@@ -75,17 +75,17 @@ def main():
         try:check(bad,expected)
         except AssertionError:pass
         else:raise AssertionError('accepted corruption '+field)
-    for row in json.loads((P/'callee-records.json').read_text()):
+    for row in json.loads((P/'callee-records.json').read_text(encoding="utf-8")):
         body=bytes.fromhex(row['focused_source_hex'])
         assert sha(body)==row['focused_source_sha256']==row['source']['body_sha256']
         assert row['source_span_equals_target'] and body.hex()==actual['frames'][hex(row['start'])]['hex']
     print('Authenticated #115; FDE extents, complete instructions, location and callee slots replayed; five record corruption controls rejected.')
     with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
         tmp=pathlib.Path(td)
-        result=build(tmp);check(result,json.loads((P/'comparison.json').read_text()))
+        result=build(tmp);check(result,json.loads((P/'comparison.json').read_text(encoding="utf-8")))
         command(['rustc','+1.95.0','--edition=2021','--test',P/'candidate.rs','-o',tmp/'tests'])
         print(command([tmp/'tests']).stdout)
-        mutant=tmp/'mutant.rs';mutant.write_text((P/'candidate.rs').read_text().replace('queue_xor >= 2','queue_xor >= 1'))
+        mutant=tmp/'mutant.rs';mutant.write_text((P/'candidate.rs').read_text(encoding="utf-8").replace('queue_xor >= 2','queue_xor >= 1'), encoding="utf-8")
         command(['rustc','+1.95.0','--edition=2021','--test',mutant,'-o',tmp/'mutant-tests'])
         rejected=command([tmp/'mutant-tests'],ok=False)
         assert rejected.returncode!=0 and 'tests::wake_boundaries ... FAILED' in rejected.stdout
