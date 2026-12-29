@@ -1200,7 +1200,7 @@ def run(target=TARGET):
     insns = {s: disassemble(image, s, extents[s]) for s in FUNCTIONS}
     tables = {}
     for s in FUNCTIONS:
-        lea = next(i for i in insns[s] if i.op == 'lea' and i.b[1] == 'rip')
+        lea = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in insns[s] if i.op == 'lea' and i.b[1] == 'rip')), object())
         table_va = (lea.va + lea.length + lea.b[4]) & M64
         tables[s] = (table_va, jump_table(image, table_va, s, s + extents[s]))
         require(len(tables[s][1]) == 4, 'four jump-table states')
