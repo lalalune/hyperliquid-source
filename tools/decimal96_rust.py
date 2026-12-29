@@ -54,7 +54,7 @@ def build(args):
     expected = (COMPONENT/'target-vectors.tsv').read_bytes()
     source = COMPONENT/'lib.rs'
     native.need(not args.output.exists(), 'output must be a new directory')
-    version = subprocess.check_output([str(args.rustc), '-vV'], text=True, timeout=30)
+    version = subprocess.check_output([str(args.rustc), '-vV'], text=True, timeout=30, stdin=subprocess.DEVNULL)
     native.need(version.startswith('rustc 1.95.0 '), 'this packet pins research compiler Rust1.95.0')
     before = {p.name: native.digest(p.read_bytes()) for p in (source, args.rustc, args.linker, Path(__file__))}
     # Validate every mutation binding, including the secondary
