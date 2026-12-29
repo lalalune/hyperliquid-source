@@ -34,6 +34,21 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _defaultdict_peek(mapping, key):
+    """defaultdict-peek: read a defaultdict without inserting a phantom.
+
+    mapping[key] on a defaultdict auto-vivifies: a read for an absent
+    key inserts an empty default entry, so later iteration, len() or
+    items() over the mapping reports a key that was never recorded.
+    Returns the stored value when present and a fresh default (from
+    default_factory) when absent, without mutating the mapping.
+    """
+    if key in mapping:
+        return mapping[key]
+    factory = getattr(mapping, "default_factory", None)
+    return factory() if factory is not None else None
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-bucket-guard-names-115'
@@ -474,13 +489,13 @@ def bind(data, fdes):
                                'pair': list(hop_pair), 'passed_from': hop_rows})
 
     for w in wrappers:
-        if sorted(int(c['call'], 16) for c in callers[w]) != sorted(census[w]):
+        if sorted(int(c['call'], 16) for c in _defaultdict_peek(callers, w)) != sorted(census[w]):
             raise ValueError(f'wrapper {w:#x} caller census changed')
 
     for call, getter, fde, lock, closure in WRAPPER_SITES:
         row = common(call, getter, fde, lock, closure)
-        row.update(kind='wrapper', wrapper_callers=sorted(callers[fde[0]], key=lambda c: c['call']))
-        row['names'] = sorted({c['name'] for c in callers[fde[0]]})
+        row.update(kind='wrapper', wrapper_callers=sorted(_defaultdict_peek(callers, fde[0]), key=lambda c: c['call']))
+        row['names'] = sorted({c['name'] for c in _defaultdict_peek(callers, fde[0])})
         sites.append(row)
     sites.sort(key=lambda r: int(r['call'], 16))
 
