@@ -422,6 +422,14 @@ class Histogram:
         # arm keys off the qword count.
         count = _qword(self.count, "count")
         buckets = self._buckets()
+        # add/merge keep sum(buckets) == count (mod 2**64):
+        # a bucket total past the count made each row's
+        # percentage -- and the '#' bar built from it --
+        # scale with bucket/count, allocating a bar no
+        # 100%-bounded histogram row can spell. Refuse the
+        # inconsistent state before rendering anything.
+        if sum(buckets) & MASK64 != count:
+            raise ValueError("bucket total does not match count")
         out = ""
         line = COUNT_FORMAT % (count, self.average(), self.stddev())
         self._check_append_room(len(out), len(line))
