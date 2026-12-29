@@ -282,12 +282,12 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         rows=[l for l in native.splitlines() if f'pc={OWNER[0]:016x}..{OWNER[1]:016x}' in l]
         if len(rows)!=1:
             raise ValueError('native byte-arm FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
-            f'--start-address={OWNER[0]:#x}',f'--stop-address={OWNER[1]:#x}',str(snapshot)],text=True)
+            f'--start-address={OWNER[0]:#x}',f'--stop-address={OWNER[1]:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         ins=decode_export(asm,OWNER[0],OWNER[1],read(data,OWNER[0],OWNER[1]-OWNER[0])[1])
         required=[0x1686b70,0x1686b7b,0x1686b7f,0x1686b82,0x1686b86,0x1686b8a,0x1686b8c,0x1686b93,
                   0x1686b98,0x1686b9b,0x1686b9e,0x1686ba1,0x1686ba5,0x1686ba8,0x1686baa,0x1686bac,
