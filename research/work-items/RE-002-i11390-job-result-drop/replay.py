@@ -123,7 +123,7 @@ def main():
     require(digest(job.read_bytes()) == "06de0c2add2e303b6383bf11f5f0d75775c1efe6aa7bc16de3992117f1012f09", "JobResult source")
     print("node #115", SHA256, "old result call", hex(PARENT + 94), "resume", hex(slot))
     target = im.body(START, SIZE)
-    source = (HERE / "app.rs").read_text()
+    source = (HERE / "app.rs").read_text(encoding="utf-8")
     name, raw, fields, frame, tags, helper = result = build(source)
     require(build(source) == result, "repeat build")
     check_tags(tags)
