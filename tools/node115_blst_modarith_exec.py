@@ -220,6 +220,9 @@ class Cpu:
                 reg, rm, _ = modrm()
                 return done('cmov', c & 15, ('r', reg), rm, osz)
             if 0x80 <= c <= 0x8f:
+                # 66h without REX.W makes this Jcc rel16, not rel32.
+                if p66 and not w:
+                    raise Fault('opsize16 near branch at %#x' % va)
                 d = sx(imm(4), 32, 64)
                 return done('jcc', c & 15, (pos + d) & M64)
             if c in (0xa4, 0xac):
@@ -285,9 +288,15 @@ class Cpu:
             require(ext == 0, 'c7 /0 only')
             return done('mov', rm, ('i', sx(imm(4), 32, osz)), osz)
         if b == 0xe8:
+            # 66h without REX.W makes this callw rel16, not rel32.
+            if p66 and not w:
+                raise Fault('opsize16 near branch at %#x' % va)
             d = sx(imm(4), 32, 64)
             return done('call', (pos + d) & M64)
         if b == 0xe9:
+            # 66h without REX.W makes this jmpw rel16, not rel32.
+            if p66 and not w:
+                raise Fault('opsize16 near branch at %#x' % va)
             d = sx(imm(4), 32, 64)
             return done('jmp', (pos + d) & M64)
         if b == 0xeb:
