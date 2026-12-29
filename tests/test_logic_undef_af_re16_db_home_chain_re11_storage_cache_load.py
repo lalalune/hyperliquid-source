@@ -77,5 +77,32 @@ class StorageCacheLoadLogicUndefAf(LogicUndefAf, unittest.TestCase):
     mod = cacheload
 
 
+
+class MulImulDivBsrUndefAf(unittest.TestCase):
+    """AF is undefined after mul/imul/div/bsr too (Intel SDM); those
+    arms must poison it instead of keeping the previous value."""
+
+    def drive(self, mod, op, reg, imm=0):
+        m = mod.Machine(None)
+        m.flags_add(0xF, 1, 32)
+        self.assertIs(m.af, True)
+        m.regs[0], m.regs[1], m.regs[2] = 100, 7, 0
+        m.cache[0x1000] = {"op": op, "size": 64, "len": 4, "reg": reg,
+                           "rm": ("r", 1), "imm": imm, "rex": 8, "r": 0,
+                           "rep": False, "f2": False, "p66": False,
+                           "target": 0, "fs": False}
+        m.step(0x1000)
+        return m.af
+
+    def test_re16_mul_imul_div_bsr_poison_af(self):
+        self.assertIsNone(self.drive(dbhome, 0xF7, 4))       # mul r/m
+        self.assertIsNone(self.drive(dbhome, 0x6B, 3, 7))    # imul r, r/m, imm8
+        self.assertIsNone(self.drive(dbhome, 0xF7, 6))       # div r/m
+        self.assertIsNone(self.drive(dbhome, 0x0FBD, 3))     # bsr r, r/m
+
+    def test_re11_imul_poisons_af(self):
+        self.assertIsNone(self.drive(cacheload, 0x6B, 3, 7))
+
+
 if __name__ == "__main__":
     unittest.main()

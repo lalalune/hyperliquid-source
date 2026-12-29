@@ -713,7 +713,7 @@ class Machine:
                     fail(f"divide error at {va:#x}")
                 self.set_reg(0, size, num // a, f)
                 self.set_reg(2, size, num % a, f)
-                self.zf = self.sf = self.cf = self.of = None
+                self.zf = self.sf = self.cf = self.of = self.af = None
             elif kind == 2:
                 self.put(f["rm"], size, ~a, f, va)
             elif kind == 3:
@@ -727,6 +727,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
+                self.af = None  # AF undefined after mul
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -806,6 +807,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.af = None  # AF undefined after imul
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
@@ -954,6 +956,7 @@ class Machine:
             res = prod & ((1 << size) - 1)
             self.set_reg(f["reg"], size, res, f)
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.af = None  # AF undefined after imul
         elif op == 0x0f6c:  # punpcklqdq
             if not f["p66"] or f["rm"][0] != "r":
                 fail(f"unsupported 0f6c form at {va:#x}")
@@ -1023,7 +1026,7 @@ class Machine:
                 fail("lzcnt is outside the supported subset")
             a = self.get(f["rm"], size, f, va)
             self.zf = a == 0
-            self.cf = self.of = None
+            self.cf = self.of = self.af = None
             if a:
                 self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0feb:  # por
