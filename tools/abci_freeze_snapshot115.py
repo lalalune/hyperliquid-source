@@ -11,6 +11,62 @@ import sys
 
 import elf_index
 import fde_extents
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -1221,45 +1277,44 @@ def json_text(data):
 def write_evidence(out, e):
     out.mkdir(parents=True, exist_ok=True)
     frames = e['frames']
-    (out / 'functions.tsv').write_text(tsv(
+    _atomic_write_text(out / 'functions.tsv', tsv(
         ['label', 'start_va', 'end_va_exclusive', 'fde_va', 'cie_va', 'lsda_va',
          'file_offset', 'length', 'sha256'],
         [(r['label'], hex(r['start']), hex(r['end']), hex(r['fde']), hex(r['cie']),
           hex_or_dash(r['lsda']), hex(r['offset']), r['end']-r['start'], r['sha256'])
          for r in frames]), encoding='utf-8')
-    (out / 'windows.tsv').write_text(tsv(
+    _atomic_write_text(out / 'windows.tsv', tsv(
         ['label', 'start_va', 'file_offset', 'owner_fde_start', 'raw_hex', 'sha256'],
         [(r['label'], hex(r['va']), hex(r['offset']), hex(r['owner']), r['raw'], r['sha256'])
          for r in e['windows']]), encoding='utf-8')
-    (out / 'transfers.tsv').write_text(tsv(
+    _atomic_write_text(out / 'transfers.tsv', tsv(
         ['label', 'site_va', 'file_offset', 'owner_fde_start', 'kind', 'target_va_or_slot', 'raw_hex'],
         [(r['label'], hex(r['va']), hex(r['offset']), hex(r['owner']), r['kind'],
           hex(r['target']), r['raw']) for r in e['edges']]), encoding='utf-8')
-    (out / 'locations.json').write_text(json_text(e['locations']), encoding='utf-8')
-    (out / 'constants.json').write_text(json_text(dict(freeze=e['constants'], maps=e['map_info'],
-                                                       context_mutations=e['mutations'])),
-                                        encoding='utf-8')
-    (out / 'relocations.json').write_text(json_text(e['relocations']), encoding='utf-8')
-    (out / 'root.json').write_text(json_text(e['root_info']), encoding='utf-8')
-    (out / 'upper.json').write_text(json_text(e['upper']), encoding='utf-8')
-    (out / 'task.json').write_text(json_text(e['task']), encoding='utf-8')
-    (out / 'collection.json').write_text(json_text(e['collection']), encoding='utf-8')
-    (out / 'collection-cases.json').write_text(json_text(e['collection_models']), encoding='utf-8')
-    (out / 'captures.tsv').write_text(tsv(
+    _atomic_write_text(out / 'locations.json', json_text(e['locations']), encoding='utf-8')
+    _atomic_write_text(out / 'constants.json', json_text(dict(freeze=e['constants'], maps=e['map_info'],
+                                                       context_mutations=e['mutations'])), encoding='utf-8')
+    _atomic_write_text(out / 'relocations.json', json_text(e['relocations']), encoding='utf-8')
+    _atomic_write_text(out / 'root.json', json_text(e['root_info']), encoding='utf-8')
+    _atomic_write_text(out / 'upper.json', json_text(e['upper']), encoding='utf-8')
+    _atomic_write_text(out / 'task.json', json_text(e['task']), encoding='utf-8')
+    _atomic_write_text(out / 'collection.json', json_text(e['collection']), encoding='utf-8')
+    _atomic_write_text(out / 'collection-cases.json', json_text(e['collection_models']), encoding='utf-8')
+    _atomic_write_text(out / 'captures.tsv', tsv(
         ['index', 'instruction_va', 'store_va', 'state_offset', 'stack_offset', 'raw_hex'],
         [(r['index'], hex(r['site']), hex(r['store_site']), hex(r['state_offset']),
           hex(r['stack_offset']), r['raw']) for r in e['captures']]), encoding='utf-8')
-    (out / 'synthetic-cases.tsv').write_text(tsv(
+    _atomic_write_text(out / 'synthetic-cases.tsv', tsv(
         ['kind', 'tag_u64', 'payload_u64', 'height_u64', 'mode_u64', 'interval_u64',
          'entry_decision', 'end_decision', 'root_visitor_choice', 'field_bytes_hex_or_unresolved'],
         [(r['kind'], hex(r['tag']), hex(r['target']), hex(r['height']), hex(r['mode']),
           hex(r['interval']), r['entry'], r['end'], r['root'], r['bytes'])
          for r in e['cases']]), encoding='utf-8')
-    (out / 'change-cases.tsv').write_text(tsv(
+    _atomic_write_text(out / 'change-cases.tsv', tsv(
         ['old_tag_u64', 'old_payload_u64', 'new_tag_u64', 'new_payload_u64', 'result_byte_hex'],
         [(hex(r['old_tag']), hex(r['old_value']), hex(r['new_tag']), hex(r['new_value']),
           f"{r['result']:02x}") for r in e['changes']]), encoding='utf-8')
-    (out / 'mutation-cases.tsv').write_text(tsv(
+    _atomic_write_text(out / 'mutation-cases.tsv', tsv(
         ['context_header_u64', 'count_u64', 'lookup_result_u64', 'selected_stores'],
         [(hex(r['header']), hex(r['count']), hex(r['lookup']), r['decision'])
          for r in e['mutation_models']]), encoding='utf-8')
@@ -1271,7 +1326,7 @@ def write_evidence(out, e):
                    collection_cases=sum(len(x) for x in e['collection_models'].values()),
                    mutation_cases=len(e['mutation_models']),
                    scope='Selected static observations only; no execution or equivalence claim.')
-    (out / 'summary.json').write_text(json_text(summary), encoding='utf-8')
+    _atomic_write_text(out / 'summary.json', json_text(summary), encoding='utf-8')
     return summary
 
 
