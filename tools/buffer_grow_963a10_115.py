@@ -150,7 +150,13 @@ def new_capacity(capacity, length, additional, elem_size):
     needed = length + additional
     if needed > MASK64:
         raise GrowthFailure("length + additional overflow")
-    doubled = (2 * capacity) & MASK64
+    # Growth must not shrink the buffer: a capacity above
+    # 2**63 - 1 doubled modulo 2**64 to a value below the
+    # capacity itself (2**63 doubles to 0), so the max
+    # returned a new capacity smaller than the old one.
+    if capacity > MASK64 // 2:
+        raise ValueError("capacity doubling wraps the qword")
+    doubled = 2 * capacity
     return max(doubled, needed, min_capacity(elem_size))
 
 
