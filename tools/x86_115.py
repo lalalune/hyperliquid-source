@@ -459,6 +459,10 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0x9B:
+        # WAIT/FWAIT checks pending x87 exceptions; no x87 state
+        # is modeled, so it changes no interpreter state.
+        return finish("wait")
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -579,6 +583,13 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] == 0xE8:
+            # SERIALIZE (0F 01 E8) is a serializing instruction
+            # with no register/memory effect (F3 0F 01 E8 is
+            # SETSSBSY, a different instruction).
+            pos += 1
+            return finish("serialize")
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1802,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("serialize", "wait"):
+            pass
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
