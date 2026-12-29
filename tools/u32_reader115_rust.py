@@ -189,14 +189,14 @@ def verify(capture, rustc):
         compile_probe(rustc, source, obj)
         machine, body, instructions = own_machine(obj)
         for index, case in enumerate(cases()):
-            corpus.update((json.dumps(case, sort_keys=True) + '\n').encode())
+            corpus.update((json.dumps(case, sort_keys=True, allow_nan=False) + '\n').encode())
             data = bytes.fromhex(case['input_hex'])
             for alignment in range(8):
                 actual = evaluate(machine, data, case['mode'], case['limit'], case['count'], alignment)
                 if actual != case['expected']:
                     raise ValueError((case, alignment, actual))
                 row = dict(case=index, alignment=alignment, actual=actual)
-                transcript.update((json.dumps(row, sort_keys=True) + '\n').encode())
+                transcript.update((json.dumps(row, sort_keys=True, allow_nan=False) + '\n').encode())
                 evaluations += 1
     if corpus.hexdigest() != 'd034505c11350651f2781d6c9218ad3a8f39b5a5aeb8c0fcc36f7f7518147805':
         raise ValueError('Corpus differs from the pre-source freeze')
@@ -211,4 +211,4 @@ if __name__ == '__main__':
     parser.add_argument('--rustc', default='rustc')
     parser.add_argument('--capture', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     options = parser.parse_args()
-    print(json.dumps(verify(options.capture, options.rustc), indent=2))
+    print(json.dumps(verify(options.capture, options.rustc), indent=2, allow_nan=False))
