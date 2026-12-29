@@ -2163,7 +2163,7 @@ def anchor_rows(image):
         at = body.find(needle)
         if at < 0:
             raise EvidenceError("anchor bytes %s missing in function %#x" % (wanted, function))
-        rows.append({"function": "%#x" % begin, "offset": "%#x" % at, "bytes": wanted, "meaning": meaning, "occurrences": body.count(needle)})
+        rows.append({"function": "%#x" % begin, "offset": "%#x" % at, "bytes": wanted, "meaning": meaning, "occurrences": (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(body, needle)})
     return rows
 
 
