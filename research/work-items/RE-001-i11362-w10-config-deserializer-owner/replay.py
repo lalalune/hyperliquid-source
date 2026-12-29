@@ -126,9 +126,9 @@ for lo,hi in windows:
  for i in insns(owner(lo)['start']):
   if lo<=i.address<hi:raw.append(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
 rawtext='\n'.join(raw)+'\n'
-if '--write' in sys.argv:(PACK/'raw-evidence.txt').write_text(rawtext)
-else:assert (PACK/'raw-evidence.txt').read_text()==rawtext,'raw evidence drift'
+if '--write' in sys.argv:(PACK/'raw-evidence.txt').write_text(rawtext, encoding="utf-8")
+else:assert (PACK/'raw-evidence.txt').read_text(encoding="utf-8")==rawtext,'raw evidence drift'
 text=json.dumps(result,indent=2,sort_keys=True)+'\n'
-if '--write' in sys.argv:(PACK/'measurements.json').write_text(text)
-else:assert (PACK/'measurements.json').read_text()==text,'measurement drift'
+if '--write' in sys.argv:(PACK/'measurements.json').write_text(text, encoding="utf-8")
+else:assert (PACK/'measurements.json').read_text(encoding="utf-8")==text,'measurement drift'
 print('PASS: target digest, FDE, full decode, caller scan, type chain, 17 fields, boundary controls and saved evidence')
