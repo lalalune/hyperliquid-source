@@ -1366,7 +1366,7 @@ def build(data):
             if target not in idx:
                 raise Reject('visitor 0x%x jump target 0x%x is not an instruction' % (va, target))
             jt_rows.append(('0x%x' % va, 'visitor_length', '0x%x' % table, k + 1, '0x%x' % target,
-                            next((n.decode() for n in NAMES if len(n) == k + 1), '-')))
+                            (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: '-' if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((n.decode() for n in NAMES if len(n) == k + 1)), object())))
 
     # Record writers: callee roles, field keys (lea + length before each str
     # call) and the enum's tag jump table.
