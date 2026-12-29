@@ -3290,7 +3290,7 @@ def _digest(data, secs, start, end):
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
-_LINE_RE = re.compile(r'^\s*([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
+_LINE_RE = re.compile('^\\s*([0-9a-f]+):\\t([0-9a-f ]+)\\t(.*)\\Z', flags=re.ASCII)
 
 
 def _decode(data, secs, start, end):
@@ -3430,7 +3430,7 @@ for _n8 in ('al', 'ah', 'bl', 'bh', 'cl', 'ch', 'dl', 'dh',
     _REG_WIDTH[_n8] = 1
 
 _MEMFULL_RE = re.compile(
-    r'^(-?0x[0-9a-f]+)?\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\)$')
+    '^(-?0x[0-9a-f]+)?\\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\\)\\Z', flags=re.ASCII)
 _STORE_BASES = {'mov', 'movabs', 'movups', 'movaps', 'movdqa', 'movdqu',
                 'movupd', 'movapd', 'movsd', 'movss'}
 _XMM_STORES = {'movups', 'movaps', 'movdqa', 'movdqu', 'movupd', 'movapd'}
