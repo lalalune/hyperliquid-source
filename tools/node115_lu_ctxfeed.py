@@ -1439,7 +1439,7 @@ def check_outgoing(data):
             ["objdump", "-d",
              "--start-address=%s" % hex(FDE_START),
              "--stop-address=%s" % hex(FDE_END), binary],
-            capture_output=True, text=True)
+            capture_output=True, text=True, stdin=subprocess.DEVNULL)
     except OSError as exc:
         raise ValueError("objdump failed on FDE range: %s" % exc)
     if result.returncode != 0:
