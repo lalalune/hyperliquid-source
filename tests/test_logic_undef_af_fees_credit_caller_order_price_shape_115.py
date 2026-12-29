@@ -109,6 +109,49 @@ class LogicUndefAf(unittest.TestCase):
             for flag in ("cf", "of", "sf", "zf", "pf", "af"):
                 self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
 
+    def test_shift_and_shld_undefined_flags_both(self):
+        for mod in MODULES:
+            for op in ("shl", "shr", "sar"):
+                m = mod.Machine(None)
+                m.regs[0] = 0x8000
+                m.af = m.of = True
+                m.step(mod.Insn(0x1000, 3, op, ("r", 0), ("i", 2), 8))
+                self.assertIsNone(m.of, (mod.__name__, op))  # OF undef count>1
+                self.assertIsNone(m.af, (mod.__name__, op))
+                m = mod.Machine(None)
+                m.regs[0] = 0x8000
+                m.step(mod.Insn(0x1000, 3, op, ("r", 0), ("i", 1), 8))
+                self.assertIsInstance(m.of, bool, (mod.__name__, op))
+            for op in ("shld", "shrd"):
+                m = mod.Machine(None)
+                m.regs[0] = 0x1234
+                m.regs[1] = 0x5678
+                m.af = m.of = True
+                m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("r", 1), 8, target=2))
+                self.assertIsNone(m.af, (mod.__name__, op))
+                self.assertIsNone(m.of, (mod.__name__, op))
+                m = mod.Machine(None)
+                m.regs[0] = 0x1234
+                m.regs[1] = 0x5678
+                m.af = True
+                m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("r", 1), 8, target=1))
+                self.assertIsNone(m.af, (mod.__name__, op))
+                self.assertIsInstance(m.of, bool, (mod.__name__, op))
+
+    def test_pushf_popf_af_order_price_shape(self):
+        m = shape.Machine(None)
+        m.regs[0] = 0x0F
+        m.regs[1] = 0x01
+        m.step(shape.Insn(0x1000, 3, "add", ("r", 0), ("r", 1), 8))
+        self.assertIs(m.af, True)
+        m.regs[4] = shape.STACK_TOP - 0x100
+        rsp = m.regs[4]
+        m.step(shape.Insn(0x1003, 1, "pushf", None, None, 8))
+        self.assertTrue(m.memory.read(rsp - 8, 8) & 0x010)
+        m.af = False
+        m.step(shape.Insn(0x1004, 1, "popf", None, None, 8))
+        self.assertIs(m.af, True)
+
 
 if __name__ == "__main__":
     unittest.main()

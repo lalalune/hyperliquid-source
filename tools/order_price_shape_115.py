@@ -954,11 +954,14 @@ class Machine:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
             # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.
+            # ordinary CPL3 image; DF is not modelled in this copy
+            # and reads as 0. A poisoned PF/AF must not materialise
+            # as a defined 0 in the pushed image.
+            if self.pf is None or self.af is None:
+                raise Halt("pushf after an instruction that leaves PF/AF undefined")
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
-                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
-                     | int(self.of) << 11)
+                     | int(self.af) << 4 | int(self.zf) << 6
+                     | int(self.sf) << 7 | 1 << 9 | int(self.of) << 11)
             if width == 2:
                 self.regs[RSP] -= 2
                 self.memory.write(self.regs[RSP], 2, value)
@@ -972,9 +975,10 @@ class Machine:
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
             self.regs[RSP] += width
             # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
+            # cannot load at CPL3 and DF is not modelled here.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
+            self.af = bool(value & 0x010)
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)
@@ -1164,6 +1168,9 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is undefined for a shift count above 1.
+                    self.of = None
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -1234,8 +1241,13 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                # AF is undefined after shld/shrd; OF is undefined
+                # unless the count is 1.
+                self.af = None
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    self.of = None
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "div":

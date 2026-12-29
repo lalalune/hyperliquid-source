@@ -1142,6 +1142,9 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is undefined for a shift count above 1.
+                    self.of = None
                 self.pf = bin(result & 0xFF).count("1") % 2 == 0
             self.put(row.a, width, result)
         elif op == "movx":
@@ -1215,8 +1218,13 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                # AF is undefined after shld/shrd; OF is undefined
+                # unless the count is 1.
+                self.af = None
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    self.of = None
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
