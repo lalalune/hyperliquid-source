@@ -89,7 +89,7 @@ def main():
     img=X.load_image(ROOT/'artifacts/node/115/hl-node')
     inputs=focused(img)
     record='--record' in sys.argv
-    if not record: assert inputs==json.loads((P/'inputs.json').read_text())
+    if not record: assert inputs==json.loads((P/'inputs.json').read_text(encoding="utf-8"))
     cases=[(cap,n,s,e) for cap in (0,1,1024,1025,4096) for n in sorted({0,cap})
            for s,e in itertools.product((0,1,3),(0,0x12345678,0xffffffffffffffff))]
     stdin=''.join(f'{cap} {s} {e}\n' for cap,n,s,e in cases)
@@ -132,9 +132,9 @@ def main():
     controls.append({'resume_redirect':'0x5a61052','detected':True})
     result={'cases':raw,'controls':controls,'visited':list(map(hex,sorted(visited)))}
     if record:
-        (P/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
-        (P/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-    else: assert result==json.loads((P/'results.json').read_text())
+        (P/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n', encoding="utf-8")
+        (P/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: assert result==json.loads((P/'results.json').read_text(encoding="utf-8"))
     print(f'{len(cases)} sequences, {len(actual)} polls; Rust O0/O3 and target agree; {len(controls)} controls detected')
     print('Target ELF read only; encode, inner poll, drop and deallocation are explicit hooks; parent + gate instructions interpreted')
 if __name__=='__main__': main()
