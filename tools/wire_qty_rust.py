@@ -206,7 +206,7 @@ def build(binary, rustc, output, controls=False):
             ('zero-scale', 'scale: 0,', 'scale: 8,'),
             ('seven-place-cap', 'let mut scale = 8;', 'let mut scale = 7;'),
             ('low-word-truncation', 'self.coefficient as u32', '(self.coefficient as u16) as u32')]:
-            need(source.count(old) == 1, 'ambiguous Rust mutation site')
+            need((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, old) == 1, 'ambiguous Rust mutation site')
             folder = output/('source-'+name)
             folder.mkdir()
             path = folder/'lib.rs'
