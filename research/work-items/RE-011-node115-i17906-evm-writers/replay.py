@@ -44,8 +44,8 @@ def verify():
     idx["shards"] = [str(SHARD)]
     idx["evidence_sha256"] = {k: idx["evidence_sha256"][k] for k in sorted(evidence)}
     SHARD.parent.mkdir(parents=True)
-    INDEX.write_text(json.dumps(idx))
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=legacy)))
+    INDEX.write_text(json.dumps(idx), encoding="utf-8")
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=legacy)), encoding="utf-8")
     for p in WRITERS + READERS:
         p.mkdir(parents=True)
         for name in ("census.py", "census.json", "bodies.bin", "register.py"):
@@ -96,7 +96,7 @@ def verify():
     print("Duplicate writer rejected without changing the index or shard", flush=True)
 
     # Start a separate current-ID trial from an empty scratch registry.
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[])))
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[])), encoding="utf-8")
     readers()
     check(reader_rows)
     for operation in (writers, readers, writers):
