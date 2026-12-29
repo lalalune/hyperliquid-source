@@ -88,6 +88,27 @@ class TzcntUndefFlags(unittest.TestCase):
             self.assertIs(m.pf, True, mod.__name__)
             self.assertTrue(m.condition(4), mod.__name__)  # je
 
+    def test_sibling_bsf_bsr_lzcnt_poison_undef_flags_both(self):
+        # bsf/bsr define only ZF; lzcnt defines only CF/ZF. The rest
+        # are undefined (Intel SDM) and must be poisoned, not stale.
+        cases = (("480fbcc8", ("cf",) + UNDEF),   # bsf rcx, rax
+                 ("480fbdc8", ("cf",) + UNDEF),   # bsr rcx, rax
+                 ("f3480fbdc8", UNDEF))           # lzcnt rcx, rax
+        for mod in MODULES:
+            for hexbytes, undef in cases:
+                m = mod.Machine(None)
+                m.regs[mod.RAX] = 0x10
+                m.regs[mod.RSP] = mod.STACK_TOP - 0x100
+                for flag in UNDEF + ("cf", "zf"):
+                    setattr(m, flag, True)
+                step(mod, m, hexbytes)
+                self.assertFalse(m.zf, (mod.__name__, hexbytes))
+                for flag in undef:
+                    self.assertIsNone(getattr(m, flag),
+                                      (mod.__name__, hexbytes, flag))
+                with self.assertRaises(mod.Halt, msg=mod.__name__):
+                    m.condition(0)  # jo reads poisoned OF
+
 
 if __name__ == "__main__":
     unittest.main()

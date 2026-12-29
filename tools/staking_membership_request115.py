@@ -1155,6 +1155,9 @@ class Machine:
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0
+            # BSR defines only ZF; CF, OF, SF, AF and PF are
+            # undefined (Intel SDM). Poison them (as for tzcnt).
+            self.cf = self.of = self.sf = self.af = self.pf = None
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
@@ -1162,6 +1165,9 @@ class Machine:
             count = 8 * width - source.bit_length() if source else 8 * width
             self.cf = source == 0
             self.zf = count == 0
+            # LZCNT defines only CF and ZF; OF, SF, AF and PF are
+            # undefined (Intel SDM). Poison them (as for tzcnt).
+            self.of = self.sf = self.af = self.pf = None
             self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             bits = 8 * width
@@ -1518,6 +1524,9 @@ class Machine:
         elif op == "bsf":
             source = self.get(row.b, row.width)
             self.zf = source == 0
+            # BSF defines only ZF; CF, OF, SF, AF and PF are
+            # undefined (Intel SDM). Poison them (as for tzcnt).
+            self.cf = self.of = self.sf = self.af = self.pf = None
             if source:
                 self.put(row.a, row.width, (source & -source).bit_length() - 1)
         elif op == "popcnt":
