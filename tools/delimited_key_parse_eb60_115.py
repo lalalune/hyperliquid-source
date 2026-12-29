@@ -126,6 +126,12 @@ def parse_delimited_key(input_string, bound):
     sequence is a u64; 0xffffffffffffffff is the reject sentinel used
     for both the no-separator path and the below-bound path.
     """
+    # SENTINEL is the all-ones reject sequence: rebound, the
+    # no-separator and below-bound arms returned a sequence
+    # callers read as a genuine parsed key.
+    if type(globals().get("SENTINEL")) is not int or \
+            globals().get("SENTINEL") != 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("sentinel constant is not the reject qword")
     if input_string is None:
         raise TypeError("input_string must be a string, got None")
     # Exact types only: a str subclass can lie in find() about the
