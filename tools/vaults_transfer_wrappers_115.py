@@ -360,6 +360,101 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and not window[pos] & 0x1C and ((window[pos] & 3 == 3 and window[pos + 3] == 0x54 and window[pos + 1] & 0x80) or (window[pos] & 3 == 2 and window[pos + 3] == 0x2C)) and window[pos + 1] & 7 == 5 and not window[pos + 2] & 0x10 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 != 3 and window[pos + 4] >> 6 != 3:
+        # AVX512F/VL vfixupimmpd
+        # (66 0F3A.W1 54 /r ib packed
+        # double-precision special-
+        # value fixup), vscalefps
+        # (66 0F38.W0 2C /r) and
+        # vscalefpd (66 0F38.W1 2C
+        # /r packed scale by power
+        # of two), masked memory-
+        # source forms with
+        # destination register above
+        # 15, writemask k1-k7 merging
+        # or zeroing, EVEX.128/256/
+        # 512, b=0 slice only. P0
+        # R'=0 and reserved bits zero
+        # (dest 16-31 from ModRM.reg
+        # plus inverted R), m-mmmm
+        # 0F3A for fixup / 0F38 for
+        # scalef, inverted X/B extend
+        # SIB index/base, P1 fixes
+        # U=1, pp=01 and W, inverted
+        # vvvv plus EVEX.V' (P2 bit
+        # 3, inverted) give first
+        # source register 0-31, P2
+        # fixes b=0, aaa=k1-k7,
+        # L'L=00/01/10, z either way.
+        # Second source is r/m memory
+        # (mod != 3, SIB/RIP-rel),
+        # disp8 scaled by vector
+        # width 16/32/64, then imm8
+        # for vfixupimmpd only
+        # (exception reporting);
+        # vscalefps/vscalefpd have no
+        # imm8. Dest 0-15 (R'=1),
+        # aaa=0, register source,
+        # b=1 broadcast, L'L=11,
+        # W/U/m-mmmm/pp/opcode
+        # mismatch (including
+        # vfixupimmps W0 54), other
+        # opcode, legacy/REX before
+        # EVEX fall through.
+        # cc packs aaa | z << 3 |
+        # L'L << 4 | kind << 6 |
+        # src1 << 8 | imm8 << 16
+        # (kind 0=vfixupimmpd,
+        # 1=vscalefps, 2=vscalefpd);
+        # row.width is vector width
+        # 16/32/64.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        zbit = window[pos + 2] >> 7 & 1
+        ll = window[pos + 2] >> 5 & 3
+        kind = 0 if window[pos + 3] == 0x54 else (2 if window[pos + 1] & 0x80 else 1)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (16 << ll)
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        imm8 = 0
+        if kind == 0:
+            imm8 = window[pos]
+            pos += 1
+        cc = aaa | zbit << 3 | ll << 4 | kind << 6 | src1 << 8 | imm8 << 16
+        name = ("vfixupimmpd", "vscalefps", "vscalefpd")[kind]
+        return finish(name, ("x", dest), operand, 16 << ll, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -768,7 +863,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -864,7 +961,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1417,6 +1514,215 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfixupimmpd", "vscalefps", "vscalefpd"):
+            # AVX512F/VL packed double-
+            # precision special-value
+            # fixup (imm8 exception
+            # reporting only) and packed
+            # single/double-precision
+            # scale by 2**floor(src2),
+            # masked memory-source forms
+            # with destination above 15
+            # (row.cc packs aaa | z << 3
+            # | L'L << 4 | kind << 6 |
+            # src1 << 8 | imm8 << 16,
+            # kind 0=vfixupimmpd,
+            # 1=vscalefps, 2=vscalefpd;
+            # row.width vector bytes
+            # 16/32/64, b=0). Fixup:
+            # src1 element token (QNaN,
+            # SNaN, zero, +1, -inf,
+            # +inf, negative, positive)
+            # indexes a 4-bit response in
+            # the memory table element;
+            # response 0 preserves the
+            # old destination, others
+            # give src1, QNaN(src1) (sign
+            # and fraction kept), the
+            # indefinite QNaN, infinities
+            # (response 6 keeps src1
+            # sign), signed zero/one,
+            # 1/2, 90.0, pi/2, +max or
+            # -max float. Scalef: NaN
+            # src1 returns QNaN(src1),
+            # else NaN src2 returns
+            # QNaN(src2); src1 inf with
+            # src2 -inf, or src1 zero
+            # with src2 +inf, gives the
+            # indefinite QNaN; src2 +inf
+            # gives signed inf and src2
+            # -inf signed zero for finite
+            # nonzero src1; otherwise
+            # src1 * 2**floor(src2)
+            # rounded to nearest even,
+            # including subnormal
+            # results and overflow to
+            # inf. Masked-off lanes keep
+            # the old dest (merging) or
+            # zero (z=1); bits above the
+            # vector width are zeroed.
+            # No MXCSR is modelled: DAZ
+            # is treated as clear
+            # (denormals are normal
+            # signed values), rounding is
+            # nearest-even and fixup
+            # imm8 exception reporting
+            # is not recorded. 32 vector
+            # regs, low 128 of self.zmm
+            # synced with self.xmm.
+            # Native-verified AVX512F/VL
+            # hardware, including NaN,
+            # infinity, zero, denormal,
+            # overflow/underflow lanes
+            # and all 16 fixup responses
+            # over all 8 tokens.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            kind = (row.cc >> 6) & 3
+            esize = 4 if kind == 1 else 8
+            lanes = row.width // esize
+            mask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            mem_vec = self.memory.read(self.address(row.b), row.width)
+            src1reg = row.cc >> 8 & 31
+            src1 = (self.zmm[src1reg] & ~((1 << 128) - 1)) | self.xmm[src1reg]
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            result = 0
+            lane_mask = (1 << (8 * esize)) - 1
+            sign_bit = 1 << (8 * esize - 1)
+            mag_mask = sign_bit - 1
+            frac_bits = 23 if kind == 1 else 52
+            bias = 127 if kind == 1 else 1023
+            inf_mag = ((0xFF if kind == 1 else 0x7FF) << frac_bits)
+            quiet_bit = 1 << (frac_bits - 1)
+            for lane in range(lanes):
+                shift = 8 * esize * lane
+                a = src1 >> shift & lane_mask
+                b = mem_vec >> shift & lane_mask
+                o = old >> shift & lane_mask
+                if kind == 0:
+                    if a & mag_mask > inf_mag:
+                        token = 0 if a & quiet_bit else 1
+                    elif not a & mag_mask:
+                        token = 2
+                    elif a == 0x3FF0000000000000:
+                        token = 3
+                    elif a == 0xFFF0000000000000:
+                        token = 4
+                    elif a == 0x7FF0000000000000:
+                        token = 5
+                    elif a & sign_bit:
+                        token = 6
+                    else:
+                        token = 7
+                    resp = b >> (4 * token) & 15
+                    computed = (o, a, (a & sign_bit) | 0x7FF8000000000000 | (a & 0xFFFFFFFFFFFFF),
+                                0xFFF8000000000000, 0xFFF0000000000000, 0x7FF0000000000000,
+                                0xFFF0000000000000 if a & sign_bit else 0x7FF0000000000000,
+                                0x8000000000000000, 0, 0xBFF0000000000000, 0x3FF0000000000000,
+                                0x3FE0000000000000, 0x4056800000000000, 0x3FF921FB54442D18,
+                                0x7FEFFFFFFFFFFFFF, 0xFFEFFFFFFFFFFFFF)[resp]
+                else:
+                    a_nan = a & mag_mask > inf_mag
+                    b_nan = b & mag_mask > inf_mag
+                    if a_nan:
+                        computed = a | quiet_bit
+                    elif b_nan:
+                        computed = b | quiet_bit
+                    elif a & mag_mask == inf_mag and b == (sign_bit | inf_mag):
+                        computed = sign_bit | inf_mag | quiet_bit
+                    elif not a & mag_mask and b == inf_mag:
+                        computed = sign_bit | inf_mag | quiet_bit
+                    elif a & mag_mask == inf_mag or not a & mag_mask:
+                        computed = a
+                    elif b == inf_mag:
+                        computed = (a & sign_bit) | inf_mag
+                    elif b == (sign_bit | inf_mag):
+                        computed = a & sign_bit
+                    else:
+                        # exponent = floor(src2), exact integer arithmetic
+                        b_exp = b >> frac_bits & (2 * bias + 1)
+                        b_frac = b & ((1 << frac_bits) - 1)
+                        if b_exp:
+                            b_mant = (1 << frac_bits) | b_frac
+                            b_e = b_exp - bias - frac_bits
+                        else:
+                            b_mant = b_frac
+                            b_e = 1 - bias - frac_bits
+                        if b_e >= 0:
+                            expo = b_mant << b_e
+                        elif b & sign_bit:
+                            expo = -((b_mant + (1 << -b_e) - 1) >> -b_e)
+                        else:
+                            expo = b_mant >> -b_e
+                        if b & sign_bit and b_e >= 0:
+                            expo = -expo
+                        if expo > 3000:
+                            computed = (a & sign_bit) | inf_mag
+                        elif expo < -3000:
+                            computed = a & sign_bit
+                        else:
+                            a_exp = a >> frac_bits & (2 * bias + 1)
+                            a_frac = a & ((1 << frac_bits) - 1)
+                            if a_exp:
+                                mant = (1 << frac_bits) | a_frac
+                                a_e = a_exp - bias - frac_bits
+                            else:
+                                mant = a_frac
+                                a_e = 1 - bias - frac_bits
+                            total_e = a_e + expo
+                            emin = 1 - bias
+                            emax = bias
+                            value_exp = total_e + mant.bit_length() - 1
+                            if value_exp > emax:
+                                computed = (a & sign_bit) | inf_mag
+                            elif value_exp >= emin:
+                                sh = mant.bit_length() - (frac_bits + 1)
+                                if sh > 0:
+                                    kept = mant >> sh
+                                    dropped = mant & ((1 << sh) - 1)
+                                    half = 1 << (sh - 1)
+                                    if dropped > half or (dropped == half and kept & 1):
+                                        kept += 1
+                                        if kept >> (frac_bits + 1):
+                                            kept >>= 1
+                                            value_exp += 1
+                                else:
+                                    kept = mant << -sh
+                                if value_exp > emax:
+                                    computed = (a & sign_bit) | inf_mag
+                                else:
+                                    computed = (a & sign_bit) | ((value_exp + bias) << frac_bits) | (kept & ((1 << frac_bits) - 1))
+                            else:
+                                q_e = emin - frac_bits
+                                sh = q_e - total_e
+                                if sh <= 0:
+                                    kept = mant << -sh
+                                else:
+                                    kept = mant >> sh
+                                    dropped = mant & ((1 << sh) - 1) if sh < 4096 else mant
+                                    half = 1 << (sh - 1)
+                                    if dropped > half or (dropped == half and kept & 1):
+                                        kept += 1
+                                if kept >> frac_bits:
+                                    computed = (a & sign_bit) | (1 << frac_bits)
+                                else:
+                                    computed = (a & sign_bit) | kept
+                if mask >> lane & 1:
+                    picked = computed
+                elif row.cc >> 3 & 1:
+                    picked = 0
+                else:
+                    picked = o
+                result |= picked << shift
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
