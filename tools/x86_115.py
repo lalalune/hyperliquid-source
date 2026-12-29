@@ -622,6 +622,11 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two == 0xE6 and (opsize or rep or repne) and not (opsize and (rep or repne)) and not (rep and repne):
+            # F3 0F E6 CVTDQ2PD, 66 0F E6 CVTTPD2DQ, F2 0F E6 CVTPD2DQ.
+            reg, rm = modrm(True)
+            return finish("cvtdq2pd" if rep else "cvttpd2dq" if opsize else "cvtpd2dq",
+                          ("x", reg), rm, 8 if rep else 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1788,6 +1793,27 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("cvtdq2pd", "cvttpd2dq", "cvtpd2dq"):
+            # CVTDQ2PD's source is xmm/m64: read only the low qword, so a
+            # memory source at the end of a mapping is not over-read.
+            source = self.low(row.b) if op == "cvtdq2pd" else self.vector(row.b)
+            if op == "cvtdq2pd":
+                lanes = []
+                for index in range(2):
+                    lane = (source >> (32 * index)) & MASK[4]
+                    lanes.append(to_bits(float(lane - (1 << 32) if lane & SIGN[4] else lane)))
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+            else:
+                lanes = []
+                for index in range(2):
+                    value = to_float((source >> (64 * index)) & MASK[8])
+                    # MXCSR is not modelled; CVTPD2DQ uses its power-on
+                    # rounding (nearest-even).  NaN, an infinity or an
+                    # out-of-range result gives the integer indefinite
+                    # value; the high qword of the result is zeroed.
+                    result = int(value) if op == "cvttpd2dq" and value == value and abs(value) != math.inf else round(value) if value == value and abs(value) != math.inf else None
+                    lanes.append(result & MASK[4] if result is not None and -(1 << 31) <= result < (1 << 31) else 0x80000000)
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 32
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
