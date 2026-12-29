@@ -99,13 +99,13 @@ def build(variant):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         folder = Path(tmp)
         for name in ("digest.rs", "resolve.rs", "cases.rs"):
-            src = (HERE/name).read_text()
+            src = (HERE/name).read_text(encoding="utf-8")
             if variant in ALTERNATES:
                 file, old, new = ALTERNATES[variant]
                 if name == file:
                     require(src.count(old) == 1, old)
                     src = src.replace(old, new)
-            (folder/name).write_text(src)
+            (folder/name).write_text(src, encoding="utf-8")
         subprocess.run(["bash", HERE/"build.sh", sys.argv[1], variant], cwd=folder, check=True)
         return extract(folder)
 
