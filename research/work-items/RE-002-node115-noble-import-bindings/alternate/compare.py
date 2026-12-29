@@ -129,8 +129,8 @@ def main(args, scratch):
     before, base_defs, base_requests, _ = measure("release", elf.package_set("noble",args.cache,keyring,False),
                                    scratch, node, interp)
     after, alt_defs, alt_requests, bundle = measure("updates",alternate_set(args.alternate,keyring),scratch,node,interp)
-    previous = json.loads((rebuild.PREVIOUS/"evidence.json").read_text())["suites"]["noble"]
-    baseline = json.loads((PACKET.parent/"bindings.json").read_text())
+    previous = json.loads((rebuild.PREVIOUS/"evidence.json").read_text(encoding="utf-8"))["suites"]["noble"]
+    baseline = json.loads((PACKET.parent/"bindings.json").read_text(encoding="utf-8"))
     elf.require(before["packages"] == previous["packages"] and before["edges"] == previous["edges"] and
                 before["archive_sha256"] == baseline["bundle_sha256"], "baseline signed-package replay")
     pair = {}
