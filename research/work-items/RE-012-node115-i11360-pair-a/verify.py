@@ -137,7 +137,7 @@ class Outgoing(W.Run):
 def save(name, header, rows):
     data = header.replace(" ", "\t") + "\n" + "".join("\t".join(map(str, row)) + "\n" for row in rows)
     if sys.argv[1:] == ["--write"]:
-        (HERE / name).write_text(data)
+        (HERE / name).write_text(data, encoding="utf-8")
     elif (HERE / name).read_bytes() != data.encode():
         raise SystemExit("replay differs: " + name)
 
