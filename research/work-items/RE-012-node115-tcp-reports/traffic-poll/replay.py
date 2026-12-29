@@ -224,7 +224,7 @@ def place(body, rb, exe):
 
 def main(dirs):
     body, tl, trows = target()
-    prior = bytes.fromhex(PRIOR[0].read_text())[PRIOR[1]:PRIOR[1] + PRIOR[2]]
+    prior = bytes.fromhex(PRIOR[0].read_text(encoding="utf-8"))[PRIOR[1]:PRIOR[1] + PRIOR[2]]
     assert sha(prior) == PRIOR[3]
     pl = raw_listing(prior)
     print('RE-012 #3911 traffic poll', SHA, sys.version.split()[0])
@@ -253,17 +253,17 @@ def main(dirs):
     print('LSDA call-site table equal: %d rows' % len(trows))
     exe = Path(dirs[0]) / "release/traffic-poll"
     placed, records = place(body, rb, exe)
-    (HERE / 'rebuilt.hex').write_text(rb.hex() + '\n')
-    (HERE / 'placed.hex').write_text(placed.hex() + '\n')
+    (HERE / 'rebuilt.hex').write_text(rb.hex() + '\n', encoding="utf-8")
+    (HERE / 'placed.hex').write_text(placed.hex() + '\n', encoding="utf-8")
     (HERE / 'records.json').write_text(json.dumps(dict(
         target=SHA, start=START, end=END, target_body_sha256=TARGET_BODY,
-        rebuilt_sha256=sha(rb), placed_sha256=sha(placed), fields=records), indent=1) + '\n')
+        rebuilt_sha256=sha(rb), placed_sha256=sha(placed), fields=records), indent=1) + '\n', encoding="utf-8")
     (HERE / 'results.json').write_text(json.dumps(dict(
         target=SHA, start=START, end=END, target_body_sha256=TARGET_BODY,
         target_instructions=len(tl), target_call_site_rows=trows,
         prior=dict(size=len(prior), instructions=len(pl), changed_lines=changed(tl, pl),
                    changed_lines_stackless=changed(stackless(tl), stackless(pl))),
-        rebuilt=res, builds=len(results)), indent=1) + '\n')
+        rebuilt=res, builds=len(results)), indent=1) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
