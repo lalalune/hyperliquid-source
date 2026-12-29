@@ -57,6 +57,13 @@ def flag_compare(record):
 
 def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
+    # MASK64 is the qword width of the link compare: rebound
+    # narrow (e.g. 0xFF) it compared only the low byte, so a
+    # link differing above it spelled the own value and took
+    # the flag_compare arm. Refuse a rebound mask.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not the qword mask")
     _exact_dict(record, "record", ("link_value", "value"))
     link_value = record["link_value"]
     if link_value is None:
