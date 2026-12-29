@@ -522,19 +522,24 @@ def add_compression_type_record(owner, emit, create, set_param):
     # and then install a holder/array for another.
     _exact_word(owner.get("kind", 0), 'owner kind byte')
     _exact_word(owner.get("flag18", 0), 'owner flag18 byte')
-    if _byte(owner.get("kind", 0)) == 0:
+    # Snapshot both bytes before emitting: re-reading them after
+    # the emit callback let a callback that mutates the owner
+    # install a holder/array for a different kind (and array size)
+    # than the kind record just emitted.
+    kind_byte = _byte(owner.get("kind", 0))
+    flag18_byte = _byte(owner.get("flag18", 0))
+    if kind_byte == 0:
         return 0
-    kind_dword = _byte(owner["kind"])
     status = emit(RECORD_TYPE_COMPRESSION,
-                  kind_dword.to_bytes(4, "little"))
+                  kind_byte.to_bytes(4, "little"))
     # 0x5f04299 movzbl (%rsp),%edx; test %dl,%dl: only the code byte
     # is tested, and 0x5f0433c returns that byte as the code.
     status = _exact_word(status, 'emit status') & 0xFF
     if status != 0:
         owner["kind"] = 0
         return status
-    template, size = refresh_template(owner.get("flag18", 0))
-    holder = make_holder(_byte(owner["kind"]), template, 2, size, create,
+    template, size = refresh_template(flag18_byte)
+    holder = make_holder(kind_byte, template, 2, size, create,
                          set_param)
     owner["holder"] = holder
     owner["array"] = {"size": size}
