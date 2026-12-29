@@ -386,6 +386,23 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 2 and vex_pp in (0, 2, 3) and not vex_l
+                and not vex_w and vex_op in (0x50, 0x51)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            base_name = {3: "vpdpbssd", 2: "vpdpbsud", 0: "vpdpbuud"}[vex_pp]
+            return finish(base_name + ("s" if vex_op == 0x51 else ""),
+                          ("x", reg), rm, 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1178,27 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vpdpbssd", "vpdpbsud", "vpdpbuud",
+                    "vpdpbssds", "vpdpbsuds", "vpdpbuuds"):
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                total = self.xmm[row.a[1]] >> (32 * lane) & MASK[4]
+                if total & SIGN[4]:
+                    total -= 1 << 32
+                for part in range(4):
+                    left = first >> (8 * (4 * lane + part)) & 0xFF
+                    right = second >> (8 * (4 * lane + part)) & 0xFF
+                    if op[5] == "s" and left & 0x80:
+                        left -= 256
+                    if op[6] == "s" and right & 0x80:
+                        right -= 256
+                    total += left * right
+                if op.endswith("ds"):
+                    total = max(-(1 << 31), min((1 << 31) - 1, total))
+                result |= total & MASK[4] << (32 * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
