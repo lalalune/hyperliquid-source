@@ -263,8 +263,8 @@ def dynamic_symbol(data, index):
     if type(data) is not bytes or type(index) is not int:
         raise ValueError('dynamic symbol requires exact bytes data and int index')
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
+    dynstr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in secs if s['name'] == '.dynstr'])
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
     end = data.index(b'\0', dynstr['offset'] + name_off)
     return data[dynstr['offset'] + name_off:end].decode()
@@ -289,7 +289,7 @@ def direct_calls(data, targets):
         raise ValueError('direct calls requires exact bytes data')
     if type(data) is not bytes or type(targets) is not set or any(type(t) is not int for t in targets):
         raise ValueError('direct calls requires exact bytes data and set of int targets')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = collections.defaultdict(list), 0
     while True:
@@ -366,7 +366,7 @@ def bind(data, fdes):
                          (PAD_SLOT, PAD), (GLOBAL_SLOT, GLOBAL)):
         if rel.get(slot) != target:
             raise ValueError(f'slot {slot:#x} changed')
-    data_sec = next(s for s in sections(data) if s['name'] == '.data')
+    data_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.data'")))([s for s in sections(data) if s['name'] == '.data'])
     if not data_sec['address'] <= GLOBAL < data_sec['address'] + data_sec['size']:
         raise ValueError('global is not in .data')
     if CLOCK_GOT not in glob or dynamic_symbol(data, glob[CLOCK_GOT]) != 'clock_gettime':
