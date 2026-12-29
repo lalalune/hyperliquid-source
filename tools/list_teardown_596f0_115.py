@@ -46,10 +46,14 @@ def list_teardown(holder):
             type(key) is not str for key in holder):
         raise ValueError("holder is not an exact map: %r" % (holder,))
     nodes = holder["nodes"]
-    # The chain length is a count of walked nodes: it cannot be negative,
-    # fractional or wider than a qword.
-    if type(nodes) is not int or not 0 <= nodes <= MASK64:
-        raise ValueError("nodes must be an unsigned 64-bit integer")
+    # The chain length is a count of walked nodes: it cannot be
+    # negative, fractional, or larger than the number of
+    # 0x18-byte nodes a 64-bit address space can hold. Wider
+    # values tried to materialise an astronomical op list
+    # (hang/OOM) instead of refusing, the failure the count
+    # validation below already guards against.
+    if type(nodes) is not int or not 0 <= nodes <= MASK64 // NODE_SIZE:
+        raise ValueError("nodes must be a feasible chain length")
     buffer_inline = holder["buffer_inline"]
     if type(buffer_inline) is not bool:
         raise ValueError("buffer_inline must be a bool")
