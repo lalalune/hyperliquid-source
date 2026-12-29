@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOOL = HERE.parent / 'RE-008-alt-state-decoders/census.py'
-PLAN = json.loads((HERE / 'plan.json').read_text())
+PLAN = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
 sys.path.insert(0, str(HERE))
 from harness import stage  # noqa: E402
 
@@ -50,7 +50,7 @@ def build(root):
 
 
 def callees(m):
-    t, doc = m.Target(), json.loads((HERE / 'census.json').read_text())
+    t, doc = m.Target(), json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     windows = sorted((w['start'], w['end'], w['label']) for w in m.byte_progress.load_registry(m.ROOT)['windows']
                      if w.get('target') == 'node115')
     starts = [w[0] for w in windows]
