@@ -4,6 +4,25 @@ import argparse,hashlib,itertools,json,struct
 from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 PACKET=ROOT/'research/work-items/RE-005-node115-gossip-response-record'
 COMPONENT=ROOT/'src/node115-gossip-response-record'
@@ -46,7 +65,7 @@ def analyze(data):
   if s['type']!=4:continue
   need(s['size']%24==0,'RELA size')
   for off in range(s['offset'],s['offset']+s['size'],24):
-   where,info,target=struct.unpack_from('<QQq',data,off)
+   where,info,target=_unpack_from_strict('<QQq',data,off)
    if where not in SLOTS:continue
    need(info==8 and target==SLOTS[where],'selected relative helper differs');need(not any(x['slot']==hex(where) for x in bindings),'duplicate binding')
    bindings.append({'slot':hex(where),'target':hex(target),'type':8,'recordFileOffset':hex(off)})
