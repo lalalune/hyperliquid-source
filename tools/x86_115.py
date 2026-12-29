@@ -579,6 +579,13 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x59, 0x5C, 0x5E) and not (opsize or rep or repne):
+            # SUBPS (0F 5C), MULPS (0F 59) and DIVPS (0F 5E) are the
+            # packed-single arithmetic forms; only the packed-double
+            # (66) and scalar-double (F2) forms were decoded.
+            reg, rm = modrm(True)
+            return finish({0x59: "mulps", 0x5C: "subps", 0x5E: "divps"}[two],
+                          ("x", reg), rm, 16)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1798,35 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("subps", "mulps", "divps"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for index in range(4):
+                one = (left >> (32 * index)) & MASK[4]
+                two = (right >> (32 * index)) & MASK[4]
+                nan = [bits for bits in (one, two)
+                       if (bits >> 23) & 0xFF == 0xFF and bits & 0x7FFFFF]
+                if nan:
+                    lanes.append(nan[0] | (1 << 22))
+                    continue
+                a = struct.unpack("<f", struct.pack("<I", one))[0]
+                b = struct.unpack("<f", struct.pack("<I", two))[0]
+                if op == "subps":
+                    result = a - b
+                elif op == "mulps":
+                    result = a * b
+                else:
+                    result = fdiv(a, b)
+                if result != result:
+                    lanes.append(0xFFC00000)
+                else:
+                    try:
+                        lanes.append(struct.unpack(
+                            "<I", struct.pack("<f", result))[0])
+                    except OverflowError:
+                        lanes.append(0xFF800000 if result < 0 else 0x7F800000)
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
