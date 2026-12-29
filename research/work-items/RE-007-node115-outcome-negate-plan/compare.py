@@ -360,8 +360,8 @@ def extract(b, node, start, end, name):
 
 
 def windows(index, key):
-    top = json.loads((ROOT / index).read_text())
-    for part in [top] + [json.loads((ROOT / p).read_text()) for p in top['shards']]:
+    top = json.loads((ROOT / index).read_text(encoding="utf-8"))
+    for part in [top] + [json.loads((ROOT / p).read_text(encoding="utf-8")) for p in top['shards']]:
         yield from (w for w in (part if isinstance(part, list) else part.get(key, [])) if w['target'] == 'node115')
 
 
@@ -400,7 +400,7 @@ def shown(ref):
 
 def load():
     data = (HERE / 'body.bin').read_bytes()
-    for r in json.loads((HERE / 'records.json').read_text())['records']:
+    for r in json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']:
         yield r, data[r['source_offset']:r['source_offset'] + r['end'] - r['start']]
 
 
@@ -421,8 +421,8 @@ def main():
         data = b''.join(body for _, body in found)
         if args.write and not k:
             (HERE / 'body.bin').write_bytes(data)
-            (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, records=[r for r, _ in found]), indent=1) + '\n')
-        stored = json.loads((HERE / 'records.json').read_text())['records']
+            (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, records=[r for r, _ in found]), indent=1) + '\n', encoding="utf-8")
+        stored = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']
         require([r for r, _ in found] == stored and data == (HERE / 'body.bin').read_bytes(), f'build {k + 1} differs from the stored records')
         print(f'build {k + 1}: the same bodies and records')
     whole, reach = b'', registry([r for r, _ in load()]) if args.registry else {}
