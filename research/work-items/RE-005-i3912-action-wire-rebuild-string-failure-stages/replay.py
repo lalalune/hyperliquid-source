@@ -46,7 +46,7 @@ def static():
         a=pending.pop()
         if a not in seen: seen.add(a); pending.extend(edges[a])
     require(len(seen)==len(ins),'CFG reachability')
-    saved=json.loads((HERE/'observations.json').read_text())
+    saved=json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
     require(saved['body_sha256']==digest(b),'body digest')
     require(saved['calls']==calls,'call destinations')
     for a,raw,asm in saved['anchors']:
@@ -104,13 +104,13 @@ def main():
     static()
     vectors=cases(); inputs=''.join(' '.join(map(str,v))+'\n' for v in vectors)
     wanted=[oracle(*v).rstrip() for v in vectors]
-    source=(ROOT/'src/node115-twap-action-wire/string_failure_stages.rs').read_text()
-    driver=(HERE/'driver.rs').read_text()
+    source=(ROOT/'src/node115-twap-action-wire/string_failure_stages.rs').read_text(encoding="utf-8")
+    driver=(HERE/'driver.rs').read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir=ROOT/'work',prefix='string-stages-') as tmp:
         tmp=Path(tmp)
-        (tmp/'driver.rs').write_text(driver.replace('../../../src/node115-twap-action-wire/string_failure_stages.rs','recovered.rs'))
+        (tmp/'driver.rs').write_text(driver.replace('../../../src/node115-twap-action-wire/string_failure_stages.rs','recovered.rs'), encoding="utf-8")
         def run(code,opt):
-            (tmp/'recovered.rs').write_text(code)
+            (tmp/'recovered.rs').write_text(code, encoding="utf-8")
             subprocess.run(['rustc','--edition=2024','-C',f'opt-level={opt}',str(tmp/'driver.rs'),'-o',str(tmp/'driver')],check=True,capture_output=True)
             out=subprocess.run([str(tmp/'driver')],input=inputs,text=True,capture_output=True,check=True).stdout.splitlines()
             return [v.rstrip() for v in out]
