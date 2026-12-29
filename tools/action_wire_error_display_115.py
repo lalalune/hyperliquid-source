@@ -56,7 +56,7 @@ class Image:
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s.get('flags', 2) & 2]
         self.rel = {}
-        rela = [s for s in self.secs if s['name'] == '.rela.dyn'][0]
+        rela = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(IndexError('list index out of range')) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in self.secs if s['name'] == '.rela.dyn'])
         for o in range(rela['offset'], rela['offset'] + rela['size'], 24):
             off, info, addend = struct.unpack_from('<QQq', data, o)
             if info & 0xffffffff == 8:
@@ -747,7 +747,7 @@ def entry_references(img, data):
     (site_va, opcode_name, containing_fde_start) rows; instruction boundaries are not proven."""
     import bisect
     import re
-    text = [x for x in img.secs if x['name'] == '.text'][0]
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(IndexError('list index out of range')) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([x for x in img.secs if x['name'] == '.text'])
     blob = data[text['offset']:text['offset'] + text['size']]
     fdes = fde_extents.fde_extents(data)[1]
     starts = [f['start'] for f in fdes]
