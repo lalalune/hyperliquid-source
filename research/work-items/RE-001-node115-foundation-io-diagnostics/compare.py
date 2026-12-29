@@ -137,10 +137,10 @@ def check_roots(image, frames, links, obj):
 
 def cleanup_control(census, out, image, frames):
     # Removing the vtable use allows rustc to pass the error by value to drop glue.
-    src = (HERE / "diagnostics.rs").read_text().split("// The vtable also")[0]
+    src = (HERE / "diagnostics.rs").read_text(encoding="utf-8").split("// The vtable also")[0]
     src = src.replace("use std::fmt::Display;\n", "")
     probe = out / "plain.rs"
-    probe.write_text(src)
+    probe.write_text(src, encoding="utf-8")
     obj = out / "plain.o"
     subprocess.run(["rustc", "+1.95.0", *FLAGS, "--crate-type=lib", "--crate-name=diagnostics",
                     "--emit=obj", "-C", "codegen-units=1", probe, "-o", obj], cwd=ROOT, check=True)
@@ -225,7 +225,7 @@ def run(out):
                   text=True).splitlines(), sources={p:sha((HERE/p).read_bytes()) for p in ("diagnostics.rs","formatters.rs")},
                   roots=roots, thin_formatters=formatters, child_slot=hex(slot), child_labels=labels,
                   cleanup_controls=cleanup_control(census, out, image, frames), unwind_import=check_unwind_import(image, secs))
-    (out / "comparisons.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "comparisons.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (out / "bodies.bin").write_bytes(archive)
     print(f'{len(roots)} root FDEs, {len(archive)} bytes, {sum(r["comparison"]["raw_equal_bytes"] for r in roots)} raw equal')
 
