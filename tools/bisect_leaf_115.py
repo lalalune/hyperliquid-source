@@ -82,7 +82,10 @@ def _u64(value):
     # subclass can override __and__ and corrupt the qword mask below
     # (e.g. mask a target/key to 0), which no native qword can do.
     if type(value) is not int:
-        raise BisectLeafError("value is not an integer: %r" % (value,))
+        # Static refusal: formatting the rejected value invoked
+        # its __repr__, so a raising/lying repr replaced this
+        # refusal (or ran caller code) on the refusal path.
+        raise BisectLeafError("value is not an integer")
     # Key ([[record]]) and target are qwords compared unsigned:
     # read them at 64-bit width, as the byte span already is.
     return value & MASK64
