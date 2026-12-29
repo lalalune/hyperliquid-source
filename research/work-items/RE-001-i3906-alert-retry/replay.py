@@ -215,8 +215,8 @@ def main():
     for file, value in ((path, doc), (HERE/"comparison.json", report)):
         text = json.dumps(value, indent=2)+"\n"
         if args.write:
-            file.write_text(text)
-        require(file.read_text() == text, file.name)
+            file.write_text(text, encoding="utf-8")
+        require(file.read_text(encoding="utf-8") == text, file.name)
     print("Linux x86-64 #115", uc.SHA256)
     for result in report["polls"]:
         print(result["start"], "request calls", *result["request_calls"], "resume", *result["resume"])
