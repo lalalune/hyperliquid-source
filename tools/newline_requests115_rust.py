@@ -3,6 +3,20 @@ from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -99,7 +113,7 @@ def short_projection(image,data,initial,actions):
   pos=data.find(bytes([scan]),start);end=pos+1 if pos>=0 else len(data)
   if state!=skip:
    if call(1,literal,length):return [failure,state,len(events),*events]
-  state=int(data[end-1]==owned)
+  state=int(_strict_prev(data, end, 1)==owned)
   if call(0,start,end-start):return [failure,state,len(events),*events]
   start=end
  return [0,state,len(events),*events]
