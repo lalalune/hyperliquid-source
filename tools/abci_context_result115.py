@@ -11,6 +11,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 # The shared FDE module imports elf_index as a top-level module.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -753,7 +759,7 @@ def analyze(data):
         o['drain_tag_value'] == 2,
         serializer_height_offset == 256 - o['serializer_height_adjust_byte'],
     ]
-    if not all(checks):
+    if not _strict_all(checks):
         raise ValueError('selected pointer-flow relation does not hold')
 
     m, shift, step = o['roll_multiplier'], o['roll_shift'], o['roll_multiple']
