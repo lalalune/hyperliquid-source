@@ -592,7 +592,7 @@ def _validate_tables():
         if scope == 'context':
             context.add(label)
         else:
-            owner = next(r for r in FUNCTIONS if r[0] == scope)
+            owner = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in FUNCTIONS if r[0] == scope)), object())
             if not owner[1] <= start < end <= owner[2]:
                 raise ValueError('selected window outside its function')
     if set(CONTEXT_HASHES) != context:
