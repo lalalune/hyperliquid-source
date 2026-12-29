@@ -602,6 +602,13 @@ def decode(read, va):
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+            # MOVAPS/MOVAPD (0F 28/29) take no F2/F3, and plain
+            # 0F 6F/7F are the MMX MOVQ forms, not 128-bit moves:
+            # only 66 (MOVDQA) and F3 (MOVDQU) are SSE there.
+            if two in (0x28, 0x29) and (rep or repne):
+                raise EvidenceError("movaps prefix form at %#x" % va)
+            if two in (0x6F, 0x7F) and (repne or not (opsize or rep)):
+                raise EvidenceError("mmx/invalid vector move form at %#x" % va)
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
