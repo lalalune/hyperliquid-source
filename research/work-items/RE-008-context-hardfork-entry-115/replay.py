@@ -19,7 +19,7 @@ BASE = 'a8616af9432b8d8517b2af677880e117b7c28ef3'
 
 def excerpt_bytes():
     rows = []
-    for line in (PACKET / 'entry.asm').read_text().splitlines():
+    for line in (PACKET / 'entry.asm').read_text(encoding="utf-8").splitlines():
         match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
         if match:
             rows.append((int(match[1], 16), bytes.fromhex(match[2])))
@@ -109,7 +109,7 @@ def replay(data):
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise ValueError('Wrong target SHA-256')
     observed = inspect(data)
-    if observed != json.loads((PACKET / 'joins.json').read_text()):
+    if observed != json.loads((PACKET / 'joins.json').read_text(encoding="utf-8")):
         raise ValueError('Static joins differ from retained observations')
     return observed
 
