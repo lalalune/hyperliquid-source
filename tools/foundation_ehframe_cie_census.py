@@ -28,6 +28,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 EVIDENCE = (ROOT / 'research' / 'work-items'
@@ -249,7 +255,7 @@ def elf_sections(data):
         if stop < 0:
             raise CheckError('unterminated section name')
         raw = names[header['name_offset']:stop]
-        if not all(0x20 <= byte < 0x7f for byte in raw):
+        if not _strict_all(0x20 <= byte < 0x7f for byte in raw):
             raise CheckError('section name is not printable ASCII')
         header['name'] = raw.decode('ascii')
         if header['index'] > 0 and not header['name']:
@@ -305,7 +311,7 @@ def _parse_cie(buf, body, end, eh_va):
     if stop < 0:
         raise CheckError('unterminated CIE augmentation at 0x%x' % cur)
     raw_augmentation = buf[cur:stop]
-    if not all(0x20 <= byte < 0x7f for byte in raw_augmentation):
+    if not _strict_all(0x20 <= byte < 0x7f for byte in raw_augmentation):
         raise CheckError('CIE augmentation is not printable ASCII')
     augmentation = raw_augmentation.decode('ascii')
     cur = stop + 1
@@ -340,7 +346,7 @@ def _parse_cie(buf, body, end, eh_va):
         letters = augmentation[1:]
         if len(set(letters)) != len(letters):
             raise CheckError('duplicate CIE augmentation letter')
-        if not all(char in 'RPLSBG' for char in letters):
+        if not _strict_all(char in 'RPLSBG' for char in letters):
             raise CheckError('unsupported CIE augmentation %r' % augmentation)
         aug_len, cur = _leb(buf, cur, end, False, 'ULEB128')
         aug_end = cur + aug_len
