@@ -27,6 +27,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -704,7 +723,7 @@ def _rela_entries(data, secs):
         blob = _section_bytes(data, secs, sec['address'],
                               sec['address'] + sec['size'])
         for off in range(0, len(blob) - 23, 24):
-            r_offset, r_info, r_addend = struct.unpack_from('<QQq', blob, off)
+            r_offset, r_info, r_addend = _unpack_from_strict('<QQq', blob, off)
             entries.append((r_offset, r_info & 0xFFFFFFFF, r_info >> 32,
                             r_addend))
     return entries
@@ -728,7 +747,7 @@ def _dynsym_name(data, secs, index):
         raise ValueError('no .dynsym section')
     if entsize < 64 or shoff + dynsym_idx * entsize + 44 > len(data):
         raise ValueError('section header table extends past end of data')
-    link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
+    link = _unpack_from_strict('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     if link >= len(secs):
         raise ValueError(f'.dynsym sh_link {link} out of range')
     dynsym = secs[dynsym_idx]
@@ -736,7 +755,7 @@ def _dynsym_name(data, secs, index):
     if (index + 1) * 24 > dynsym['size'] \
             or dynsym['offset'] + (index + 1) * 24 > len(data):
         raise ValueError(f'dynsym index {index} out of range')
-    st_name = struct.unpack_from(
+    st_name = _unpack_from_strict(
         '<I', data, dynsym['offset'] + index * 24)[0]
     if st_name >= dynstr['size']:
         raise ValueError(f'dynsym st_name {st_name} out of range')
