@@ -50,7 +50,7 @@ def compile_object(requirements, strings, directory):
                          (entry['name'], entry['index'], entry['flags'], string_offset(strings, entry['name'])))
         lines.append(']},')
     lines.append('];')
-    (directory/'inputs.rs').write_text('\n'.join(lines)+'\n')
+    (directory/'inputs.rs').write_text('\n'.join(lines)+'\n', encoding="utf-8")
     subprocess.run(['rustc', *FLAGS, str(directory/'verneed.rs'), '-o', str(directory/'verneed.o')], check=True)
     obj = (directory/'verneed.o').read_bytes()
     elf = ELFFile(io.BytesIO(obj))
@@ -75,7 +75,7 @@ def main():
     section = elf.get_section_by_name('.gnu.version_r')
     original = section.data()
     strings = elf.get_section_by_name('.dynstr').data()
-    requirements = json.loads((PACKET/'requirements.json').read_text())
+    requirements = json.loads((PACKET/'requirements.json').read_text(encoding="utf-8"))
     scratch = PACKET/'.replay'
     candidate, object_sha, object_relocations = compile_object(requirements, strings, scratch/'a')
     second, second_sha, _ = compile_object(requirements, strings, scratch/'b')
@@ -145,12 +145,12 @@ def main():
               'rustc_options': FLAGS, 'records': sorted(fields, key=lambda r:r['offset'])}
     output = json.dumps(result, indent=2)+'\n'
     if args.record:
-        (PACKET/'measurements.json').write_text(output)
+        (PACKET/'measurements.json').write_text(output, encoding="utf-8")
         (PACKET/'rebuilt.bin').write_bytes(candidate)
         raw = run(['readelf', '-x', '.gnu.version_r', str(ROOT/'artifacts/node/115/hl-node')])+'\n'
-        (PACKET/'readelf-hex.txt').write_text(raw)
+        (PACKET/'readelf-hex.txt').write_text(raw, encoding="utf-8")
     else:
-        assert json.loads((PACKET/'measurements.json').read_text()) == result, 'measurement drift'
+        assert json.loads((PACKET/'measurements.json').read_text(encoding="utf-8")) == result, 'measurement drift'
         assert (PACKET/'rebuilt.bin').read_bytes() == candidate, 'rebuilt bytes drift'
     print(json.dumps({k: result[k] for k in ['section', 'size', 'libraries', 'versions', 'comparison',
                                             'two_builds_identical', 'target_relocations', 'object_relocations']}))
