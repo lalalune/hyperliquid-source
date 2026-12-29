@@ -63,7 +63,7 @@ def build():
     def load(packet, name):
         p = WORK / packet / name
         inputs.add(str(p.relative_to(ROOT)))
-        return json.loads(p.read_text())
+        return json.loads(p.read_text(encoding="utf-8"))
     fields = load(FIELD_PACKET,'records.json')
     constructors = load('RE-002-node115-elf-root-constructors','records.json')
     shapes = load('RE-002-node115-elf-root-shapes','records.json')
@@ -121,11 +121,11 @@ def build():
         vt = int(row['vtable'],16)
         raw.append({'slot':slot,'descriptor_va':hex(vt),'descriptor_file_bytes':read_va(data,vt,40).hex(), 'visit_relocation':row['method_0'],'create_relocation':row['method_1']})
     inputs.update([str(Path('research/work-items')/FIELD_PACKET/'verify.py'), 'tools/abci_state_fields_115.py', 'tools/foundation_lsda_call_site.py', NAMED,COMPACT,'src/node115-abci/src/state/read.rs','src/node115-abci/src/abci_hash/vtg_tracker.rs'])
-    named = (ROOT/NAMED).read_text()
+    named = (ROOT/NAMED).read_text(encoding="utf-8")
     names = re.findall(r'"([^"]+)"', named.split('const EXCHANGE:')[1].split('];')[0])
     assert names == [r['field'] for r in rows[1:]]
     assert 'pub fn encode_named_checkpoint' in named
-    compact = (ROOT/COMPACT).read_text().split('Ok(vec![')[1].rsplit('])',1)[0]
+    compact = (ROOT/COMPACT).read_text(encoding="utf-8").split('Ok(vec![')[1].rsplit('])',1)[0]
     matched = re.findall(r'(?:limit|scalar|flag)\((\d+),|index: (\d+),|(last_hlp_cancel_time)\(image\)',compact)
     actual = [int(a or b) if a or b else 15 for a,b,c in matched]
     assert actual == COMPACT_SLOTS, actual
@@ -153,9 +153,9 @@ def main():
     subprocess.run([sys.executable,'-B',str(WORK/FIELD_PACKET/'verify.py')],check=True)
     result=build()
     if '--write' in sys.argv:
-        (PACKET/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
+        (PACKET/'measurements.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     else:
-        assert result == json.loads((PACKET/'measurements.json').read_text())
+        assert result == json.loads((PACKET/'measurements.json').read_text(encoding="utf-8"))
     controls(result['rows'])
     print(json.dumps(result['counts'],sort_keys=True))
     print('PASS: target bytes, 59 field/descriptor joins, recorded constructor and shape bodies, source and packet pins')
