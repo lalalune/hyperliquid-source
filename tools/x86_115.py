@@ -170,6 +170,65 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def fp32_lane(op, a_bits, b_bits):
+    """One single-precision lane on raw bits: the first NaN operand
+    wins and is quieted, a fresh NaN is the indefinite value. The
+    operation runs in double (exact for f32 operands) and rounds
+    once to single, which is the correctly rounded f32 result."""
+    if op in ("min", "max"):
+        a = struct.unpack("<f", struct.pack("<I", a_bits & MASK[4]))[0]
+        b = struct.unpack("<f", struct.pack("<I", b_bits & MASK[4]))[0]
+        if (a < b if op == "min" else a > b):
+            return a_bits
+        return b_bits | (1 << 22 if (b_bits >> 23) & 0xFF == 0xFF and b_bits & 0x7FFFFF else 0)
+    for bits in (a_bits, b_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & 0x7FFFFF:
+            return bits | 1 << 22
+    a = struct.unpack("<f", struct.pack("<I", a_bits & MASK[4]))[0]
+    b = struct.unpack("<f", struct.pack("<I", b_bits & MASK[4]))[0]
+    if op == "add":
+        result = a + b
+    elif op == "sub":
+        result = a - b
+    elif op == "mul":
+        result = a * b
+    elif op == "div":
+        result = fdiv(a, b)
+    elif op == "sqrt":
+        result = math.sqrt(a) if a >= 0 else math.nan
+    if result != result:
+        return 0xFFC00000
+    return struct.unpack("<I", struct.pack("<f", result))[0]
+
+
+def fp64_lane(op, a_bits, b_bits):
+    if op in ("add", "sub", "mul", "div"):
+        return sse_arith(op, a_bits, b_bits)
+    if op in ("min", "max"):
+        a, b = to_float(a_bits), to_float(b_bits)
+        if (a < b if op == "min" else a > b):
+            return a_bits
+        return b_bits | (QUIET_BIT if (b_bits >> 52) & 0x7FF == 0x7FF and b_bits & ((1 << 52) - 1) else 0)
+    for bits in (a_bits, b_bits):
+        if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+            return bits | QUIET_BIT
+    a, b = to_float(a_bits), to_float(b_bits)
+    if op == "sqrt":
+        result = math.sqrt(a) if a >= 0 else math.nan
+        return INDEFINITE if result != result else to_bits(result)
+    if op == "min":
+        return a_bits if a < b else b_bits
+    return a_bits if a > b else b_bits
+
+
+def fp_packed(op, first, second, size):
+    lane = fp32_lane if size == 4 else fp64_lane
+    mask = (1 << (8 * size)) - 1
+    return sum(lane(op, (first >> (8 * size * i)) & mask,
+                    (second >> (8 * size * i)) & mask) << (8 * size * i)
+               for i in range(16 // size))
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +333,31 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 128-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; LL != 0, an opmask, broadcast, or a register
+        # at or above xmm16 (the inverted R' and V' bits) stays
+        # undecodable, like VEX.L=1 in the VEX decoder.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 1 and (vex_pp, vex_w) in ((0, 0), (1, 1), (2, 0), (3, 1)) and opcode in (0x5D, 0x5F):
+            reg, rm = modrm(True)
+            return finish("vevexminmax", ("x", reg), rm, 16, cc=vex_v, target=opcode | vex_pp << 8)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1875,17 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevexminmax":
+            name = "min" if row.target & 0xFF == 0x5D else "max"
+            pp = row.target >> 8
+            first, second = self.xmm[row.cc], self.vector(row.b)
+            if pp in (0, 1):
+                self.xmm[row.a[1]] = fp_packed(name, first, second, 8 if pp else 4)
+            else:
+                size = 8 if pp == 3 else 4
+                mask = (1 << (8 * size)) - 1
+                lane = fp32_lane if size == 4 else fp64_lane
+                self.xmm[row.a[1]] = (first & ~mask) | lane(name, first & mask, second & mask)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
