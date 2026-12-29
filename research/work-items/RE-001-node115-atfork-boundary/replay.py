@@ -114,9 +114,9 @@ def main():
     actual = collect()
     packet = HERE / "records.json"
     if args.write:
-        packet.write_text(json.dumps(actual, indent=2)+"\n")
+        packet.write_text(json.dumps(actual, indent=2)+"\n", encoding="utf-8")
     else:
-        require(actual == json.loads(packet.read_text()), "packet replay mismatch")
+        require(actual == json.loads(packet.read_text(encoding="utf-8")), "packet replay mismatch")
     print(json.dumps({"result": "static packet generated" if args.write else "static replay passed",
                       "diagnostic_text": actual["diagnostic_text"], **actual["denominator"]}))
 
