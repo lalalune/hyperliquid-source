@@ -1863,15 +1863,15 @@ def _consumption_on_hit(rows, site_row, flag_addr, imul_addr):
     """Block-walk from the flag test's jump: the imul block must be reached on
     exactly the flag==0 (hit) side of the branch."""
     addrs = sorted(rows)
-    jcc = addrs[addrs.index(flag_addr) + 1]
+    jcc = addrs[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, flag_addr) + 1]
     m = re.match(r'^(j\w+)\s+(0x[0-9a-f]+)$', rows[jcc][1])
     if not m:
         raise PacketError(f'site {site_row:#x}: no conditional jump after the flag test')
     mnemonic, target = m.group(1), int(m.group(2), 16)
-    fall = addrs[addrs.index(jcc) + 1]
+    fall = addrs[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, jcc) + 1]
 
     def reaches(start, goal):
-        i = addrs.index(start)
+        i = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, start)
         for a in addrs[i:]:
             if a == goal:
                 return True
