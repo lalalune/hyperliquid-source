@@ -24,9 +24,9 @@ FLAGS = WORDS + 16
 
 
 def sources():
-    yield FLAG, (HERE / "flag.bin").read_bytes(), json.loads((HERE / "flag.json").read_text())
+    yield FLAG, (HERE / "flag.bin").read_bytes(), json.loads((HERE / "flag.json").read_text(encoding="utf-8"))
     blob = (PROBE / "bodies.bin").read_bytes()
-    for record in json.loads((PROBE / "windows.json").read_text())["windows"]:
+    for record in json.loads((PROBE / "windows.json").read_text(encoding="utf-8"))["windows"]:
         start, offset = record["start"], record["source"]["offset"]
         yield start, blob[offset:offset + record["end"] - start], record["relocations"]
 
@@ -207,7 +207,7 @@ def controls(image, code):
 
 def combined(image, code):
     for cls, entry in ((Trace, FLAG), (Other, POLICY)):
-        records = json.loads((QUOTES / f"quote-{cls.entry:x}.json").read_text())
+        records = json.loads((QUOTES / f"quote-{cls.entry:x}.json").read_text(encoding="utf-8"))
         target, build = setup(cls(image)), linked(image, cls, records)
         # Use the helper's preferred VA so Trace can still check its ABI.
         # Only the interpreter's per-trial mapping changes.
@@ -236,7 +236,7 @@ if __name__ == "__main__":
     text = direct(image, code)
     path = HERE / "updates.txt"
     if args.write:
-        path.write_text(text)
-    require(path.read_text() == text, "different stored rows")
+        path.write_text(text, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == text, "different stored rows")
     controls(image, code)
     combined(image, code)
