@@ -29,6 +29,8 @@ class TestNodeRuntimeClosure115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
         from tools.verify_packets import parse_manifest
 
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-node-runtime-closure/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'records.json', 'verify.py'])
         entries = parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertEqual(len(entries), 3)
         proc = subprocess.run(
