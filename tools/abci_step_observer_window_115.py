@@ -25,6 +25,20 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-abci-step-observer-window-115'
@@ -330,7 +344,7 @@ def byte_stores(data, disp):
         start = index + 1
         if index < 2:
             continue
-        opcode, modrm = raw[index - 2], raw[index - 1]
+        opcode, modrm = _strict_prev(raw, index, 2), _strict_prev(raw, index, 1)
         if modrm >> 6 != 2 or modrm & 7 == 4:
             continue
         if opcode == 0xc6 and (modrm >> 3) & 7 == 0:
@@ -339,7 +353,7 @@ def byte_stores(data, disp):
             begin = index - 2
         else:
             continue
-        if begin and raw[begin - 1] in (0x40, 0x41, 0x44, 0x45):
+        if begin and _strict_prev(raw, begin, 1) in (0x40, 0x41, 0x44, 0x45):
             begin -= 1
         sites.append(base + begin)
     return sorted(set(sites))
