@@ -263,10 +263,10 @@ def main():
             for version in VERSIONS:
                 for form, body in builds[version]["bodies"].items():
                     (HERE / "bodies" / f"{form}-{version}.bin").write_bytes(body)
-            (HERE / "comparison.json").write_text(json.dumps(doc, indent=2) + "\n")
-            (HERE / "offline.log").write_text("\n".join(f"serde_json {v}\n{builds[v]['log']}" for v in VERSIONS))
+            (HERE / "comparison.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            (HERE / "offline.log").write_text("\n".join(f"serde_json {v}\n{builds[v]['log']}" for v in VERSIONS), encoding="utf-8")
         else:
-            previous = json.loads((HERE / "comparison.json").read_text())
+            previous = json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))
             assert previous == doc, "rebuilt comparison differs from committed comparison.json"
             assert (HERE / "bodies" / "target.bin").read_bytes() == target_body
             assert (HERE / "bodies" / "value-serializer.bin").read_bytes() == value_body
