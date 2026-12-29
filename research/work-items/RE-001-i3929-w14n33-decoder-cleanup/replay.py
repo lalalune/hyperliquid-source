@@ -101,7 +101,7 @@ def semantics(r):
 
 
 def ownership():
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     require(registry['targets']['node115']['sha256'] == SHA, 'registry target identity')
     windows = registry['windows']
     # No new registration: report live overlaps rather than inventing ownership.
@@ -112,12 +112,12 @@ def ownership():
 def main():
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     authenticate(data)
-    recorded = json.loads((PACKET / 'findings.json').read_text())
+    recorded = json.loads((PACKET / 'findings.json').read_text(encoding="utf-8"))
     live = recover(data)
     require(live == recorded, 'focused evidence differs from current target')
     semantics(live)
-    prior = json.loads((PACKET / 'prior-comparisons.json').read_text())
-    current = json.loads((ROOT / 'research/work-items/RE-001-node115-foundation-fde-twins/windows.json').read_text())['records']
+    prior = json.loads((PACKET / 'prior-comparisons.json').read_text(encoding="utf-8"))
+    current = json.loads((ROOT / 'research/work-items/RE-001-node115-foundation-fde-twins/windows.json').read_text(encoding="utf-8"))['records']
     for row in prior:
         require([r for r in current if r.get('id') == row['id']] == [row], 'focused prior comparison')
         require(row['target_body_sha256'] == live['functions'][hex(row['start'])]['sha256'], 'prior target body')
@@ -146,7 +146,7 @@ def main():
     reject('skip-second-member-on-unwind', lambda: semantics(bad))
     # All local evidence files are sealed; manifest deliberately excludes itself.
     listed = set()
-    for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (PACKET / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest, name = line.split('  ', 1)
         require(hashlib.sha256((PACKET / name).read_bytes()).hexdigest() == digest, 'manifest ' + name)
         listed.add(name)
