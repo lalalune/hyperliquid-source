@@ -25,12 +25,12 @@ archives = {
     '0.9.10':'1e401f977ab385c9e4e3ab30627d6f26d00e2c73eef317493c4ec6d468726cf8',
     '0.9.12':'2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1',
 }
-row, = [r for r in json.loads((Path(__file__).parents[1]/'table.json').read_text())['rows']
+row, = [r for r in json.loads((Path(__file__).parents[1]/'table.json').read_text(encoding="utf-8"))['rows']
         if r['directory']=='parking_lot_core']
 assert row['versions']==list(archives)
 for project in ('net-utils','hl-node'):
     base = Path('src')/project
-    packages = tomllib.loads((base/'Cargo.lock').read_text())['package']
+    packages = tomllib.loads((base/'Cargo.lock').read_text(encoding="utf-8"))['package']
     for name in ['parking_lot','parking_lot_core','smallvec','libc','cfg-if']:
         p, = [p for p in packages if p['name']==name]
         print(project,name,p['version'])
@@ -49,7 +49,7 @@ def lib(name):
     return f
 
 fp, = (b/'release/.fingerprint').glob('parking_lot_core-*/lib-parking_lot_core.json')
-assert json.loads(fp.read_text())['features']=='[]'
+assert json.loads(fp.read_text(encoding="utf-8"))['features']=='[]'
 print('net-utils release build passed, core features []')
 relocs = run('readelf','-Wr',node).splitlines()
 slots = {}
