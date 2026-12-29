@@ -138,6 +138,15 @@ def chain_dispatch(owner, events):
         raise ValueError("owner must be an exact Owner")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
+    # RSI_TARGET/DISPATCH_COUNT are the pinned rsi/rcx dispatch
+    # arguments: rebound, the handler was tail-jumped to with
+    # an rsi/count the routine never passes, after the counter
+    # had already moved.
+    if type(globals().get("RSI_TARGET")) is not int or \
+            globals().get("RSI_TARGET") != 0x5DD6060 or \
+            type(globals().get("DISPATCH_COUNT")) is not int or \
+            globals().get("DISPATCH_COUNT") != 2:
+        raise ValueError("dispatch argument constants are not the pinned values")
     counter = _exact(_field(owner, "counter", "owner"),
                      "counter") & MASK32
     previous = _exact(_field(owner, "previous", "owner"),
