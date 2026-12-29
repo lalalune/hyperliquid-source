@@ -55,6 +55,20 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT
@@ -804,7 +818,7 @@ def analyze(data):
             for k in (0, 1, 2, 4):
                 if sec['address'] + pos + 5 + k + disp == HELPER_SLOT:
                     hits.setdefault(sec['address'] + pos, set()).add(k)
-                    opcodes[sec['address'] + pos] = blob[pos - 1]
+                    opcodes[sec['address'] + pos] = _strict_prev(blob, pos, 1)
     if len(hits) != SLOT_CENSUS['references'] \
             or any(ks != {0} for ks in hits.values()):
         raise AssertionError(
