@@ -350,11 +350,16 @@ def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
     the (arena, shard_count, shard_array) triple. The +0x60
     sub-init is modelled by arena_subinit below; rdx/rcx are
     passed through to it."""
-    mem.write_qword(arena, CONCURRENT_ARENA_VTABLE)
+    # Resolve the block size and shard bits before the first
+    # store: shard_bits refuses a hardware_concurrency above
+    # 2**30 (the 32-bit shift loop diverges), and computing it
+    # after the vtable/block-size stores left a half-initialised
+    # arena behind for a call that never initialised anything.
     block_size = arena_block_size(rsi)
+    bits = shard_bits(hardware_concurrency)
+    mem.write_qword(arena, CONCURRENT_ARENA_VTABLE)
     mem.write_qword(arena + 0x40, block_size)
     mem.write_qword(arena + 0x48, 0)
-    bits = shard_bits(hardware_concurrency)
     mem.write_u32(arena + 0x50, bits)
     count = 1 << bits
     array = mem.alloc(ARENA_SHARD_SIZE * count)
