@@ -24,12 +24,14 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-MUTATIONS = [
+# Pinned tuple: clearing the mutant list must not silently
+# drop the compiled-mutant controls from build().
+MUTATIONS = (
     ('first-gate-order', 'if !fixed && past', 'if past'),
     ('outer-tag', 'outer_tag == 2', 'outer_tag == 3'),
     ('fixed-period', 'height.is_multiple_of(10_000)', 'height.is_multiple_of(1_000)'),
     ('second-target', '    if past {\n        return Selection::PastTargetBoundary;\n    }', '    // omit second target gate'),
-    ('secondary-period', 'height.is_multiple_of(cadence.get())', 'height.is_multiple_of(10_000)')]
+    ('secondary-period', 'height.is_multiple_of(cadence.get())', 'height.is_multiple_of(10_000)'))
 
 
 def build(rustc, output):
