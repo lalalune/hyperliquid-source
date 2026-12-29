@@ -197,7 +197,7 @@ def build(binary,rustc,output):
                ('mode','mode == 1','mode != 0'),
                ('exit','266..=351','267..=351')]
     for _,old,_ in mutations:
-        need(source.count(old)==1,'compiled mutation binding changed')
+        need((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, old)==1,'compiled mutation binding changed')
     output.mkdir(parents=True)
     (output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected'])
     commands=[]
