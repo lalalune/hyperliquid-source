@@ -578,6 +578,15 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF6 and window[pos] >> 6 != 3 and not repne \
+                    and bool(opsize) != bool(rep):
+                # WRSS (F3 0F 38 F6) / WRUSS (66 0F 38 F6) write
+                # the shadow-stack pointer to memory; the register
+                # form of this encoding is ADOX/ADCX. Shadow-stack
+                # state is not modeled.
+                reg, rm = modrm()
+                return finish("wruss" if opsize else "wrss", rm,
+                              ("r", reg), 8 if wide else 4)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1791,6 +1800,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("wrss", "wruss"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
