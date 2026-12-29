@@ -14,7 +14,7 @@ SPEC = importlib.util.spec_from_file_location('state_census', ROOT / 'research/w
 census = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(census)
 census.HERE = HERE
-STARTS = {int(a, 16) for a in json.loads((HERE / 'plan.json').read_text())['starts']}
+STARTS = {int(a, 16) for a in json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))['starts']}
 ALL = census.candidates
 census.candidates = lambda t, d, crate: {a: rows for a, rows in ALL(t, d, crate).items() if a in STARTS}
 
@@ -33,7 +33,7 @@ census.expecting = expecting
 
 
 def shard(path):
-    plan, doc, rel = json.loads((HERE / 'plan.json').read_text()), json.loads((HERE / 'census.json').read_text()), HERE.relative_to(ROOT).as_posix()
+    plan, doc, rel = json.loads((HERE / 'plan.json').read_text(encoding="utf-8")), json.loads((HERE / 'census.json').read_text(encoding="utf-8")), HERE.relative_to(ROOT).as_posix()
     rows = [{'id': f"{plan['prefix']}{w['start']:x}", 'target': 'node115', 'component': w['component'],
              'label': f"{'JSON' if 'serde_json' in w['symbol'] else 'MessagePack bytes'} reader of PerpMeta, second code copy (0x{w['start']:x})",
              'source_kind': 'first-party clean-room rebuild', 'start': w['start'], 'end': w['end'],
@@ -42,8 +42,8 @@ def shard(path):
              'source': {'path': rel + '/bodies.bin', 'encoding': 'binary', 'offset': w['offset'], 'length': w['end'] - w['start'],
                         'body_sha256': w['body_sha256']},
              'relocations': {'path': rel + '/census.json', 'pointer': ['windows', i, 'relocations']}} for i, w in enumerate(doc['windows'])]
-    old = [w for w in json.loads(path.read_text())['windows'] if not w['id'].startswith(plan['prefix'])] if path.exists() else []
-    path.write_text(json.dumps({'schema_version': 1, 'windows': sorted(old + rows, key=lambda w: w['start'])}, separators=(',', ':')) + '\n')
+    old = [w for w in json.loads(path.read_text(encoding="utf-8"))['windows'] if not w['id'].startswith(plan['prefix'])] if path.exists() else []
+    path.write_text(json.dumps({'schema_version': 1, 'windows': sorted(old + rows, key=lambda w: w['start'])}, separators=(',', ':')) + '\n', encoding="utf-8")
 
 
 def main(argv):
