@@ -57,7 +57,7 @@ def main():
             'normalization':'none; complete FDE hashes and exact anchor bytes',
             'scope':'static direct CFG of three functions; no captured execution'}
     output=json.dumps(record,indent=2)+'\n'
-    if '--write' in sys.argv: (P/'observations.json').write_text(output)
-    else: assert (P/'observations.json').read_text()==output
+    if '--write' in sys.argv: (P/'observations.json').write_text(output, encoding="utf-8")
+    else: assert (P/'observations.json').read_text(encoding="utf-8")==output
     print('PASS: 3 complete indexed FDEs, direct CFG targets, 16 semantic anchors; '+str(rejected)+' byte controls')
 if __name__=='__main__': main()
