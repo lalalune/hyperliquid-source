@@ -507,6 +507,28 @@ cpu.decode = decode_with_bit_test
 class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the digit loops branch on it, so it is added here. It also gets the register bit test."""
 
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.af = False
+
+    def set_logic(self, result, width):
+        # AF is undefined after AND/OR/XOR/TEST (and after a nonzero-count
+        # shift, which also lands here) -- Intel SDM: OF/CF cleared,
+        # SF/ZF/PF from the result. Poison it instead of keeping the
+        # previous instruction's value (or no value at all).
+        super().set_logic(result, width)
+        self.af = None
+
+    def add_sub(self, left, right, carry, width, subtract):
+        # add/adc/sub/sbb/cmp (and inc/dec/neg/cmpxchg/xadd through
+        # here) define AF as the bit-3 carry/borrow, carry-in included.
+        result = super().add_sub(left, right, carry, width, subtract)
+        if subtract:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        else:
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        return result
+
     def step(self, row):
         _require_fields('cpu')
         if row.op == "btr":
