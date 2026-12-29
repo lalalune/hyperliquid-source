@@ -14,6 +14,61 @@ import re
 import struct
 import sys
 from collections import Counter
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -301,7 +356,7 @@ def mnemonic_of(line):
 def operands_of(line):
     # Strip the trailing "# target <symbol>" annotation from operands:
     # it is annotation, not part of the last operand.
-    return _insn_line(line)[2].split(" #", 1)[0].strip()
+    return _strip_strict(_insn_line(line)[2].split(" #", 1)[0])
 
 
 def _elf_sections(data):
@@ -677,7 +732,7 @@ def main(argv=()):
     for l in obj_lines:
         m = CALL_RE.search(l)
         if m:
-            calls.append((l.split(":")[0].strip(), m.group(1)))
+            calls.append((_strip_strict(l.split(":")[0]), m.group(1)))
     check("total calls", len(calls) == 9, f"{len(calls)}")
     bti = [c for c in calls if c[1] == "63d9880"]
     miss = [c for c in calls if c[1] == "63d9700"]
@@ -689,7 +744,7 @@ def main(argv=()):
     check("bsr count", sum(1 for l in obj_lines if BSR_RE.search(l)) == 0)
     locksubs = [l for l in obj_lines if LOCKSUB_RE.search(l)]
     check("lock sub count", len(locksubs) == 1, f"{len(locksubs)}")
-    check("lock sub address", locksubs and locksubs[0].split(":")[0].strip() == "63d5a17")
+    check("lock sub address", locksubs and _strip_strict(locksubs[0].split(":")[0]) == "63d5a17")
     check("lock sub operands", locksubs and "lock sub %r14,0x38(%r8)" in locksubs[0])
 
     # Site branch shapes: each block is the target of exactly one je, on a
@@ -717,7 +772,7 @@ def main(argv=()):
             check(f"block {block} test {reg}",
                   k >= 0 and re.search(rf"test\s+%{reg},%{reg}", obj_lines[k]) is not None)
         idx = next(i for i, l in enumerate(obj_lines)
-                   if l.strip().startswith(block + ":"))
+                   if _strip_strict(l).startswith(block + ":"))
         block_lines = obj_lines[idx:idx + 3]
         check(f"block {block} rdi plain rsp",
               any("mov    %rsp," in l for l in block_lines) and
@@ -799,8 +854,8 @@ def main(argv=()):
                    f"research/work-items/{SLUG}"],
                   capture_output=True, text=True)
     if res.returncode == 0:
-        check("slug unique in committed tree", res.stdout.strip() == "" or bool(re.fullmatch(r"040000 tree [0-9a-f]{40}\tresearch/work-items/" + re.escape(SLUG), res.stdout.strip())),
-              res.stdout.strip()[:80])
+        check("slug unique in committed tree", _strip_strict(res.stdout) == "" or bool(re.fullmatch(r"040000 tree [0-9a-f]{40}\tresearch/work-items/" + re.escape(SLUG), _strip_strict(res.stdout))),
+              _strip_strict(res.stdout)[:80])
     else:
         import glob as _glob
         others = []
