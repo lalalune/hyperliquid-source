@@ -556,6 +556,15 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x38 and opsize and not (rep or repne) and window[pos] in (0x05, 0x06, 0x07):
+            # PHSUBW/PHSUBD/PHSUBSW (66 0F 38 05/06/07):
+            # SSSE3 horizontal subtract; adjacent lanes of the
+            # destination pair up first, then the source lanes.
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x05: "phsubw", 0x06: "phsubd", 0x07: "phsubsw"}[three],
+                          ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1791,6 +1800,22 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("phsubw", "phsubd", "phsubsw"):
+            size = 4 if op == "phsubd" else 2
+            count = 16 // size
+            values = []
+            for source in (self.xmm[row.a[1]], self.vector(row.b)):
+                for index in range(count):
+                    lane = (source >> (8 * size * index)) & MASK[size]
+                    values.append(lane - (1 << (8 * size)) if lane & SIGN[size] else lane)
+            lanes = []
+            for index in range(0, 2 * count, 2):
+                result = values[index] - values[index + 1]
+                if op == "phsubsw":
+                    result = max(-(1 << 15), min((1 << 15) - 1, result))
+                lanes.append(result & MASK[size])
+            self.xmm[row.a[1]] = sum(lane << (8 * size * index)
+                                     for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
