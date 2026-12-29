@@ -27,6 +27,12 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-abci-step-observer-x50-115'
@@ -375,7 +381,7 @@ def bind(data, fdes):
         raise ValueError('byte-store census of +0x25c changed')
     if reads != [READ_MULTIPLY, READ_RECORD]:
         raise ValueError('byte-read census of +0x25c changed')
-    if not all(frame(fdes, va) == (OBSERVER, OBSERVER_END) for va in reads):
+    if not _strict_all(frame(fdes, va) == (OBSERVER, OBSERVER_END) for va in reads):
         raise ValueError('a flag read left the observer')
     for va, expect in READ_FIXED.items():
         fixed(data, va, expect)
