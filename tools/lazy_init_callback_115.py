@@ -100,6 +100,12 @@ def lazy_init(holder):
     """
     _exact_dict(holder, "holder", ("inner",))
     inner = holder["inner"]
+    # Holder and inner are distinct allocations ([holder] is
+    # the inner pointer): the holder as its own inner made
+    # the callback subtract from the holder itself and set
+    # its flag, a state no lazy-init run can spell.
+    if inner is holder:
+        raise ValueError("holder and inner are the same object")
     if _is_null_qword(inner):
         return
     _exact_dict(holder, "holder", ("flag10",))
