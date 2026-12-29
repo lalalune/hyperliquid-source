@@ -393,6 +393,10 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xF1:
+        # INT1 (F1) is the ICEBP trap, like INT3 a hard stop
+        # for this interpreter.
+        return finish("int1")
     if byte == 0xCC:
         return finish("int3")
     if byte in (0xC6, 0xC7):
@@ -579,6 +583,14 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0xFF, 0xB9) and not (opsize or rep or repne):
+            # UD0 (0F FF /r) and UD1 (0F B9 /r) are the
+            # architecturally undefined opcodes that always
+            # raise #UD, like UD2; the operand is decoded so
+            # the instruction length is known.
+            reg, rm = modrm()
+            return finish("ud0" if two == 0xFF else "ud1",
+                          ("r", reg), rm)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1803,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("ud0", "ud1", "int1"):
+            raise Halt("%s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
