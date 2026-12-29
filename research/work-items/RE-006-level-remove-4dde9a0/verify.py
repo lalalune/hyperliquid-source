@@ -37,7 +37,7 @@ def replace(text, orig, new):
 
 
 def build(pie=True):
-    allocator, main, roots, mymap = [p.read_text() for p in option.INPUTS]
+    allocator, main, roots, mymap = [p.read_text(encoding="utf-8") for p in option.INPUTS]
     first = '    pub ring: VecDeque<RingEntry>,\n'
     second = '    pub priorities: L1Map<PriorityKey, usize>,\n'
     roots = replace(roots, first + second, second + first)
@@ -62,7 +62,7 @@ fn remove_tree<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: &K) -> Option<V> {
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         out = Path(tmp)
         for name, source in [('main', main), ('roots', roots), ('mymap', mymap)]:
-            (out / (name + '.rs')).write_text(source)
+            (out / (name + '.rs')).write_text(source, encoding="utf-8")
         flags = option.FLAGS + ['-Ccodegen-units=4']
         rlib = flags + ['-Cllvm-args=-inline-call-penalty=15'] + (['-Crelocation-model=pie'] if pie else [])
         subprocess.run(rlib + ['--crate-type=rlib', '--crate-name=foundation_map_replay', 'roots.rs'],
