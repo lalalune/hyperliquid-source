@@ -203,7 +203,7 @@ def run(args):
         print(path, sha((BASE/'harness'/path).read_bytes()))
     t = Target()
     t.labels = {}
-    for line in (HERE/'bind.txt').read_text().splitlines():
+    for line in (HERE/'bind.txt').read_text(encoding="utf-8").splitlines():
         n, i, *values = [int(s, 0) for s in line.split()]
         equal(len(values), len(ROWS[n]))
         t.labels[n, i] = values
