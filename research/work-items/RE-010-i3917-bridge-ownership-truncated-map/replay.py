@@ -181,10 +181,10 @@ def main():
     else:raise AssertionError('accepted digest')
     result['boundary_controls']=11;result['digest_controls']=1
     if '--record' in sys.argv:
-        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(P/'selected.tsv').write_text(raw)
+        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'selected.tsv').write_text(raw, encoding="utf-8")
     else:
-        need(result==json.loads((P/'observations.json').read_text()),'observation replay')
-        need(raw==(P/'selected.tsv').read_text(),'selected byte replay')
+        need(result==json.loads((P/'observations.json').read_text(encoding="utf-8")),'observation replay')
+        need(raw==(P/'selected.tsv').read_text(encoding="utf-8"),'selected byte replay')
     print(json.dumps(dict(result='PASS',functions=9,chains=3,short_count_cases=18,
         instruction_assertions=result['instruction_assertions'],mutation_controls=len(controls),boundary_controls=11,digest_controls=1)))
 if __name__=='__main__':main()
