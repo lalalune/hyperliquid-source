@@ -188,7 +188,7 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, addr32 = 0, 0, False, False, False, False
     while True:
         byte = window[pos]
         if byte == 0x66:
@@ -199,6 +199,8 @@ def decode(read, va):
             repne = True
         elif byte == 0xF0:
             pass
+        elif byte == 0x67:
+            addr32 = True
         elif byte != 0x2E:
             break
         pos += 1
@@ -214,6 +216,10 @@ def decode(read, va):
     pos += 1
     imm = None
     rip_at = None
+    if addr32 and byte not in (0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0xD7):
+        # 32-bit addressing is only modeled where the address is
+        # implicit (string ops, XLAT); ModRM addressing stays refused.
+        raise EvidenceError("address-size prefix at %#x" % va)
 
     def modrm(vector=False):
         nonlocal pos, rip_at
@@ -445,17 +451,17 @@ def decode(read, va):
             raise EvidenceError("repne string opcode at %#x" % va)
         # target carries the repeat mode: 0 none, 1 rep/repe, 2 repne.
         repeat = 2 if repne else 1 if rep else 0
-        return finish(name, w=1 if not byte & 1 else width, target=repeat)
+        return finish(name, w=1 if not byte & 1 else width, cc=1 if addr32 else 0, target=repeat)
     if byte in (0xA0, 0xA1, 0xA2, 0xA3):
         # moffs64: the address is a full 64-bit immediate (no 0x67
-        # address-size prefix is decoded anywhere in this module).
+        # moffs32 form is modeled in this module).
         mem = ("m", None, None, 1, immediate(8) & MASK[8], False)
         w = 1 if byte in (0xA0, 0xA2) else width
         if byte in (0xA0, 0xA1):
             return finish("mov", ("r", RAX), mem, w)
         return finish("mov", mem, ("r", RAX), w)
     if byte == 0xD7:
-        return finish("xlat", w=1)
+        return finish("xlat", w=1, cc=1 if addr32 else 0)
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
@@ -1344,44 +1350,48 @@ class Machine:
             self.unsupported_flags.difference_update(
                 ("cf", "pf", "af", "zf", "sf", "of"))
         elif op == "xlat":
-            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
+            # cc carries the 0x67 address-size form: EBX + AL, truncated.
+            mask = MASK[4] if row.cc else MASK[8]
+            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & mask
             self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
         elif op in ("movs", "cmps", "stos", "lods", "scas"):
             # One element per iteration; DF picks the direction and a
             # repeat prefix re-checks RCX (and ZF for cmps/scas) between
             # elements, exactly as the hardware loop does. RCX == 0 up
             # front touches neither memory nor flags.
+            # cc carries the 0x67 form: ESI/EDI/ECX, zero-extended on update.
             step = -width if self.df else width
+            mask = MASK[4] if row.cc else MASK[8]
             done = 0
             while True:
                 if row.target:
-                    if self.regs[RCX] == 0:
+                    if self.regs[RCX] & mask == 0:
                         break
-                    self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                    self.regs[RCX] = (self.regs[RCX] - 1) & mask
                 if op == "movs":
-                    self.memory.write(self.regs[RDI], width,
-                                      self.memory.read(self.regs[RSI], width))
-                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
-                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                    self.memory.write(self.regs[RDI] & mask, width,
+                                      self.memory.read(self.regs[RSI] & mask, width))
+                    self.regs[RSI] = (self.regs[RSI] + step) & mask
+                    self.regs[RDI] = (self.regs[RDI] + step) & mask
                 elif op == "cmps":
-                    self.add_sub(self.memory.read(self.regs[RSI], width),
-                                 self.memory.read(self.regs[RDI], width),
+                    self.add_sub(self.memory.read(self.regs[RSI] & mask, width),
+                                 self.memory.read(self.regs[RDI] & mask, width),
                                  0, width, True)
-                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
-                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                    self.regs[RSI] = (self.regs[RSI] + step) & mask
+                    self.regs[RDI] = (self.regs[RDI] + step) & mask
                 elif op == "stos":
-                    self.memory.write(self.regs[RDI], width,
+                    self.memory.write(self.regs[RDI] & mask, width,
                                       self.regs[RAX] & MASK[width])
-                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                    self.regs[RDI] = (self.regs[RDI] + step) & mask
                 elif op == "lods":
                     self.put(("r", RAX), width,
-                             self.memory.read(self.regs[RSI], width))
-                    self.regs[RSI] = (self.regs[RSI] + step) & MASK[8]
+                             self.memory.read(self.regs[RSI] & mask, width))
+                    self.regs[RSI] = (self.regs[RSI] + step) & mask
                 else:  # scas
                     self.add_sub(self.regs[RAX] & MASK[width],
-                                 self.memory.read(self.regs[RDI], width),
+                                 self.memory.read(self.regs[RDI] & mask, width),
                                  0, width, True)
-                    self.regs[RDI] = (self.regs[RDI] + step) & MASK[8]
+                    self.regs[RDI] = (self.regs[RDI] + step) & mask
                 done += 1
                 if done > STEP_LIMIT:
                     raise Halt("step limit")
