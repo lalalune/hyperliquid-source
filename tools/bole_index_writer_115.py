@@ -301,6 +301,9 @@ def decode(read, va):
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=2 if opsize and not wide else 8)
+    if (byte == 0x90 and rep and not opsize and not repne
+            and not rex):
+        return finish("pause", ("r", 0), ("r", 0), w=8)
     if byte == 0x90:
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
@@ -1177,6 +1180,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pause":
+            # Spin-wait hint only; no architectural state changes.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
