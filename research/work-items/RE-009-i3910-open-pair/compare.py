@@ -283,8 +283,8 @@ def main(out):
           "six call and two checked name placements, eight redirects rejected")
     print(f"Existing concat {concat['at']}: {concat['raw_equal']}/406 raw, 406/406 after "
           "nine placements, nine redirects rejected")
-    (out / "records.json").write_text(json.dumps(report, indent=2) + "\n")
-    (out / "disasm.txt").write_text("\n".join(listing) + "\n")
+    (out / "records.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (out / "disasm.txt").write_text("\n".join(listing) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
