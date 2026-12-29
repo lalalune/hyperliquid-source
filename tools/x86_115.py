@@ -188,7 +188,7 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, addr32 = 0, 0, False, False, False, False
     while True:
         byte = window[pos]
         if byte == 0x66:
@@ -197,6 +197,8 @@ def decode(read, va):
             rep = True
         elif byte == 0xF2:
             repne = True
+        elif byte == 0x67:
+            addr32 = True
         elif byte == 0xF0:
             pass
         elif byte != 0x2E:
@@ -212,6 +214,10 @@ def decode(read, va):
     stack = 2 if opsize and not wide else 8
     byte = window[pos]
     pos += 1
+    if addr32 and byte not in (0xA0, 0xA1, 0xA2, 0xA3):
+        # 32-bit addressing is modeled only for moffs32 below; refuse
+        # the prefix elsewhere instead of silently ignoring it.
+        raise EvidenceError("unmodeled address-size prefix at %#x" % va)
     imm = None
     rip_at = None
 
@@ -447,9 +453,11 @@ def decode(read, va):
         repeat = 2 if repne else 1 if rep else 0
         return finish(name, w=1 if not byte & 1 else width, target=repeat)
     if byte in (0xA0, 0xA1, 0xA2, 0xA3):
-        # moffs64: the address is a full 64-bit immediate (no 0x67
-        # address-size prefix is decoded anywhere in this module).
-        mem = ("m", None, None, 1, immediate(8) & MASK[8], False)
+        # moffs64 by default; with 0x67 the address is a 32-bit
+        # immediate that zero-extends (moffs32).
+        mem = ("m", None, None, 1,
+               immediate(4) & MASK[4] if addr32 else immediate(8) & MASK[8],
+               False)
         w = 1 if byte in (0xA0, 0xA2) else width
         if byte in (0xA0, 0xA1):
             return finish("mov", ("r", RAX), mem, w)
