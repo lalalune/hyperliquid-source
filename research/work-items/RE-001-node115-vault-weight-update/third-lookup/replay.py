@@ -74,7 +74,7 @@ for level, change in [(0, None), (3, None), (3, "lazy"), (3, "prefix")]:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for name in ("lib.rs", "amount.rs"):
-            source = b["src"].with_name(name).read_text()
+            source = b["src"].with_name(name).read_text(encoding="utf-8")
             if name == "amount.rs" and change:
                 old, new = {
                     "lazy": ("found.unwrap_or(", "found.unwrap_or_else(|| "),
@@ -83,7 +83,7 @@ for level, change in [(0, None), (3, None), (3, "lazy"), (3, "prefix")]:
                 loc = source.index("impl ThirdIndex")
                 assert source[loc:].count(old) == 1
                 source = source[:loc] + source[loc:].replace(old, new)
-            (root/name).write_text(source)
+            (root/name).write_text(source, encoding="utf-8")
         flags = ["rustc", "--edition=2021", "-C", f"opt-level={level}"]
         sp.run(flags + ["--crate-name=weights", "--crate-type=rlib", "lib.rs"], cwd=root, check=True)
         sp.run(flags + [here/"probe.rs", "--extern", "weights=libweights.rlib", "-o", "probe"],
