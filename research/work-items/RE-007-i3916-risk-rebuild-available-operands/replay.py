@@ -94,14 +94,14 @@ def place(code,rel,bindings,start=START):
     return bytes(out)
 
 def main():
-    for name,h in json.loads((HERE/'inputs.json').read_text()).items():require(digest((ROOT/name).read_bytes())==h,'input '+name)
-    for row in json.loads((HERE/'source-provenance.json').read_text()):
+    for name,h in json.loads((HERE/'inputs.json').read_text(encoding="utf-8")).items():require(digest((ROOT/name).read_bytes())==h,'input '+name)
+    for row in json.loads((HERE/'source-provenance.json').read_text(encoding="utf-8")):
         require(digest((HERE/row['file']).read_bytes())==row['current_sha256'],'snapshot '+row['file'])
-    image=Image();prior=json.loads((HERE/'prior-record.json').read_text());r=prior['record']
+    image=Image();prior=json.loads((HERE/'prior-record.json').read_text(encoding="utf-8"));r=prior['record']
     require(prior['target_sha256']==SHA and (r['start'],r['end'])==(START,END),'focused prior identity')
     require(image.fdes[START]['end']==END,'target FDE extent')
     bindings=[int(x,16) for x in r['linked_operands']]
-    witnesses=json.loads((HERE/'witnesses.json').read_text());observations=[]
+    witnesses=json.loads((HERE/'witnesses.json').read_text(encoding="utf-8"));observations=[]
     for d,w in witnesses.items():
         lo,hi,at=[int(w[k],16) for k in ('fde','end','address')]
         require(hi<=START or lo>=END,'disjoint witness')
@@ -178,10 +178,10 @@ def main():
     # Saved records use stable role labels, not path-sensitive anonymous LLVM names.
     for role,z in zip(ROLES,result['relocations']):z['symbol']=role
     if '--record' in sys.argv:
-        (HERE/'comparison.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'compiler.hex').write_text(code.hex()+'\n');(HERE/'placed.hex').write_text(placed.hex()+'\n')
+        (HERE/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(HERE/'compiler.hex').write_text(code.hex()+'\n', encoding="utf-8");(HERE/'placed.hex').write_text(placed.hex()+'\n', encoding="utf-8")
     else:
-        require(result==json.loads((HERE/'comparison.json').read_text()),'saved comparison drift')
-        require(bytes.fromhex((HERE/'compiler.hex').read_text())==code and bytes.fromhex((HERE/'placed.hex').read_text())==placed,'saved compiler bytes')
+        require(result==json.loads((HERE/'comparison.json').read_text(encoding="utf-8")),'saved comparison drift')
+        require(bytes.fromhex((HERE/'compiler.hex').read_text(encoding="utf-8"))==code and bytes.fromhex((HERE/'placed.hex').read_text(encoding="utf-8"))==placed,'saved compiler bytes')
     print(json.dumps({k:result[k] for k in ['source_bytes','unplaced_raw_equal','independently_bound_operands','total_operands','conservative_raw_equal','observed_literal_binding_raw_equal','corruption_controls']},sort_keys=True))
     print(tests[tests.find('running '):].strip())
 if __name__=='__main__':main()
