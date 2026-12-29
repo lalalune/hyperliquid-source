@@ -82,5 +82,5 @@ if __name__ == '__main__':
     data, fdes, _ = place.image()
     a, b = [run(d, im, data, fdes)[:2] for d in sys.argv[1:]]
     assert a == b
-    (HERE/'placed.hex').write_text(a[1].hex()+'\n')
-    (HERE/'results.json').write_text(json.dumps(a[0], indent=1)+'\n')
+    (HERE/'placed.hex').write_text(a[1].hex()+'\n', encoding="utf-8")
+    (HERE/'results.json').write_text(json.dumps(a[0], indent=1)+'\n', encoding="utf-8")
