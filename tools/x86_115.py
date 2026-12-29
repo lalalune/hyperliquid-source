@@ -578,7 +578,27 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three in (0xC8, 0xC9, 0xCA) \
+                    and not (opsize or rep or repne):
+                # SHA1NEXTE (0F 38 C8) adds ROL30(A) of the
+                # destination state to the top source dword;
+                # SHA1MSG1/SHA1MSG2 (0F 38 C9/CA) are the two
+                # halves of the SHA-1 message schedule step.
+                reg, rm = modrm(True)
+                return finish({0xC8: "sha1nexte", 0xC9: "sha1msg1",
+                               0xCA: "sha1msg2"}[three],
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and window[pos] == 0xCC \
+                and not (opsize or rep or repne):
+            # SHA1RNDS4 (0F 3A CC ib) runs four SHA-1 rounds on
+            # the A:B:C:D state in the destination with the
+            # W0+E:W1:W2:W3 message dwords in the source;
+            # imm8[1:0] selects the round function/constant.
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("sha1rnds4", ("x", reg), rm, 16, target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1811,49 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("sha1rnds4", "sha1nexte", "sha1msg1", "sha1msg2"):
+            def rol32(value, count):
+                return ((value << count) |
+                        (value >> (32 - count))) & MASK[4]
+            left = [(self.xmm[row.a[1]] >> (32 * i)) & MASK[4]
+                    for i in range(4)]
+            right = [(self.vector(row.b) >> (32 * i)) & MASK[4]
+                     for i in range(4)]
+            if op == "sha1nexte":
+                lanes = right[:3] + [(rol32(left[3], 30) + right[3])
+                                     & MASK[4]]
+            elif op == "sha1msg1":
+                lanes = [left[0] ^ right[2], left[1] ^ right[3],
+                         left[2] ^ left[0], left[3] ^ left[1]]
+            elif op == "sha1msg2":
+                lanes = [0, rol32(left[1] ^ right[0], 1),
+                         rol32(left[2] ^ right[1], 1),
+                         rol32(left[3] ^ right[2], 1)]
+                lanes[0] = rol32(left[0] ^ lanes[3], 1)
+            else:
+                a, b, c, d = left[3], left[2], left[1], left[0]
+                words = [right[3], right[2], right[1], right[0]]
+                e = None
+                for index in range(4):
+                    if row.target & 3 == 0:
+                        func = (b & c) | (~b & d)
+                        const = 0x5A827999
+                    elif row.target & 3 == 1:
+                        func = b ^ c ^ d
+                        const = 0x6ED9EBA1
+                    elif row.target & 3 == 2:
+                        func = (b & c) | (b & d) | (c & d)
+                        const = 0x8F1BBCDC
+                    else:
+                        func = b ^ c ^ d
+                        const = 0xCA62C1D6
+                    add = words[index] if index == 0 else \
+                        (e + words[index]) & MASK[4]
+                    total = (rol32(a, 5) + func + add + const) & MASK[4]
+                    e, d, c, b, a = d, c, rol32(b, 30), a, total
+                lanes = [d, c, b, a]
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
