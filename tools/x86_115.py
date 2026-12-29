@@ -464,6 +464,9 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x01 and not (opsize or rep or repne) and window[pos] == 0xE8:
+            pos += 1
+            return finish("serialize")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -1392,7 +1395,7 @@ class Machine:
                         break
                     if row.target == 2 and self.zf:
                         break
-        elif op in ("nop", "lfence", "mfence", "sfence",
+        elif op in ("nop", "serialize", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
         elif op == "crc32":
