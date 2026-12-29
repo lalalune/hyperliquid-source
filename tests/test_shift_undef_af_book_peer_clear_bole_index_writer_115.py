@@ -71,6 +71,21 @@ class ShiftUndefAf(unittest.TestCase):
             m = step(mod, machine(mod), "48c1c003")  # rol rax, 3
             self.assertIs(m.af, True, mod.__name__)
 
+    def test_shld_shrd_poison_af_nonzero_keep_zero(self):
+        # AF is also undefined after SHLD/SHRD with a nonzero count
+        # (Intel SDM); a zero count leaves every flag unchanged.
+        for mod in MODULES:
+            for code in ("480fa4d803",  # shld rax, rbx, 3
+                         "480facd803",  # shrd rax, rbx, 3
+                         "480fa5d8",    # shld rax, rbx, cl (cl=4)
+                         "480fadd8"):   # shrd rax, rbx, cl (cl=4)
+                m = step(mod, machine(mod), code)
+                self.assertIsNone(m.af, (mod.__name__, code))
+            for code in ("480fa4d800",  # shld rax, rbx, 0
+                         "480facd800"):  # shrd rax, rbx, 0
+                m = step(mod, machine(mod), code)
+                self.assertIs(m.af, True, (mod.__name__, code))
+
     def test_add_cmp_define_af_after_shift(self):
         for mod in MODULES:
             m = machine(mod, value=1)

@@ -1158,6 +1158,11 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                # AF is undefined after SHLD/SHRD with a nonzero
+                # count (Intel SDM); poison it instead of keeping
+                # the previous instruction's value. A zero count
+                # (handled below) leaves AF unchanged.
+                self.af = None
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
