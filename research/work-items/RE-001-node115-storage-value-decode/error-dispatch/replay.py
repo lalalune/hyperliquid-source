@@ -14,7 +14,7 @@ prior = here.parent / "string-utf8-identity"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     previous = runpy.run_path(str(prior / "replay.py"))
-assert log.getvalue() == (prior / "comparison.txt").read_text()
+assert log.getvalue() == (prior / "comparison.txt").read_text(encoding="utf-8")
 v = previous["v"]
 sha, read, frames, slots = (v[k] for k in ("sha", "read", "frames", "slots"))
 print("node115", sha(v["old"]["raw"]), "prior replay PASS")
@@ -72,12 +72,12 @@ name, = [s for s in functions if "dispatch..Failure" in s and "Display" in s]
 base = 0x5c3ee30
 assert slots[0x64e0a40] == base
 print("storage", hex(0x3d4821b), read(0x3d4821b,7).hex(), hex(base))
-archive_record = json.loads((here.parents[1]/"RE-009-node115-stored-archive-errors/records.json").read_text())["records"][2]
+archive_record = json.loads((here.parents[1]/"RE-009-node115-stored-archive-errors/records.json").read_text(encoding="utf-8"))["records"][2]
 assert archive_record["start"] == base
 bindings = [r["destination"] for r in archive_record["references"]]
 callbacks = {}
 rows = dict(v["rows"])
-for row in json.loads(Path("research/byte-windows/dep-rust-std.json").read_text())["windows"]:
+for row in json.loads(Path("research/byte-windows/dep-rust-std.json").read_text(encoding="utf-8"))["windows"]:
     rows.setdefault(row["start"], row)
 
 def check(va, raw, linked):
