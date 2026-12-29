@@ -1370,8 +1370,8 @@ def _check_packet(packet_dir=None):
         if len(jumps) != 24 or not all(start <= t < end for t in jumps):
             raise ValueError("%s jumps are not contained" % name)
         txt = "\n".join(lines)
-        if txt.count("mov    $0x16") != 1 \
-                or txt.count("cmp    $0x8") != 3 \
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(txt, "mov    $0x16") != 1 \
+                or (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(txt, "cmp    $0x8") != 3 \
                 or "# 64ffac0 " not in txt:
             raise ValueError("%s contract markers are not exact" % name)
         exhibits[name] = (raw, lines)
