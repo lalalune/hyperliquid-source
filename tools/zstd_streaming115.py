@@ -192,6 +192,8 @@ def frame_has_checksum(frame):
     """True when the zstd frame header carries the content-checksum flag
     (descriptor byte bit 0x04). Single-segment frames have no descriptor
     byte layout change; the magic is 0xFD2FB528 little-endian."""
+    if type(frame) is memoryview:
+        frame = frame.tobytes()
     if len(frame) < 5 or frame[:4] != b"\x28\xb5\x2f\xfd":
         return False
     return bool(frame[4] & 0x04)
