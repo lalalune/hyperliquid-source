@@ -152,7 +152,7 @@ def report(result):
 
 
 if __name__ == '__main__':
-    saved = json.loads((HERE / 'records.json').read_text())
+    saved = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     for name in sys.argv[1:]:
         require(extract(Path(name).read_bytes()) == saved['sources'], 'object evidence')
     bodies = b''.join(bytes.fromhex(saved['sources'][k]['body']) for k in LABELS)
