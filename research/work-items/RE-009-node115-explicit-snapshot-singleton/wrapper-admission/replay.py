@@ -108,7 +108,7 @@ def main():
     spans += [(a+l, a+h) for a in native.MAINS for l, h in
               [(0, 0x44), (0x474, 0x4b7), (0x5da, 0x618)]]
     code = decode(data, spans)
-    assert trace(code) == (HERE/'instructions.txt').read_text()
+    assert trace(code) == (HERE/'instructions.txt').read_text(encoding="utf-8")
     rows = list(cases(code, report))
     for site in [native.WRAPPERS[0]+0x5f, native.MAINS[2]+0x4b3,
                  native.WRAPPERS[1]+0xce, native.MAINS[1]+0x5f3]:
