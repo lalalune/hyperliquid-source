@@ -2662,7 +2662,7 @@ def generate(out):
         elif kind == "timeout":
             categories[(kind, observed[0])] += 1
             if counts[kind] % 31 == 0 and case["representation"] != "tree_bad":
-                reset = next((item for item in observed[3] if item[0] == "reset"), None)
+                reset = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((item for item in observed[3] if item[0] == "reset")), object())
                 rust_cases.write("\t".join(str(value) for value in (
                     case["count"], case["voted"], int(case["second"]), *case["clock"],
                     case["delta_seconds"], case["delta_nanos"], observed[0],
