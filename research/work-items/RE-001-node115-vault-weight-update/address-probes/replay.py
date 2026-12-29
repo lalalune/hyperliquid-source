@@ -33,11 +33,11 @@ def build(source, inputs, expected, level, mutation=None):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for name in ("amount.rs", "lib.rs"):
-            text = (base["src"].parent/name).read_text()
+            text = (base["src"].parent/name).read_text(encoding="utf-8")
             if mutation and name == "amount.rs":
                 assert text.count(mutation[0]) == 1
                 text = text.replace(*mutation)
-            (root/name).write_text(text)
+            (root/name).write_text(text, encoding="utf-8")
         flags = ["rustc", "--edition=2021", "-C", f"opt-level={level}"]
         sp.run(flags + ["--crate-name=weights", "--crate-type=rlib", "lib.rs"], cwd=root, check=True)
         sp.run(flags + [source, "--extern", "weights=libweights.rlib", "-o", "probe"], cwd=root, check=True)
