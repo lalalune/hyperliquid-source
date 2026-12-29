@@ -14,7 +14,7 @@ prev = root.parent / "shutdown-detach-5cf3570"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     parent = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+assert log.getvalue() == (prev / "offline.txt").read_text(encoding="utf-8")
 h, ctx, s = (parent[k] for k in ("h", "ctx", "s"))
 print(ctx["digest"], "shutdown replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 edge, slot = h["edge"], h["slot"]
