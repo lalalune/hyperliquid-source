@@ -579,6 +579,14 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] == 0x44:
+            # PCLMULQDQ (66 0F 3A 44) carry-less multiplies the qword
+            # of the first operand selected by imm8[0] by the qword of
+            # the second selected by imm8[4], giving a 128-bit result.
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pclmulqdq", ("x", reg), rm, 16, target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1799,16 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pclmulqdq":
+            one = (self.xmm[row.a[1]] >> (64 * (row.target & 1))) & MASK[8]
+            two = (self.vector(row.b) >> (64 * ((row.target >> 4) & 1))) & MASK[8]
+            result = 0
+            while two:
+                if two & 1:
+                    result ^= one
+                one <<= 1
+                two >>= 1
+            self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
