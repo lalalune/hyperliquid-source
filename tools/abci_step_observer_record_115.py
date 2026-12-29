@@ -310,6 +310,13 @@ def bind(data, fdes):
         raise ValueError('open callee Location lea changed')
     _, loc = read_va(data, OPEN_LOCATION, 24)
     name_len, line, col = struct.unpack_from('<QII', loc, 8)
+    # The Location name pointer is the ninth relocation bind()
+    # relies on, after the eight slots checked above through
+    # rel.get(): dereferencing it raw crashed with KeyError on a
+    # binary whose Location is not relocated, instead of the
+    # ValueError every other changed check here raises.
+    if OPEN_LOCATION not in rel:
+        raise ValueError('open callee Location relocation changed')
     name = read_va(data, rel[OPEN_LOCATION], name_len)[1]
     if (name, line, col) != (b'base/src/liner.rs', 28, 38):
         raise ValueError('open callee Location changed')

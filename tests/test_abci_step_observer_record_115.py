@@ -249,5 +249,81 @@ class AbciStepObserverRecordSurrogateRenderTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+class OpenLocationRelocationTest(unittest.TestCase):
+    # bind() checks eight relocated slots through rel.get(), then
+    # dereferenced rel[OPEN_LOCATION] raw for the panic Location
+    # name: a binary whose Location pointer carries no relative
+    # relocation crashed with KeyError instead of the ValueError
+    # every other changed check raises. The synthetic image below
+    # satisfies every earlier bind() check; only the Location
+    # relocation is present (control) or absent (defect).
+    NAME_VA = 0x440000
+
+    def _image(self, with_location_reloc):
+        # (name, type, address, size) sections laid out in one buffer
+        layout = [('.rodata', 1, 0x430000, 0x50000),
+                  ('.text', 1, 0x1400000, 0x200000),
+                  ('.data.rel.ro', 1, 0x63F0000, 0x10000),
+                  ('.rela.dyn', 4, 0x6500000, 24 * 9)]
+        secs, offset = [], 0
+        for name, typ, addr, size in layout:
+            secs.append({'name': name, 'type': typ, 'address': addr,
+                         'offset': offset, 'size': size})
+            offset += size
+        data = bytearray(offset)
+
+        def put(va, raw):
+            for sec in secs:
+                if sec['address'] <= va and va + len(raw) <= sec['address'] + sec['size']:
+                    at = sec['offset'] + va - sec['address']
+                    data[at:at + len(raw)] = raw
+                    return
+            raise AssertionError(hex(va))
+
+        for table in (packet.SINK_FIXED, packet.FORMATTER_FIXED,
+                      packet.HOUR_FIXED, packet.OBSERVER_FIXED):
+            for va, expect in table.items():
+                put(va, bytes.fromhex(expect))
+        refs = (packet.SINK_REFERENCES + packet.FORMATTER_REFERENCES
+                + packet.OBSERVER_REFERENCES
+                + ((packet.OPEN_LOCATION_LEA, b'\x4c\x8d\x05', 7,
+                    packet.OPEN_LOCATION),))
+        for va, prefix, length, expect in refs:
+            put(va, prefix + struct.pack('<i', expect - (va + length)))
+        for va, raw in packet.TEMPLATES.items():
+            put(va, raw)
+        put(packet.DATE_PATTERN, b'%Y%m%d')
+        put(packet.DIGITS, b'00010203')
+        put(self.NAME_VA, b'base/src/liner.rs')
+        put(packet.OPEN_LOCATION + 8, struct.pack('<QII', 17, 28, 38))
+        relocs = [(packet.SINK_SLOT, packet.SINK[0]),
+                  (packet.HOUR_SLOT, packet.HOUR[0]),
+                  (packet.FORMAT_SLOT, packet.FORMAT),
+                  (packet.DATE_FMT_SLOT, packet.DATE_FMT),
+                  (packet.U8_FMT_SLOT, packet.U8_FMT),
+                  (packet.OPEN_SLOT, packet.OPEN[0]),
+                  (packet.FLUSH_SLOT, packet.FLUSH),
+                  (packet.GLOBAL_SLOT, packet.GLOBAL)]
+        if with_location_reloc:
+            relocs.append((packet.OPEN_LOCATION, self.NAME_VA))
+        rela = secs[-1]
+        for i, (va, addend) in enumerate(relocs):
+            at = rela['offset'] + 24 * i
+            data[at:at + 24] = struct.pack('<QQq', va, 8, addend)
+        fdes = [{'start': lo, 'end': hi} for lo, hi in
+                (packet.SINK, packet.HOUR, packet.OPEN, packet.OBSERVER)]
+        return bytes(data), secs, fdes
+
+    def test_missing_location_relocation_refuses_cleanly(self):
+        data, secs, fdes = self._image(with_location_reloc=True)
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            result = packet.bind(data, fdes)
+        self.assertEqual(result['observer_use']['rotation']
+                         ['open_panic_location'], 'base/src/liner.rs:28:38')
+        data, secs, fdes = self._image(with_location_reloc=False)
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            with self.assertRaises(ValueError):
+                packet.bind(data, fdes)
+
 if __name__ == '__main__':
     unittest.main()
