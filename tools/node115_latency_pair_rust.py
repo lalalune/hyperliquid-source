@@ -109,7 +109,7 @@ def build(binary,rustc,output):
  need((COMPONENT/'target-smoke.tsv').read_bytes()==(PACKET/'target-smoke.tsv').read_bytes(),'smoke fixture differs')
  version=subprocess.check_output([str(rustc),'-Vv'],text=True);need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
  source=(COMPONENT/'lib.rs').read_text();mutations=[('divisor','1_000_000_000.0','1_000_000.0'),('cap','value.min(60.0)','value.min(120.0)'),('correction','wide < 0','wide < -1'),('saved-value','saved_value: value,','saved_value: value.min(60.0),')]
- for _,old,_ in mutations:need(source.count(old)==1,'mutation binding changed')
+ for _,old,_ in mutations:need((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, old)==1,'mutation binding changed')
  output.mkdir(parents=True);(output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected']);commands=[]
  def run(args,**kw):
   args=list(map(str,args));commands.append(args);return subprocess.run(args,capture_output=True,text=True,**kw)
