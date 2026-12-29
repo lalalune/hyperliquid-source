@@ -21,7 +21,7 @@ lit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lit)
 from dispatch import INDEX, bp, digest, require, scan  # noqa: E402
 
-BUILDS = {p: p + "/harness" for p in (HERE / "builds.txt").read_text().split()}
+BUILDS = {p: p + "/harness" for p in (HERE / "builds.txt").read_text(encoding="utf-8").split()}
 REPORT = (HERE / "records.json").relative_to(ROOT).as_posix()
 SOURCE = (HERE / "compiled.bin").relative_to(ROOT).as_posix()
 lit.BUILDS, lit.REPORT, lit.SOURCE = BUILDS, REPORT, SOURCE
@@ -69,10 +69,10 @@ def register(results, write):
         (ROOT / REPORT).write_bytes(report)
         index["evidence_sha256"].update({SOURCE: digest(data), REPORT: digest(report)})
         for path, shard in sorted(shards.items()):
-            (ROOT / path).write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+            (ROOT / path).write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
             if path not in index.setdefault("shards", []):
                 index["shards"].append(path)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     require((ROOT / SOURCE).read_bytes() == data and (ROOT / REPORT).read_bytes() == report
             and all(bp.load_registry(ROOT, path) == shard and path in index["shards"]
                     for path, shard in shards.items()), "replay")
