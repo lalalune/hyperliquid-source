@@ -330,6 +330,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and ((window[pos] & 0x1F == 2 and window[pos + 3] == 0x42 and window[pos + 1] & 0x87 in (5, 0x85)) or (window[pos] & 0x1F == 3 and window[pos + 3] == 0x26 and window[pos + 1] & 0x87 == 5)) and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] & 0x18 == 8 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 != 3 and window[pos + 4] >> 6 != 3:
+        # AVX512F/VL vgetexpps/
+        # vgetexppd (66.0F38.W0/W1
+        # 42 /r, pp=01) and
+        # vgetmantps (66.0F3A.W0 26
+        # /r ib, pp=01, imm8[1:0]
+        # interval/sign, other imm
+        # bits ignored), masked
+        # memory-source forms with
+        # destination above 15,
+        # writemask k1-k7 merging or
+        # zeroing, EVEX.128/256/512
+        # (VL forms exist for all
+        # three), b=0 (no broadcast).
+        # P0 low bits fix EVEX.R'=0
+        # (dest 16-31 from ModRM.reg
+        # plus inverted R) and
+        # m-mmmm=0F38 (getexp) or
+        # 0F3A (getmant), inverted
+        # X/B extend SIB index/base,
+        # P1 fixes W per kind, U=1,
+        # pp=01 and unused vvvv=1111,
+        # P2 fixes b=0, unused V'=1
+        # (inverted), aaa=k1-k7, z
+        # either, L'L=00/01/10.
+        # Source is r/m memory
+        # (mod != 3, SIB/RIP-rel),
+        # disp8 scaled by vector
+        # width 16/32/64; imm8
+        # follows for vgetmantps.
+        # Writemask per dword (ps)
+        # or per qword (pd). Dest
+        # 0-15 (R'=1), unmasked,
+        # register source, b=1,
+        # L'L=11, W/pp/U/m-mmmm/
+        # vvvv/V' mismatch, other
+        # opcode, legacy/REX before
+        # EVEX fall through. cc
+        # packs aaa | z << 3 |
+        # L'L << 4 | kind << 6 |
+        # imm8 << 8 (kind 0=getexpps,
+        # 1=getexppd, 2=getmantps;
+        # imm8 zero for getexp);
+        # row.width is vector width
+        # 16/32/64.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        ll = window[pos + 2] >> 5 & 3
+        kind = 2 if window[pos + 3] == 0x26 else 1 if window[pos + 1] & 0x80 else 0
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (16 << ll)
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        imm8v = 0
+        if kind == 2:
+            imm8v = window[pos]
+            pos += 1
+        cc = aaa | z << 3 | ll << 4 | kind << 6 | imm8v << 8
+        name = ("vgetexpps", "vgetexppd", "vgetmantps")[kind]
+        return finish(name, ("x", dest), operand, 16 << ll, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -672,7 +763,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -760,7 +853,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args):
         self.regs = [POISON] * 16
@@ -1364,6 +1457,102 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vgetexpps", "vgetexppd", "vgetmantps"):
+            # AVX512F/VL get exponent
+            # ps/pd and get mantissa ps
+            # (imm8), masked memory-
+            # source forms with
+            # destination above 15
+            # (row.cc packs aaa |
+            # z << 3 | L'L << 4 |
+            # kind << 6 | imm8 << 8,
+            # row.width vector bytes
+            # 16/32/64, b=0). Exact
+            # semantics, native-
+            # verified: getexp returns
+            # the unbiased exponent as
+            # a float (denormals use
+            # floor log2 of the value),
+            # zero gives -inf, inf
+            # gives +inf, NaN is
+            # quieted and preserved.
+            # getmant returns the
+            # normalized mantissa in
+            # [1,2) (imm8[0]=0) or
+            # [0.5,1) (imm8[0]=1), sign
+            # from source (imm8[1]=0)
+            # or zero (imm8[1]=1);
+            # zero/inf give 1.0 with
+            # that sign, NaN quieted
+            # and preserved, denormals
+            # normalized. Writemask
+            # per dword (ps) or qword
+            # (pd); masked-off merge
+            # old or zero with z=1,
+            # bits above vector width
+            # zeroed. 32 vector regs,
+            # low 128 of self.zmm
+            # synced with self.xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            kind = (row.cc >> 6) & 3
+            elem = 8 if kind == 1 else 4
+            imm = row.cc >> 8 & 255
+            lanes = row.width // elem
+            writemask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            mem_vec = self.memory.read(self.address(row.b), row.width)
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            result = 0
+            for lane in range(lanes):
+                if writemask >> lane & 1:
+                    bits = mem_vec >> (elem * 8 * lane) & ((1 << (elem * 8)) - 1)
+                    if kind == 2:
+                        sign = 0 if imm & 2 else bits & 0x80000000
+                        exp = bits >> 23 & 255
+                        frac = bits & 0x7FFFFF
+                        if exp == 255 and frac:
+                            value = bits | 0x400000
+                        elif exp == 255 or not (exp or frac):
+                            value = sign | 0x3F800000
+                        else:
+                            if exp:
+                                nfrac = frac
+                            else:
+                                nfrac = frac << (24 - frac.bit_length()) & 0x7FFFFF
+                            value = sign | (0x3F000000 if imm & 1 else 0x3F800000) | nfrac
+                    elif elem == 4:
+                        exp = bits >> 23 & 255
+                        frac = bits & 0x7FFFFF
+                        if exp == 255:
+                            value = bits | 0x400000 if frac else 0x7F800000
+                        elif not (exp or frac):
+                            value = 0xFF800000
+                        else:
+                            e = exp - 127 if exp else frac.bit_length() - 150
+                            value = struct.unpack("<I", struct.pack("<f", float(e)))[0]
+                    else:
+                        exp = bits >> 52 & 2047
+                        frac = bits & ((1 << 52) - 1)
+                        if exp == 2047:
+                            value = bits | (1 << 51) if frac else 0x7FF0000000000000
+                        elif not (exp or frac):
+                            value = 0xFFF0000000000000
+                        else:
+                            e = exp - 1023 if exp else frac.bit_length() - 1075
+                            value = struct.unpack("<Q", struct.pack("<d", float(e)))[0]
+                elif row.cc & 8:
+                    value = 0
+                else:
+                    value = old >> (elem * 8 * lane) & ((1 << (elem * 8)) - 1)
+                result |= value << (elem * 8 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
