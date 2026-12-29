@@ -320,6 +320,12 @@ def spec_walk(case, variant=()):
 # ---- B-tree construction (shape only; keys and levels are filled afterwards) ----
 
 def tree_bounds(height):
+    # Heights here are 0..2 (tree_height's options): a negative
+    # height recursed away from the base case until RecursionError,
+    # and True/float spellings aliased height 1. Refuse non-exact
+    # or negative heights; the bounds recurrence is unchanged.
+    if type(height) is not int or height < 0:
+        raise ValueError('tree_bounds height must be an exact non-negative int')
     if height == 0:
         return 1, 11
     low, high = tree_bounds(height - 1)
