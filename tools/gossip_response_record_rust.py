@@ -50,7 +50,7 @@ def main():
  # first would strand a partial output on any early failure and
  # make every retry fail even after the input is fixed.
  print('$ rustc-version',flush=True)
- probe=subprocess.run([str(a.rustc),'--version','--verbose'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=ROOT,timeout=120)
+ probe=subprocess.run([str(a.rustc),'--version','--verbose'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=ROOT,timeout=120, stdin=subprocess.DEVNULL)
  if probe.returncode: raise RuntimeError('rustc-version: '+probe.stderr.decode(errors='replace'))
  a.output.mkdir(parents=True,exist_ok=False)
  (a.output/'rustc-version.stdout').write_bytes(probe.stdout);(a.output/'rustc-version.stderr').write_bytes(probe.stderr)
