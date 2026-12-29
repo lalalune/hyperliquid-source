@@ -937,7 +937,7 @@ def generate(out_dir):
                     st = [pc for pc in m.trace if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16]
                     if len(st) != 1:
                         raise Fault(f'{start:#x}: {s!r} does not end in one 16-bit success store')
-                    fstores.setdefault(st[0], []).append(names.index(s))
+                    fstores.setdefault(st[0], []).append((lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(names, s))
             unwind_mismatch, unwinds = 0, []
             if kind == 'bytes':
                 for ckind, s in cases:
