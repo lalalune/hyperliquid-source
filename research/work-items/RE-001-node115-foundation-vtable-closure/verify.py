@@ -57,11 +57,11 @@ def main():
             s += 8
         return out
 
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
     win = {}
     for p in ["research/byte-windows.json"] + reg["shards"]:
-        for w in l1_shared_before(json.loads((ROOT / p).read_text()).get("windows", [])):
+        for w in l1_shared_before(json.loads((ROOT / p).read_text(encoding="utf-8")).get("windows", [])):
             if w.get("target") == "node115":
                 win[w["start"]] = w
     listed = PACKET / "vtables.tsv"
@@ -82,7 +82,7 @@ def main():
             if starts(s - 24):
                 found.add(s - 24)
         listed.write_text("vtable_va\tsize\talign\tslots\n" + "".join(
-            "%s\t%d\t%d\t%d\n" % (hex(b), q(b + 8), q(b + 16), len([x for x in slots(b) if x in rel])) for b in sorted(found)))
+            "%s\t%d\t%d\t%d\n" % (hex(b), q(b + 8), q(b + 16), len([x for x in slots(b) if x in rel])) for b in sorted(found)), encoding="utf-8")
     rows, bad = [], []
     for v in csv.DictReader(listed.open(), delimiter="\t"):
         b = int(v["vtable_va"], 16)
@@ -126,7 +126,7 @@ def main():
                "foundation_owned_unregistered_functions_in_any_data_rel_ro_slot": open_owned,
                "first_party_foundation_windows_referenced_from_data_rel_ro": len(fp_refd),
                "of_those_outside_listed_vtables": sorted(hex(a) for a in fp_refd - in_slot)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: (v if not isinstance(v, dict) else len(v)) for k, v in summary.items()}))
 
 
