@@ -459,6 +459,17 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte in (0x6C, 0x6D, 0x6E, 0x6F):
+        # INS/OUTS (6C-6F) move string data through a port;
+        # port IO is not modeled. REP forms are valid and
+        # target carries the repeat mode like the other string
+        # ops; 6D/6F are word/dword, never 64-bit.
+        if repne:
+            raise EvidenceError("repne string opcode at %#x" % va)
+        return finish("ins" if byte in (0x6C, 0x6D) else "outs",
+                      w=1 if byte in (0x6C, 0x6E)
+                      else 2 if opsize else 4,
+                      target=1 if rep else 0)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1791,6 +1802,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("ins", "outs"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
