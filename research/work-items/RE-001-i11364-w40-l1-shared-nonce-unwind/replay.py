@@ -118,9 +118,9 @@ def main():
         inputs.extend(p for p in (R/base).rglob('*') if p.is_file())
     result['inputs_sha256']={str(p.relative_to(R)):sha(p.read_bytes()) for p in sorted(inputs)}
     out=P/'measurements.json'
-    if a.write:out.write_text(json.dumps(result,indent=2)+'\n')
+    if a.write:out.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     else:
-        prior=json.loads(out.read_text())
+        prior=json.loads(out.read_text(encoding="utf-8"))
         # Link layout and Rust symbol suffixes can vary with checkout location.
         for key in ['target_sha256','component','target_start','target_end','target_fde','target_header','inputs_sha256','build','controls']:
             need(prior[key]==result[key],'replayed invariant: '+key)
