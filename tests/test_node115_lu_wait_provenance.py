@@ -99,6 +99,7 @@ class TestWaitProvenance(unittest.TestCase):
     # itself (run by test_verifier_exit_0); no separate test duplicates it.
 
     def test_manifest_hashes(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines() if line.strip()), ['../../../tests/test_node115_lu_wait_provenance.py', '../../../tests/test_node115_lu_wait_provenance_identity.py', '../../../tools/node115_lu_wait_provenance.py', 'EVIDENCE.md', 'README.md', 'pv_glob_wait.hex', 'pv_glob_wait.objdump.txt', 'pv_loop_calc.hex', 'pv_loop_calc.objdump.txt', 'pv_loop_wait.hex', 'pv_loop_wait.objdump.txt', 'pv_ptr_load.hex', 'pv_ptr_load.objdump.txt', 'pv_ptr_wait.hex', 'pv_ptr_wait.objdump.txt', 'pv_triple.hex', 'pv_triple.objdump.txt', 'records.json'])
         man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
         self.assertEqual(len([l for l in man if l.strip()]), 18)
         for line in man:
