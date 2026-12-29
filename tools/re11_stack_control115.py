@@ -2257,7 +2257,7 @@ def generate(out):
         "family\tkind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
     consts_all["binary_sha256"] = SHA256
     consts_all["shared_interpreter_layout"] = layout
-    (out / "constants.json").write_text(json.dumps(consts_all, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts_all, indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary = {"binary_sha256": SHA256, "families": summary_fams,
                "cases": sum(v["cases"] for v in summary_fams.values()),
                "mismatches": sum(v["mismatches"] for v in summary_fams.values()),
@@ -2268,7 +2268,7 @@ def generate(out):
                "sample_every": SAMPLE_EVERY,
                "negative_controls": {"total": len(ctl), "detected": sum(r[3] for r in ctl),
                                      "by_kind": {k: sum(1 for r in ctl if r[1] == k) for k in ("model", "code", "input")}}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary["not_executed"] = [int(r.split("\t")[2], 16) for r in not_executed]
     return summary
 
@@ -2283,7 +2283,7 @@ def main(argv=None):
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(json.dumps({k: summary[k] for k in ("cases", "mismatches", "instructions", "negative_controls")},
-                     sort_keys=True))
+                     sort_keys=True, allow_nan=False))
     bad = (summary["mismatches"] or summary["negative_controls"]["detected"] != summary["negative_controls"]["total"]
            or tuple(summary["not_executed"]) != EXPECTED_NOT_EXECUTED)
     return 1 if bad else 0
