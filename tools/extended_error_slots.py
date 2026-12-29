@@ -77,6 +77,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -195,7 +201,7 @@ def parse_typeid_body(data: bytes, fdes: dict, start: int) -> dict:
     require(blob[10:13] == bytes.fromhex("0f1107"),
             f"type_id body store mismatch at {hx(start)}")
     require(blob[13] == 0xC3, f"type_id body ret mismatch at {hx(start)}")
-    require(all(b == 0xCC for b in blob[14:]),
+    require(_strict_all(b == 0xCC for b in blob[14:]),
             f"type_id body padding mismatch at {hx(start)}")
     value = read(data, const_va, 16)
     return {"body": hx(start), "extent": len(blob),
@@ -213,7 +219,7 @@ def parse_description_body(data: bytes, fdes: dict, start: int) -> dict:
             f"description body length mismatch at {hx(start)}")
     require(blob[12] == 0xC3,
             f"description body ret mismatch at {hx(start)}")
-    require(all(b == 0xCC for b in blob[13:]),
+    require(_strict_all(b == 0xCC for b in blob[13:]),
             f"description body padding mismatch at {hx(start)}")
     text = read(data, str_va, len(DESC_TEXT))
     require(text == DESC_TEXT,
@@ -226,7 +232,7 @@ def parse_provide_body(data: bytes, fdes: dict, start: int) -> dict:
     blob = body_bytes(data, fdes, start)
     require(len(blob) >= 1 and blob[0] == 0xC3,
             f"provide body is not a bare ret at {hx(start)}")
-    require(all(b == 0xCC for b in blob[1:]),
+    require(_strict_all(b == 0xCC for b in blob[1:]),
             f"provide body padding mismatch at {hx(start)}")
     return {"body": hx(start), "extent": len(blob)}
 
