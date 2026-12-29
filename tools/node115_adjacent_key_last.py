@@ -17,6 +17,25 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -717,7 +736,7 @@ def main():
     except (ValueError, OSError, StopIteration, struct.error) as error:
         print(f'{NAME}: {error}', file=sys.stderr)
         return 1
-    print(json.dumps({'target_sha256': SHA, 'start': hex(START), **r['metrics']}, sort_keys=True))
+    print(json.dumps(_strict_merge_pinned({'target_sha256': SHA, 'start': hex(START)}, r['metrics']), sort_keys=True))
     return 0
 
 
