@@ -156,7 +156,7 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     blob = (ROOT/'artifacts/node/115/hl-node').read_bytes()
     target_elf, target, asm = inspect_target(blob)
-    retained = None if record else json.loads((PACKET/'records.json').read_text())
+    retained = None if record else json.loads((PACKET/'records.json').read_text(encoding="utf-8"))
     if retained: assert target == retained['target']
     objects = []
     for n in (1,2):
@@ -189,8 +189,8 @@ def main():
     assert sha(blob[:-1]) != DIGEST; negative += 1
     # Recompile deliberately wrong authored helpers; the same independent
     # fixtures must reject each semantic mutation. Never modify tracked source.
-    original_source = (ROOT/SOURCE).read_text()
-    driver_source = (PACKET/'driver.rs').read_text()
+    original_source = (ROOT/SOURCE).read_text(encoding="utf-8")
+    driver_source = (PACKET/'driver.rs').read_text(encoding="utf-8")
     mutations = [
         ('array_length', '(children, 32u32)', '(children, 0u32)'),
         ('static_tail', '=> return 0,', '=> return 32,'),
@@ -200,22 +200,22 @@ def main():
     for name, before, after in mutations:
         assert before in original_source
         mutant = WORK/(name+'.rs')
-        mutant.write_text(original_source.replace(before,after))
+        mutant.write_text(original_source.replace(before,after), encoding="utf-8")
         harness = WORK/(name+'_driver.rs')
         lines = driver_source.splitlines()
         lines[0] = '#[path = '+json.dumps(str(mutant))+']'
-        harness.write_text('\n'.join(lines)+'\n')
+        harness.write_text('\n'.join(lines)+'\n', encoding="utf-8")
         executable = WORK/(name+'_driver')
         run(['rustc','+1.95.0','--edition=2021','-C','opt-level=3',str(harness),'-o',str(executable)])
         wrong = run([str(executable)],input='\n'.join(map(encode,cases))+'\n').splitlines()
         assert wrong != actual, ('undetected source mutation',name)
     result = {'semantic_mutations_rejected':len(mutations), 'target_sha256': DIGEST, 'target': target, 'compiler': objects[0], 'source_sha256': sha((ROOT/SOURCE).read_bytes()), 'rustc': run(['rustc','+1.95.0','-Vv']).strip(), 'fixture_count': len(cases), 'overflow_results': sum('overflow' in x for x in actual), 'negative_static_controls': negative, 'object_sha256':sha((WORK/'build1.o').read_bytes())}
     if record:
-        (PACKET/'records.json').write_text(json.dumps(result,indent=2)+'\n')
-        (PACKET/'observations.asm').write_text(asm)
+        (PACKET/'records.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (PACKET/'observations.asm').write_text(asm, encoding="utf-8")
     else:
         assert result == retained
-        assert (PACKET/'observations.asm').read_text() == asm
+        assert (PACKET/'observations.asm').read_text(encoding="utf-8") == asm
     print(json.dumps({k:result[k] for k in ('fixture_count','overflow_results','negative_static_controls','object_sha256')},sort_keys=True))
     for method, r in objects[0].items(): print(f"{method}: two identical builds, {r['length']} source / {r['target_length']} target bytes, {r['comparison']}; {len(r['relocations'])} unapplied relocations")
     print('PASS: target digest/FDEs/CFG/table/call bindings; authored Rust fixtures; no captured execution')
