@@ -124,14 +124,14 @@ def stack_trace(log):
 
 
 def build(mode, tests=False):
-    source = (HERE / "sweep.rs").read_text()
+    source = (HERE / "sweep.rs").read_text(encoding="utf-8")
     if mode == "chained":
         old = "let users = snapshot.iter();\n    users.for_each"
         check(source.count(old) == 1, "control source")
         source = source.replace(old, "snapshot.iter().for_each")
     with tempfile.TemporaryDirectory() as dirname:
         tmp = Path(dirname)
-        (tmp / "sweep.rs").write_text(source)
+        (tmp / "sweep.rs").write_text(source, encoding="utf-8")
         (tmp / "l1_map.rs").write_bytes(pinned(ROOT / "src/node115-base/src/l1_map.rs", MAP))
         cmd = ["rustc", "+1.95.0", "--edition", "2024"]
         if mode == "copied":
