@@ -115,7 +115,7 @@ with open('work/index/node-115-fde.tsv') as rows:
 check(set(bodies) == starts, 'missing FDE')
 registered = set()
 for path in ['dep-rust-alloc-01.json', 'fp-foundation.json', '../byte-windows.json']:
-    for w in json.loads((Path('research/byte-windows') / path).read_text())['windows']:
+    for w in json.loads((Path('research/byte-windows') / path).read_text(encoding="utf-8"))['windows']:
         if w['start'] in bodies:
             check(w['target_body_sha256'] == bodies[w['start']], w['id'])
             registered.add(w['start'])
