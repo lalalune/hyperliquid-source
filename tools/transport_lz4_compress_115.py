@@ -1686,6 +1686,9 @@ class Flags:
         self.first_zero = True
         self.excess_base = 255
         self.match_skip = 4
+        _unknown = sorted(set(kw) - {'match_skip', 'hash_mul', 'shift', 'need_pct', 'store_first', 'step_shift', 'first_zero', 'tail_gap', 'dist_limit', 'step_start', 'nibble', 'store_back', 'need_add', 'excess_base', 'count_gap', 'backward'})
+        if _unknown:
+            raise TypeError("unknown Flags field(s): %r" % (_unknown,))
         self.__dict__.update(kw)
 
 
