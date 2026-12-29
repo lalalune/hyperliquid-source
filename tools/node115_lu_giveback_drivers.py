@@ -1738,7 +1738,7 @@ def objdump_range(lo, hi):
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(lo),
              "--stop-address=%s" % hex(hi), binary],
-            capture_output=True)
+            capture_output=True, stdin=subprocess.DEVNULL)
     except OSError as exc:
         raise ValueError("objdump is not available: %s" % exc) from exc
     if proc.returncode != 0:
