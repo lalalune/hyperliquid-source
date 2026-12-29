@@ -84,11 +84,14 @@ def record_fill(src, dst, ptr_qword, oracle):
     # (Mapping.__contains__ fetches), so a destination whose
     # values change between reads could spell the rollback
     # values the refused call then restores.
-    saved = {}
+    # Snapshot the whole edit, not only the fields this routine
+    # writes: the oracle receives dst as an observer for testing
+    # (the native callee never sees the edit), so its writes --
+    # mutating a stored field or adding a foreign one -- must
+    # not survive either the success path or the rollback.
+    saved = dict(dst)
     for offset in required:
-        try:
-            saved[offset] = dst[offset]
-        except KeyError:
+        if offset not in saved:
             raise ValueError(
                 "dst is missing field %#x" % offset) from None
     try:
@@ -97,11 +100,20 @@ def record_fill(src, dst, ptr_qword, oracle):
         dst[0x7F] = 1
         dst[0x70] = sequence
         if gate:
+            pre_call = dict(dst)
             result = _exact_int(oracle(families, dst),
                                 "callee return value")
+            for offset in list(dst):
+                if offset not in pre_call:
+                    del dst[offset]
+            for offset, value in pre_call.items():
+                dst[offset] = value
             dst[0x7D] = 1
             dst[0x60] = result & MASK32
     except BaseException:
+        for offset in list(dst):
+            if offset not in saved:
+                del dst[offset]
         for offset, value in saved.items():
             dst[offset] = value
         raise
