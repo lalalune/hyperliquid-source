@@ -128,11 +128,11 @@ for build in range(2):
         (d/"trial.rs").write_bytes((here/"trial.rs").read_bytes())
         for old,new in [("",""),*(changes if build==0 else [])]:
             for f in src.glob("*.rs"):
-                text=f.read_text()
+                text=f.read_text(encoding="utf-8")
                 if old and f.name=="reserve.rs":
                     assert text.count(old)==1,old
                     text=text.replace(old,new)
-                (d/f.name).write_text(text)
+                (d/f.name).write_text(text, encoding="utf-8")
             args=["rustc","-O","--edition=2024"]
             lib=d/"libmodel.rlib"
             sp.run([*args,"--crate-name=model","--crate-type=lib",d/"lib.rs","-o",lib],check=True)
