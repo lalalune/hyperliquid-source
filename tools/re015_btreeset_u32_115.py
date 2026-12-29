@@ -113,10 +113,16 @@ class Image:
         return None, None
 
     def read(self, va, size):
-        name, off = self.section_of(va)
-        if name is None:
-            fail(f"read outside file-backed sections at {va:#x}")
-        return self.data[off:off + size]
+        # section_of only proves the first byte is mapped: a read
+        # crossing the section end (or a negative size) silently
+        # returned short/truncated bytes as if they were the
+        # requested evidence. Require the whole range in-section.
+        if type(va) is not int or type(size) is not int or size < 0:
+            fail("read requires exact int va and non-negative size")
+        for addr, off, sec_size, name in self.mapped:
+            if addr <= va and va + size <= addr + sec_size:
+                return self.data[off + va - addr:off + va - addr + size]
+        fail(f"read outside file-backed sections at {va:#x}")
 
     def word(self, va):
         """A relocated 8-byte word: the RELATIVE addend if present, else file bytes."""
