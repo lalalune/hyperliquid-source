@@ -579,6 +579,31 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x78, 0x79) and bool(opsize) != bool(repne) and not rep:
+            # EXTRQ (66 0F 78 /0 ib ib and 66 0F 79 /r) extracts a
+            # bit field from the low quadword of the destination;
+            # INSERTQ (F2 0F 78 /r ib ib and F2 0F 79 /r) inserts
+            # the low bits of the source into it. The register
+            # forms take length/index from the source (bits 5:0 and
+            # 13:8 for EXTRQ, bits 69:64 and 77:72 for INSERTQ); a
+            # length of zero means 64. Both operands are registers.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("extrq memory operand at %#x" % va)
+            if two == 0x78 and opsize:
+                if reg != 0:
+                    raise EvidenceError("extrq reg field at %#x" % va)
+                length = immediate(1) & 0xFF
+                index = immediate(1) & 0xFF
+                return finish("extrqi", rm, None, 16,
+                              target=(length, index))
+            if two == 0x78:
+                length = immediate(1) & 0xFF
+                index = immediate(1) & 0xFF
+                return finish("insertqi", ("x", reg), rm, 16,
+                              target=(length, index))
+            return finish("extrq" if opsize else "insertq",
+                          ("x", reg), rm, 16)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1816,33 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("extrq", "extrqi", "insertq", "insertqi"):
+            def field_mask(length):
+                length &= 63
+                return MASK[8] if length == 0 else (1 << length) - 1
+            if op == "extrqi":
+                length, index = row.target
+                value = self.xmm[row.a[1]] & MASK[8]
+                self.xmm[row.a[1]] = (value >> (index & 63)) & field_mask(
+                    length)
+            elif op == "extrq":
+                control = self.xmm[row.b[1]]
+                value = self.xmm[row.a[1]] & MASK[8]
+                self.xmm[row.a[1]] = (
+                    value >> ((control >> 8) & 63)) & field_mask(control)
+            else:
+                if op == "insertqi":
+                    length, index = row.target
+                else:
+                    control = self.xmm[row.b[1]] >> 64
+                    length, index = control & 63, (control >> 8) & 63
+                mask = field_mask(length)
+                index &= 63
+                dest = self.xmm[row.a[1]] & MASK[8]
+                source = self.xmm[row.b[1]] & MASK[8]
+                self.xmm[row.a[1]] = (
+                    (dest & ~(mask << index)) | ((source & mask) << index)
+                ) & MASK[8]
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
