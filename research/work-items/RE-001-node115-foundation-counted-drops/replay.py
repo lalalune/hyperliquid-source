@@ -53,7 +53,7 @@ def compile_all():
     for name in ("Cargo.lock", "Cargo.toml", "src/main.rs", "up/Cargo.toml"):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / name, root / name)
-    lib = (BASE / "up/src/lib.rs").read_text()
+    lib = (BASE / "up/src/lib.rs").read_text(encoding="utf-8")
     original, = [line for line in lib.splitlines() if line.startswith("pub struct M ")]
     path = root / "up/src/lib.rs"
     path.parent.mkdir(exist_ok=True)
@@ -67,7 +67,7 @@ def compile_all():
         for key, (typ, stride, _) in TYPES.items():
             replacement = (f"pub struct M(pub {typ});\n"
                            f"const _: [(); {stride}] = [(); std::mem::size_of::<M>()];")
-            path.write_text(lib.replace(original, replacement))
+            path.write_text(lib.replace(original, replacement), encoding="utf-8")
             subprocess.run(cmd, env=env, check=True)
             data = (OUT / "target/release/sender-arc-drop").read_bytes()
             name, pc, body, rels = prior.function_and_relocations(data, prior.TARGETS[0]["symbol"])
@@ -232,7 +232,7 @@ def main():
         raise SystemExit("Use python3 replay.py with assertions enabled")
     records, blob = replay()
     doc = dict(target_sha256=SHA, records=records)
-    assert (HERE / "windows.json").read_text() == json.dumps(doc, indent=2) + "\n"
+    assert (HERE / "windows.json").read_text(encoding="utf-8") == json.dumps(doc, indent=2) + "\n"
     assert (HERE / "bodies.bin").read_bytes() == blob
     # The eight intervals already have other candidates. Require one
     # owner per complete FDE and identical target hashes, never upsert.
