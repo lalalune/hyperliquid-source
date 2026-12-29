@@ -74,6 +74,21 @@ class FourSlotExchange(unittest.TestCase):
         data[2] ^= 1
         self.assertEqual(len(bind.scan_rel32(bytes(data), section)), 1)
 
+    def test_rel32_scan_refuses_truncated_section(self):
+        # A section descriptor extending past the image must fail
+        # cleanly instead of scanning only the surviving prefix.
+        base = bind.START - 100
+        data = bytearray(b'\x90' * 100)
+        data[1] = 0xe8
+        struct.pack_into('<i', data, 2, bind.START - (base + 1 + 5))
+        exact = {'address': base, 'offset': 0, 'size': len(data)}
+        self.assertEqual(len(bind.scan_rel32(bytes(data), exact)), 1)
+        for bad in (dict(exact, size=len(data) + 1),
+                    dict(exact, offset=len(data), size=5),
+                    dict(exact, offset=50, size=51)):
+            with self.assertRaises(ValueError):
+                bind.scan_rel32(bytes(data), bad)
+
     def test_exchange_vectors(self):
         for n in range(8):
             original = [bytes([i]) * 32 for i in range(n)]
