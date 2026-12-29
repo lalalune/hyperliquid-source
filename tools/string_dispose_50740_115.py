@@ -135,6 +135,11 @@ def dispose_record_strings(record):
         # could invent the sized-delete length capacity + 1.
         if type(capacity) is not int:
             raise TypeError("capacity must be an integer")
+        if capacity < 0:
+            # Capacity is a cardinality: -2 wrapped through
+            # capacity+1 masking into a near-2**64 sized
+            # delete no heap string can spell.
+            raise ValueError("capacity must not be negative")
         pointer = _field(field, "pointer", "StringField")
         # The heap pointer token is exact: a null/empty/int/
         # bytes/bool or str-subclass pointer was recorded as a
