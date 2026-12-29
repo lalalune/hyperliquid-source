@@ -338,7 +338,28 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     # 0x5f0e7c5: addq $0x1,0x18(%r12) increments the current element count
     # after _M_need_rehash / rehash rather than the pre-policy snapshot.
     post_size = _qword("element_count", table.size)
-    if _is_null_qword(marker):
+    # The policy/rehash callbacks ran after the miss walk: a
+    # callback that inserted this same key (reentrant
+    # find_or_insert) left a node the splice below duplicated,
+    # so the table held two nodes for one key and size counted
+    # both. Re-walk the (possibly rebuilt) bucket run and
+    # return the callback's node instead of splicing a second.
+    if not _is_null_qword(marker):
+        cur = _deref(marker, table.head)
+        seen_ids = set()
+        while not _is_null_qword(cur) and id(cur) not in seen_ids:
+            seen_ids.add(id(cur)); _node(cur)
+            if (_qword("node hash_code", cur.hash_code) == hash_code
+                    and type(cur.key) is bytes and cur.key == key):
+                return cur, False
+            nxt = cur.next
+            if _is_null_qword(nxt):
+                break
+            _node(nxt)
+            if _qword("node hash_code", nxt.hash_code) % len(table.buckets) != bucket:
+                break
+            cur = nxt
+    if marker is None:
         old_head = table.head
         if not _is_null_qword(old_head):
             _node(old_head)
