@@ -17,6 +17,20 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -892,9 +906,9 @@ def generate(data, out):
                             hx(during), hx(cleared)])
 
     text_rows = [['input_hex', 'length', 'status', 'route']]
-    for example in (b'', b'1', b'%', b'1%', b'x' * (c['length_limit'] - 1),
-                    b'x' * (c['length_limit'] - 2) + b'%', b'x' * c['length_limit'],
-                    b'x' * (c['length_limit'] - 1) + b'%'):
+    for example in (b'', b'1', b'%', b'1%', _strict_repeat(b'x', c['length_limit'] - 1),
+                    _strict_repeat(b'x', c['length_limit'] - 2) + b'%', b'x' * c['length_limit'],
+                    _strict_repeat(b'x', c['length_limit'] - 1) + b'%'):
         status, route = text_route(c, example)
         text_rows.append([example.hex(), len(example), hx(status), route])
 
