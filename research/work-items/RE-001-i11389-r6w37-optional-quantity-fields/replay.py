@@ -32,7 +32,7 @@ def reference(body, start, offset, expected):
 def bounds(fdes, start, end): require((start,end) in fdes, 'FDE extent')
 
 def main():
-    spec = json.loads((P/'inputs.json').read_text())
+    spec = json.loads((P/'inputs.json').read_text(encoding="utf-8"))
     for name, digest in spec['pins'].items():
         require(sha((ROOT/name).read_bytes()) == digest, 'input pin: '+name)
     blob = (ROOT/'artifacts/node/115/hl-node').read_bytes()
@@ -99,7 +99,7 @@ def main():
     result={'target_sha256':DIGEST,'records':records,'corruption_controls':controls,
             'full_bodies':len(records),'new_coverage':0}
     if '--record' in __import__('sys').argv:
-        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-    else: require(result==json.loads((P/'observations.json').read_text()),'record drift')
+        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: require(result==json.loads((P/'observations.json').read_text(encoding="utf-8")),'record drift')
     print(json.dumps({'full_bodies':len(records),'corruption_controls':controls,'field_references':6,'new_coverage':0}))
 if __name__=='__main__': main()
