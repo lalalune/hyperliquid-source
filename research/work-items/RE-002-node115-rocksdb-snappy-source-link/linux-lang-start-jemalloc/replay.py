@@ -10,7 +10,7 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 pair = Path(__file__).resolve().parent.parent/'linux-lang-start-pairs'
 lib = run_path(str(pair/'replay.py'))
 node, md, run, read = (lib[k] for k in ('node','md','run','read'))
-frames = {int(x[0],16):x for l in Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]
+frames = {int(x[0],16):x for l in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]
           if (x:=l.split()) and x[0] in ('0x2cef8f0','0x5c99970','0x5ca55c0','0x635de30','0x635c6d0')}
 
 
@@ -18,11 +18,11 @@ def build(name,features):
     w = Path('work/rt91')/name
     (w/'src').mkdir(parents=True,exist_ok=True)
     for ext,dst in [('toml','Cargo.toml'),('lock','Cargo.lock'),('rs','src/main.rs')]:
-        content = (pair/('probe.'+ext)).read_text()
+        content = (pair/('probe.'+ext)).read_text(encoding="utf-8")
         if ext=='toml' and features:
             content = content.replace('"=0.6.0"','{version="=0.6.0",features=['+features+']}')
-        if not (w/dst).exists() or (w/dst).read_text()!=content:
-            (w/dst).write_text(content)
+        if not (w/dst).exists() or (w/dst).read_text(encoding="utf-8")!=content:
+            (w/dst).write_text(content, encoding="utf-8")
     check_call(['cargo','build','--release','--offline','--locked','-j4'],cwd=w)
     return w/'target/release/rt91'
 
@@ -141,10 +141,10 @@ for name,features in [('deps',''),('prof','"profiling"'),('both','"stats","profi
     elf = build(name,features)
     assert 'Linker: LLD 22.1.2' in '\n'.join(run('readelf','-p','.comment',elf))
     config, = (elf.parent/'build').glob('tikv-jemalloc-sys-*/out/build/Makefile')
-    for line in config.read_text().splitlines():
+    for line in config.read_text(encoding="utf-8").splitlines():
         if line.startswith(('CONFIGURE_CFLAGS :=','SPECIFIED_CFLAGS :=')):
             print(line.rstrip())
-    hdr = (config.parent/'include/jemalloc/internal/jemalloc_internal_defs.h').read_text()
+    hdr = (config.parent/'include/jemalloc/internal/jemalloc_internal_defs.h').read_text(encoding="utf-8")
     print('native defines', [key for key in ('JEMALLOC_PROF','JEMALLOC_STATS')
                               if '#define '+key+' ' in hdr])
     result = inspect(elf)
