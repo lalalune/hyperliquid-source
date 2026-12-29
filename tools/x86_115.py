@@ -274,6 +274,41 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and not vex_l and vex_pp == 1 and 0xDB <= opcode <= 0xDF and (opcode == 0xDB) == (not vex_v):
+            reg, rm = modrm(True)
+            return finish("vaes", ("x", reg), rm, 16, cc=vex_v, target=opcode)
+        if vex_map == 3 and not vex_l and vex_pp == 1 and not vex_v and opcode == 0xDF:
+            reg, rm = modrm(True)
+            return finish("vaeskeygenassist", ("x", reg), rm, 16,
+                          target=immediate(1) & 0xFF)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1826,75 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vaes", "vaeskeygenassist"):
+            def gf_mul(one, two):
+                result = 0
+                while two:
+                    if two & 1:
+                        result ^= one
+                    one = ((one << 1) ^ 0x1B) & 0xFF if one & 0x80 else one << 1
+                    two >>= 1
+                return result
+            def gf_inverse(value):
+                result, power, exponent = 1, value, 254
+                while exponent:
+                    if exponent & 1:
+                        result = gf_mul(result, power)
+                    power = gf_mul(power, power)
+                    exponent >>= 1
+                return result
+            sbox = []
+            for value in range(256):
+                inverse = 0 if value == 0 else gf_inverse(value)
+                mixed = inverse
+                for shift in range(1, 5):
+                    mixed ^= (inverse << shift | inverse >> (8 - shift)) & 0xFF
+                sbox.append(mixed ^ 0x63)
+            inv_sbox = [0] * 256
+            for value, substituted in enumerate(sbox):
+                inv_sbox[substituted] = value
+            def mix(state, matrix):
+                out = [0] * 16
+                for column in range(4):
+                    lanes = state[4 * column:4 * column + 4]
+                    for row_index in range(4):
+                        for lane in range(4):
+                            out[4 * column + row_index] ^= gf_mul(
+                                matrix[row_index][lane], lanes[lane])
+                return out
+            def shift_rows(state, inverse):
+                out = [0] * 16
+                for row_index in range(4):
+                    for column in range(4):
+                        source = (column - row_index) % 4 if inverse else (column + row_index) % 4
+                        out[row_index + 4 * column] = state[row_index + 4 * source]
+                return out
+            source = list(self.vector(row.b).to_bytes(16, "little"))
+            if op == "vaeskeygenassist":
+                def sub_word(at):
+                    return [sbox[byte] for byte in source[at:at + 4]]
+                low, high = sub_word(4), sub_word(12)
+                low_rot, high_rot = low[1:] + low[:1], high[1:] + high[:1]
+                low_rot[0] ^= row.target
+                high_rot[0] ^= row.target
+                result = low + low_rot + high + high_rot
+            elif row.target == 0xDB:
+                result = mix(source, ((14, 11, 13, 9), (9, 14, 11, 13),
+                                      (13, 9, 14, 11), (11, 13, 9, 14)))
+            else:
+                state = list(self.xmm[row.cc].to_bytes(16, "little"))
+                if row.target in (0xDC, 0xDD):
+                    state = shift_rows([sbox[byte] for byte in state], False)
+                    if row.target == 0xDC:
+                        state = mix(state, ((2, 3, 1, 1), (1, 2, 3, 1),
+                                            (1, 1, 2, 3), (3, 1, 1, 2)))
+                else:
+                    state = shift_rows([inv_sbox[byte] for byte in state], True)
+                    if row.target == 0xDE:
+                        state = mix(state, ((14, 11, 13, 9), (9, 14, 11, 13),
+                                            (13, 9, 14, 11), (11, 13, 9, 14)))
+                result = [one ^ two for one, two in zip(state, source)]
+            self.xmm[row.a[1]] = int.from_bytes(bytes(result), "little")
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
