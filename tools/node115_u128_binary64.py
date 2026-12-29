@@ -110,7 +110,7 @@ def build(output):
     original = (SOURCE / 'lib.rs').read_text()
     for name, old, new in [('exponent-bias', '+ 1023', '+ 1022'),
                            ('tie-parity', 'significand & 1 != 0', 'significand & 1 == 0')]:
-        if original.count(old) != 1:
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(original, old) != 1:
             raise ValueError('Mutation source anchor changed')
         mutant = output / f'{name}.rs'
         mutant.write_text(original.replace(old, new))
