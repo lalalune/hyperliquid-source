@@ -1392,8 +1392,8 @@ def _validate_packet(files):
                 'unwind.tsv names an unselected function')
         if not seen or seen[-1] != row[0]:
             require(row[0] not in seen
-                    and function_labels.index(row[0])
-                    > (function_labels.index(seen[-1]) if seen else -1),
+                    and (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(function_labels, row[0])
+                    > ((lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(function_labels, seen[-1]) if seen else -1),
                     'unwind.tsv functions are out of selected order')
             seen.append(row[0])
         _hex_cell(row[1], 'unwind LSDA')
