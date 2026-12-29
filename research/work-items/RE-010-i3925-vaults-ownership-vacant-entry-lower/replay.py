@@ -92,7 +92,7 @@ def build(directory, log):
                '--offline', '--locked', '--release', '--jobs', '2', '--bin', 'l1map_operations_sweep27']
     with log.open('w') as stream:
         subprocess.run(command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT, check=True)
-    selected = json.loads((PROBE / 'records.json').read_text())['functions'][15]['symbol']
+    selected = json.loads((PROBE / 'records.json').read_text(encoding="utf-8"))['functions'][15]['symbol']
     found = ops.functions(directory)
     need(selected in found, 'selected source function absent')
     return selected, ops.describe(found[selected])
@@ -169,10 +169,10 @@ def main():
         controls={'body':376,'relocation':13,'lsda':48,'caller':4,'extent':2,'valid_wrong_callee':1})
     path = HERE / 'observations.json'
     if sys.argv[1:] == ['--record']:
-        path.write_text(json.dumps(report, indent=2)+'\n')
+        path.write_text(json.dumps(report, indent=2)+'\n', encoding="utf-8")
     else:
         need(not sys.argv[1:], 'no arguments required (author-only --record)')
-        need(report == json.loads(path.read_text()), 'saved observation drift')
+        need(report == json.loads(path.read_text(encoding="utf-8")), 'saved observation drift')
     print('PASS: 428-byte complete helper, 376 invariant bytes, 13 resolved relocation fields, 48-byte LSDA')
     print('PASS: two fresh source builds equal; 444 corruption/boundary controls; creation call buffers')
     print('Static comparison only; transitive callee bodies and full vault identity remain open.')
