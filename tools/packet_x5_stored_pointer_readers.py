@@ -476,8 +476,8 @@ def analyze(data):
         else:
             form = 'header'
             base = slot - 0x18
-            drop_entry = next(r for r in rels_dyn
-                              if r['offset'] == base)
+            drop_entry = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rels_dyn
+                              if r['offset'] == base)), object())
             drop = drop_entry['addend']
             assert drop in fde_starts, \
                 'header drop %#x is not an FDE body start' % drop
@@ -499,15 +499,15 @@ def analyze(data):
         # whose addends are FDE body starts.
         run = 0
         while True:
-            ent = next((r for r in rels_dyn
-                        if r['offset'] == slot + 8 * run), None)
+            ent = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r in rels_dyn
+                        if r['offset'] == slot + 8 * run)), object())
             if ent is None or ent['addend'] not in fde_starts:
                 break
             run += 1
 
         # The qword immediately after the slot, for the record.
-        after_ent = next((r for r in rels_dyn
-                          if r['offset'] == slot + 8), None)
+        after_ent = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r in rels_dyn
+                          if r['offset'] == slot + 8)), object())
         if after_ent is not None:
             entry_after = {
                 'kind': 'relocation', 'addend': hx(after_ent['addend']),
