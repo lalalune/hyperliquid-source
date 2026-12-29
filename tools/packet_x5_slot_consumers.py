@@ -31,6 +31,12 @@ import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -295,7 +301,7 @@ def analyze(data):
         verified[name] = verify_candidates(data, exec_secs, cands,
                                            target, md)
     slot_hits = verified['slot']
-    assert all(h['mnemonic'] == 'call' and h['form'] == 'ripmem'
+    assert _strict_all(h['mnemonic'] == 'call' and h['form'] == 'ripmem'
                for h in slot_hits)
 
     abs_refs = absolute_disp_refs(data, secs, (SLOT, CALLER), md)
