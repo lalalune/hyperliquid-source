@@ -719,7 +719,7 @@ def collect(data):
             raise ValueError('overlapping call-site records')
         if matches and address + len(bytes.fromhex(rawhex)) > matches[0][1]:
             raise ValueError('call instruction crosses LSDA record')
-        fde = next(selected[start] for name, start, _ in FUNCTIONS if name == role)
+        fde = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((selected[start] for name, start, _ in FUNCTIONS if name == role)), object())
         status = 'listed' if matches else ('no_lsda' if fde['lsda'] is None else 'not_listed')
         landing = hex(matches[0][2]) if matches and matches[0][2] is not None else '-'
         action = matches[0][3] if matches else '-'
