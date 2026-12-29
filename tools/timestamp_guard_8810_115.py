@@ -159,7 +159,11 @@ def build_status(view1, view2):
     return Status(CODE_INVALID_ARGUMENT, SUBCODE, msg)
 
 
-def timestamp_guard(factory, obj, describe, name, events):
+# PREFIX/SUFFIX are captured at definition time: rebinding the
+# module constants afterwards must not rewrite the pinned
+# message text the routine assembles.
+def timestamp_guard(factory, obj, describe, name, events,
+                    _prefix=PREFIX, _suffix=SUFFIX):
     """Run the pinned behaviour.
 
     factory: dict with "slot_0x3e8" ("default" or a callable
@@ -232,6 +236,6 @@ def timestamp_guard(factory, obj, describe, name, events):
     # after the name event, instead of refusing cleanly.
     if type(family) is not str:
         raise ValueError("name must return an exact string view")
-    message = PREFIX + family + SUFFIX
+    message = _prefix + family + _suffix
     events.append("message assembled")
     return build_status(message, "")
