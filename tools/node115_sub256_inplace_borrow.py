@@ -171,7 +171,7 @@ def decode(body, start):
                     demand(mod == 3 and not rex & 8, 'unsupported movmskps')
                     name, operands = 'movmskps', [r, rm]
                 else:
-                    raise ValueError(f'unsupported 0f opcode {sub:02x}')
+                    raise ValueError(f'unsupported 0f opcode {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(sub)}')
         else:
             demand(prefix is None, 'unsupported legacy prefix')
             if 0x50 <= op <= 0x5f:
@@ -214,7 +214,7 @@ def decode(body, start):
                          0x01: ('add', False), 0x09: ('or', False), 0x11: ('adc', False),
                          0x19: ('sbb', False), 0x1b: ('sbb', True), 0x29: ('sub', False),
                          0x31: ('xor', False), 0x3b: ('cmp', True), 0x84: ('test', False)}
-                demand(op in pairs, f'unsupported opcode {op:02x} at {start + begin:#x}')
+                demand(op in pairs, f'unsupported opcode {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(op)} at {start + begin:#x}')
                 name, reverse = pairs[op]
                 rm, r, group, mod = modrm(8 if op == 0x84 else width, rex)
                 demand(op != 0x84 or bool(rex) or group < 4, 'unsupported high-byte register')
