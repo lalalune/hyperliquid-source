@@ -150,7 +150,7 @@ def generate(binary,output):
         snap=Path(directory)/'node115.elf';snap.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snap)],text=True)
         for name,(a,b,_) in OWNERS.items():
-            matched=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            matched=[l for l in frames.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(a)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(b)}' in l]
             if len(matched)!=1:
                 raise ValueError('native TLS FDE disagreement')
             rows.extend(matched)
