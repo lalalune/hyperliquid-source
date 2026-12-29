@@ -88,7 +88,7 @@ fn main() {
 """ + "\n".join(cases) + "\n}"
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
-    (path / "check.rs").write_text(code)
+    (path / "check.rs").write_text(code, encoding="utf-8")
     build = subprocess.run(["rustc", "--edition=2021", str(path / "check.rs"), "-o", str(path / "check"), "-L", "dependency=" + str(Path("work/vault/debug/deps").resolve()),
                             "--extern", "vaults=" + str(Path("work/vault/debug/libvaults.rlib").resolve())],
                            capture_output=True, text=True)
