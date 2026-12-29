@@ -167,7 +167,7 @@ def check_image(image, variants=None):
                 raise EvidenceError(f"tag outside the 92-entry niche range at index {index}")
             if tag_value - TAG_BASE != index:
                 raise EvidenceError(f"tag/index mismatch at index {index}: {tag_rule}")
-            if tag_rule != f"0x{tag_value:02x}":
+            if tag_rule != f"0x{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(tag_value)}":
                 raise EvidenceError(
                     f"non-canonical serializer tag rule at index {index}: {tag_rule}")
             dispatch_rule = f"tag {tag_rule} -> index {index}"
