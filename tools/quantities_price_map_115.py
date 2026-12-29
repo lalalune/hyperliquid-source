@@ -398,6 +398,18 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xDF and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 3:
+            reg, rm = modrm()
+            return finish("fistp", rm, ("r", 0), 2)
+    if byte == 0xDB and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 3:
+            reg, rm = modrm()
+            return finish("fistp", rm, ("r", 0), 4)
+    if byte == 0xDF and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 7:
+            reg, rm = modrm()
+            return finish("fistp", rm, ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1298,6 +1310,15 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "fistp":
+            stack = getattr(self, "x87_stack", None)
+            if not stack:
+                raise EvidenceError("fistp on an empty x87 stack")
+            value = stack.pop()
+            limit = 1 << (8 * width - 1)
+            rounded = round(value) if value == value and abs(value) < limit else None
+            bits = rounded & MASK[width] if rounded is not None and -limit <= rounded < limit else limit
+            self.memory.write(self.address(row.a), width, bits)
         else:
             self.step_vector(row, op)
         return row.next
