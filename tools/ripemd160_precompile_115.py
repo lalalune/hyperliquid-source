@@ -2317,6 +2317,9 @@ def range_controls(image):
 
 class HookArgs:
     def __init__(self, **kw):
+        _unknown = sorted(set(kw) - {'RSI', 'RDX', 'memory', 'RDI'})
+        if _unknown:
+            raise TypeError("unknown HookArgs field(s): %r" % (_unknown,))
         self.regs = [0] * 16
         self.regs[RDI] = kw["RDI"]
         self.regs[RSI] = kw["RSI"]
