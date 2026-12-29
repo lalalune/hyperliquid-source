@@ -61,7 +61,7 @@ def file_sha256(path):
 
 
 def run(command, cwd=None):
-    result = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    result = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL)
     if result.returncode:
         raise AssertionError('command failed: %s: %s' % (' '.join(command), result.stderr.strip()))
     return result.stdout
