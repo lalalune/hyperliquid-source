@@ -33,6 +33,25 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -197,7 +216,7 @@ def _segment_records(data):
     for index in range(phnum):
         offset = phoff + index * phentsize
         p_type, p_flags, p_offset, p_vaddr, p_paddr, p_filesz, p_memsz, p_align = \
-            struct.unpack_from("<IIQQQQQQ", data, offset)
+            _unpack_from_strict("<IIQQQQQQ", data, offset)
         if p_type != 1:
             continue
         require(p_flags & ~0x7 == 0 and bool(p_flags & 0x4),
@@ -359,11 +378,11 @@ def inspect_comparison(window, base_va, cmp_va, sbb_va, jae_va):
     jae_opcode = window[jae_index]
     if jae_opcode == 0x73:
         require(jae_index + 1 < len(window), "truncated short jae")
-        displacement = struct.unpack_from("<b", window, jae_index + 1)[0]
+        displacement = _unpack_from_strict("<b", window, jae_index + 1)[0]
         size = 2
     elif jae_opcode == 0x0F and jae_index + 1 < len(window) and window[jae_index + 1] == 0x83:
         require(jae_index + 5 < len(window), "truncated near jae")
-        displacement = struct.unpack_from("<i", window, jae_index + 2)[0]
+        displacement = _unpack_from_strict("<i", window, jae_index + 2)[0]
         size = 6
     else:
         raise CheckError("jae site opcode 0x%02x is not JAE/JNB" % jae_opcode)
@@ -395,7 +414,7 @@ def inspect_back_edge(window, base_va, va):
     require(opcode == 0x72,
             "back edge opcode 0x%02x is not JB (unsigned borrow)" % opcode)
     require(index + 1 < len(window), "truncated short branch")
-    displacement = struct.unpack_from("<b", window, index + 1)[0]
+    displacement = _unpack_from_strict("<b", window, index + 1)[0]
     target = va + 2 + displacement
     require(target < va, "branch at 0x%x does not point backward" % va)
     require(base_va <= target < base_va + len(window),
