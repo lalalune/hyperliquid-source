@@ -391,6 +391,24 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and window[pos + 1] & 3 == 1
+            and 0xE0 <= window[pos + 2] <= 0xEF
+            and window[pos + 3] >> 6 != 3):
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        cc = window[pos + 2] & 15
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm()
+        names = ("cmpoxadd", "cmpnoxadd", "cmpbxadd", "cmpnbxadd",
+                 "cmpzxadd", "cmpnzxadd", "cmpbexadd", "cmpnbexadd",
+                 "cmpsxadd", "cmpnsxadd", "cmppxadd", "cmpnpxadd",
+                 "cmplxadd", "cmpnlxadd", "cmplexadd", "cmpnlexadd")
+        return finish(names[cc], rm, ("r", reg), w=8 if vex_w else 4,
+                      cc=cc, target=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1162,6 +1180,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op.endswith("xadd") and op.startswith("cmp"):
+            current = self.get(row.a, width)
+            wanted = self.get(row.b, width)
+            self.add_sub(current, wanted, 0, width, True)
+            if self.condition(row.cc):
+                self.put(row.a, width,
+                         current + (self.regs[row.target] & MASK[width]))
         else:
             self.step_vector(row, op)
         return row.next
