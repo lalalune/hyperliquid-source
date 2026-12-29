@@ -107,7 +107,7 @@ def analyze(data):
         strings[addr] = got.decode('ascii')
 
     # 5. The single RELATIVE relocation that publishes the address.
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     slot = spec['vtable_slot']
     found = None
     for rva, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
