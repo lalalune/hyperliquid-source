@@ -1800,7 +1800,7 @@ def site_rows(image, ext):
 
 # ---------------------------------------------------------------- evaluation
 def digest(obs):
-    return hashlib.sha256(json.dumps(obs, sort_keys=True, default=str).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(obs, sort_keys=True).encode()).hexdigest()
 
 
 def tag(x):
