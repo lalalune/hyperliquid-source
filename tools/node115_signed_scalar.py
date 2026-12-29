@@ -64,7 +64,17 @@ def analyze(blob):
         need(hashlib.sha256(read(start, size)).hexdigest() == digest, "body mismatch")
         records.append({"start": hex(start), "end": hex(start + size),
                         "size": size, "sha256": digest})
-    rel = next(s for s in secs if s["name"] == ".rela.dyn")
+    rels = [s for s in secs if s["name"] == ".rela.dyn"]
+    need(len(rels) == 1, "relative relocation section missing")
+    rel = rels[0]
+    # A relocation section is whole 24-byte records inside the
+    # capture: a size that is not a multiple of 24 (or that runs
+    # past the blob) let unpack_from read a record the section
+    # does not contain and attest its slot anyway.
+    need(type(rel["offset"]) is int and type(rel["size"]) is int
+         and 0 <= rel["offset"] and rel["size"] % 24 == 0
+         and rel["offset"] + rel["size"] <= len(blob),
+         "relative relocation section truncated")
     found = {}
     for off in range(rel["offset"], rel["offset"] + rel["size"], 24):
         slot, info, addend = struct.unpack_from("<QQq", blob, off)
