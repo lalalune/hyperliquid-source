@@ -35,6 +35,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -817,9 +831,9 @@ def bind_reader_roles(image, rows, va):
     for n, k in enumerate(calls):
         r = rows[k]
         # argument set-up since the previous call only
-        prev = rows[max(0, k - 4, calls[n - 1] + 1 if n else 0):k]
+        prev = rows[max(0, k - 4, _strict_prev(calls, n, 1) + 1 if n else 0):k]
         if r.op == 'callslot':
-            if rows[k - 1].op == 'lea' and rows[k - 1].reg == 7 and rows[k - 1].rm[5]:
+            if _strict_prev(rows, k, 1).op == 'lea' and _strict_prev(rows, k, 1).reg == 7 and _strict_prev(rows, k, 1).rm[5]:
                 bind(('slot', r.rm[4]), 'overflow_panic')
             else:
                 bind(('slot', r.rm[4]), 'parse_str')
@@ -1131,7 +1145,7 @@ def build(data):
                             and r.imm in (0x22, 0x3a, 0x7d)))
         leas = [r for r in rows if r.op == 'lea' and r.rm[5]]
         pool = [x.rm[4] for x in leas if x.rm[4] in VARIANT_POOLS]
-        if len(set(pool)) != 1 or pool[0] != VARIANT_POOLS[fam - 1]:
+        if len(set(pool)) != 1 or pool[0] != _strict_prev(VARIANT_POOLS, fam, 1):
             raise Reject('reader 0x%x pool reference differs' % va)
         expected = None
         if kind == 'ident':
