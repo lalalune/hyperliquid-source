@@ -129,6 +129,15 @@ class DrainWait:
             else on_unlock_700
         self.trace = []
 
+    def _append_trace(self, event):
+        trace = _field(self, "trace", TypeError)
+        if type(trace) is not list:
+            # Hooks run between trace appends: a hook that
+            # replaced trace with a non-list crashed the next
+            # append with a raw AttributeError.
+            raise TypeError("trace must be an exact list")
+        trace.append(event)
+
     def run(self, holder):
         """Run the routine to its normal return; returns None."""
         # Exact DrainWait/Holder/trace only, hooks callable,
@@ -154,18 +163,18 @@ class DrainWait:
             if not callable(hook):
                 raise ValueError("hooks must be callable")
         # Entry: call the five-byte no-op stub 0x60d5390 on H+0x700.
-        _field(self, "trace").append(("entry_noop", LOCK_SLOT))
+        self._append_trace(("entry_noop", LOCK_SLOT))
         # Drain path: if the drain flag byte reads nonzero, release
         # the H+0x700 lock, run the teardown on H+0xd40, re-acquire
         # the lock, then test the wait flag (0x5d51bbc jumps to
         # 0x5d51aeb): the cycle runs at most once, even when the
         # drain flag stays set.
         if _flag_byte(_field(holder, "flag_drain")):
-            _field(self, "trace").append(("unlock", LOCK_SLOT))
+            self._append_trace(("unlock", LOCK_SLOT))
             _field(self, "on_unlock_700")()
-            _field(self, "trace").append(("teardown", TEARDOWN_ARG))
+            self._append_trace(("teardown", TEARDOWN_ARG))
             _field(self, "on_teardown")()
-            _field(self, "trace").append(("lock", LOCK_SLOT))
+            self._append_trace(("lock", LOCK_SLOT))
             _field(self, "on_lock_700")()
         # Wait path: tested whether or not the drain cycle ran.
         if not _flag_byte(_field(holder, "flag_wait")):
@@ -173,15 +182,15 @@ class DrainWait:
         if _watched_is_null(_field(holder, "watched")):
             return None
         errno = _signed32(_field(self, "on_mutex_lock")())
-        _field(self, "trace").append(("mutex_lock", MUTEX_OFFSET, errno))
+        self._append_trace(("mutex_lock", MUTEX_OFFSET, errno))
         if errno != 0:
             # Landing at 0x5d51be6: the system-error thrower; no
             # normal return, no wait, no unlock.
-            _field(self, "trace").append(("throw_system_error", errno))
+            self._append_trace(("throw_system_error", errno))
             raise SystemError(errno)
         try:
             while not _watched_is_null(_field(holder, "watched")):
-                _field(self, "trace").append(("condvar_wait", CONDVAR_OFFSET))
+                self._append_trace(("condvar_wait", CONDVAR_OFFSET))
                 _field(self, "on_wait")()
         except BaseException:
             # The wait landing pad unlocks the H+0x14e0 mutex
@@ -189,9 +198,9 @@ class DrainWait:
             # the wait, not only Exception subclasses: a
             # KeyboardInterrupt/SystemExit from the wait hook
             # skipped the unlock, leaving the mutex held.
-            _field(self, "trace").append(("mutex_unlock", MUTEX_OFFSET))
+            self._append_trace(("mutex_unlock", MUTEX_OFFSET))
             _field(self, "on_mutex_unlock")()
             raise
-        _field(self, "trace").append(("mutex_unlock", MUTEX_OFFSET))
+        self._append_trace(("mutex_unlock", MUTEX_OFFSET))
         _field(self, "on_mutex_unlock")()
         return None
