@@ -115,6 +115,11 @@ def _read_buffer(name, buf):
     if begin == 0:
         return None  # reads as null: the end load is skipped
     end = _qword(name + ".end", end)
+    # A live buffer range is [begin, end): an end behind the
+    # begin is no allocation, and the subtraction wrapped it
+    # into a near-2**64 sized delete of the begin pointer.
+    if end < begin:
+        raise ValueError("%s end is before its begin" % name)
     return ("delete", begin, (end - begin) & MASK64)
 
 
