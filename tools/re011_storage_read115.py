@@ -18,6 +18,12 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -674,7 +680,7 @@ def key_suffix(address, limbs, sizes):
     require(isinstance(address, bytes) and len(address) == sizes['address_bytes'],
             'address size mismatch')
     require(len(limbs) * 8 == sizes['slot_bytes'], 'limb count mismatch')
-    require(all(type(n) is int and 0 <= n < 1 << 64 for n in limbs),
+    require(_strict_all(type(n) is int and 0 <= n < 1 << 64 for n in limbs),
             'limb out of unsigned 64-bit range')
     return address + b''.join(n.to_bytes(8, 'big') for n in reversed(limbs))
 
@@ -754,14 +760,14 @@ def empty_value_witness(image):
 def nibble_table(image):
     table = image.read(NIBBLE_TABLE, 256)
     require(hashlib.sha256(table).hexdigest() == NIBBLE_HASH, 'hex lookup table changed')
-    require(all(value == 255 or 0 <= value <= 15 for value in table), 'invalid nibble table')
+    require(_strict_all(value == 255 or 0 <= value <= 15 for value in table), 'invalid nibble table')
     return table
 
 
 def simd_constants(image):
     values = [image.read(va, 16) for va in SIMD_CONSTANTS]
     # These five bytes are taken from every repeated lane of the ELF constants.
-    require(all(len(set(row)) == 1 for row in values), 'nonuniform SIMD constant')
+    require(_strict_all(len(set(row)) == 1 for row in values), 'nonuniform SIMD constant')
     constants = tuple(row[0] for row in values)
     require(constants == (0xc6, 0xf5, 0xdf, 0xb9, 0xf9), 'SIMD constant changed')
     return constants
