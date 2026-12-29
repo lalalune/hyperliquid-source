@@ -102,10 +102,10 @@ def main():
  fdes={(f['initial_location'],f['initial_location']+f['address_range']) for f in target.e.get_dwarf_info().EH_CFI_entries() if isinstance(f,FDE)}
  for bounds in TARGETS.values():assert bounds in fdes,bounds
  target_roles={a:k for k,(a,b) in TARGETS.items()};target_roles.update({0x1680c10:'unwrap',0x1681e40:'subtract_overflow'})
- records=json.loads((HERE/'observations.json').read_text())
+ records=json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
  for key,digest in records['source_inputs'].items():
   if key.startswith('meta.rs::'):
-   name=key.split('::')[1];text=(ROOT/'src/node115-assets/src/meta.rs').read_text()
+   name=key.split('::')[1];text=(ROOT/'src/node115-assets/src/meta.rs').read_text(encoding="utf-8")
    start=text.index('    pub fn '+name+'(');i=text.index('{',start)+1;depth=1
    while depth:
     depth+=(text[i]=='{')-(text[i]=='}');i+=1
