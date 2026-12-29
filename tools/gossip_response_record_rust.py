@@ -24,7 +24,7 @@ def main():
  sequential=raw[seqstart:seqend];precharged=sequential[:sequential.index('{')+1]+'\n    reader.read_four()\n}\n'
  badstart=raw.index('found => Outcome {');badend=raw.index('\n        },',badstart)+len('\n        },')
  invalid=raw[badstart:badend]
- assert invalid.count('remaining: rest')==1,'invalid-marker mutation binding'
+ assert (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(invalid, 'remaining: rest')==1,'invalid-marker mutation binding'
  mutations={
   'precharged-four':(sequential,precharged),
   'swap-first-two':('    Ok(fields)\n}','    Ok([fields[1], fields[0], fields[2], fields[3]])\n}'),
@@ -32,7 +32,7 @@ def main():
   'invalid-keeps-marker':(invalid,invalid.replace('remaining: rest','remaining',1)),
   'some-marker-two':('1 => {','2 => {'),
  }
- for old,new in mutations.values(): assert raw.count(old)==1,'mutation binding'
+ for old,new in mutations.values(): assert (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(raw, old)==1,'mutation binding'
  calls=[]
  def run(args,name,input=None,ok=True):
   print('$ '+name,flush=True)
@@ -87,7 +87,7 @@ def main():
  dep=folder/'libnode115_u64_reader_state.rlib'
  ext=['--extern','node115_u64_reader_state='+str(dep),'-L','dependency='+str(folder)]
  for label,(old,new) in mutations.items():
-  assert raw.count(old)==1
+  assert (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(raw, old)==1
   f=a.output/(label+'.rs');f.write_bytes(raw.replace(old,new).encode());lib=a.output/('lib'+label.replace('-','_')+'.rlib')
   run([a.rustc,f,'--crate-name','node115_gossip_response_record','--crate-type=rlib',*common,*ext,'-o',lib],'mutant-lib-'+label)
   exe=a.output/(label+'.exe')
