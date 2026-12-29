@@ -193,5 +193,5 @@ assert partial==old and len(missing)==7
 print("historical",sha(old),sum(x==y for x,y in zip(old,placed)),missing)
 print("one-bit negatives",sum(v["corruptions_rejected"] for v in bodies))
 out = Path(__file__).with_name("bodies.json")
-assert json.loads(out.read_text()) == result
+assert json.loads(out.read_text(encoding="utf-8")) == result
 print(sha(out.read_bytes()),out.name)
