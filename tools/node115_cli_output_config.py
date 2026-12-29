@@ -313,14 +313,14 @@ def collect(data):
 
 def native_crosscheck(image, records, executable, cwd, artifact):
     version = subprocess.run([str(executable), '--version'], cwd=cwd, check=True,
-                             capture_output=True, timeout=15).stdout.decode('utf8')
+                             capture_output=True, timeout=15, stdin=subprocess.DEVNULL).stdout.decode('utf8')
     need('GNU objdump' in version, 'GNU objdump required')
     outputs = {}
     commands = []
     for start, end, label in RANGES:
         args = [str(executable), '-d', '-w', '-Mintel', '--start-address='+hex(start),
                 '--stop-address='+hex(end), str(artifact)]
-        p = subprocess.run(args, cwd=cwd, check=True, capture_output=True, timeout=30)
+        p = subprocess.run(args, cwd=cwd, check=True, capture_output=True, timeout=30, stdin=subprocess.DEVNULL)
         text = p.stdout.decode('utf8')
         found = []
         for line in text.splitlines():
