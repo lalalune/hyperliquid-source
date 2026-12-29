@@ -111,9 +111,19 @@ def alloc_size_overflows(count):
     return _exact(count, "count") > OVERFLOW_GUARD
 
 
+def _shard_count(count):
+    # Shard count comes from bucket_count (1 << exponent) and the
+    # builder throws past OVERFLOW_GUARD: a negative count masked
+    # to 2**64-1 made the address builders try to materialise
+    # that many shards instead of refusing the malformed count.
+    if type(count) is not int or not 0 <= count <= OVERFLOW_GUARD:
+        raise ValueError("shard count is outside the builder range")
+    return count
+
+
 def shard_record_addresses(records_base, count):
     """Record addresses in build order: shard by shard, low to high."""
-    count = _exact(count, "count")
+    count = _shard_count(count)
     records_base = _exact(records_base, "records base")
     out = []
     for shard in range(count):
@@ -126,7 +136,7 @@ def shard_record_addresses(records_base, count):
 def destroy_order(records_base, count):
     """Record addresses in destroyer order: shards last to first,
     records within a shard from shard+0xca38 down to shard+0x598."""
-    count = _exact(count, "count")
+    count = _shard_count(count)
     records_base = _exact(records_base, "records base")
     out = []
     for shard in reversed(range(count)):
