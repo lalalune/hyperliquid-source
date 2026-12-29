@@ -24,6 +24,12 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 TARGET_REL = Path('artifacts') / 'node' / '115' / 'hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGET_SIZE = 105896032
@@ -278,7 +284,7 @@ def read_sections(blob):
         stop = names.find(b'\x00', header['name_offset'])
         assert stop >= 0, 'unterminated section name'
         raw = names[header['name_offset']:stop]
-        assert all(0x20 <= byte < 0x7F for byte in raw), \
+        assert _strict_all(0x20 <= byte < 0x7F for byte in raw), \
             'section name is not printable ASCII'
         name = raw.decode('ascii')
         if header['index'] > 0:
@@ -325,7 +331,7 @@ def parse_cie(body):
     end = body.find(b'\x00', 5)
     assert end >= 0, 'unterminated CIE augmentation'
     raw_augmentation = body[5:end]
-    assert all(0x20 <= byte < 0x7F for byte in raw_augmentation), \
+    assert _strict_all(0x20 <= byte < 0x7F for byte in raw_augmentation), \
         'CIE augmentation is not printable ASCII'
     augmentation = raw_augmentation.decode('ascii')
     assert _AUGMENTATION.match(augmentation), \
