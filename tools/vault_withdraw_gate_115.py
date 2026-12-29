@@ -386,6 +386,21 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 0x7B == 0x7A and window[pos + 1] == 0x2C):
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vcvttss2si", ("r", reg), rm, w=4)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 1 and window[pos + 1] & 0xFB == 0xFA
+            and window[pos + 2] == 0x2C):
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        return finish("vcvttss2si", ("r", reg), rm, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1176,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vcvttss2si":
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 4))
+            value = struct.unpack("<f", struct.pack("<I", src & MASK[4]))[0]
+            limit = 1 << (8 * row.width - 1)
+            if value != value or value in (math.inf, -math.inf):
+                result = limit
+            else:
+                result = math.trunc(value)
+                if not -limit <= result < limit:
+                    result = limit
+            self.put(row.a, row.width, result & MASK[row.width])
         else:
             self.step_vector(row, op)
         return row.next
