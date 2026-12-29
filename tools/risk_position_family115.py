@@ -379,6 +379,8 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x06 and not opsize and not rep and not repne and not rex:
+            return finish("clts", ("r", 0), ("r", 0), w=8)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1176,6 +1178,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "clts":
+            # The task-switched flag in CR0 is cleared; the emulator models no CR0, so no modeled state changes.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
