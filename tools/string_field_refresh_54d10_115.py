@@ -81,6 +81,12 @@ def _check(value, name):
         # a null dest, so nothing downstream read it either), and
         # a None capacity crashed with a raw AssertionError
         # instead of refusing like the other malformed spellings.
+        # A negative capacity is not a heap capacity: masking it
+        # at qword width turned -1 into u64 max, so the value
+        # passed the size check and a later move freed
+        # (capacity + 1) wrapping to 0 bytes.
+        if type(capacity) is int and capacity < 0:
+            raise ValueError(f"{name}: capacity must be non-negative")
         capacity = _qword("capacity", capacity)
         if data is not None and len(data) > capacity:
             # Refuse like every other malformed spelling: a raw
