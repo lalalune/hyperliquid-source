@@ -31,7 +31,7 @@ def rebuild(root):
         # Revalidate literals, locations, TLS layout, callees and static operands
         # against actual object symbols. The linker-local names can vary by build.
         result, raw = prior["verify"](im, *prior["objects"](folder))
-        require(raw.hex() == (PRIOR/"rebuilt.hex").read_text().strip(), "raw compiler bodies")
+        require(raw.hex() == (PRIOR/"rebuilt.hex").read_text(encoding="utf-8").strip(), "raw compiler bodies")
         require(result["clock"]["source_size"] == 264, "clock control")
         for ref in result["records"]:
             a = ref["start"]
@@ -150,8 +150,8 @@ if __name__ == "__main__":
     for name, text in [("records.json", json.dumps(doc, indent=2)+"\n"), ("results.tsv", ledger),
                        ("cleanup.json", json.dumps(sites, indent=2)+"\n")]:
         if args.write:
-            (HERE/name).write_text(text)
-        require((HERE/name).read_text() == text, name)
+            (HERE/name).write_text(text, encoding="utf-8")
+        require((HERE/name).read_text(encoding="utf-8") == text, name)
     print(uc.SHA256, "compiled objects" if args.objects else "saved records")
     print(ledger.rstrip())
     print(sum(SIZES.values()), "placed bytes,", len(sites), "cleanup sites, two padded controls")
