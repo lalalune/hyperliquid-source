@@ -16,6 +16,25 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
@@ -269,7 +288,7 @@ def frame_record(data, secs, cies, fdes, start, end, fde_va, cie_va):
     record['cie_decoded'] = cies[cie_va]
     for label, va in [('fde', fde_va), ('cie', cie_va)]:
         off = va_offset(secs, va, 4)
-        length = struct.unpack_from('<I', data, off)[0] + 4
+        length = _unpack_from_strict('<I', data, off)[0] + 4
         record[label + '_file_offset'] = off
         record[label + '_bytes'] = read_va(data, secs, va, length).hex()
     return record
@@ -288,7 +307,7 @@ def caller_scan(data, text, fdes):
             if at < 0:
                 break
             site = text['address'] + at - lower
-            delta = struct.unpack_from('<i', data, at + 1)[0]
+            delta = _unpack_from_strict('<i', data, at + 1)[0]
             if site + 5 + delta == START:
                 k = bisect.bisect_right(starts, site) - 1
                 owner = ordered[k] if k >= 0 and site + 5 <= ordered[k]['end'] else None
@@ -365,7 +384,7 @@ def _analyze(data):
     require(relsec['size'] % 24 == 0, 'Truncated relocation table')
     rels = []
     for off in range(relsec['offset'], relsec['offset'] + relsec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot == LOCATION:
             rels.append({'file_offset': off, 'slot': slot, 'type': info & 0xffffffff,
                          'symbol': info >> 32, 'addend': addend, 'bytes': data[off:off + 24].hex()})
