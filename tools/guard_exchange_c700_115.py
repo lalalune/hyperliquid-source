@@ -38,6 +38,13 @@ def _exact(value, name):
 
 
 def _u32(value, name="value"):
+    # MASK32 is the exchanged dword's width: rebound, the
+    # value swapped into +0x30 (and the displaced dword
+    # returned) was truncated to a narrower word than the
+    # xchg ever moves.
+    if type(globals().get("MASK32")) is not int or \
+            globals().get("MASK32") != (1 << 32) - 1:
+        raise ValueError("mask32 constant is not the dword mask")
     return _exact(value, name) & MASK32
 
 
