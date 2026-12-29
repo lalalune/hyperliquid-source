@@ -82,7 +82,7 @@ def witness(f):
 
 
 def check_log(actual):
-    require(actual == (HERE / 'trace.log').read_text(), 'instruction or edge drift')
+    require(actual == (HERE / 'trace.log').read_text(encoding="utf-8"), 'instruction or edge drift')
 
 
 with NODE.open('rb') as f:
