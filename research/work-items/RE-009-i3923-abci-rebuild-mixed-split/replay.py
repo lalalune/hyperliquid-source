@@ -22,7 +22,7 @@ def sha(b):return hashlib.sha256(b).hexdigest()
 def build(out,text):
     folder=out/'split';folder.mkdir(parents=True,exist_ok=True)
     text=text.replace('../RE-009-node115-abci-history-split-off/',str(HERE.parent/'RE-009-node115-abci-history-split-off')+'/')
-    (folder/'split.rs').write_text(text)
+    (folder/'split.rs').write_text(text, encoding="utf-8")
     subprocess.run([*FLAGS,str(folder/'split.rs'),'--out-dir',str(folder)],check=True)
     units=list(elf.functions(folder,'_ZN'))
     selected=[u for u in units if '18L1Map$LT$K$C$V$GT$9split_off17h' in u[1]]
@@ -149,7 +149,7 @@ def bindings(t,out,unit,units):
     return rows
 
 def run(out):
-    original=(HERE/'split.rs').read_text();t=elf.Target()
+    original=(HERE/'split.rs').read_text(encoding="utf-8");t=elf.Target()
     assert sha(t.data)=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
     unit,units=build(out/'first',original);again,_=build(out/'repeat',original)
     _,sym,body,fields=unit;native=t.body(START)
@@ -180,7 +180,7 @@ def run(out):
         controls.append({'name':label,'bytes':len(changed[2]),'rejected':True})
     subprocess.run([*elf.BASE,'--test',str(HERE/'split.rs'),'-o',str(out/'cases')],check=True)
     tests=subprocess.check_output([str(out/'cases'),'--nocapture'],text=True);print(tests)
-    (out/'tests.txt').write_text(tests)
+    (out/'tests.txt').write_text(tests, encoding="utf-8")
     callers=[]
     for start in (0x5a046f0,0x5a04e40):
         for i,d in elf.operands(t.disassemble(start,t.body(start)),start,start+len(t.body(start))).values():
@@ -196,14 +196,14 @@ def run(out):
       'non_relocation_differences':dif,'relocation_qualified':False,'register_renaming_cfg_check':cfg,
       'bindings':links,'callers':callers,'controls':controls,
       'byte_mutations_rejected':len(body)-len(mask),'operand_mutations_detected':len(fields),'full_identity':False}
-    (out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     (out/'compiler.bin').write_bytes(body)
     lines=['ELF VA; complete FDE hash in comparison.json; selected original search and demotion instructions:']
     for i in t.disassemble(START,native):
         off=i.address-START
         if region(off) or off in (0x15f,0x163,0x332) or any(off<=d<off+i.size for d in dif):
             lines.append(f'{i.address:08x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}')
-    (out/'target.txt').write_text('\n'.join(line.rstrip() for line in lines)+'\n')
+    (out/'target.txt').write_text('\n'.join(line.rstrip() for line in lines)+'\n', encoding="utf-8")
     return result
 
 if __name__=='__main__':
