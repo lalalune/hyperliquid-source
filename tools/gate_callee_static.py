@@ -601,7 +601,7 @@ def analyze(data):
         addrs = sorted(rows)
         for a in calls:
             binds = _bindings(rows, a)
-            i = addrs.index(a)
+            i = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, a)
             post = [rows[x][1] for x in addrs[i + 1:i + 5]]
             flag = _flag_of(binds.get('rcx'))
             flag_counts[str(flag) if flag in (0, 1) else
