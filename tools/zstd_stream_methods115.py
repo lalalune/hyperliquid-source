@@ -1182,6 +1182,8 @@ def cases_tsv_rows():
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if tuple(argv) not in ((), ('gen-cases',)):
+        raise SystemExit('usage: zstd_stream_methods115.py [gen-cases]')
     if argv and argv[0] == "gen-cases":
         out = PACKET / "cases.tsv"
         rows = cases_tsv_rows()
