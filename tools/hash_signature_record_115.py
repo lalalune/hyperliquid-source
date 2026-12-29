@@ -729,7 +729,7 @@ def generate(out_dir):
     files["mutants.tsv"] = "\n".join(mut_lines) + "\n"
     files["locations.tsv"] = "\n".join(loc_lines) + "\n"
     files["calls.tsv"] = "\n".join(call_lines) + "\n"
-    files["summary.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
+    files["summary.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
     for name, text in files.items():
         (out_dir / name).write_text(text)
     return summary
@@ -744,7 +744,7 @@ def main(argv=None):
     except Fail as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
-    print(json.dumps({"mismatches": s["mismatches"], "twins_agree": s["twins_agree"], "mutants": s["mutants"]}))
+    print(json.dumps({"mismatches": s["mismatches"], "twins_agree": s["twins_agree"], "mutants": s["mutants"]}, allow_nan=False))
     good = s["mismatches"] == 0 and s["twins_agree"] and s["mutants"]["survived"] == 0
     return 0 if good else 2
 
