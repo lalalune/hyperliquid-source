@@ -412,7 +412,7 @@ def store_censuses(data):
 
 def insert_call_sites(data):
     """Direct relative call/jump sites to the insert body."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
     target = OWNERS['insert'][0]
