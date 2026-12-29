@@ -397,14 +397,14 @@ def analyze(data):
         'clusters': cluster_records,
         'neighbours': {
             hx(NEIGH_L): {
-                'target': hx(next(r['addend'] for r in rels
-                                  if r['offset'] == NEIGH_L)),
+                'target': hx((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r['addend'] for r in rels
+                                  if r['offset'] == NEIGH_L)), object())),
                 'verified_ref_sites': [hx(h['site'])
                                        for h in verified[
                                            'neighbour_left']]},
             hx(NEIGH_R): {
-                'target': hx(next(r['addend'] for r in rels
-                                  if r['offset'] == NEIGH_R)),
+                'target': hx((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r['addend'] for r in rels
+                                  if r['offset'] == NEIGH_R)), object())),
                 'verified_ref_sites': [hx(h['site'])
                                        for h in verified[
                                            'neighbour_right']]},
