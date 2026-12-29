@@ -216,17 +216,17 @@ def bind_getter(data, fdes, row):
     getter, fde, loads, spill, reload, lea, ctor, x, d, breg = row
     if frame(fdes, getter) != fde:
         raise ValueError(f'FDE of {getter:#x} changed')
-    sp = 'f20f110424' if spill == 0 else f'f20f114424{spill:02x}'
-    rl = 'f20f100424' if spill == 0 else f'f20f104424{spill:02x}'
+    sp = 'f20f110424' if spill == 0 else f'f20f114424{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(spill)}'
+    rl = 'f20f100424' if spill == 0 else f'f20f104424{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(spill)}'
     bload = {'r14': '4c8b7610', 'r15': '4c8b7e10'}[breg]
     bread = {'r14': 'f2410f1006', 'r15': 'f2410f1007'}[breg]
     pins = (
         (loads, '488b4e08'), (loads + 4, bload), (loads + 8, 'f20f1001'), (loads + 12, sp),  # a = *[rsi+8]; b ptr
-        (reload, rl), (lea, f'488d7c24{x:02x}'),
+        (reload, rl), (lea, f'488d7c24{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(x)}'),
         (ctor + 0x06, bread),
-        (ctor + 0x0b, f'48c74424{x:02x}01000000'),          # +0x0 = 1
-        (ctor + 0x14, f'f20f114424{x + 8:02x}'),            # +0x8 = b
-        (ctor + 0x1a, '488dbc24' + le32(d)), (ctor + 0x22, f'488d7424{x:02x}'),
+        (ctor + 0x0b, f'48c74424{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(x)}01000000'),          # +0x0 = 1
+        (ctor + 0x14, f'f20f114424{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(x + 8)}'),            # +0x8 = b
+        (ctor + 0x1a, '488dbc24' + le32(d)), (ctor + 0x22, f'488d7424{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(x)}'),
         (ctor + 0x27, 'ba38020000'),                         # memcpy 0x238 bytes
         (ctor + 0x32, '0f108424' + le32(x + 0x240)), (ctor + 0x3a, '0f108c24' + le32(x + 0x250)),
         (ctor + 0x42, '0f118424' + le32(d + 0x240)), (ctor + 0x4a, '0f118c24' + le32(d + 0x250)),
