@@ -68,8 +68,8 @@ def main():
         buf=image.blob[image.offset(a):image.offset(a)+(b-a)]
         rows=list(cs.disasm(buf,a)); assert sum(i.size for i in rows)==b-a
         raw+=''.join(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in rows)
-    (W/'observations.txt').write_text(raw)
-    if (P/'observations.txt').exists(): assert (P/'observations.txt').read_text()==raw
+    (W/'observations.txt').write_text(raw, encoding="utf-8")
+    if (P/'observations.txt').exists(): assert (P/'observations.txt').read_text(encoding="utf-8")==raw
     cc=cases(); native=[]; seen=set()
     for c in cc:
         result,visited=interpret(image,c); native.append(result); seen |= visited
@@ -97,7 +97,7 @@ def main():
         target=pathlib.Path(tempfile.mkdtemp(prefix=f'build{n}-',dir=W))
         cmd=['cargo','build','--offline','--locked','-j','2','--manifest-path',str(R/'src/node115-fees/Cargo.toml'),'--target-dir',str(target)]
         run=subprocess.run(cmd,cwd=R,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-        (W/f'build{n}.log').write_text(run.stdout); assert run.returncode==0,run.stdout[-3000:]
+        (W/f'build{n}.log').write_text(run.stdout, encoding="utf-8"); assert run.returncode==0,run.stdout[-3000:]
         probe=W/f'probe{n}'
         subprocess.run(['rustc','--edition=2024','-C','opt-level=2',str(P/'probe.rs'),'--extern',f'node115_fees={target}/debug/libnode115_fees.rlib','-L',f'dependency={target}/debug/deps','-o',str(probe)],check=True,cwd=R)
         out=subprocess.run([str(probe)],input='\n'.join(inputs)+'\n',text=True,capture_output=True,check=True).stdout
@@ -113,7 +113,7 @@ def main():
             'output_sha256':hashlib.sha256(outputs[0].encode()).hexdigest(),
             'rustc':subprocess.check_output(['rustc','--version'],text=True).strip(),
             'raw_body_identity':'not measured; Rust behavior compared with static interpretation'}
-    (W/'results.json').write_text(json.dumps(report,indent=2)+'\n')
-    if (P/'results.json').exists(): assert json.loads((P/'results.json').read_text())==report
+    (W/'results.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+    if (P/'results.json').exists(): assert json.loads((P/'results.json').read_text(encoding="utf-8"))==report
     print(json.dumps(report,indent=2))
 if __name__=='__main__': main()
