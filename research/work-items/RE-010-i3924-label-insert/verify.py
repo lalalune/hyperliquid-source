@@ -228,9 +228,9 @@ def main():
     out = json.dumps(dict(target=SHA, context=info, records=[first]), indent=2)+"\n"
     code = bytes.fromhex(first["object"])
     if sys.argv[1:] == ["--write"]:
-        (HERE/"census.json").write_text(out)
+        (HERE/"census.json").write_text(out, encoding="utf-8")
         (HERE/"bodies.bin").write_bytes(code)
-    check((HERE/"census.json").read_text() == out and (HERE/"bodies.bin").read_bytes() == code, "saved")
+    check((HERE/"census.json").read_text(encoding="utf-8") == out and (HERE/"bodies.bin").read_bytes() == code, "saved")
     print("RE-010 #3924 #115", SHA)
     print(hex(PC), "raw", first["raw"], "/ 993, 921/921 fixed, 18 RELAs, 993/993 after placement")
     print("Two builds, 993 mutations rejected each. Three-unit control", len(first["three_units"])//2)
