@@ -182,6 +182,12 @@ def extend_table(crc, data, table):
     crc = _exact_u32(crc, "crc") ^ 0xFFFFFFFF
     data = _exact_bytes(data)
     table = _exact_table(table)
+    # Shape is not identity: an all-zero (or otherwise wrong)
+    # 256-entry table folded every byte to a checksum the
+    # CRC32C polynomial never produces. The table is the one
+    # build_table generates from POLY, entry for entry.
+    if table != build_table():
+        raise ValueError("table is not the CRC32C table")
     for byte in data:
         crc = table[(crc ^ byte) & 0xFF] ^ (crc >> 8)
     return (crc ^ 0xFFFFFFFF) & 0xFFFFFFFF
