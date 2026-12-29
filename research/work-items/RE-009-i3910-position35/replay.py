@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def printed(p):
-    return json.loads(p.read_text())
+    return json.loads(p.read_text(encoding="utf-8"))
 
 
 def callers(ref):
