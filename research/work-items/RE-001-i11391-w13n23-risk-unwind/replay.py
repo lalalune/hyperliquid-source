@@ -85,9 +85,9 @@ def measure():
    assert b!=target
   subprocess.run(['rustc','+1.95.0','--edition=2021','--test','-Copt-level=3','-Coverflow-checks=yes',str(P/'tests.rs'),'-o',str(t/'tests')],check=True)
   subprocess.run([str(t/'tests'),'--test-threads=1'],check=True)
-  bad=(P/'probe.rs').read_text().replace('Stored {name:input.name,map,metadata:input.metadata}','std::mem::forget(input.tiers); Stored {name:input.name,map,metadata:input.metadata}')
-  assert bad!=(P/'probe.rs').read_text()
-  (t/'probe.rs').write_text(bad);(t/'tests.rs').write_text((P/'tests.rs').read_text())
+  bad=(P/'probe.rs').read_text(encoding="utf-8").replace('Stored {name:input.name,map,metadata:input.metadata}','std::mem::forget(input.tiers); Stored {name:input.name,map,metadata:input.metadata}')
+  assert bad!=(P/'probe.rs').read_text(encoding="utf-8")
+  (t/'probe.rs').write_text(bad, encoding="utf-8");(t/'tests.rs').write_text((P/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
   subprocess.run(['rustc','+1.95.0','--edition=2021','--test','-Copt-level=3',str(t/'tests.rs'),'-o',str(t/'bad')],check=True)
   neg=subprocess.run([str(t/'bad'),'--test-threads=1'],capture_output=True,text=True)
   assert neg.returncode!=0 and 'FAILED' in neg.stdout
@@ -111,7 +111,7 @@ def measure():
  return result
 
 if __name__=='__main__':
- actual=measure();expected=json.loads((P/'observations.json').read_text());assert actual==expected,'recorded observation drift'
+ actual=measure();expected=json.loads((P/'observations.json').read_text(encoding="utf-8"));assert actual==expected,'recorded observation drift'
  for mode,b in actual['builds'].items():print(mode,'convert length',b['sections']['.text.convert']['length'],'raw equal',b['raw_equal'],'extent equal',b['extent_equal'])
  print(json.dumps(actual['controls'],sort_keys=True))
  print('PASS: paired build, LSDA/PLT/ownership edges, boundary cleanup tests and corruption controls; no complete function match')
