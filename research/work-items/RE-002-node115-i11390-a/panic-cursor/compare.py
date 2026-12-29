@@ -11,7 +11,7 @@ with redirect_stdout(StringIO()) as log:
     old = run_path(str(prior/'compare.py'))
 require, digest, compare, body, sections, rel, ctx, node, linked, indirect, delta, closure = (
     old[k] for k in 'require digest compare body sections rel ctx node linked indirect delta closure'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 #115',digest(node),'writers',digest(log.getvalue().encode()))
 bindings = old['bindings'].copy()
 census = root.parent/'RE-002-node115-rust-tls-runtime-census'
