@@ -233,8 +233,8 @@ def validate(report, bodies, target, relative):
 
 
 def retained():
-    report = json.loads((HERE / "records.json").read_text())
-    bodies = {label: (HERE / "bodies" / f"{label}.hex").read_text() for label in VARIANTS}
+    report = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    bodies = {label: (HERE / "bodies" / f"{label}.hex").read_text(encoding="utf-8") for label in VARIANTS}
     return report, bodies
 
 
@@ -247,9 +247,9 @@ def main():
         report, bodies, target, relative = extract(args.build_root)
         if args.write:
             (HERE / "bodies").mkdir(exist_ok=True)
-            (HERE / "records.json").write_text(json.dumps(report, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             for label, data in bodies.items():
-                (HERE / "bodies" / f"{label}.hex").write_text(data)
+                (HERE / "bodies" / f"{label}.hex").write_text(data, encoding="utf-8")
         else:
             expected_report, expected_bodies = retained()
             require(
