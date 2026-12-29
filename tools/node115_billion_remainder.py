@@ -209,7 +209,7 @@ def generate(binary, out):
         record = checked_records(data)
     # Authenticate before creating output. Static packet companions are copied verbatim.
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record, indent=2, sort_keys=True)+'\n', encoding='utf-8')
+    (out/'records.json').write_text(json.dumps(record, indent=2, sort_keys=True, allow_nan=False)+'\n', encoding='utf-8')
     for name in ('README.md', 'verify.py'):
         content = (PACKET/name).read_bytes()
         (out/name).write_bytes(content)
