@@ -240,7 +240,7 @@ def main():
     result = measure(image)
     evidence = static_evidence(image)
     ep = HERE / 'static-evidence.json'
-    sequence = json.loads((HERE / 'sequence.json').read_text())
+    sequence = json.loads((HERE / 'sequence.json').read_text(encoding="utf-8"))
     require(sequence['target_sha256'] == X.SHA256, 'sequence target')
     observed_frames = {row['frame'] for row in result['frame_rows']}
     for step in sequence['steps']:
@@ -250,11 +250,11 @@ def main():
         require(sequence['successful_live_prefix_control'][key] in observed_frames, 'live prefix frame')
     dest = HERE / 'measurements.json'
     if '--record' in sys.argv:
-        dest.write_text(json.dumps(result, indent=2) + '\n')
-        ep.write_text(json.dumps(evidence, indent=2) + '\n')
+        dest.write_text(json.dumps(result, indent=2) + '\n', encoding="utf-8")
+        ep.write_text(json.dumps(evidence, indent=2) + '\n', encoding="utf-8")
     else:
-        require(result == json.loads(dest.read_text()), 'measurement drift')
-        require(evidence == json.loads(ep.read_text()), 'static evidence drift')
+        require(result == json.loads(dest.read_text(encoding="utf-8")), 'measurement drift')
+        require(evidence == json.loads(ep.read_text(encoding="utf-8")), 'static evidence drift')
     print(json.dumps(result['totals'], sort_keys=True))
 
 if __name__ == '__main__':
