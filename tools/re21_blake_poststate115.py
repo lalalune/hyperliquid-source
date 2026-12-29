@@ -14,6 +14,25 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -354,10 +373,7 @@ def collect_source_locations(data, sec):
             raise ValueError('source path length outside selected bound')
         source, source_off, source_section = read_va(data, sec, source_va, length)
         item = decode_source_location(raw, source, suffix)
-        rows.append({'label': label, 'descriptor_va': hex(descriptor_va),
-                     'descriptor_file_offset': hex(off), 'descriptor_section': section,
-                     'descriptor_hex': raw.hex(), 'path_va': hex(source_va),
-                     'path_file_offset': hex(source_off), 'path_section': source_section, **item})
+        rows.append(_strict_merge_pinned({'label': label, 'descriptor_va': hex(descriptor_va), 'descriptor_file_offset': hex(off), 'descriptor_section': section, 'descriptor_hex': raw.hex(), 'path_va': hex(source_va), 'path_file_offset': hex(source_off), 'path_section': source_section}, item))
     return rows
 
 
@@ -465,12 +481,10 @@ def collect_lsda(data, sec, selected):
             raise ValueError('LSDA outside exception section')
         blob = data[off:section['offset'] + section['size']]
         hdr, rows = parse_lsda(blob, fde['start'], fde['end'])
-        headers.append({'role_inferred': role, 'function_va': hex(start), 'lsda_va': hex(va),
-                        'file_offset': hex(off), **hdr, 'callsite_count': len(rows)})
+        headers.append(_strict_merge_pinned({'role_inferred': role, 'function_va': hex(start), 'lsda_va': hex(va), 'file_offset': hex(off)}, hdr, {'callsite_count': len(rows)}))
         for row in rows:
             entry = row.pop('offset')
-            records.append({'function_va': hex(start), 'lsda_va': hex(va),
-                            'entry_file_offset': hex(off + entry), **row})
+            records.append(_strict_merge_pinned({'function_va': hex(start), 'lsda_va': hex(va), 'entry_file_offset': hex(off + entry)}, row))
     return headers, records
 
 
@@ -525,9 +539,7 @@ def status_table(data, sec):
             raise ValueError('status table target outside selected FDE')
         arm, _, _ = read_va(data, sec, target, min(32, function_end - target))
         parsed = decode_status_arm(arm)
-        rows.append({'status': hex(status), 'cell_va': hex(cell),
-                     'cell_file_offset': hex(off), 'cell_hex': raw.hex(),
-                     'target_va': hex(target), **parsed})
+        rows.append(_strict_merge_pinned({'status': hex(status), 'cell_va': hex(cell), 'cell_file_offset': hex(off), 'cell_hex': raw.hex(), 'target_va': hex(target)}, parsed))
     return rows
 
 
@@ -642,7 +654,7 @@ def synthetic_cases(constants):
             'batch_gate_cases': [{'revision': r, 'first_flag': a, 'second_flag': b,
                                   'proceeds': batch_gate(r, a, b)}
                                  for r, a, b in [(13, 0, 0), (14, 0, 0), (14, 1, 0), (14, 0, 1)]],
-            'large_sort_scratch_cases': [{'rows': n, **row_sort_scratch(n)} for n in [21, 64, 65, 73, 74]],
+            'large_sort_scratch_cases': [_strict_merge_pinned({'rows': n}, row_sort_scratch(n)) for n in [21, 64, 65, 73, 74]],
             'reset_field_cases': [{'input': n, 'route': reset_guard(n)[0], 'stored': reset_guard(n)[1]}
                                   for n in [0, 1, 2, (1 << 32) - 1]],
             'small_batch_input_keys': [x.hex() for x in keys],
