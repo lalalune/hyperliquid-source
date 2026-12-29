@@ -225,6 +225,24 @@ def append_index(head, length, capacity):
     """The pinned slot rule: (head + length) reduced by one conditional
     subtraction of capacity.  Valid because the grow step guarantees
     length < capacity and head < capacity at the store."""
+    # The guarantee is the geometry: one conditional subtraction only
+    # lands inside the ring when head and length are each below a
+    # nonzero capacity.  Unchecked, capacity 0 returned head+length
+    # as a slot in an empty ring, length == capacity returned head
+    # (overwriting the oldest element of a full ring), a negative
+    # length returned a negative slot, and bool/float spellings
+    # aliased real indices.  All three are size_t qwords.
+    for name, value in (('head', head), ('length', length),
+                        ('capacity', capacity)):
+        if type(value) is not int or not 0 <= value < 1 << 64:
+            raise ValueError(
+                'append_index %s must be exact int in qword range'
+                % name)
+    if capacity == 0 or head >= capacity or length >= capacity:
+        raise ValueError(
+            'append_index geometry head=%d length=%d capacity=%d '
+            'is outside the ring the one-subtraction rule spells'
+            % (head, length, capacity))
     total = head + length
     return total - capacity if total >= capacity else total
 
