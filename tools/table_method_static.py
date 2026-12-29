@@ -79,7 +79,7 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=(lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name']=='.rela.dyn'])
     by_offset={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         by_offset.setdefault(a,[]).append((i&0xffffffff,i>>32,v))
@@ -88,7 +88,7 @@ def relocations(data):
 
 def dynsym_name(data, index):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     ds = secs[ds_idx]
@@ -161,7 +161,7 @@ def memcpy_binding(data):
 
 
 def address_as_data_count(data,va):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=(lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name']=='.rela.dyn'])
     needle=struct.pack('<Q',va);count=0;index=data.find(needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
@@ -171,7 +171,7 @@ def address_as_data_count(data,va):
 
 
 def rip_refs(data,target):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=(lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name']=='.text'])
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     refs=[]
     pats=[]
@@ -194,7 +194,7 @@ def rip_refs(data,target):
 
 
 def reference_census(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=(lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name']=='.text'])
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     direct=[]
     for op in (b'\xe8',b'\xe9'):
