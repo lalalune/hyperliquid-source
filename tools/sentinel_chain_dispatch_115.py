@@ -83,6 +83,7 @@ def run_sentinel(receiver, slot_offset):
     if type(receiver) is not dict:
         raise ValueError("receiver must be an exact node dict")
     node = receiver
+    seen = {id(receiver)}
     prev = sentinel
     for i in range(1, MAX_NODES + 1):
         node = _field(node, "next")
@@ -90,6 +91,14 @@ def run_sentinel(receiver, slot_offset):
             raise ValueError("chain node must be an exact node dict")
         if node is None:
             raise ValueError("chain exhausted before the dispatch resolved")
+        # The walk follows +0x38 links through distinct nodes:
+        # a cycle back to an already-touched node (or the
+        # receiver) was walked round until the ninth-touch arm
+        # dispatched that same node as if it were the ninth.
+        # Refuse a revisited node.
+        if id(node) in seen:
+            raise ValueError("chain revisits a node")
+        seen.add(id(node))
         slot_id = _qword("slot_id", _field(node, "slot_id"))
         if i == MAX_NODES or slot_id != prev:
             handler = _field(node, "handler")
