@@ -125,7 +125,7 @@ def main():
     (outdir / "bodies.bin").write_bytes(archive)
     doc = dict(target_sha256=sha(image), source_commit=DONOR, registry_baseline=BASE,
                candidate_templates=len(templates), call_targets=rows, new_windows=new)
-    (outdir / "comparisons.json").write_text(json.dumps(doc, indent=2) + "\n")
+    (outdir / "comparisons.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     print(f"{len(direct)} helper entries, {sum('previous_window' in r for r in rows)} prior windows, "
           f"{len(new)} additional complete compiled bodies, {sum(x['end']-x['start'] for x in new)} bytes")
 
