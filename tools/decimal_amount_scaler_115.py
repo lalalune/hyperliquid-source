@@ -609,7 +609,9 @@ def check_args(flags, hi, lo, mid, mode, digits):
 
 
 def write_evidence(out, image, data):
-    if type(out) is not Path or not str(out) or type(data) is not bytes or type(getattr(image, "data", None)) not in (bytes, bytearray) or type(getattr(image, "slots", None)) is not dict:
+    # Path(...) is always a PosixPath/WindowsPath subclass instance, so
+    # an exact-type check rejects every legitimate output path.
+    if not isinstance(out, Path) or not str(out) or type(data) is not bytes or type(getattr(image, "data", None)) not in (bytes, bytearray) or type(getattr(image, "slots", None)) is not dict:
         raise cpu.ToolError("write_evidence requires an exact out path, image and bytes data")
     try:
         str(out).encode("utf-8")
