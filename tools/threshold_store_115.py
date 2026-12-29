@@ -157,6 +157,12 @@ def collection(obj):
     """
     _exact_obj(obj)
     size = _u64(obj["coll_size"])
+    # coll_size is the inline stack count and stays at 8 once
+    # records spill to the heap vector (see _append_record):
+    # a size of 9 claimed nine counted records while only the
+    # eight inline slots were returned. Refuse it.
+    if size > 8:
+        raise ThresholdStoreError("coll_size past the inline slots")
     head = _exact_array(obj["coll_inline"], "coll_inline")[:min(size, 8)]
     tail = (_exact_array(obj["coll_heap"], "coll_heap")
             if size >= 8 else [])
