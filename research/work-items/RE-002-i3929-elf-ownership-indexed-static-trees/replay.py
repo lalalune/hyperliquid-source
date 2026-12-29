@@ -27,7 +27,7 @@ def rrecord(a):
     v,o=rel[a];return dict(slot=hex(a),target=hex(v),file_offset=hex(o),bytes=raw[o:o+24].hex())
 def cstring(a):return read(a,256).split(b'\0')[0].decode('ascii')
 md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);md.detail=True
-layout=json.loads((HERE/'layout.json').read_text())
+layout=json.loads((HERE/'layout.json').read_text(encoding="utf-8"))
 objects={}; strings={}; externs={}; nodes={}
 for g in layout['arrays']:
     a=g['va'];objects[f'n_{a:x}']=(a,40*len(g['rows']))
@@ -164,9 +164,9 @@ bad=bytearray(source_records[si][2]);bad[0]^=1;reject('name content',si,bytes(ba
 di=next(i for i,x in enumerate(source_records) if x[0].startswith('d_'))
 rs=list(source_records[di][3]);o,v,s,ad=rs[0];rs[0]=(o,v+1,s,ad+1);reject('callback FDE plus one',di,rs=rs)
 # Real independent recompilation control, preserving the actual relocation table.
-mut=(HERE/'trees.rs').read_text().replace('count: children.len(),','count: children.len() + 1,')
-assert mut!=(HERE/'trees.rs').read_text()
-(work/'bad.rs').write_text(mut)
+mut=(HERE/'trees.rs').read_text(encoding="utf-8").replace('count: children.len(),','count: children.len() + 1,')
+assert mut!=(HERE/'trees.rs').read_text(encoding="utf-8")
+(work/'bad.rs').write_text(mut, encoding="utf-8")
 subprocess.run(['rustc',*flags,str(work/'bad.rs'),'-o',str(work/'bad.o')],check=True,cwd=ROOT)
 badelf=ELFFile(io.BytesIO((work/'bad.o').read_bytes()));badsyms=badelf.get_section_by_name('.symtab')
 bs=next(s for s in badsyms.iter_symbols() if s.name==source_records[ni][0]);bd=badelf.get_section(bs['st_shndx']).data()[bs['st_value']:bs['st_value']+bs['st_size']]
@@ -176,7 +176,7 @@ for name,a,data,rs in source_records:
     original.append(dict(symbol=name,va=hex(a),file_offset=hex(offset(a)),size=len(data),target_bytes=read(a,len(data)).hex(),source_sha256=hashlib.sha256(data).hexdigest(),source_relocations=[dict(offset=o,symbol=s,addend=ad,target=hex(v)) for o,v,s,ad in rs],target_relocations=[rrecord(a+o) for o,_,_,_ in rs]))
 result=dict(target_sha256=SHA,compiler=version,flags=flags,object_sha256=hashlib.sha256(obj).hexdigest(),data_bytes=sum(n for _,n in objects.values()),string_bytes=sum(n for _,n in strings.values()),relocations=relcount,relocation_kinds=kinds,unique_target_bytes=bytecount,nodes=len(nodes),descriptors=len(layout['families']),arrays=len(layout['arrays']),external_functions=len(externs),controls=controls,paths=paths,code=code,externals=external_records,objects=original)
 # Compiler object container metadata is recorded but not part of target identity.
-if '--record' in sys.argv:(HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-else:assert result==json.loads((HERE/'observations.json').read_text()),'frozen observations differ'
+if '--record' in sys.argv:(HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+else:assert result==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'frozen observations differ'
 print(json.dumps({k:result[k] for k in ('target_sha256','compiler','object_sha256','data_bytes','string_bytes','relocations','relocation_kinds','unique_target_bytes','nodes','descriptors','arrays','external_functions','controls')},indent=2))
 print('PASS: two fresh Rust object builds identical; complete selected data and symbolic relocation comparison; captured target never executed')
