@@ -141,6 +141,27 @@ class HardlinkedOutputTests(unittest.TestCase):
             self.assertEqual(binary.read_bytes(), data)
             self.assertEqual(tsv.read_bytes(), b'placeholder')
 
+    def test_dangling_symlink_outputs_refused(self):
+        # out.tsv -> out.json while out.json does not exist yet: stat()
+        # follows the link to nothing, so the inode guard cannot see
+        # the alias, and the summary write overwrote the TSV payload
+        # through the link. The reverse link aliases the same way.
+        data = build([(0x400100, 0x401010)])
+        for link, target in (('out.tsv', 'out.json'), ('out.json', 'out.tsv')):
+            with tempfile.TemporaryDirectory() as tmp:
+                binary = Path(tmp) / 'bin'
+                binary.write_bytes(data)
+                try:
+                    os.symlink(target, Path(tmp) / link)
+                except OSError:
+                    self.skipTest('symlinks unavailable')
+                with self.subTest(link=link):
+                    with self.assertRaisesRegex(
+                            ValueError, 'alias each other'):
+                        generate(binary, Path(tmp) / 'out')
+                    self.assertEqual(binary.read_bytes(), data)
+                    self.assertFalse((Path(tmp) / target).exists())
+
     def test_plain_outputs_still_written(self):
         data = build([(0x400100, 0x401010)])
         with tempfile.TemporaryDirectory() as tmp:
