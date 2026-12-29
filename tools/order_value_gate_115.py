@@ -20,6 +20,19 @@ import struct
 import sys
 import types
 
+
+def _lazy_setdefault(mapping, key, factory):
+    """Return mapping[key], building and storing the default only when absent.
+
+    dict.setdefault(key, default) evaluates default eagerly, so an expensive
+    or side-effecting default is built on every call even when key is
+    already present, defeating the cache the setdefault was meant to keep.
+    Passing a factory builds it only on the first, absent-key call.
+    """
+    if key not in mapping:
+        mapping[key] = factory()
+    return mapping[key]
+
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -1732,7 +1745,7 @@ def caller_rows(image):
         if gate is None:
             continue
         extent = image.fde_of(va)
-        starts = swept.setdefault(extent, {insn.va for insn in sweep(image, *extent)})
+        starts = _lazy_setdefault(swept, extent, lambda: {insn.va for insn in sweep(image, *extent)})
         if va in starts:
             rows.append([hex(gate), kind, hex(va), hex(extent[0])])
     return rows, {hex(slot): hex(gate) for slot, gate in sorted(slots.items())}
