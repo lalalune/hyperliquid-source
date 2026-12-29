@@ -67,7 +67,7 @@ for branch, opcode in [(0x3bebbf5, 0x70), (0x447211c, 0x80)]:
     assert mutant.observe(pairs[0]) != expected[0]
     print("detected inverted overflow branch", hex(branch))
 
-src = (here.parent/"compare.rs").read_text()
+src = (here.parent/"compare.rs").read_text(encoding="utf-8")
 for old, new in [
     ("let [key,side", "let [post_maker,post_taker,key,side"),
     ("[i128;33]", "[i128;35]"),
@@ -78,7 +78,7 @@ for old, new in [
         println!("{} {}", row.join(" "), reports.join(","));''')]:
     assert src.count(old) == 1
     src = src.replace(old, new)
-(out/"fold.rs").write_text(src)
+(out/"fold.rs").write_text(src, encoding="utf-8")
 lib = out/"build/debug"
 subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--extern",
                 f"exchange={lib}/libexchange.rlib", "-L", f"dependency={lib}/deps",
