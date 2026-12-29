@@ -167,10 +167,10 @@ with tempfile.TemporaryDirectory() as directory:
     for name,path,begin in [
         ("marker","src/node115-db/vendor/rmp-0.8.14/src/marker.rs","#[repr(u8)]"),
         ("err","src/node-runtime/vendor/rmp-serde-1.3.0/src/decode.rs","pub enum Error {")]:
-        src = (root/path).read_text()
+        src = (root/path).read_text(encoding="utf-8")
         part = src[src.index(begin):].split("\n}",1)[0]+"\n}\n"
         print(path,hashlib.sha256(part.encode()).hexdigest())
-        (tmp/name).write_text(part)
+        (tmp/name).write_text(part, encoding="utf-8")
     print("BASELINE")
     old = compile_case(tmp,True)
     assert compare("EVM vs focus", old,vault) == (False,False)
