@@ -1282,7 +1282,7 @@ def provenance(ins):
             return []
         last = body[-1]
         mn, ops = ins[last]
-        li = leaders.index(start)
+        li = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(leaders, start)
         nxt = leaders[li + 1] if li + 1 < len(leaders) else None
         if mn == "jmp":
             return [branch_target(ops)]
