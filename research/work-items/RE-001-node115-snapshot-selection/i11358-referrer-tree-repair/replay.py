@@ -10,7 +10,7 @@ here = Path(__file__).resolve().parent
 drain = here.parent/'i11358-referrer-tree-drain'
 with redirect_stdout(StringIO()) as log:
     d = run_path(str(drain/'replay.py'))
-    assert log.getvalue() == (drain/'trace.txt').read_text()
+    assert log.getvalue() == (drain/'trace.txt').read_text(encoding="utf-8")
 print('drain trace verified',d['total'])
 g = run_path(str(here.parent/'i11358-referrer-tree-growth/replay.py'))
 BASE = g['BASE']
