@@ -411,8 +411,8 @@ def main():
         lines.append(f"{kind:22} {name:24} rows {rows} (zip {n}){' BTreeMap' if tree else ''}"
                      f"{' large-sort' if large else ''}{' recorder' if recorded else ''}; reply {status} {body}")
         tsv.append(f"{kind}\t{name}\t{coins}\t{status}\t{body}")
-    (HERE / "vectors.tsv").write_text("\n".join(tsv) + "\n")
-    (HERE / "inputs.tsv").write_text(inputs_tsv())
+    (HERE / "vectors.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8")
+    (HERE / "inputs.tsv").write_text(inputs_tsv(), encoding="utf-8")
     lines.append("# mutation controls")
     for label, patches in CONTROLS:
         try:
