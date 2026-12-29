@@ -1473,7 +1473,7 @@ def generate(binary, output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / "node115.elf"
         snapshot.write_bytes(data)
-        native = subprocess.check_output(["readelf", "-wf", str(snapshot)], text=True)
+        native = subprocess.check_output(["readelf", "-wf", str(snapshot)], text=True, stdin=subprocess.DEVNULL)
         for role, (a, b, _) in OWNERS.items():
             rows = [l for l in native.splitlines() if f"pc={a:016x}..{b:016x}" in l]
             if len(rows) != 1:
@@ -1483,7 +1483,7 @@ def generate(binary, output):
             ["objdump", "-d", "-M", "intel", "--insn-width=16",
              f"--start-address={HELPER[0]:#x}",
              f"--stop-address={HELPER[1]:#x}",
-             str(snapshot)], text=True)
+             str(snapshot)], text=True, stdin=subprocess.DEVNULL)
         ins_bytes = decode_export(asm, HELPER[0], HELPER[1],
                                   read(data, HELPER[0], HELPER[1] - HELPER[0])[1])
         required = {va for va, _, _ in PINS}
