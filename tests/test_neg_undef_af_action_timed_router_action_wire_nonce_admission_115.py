@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""NEG undefined AF in action-timed-router / action-wire-nonce-admission (#115).
+"""NEG defined AF in action-timed-router / action-wire-nonce-admission (#115).
 
 NEG occurs in the pinned bodies of both tools
 (action_timed_router_115 RECORD_FN 0x5c84210: 48 f7 da neg rdx at
 0x5c84253; action_wire_nonce_admission_115 TABLE_DROP 0x3ddd030:
 48 f7 da neg rdx at 0x3ddd067). NEG defines CF, OF, SF, ZF and PF;
-AF is undefined (Intel SDM). Both interpreters routed NEG through
-add_sub, which never set AF at all (AF was not even initialised), so
-AF silently kept whatever a previous handler left -- or raised
-AttributeError -- instead of being poisoned as undefined.
+AF is defined as the borrow out of bit 3 for 0 - operand
+(set unless the operand low nibble is zero). Both interpreters
+routed NEG through add_sub, which never set AF at all (AF was not
+even initialised), so AF silently kept a stale value -- or raised
+AttributeError -- instead of the defined borrow.
 """
 import sys
 import unittest
@@ -31,7 +32,7 @@ def run_neg(mod, value):
 
 
 class NegUndefAf(unittest.TestCase):
-    def test_defined_flags_and_af_poisoned_both(self):
+    def test_defined_flags_and_af_both(self):
         for mod in MODULES:
             m = run_neg(mod, 0x10)
             self.assertEqual(m.regs[RDX], (1 << 64) - 0x10, mod.__name__)
@@ -40,15 +41,21 @@ class NegUndefAf(unittest.TestCase):
             self.assertTrue(m.sf, mod.__name__)
             self.assertFalse(m.zf, mod.__name__)
             self.assertTrue(m.pf, mod.__name__)  # low byte 0xF0: even parity
-            self.assertIsNone(m.af, mod.__name__)
+            self.assertIs(m.af, False, mod.__name__)
             m = run_neg(mod, 0)
             self.assertEqual(m.regs[RDX], 0, mod.__name__)
             self.assertFalse(m.cf, mod.__name__)
             self.assertTrue(m.zf, mod.__name__)
-            self.assertIsNone(m.af, mod.__name__)
+            self.assertIs(m.af, False, mod.__name__)
             m = run_neg(mod, 1 << 63)
             self.assertTrue(m.of, mod.__name__)
-            self.assertIsNone(m.af, mod.__name__)
+            self.assertIs(m.af, False, mod.__name__)
+
+    def test_neg_low_nibble_borrows_af_both(self):
+        for mod in MODULES:
+            self.assertIs(run_neg(mod, 0x01).af, True, mod.__name__)
+            self.assertIs(run_neg(mod, 0x1F).af, True, mod.__name__)
+            self.assertIs(run_neg(mod, 0x10).af, False, mod.__name__)
 
     def test_af_initialised_both(self):
         for mod in MODULES:

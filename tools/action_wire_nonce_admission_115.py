@@ -1093,9 +1093,9 @@ class Machine:
             self.cf = carry
             self.put(row.a, width, value)
         elif op == "neg":
+            # NEG is 0 - operand: add_sub defines AF as the borrow
+            # out of bit 3 (set unless the low nibble is zero).
             value = self.add_sub(0, self.get(row.a, width), 0, width, True)
-            # NEG defines CF/OF/SF/ZF/PF; AF is undefined (Intel SDM).
-            self.af = None
             self.put(row.a, width, value)
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
