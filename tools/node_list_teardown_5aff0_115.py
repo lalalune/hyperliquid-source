@@ -50,6 +50,13 @@ def destroy(holder, events=None):
     count = holder["count"]
     if type(count) is not int:
         raise ValueError("count is not a qword")
+    # MASK64 is the native qword width: a rebound or deleted
+    # module constant is not that width -- MASK64=0 masked the
+    # slot count to 0 so the buffer span collapsed, and a
+    # deleted constant crashed raw.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown mask constant is not the qword mask")
     count &= MASK64
     begin = holder["begin"]
     if begin is not None and type(begin) is not int:
@@ -74,6 +81,13 @@ def destroy(holder, events=None):
         # terminates, freeing nodes nobody modelled. Refuse the
         # alias before the first event lands.
         raise ValueError("events must not alias the node list")
+    if holder["nodes"]:
+        # NODE_SIZE is the sized-delete size the binary passes:
+        # rebound, the model freed a size no node has; deleted,
+        # it crashed raw. Checked only on the arm that frees.
+        if type(globals().get("NODE_SIZE")) is not int or \
+                globals().get("NODE_SIZE") != 0x10:
+            raise ValueError("node size constant is not 0x10")
     for _node in holder["nodes"]:
         events.append(("free", NODE_SIZE))
     events.append(("zero", span))
