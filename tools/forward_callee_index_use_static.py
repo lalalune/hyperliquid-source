@@ -466,7 +466,7 @@ def analyze(data, binary=TARGET):
             'An owner, caller or downstream body holds a relocation slot')
     require(not addend_refs,
             'An owner, caller or downstream body is reached through a relocation')
-    text = next(section for section in section_list if section['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([section for section in section_list if section['name'] == '.text'])
     text_body = data[text['offset']:text['offset'] + text['size']]
 
     def census(opcode):
