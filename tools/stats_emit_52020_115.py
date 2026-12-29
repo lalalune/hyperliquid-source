@@ -157,6 +157,14 @@ def stats_emit(obj, produce, emit, events):
     # non-exact spelling and mask a wide one before emit, the
     # same read _delete_size applies at disposal.
     temp_pointer = _pointer(temp.pointer, "temp pointer")
+    # Inline form is exactly pointer == the +0x10 slot address:
+    # a temp marked inline carrying a heap pointer was deleted
+    # after emit anyway, and one marked heap carrying the slot
+    # address leaked its free. Refuse the inconsistent temp
+    # before emit reads its pointer.
+    if type(temp.inline) is not bool or \
+            (temp_pointer == temp.slot_address) != temp.inline:
+        raise ValueError("temp inline flag disagrees with its pointer")
     events.append("produce called (vtable slot 0xe8)")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
