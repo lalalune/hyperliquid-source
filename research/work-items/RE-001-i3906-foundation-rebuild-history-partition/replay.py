@@ -25,9 +25,9 @@ def compile_probe(source,out):
     assert len(found)==2
     return sorted(found)
 def main():
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         h,n=line.split('  ',1);assert sha((P/n).read_bytes())==h,n
-    focused=json.loads((P/'focused-inputs.json').read_text());assert focused['target_sha256']==SHA
+    focused=json.loads((P/'focused-inputs.json').read_text(encoding="utf-8"));assert focused['target_sha256']==SHA
     raw=Path('artifacts/node/115/hl-node').read_bytes();assert sha(raw)==SHA
     elf=ELFFile(io.BytesIO(raw))
     def read(a,n):
@@ -85,7 +85,7 @@ def main():
             for i in range(len(body)):
                 bad=bytearray(body);bad[i]^=1;assert bytes(bad) not in first
             assert body[:-1] not in first and body+b'\0' not in first
-        source=(P/'probe.rs').read_text()
+        source=(P/'probe.rs').read_text(encoding="utf-8")
         exe=tmp/'boundary-tests'
         testflags=['rustc','+1.95.0','--edition=2024','--test','-Copt-level=3','-Coverflow-checks=yes']
         subprocess.run([*testflags,str(P/'probe.rs'),'-o',str(exe)],check=True,capture_output=True)
@@ -94,13 +94,13 @@ def main():
         negatives=[]
         for name,replacement in [('strict','row.key<*key'),('signed','(row.key as i64)<=(*key as i64)')]:
             mutant=tmp/(name+'.rs');assert source.count('row.key<=*key')==2
-            mutant.write_text(source.replace('row.key<=*key',replacement))
+            mutant.write_text(source.replace('row.key<=*key',replacement), encoding="utf-8")
             bodies=compile_probe(mutant,tmp/name);assert not any(b in targets for b in bodies)
             badexe=tmp/(name+'-tests');subprocess.run([*testflags,str(mutant),'-o',str(badexe)],check=True,capture_output=True)
             bad=subprocess.run([str(badexe),'--nocapture'],capture_output=True,text=True)
             assert bad.returncode!=0 and 'assertion' in bad.stdout+bad.stderr
             negatives.append(dict(mutation=name,body_sha256=[sha(b) for b in bodies],test_exit=bad.returncode))
     result=dict(target_sha256=SHA,rows=rows,compiler_sha256=[sha(b) for b in first],raw_equal_bytes=468,denominator_bytes=468,relocations=[],masks=[],boundary_queries=count,byte_corruption_controls=468,extent_controls=4,negative_compilations=negatives)
-    assert result==json.loads((P/'observations.json').read_text())
+    assert result==json.loads((P/'observations.json').read_text(encoding="utf-8"))
     print(json.dumps(result,indent=2))
 if __name__=='__main__':main()
