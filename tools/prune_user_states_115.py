@@ -395,6 +395,19 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        vex_pp = window[pos] & 3
+        vex_op = window[pos + 1]
+        if not vex_l and vex_op == 0xC2:
+            rex = 4 if not window[pos] & 0x80 else 0
+            pos += 2
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0: "vcmpps", 1: "vcmppd",
+                    2: "vcmpss", 3: "vcmpsd"}[vex_pp]
+            return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1217,6 +1230,35 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vcmpps", "vcmppd", "vcmpss", "vcmpsd"):
+            double = op in ("vcmppd", "vcmpsd")
+            size = 8 if double else 4
+            scalar = op in ("vcmpss", "vcmpsd")
+            pred = row.target & 31
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            result = left if scalar else 0
+            for lane in range(1 if scalar else 16 // size):
+                a_raw = (left >> (8 * size * lane)) & MASK[size]
+                b_raw = (right >> (8 * size * lane)) & MASK[size]
+                if double:
+                    a = struct.unpack("<d", struct.pack("<Q", a_raw))[0]
+                    b = struct.unpack("<d", struct.pack("<Q", b_raw))[0]
+                else:
+                    a = struct.unpack("<f", struct.pack("<I", a_raw))[0]
+                    b = struct.unpack("<f", struct.pack("<I", b_raw))[0]
+                unord = math.isnan(a) or math.isnan(b)
+                table = [a == b, a < b, a <= b, unord,
+                         a != b, not a < b, not a <= b, not unord,
+                         a == b or unord, not a >= b, not a > b, False,
+                         a != b and not unord, a >= b, a > b, True]
+                hit = table[pred & 15] and not (unord and pred < 8
+                                                and pred in (0, 1, 2))
+                if unord and pred in (4, 5, 6):
+                    hit = True
+                bits = MASK[size] if hit else 0
+                result = (result & ~(MASK[size] << (8 * size * lane))
+                          | bits << (8 * size * lane))
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
