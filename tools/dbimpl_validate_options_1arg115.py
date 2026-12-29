@@ -878,20 +878,20 @@ def _engine_calls(data, secs):
     legs = []
     dis = _disasm(data, secs, START, END)
     legs.append(("status ctor 0x61cf670 x2",
-                 dis.count("call   61cf670") == 2,
-                 dis.count("call   61cf670")))
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "call   61cf670") == 2,
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "call   61cf670")))
     legs.append(("__stack_chk_fail x1",
-                 dis.count("<__stack_chk_fail@plt>") == 1,
-                 dis.count("<__stack_chk_fail@plt>")))
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "<__stack_chk_fail@plt>") == 1,
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "<__stack_chk_fail@plt>")))
     legs.append(("operator delete[] x0 in this FDE",
-                 dis.count("<_ZdaPv@plt>") == 0,
-                 dis.count("<_ZdaPv@plt>")))
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "<_ZdaPv@plt>") == 0,
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "<_ZdaPv@plt>")))
     legs.append(("exactly one endbr64 (no landing-pad stub)",
-                 dis.count("endbr64") == 1, dis.count("endbr64")))
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "endbr64") == 1, (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "endbr64")))
     legs.append(("canary stored once + checked once",
-                 dis.count("%fs:0x28") == 2, dis.count("%fs:0x28")))
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "%fs:0x28") == 2, (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "%fs:0x28")))
     legs.append(("msg2 lea 0x4376fd x9 (one per error block)",
-                 dis.count("# 4376fd") == 9, dis.count("# 4376fd")))
+                 (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "# 4376fd") == 9, (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "# 4376fd")))
     return legs
 
 
@@ -909,7 +909,7 @@ def _field_cmps(data, secs):
         ("allow_mmap_writes cmpb +0x129",
          "cmpb   $0x0,0x129(%rsi)" in dis),
         ("use_direct_io cmpb +0x12b x2",
-         dis.count("cmpb   $0x0,0x12b(%rsi)") == 2),
+         (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "cmpb   $0x0,0x12b(%rsi)") == 2),
         ("keep_log_file_num cmpq +0xf0",
          "cmpq   $0x0,0xf0(%rsi)" in dis),
         ("unordered_write cmpb +0x1d1",
@@ -917,9 +917,9 @@ def _field_cmps(data, secs):
         ("allow_concurrent cmpb +0x1d2",
          "cmpb   $0x0,0x1d2(%rsi)" in dis),
         ("enable_pipelined cmpb +0x1d0 x2",
-         dis.count("cmpb   $0x0,0x1d0(%rsi)") == 2),
+         (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "cmpb   $0x0,0x1d0(%rsi)") == 2),
         ("atomic_flush cmpb +0x218 x2",
-         dis.count("cmpb   $0x0,0x218(%rsi)") == 2),
+         (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(dis, "cmpb   $0x0,0x218(%rsi)") == 2),
         ("best_efforts cmpb +0x238",
          "cmpb   $0x0,0x238(%rsi)" in dis),
         ("writable_file_max_buffer cmpq +0x180",
