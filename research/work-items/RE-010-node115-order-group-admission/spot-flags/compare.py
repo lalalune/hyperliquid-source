@@ -15,6 +15,6 @@ for va,size,name in [(0x3c11a70,278,'4flag'),(0x4556d70,289,'6locate')]:
     result.append(dict(label=sym,va=hex(va),target_digest=sha(target),source=str(source),source_digest=sha(source.read_bytes()),
                        size=size,compiled_size=len(built),target_body=sha(ref),compiled_body=sha(built),
                        raw_equal=ref==built,raw_difference_offsets=diffs,extent_delta=len(built)-size))
-    (out/(name+'.hex')).write_text(built.hex()+'\n')
+    (out/(name+'.hex')).write_text(built.hex()+'\n', encoding="utf-8")
     print(hex(va),size,len(built),len(diffs),'unequal shared offsets')
-(out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+(out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
