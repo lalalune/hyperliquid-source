@@ -100,6 +100,8 @@ class ResolverTests(unittest.TestCase):
 
     def test_manifest_agreement(self):
         manifest = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-resolver/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_resolver.py', '../../../tests/test_node115_lu_resolver_identity.py', '../../../tools/node115_lu_resolver.py', 'EVIDENCE.md', 'README.md', 'records.json', 'resolver.hex', 'resolver.objdump.txt'])
         self.assertEqual(len(manifest), 8)
         for line in manifest:
             digest, path = line.split(None, 1)
