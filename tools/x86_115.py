@@ -586,6 +586,13 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0xF0 and repne and not (opsize or rep):
+            # LDDQU xmm, m128 (F2 0F F0): unaligned load, memory-only;
+            # the value moved is exactly MOVDQU's 16 bytes.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("lddqu register operand at %#x" % va)
+            return finish("movx", ("x", reg), rm, 16)
         if two == 0x13:
             reg, rm = modrm(True)
             if rm[0] == "x":
