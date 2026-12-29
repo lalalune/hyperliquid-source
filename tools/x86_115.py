@@ -553,6 +553,16 @@ def decode(read, va):
                 raise EvidenceError("prefetch register operand at %#x" % va)
             return finish({0: "prefetchnta", 1: "prefetcht0",
                            2: "prefetcht1", 3: "prefetcht2"}.get(reg & 7, "nop"))
+        if two == 0x1C and not (opsize or rep or repne) \
+                and (window[pos] >> 3) & 7 == 0:
+            # CLDEMOTE m8 (0F 1C /0) demotes a cache line to a
+            # closer cache; a hint only, with no interpreter
+            # state. The register form is #UD, not a hint nop.
+            _, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError(
+                    "cldemote register operand at %#x" % va)
+            return finish("cldemote", rm, w=1)
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
@@ -1392,7 +1402,7 @@ class Machine:
                         break
                     if row.target == 2 and self.zf:
                         break
-        elif op in ("nop", "lfence", "mfence", "sfence",
+        elif op in ("nop", "lfence", "mfence", "sfence", "cldemote",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
         elif op == "crc32":
