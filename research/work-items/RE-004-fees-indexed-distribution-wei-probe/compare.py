@@ -132,7 +132,7 @@ def main(names):
         for name in names:
             out = tmp/name
             out.mkdir()
-            (out/'lib.rs').write_text((CRATE/'src/lib.rs').read_text()+'pub mod distribution;\n')
+            (out/'lib.rs').write_text((CRATE/'src/lib.rs').read_text(encoding="utf-8")+'pub mod distribution;\n', encoding="utf-8")
             shutil.copy(HERE/'probe/variants'/(name+'.rs'), out/'distribution.rs')
             subprocess.run(flags+ext+['--crate-name', 'ledger', '--crate-type', 'rlib', '--emit=obj', str(out/'lib.rs'), '--out-dir', str(out)],
                            check=True, stderr=subprocess.DEVNULL)
