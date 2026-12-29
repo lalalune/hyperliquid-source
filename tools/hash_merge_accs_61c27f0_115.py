@@ -156,6 +156,13 @@ def merge_accs(acc, secret, start):
     # Normalize first so a multi-byte-format memoryview reads as
     # its underlying secret bytes, not as oversized elements.
     secret = bytes(secret)
+    # SECRET_BYTES is the 64-byte window the body reads:
+    # rebound to 0, an empty secret passed the length check
+    # and the lane folds hashed zero-padded slices instead
+    # of the secret bytes at the handed pointer.
+    if type(globals().get("SECRET_BYTES")) is not int or \
+            globals().get("SECRET_BYTES") != 64:
+        raise ValueError("secret bytes constant is not the 64-byte window")
     if len(secret) < SECRET_BYTES:
         raise ValueError("merge body reads exactly 64 secret bytes")
     # Accumulators and start are qwords: validate all of them
