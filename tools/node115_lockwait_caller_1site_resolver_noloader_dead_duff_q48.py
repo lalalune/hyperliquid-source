@@ -10,6 +10,18 @@ import sys
 
 import node115_prior_corpus as prior_corpus
 
+
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-noloader-dead-duff-q48"
 START = 0x639F400
 END = 0x639F6B8
@@ -153,7 +165,7 @@ _REG_CANON = {
 def canon(reg):
     if reg is None:
         return None
-    r = reg.lstrip("%").lower()
+    r = _strict_lstrip(reg, "%").lower()
     if r in _REG_CANON:
         return _REG_CANON[r]
     m = re.match(r"^(r\d+)[dwb]?$", r)
@@ -1707,7 +1719,7 @@ def main():
     ok = True
     for line in man.strip().splitlines():
         h, name = line.split(None, 1)
-        name = name.strip().lstrip("*")
+        name = _strict_lstrip(name.strip(), "*")
         if name == "MANIFEST.sha256":
             ok = False
             break
@@ -1724,7 +1736,7 @@ def main():
                     "lockwait_caller_1site_resolver_noloader_dead_duff_q48.hex",
                     "lockwait_caller_1site_resolver_noloader_dead_duff_q48.objdump.txt"}
     check("MANIFEST names are the 5 packet files",
-          {l.split(None, 1)[1].strip().lstrip("*")
+          {_strict_lstrip(l.split(None, 1)[1].strip(), "*")
            for l in man.strip().splitlines()} == expect_names)
 
     # EVIDENCE + README presence.
