@@ -103,9 +103,9 @@ def main():
     if args.write:
         base.require(len({b.resolve() for b in args.builds}) == 2, "two builds required")
         proof = prove(*reduce(base.replay(compiled), registered()))
-        records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+        records.write_text(json.dumps(proof, separators=(",", ":")) + "\n", encoding="utf-8")
         bodies.write_bytes(base.image_of(proof["models"]))
-        SHARD.write_text(json.dumps(windows(proof), separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(windows(proof), separators=(",", ":")) + "\n", encoding="utf-8")
     saved = json.loads(records.read_bytes())
     if args.builds:
         have = {json.dumps(m, sort_keys=True) for m in compiled}
