@@ -118,6 +118,13 @@ def lower_bound(records, key):
     # leaves the key itself unread.
     if type(records) is not list:
         raise ValueError("records must be an exact list")
+    # The search is a lower bound over a range ordered by the
+    # record comparison: an out-of-order range made present()
+    # answer False for a record the range holds (c,a,b missed
+    # c), a membership answer no sorted range can spell.
+    for prev, nxt in zip(records, records[1:]):
+        if record_less(nxt, prev):
+            raise ValueError("records are not in sorted order")
     # 0x5d5ad4f skips the key loads for an empty interval.
     first, count = 0, len(records)
     while count > 0:
