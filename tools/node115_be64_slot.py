@@ -120,7 +120,7 @@ def collect(data):
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     if (text['address'], text['size'], text['offset']) != (TEXT_START, TEXT_END-TEXT_START, TEXT_START-0x1000):
         raise ValueError('unexpected text mapping')
     cies, fdes = eh_frame_records(data, secs)
