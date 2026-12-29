@@ -429,6 +429,8 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xa5 and not repne and opsize and not wide:
+        return finish("movsw", w=width, cc=1 if rep else 0)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1261,14 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "movsw":
+            count = self.regs[RCX] if row.cc == 1 else 1
+            for _ in range(count):
+                self.memory.write(self.regs[RDI], width, self.memory.read(self.regs[RSI], width))
+                self.regs[RSI] = (self.regs[RSI] + (-width if getattr(self, "df", False) else width)) & MASK[8]
+                self.regs[RDI] = (self.regs[RDI] + (-width if getattr(self, "df", False) else width)) & MASK[8]
+            if row.cc == 1:
+                self.regs[RCX] = 0
         else:
             self.step_vector(row, op)
         return row.next
