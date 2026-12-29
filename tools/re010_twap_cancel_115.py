@@ -884,7 +884,7 @@ def generate(image, out):
                                  as_hex(left_target), as_hex(right_target),
                                  int(left_target == right_target)))
         for pos, a, b in diffs:
-            diff_rows.append((role, as_hex(pos), f'{a:02x}', f'{b:02x}'))
+            diff_rows.append((role, as_hex(pos), f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(a)}', f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(b)}'))
 
     out.mkdir(parents=True, exist_ok=True)
     write_tsv(out / 'functions.tsv',
