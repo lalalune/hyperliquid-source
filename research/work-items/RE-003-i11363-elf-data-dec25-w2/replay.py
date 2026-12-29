@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harvest as H
 ROOT = H.ROOT
 W3 = ROOT / 'research/work-items/RE-002-i11364-unwind-sweep-w3'
-text = (W3 / 'sweep.py').read_text()
+text = (W3 / 'sweep.py').read_text(encoding="utf-8")
 ns = {'re': re, 'HERE': W3}
 exec(text[text.index('SKIP = '):text.index('def crate(')], ns)
 TRIPLE = 'x86_64-unknown-linux-gnu'
@@ -35,7 +35,7 @@ def script(name):
         if 'vendor' in d.parts or not (d / 'Cargo.toml').is_file() : continue
         out.append(f'cargo +1.95.0 build --release --offline --locked --target {TRIPLE} --manifest-path {d.relative_to(ROOT)}/Cargo.toml --target-dir work/tmp/t')
     for rs in sorted(folder.glob('*.rs'))[:12]:
-        t = rs.read_text(errors='replace')
+        t = rs.read_text(errors='replace', encoding="utf-8")
         prog = re.search(r'^\s*(?:pub )?fn main\s*\(', t, re.M) or '#![no_main]' in t
         for units in (1, 16):
             kind = '--crate-type=bin -Clto=thin -Clinker=/usr/bin/true' if prog else '--crate-type=lib --emit=obj'
@@ -51,7 +51,7 @@ def replay(job):
     wipe(out)
     caps, over = out / 'objects', out / 'overlay'
     for p in (caps, out / 'bin', *(over / d for d in ('upper', 'work', 'root', 'home', 'tmp'))): p.mkdir(parents=True)
-    (out / 'commands.sh').write_text(script(name))
+    (out / 'commands.sh').write_text(script(name), encoding="utf-8")
     shutil.copy(W3 / 'rustc_shim.py', out / 'bin/rustc'); (out / 'bin/rustc').chmod(0o755)
     shutil.copy(Path(__file__).with_name('cargo_shim.py'), out / 'bin/cargo'); (out / 'bin/cargo').chmod(0o755)
     env = dict(os.environ, REAL_CARGO=shutil.which('cargo'), VENDORED=str(Path(base) / 'vendored.json'), OVERLAY_ROOT=str(over / 'root'), CAPDIR=str(caps), REAL_RUSTC=shutil.which('rustc'), RUSTC_WRAPPER=str(out / 'bin/rustc'), CARGO_HOME=str(over / 'home'),
@@ -79,14 +79,14 @@ exec timeout -k 5 {limit} bash {out}/commands.sh
     with (out / 'log').open('w') as log:
         code = subprocess.run(['nice', '-n', '8', 'unshare', '-rmnpf', '--kill-child', '--mount-proc', 'bash', '-c', inner], env=env, stdout=log,
                               stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
-    if code == 97: raise SystemExit((out / 'log').read_text()[-300:])
+    if code == 97: raise SystemExit((out / 'log').read_text(encoding="utf-8")[-300:])
     n = len(list(caps.iterdir())); t1 = time.time()
     _, found, refused = H.scan(caps)
     for row in found.values(): row['build'] = name
     shutil.copy(out / 'log', out.with_suffix('.log')); shutil.copy(out / 'commands.sh', out.with_suffix('.sh'))
     wipe(out)
     doc = dict(name=name, exit=code, objects=n, seconds=round(t1 - t0), scan=round(time.time() - t1), refused=refused, records=[found[s] for s in sorted(found)])
-    out.with_suffix('.json').write_text(json.dumps(doc) + '\n')
+    out.with_suffix('.json').write_text(json.dumps(doc) + '\n', encoding="utf-8")
     return name, doc
 
 if __name__ == '__main__':
@@ -94,12 +94,12 @@ if __name__ == '__main__':
     ap.add_argument('--limit', type=int, default=150); a = ap.parse_args()
     H.setup(); need = H.G['need']; Path(a.out).mkdir(parents=True, exist_ok=True); base = str(Path(a.out).resolve())
     sys.path.insert(0, str(ROOT / 'research/work-items/RE-003-node115-elf-data-core-dec24-w1')); import rebuild
-    (Path(base) / 'vendored.json').write_text(json.dumps([[list(k), str(v)] for k, v in rebuild.vendored().items()]))
+    (Path(base) / 'vendored.json').write_text(json.dumps([[list(k), str(v)] for k, v in rebuild.vendored().items()]), encoding="utf-8")
     have, eb, lb = set(), 0, 0
-    names = list(dict.fromkeys(Path(a.list).read_text().split()))
+    names = list(dict.fromkeys(Path(a.list).read_text(encoding="utf-8").split()))
     with ProcessPoolExecutor(a.lanes) as ex:
         for name, doc in ex.map(replay, [(n, base, a.limit) for n in names]):
-            if doc is None: doc = json.loads((Path(base) / (name.replace('/', '_') + '.json')).read_text())
+            if doc is None: doc = json.loads((Path(base) / (name.replace('/', '_') + '.json')).read_text(encoding="utf-8"))
             for r in doc['records']:
                 if r['start'] in have: continue
                 have.add(r['start']); e, l = need.get(r['start'], (0, 0)); eb += e and len(r['fde']) // 2; lb += l and len(r['lsda'] or '') // 2
