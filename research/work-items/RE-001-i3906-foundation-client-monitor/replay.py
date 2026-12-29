@@ -181,14 +181,14 @@ def main():
         for mode in ("bound", "wildcard"):
             records[mode] = collect(args.objects/mode/"target/x86_64-unknown-linux-gnu/release/deps")
     else:
-        records = json.loads((HERE/"records.json").read_text())
+        records = json.loads((HERE/"records.json").read_text(encoding="utf-8"))
     report = json.dumps(compare(image, records), indent=2, sort_keys=True)+"\n"
     for name, content in [("target.tsv", target), ("records.json", json.dumps(records, sort_keys=True)+"\n"),
                           ("comparison.json", report)]:
         if args.write:
-            (HERE/name).write_text(content)
+            (HERE/name).write_text(content, encoding="utf-8")
         else:
-            require((HERE/name).read_text() == content, name)
+            require((HERE/name).read_text(encoding="utf-8") == content, name)
     print(uc.SHA256, capstone.__version__, len(target.splitlines())-1, "target instructions")
     for mode, row in json.loads(report).items():
         print(mode, row)
