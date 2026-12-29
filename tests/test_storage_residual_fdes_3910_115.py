@@ -26,6 +26,8 @@ class StorageResidual115Tests(unittest.TestCase):
         cls.doc = json.loads((PACKET / "residual.json").read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-residual-fdes/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'offline.log', 'residual.json', 'residual.py'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertEqual(len(entries), 4)
         for digest, rel in entries:
