@@ -23,7 +23,7 @@ r = base['verify']([(0x3c193d0,0x3c1a24b),(0x455c290,0x455c503),
     0x3c1a104:'mov qword ptr [r13], r12',0x3c1a108:'mov qword ptr [r13 + 8], r14',
     0x3c1a110:'mov qword ptr [r13 + 0x48], rbx',0x3c1a114:'mov qword ptr [r13 + 0x40], 0',
     0x3c1a11c:'mov word ptr [rbp], 0x1a2'})
-out=base['common']['run_probe']((here/'probe.rs').read_text())
+out=base['common']['run_probe']((here/'probe.rs').read_text(encoding="utf-8"))
 lines=iter(out.splitlines())
 for n in range(1,65):
     cap=max(4,1<<(n-1).bit_length())
