@@ -22,6 +22,25 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -67,7 +86,7 @@ def sections(data):
         raise EvidenceError('not an ELF64 little-endian file')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
-    raw = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * shentsize) for i in range(shnum)]
+    raw = [_unpack_from_strict('<IIQQQQIIQQ', data, shoff + i * shentsize) for i in range(shnum)]
     stroff, strsize = raw[shstrndx][4], raw[shstrndx][5]
     if stroff + strsize > len(data):
         raise EvidenceError('.shstrtab escapes ELF image')
@@ -129,7 +148,7 @@ class Image:
             i = data.find(needle, i + 1, off + size)
         if i == -1:
             raise EvidenceError(f'no RELATIVE relocation fills {slot:#x}')
-        return struct.unpack_from('<Q', data, i + 16)[0]
+        return _unpack_from_strict('<Q', data, i + 16)[0]
 
 
 def uleb(buf, i):
@@ -174,7 +193,7 @@ class Fdes:
         table = img.read(hdr + 8 + n, count * 8)
         self.starts, self.fde = [], []
         for i in range(count):
-            loc, fde = struct.unpack_from('<ii', table, i * 8)
+            loc, fde = _unpack_from_strict('<ii', table, i * 8)
             self.starts.append(hdr + loc)
             self.fde.append(hdr + fde)
         if any(b <= a for a, b in zip(self.starts, self.starts[1:])):
@@ -298,7 +317,7 @@ def decode_one(code, i, va):
             disp = signed(code[i], 8)
             i += 1
         elif mod == 2 or rip or nobase:
-            disp = struct.unpack_from('<i', code, i)[0]
+            disp = _unpack_from_strict('<i', code, i)[0]
             i += 4
         return reg, ('m', base, index, scale, disp, rip, bits)
 
@@ -1437,7 +1456,7 @@ def callers(img, fdes, target):
     text_va, text = img.text()
     out, i = set(), text.find(b'\xe8')
     while i != -1:
-        if i + 5 <= len(text) and text_va + i + 5 + struct.unpack_from('<i', text, i + 1)[0] == target:
+        if i + 5 <= len(text) and text_va + i + 5 + _unpack_from_strict('<i', text, i + 1)[0] == target:
             try:
                 out.add(fdes.range_of(text_va + i)['start'])
             except EvidenceError:
@@ -1450,7 +1469,7 @@ def slot_callers(img, fdes, slot):
     text_va, text = img.text()
     out, i = set(), text.find(b'\xff\x15')
     while i != -1:
-        if i + 6 <= len(text) and text_va + i + 6 + struct.unpack_from('<i', text, i + 2)[0] == slot:
+        if i + 6 <= len(text) and text_va + i + 6 + _unpack_from_strict('<i', text, i + 2)[0] == slot:
             out.add(fdes.range_of(text_va + i)['start'])
         i = text.find(b'\xff\x15', i + 1)
     return sorted(out)
