@@ -531,7 +531,7 @@ def analyze(data):
                     if e[3] == BODIES['panic_shim_len'][0]]
     if fmt0_addends != [[_hx(FMT_SLOT), 8]]:
         raise PacketError(f'formatter rela addends drift: {fmt0_addends}')
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
     va0 = text_sec['address']
     e8_counts = {}
