@@ -16,6 +16,25 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = Path('artifacts/node/115/hl-node')
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -282,8 +301,7 @@ def collect(data):
     decoded = {}
     extents = []
     for start, end, label in RANGES:
-        extents.append({'label': label, 'role': 'primary' if start == PRIMARY else 'context',
-                        **image.extent(start, end)})
+        extents.append(_strict_merge_pinned({'label': label, 'role': 'primary' if start == PRIMARY else 'context'}, image.extent(start, end)))
         decoded[label] = [row(i) for i in instructions(image, start, end)]
     observations = observe(image)
     slots = {0x64ebcb8, 0x64df9f8, 0x64dfca8, 0x64df770}
