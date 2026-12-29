@@ -91,6 +91,12 @@ def resolve_and_store(host_width, out, value=None, first=b"",
     width = _exact(host_width, "host width", 0xFFFFFFFF)
     if width == 0:
         return False, None
+    # WIDTH_BYTES is the pinned store-width table: rebound, a
+    # width the window stores nothing for (3/5/6/7) wrote bytes
+    # into the out slot; deleted, the lookup crashed raw.
+    if type(globals().get("WIDTH_BYTES")) is not MappingProxyType or \
+            dict(globals().get("WIDTH_BYTES")) != {1: 1, 2: 2, 4: 4, 8: 8}:
+        raise ValueError("width table is not the pinned store widths")
     nbytes = WIDTH_BYTES.get(width)
     if nbytes is not None and (type(out) is not bytearray
                                 or len(out) < 8):
