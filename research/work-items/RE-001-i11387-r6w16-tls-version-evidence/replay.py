@@ -114,8 +114,8 @@ report={'target_sha256':TARGET,'scope':'selected retained compiler bodies, no ne
                    'unmatched':sum(not r['qualified'] for r in rows),'location_records':len(locations)}}
 outputs={'measurements.json':json.dumps(report,indent=2)+'\n','residuals.txt':'\n'.join(raw)+'\n'}
 for name,content in outputs.items():
-    if '--write' in sys.argv: (HERE/name).write_text(content)
-    else: assert (HERE/name).read_text()==content, 'changed '+name
+    if '--write' in sys.argv: (HERE/name).write_text(content, encoding="utf-8")
+    else: assert (HERE/name).read_text(encoding="utf-8")==content, 'changed '+name
 print(json.dumps(report['summary'],sort_keys=True))
 for r in rows:
     print(r['crate'],r['candidate_versions'],r['start'],r['length'],r['raw_equal_bytes'],r['masked_bytes'],len(r['residual_offsets']))
