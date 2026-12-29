@@ -141,17 +141,24 @@ class GroupVector:
         # mutation: a refused spelling grows nothing and appends
         # nothing.
         group = OptionGroup(name, base_offset, map_addr, map_entries)
-        self._check_groups()
+        # Read the size from the checked element list itself,
+        # not through self.size: a subclass property answering
+        # 0 spelled an empty vector on every append, so the
+        # second registration never grew and left capacity 1
+        # under two groups. The chrootfs sibling already
+        # walks the local list this way.
+        groups = self._check_groups()
+        size = len(groups)
         capacity = _exact(_field(self, "capacity"), 64, "capacity")
         if capacity > MAX_SIZE:
             raise ValueError("capacity above MAX_SIZE: vector triple broken")
-        if capacity < self.size:
+        if capacity < size:
             raise ValueError("capacity below size: vector triple broken")
-        if self.size == capacity:
+        if size == capacity:
             capacity = 1 if capacity == 0 else min(
-                2 * self.size, MAX_SIZE)
+                2 * size, MAX_SIZE)
         self.capacity = capacity
-        self.groups.append(group)
+        groups.append(group)
         return group
 
 
