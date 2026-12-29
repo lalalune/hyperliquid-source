@@ -214,10 +214,10 @@ def main():
     selected=[i for a,i in sorted(allins.items()) if a>=HELPER or 0x295211b<=a<=0x29521e8 or any(line.startswith(f'{a:x} ') for line in CONTRACT.splitlines())]
     excerpt='va\tbytes\tmnemonic\toperands\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}'.rstrip()+'\n' for i in selected)
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'selected.tsv').write_text(excerpt)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(HERE/'selected.tsv').write_text(excerpt, encoding="utf-8")
     else:
-        assert json.loads((HERE/'observations.json').read_text())==result
-        assert (HERE/'selected.tsv').read_text()==excerpt
+        assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==result
+        assert (HERE/'selected.tsv').read_text(encoding="utf-8")==excerpt
     print(f'PASS #115 join/helper: 2 complete FDEs, 1777 bytes, 23 LSDA rows, {sum(len(r["calls"]) for r in records)} calls classified, 7 RELATIVE slots, {len(controls)} controls')
     print('Static ownership only; no captured execution, no byte identity claim, original trial comparisons unchanged; no catalogue ownership claim.')
 if __name__=='__main__':main()
