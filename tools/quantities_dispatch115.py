@@ -2510,7 +2510,7 @@ def write_out(out, image):
     for name, start, end in (("range", RANGE_FN, RANGE_END), ("root", FN, FN_END), ("table", TABLE, TABLE + 4 * 14)):
         raw = image.blob[image.offset(start):image.offset(start) + end - start].hex()
         chunks[name] = {"va": start, "size": end - start, "hex": [raw[i:i + 64] for i in range(0, len(raw), 64)]}
-    put("code-bytes.json", json.dumps(chunks, indent=1, sort_keys=True) + "\n")
+    put("code-bytes.json", json.dumps(chunks, indent=1, sort_keys=True, allow_nan=False) + "\n")
     table = ["index\ttarget\tin_dispatcher_fde"]
     targets = result["targets"]
     for i, target in enumerate(targets):
@@ -2550,7 +2550,7 @@ def write_out(out, image):
                "per_arm": {str(k): v for k, v in sorted(result["per_arm"].items(), key=lambda kv: str(kv[0]))}, "outcomes": dict(sorted(result["kinds"].items())),
                "instructions_total": insn, "instructions_executed": executed, "cases_sha256": result["digest"],
                "jump_table_entries_near_dispatcher": len(targets)}
-    put("measure.json", json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    put("measure.json", json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -2559,7 +2559,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     image = load_image()
-    print(json.dumps(write_out(pathlib.Path(args.out), image), sort_keys=True))
+    print(json.dumps(write_out(pathlib.Path(args.out), image), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
