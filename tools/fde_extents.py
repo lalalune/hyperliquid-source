@@ -345,7 +345,7 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
         writer.writerow(['start_va', 'end_va', 'size', 'section', 'int3_only'])
         for g in gaps:
             writer.writerow([hex(g['start']), hex(g['end']), g['end'] - g['start'], g['section'], str(g['int3_only']).lower()])
-    summary_path.write_bytes((json.dumps(summary, indent=2) + '\n').encode())
+    summary_path.write_bytes((json.dumps(summary, indent=2, sort_keys=True) + '\n').encode())
     return summary
 
 
@@ -363,7 +363,7 @@ def main():
     expected = expected_unwind_count(ROOT / inventory)
     summary = generate(ROOT / rel, args.output_dir / prefix,
                        expected_count=expected, expected_artifact=item)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
     return 0
 
 
