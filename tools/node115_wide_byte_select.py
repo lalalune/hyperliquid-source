@@ -14,6 +14,20 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-wide-byte-select'
@@ -328,7 +342,7 @@ def inspect(data, *, authenticate=True):
     body = data[off:off + END - START]
     rows, facts = validate_walk(body)
     pad = data[off + len(body):off + PAD_END - START]
-    if pad != b'\xcc' * (PAD_END - END):
+    if pad != _strict_repeat(b'\xcc', PAD_END - END):
         raise ValueError('padding changed')
     hits = direct_candidates(data)
     if hits:
