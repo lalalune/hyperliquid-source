@@ -170,6 +170,35 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def to_float32(bits):
+    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+
+def to_bits32(value):
+    try:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    except OverflowError:
+        return 0xFF800000 if value < 0 else 0x7F800000
+
+
+def sse_arith32(op, left_bits, right_bits):
+    """Single add/sub/mul/div on raw bits: the first NaN operand
+    wins and is quieted, a fresh NaN is the indefinite value."""
+    for bits in (left_bits, right_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+            return bits | 1 << 22
+    left, right = to_float32(left_bits), to_float32(right_bits)
+    if op == "add":
+        result = left + right
+    elif op == "sub":
+        result = left - right
+    elif op == "mul":
+        result = left * right
+    else:
+        result = fdiv(left, right)
+    return 0xFFC00000 if result != result else to_bits32(result)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +303,38 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 3 and not vex_l and vex_pp == 1 and opcode in (0x40, 0x41):
+            reg, rm = modrm(True)
+            return finish("vdp", ("x", reg), rm, 16, cc=vex_v,
+                          target=immediate(1) & 0xFF | opcode << 8)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1852,38 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vdp":
+            imm, size = row.target & 0xFF, 4 if row.target >> 8 == 0x40 else 8
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            total, nan_bits = None, None
+            for index in range(16 // size):
+                if not imm >> (4 + index) & 1:
+                    continue
+                one = (left >> (8 * size * index)) & MASK[size]
+                two = (right >> (8 * size * index)) & MASK[size]
+                for bits in (one, two):
+                    exponent = (bits >> (8 * size - 9)) & (0xFF if size == 4 else 0x7FF)
+                    if exponent == (0xFF if size == 4 else 0x7FF) and bits & ((1 << (8 * size - 9)) - 1):
+                        nan_bits = bits | (1 << (8 * size - 10))
+                        break
+                if nan_bits is not None:
+                    break
+                convert = to_float32 if size == 4 else to_float
+                product = convert(one) * convert(two)
+                if product != product:
+                    nan_bits = 0xFFC00000 if size == 4 else INDEFINITE
+                    break
+                total = product if total is None else total + product
+                if total != total:
+                    nan_bits = 0xFFC00000 if size == 4 else INDEFINITE
+                    break
+            if nan_bits is not None:
+                bits = nan_bits
+            else:
+                bits = (to_bits32 if size == 4 else to_bits)(0.0 if total is None else total)
+            self.xmm[row.a[1]] = sum(
+                (bits if imm >> index & 1 else 0) << (8 * size * index)
+                for index in range(16 // size))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
