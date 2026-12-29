@@ -475,6 +475,24 @@ class TombstoneCache:
         """entries: the list's (key, size) pairs, in iteration order.
         The cache ctor sums all their sizes at +0xe0; +0xd8 counts
         them only up to the first out-of-order key."""
+        # entries is walked twice below (the +0xd8 count, then
+        # the +0xe0 size sum): a one-shot iterable was exhausted
+        # by the count walk, so the total silently summed to 0
+        # beside a nonzero count. Materialize it once, and refuse
+        # entries whose size is not an exact int (a bool size
+        # aliased 1 in the wrapping sum).
+        if entries is None or type(entries) in (str, bytes, bytearray, dict):
+            raise ValueError("tombstone entries must be (key, size) pairs")
+        try:
+            entries = list(entries)
+        except TypeError:
+            raise ValueError(
+                "tombstone entries must be (key, size) pairs") from None
+        for entry in entries:
+            if (type(entry) not in (list, tuple) or len(entry) != 2
+                    or type(entry[1]) is not int):
+                raise ValueError(
+                    "tombstone entry is not an exact (key, size) pair")
         self.field_68 = "self+0x58"
         self.field_70 = "self+0x58"
         self.field_80_head = "self+0x80"
