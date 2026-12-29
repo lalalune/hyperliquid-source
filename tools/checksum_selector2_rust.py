@@ -252,7 +252,7 @@ def verify(rustc,output):
               '89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}
     if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in captured:
         raise ValueError('Captured artifact cannot be a compiler')
-    version=subprocess.run([str(rustc),'-Vv'],capture_output=True,text=True,check=True).stdout
+    version=subprocess.run([str(rustc),'-Vv'],capture_output=True,text=True,check=True, stdin=subprocess.DEVNULL).stdout
     if not version.startswith('rustc 1.94.1 '):raise ValueError('Direct pinned Rust1.94.1 required')
     # Validate every mutation binding before creating the output
     # directory: mkdir is exist_ok=False and the count check ran inside
@@ -279,7 +279,7 @@ def verify(rustc,output):
     def build(name,text):
         folder=output/name;folder.mkdir();path=folder/'lib.rs';path.write_text(text,encoding='utf8',newline='\n')
         obj=folder/'checksum.o'
-        subprocess.run([str(rustc),*flags,str(path),'-o',str(obj)],check=True,capture_output=True)
+        subprocess.run([str(rustc),*flags,str(path),'-o',str(obj)],check=True,capture_output=True, stdin=subprocess.DEVNULL)
         return obj
     first=build('first',source);second=build('independent',source)
     if first.read_bytes()!=second.read_bytes():raise ValueError('Repeated own objects differ')
