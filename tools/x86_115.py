@@ -544,6 +544,16 @@ def decode(read, va):
         if two == 0x1E and rep and window[pos] == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
+        if two == 0x0D and not (opsize or rep or repne):
+            # PREFETCHW m8 (0F 0D /1): a cache hint only, exactly like
+            # the 0F 18 prefetch hints; the address is never
+            # dereferenced. Other group encodings stay undecodable.
+            reg, rm = modrm()
+            if reg & 7 != 1:
+                raise EvidenceError("unsupported prefetchw group at %#x" % va)
+            if rm[0] != "m":
+                raise EvidenceError("prefetchw register operand at %#x" % va)
+            return finish("prefetchw")
         if two == 0x18 and not (opsize or rep or repne):
             # PREFETCHNTA/T0/T1/T2 m8: a cache hint only. The address is
             # never dereferenced and a bad one faults nothing, so the
@@ -1393,7 +1403,8 @@ class Machine:
                     if row.target == 2 and self.zf:
                         break
         elif op in ("nop", "lfence", "mfence", "sfence",
-                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
+                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2",
+                    "prefetchw"):
             pass
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
