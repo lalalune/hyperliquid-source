@@ -15,6 +15,25 @@ from elf_index import expected_unwind_count, sections, unwind_index
 # used to carry its own weaker copy (see elf_index).
 from reproduce import load_inventory  # noqa: E402,F401  (re-exported)
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # Only the encodings observed in the captured nodes are accepted; anything else fails closed.
@@ -267,25 +286,12 @@ def fde_extents(data):
             covered[name] += max(0, end - max(fde['start'], reach))
             reach = max(reach, end)
         edges[name] = ((inside[0]['start'] - lower, upper - reach) if inside else (section['size'], 0))
-    summary = {
-        'binary_sha256': hashlib.sha256(data).hexdigest(),
-        'cie_records': len(cies),
-        'cie_augmentations': dict(sorted(collections.Counter(c['augmentation'] for c in cies.values()).items())),
-        'fde_records': len(fdes),
-        'unwind_table_entries': len(table),
-        'fde_records_not_in_unwind_table': len(fdes) - len(referenced),
-        'unwind_start_differs_from_fde_start': start_mismatch,
-        'unique_fde_starts': len({f['start'] for f in fdes}),
-        **{k: counts[k] for k in ['duplicate_start', 'zero_length', 'starts_inside_earlier_extent', 'extent_crosses_section_end',
+    summary = _strict_merge_pinned({'binary_sha256': hashlib.sha256(data).hexdigest(), 'cie_records': len(cies), 'cie_augmentations': dict(sorted(collections.Counter(c['augmentation'] for c in cies.values()).items())), 'fde_records': len(fdes), 'unwind_table_entries': len(table), 'fde_records_not_in_unwind_table': len(fdes) - len(referenced), 'unwind_start_differs_from_fde_start': start_mismatch, 'unique_fde_starts': len({f['start'] for f in fdes})}, {k: counts[k] for k in ['duplicate_start', 'zero_length', 'starts_inside_earlier_extent', 'extent_crosses_section_end',
                                   'end_equals_next_index_upper_bound', 'end_exceeds_next_index_upper_bound',
-                                  'with_lsda', 'lsda_outside_gcc_except_table']},
-        'same_section_gaps': {k: gap_counts[k] for k in ['int3_only_gaps', 'int3_only_bytes', 'other_bytes_gaps', 'other_bytes_bytes']},
-        'executable_sections': {s['name']: {'section_bytes': s['size'], 'fde_covered_bytes': covered[s['name']],
+                                  'with_lsda', 'lsda_outside_gcc_except_table']}, {'same_section_gaps': {k: gap_counts[k] for k in ['int3_only_gaps', 'int3_only_bytes', 'other_bytes_gaps', 'other_bytes_bytes']}, 'executable_sections': {s['name']: {'section_bytes': s['size'], 'fde_covered_bytes': covered[s['name']],
                                             'bytes_before_first_fde': edges[s['name']][0],
                                             'bytes_after_last_fde': edges[s['name']][1]}
-                                for s in executable},
-        'limitations': LIMITATIONS,
-    }
+                                for s in executable}, 'limitations': LIMITATIONS})
     return summary, ordered, gaps
 
 
