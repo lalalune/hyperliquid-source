@@ -15,6 +15,20 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-sub256-inplace-borrow'
@@ -387,7 +401,7 @@ def collect_static(data):
     next_frames = [f for f in fdes if f['start'] >= END]
     demand(min(f['start'] for f in next_frames) == NEXT, 'next FDE start changed')
     padding = read_va(data, secs, END, NEXT - END)
-    demand(padding == b'\xcc' * (NEXT - END), 'INT3 padding changed')
+    demand(padding == _strict_repeat(b'\xcc', NEXT - END), 'INT3 padding changed')
     owner_frame = frame_record(data, secs, fdes, cies, OWNER, OWNER_END)
     owner_body = read_va(data, secs, OWNER, OWNER_END - OWNER)
     owner_rows = decode(owner_body, OWNER)
