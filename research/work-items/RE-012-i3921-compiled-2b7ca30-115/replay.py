@@ -71,15 +71,15 @@ def build():
     # Use the MIT r4a reader and just its reachable declarations plus
     # the original secondary callers. Ledger ends after the accessed vector.
     def part(p, a, b):
-        s = (H / p).read_text()
+        s = (H / p).read_text(encoding="utf-8")
         return s[s.index(a):s.index(b, s.index(a))]
 
     lib = 'sampler/src/lib.rs'
     u = 'sampler/src/user.rs'
     error = part(lib, '#[repr(u16)]', '/// Two forms')
-    d = (H / 'src/defaults.rs').read_text()
+    d = (H / 'src/defaults.rs').read_text(encoding="utf-8")
     if MODE == 'new':
-        error = error.split('impl std::fmt::Debug')[0] + (HERE / 'format.rs').read_text()
+        error = error.split('impl std::fmt::Debug')[0] + (HERE / 'format.rs').read_text(encoding="utf-8")
         error = error.replace('NoAnnotationStore', 'InvalidPerpDex')
         d = d.replace('NoAnnotationStore', 'InvalidPerpDex')
     s = (error + part(lib, '/// Perp asset of a coin name, with', 'pub mod outcome')
@@ -94,8 +94,8 @@ def build():
         s = s.replace('tier: Option<u64>', 'balance: Option<i64>').replace('user, tier', 'user, balance')
         d = d.replace('-> u64', '-> i64').replace('tier', 'balance')
         a = a.replace('-> u64', '-> i64').replace('tier', 'balance')
-    Path('sampler.rs').write_text(s)
-    Path('reader.rs').write_text('mod defaults {\n' + d + '}\n' + a)
+    Path('sampler.rs').write_text(s, encoding="utf-8")
+    Path('reader.rs').write_text('mod defaults {\n' + d + '}\n' + a, encoding="utf-8")
     cmd = 'rustup run 1.95.0 rustc --target x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Csymbol-mangling-version=v0'.split()
     subprocess.run(cmd + ['-V'], check=True)
     subprocess.run(cmd + ['--edition=2021', '--crate-type=rlib', 'sampler.rs'], check=True)
