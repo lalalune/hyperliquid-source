@@ -109,6 +109,20 @@ class LogicUndefAf(unittest.TestCase):
             for flag in ("cf", "of", "sf", "zf", "pf", "af"):
                 self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
 
+    def test_shld_shrd_poison_af_both(self):
+        for mod in MODULES:
+            for op in ("shld", "shrd"):
+                m = mod.Machine(None)
+                m.regs[0] = 0x8000000000000000
+                m.regs[1] = 1
+                m.af = True  # defined by a preceding add/cmp
+                m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("r", 1), 8, target=1))
+                self.assertIsNone(m.af, (mod.__name__, op))
+                # A zero count preserves flags architecturally.
+                m.af = True
+                m.step(mod.Insn(0x1004, 4, op, ("r", 0), ("r", 1), 8, target=0))
+                self.assertIs(m.af, True, (mod.__name__, op))
+
 
 if __name__ == "__main__":
     unittest.main()
