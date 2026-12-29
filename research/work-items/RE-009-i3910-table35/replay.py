@@ -76,7 +76,7 @@ def controls(t, a, unit, plan, target):
 def verify(t, unit, plan, bodies):
     # The previous masked records and the subject's actual code first enter here.
     t.unseal()
-    for line in (HERE / "INPUTS.sha256").read_text().splitlines():
+    for line in (HERE / "INPUTS.sha256").read_text(encoding="utf-8").splitlines():
         digest, path = line.split("  ")
         require(sha(Path(path).read_bytes()) == digest, "input " + path)
     code = item(CONTRACT, "census.json")["records"][0]
