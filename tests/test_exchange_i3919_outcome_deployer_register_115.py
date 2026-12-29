@@ -19,6 +19,8 @@ import verify_packets  # noqa: E402
 
 class OutcomeDeployerRegister115Test(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-outcome-deployer-register/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'exch/Cargo.toml', 'exch/src/main.rs', 'ext/Cargo.toml', 'ext/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 9)
         for digest, rel in entries:
