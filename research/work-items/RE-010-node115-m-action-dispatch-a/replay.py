@@ -136,10 +136,10 @@ def check(name, start, body_bytes, relocs, target_bytes, dests):
 
 timed_dests = dict(helpers, erase=0x4ddd750, advance=0x5133d90, upsert=0x4dd1000)
 timed_reloc = check("timed", 0x560d850, b, reloc, copy_targets["timed"], timed_dests)
-src = (p/"display.rs").read_text()
+src = (p/"display.rs").read_text(encoding="utf-8")
 assert src.count("prefix: [u64; 2033]") == 1
 rec_src = w/"display_recording.rs"
-rec_src.write_text(src.replace("prefix: [u64; 2033]", "prefix: [u64; 2399]"))
+rec_src.write_text(src.replace("prefix: [u64; 2033]", "prefix: [u64; 2399]"), encoding="utf-8")
 log.append("recording variant: display.rs with prefix [u64; 2399] (state field +0xb70 = 0x4af8)")
 rec_obj = w/"display_recording.o"
 subprocess.run(rust[:-1]+[str(rec_src),"--crate-type=bin","--emit=obj","-o",rec_obj],check=True)
@@ -194,6 +194,6 @@ files = {"display.hex":b.hex()+"\n","display-recording.hex":rb.hex()+"\n","offli
          "generated-candidate.json":json.dumps(dict(schema_version=1,windows=[row,*copies]),indent=2)+"\n"}
 for name,data in files.items():
     if sys.argv[1:] == ["--record"]:
-        (p/name).write_text(data)
-    assert (p/name).read_text()==data,name
+        (p/name).write_text(data, encoding="utf-8")
+    assert (p/name).read_text(encoding="utf-8")==data,name
 print(files["offline.log"],end="")
