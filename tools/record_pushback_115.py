@@ -71,7 +71,14 @@ def string_storage(key):
     # report a heap-length key as SSO-sized (or vice versa).
     if type(key) is not str:
         raise TypeError("key must be str")
-    if len(key.encode()) != len(key):
+    try:
+        encoded = key.encode()
+    except UnicodeEncodeError:
+        # A lone-surrogate key has no byte spelling at all: the
+        # encode crashed raw instead of the model's ValueError
+        # refusal every other non-ASCII key gets.
+        raise ValueError("key must be ASCII for this model") from None
+    if len(encoded) != len(key):
         raise ValueError("key must be ASCII for this model")
     return ("sso", key) if len(key) <= SSO_LIMIT else ("heap", key)
 
