@@ -8,6 +8,11 @@ class _BufImg:
         self.cache = dict()
 
     def read(self, va, n):
+        # A negative, bool/float, or over-long length must not be
+        # silently served a truncated (or near-full) slice: that
+        # masks a decoder asking for bytes the image does not hold.
+        if type(n) is not int or not 0 <= n <= len(self.data):
+            raise ValueError(f"read length {n!r} outside image")
         return self.data[:n]
 
 
