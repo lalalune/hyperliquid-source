@@ -553,6 +553,19 @@ def decode(read, va):
                 raise EvidenceError("prefetch register operand at %#x" % va)
             return finish({0: "prefetchnta", 1: "prefetcht0",
                            2: "prefetcht1", 3: "prefetcht2"}.get(reg & 7, "nop"))
+        if two in (0x1A, 0x1B):
+            # MPX bounds forms (0F 1A/1B): plain BNDLDX/BNDSTX,
+            # F3 BNDCL/BNDMK, F2 BNDCU/BNDCN, 66 BNDMOV.
+            # Bounds registers are not modeled, so these must
+            # not step as the hint nops they resemble.
+            _, rm = modrm(True)
+            name = ("bndmov" if opsize else
+                    "bndcl" if rep and two == 0x1A else
+                    "bndmk" if rep else
+                    "bndcu" if repne and two == 0x1A else
+                    "bndcn" if repne else
+                    "bndldx" if two == 0x1A else "bndstx")
+            return finish(name, rm, w=16)
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
@@ -1791,6 +1804,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("bndldx", "bndstx", "bndcl", "bndmk", "bndcu", "bndcn", "bndmov"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
