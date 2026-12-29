@@ -104,7 +104,7 @@ controls={'body_bit_flip_rejected':bytes(mut)!=node[fo:fo+98],
           'truncated_body_rejected':body[:-1]!=node[fo:fo+98],
           'stamp_bit_flip_rejected':bytes(cmut)!=comment}
 assert all(controls.values())
-maplines=[line.split('/lib/')[-1] for line in (W/'popcount.map').read_text().splitlines()
+maplines=[line.split('/lib/')[-1] for line in (W/'popcount.map').read_text(encoding="utf-8").splitlines()
           if 'rlib(45c91108d938afe8-popcountdi2.o):(.text.__popcountdi2)' in line]
 assert len(maplines)==1 and 'libcompiler_builtins-27cfc16bdf3bb694.rlib' in maplines[0]
 # Persist only compact scientific measurements, not redistributed object files.
@@ -123,7 +123,7 @@ result={'target':{'path':'artifacts/node/115/hl-node','sha256':DIGEST,'comment':
         'controls':controls,'commands':commands}
 output=json.dumps(result,indent=2,sort_keys=True)+'\n'
 if '--record' in sys.argv:
-    (P/'measurements.json').write_text(output)
+    (P/'measurements.json').write_text(output, encoding="utf-8")
 else:
-    assert json.loads((P/'measurements.json').read_text())==result, 'measurement drift'
+    assert json.loads((P/'measurements.json').read_text(encoding="utf-8"))==result, 'measurement drift'
 print('PASS: 35 stamped objects; unique 98-byte popcount match; all 209 comment bytes reproduced; 4 negative controls')
