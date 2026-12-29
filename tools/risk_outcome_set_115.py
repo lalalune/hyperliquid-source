@@ -2295,7 +2295,7 @@ def byte_sites(image, ext, seen, per_body=5, per_rec=8, per_next=5, per_callee=2
                 cand.append(("imm64" if f["rex"] & 8 else "imm32", v + f["len"] - (8 if f["rex"] & 8 else 4), 0x01))
             elif f.get("rm") and f["rm"][0] == "m" and f["rm"][1] not in ("rip", None) and f["rm"][4] and -128 <= f["rm"][4] < 128 \
                     and op not in (0x8d,):
-                pos = next((i for i in range(len(b) - 1, 0, -1) if b[i] == f["rm"][4] & 0xff), None)
+                pos = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((i for i in range(len(b) - 1, 0, -1) if b[i] == f["rm"][4] & 0xff)), object())
                 if pos is not None and ("imm" not in f or pos < f["len"] - 1):
                     cand.append(("disp8", v + pos, 0x02))
         step = max(1, len(cand) // quota)
