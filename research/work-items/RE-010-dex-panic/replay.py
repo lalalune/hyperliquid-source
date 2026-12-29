@@ -54,9 +54,9 @@ def definitions(out):
 
 def projected(out,deps,split):
     cap = out/'caps.rs'
-    original = cap.read_text()
+    original = cap.read_text(encoding="utf-8")
     shared.compose(out)
-    src = (out/'guard.rs').read_text()
+    src = (out/'guard.rs').read_text(encoding="utf-8")
     libs = []
     if split:
         begin = src.index('use std::collections')
@@ -72,7 +72,7 @@ pub fn get<'a>(m: &'a BTreeMap<Key, Approval>, key: &Key) -> Option<&'a Approval
     m.get(key)
 }
 """
-            (out/'big.rs').write_text(large)
+            (out/'big.rs').write_text(large, encoding="utf-8")
             e.subprocess.run(['rustc','+1.95.0','--edition=2024','-Awarnings','-O',
                               '-Coverflow-checks=yes','-Ccodegen-units=3','-Cembed-bitcode=yes',
                               '--crate-type=rlib','big.rs'],cwd=out,check=True)
@@ -80,7 +80,7 @@ pub fn get<'a>(m: &'a BTreeMap<Key, Approval>, key: &Key) -> Option<&'a Approval
             require(lookup.count('=> m.get(key)') == 1,'large lookup')
             lookup = lookup.replace('=> m.get(key)', '=> big::get(m,key)')
         (out/'tables.rs').write_text(lookup.replace('#[inline(never)]\npub fn find',
-                                                  '#[inline(always)]\npub fn find'))
+                                                  '#[inline(always)]\npub fn find'), encoding="utf-8")
         e.subprocess.run(['rustc','+1.95.0','--edition=2024','-Awarnings','-O',
                           '-Coverflow-checks=yes','-Ccodegen-units=3','-Cembed-bitcode=yes',
                           '--crate-type=rlib','tables.rs']+libs,cwd=out,check=True)
@@ -97,16 +97,16 @@ pub fn get<'a>(m: &'a BTreeMap<Key, Approval>, key: &Key) -> Option<&'a Approval
         from iter import MATCH
         require(src.count('updates.iter().into_iter()')==1,'iterator borrow')
         src = src.replace('updates.iter().into_iter()',MATCH)
-    cap.write_text(src+alloc+main)
+    cap.write_text(src+alloc+main, encoding="utf-8")
     getter = out/'l1/src/dex_registry/clearinghouses.rs'
-    getter.write_text(getter.read_text().split('#[inline(always)]')[0]+'''#[inline(always)]
+    getter.write_text(getter.read_text(encoding="utf-8").split('#[inline(always)]')[0]+'''#[inline(always)]
 pub fn lookup(houses: &mut [House], pdi: usize) -> &mut House {
     let candidate = houses.get_mut(pdi); use Failure::UnknownPdi;
     if let Some(house) = candidate { let error = UnknownPdi; drop(error); house } else {
                 Err(UnknownPdi).unwrap()
     }
 }
-''')
+''', encoding="utf-8")
     jem, = deps[0].glob('libtikv_jemallocator-*.rlib')
     flags = ['rustc','+1.95.0','--edition=2024','-Awarnings','-Copt-level=3',
              '-Coverflow-checks=yes',f'-Ccodegen-units={7 if split >= 2 else 16}','-Csave-temps','-Clto=thin',
@@ -285,7 +285,7 @@ def diagnostic(node,frames,funcs,path):
     require('support..L1Error$u20$as$u20$core..fmt..Display' in name,'Display edge')
     (obj,sec), = funcs[name]
     body = sec.data()
-    prior = json.loads((CAP/'display.json').read_text())['display']
+    prior = json.loads((CAP/'display.json').read_text(encoding="utf-8"))['display']
     require(digest(body)==prior['source'],'Display source')
     syms = obj.get_section_by_name('.symtab')
     table = fmt.verify_table(obj,syms,name,targets,img)
@@ -402,7 +402,7 @@ def run(cache):
             for r in node.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset']==0x64df508]
     require(refs==[(6,0,'memcpy')],'memcpy import')
     deps = (e.dependencies(cache),args.chrono_deps(cache),args.primitive_deps(cache))
-    prior = json.loads((CAP/'args.json').read_text())
+    prior = json.loads((CAP/'args.json').read_text(encoding="utf-8"))
     results = []
     for _ in range(2):
         with e.tempfile.TemporaryDirectory(dir=cache) as tmp:
@@ -436,7 +436,7 @@ def run(cache):
                 require(candidate['tables']==maps['tables'],'changed map tables')
             expected = set()
             for i,case in enumerate((lower,upper)):
-                ref = json.loads((CAP/'tree.json').read_text())['groups'][i]
+                ref = json.loads((CAP/'tree.json').read_text(encoding="utf-8"))['groups'][i]
                 root,remove,insert = (hex(e.PINS[pos][i+2]) for pos in (0x330,0x106,0x202))
                 required = set(ref['matches']) - {root,hex(e.STARTS[i])}
                 expected.update(required)
@@ -457,6 +457,6 @@ if __name__=='__main__':
     result = run(Path(sys.argv[1]).resolve())
     path = HERE/'records.json'
     if sys.argv[2:]==['--write']:
-        path.write_text(result)
-    require(path.read_text()==result,'records')
+        path.write_text(result, encoding="utf-8")
+    require(path.read_text(encoding="utf-8")==result,'records')
     print('PASS two builds per configuration')
