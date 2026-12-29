@@ -193,7 +193,7 @@ def stubs():
     for name, text in (('cc', 'for a in "$@"; do [ "$p" = -o ] && : > "$a"; p=$a; done'),
                        ('ar', 'for a in "$@"; do case "$a" in *.a) printf "!<arch>\\n" > "$a";; esac; done')):
         path = folder / name
-        path.write_text(f'#!/bin/sh\n{text}\nexit 0\n')
+        path.write_text(f'#!/bin/sh\n{text}\nexit 0\n', encoding="utf-8")
         path.chmod(0o755)
     suffix = TRIPLE.replace('-', '_')
     return {f'CC_{suffix}': str(folder / 'cc'), f'CXX_{suffix}': str(folder / 'cc'), f'AR_{suffix}': str(folder / 'ar')}
@@ -239,7 +239,7 @@ def build(ledger, crate, jobs, after=None):
     # Cargo names crates inside a workspace by relative path, so two harnesses can share a name in
     # this target directory. Forget them after each build; only outside crates are reused.
     for manifest in crate.rglob('Cargo.toml'):
-        package = re.search(r'^\[package\][^\[]*?^name\s*=\s*"([^"]+)"', manifest.read_text(), re.M | re.S)
+        package = re.search(r'^\[package\][^\[]*?^name\s*=\s*"([^"]+)"', manifest.read_text(encoding="utf-8"), re.M | re.S)
         for folder in out.rglob(f'.fingerprint/{package[1]}-*') if package else ():
             shutil.rmtree(folder)
     return result
@@ -247,7 +247,7 @@ def build(ledger, crate, jobs, after=None):
 
 def compile_file(path, out, edition='2021'):
     """One source file without crates, with the options the packets use for such probes."""
-    source = path.read_text(errors='replace')
+    source = path.read_text(errors='replace', encoding="utf-8")
     kind = 'bin' if re.search(r'^\s*(pub )?fn main\(', source, re.M) else 'rlib'
     command = ['nice', RUSTC, '+1.95.0', f'--edition={edition}', f'--crate-type={kind}', '--crate-name=probe',
                '-Copt-level=3', '-Coverflow-checks=yes', '--cap-lints=allow', '--target', TRIPLE, '--emit=obj',
@@ -400,18 +400,18 @@ def report(ledger):
         number = symbols.setdefault(symbol, len(symbols))
         rows.append(f'{start:x}\t{result}\t{ident}\t{len(row)}\t{literal}\t{harness}\t{number}')
         plain[start] = (result, len(row), literal)
-    (HERE / 'results.tsv').write_text('\n'.join(rows) + '\n')
-    (HERE / 'symbols.tsv').write_text(''.join(f'{n}\t{s}\n' for s, n in symbols.items()))
+    (HERE / 'results.tsv').write_text('\n'.join(rows) + '\n', encoding="utf-8")
+    (HERE / 'symbols.tsv').write_text(''.join(f'{n}\t{s}\n' for s, n in symbols.items()), encoding="utf-8")
     keys = ('name', 'functions', 'bound', 'new_windows', 'new_equal', 'note')
     (HERE / 'harnesses.tsv').write_text('id\t' + '\t'.join(keys) + '\n' + ''.join(
-        f'{i}\t' + '\t'.join(str(h[k]) for k in keys) + '\n' for i, h in enumerate(ledger.harnesses)))
+        f'{i}\t' + '\t'.join(str(h[k]) for k in keys) + '\n' for i, h in enumerate(ledger.harnesses)), encoding="utf-8")
     lines, others = prior(ledger.target, plain)
-    (HERE / 'prior.tsv').write_text('\n'.join(lines) + '\n')
+    (HERE / 'prior.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8")
     left, reasons = open_windows(ledger, plain)
-    (HERE / 'open.tsv').write_text('\n'.join(left) + '\n')
+    (HERE / 'open.tsv').write_text('\n'.join(left) + '\n', encoding="utf-8")
     out = dict(target_sha256=unwind.SHA256, rustc='1.95.0 (59807616e 2026-04-14)', header=header(ledger.target), prior=others, open=reasons,
                **summarise(ledger.target, plain, ledger.windows))
-    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     return out
 
 
@@ -449,11 +449,11 @@ def prior(target, results):
 def ledger(results=None, harnesses=None):
     """Window start -> (result, record, note of the harness row it names) from results.tsv and harnesses.tsv."""
     notes = {}
-    for line in (harnesses or (HERE / 'harnesses.tsv').read_text()).splitlines()[1:]:
+    for line in (harnesses or (HERE / 'harnesses.tsv').read_text(encoding="utf-8")).splitlines()[1:]:
         p = line.split('\t')
         notes[p[0]] = p[6] if len(p) > 6 else ''
     out = {}
-    for line in (results or (HERE / 'results.tsv').read_text()).splitlines()[1:]:
+    for line in (results or (HERE / 'results.tsv').read_text(encoding="utf-8")).splitlines()[1:]:
         p = line.split('\t')
         out[int(p[0], 16)] = (p[1], p[2], notes.get(p[5]))
     return out
@@ -472,12 +472,12 @@ def closed_by_kept_build(target, start, before, rows):
 def check(target):
     """Recompute every committed verdict that can be decided without a compiler."""
     windows, rows = registry_windows(target), {}
-    for line in (HERE / 'results.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'results.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         start, result, ident, seen, literal, _, _ = line.split('\t')
         start = int(start, 16)
         unwind.require((digest(target.frame(start)) == ident) == (result == 'equal'), f'{start:#x}: stale verdict')
         rows[start] = (result, int(seen), int(literal))
-    saved = json.loads((HERE / 'summary.json').read_text())
+    saved = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))
     unwind.require(saved['header'] == header(target) and saved['header']['equal'], '.eh_frame_hdr')
     live = summarise(target, rows, windows)
     for group in ('all', 'rebuilt', 'equal', 'equal_among_several_records', 'equal_under_8_literal_bytes'):
@@ -519,7 +519,7 @@ def main():
             print(json.dumps(build(ledger, crate, args.jobs)), flush=True)
             ledger.save()
         if args.rustc:
-            files = [Path(line) for line in args.rustc.read_text().split() if line not in done]
+            files = [Path(line) for line in args.rustc.read_text(encoding="utf-8").split() if line not in done]
             for i, row in enumerate(rustc(ledger, files, args.jobs)):
                 print(json.dumps(row), flush=True)
                 if i % 100 == 99:
