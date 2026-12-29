@@ -39,6 +39,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -1065,7 +1079,7 @@ def bind_record_roles(image, rows, va):
     headers = []
     for n, k in enumerate(calls):
         r = rows[k]
-        prev = rows[max(0, k - 6, calls[n - 1] + 1 if n else 0):k]
+        prev = rows[max(0, k - 6, _strict_prev(calls, n, 1) + 1 if n else 0):k]
         if any(x.op == 'movimm' and x.reg == 2 and x.imm == len(REC_KEYS) for x in prev):
             headers.append(r.target)
         elif any(x.op == 'lea' and x.reg == 6 and x.rm[5] for x in prev):
