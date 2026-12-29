@@ -1441,6 +1441,11 @@ class Machine:
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             high, low = self.get(row.a, width), self.get(row.b, width)
+            if count > bits:
+                # Only reachable for the 16-bit form (count masks to
+                # 5 bits): result and flags are undefined past the
+                # operand size, so refuse instead of inventing them.
+                raise Halt("unmodeled double-shift count %d at %#x" % (count, row.va))
             if count:
                 if op == "shld":
                     if count <= bits:
