@@ -364,6 +364,58 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x51 and window[pos + 1] & 0x87 == 0x06 and window[pos + 2] == 0x08 and window[pos + 3] == 0x7B:
+        # AVX512F VCVTUSI2SS, the scalar
+        # EVEX unsigned-dword-to-single
+        # register-source form
+        # (EVEX.LIG.F3.0F.W0 7B /r,
+        # pp=F3, m-mmmm=0F; P0 masked
+        # 0x5F == 0x51 fixes m-mmmm=0F,
+        # the reserved bits, EVEX.X=1
+        # (canonical register form) and
+        # EVEX.R'=1, P1 masked 0x87 ==
+        # 0x06 fixes EVEX.W=0, EVEX.U=1
+        # and pp=F3 with EVEX.vvvv the
+        # inverted merge source, P2 ==
+        # 0x08 fixes z=0, L'L=00,
+        # EVEX.b=0, EVEX.V'=1 and aaa=0,
+        # so destination and merge
+        # source are xmm0-15): the
+        # destination is the ModRM reg
+        # field, the unsigned integer
+        # source the ModRM r/m GPR
+        # (EVEX.B inverted for r8d-r15d)
+        # and the merge source packs
+        # into cc. Only the plain
+        # register-source form is
+        # accepted. The writemask form
+        # (aaa=k1-k7, merging or
+        # zeroing), z, L'L=11, EVEX.b
+        # with a memory operand, pp=66
+        # or no pp with W=0, EVEX.U=0,
+        # m-mmmm other than 0F, the
+        # reserved EVEX P0 bits, and a
+        # legacy prefix or REX before
+        # the EVEX prefix are native
+        # #UD; the memory-source form,
+        # the W1 qword form, pp=F2
+        # (vcvtusi2sd), L'L=01/10 forms,
+        # EVEX.b with a register
+        # operand, EVEX.X=0, EVEX.R'=0
+        # or EVEX.V'=0 (xmm16-31 forms)
+        # execute natively as separate
+        # variants outside this scope.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vcvtusi2ss memory at %#x" % va)
+        return finish("vcvtusi2ss", ("x", reg | evex_r),
+                      ("r", rm | evex_b), 4, cc=src)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -777,6 +829,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1427,6 +1480,33 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtusi2ss":
+            # AVX512F VCVTUSI2SS
+            # (EVEX.LIG.F3.0F.W0 7B /r,
+            # scalar unsigned-dword-to-
+            # single conversion,
+            # register source, aaa=0
+            # only; the writemask form is
+            # native #UD): the low 32
+            # bits of the GPR source
+            # (row.b), read as an
+            # unsigned integer, convert
+            # to float32 with
+            # round-to-nearest-even into
+            # the destination low lane,
+            # and bits 127:32 of the
+            # destination are copied
+            # from the merge source
+            # (EVEX.vvvv, packed in
+            # row.cc). Both sources are
+            # read before the destination
+            # write, so it may alias the
+            # merge source.
+            # Native-verified.
+            src1 = self.xmm[row.cc & 0x0F]
+            value = self.get(row.b, 4) & 0xFFFFFFFF
+            lane_bits = struct.unpack("<I", struct.pack("<f", float(value)))[0]
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFF) | lane_bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
