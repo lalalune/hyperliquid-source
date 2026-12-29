@@ -10,6 +10,12 @@ import re
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -636,7 +642,7 @@ def name_at(data, secs, site):
     if target != 0x41c6110 or not 0 < length <= 80:
         raise ValueError('unexpected name writer or size')
     literal = read(data, secs, dest, length)
-    if not all(0x20 <= x < 0x7f for x in literal):
+    if not _strict_all(0x20 <= x < 0x7f for x in literal):
         raise ValueError('non-ASCII name')
     return {'instruction': site, 'file_offset': file_offset(secs, site, 20),
             'literal_va': dest, 'length': length, 'name': literal.decode('ascii'),
