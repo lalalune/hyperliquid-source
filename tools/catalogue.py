@@ -206,6 +206,19 @@ def validate_progress(components, progress, root):
                 or any(not isinstance(c[key], str) or not c[key]
                        for key in ('id', 'name', 'artifact', 'first_task'))):
             raise ValueError('Invalid component record')
+        # implementation_paths is counted with len() and joined verbatim
+        # into the generated catalogue, so its shape is part of the record:
+        # a bare string was counted one "path" per character, a mapping
+        # counted its keys, and a path repeated within one component
+        # inflated the published count. Sharing one path across components
+        # stays allowed -- the current registry registers the alt-chain
+        # crates under several components -- so duplicates are refused only
+        # within a single component.
+        paths = c.get('implementation_paths', [])
+        if (not isinstance(paths, list)
+                or any(not isinstance(path, str) or not path for path in paths)
+                or len(set(paths)) != len(paths)):
+            raise ValueError('Invalid component record')
     ids = [c['id'] for c in components]
     if len(set(ids)) != len(ids):
         raise ValueError('Duplicate component id')
