@@ -9,6 +9,20 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -800,8 +814,8 @@ def sort_small(values, cutoff=21):
     for i in range(1, len(result)):
         value = result[i]
         j = i
-        while j and value < result[j - 1]:
-            result[j] = result[j - 1]
+        while j and value < _strict_prev(result, j, 1):
+            result[j] = _strict_prev(result, j, 1)
             j -= 1
         result[j] = value
     return result
