@@ -122,6 +122,15 @@ def copy_record(dest, src, tracker):
         raise ValueError(
             "dest, src, tracker and its strings must be exact dicts")
     strings = _strings(tracker)
+    # The record and the allocation tracker are distinct
+    # objects: a dest/src that IS the tracker or its string
+    # table took the field stores into the table itself,
+    # polluting it with non-string entries every later clone
+    # or copy then trips over. Refuse the alias before any
+    # write, like the exact-dict refusals above.
+    if dest is tracker or src is tracker or \
+            dest is strings or src is strings:
+        raise ValueError("record must not alias the tracker")
     # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
     # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so
     # bits above the field width never reach the destination. Both
