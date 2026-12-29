@@ -579,6 +579,11 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x58 and not (opsize or rep or repne):
+            # ADDPS (0F 58) adds the four single lanes; the 66, F2
+            # and F3 encodings are the double and scalar forms.
+            reg, rm = modrm(True)
+            return finish("addps", ("x", reg), rm, 16)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1796,31 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "addps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for index in range(4):
+                one = (left >> (32 * index)) & MASK[4]
+                two = (right >> (32 * index)) & MASK[4]
+                nan = [bits for bits in (one, two)
+                       if (bits >> 23) & 0xFF == 0xFF and bits & 0x7FFFFF]
+                if nan:
+                    lanes.append(nan[0] | (1 << 22))
+                    continue
+                a = struct.unpack("<f", struct.pack("<I", one))[0]
+                b = struct.unpack("<f", struct.pack("<I", two))[0]
+                result = a + b
+                if result != result:
+                    lanes.append(0xFFC00000)
+                else:
+                    try:
+                        lanes.append(struct.unpack(
+                            "<I", struct.pack("<f", result))[0])
+                    except OverflowError:
+                        lanes.append(0xFF800000 if result < 0
+                                     else 0x7F800000)
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
