@@ -32,7 +32,7 @@ def patch(body, relocs, bindings, start):
         else: require(r['data']==b['data'], 'compiler-owned constant bytes')
         struct.pack_into('<i',result,b['offset'],b['address']-(start+b['offset']+4))
     return bytes(result)
-inputs=json.loads((HERE/'inputs.json').read_text())
+inputs=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
 require(inputs['target_sha256']==DIGEST,'input target identity')
 paths=[Path(os.environ['NODE115_PATH'])] if 'NODE115_PATH' in os.environ else [p/'artifacts/node/115/hl-node' for p in [Path.cwd(),*HERE.parents]]
 target=next((p for p in paths if p.is_file()),None)
@@ -103,8 +103,8 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=HERE) as temp:
     mutants=[('lower-flag','flags & 0x2000000','flags & 0x1000000'),('upper-table','b"0123456789ABCDEF"','b"0123456789abcdef"'),('shift','n >>= 4','n >>= 5'),('prefix','pad(f, true, "0x"','pad(f, true, "0X"')]
     rejected=[]; mutant_logs={}
     for name,old,new in mutants:
-        text=(HERE/'probe.rs').read_text();require(old in text,'mutant site')
-        m=temp/'mutant.rs';m.write_text(text.replace(old,new,1))
+        text=(HERE/'probe.rs').read_text(encoding="utf-8");require(old in text,'mutant site')
+        m=temp/'mutant.rs';m.write_text(text.replace(old,new,1), encoding="utf-8")
         subprocess.run(['rustc','--edition=2021','-O','--test',str(m),'-o',str(tests)],check=True)
         run=subprocess.run([str(tests)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         require(run.returncode!=0,'semantic mutant survived: '+name);rejected.append(name); mutant_logs[name]=run.stdout.replace(str(temp),'<temporary-build>')
