@@ -77,8 +77,8 @@ def build(work, label, mode):
         shutil.copytree(vendor/"src", d/"rmp/src")
         shutil.copyfile(vendor/"README.md", d/"rmp/README.md")
         enc = d/"rmp/src/encode.rs"
-        text = enc.read_text().replace("\nstruct FallibleWriter(", "\npub struct FallibleWriter(")
-        src = (HERE/f"{label}.rs").read_text()
+        text = enc.read_text(encoding="utf-8").replace("\nstruct FallibleWriter(", "\npub struct FallibleWriter(")
+        src = (HERE/f"{label}.rs").read_text(encoding="utf-8")
         if label == "trigger":
             (d/"l1/src").mkdir(parents=True)
             shutil.copyfile(WIRE/"harness/l1/src/wire_qty.rs", d/"l1/src/wire_qty.rs")
@@ -90,8 +90,8 @@ def build(work, label, mode):
                 text = "".join(lines)
         elif mode == "control":
             src = "\n".join(line for line in src.splitlines() if "to_vec(&vec!" not in line) + "\n"
-        enc.write_text(text)
-        (d/"main.rs").write_text(src)
+        enc.write_text(text, encoding="utf-8")
+        (d/"main.rs").write_text(src, encoding="utf-8")
         subprocess.run(["bash", HERE/"build.sh", work, label, mode], cwd=d, check=True,
                        stdout=subprocess.PIPE)
         functions = {}
