@@ -579,6 +579,48 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x0E and not (opsize or rep or repne):
+            # FEMMS (0F 0E) clears MMX state, which is not
+            # modeled.
+            return finish("femms")
+        if two == 0x0F and not (opsize or rep or repne):
+            # 3DNow (0F 0F /r ib): the imm8 suffix selects the
+            # MMX operation; MMX state is not modeled.
+            _, rm = modrm(True)
+            return finish("3dnow", rm, w=8, target=immediate(1) & 0xFF)
+        if two in (0x6F, 0x7F) and not (opsize or rep or repne):
+            # MOVQ mm, mm/m64 (plain 0F 6F) and MOVQ m64/mm, mm
+            # (plain 0F 7F) are MMX moves, not the 128-bit
+            # MOVDQA/MOVDQU forms (66/F3); they were decoded as
+            # movx and stepped copying 16 bytes.
+            reg, rm = modrm(True)
+            if two == 0x6F:
+                return finish("movqmm", ("x", reg), rm, 8)
+            return finish("movqmm", rm, ("x", reg), 8)
+        if two == 0xE7 and not (opsize or rep or repne):
+            # MOVNTQ m64, mm (plain 0F E7) is the MMX
+            # non-temporal store, memory destination only.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntq register operand at %#x" % va)
+            return finish("movntq", rm, ("x", reg), 8)
+        if two == 0xF7 and not (opsize or rep or repne):
+            # MASKMOVQ mm, mm (plain 0F F7) stores through the
+            # implicit DS:DI pointer; register form only.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("maskmovq memory operand at %#x" % va)
+            return finish("maskmovq", ("x", reg), rm, 8)
+        if two == 0xD6 and (rep or repne) and not opsize:
+            # MOVQ2DQ xmm, mm (F3 0F D6) and MOVDQ2Q mm, xmm
+            # (F2 0F D6) move between MMX and XMM registers;
+            # register form only.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError(
+                    "movq2dq/movdq2q memory operand at %#x" % va)
+            return finish("movq2dq" if rep else "movdq2q",
+                          ("x", reg), rm, 8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1833,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("femms", "3dnow", "movqmm", "movntq", "maskmovq", "movq2dq", "movdq2q"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
