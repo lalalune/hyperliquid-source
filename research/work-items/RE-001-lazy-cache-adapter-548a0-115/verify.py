@@ -60,7 +60,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_TSV_EXACT = ['target\tsite\tkind\tcaller_fde', '0x5d548a0\t(stored)\trelative\t0x64c9790', '0x5d548a0\t(stored)\trelative\t0x64cb508', '0x5d548a0\t(stored)\trelative\t0x64cb9e8', '0x5d548a0\t(stored)\trelative\t0x64cbfe8', '0x61bcde0\t0x5d548e5\tcall\t0x5d548a0..0x5d5490d', '0x61bc290\t0x61bcea3\tcall\t0x61bcde0..0x61bcee4', '0x5d54890\t0x5d548d1\tcall\t0x5d548a0..0x5d5490d']
+
+def callers_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_TSV_EXACT else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = BIN.read_bytes()
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
