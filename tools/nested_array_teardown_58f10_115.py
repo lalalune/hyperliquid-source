@@ -113,6 +113,15 @@ def nested_array_teardown(holder):
         except KeyError:
             raise ValueError("holder is missing 'buffer_bytes'")
         size = _qword("buffer_bytes", buffer_bytes)
+        # The buffer holds the walked [begin, end) range of
+        # 8-byte element pointers, so its capacity span
+        # (capacity end - begin) cannot be smaller than the
+        # range itself: a shorter buffer_bytes freed the
+        # array buffer undersized for the elements just
+        # walked. Refuse instead of emitting that free.
+        if size < len(elements) * 8:
+            raise ValueError(
+                "buffer_bytes is smaller than the element range")
         ops.append(("free_buffer", size))
     ops.append(("free_inner", INNER_SIZE))
     return ops
