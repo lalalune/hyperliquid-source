@@ -462,6 +462,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x65 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pcmpgtw", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1522,6 +1525,15 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "pcmpgtw":
+            left = self.xmm[row.a[1]]
+            right = self.vector(row.b)
+            result = 0
+            for index in range(8):
+                a_lane = (left >> (16 * index)) & 0xffff
+                b_lane = (right >> (16 * index)) & 0xffff
+                result |= (0xffff if (a_lane - 0x10000 if a_lane & 0x8000 else a_lane) > (b_lane - 0x10000 if b_lane & 0x8000 else b_lane) else 0) << (16 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
