@@ -131,6 +131,8 @@ class ClassminTests(unittest.TestCase):
         self.assertEqual(rec["census"]["E9"], [])
 
     def test_manifest_covers_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-classmin/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_classmin.py', '../../../tests/test_node115_lu_classmin_identity.py', '../../../tools/node115_lu_classmin.py', 'EVIDENCE.md', 'README.md', 'cm_build.hex', 'cm_build.objdump.txt', 'cm_entry.hex', 'cm_entry.objdump.txt', 'cm_fetch.hex', 'cm_fetch.objdump.txt', 'cm_give.hex', 'cm_give.objdump.txt', 'cm_ret.hex', 'cm_ret.objdump.txt', 'cm_take.hex', 'cm_take.objdump.txt', 'records.json'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f if line.strip()]
         self.assertEqual(len(entries), 18)
