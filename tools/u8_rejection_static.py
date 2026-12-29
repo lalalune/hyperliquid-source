@@ -207,7 +207,7 @@ def generate(binary, output):
         snapshot.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True)
         for name, (start, end) in RANGES.items():
-            chosen = [l for l in frames.splitlines() if f'pc={start:016x}..{end:016x}' in l]
+            chosen = [l for l in frames.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(start)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(end)}' in l]
             if len(chosen) != 1:
                 raise ValueError('native rejection FDE confirmation failed')
             frame_lines.append(f'{name} {chosen[0]}')
