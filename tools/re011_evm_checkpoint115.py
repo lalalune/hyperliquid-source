@@ -1009,7 +1009,7 @@ def build(image):
         'string-length-vectors.tsv': tsv(('decoder_tag','decoded_length','accepted_by_gate'), string_vectors),
         'relocations.tsv': tsv(('slot_va','rela_file_offset','r_info','addend_va','raw_record_hex'), relocation_rows),
         'fork-markers.tsv': tsv(('path_fragment','fragment_occurrences','va','file_offset'), fork_rows),
-        'vectors.json': (json.dumps(vectors, indent=2, sort_keys=True) + '\n').encode('ascii'),
+        'vectors.json': (json.dumps(vectors, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('ascii'),
     }
 
 
