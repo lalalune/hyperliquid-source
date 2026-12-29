@@ -82,7 +82,7 @@ def analyze(data):
     names = [s['name'] for s in secs]
     if names.count('.rela.dyn') != 1:
         raise ValueError('ambiguous relocation section')
-    section = next(s for s in secs if s['name'] == '.rela.dyn')
+    section = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     relocs = {}
     for address, info, addend in struct.iter_unpack('<QQq', data[section['offset']:section['offset'] + section['size']]):
         if address in relocs:
