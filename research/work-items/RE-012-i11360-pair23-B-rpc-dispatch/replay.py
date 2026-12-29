@@ -529,7 +529,7 @@ def main():
     for filename, data in files.items():
         path = HERE / filename
         if args.record:
-            path.write_text(data)
+            path.write_text(data, encoding="utf-8")
         else:
             check(path.read_bytes() == data.encode(), f"record drift in {filename}")
     print("RE-012-i11360-pair23-B-rpc-dispatch", DIGEST)
