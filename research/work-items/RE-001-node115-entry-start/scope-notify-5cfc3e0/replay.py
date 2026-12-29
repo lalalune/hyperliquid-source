@@ -68,7 +68,7 @@ for path,definitions in [
     ("x86_64-linux-gnu/asm/unistd_64.h",["__NR_futex 202"]),
     ("linux/futex.h",["FUTEX_WAKE 1","FUTEX_PRIVATE_FLAG 128",
                       "FUTEX_WAKE_PRIVATE (FUTEX_WAKE | FUTEX_PRIVATE_FLAG)"])]:
-    lines = [" ".join(l.split()) for l in (Path("/usr/include")/path).read_text().splitlines()]
+    lines = [" ".join(l.split()) for l in (Path("/usr/include")/path).read_text(encoding="utf-8").splitlines()]
     for definition in definitions:
         assert "#define "+definition in lines
         print(path,definition)
