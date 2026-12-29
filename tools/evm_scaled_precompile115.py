@@ -394,7 +394,7 @@ def scaled_selector(data, sec, reloc):
                     'callback_addend_va': callback, 'divisor': scale})
     if len({r['key_hex'] for r in out}) != len(out):
         raise ValueError('duplicate scaled selector key')
-    row09 = next((r for r in out if r['key_hex'] == ADDR09.hex()), None)
+    row09 = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r in out if r['key_hex'] == ADDR09.hex())), object())
     if row09 is None or row09['callback_addend_va'] != '0x5c16650' or row09['divisor'] != 10:
         raise ValueError('address 09 scaled binding changed')
     return out
