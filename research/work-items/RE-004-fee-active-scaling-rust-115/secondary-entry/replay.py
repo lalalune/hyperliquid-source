@@ -29,8 +29,8 @@ def compare(packet, cases, old, new):
             source = src
             if mutant:
                 source = Path(tmp) / "mutant.rs"
-                assert src.read_text().count(old) == 1
-                source.write_text(src.read_text().replace(old, new))
+                assert src.read_text(encoding="utf-8").count(old) == 1
+                source.write_text(src.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
             subprocess.run(flags + ["--crate-name=node115_fee_active_scaling", "--crate-type=rlib",
                                     source, "-o", lib], check=True)
             subprocess.run(flags + [packet / "driver.rs", "--extern",
@@ -110,7 +110,7 @@ def main():
         cases.append((words, result))
 
     def read(name):
-        return map(json.loads, (d / name).read_text().splitlines())
+        return map(json.loads, (d / name).read_text(encoding="utf-8").splitlines())
 
     for (raw, _), (kind, out) in zip(read("inputs.jsonl"), read("expected.jsonl"), strict=True):
         add(struct.unpack("<15Q", bytes.fromhex(raw)), kind,
