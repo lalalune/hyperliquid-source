@@ -18,6 +18,19 @@ from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
 SHF_WRITE, SHF_ALLOC = 1, 2
@@ -317,7 +330,7 @@ def stream_references(lines, islands, slots=None):
     found = []
     previous_va = None
     for line in lines:
-        kind, match = reader.feed(line.rstrip('\n'))
+        kind, match = reader.feed(_strict_rstrip(line, '\n'))
         if kind != 'insn':
             continue
         if len(match.groups()) != 2:
