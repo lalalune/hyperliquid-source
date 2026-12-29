@@ -72,14 +72,14 @@ for k in (1,2):
 assert len(code)!=len(target_body)
 print('extent mismatch, no alignment or masks')
 if '--record' in sys.argv:
-    (here/'compiler.hex').write_text(code.hex()+'\n')
-assert bytes.fromhex((here/'compiler.hex').read_text())==code
+    (here/'compiler.hex').write_text(code.hex()+'\n', encoding="utf-8")
+assert bytes.fromhex((here/'compiler.hex').read_text(encoding="utf-8"))==code
 record=dict(target_sha256=digest,va='0x4586c60',label='copy_primary',dependency='rust-alloc',
             target_size=len(target_body),target_body_sha256=sha(target_body),source_offset=0,
             source_size=len(code),source_sha256=sha(code),raw_result='extent-mismatch')
 if '--record' in sys.argv:
-    (here/'records.json').write_text(json.dumps([record],indent=2)+'\n')
-assert json.loads((here/'records.json').read_text())==[record]
+    (here/'records.json').write_text(json.dumps([record],indent=2)+'\n', encoding="utf-8")
+assert json.loads((here/'records.json').read_text(encoding="utf-8"))==[record]
 
 for level in [0,3]:
     output=subprocess.check_output([root/f'probe{level}'])
