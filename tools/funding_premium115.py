@@ -381,6 +381,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xFF and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            return finish("ud0", ("r", reg), rm, width)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1203,6 +1206,8 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "ud0":
+            raise EvidenceError("ud0 raises #UD")
         else:
             self.step_vector(row, op)
         return row.next
