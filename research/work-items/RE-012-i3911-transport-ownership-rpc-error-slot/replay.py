@@ -165,8 +165,8 @@ def main():
         except (ValueError,KeyError): rejected.append(name)
         else: raise ValueError('accepted corruption: '+name)
     result['controls_rejected']=rejected
-    if '--record' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-    else: need(result==json.loads((HERE/'observations.json').read_text()),'archived observations')
+    if '--record' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: need(result==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'archived observations')
     print(json.dumps({'target_sha256':SHA,'fdes':len(BOUNDS),'cfg_routes':len(result['routes']),
                       'resolved_body_cleanup_call':'0x5ab5a7e -> 0x4ecdcc0',
                       'controls_rejected':rejected,'target_executed':False},indent=2))
