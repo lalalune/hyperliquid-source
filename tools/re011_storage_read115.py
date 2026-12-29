@@ -5,6 +5,14 @@ The selected offsets and byte patterns are static analysis witnesses, not a
 full x86 decoder or an execution model. This collector executes no target
 code and calls no external program.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import csv
@@ -421,7 +429,7 @@ def parse_edge(va, raw):
 
 def check_window(image, record):
     label, va, expected = record
-    raw = bytes.fromhex(expected)
+    raw = strict_fromhex(expected)
     require(image.read(va, len(raw), executable=True) == raw,
             'changed selected byte window: ' + label)
     return raw
@@ -429,7 +437,7 @@ def check_window(image, record):
 
 def check_edge(image, record):
     label, va, expected, destination, expected_kind = record
-    raw = image.read(va, len(bytes.fromhex(expected)), executable=True)
+    raw = image.read(va, len(strict_fromhex(expected)), executable=True)
     require(raw.hex() == expected, 'changed transfer bytes: ' + label)
     kind, target = parse_edge(va, raw)
     require((kind, target) == (expected_kind, destination),
@@ -443,7 +451,7 @@ def check_edge(image, record):
 def check_data_ref(image, record):
     """Decode selected RIP-relative LEAs, not arbitrary x86 instructions."""
     label, va, expected, destination, size = record
-    raw = image.read(va, len(bytes.fromhex(expected)), executable=True)
+    raw = image.read(va, len(strict_fromhex(expected)), executable=True)
     require(raw.hex() == expected, 'changed data reference: ' + label)
     require(len(raw) == 7 and raw[:2] == b'\x48\x8d'
             and raw[2] in (0x05, 0x15, 0x35, 0x3d), 'unsupported data reference')
@@ -890,12 +898,12 @@ def decimal_parse(digits, bits, chunk_width):
 def check_all(image):
     for row in WINDOWS:
         check_window(image, row)
-        image.owner(row[1], len(bytes.fromhex(row[2])))
+        image.owner(row[1], len(strict_fromhex(row[2])))
     for row in EDGES:
         check_edge(image, row)
     for row in DATA_REFS:
         check_data_ref(image, row)
-        image.owner(row[1], len(bytes.fromhex(row[2])))
+        image.owner(row[1], len(strict_fromhex(row[2])))
     rels = image.relocations()
     for label, va, expected, destination, kind in EDGES:
         if kind == 'indirect':
@@ -938,10 +946,10 @@ def records(image):
     check_all(image)
     selected = {}
     for _, va, raw in WINDOWS:
-        f = image.owner(va, len(bytes.fromhex(raw)))
+        f = image.owner(va, len(strict_fromhex(raw)))
         selected[f['start']] = f
     for _, va, raw, _, _ in EDGES:
-        f = image.owner(va, len(bytes.fromhex(raw)))
+        f = image.owner(va, len(strict_fromhex(raw)))
         selected[f['start']] = f
     frame = named_section(image.secs, '.eh_frame')
     header = named_section(image.secs, '.eh_frame_hdr')
@@ -963,8 +971,8 @@ def records(image):
                           bytes(image.data[cie_off:cie_off + cie_length]).hex(), hx(f['lsda']),
                           entry['index'], hx(hdr_off), bytes(image.data[hdr_off:hdr_off + 8]).hex(),
                           bytes(image.data[fo:fo + length]).hex(), hashlib.sha256(body).hexdigest()])
-    windows = [[label, hx(va), hx(image.offset(va, len(bytes.fromhex(raw)), True)),
-                hx(image.owner(va)['start']), len(bytes.fromhex(raw)), raw]
+    windows = [[label, hx(va), hx(image.offset(va, len(strict_fromhex(raw)), True)),
+                hx(image.owner(va)['start']), len(strict_fromhex(raw)), raw]
                for label, va, raw in WINDOWS]
     rels = image.relocations()
     edges = []
@@ -972,7 +980,7 @@ def records(image):
         kind, target = check_edge(image, (label, va, raw, expected_target, expected_kind))
         target_addend = rels[target]['addend'] if kind == 'indirect' and target in RELATIVE else None
         symbol = rels[target]['symbol'] if kind == 'indirect' else ''
-        edges.append([label, hx(va), hx(image.offset(va, len(bytes.fromhex(raw)), True)),
+        edges.append([label, hx(va), hx(image.offset(va, len(strict_fromhex(raw)), True)),
                       hx(image.owner(va)['start']), raw, kind, hx(target), hx(target_addend), symbol])
     relocations = [[hx(slot), hx(row['file_offset']), row['kind'], row['symbol_index'],
                     hx(row['addend']), row['symbol'], image.read(slot, 8).hex()]
@@ -981,7 +989,7 @@ def records(image):
     for row in DATA_REFS:
         label, va, raw, _, size = row
         target, contents = check_data_ref(image, row)
-        data_refs.append([label, hx(va), hx(image.offset(va, len(bytes.fromhex(raw)), True)),
+        data_refs.append([label, hx(va), hx(image.offset(va, len(strict_fromhex(raw)), True)),
                           raw, hx(target), hx(image.offset(target, size)), size, contents.hex()])
     literals = [[name, hx(va), hx(image.offset(va, len(value))), len(value), value.hex(),
                  value.decode('ascii')] for name, va, value in LITERALS]
