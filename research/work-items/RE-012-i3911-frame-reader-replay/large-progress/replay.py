@@ -77,6 +77,6 @@ for reader, spec in V.READERS.items():
 
 tsv = HERE / 'polls.tsv'
 if sys.argv[1:] == ['--record']:
-    tsv.write_text(''.join(vectors))
-assert tsv.read_text() == ''.join(vectors)
+    tsv.write_text(''.join(vectors), encoding="utf-8")
+assert tsv.read_text(encoding="utf-8") == ''.join(vectors)
 print('verified polls', len(vectors))
