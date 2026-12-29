@@ -10,6 +10,45 @@ from tempfile import TemporaryDirectory
 
 import capstone
 
+
+MANIFEST_EXTERNAL = frozenset(set())
+
+
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith('#'):
+            continue
+        digest, sep, name = line.partition('  ')
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f'malformed MANIFEST line: {line!r}')
+        if (name.startswith('/') or '..' in name.split('/')) and name not in external:
+            raise ValueError(f'MANIFEST name escapes the packet: {name!r}')
+        if name in entries:
+            raise ValueError(f'duplicate MANIFEST entry: {name!r}')
+        entries[name] = digest
+    return entries
+
+
+def check_manifest():
+    from hashlib import sha256
+    here = Path(__file__).resolve().parent
+    entries = manifest_entries((here / 'MANIFEST.sha256').read_text(),
+                               MANIFEST_EXTERNAL)
+    files = {p.relative_to(here).as_posix() for p in here.rglob('*')
+             if p.is_file() and p.name != 'MANIFEST.sha256'
+             and '__pycache__' not in p.parts}
+    if set(entries) - MANIFEST_EXTERNAL != files:
+        raise ValueError('manifest packet files')
+    if set(entries) & MANIFEST_EXTERNAL != MANIFEST_EXTERNAL:
+        raise ValueError('manifest external files')
+    for name, digest in entries.items():
+        if sha256((here / name).resolve().read_bytes()).hexdigest() != digest:
+            raise ValueError(f'manifest hash {name}')
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 W = runpy.run_path(str(HERE.parent / "RE-012-i3927-thread-closure-tables/witness.py"))
@@ -460,6 +499,7 @@ def measure():
 
 
 if __name__ == "__main__":
+    check_manifest()
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
