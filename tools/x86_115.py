@@ -170,6 +170,32 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def to_float32(bits):
+    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+
+def to_bits32(value):
+    return struct.unpack("<I", struct.pack("<f", value))[0]
+
+
+def sse_arith32(op, left_bits, right_bits):
+    """Scalar/packed single add/sub/mul/div on raw bits: the first NaN
+    operand wins and is quieted, a fresh NaN is the indefinite value."""
+    for bits in (left_bits, right_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+            return bits | 1 << 22
+    left, right = to_float32(left_bits), to_float32(right_bits)
+    if op == "add":
+        result = left + right
+    elif op == "sub":
+        result = left - right
+    elif op == "mul":
+        result = left * right
+    else:
+        result = fdiv(left, right)
+    return 0xFFC00000 if result != result else to_bits32(result)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +300,43 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 1 and not vex_l and vex_pp == 2 and not vex_w \
+                and opcode in (0x10, 0x11, 0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F):
+            reg, rm = modrm(True)
+            if opcode == 0x11:
+                if vex_v != 0:
+                    raise EvidenceError("VMOVSS store vvvv at %#x" % va)
+                return finish("vmovssout", rm, ("x", reg), 4)
+            names = {0x10: "vmovss", 0x58: "vaddss", 0x59: "vmulss",
+                      0x5C: "vsubss", 0x5D: "vminss", 0x5E: "vdivss",
+                      0x5F: "vmaxss"}
+            return finish(names[opcode], ("x", reg), rm, 4, cc=vex_v)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1854,32 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vmovss", "vmovssout", "vaddss", "vmulss",
+                    "vsubss", "vminss", "vdivss", "vmaxss"):
+            mask = MASK[4]
+            if op == "vmovssout":
+                if row.a[0] == "x":
+                    raise Halt("VMOVSS store to register at %#x" % row.va)
+                self.memory.write(self.address(row.a), 4, self.xmm[row.b[1]] & mask)
+            else:
+                first = self.xmm[row.cc] & mask
+                second = self.xmm[row.b[1]] & mask if row.b[0] == "x" \
+                    else self.memory.read(self.address(row.b), 4)
+                if op == "vmovss":
+                    result = second if row.b[0] == "x" else second
+                    # Register form merges src1 upper bits; memory form
+                    # zeroes everything above the scalar.
+                    self.xmm[row.a[1]] = (self.xmm[row.cc] & ~mask | result) \
+                        if row.b[0] == "x" else result
+                else:
+                    if op in ("vminss", "vmaxss"):
+                        one = to_float32(first)
+                        two = to_float32(second)
+                        take_first = one < two if op == "vminss" else one > two
+                        result = first if take_first else second
+                    else:
+                        result = sse_arith32(op[1:4], first, second)
+                    self.xmm[row.a[1]] = self.xmm[row.cc] & ~mask | result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
