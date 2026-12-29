@@ -579,6 +579,21 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and window[pos] in (0x60, 0x61, 0x62, 0x63) \
+                and opsize and not (rep or repne):
+            # PCMPESTRM/PCMPESTRI (66 0F 3A 60/61 ib) compare
+            # explicit-length strings (EAX/EDX, or RAX/RDX with
+            # REX.W); PCMPISTRM/PCMPISTRI (66 0F 3A 62/63 ib)
+            # use null-terminated lengths. The index forms write
+            # ECX/RCX, the mask forms write XMM0; imm8 selects
+            # format, aggregation, polarity and output.
+            name = {0x60: "pcmpestrm", 0x61: "pcmpestri",
+                    0x62: "pcmpistrm", 0x63: "pcmpistri"}[window[pos]]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish(name, ("x", reg), rm, 8 if wide else 4,
+                          target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1806,102 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pcmpestrm", "pcmpestri",
+                    "pcmpistrm", "pcmpistri"):
+            imm = row.target
+            size = 2 if imm & 1 else 1
+            count = 16 // size
+            signed = bool(imm & 2)
+            def elements(value):
+                lanes = [(value >> (8 * size * i)) & MASK[size]
+                         for i in range(count)]
+                if signed:
+                    lanes = [lane - (1 << (8 * size))
+                             if lane & SIGN[size] else lane
+                             for lane in lanes]
+                return lanes
+            reg_lanes = elements(self.xmm[row.a[1]])
+            mem_lanes = elements(self.vector(row.b))
+            if op in ("pcmpestrm", "pcmpestri"):
+                def length(register):
+                    value = self.regs[register] & MASK[row.width]
+                    if value & SIGN[row.width]:
+                        value -= 1 << (8 * row.width)
+                    return min(abs(value), count)
+                reg_valid = length(RAX)
+                mem_valid = length(RDX)
+            else:
+                reg_valid = next((i for i, lane in enumerate(reg_lanes)
+                                  if lane == 0), count)
+                mem_valid = next((i for i, lane in enumerate(mem_lanes)
+                                  if lane == 0), count)
+            mode = (imm >> 2) & 3
+            def compare(mem_index, reg_index):
+                # BoolRes[reg/mem index, reg index] with the SDM
+                # table 4-7 invalid-element overrides.
+                reg_ok = reg_index < reg_valid
+                mem_ok = mem_index < mem_valid
+                if not (reg_ok and mem_ok):
+                    if mode == 2:
+                        return not reg_ok and not mem_ok
+                    if mode == 3:
+                        return not reg_ok
+                    return False
+                if mode == 1:
+                    if reg_index % 2 == 0:
+                        return mem_lanes[mem_index] >= reg_lanes[reg_index]
+                    return mem_lanes[mem_index] <= reg_lanes[reg_index]
+                return mem_lanes[mem_index] == reg_lanes[reg_index]
+            result = 0
+            if mode == 3:
+                result = (1 << count) - 1
+                for start in range(count):
+                    for offset in range(count - start):
+                        if not compare(start + offset, offset):
+                            result &= ~(1 << start)
+                            break
+            elif mode == 2:
+                for index in range(count):
+                    if compare(index, index):
+                        result |= 1 << index
+            elif mode == 1:
+                for mem_index in range(count):
+                    for reg_index in range(0, count, 2):
+                        if compare(mem_index, reg_index) and \
+                                compare(mem_index, reg_index + 1):
+                            result |= 1 << mem_index
+                            break
+            else:
+                for mem_index in range(count):
+                    if any(compare(mem_index, reg_index)
+                           for reg_index in range(count)):
+                        result |= 1 << mem_index
+            if imm & 0x10:
+                if imm & 0x20:
+                    result ^= (1 << mem_valid) - 1
+                else:
+                    result ^= (1 << count) - 1
+            self.cf = result != 0
+            self.zf = mem_valid < count
+            self.sf = reg_valid < count
+            self.of = bool(result & 1)
+            self.af = self.pf = False
+            self.unsupported_flags.difference_update(
+                ("cf", "zf", "sf", "of", "af", "pf"))
+            if op in ("pcmpestri", "pcmpistri"):
+                if not result:
+                    index = count
+                elif imm & 0x40:
+                    index = result.bit_length() - 1
+                else:
+                    index = (result & -result).bit_length() - 1
+                self.put(("r", RCX), row.width, index)
+            elif imm & 0x40:
+                self.xmm[0] = sum(MASK[size] << (8 * size * i)
+                                  for i in range(count)
+                                  if result >> i & 1)
+            else:
+                self.xmm[0] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
