@@ -55,6 +55,12 @@ def buffer_inner_teardown(holder):
         cap_end = holder["buffer_cap_end"]
         if type(cap_end) is not int:
             raise ValueError("buffer_cap_end must be a qword pointer")
+        # The capacity end is at or above the begin in every
+        # well-formed buffer: below it the unchecked qword
+        # subtraction wrapped to a near-2**64 sized delete for
+        # a buffer that spans no such range.
+        if (cap_end & MASK64) < begin:
+            raise ValueError("buffer_cap_end is below buffer_begin")
         # The sized delete size is the unchecked qword subtraction.
         ops.append(("free_buffer", ((cap_end & MASK64) - begin) & MASK64))
     ops.append(("free_inner", INNER_SIZE))
