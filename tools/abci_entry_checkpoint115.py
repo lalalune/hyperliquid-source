@@ -10,6 +10,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -519,7 +525,7 @@ def map_copy(position, source, destination, length, width):
 
 def projection(values):
     require(type(values) is dict
-            and all(type(field) is int for field in values.values()),
+            and _strict_all(type(field) is int for field in values.values()),
             'projection fields must be exact int')
     v = values
     require(all(key in v and v[key] >= 0 for key in (
