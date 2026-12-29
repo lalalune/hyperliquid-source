@@ -54,7 +54,7 @@ def rebuild_match(build, record):
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--build-dir',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);args=ap.parse_args()
  args.output.mkdir(parents=True,exist_ok=True)
- for name,expected in json.loads((HERE/'inputs.json').read_text()).items():
+ for name,expected in json.loads((HERE/'inputs.json').read_text(encoding="utf-8")).items():
   assert digest((ROOT/name).read_bytes())==expected,name
  target=ROOT/'artifacts/node/115/hl-node'; raw=target.read_bytes();assert digest(raw)==SHA
  with target.open('rb') as f:
@@ -64,9 +64,9 @@ def main():
   off=s['p_offset']+a-s['p_vaddr'];return raw[off:off+n]
  windows={}
  for p in sorted((ROOT/'research/byte-windows').glob('*.json')):
-  d=json.loads(p.read_text())
+  d=json.loads(p.read_text(encoding="utf-8"))
   for w in d.get('windows',[]): windows[w['id']]=w
- prev=json.loads((PREVIOUS/'comparison.json').read_text())['records']; old=(PREVIOUS/'placed.bin').read_bytes()
+ prev=json.loads((PREVIOUS/'comparison.json').read_text(encoding="utf-8"))['records']; old=(PREVIOUS/'placed.bin').read_bytes()
  # Freeze bindings using registry identities and unique read-only strings.
  # Measured body bytes are only consumed below, after this resolution.
  destinations={}; helper_proof={}
@@ -101,7 +101,7 @@ def main():
   r=prev[idx]; start=r['start']; size=r['end']-start
   wave=3 if idx==223 else 4
   base=ROOT/f'research/work-items/RE-001-node115-first-party-serialize-wave{wave}-census'
-  census=json.loads((base/'records.json').read_text()); cr=next(x for x in census['records'] if x['start']==start)
+  census=json.loads((base/'records.json').read_text(encoding="utf-8")); cr=next(x for x in census['records'] if x['start']==start)
   built=rebuild_match(args.build_dir,cr)
   original_unlinked=(base/'bodies.bin').read_bytes()[cr['source_offset']:cr['source_offset']+size]
   assert digest(original_unlinked)==cr['source_body_sha256']
@@ -141,7 +141,7 @@ def main():
   records.append({'id':r['id'],'start':hex(start),'end':hex(r['end']),'length':size,'source_wave':wave,'compiler_matches':built,'unlinked_sha256':digest(original_unlinked),'previous_sha256':digest(inherited),'target_sha256':digest(original),'linked_sha256':digest(candidate),'raw_equal_bytes_before':sum(a==b for a,b in zip(inherited,original)),'raw_equal_bytes_after':size,'new_bindings':fields,'inherited_bindings':r['placed'],'controls':{'relocation_plus_8_differences':control_diffs,'byte_flips_rejected':size,'shifted_boundaries_rejected':2},'offset':len(output)})
   output.extend(candidate)
  result={'task':'RE-012 #3921','component':'info-api','target_sha256':SHA,'comparison':'complete FDE compiler-template code, callsite specialization; not a complete typed source build','normalization_masks':[],'records':records,'helpers':helper_proof,'total_bytes':len(output),'new_relocations':sum(len(r['new_bindings']) for r in records)}
- (args.output/'observations.txt').write_text('\n'.join(line.rstrip() for line in observations)+'\n')
- (args.output/'comparison.json').write_text(json.dumps(result,indent=2)+'\n');(args.output/'linked.bin').write_bytes(output)
+ (args.output/'observations.txt').write_text('\n'.join(line.rstrip() for line in observations)+'\n', encoding="utf-8")
+ (args.output/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(args.output/'linked.bin').write_bytes(output)
  print(json.dumps({'bytes':len(output),'new_relocations':result['new_relocations'],'full_bodies':len(records),'raw_equal':True,'helper_raw_equal':sum(h['raw_equal'] for h in helper_proof.values()),'helpers':len(helper_proof)}))
 if __name__=='__main__':main()
