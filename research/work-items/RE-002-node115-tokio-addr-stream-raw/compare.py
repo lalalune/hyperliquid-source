@@ -78,7 +78,7 @@ def compiler(root):
     exe = vt.Image(folder/"release/addr_stream_probe")
     symbols = {s:k for u,k in ROLES.items() for s in exe.names[u]}
     positions,files = {},set()
-    for line in (folder/"src/addr_stream_probe.map").read_text().splitlines():
+    for line in (folder/"src/addr_stream_probe.map").read_text(encoding="utf-8").splitlines():
         if ":(.text." not in line:
             continue
         raw,lma,size,align,entry = line.split(maxsplit=4)
