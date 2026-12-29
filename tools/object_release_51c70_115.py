@@ -166,6 +166,13 @@ def release_object(obj):
         raise ValueError("a null begin pointer cannot carry elements"
                          " or capacity (the binary would not iterate"
                          " such a vector)")
+    # One token names one allocation: the same token filed as
+    # head/single/element/buffer was released (or deleted) once
+    # per filing, a double-release no single owner can spell.
+    tokens = [token for token in [single, buffer, head] + elements
+              if token is not None]
+    if len(set(tokens)) != len(tokens):
+        raise ValueError("member/buffer token filed more than once")
     events = []
     if single is not None:
         events.append(("release", SINGLE_OFFSET, single))
