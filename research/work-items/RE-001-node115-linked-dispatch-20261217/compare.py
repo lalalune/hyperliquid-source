@@ -34,7 +34,7 @@ def inputs():
     for name, (sites, offset, slot, writer) in WRAPPERS.items():
         folder = ITEMS / f"RE-010-node115-{name}-source/inner-wrappers"
         source = folder / "rebuilt.hex"
-        code = bytes.fromhex(source.read_text())
+        code = bytes.fromhex(source.read_text(encoding="utf-8"))
         rows = json.loads((folder / "records.json").read_bytes())
         for site, row in zip(sites, rows, strict=True):
             require((row["start"], row["end"]) == (site, site + len(code)), "wrapper bounds")
@@ -52,7 +52,7 @@ def inputs():
             "collector section")
     # Keep the actual relocation kinds, offsets, symbols and addends from the object.
     refs = re.findall(r"^([a-f0-9]{16})\s+R_X86_64_(PLT32|GOTPCREL)\s+(\S+)-0x0000000000000004$",
-                      (RISK / "results.txt").read_text(), re.M)
+                      (RISK / "results.txt").read_text(encoding="utf-8"), re.M)
     for site, walker in [(0x5B90730, 0x5ACEC10), (0x5B918F0, 0x5ACF070)]:
         selected = []
         bindings = [
@@ -181,8 +181,8 @@ def run():
     for name, contents in files.items():
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
-            path.write_text(contents)
-        require(path.read_text() == contents, f"archived {name} differs")
+            path.write_text(contents, encoding="utf-8")
+        require(path.read_text(encoding="utf-8") == contents, f"archived {name} differs")
 
 
 if __name__ == "__main__":
