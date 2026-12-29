@@ -54,16 +54,16 @@ def rust(target):
     out=cargo(target)
     tests=dict(re.findall(r"^test (\S+) \.\.\. (\w+)$",out,re.M))
     require(tests.get("edited_activation_cancel_maps_are_detected")=="ok" and all(v=="ok" for v in tests.values()),"cargo tests %r"%tests)
-    orig=MODEL.read_text(); rows={}
+    orig=MODEL.read_text(encoding="utf-8"); rows={}
     try:
         for name,before,after in MUTATIONS:
             require(orig.count(before)==1,"mutation site "+name)
-            MODEL.write_text(orig.replace(before,after))
+            MODEL.write_text(orig.replace(before,after), encoding="utf-8")
             m=re.search(r"(\d+) of (\d+) operations differ",cargo(target,"rust_trigger_activation"))
             require(m is not None,"mutation not detected: "+name)
             rows[name]=m.group(0)
     finally:
-        MODEL.write_text(orig)
+        MODEL.write_text(orig, encoding="utf-8")
     return dict(tests=tests,mutations=rows)
 
 
@@ -106,7 +106,7 @@ def main():
     ap.add_argument("--target-dir",default=str(ROOT/"work/target")); a=ap.parse_args()
     image=x.load_image()
     require(hashlib.sha256(image.blob).hexdigest()==TARGET,"node #115")
-    vectors=av.VECTORS.read_text(); out=[]; rows=[]
+    vectors=av.VECTORS.read_text(encoding="utf-8"); out=[]; rows=[]
     for case in scenarios.all_scenarios():
         lines,got=run(image,case); out+=lines; rows+=got
     require("\n".join(out)+"\n"==vectors,"same lines as the committed activation vectors")
@@ -140,16 +140,16 @@ def main():
                  vectors_sha256=hashlib.sha256(vectors.encode()).hexdigest(),
                  cancel_map_sha256=hashlib.sha256(text.encode()).hexdigest(),counts=counts,
                  mutation=dict(patch="0x59035e9..0x59035eb -> nop",base=base,mutated=mut))
-    old=json.loads((HERE/"records.json").read_text()) if (HERE/"records.json").exists() else {}
+    old=json.loads((HERE/"records.json").read_text(encoding="utf-8")) if (HERE/"records.json").exists() else {}
     if a.cargo: records["rust"]=rust(a.target_dir)
     elif "rust" in old: records["rust"]=old["rust"]
     body=json.dumps(records,indent=1,sort_keys=True)+"\n"
     print(json.dumps(counts),json.dumps(records.get("rust",{}).get("mutations",{})))
     if a.save:
-        TSV.write_text(text); (HERE/"records.json").write_text(body)
+        TSV.write_text(text, encoding="utf-8"); (HERE/"records.json").write_text(body, encoding="utf-8")
     else:
-        require(TSV.read_text()==text,"cancel map drift"); require((HERE/"records.json").read_text()==body,"record drift")
-    if RUST_COPY.exists(): require(RUST_COPY.read_text()==text,"Rust test copy equals cancel_map.tsv")
+        require(TSV.read_text(encoding="utf-8")==text,"cancel map drift"); require((HERE/"records.json").read_text(encoding="utf-8")==body,"record drift")
+    if RUST_COPY.exists(): require(RUST_COPY.read_text(encoding="utf-8")==text,"Rust test copy equals cancel_map.tsv")
     elif not a.save: raise AssertionError("missing "+str(RUST_COPY.relative_to(ROOT)))
     print("ok",records["cancel_map_sha256"])
 
