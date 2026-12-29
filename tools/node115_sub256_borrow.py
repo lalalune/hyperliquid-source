@@ -351,8 +351,8 @@ def vectors(rows, rule):
         for right in sorted(values):
             result, borrow = instruction_equations(rows, left, right)
             require((result, borrow) == model(left, right, bits), 'limb equations disagree with scalar rule')
-            output.append({'left_hex': f'{left:064x}', 'right_hex': f'{right:064x}',
-                           'result_hex': f'{result:064x}', 'borrow': borrow})
+            output.append({'left_hex': f'{(lambda _v: format(_v, '064x') if type(_v) is int and 0 <= _v < 16**64 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 064x')))(left)}', 'right_hex': f'{(lambda _v: format(_v, '064x') if type(_v) is int and 0 <= _v < 16**64 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 064x')))(right)}',
+                           'result_hex': f'{(lambda _v: format(_v, '064x') if type(_v) is int and 0 <= _v < 16**64 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 064x')))(result)}', 'borrow': borrow})
     return output
 
 
