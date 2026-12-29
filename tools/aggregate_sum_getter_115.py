@@ -109,6 +109,18 @@ def aggregate_sum_getter(outer, out):
     """
     _exact_shape(outer, dict, "outer object", {"field788"})
     member = outer["field788"]
+    # The store target is a distinct one-element list, not a
+    # piece of the object being summed: out aliasing the
+    # aggregate's groups list (or a group, the member, or the
+    # outer) let the result store replace a group with the
+    # total, corrupting the aggregate the getter just read.
+    # Refuse the alias before the walk or any store.
+    _obj = member.get("field30") if type(member) is dict else None
+    _groups = _obj.get("groups") if type(_obj) is dict else None
+    if out is outer or out is member or out is _obj or out is _groups or (
+            type(_groups) is list
+            and any(out is _g for _g in _groups)):
+        raise ValueError("out must not alias the aggregate object")
     result = forwarding_stub(member)
     # Validate the store target before mutating it: ``out`` is the
     # documented one-element list, not any object accepting [0] = x
