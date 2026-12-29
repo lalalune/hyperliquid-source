@@ -151,5 +151,29 @@ class BeginBlockKeyActionRenderCycleTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+class BeginBlockKeyActionRenderMetaclassTest(unittest.TestCase):
+    def test_lying_metaclass_leaf_refused(self):
+        # `type(value) in (str, int, bool, type(None))` compares
+        # the type with ==, so a foreign leaf whose metaclass
+        # __eq__ answers True was admitted as an exact leaf and
+        # json.dumps crashed raw with TypeError instead of the
+        # ValueError refusal every other inexact leaf gets.
+        class Meta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+
+        class Evil(metaclass=Meta):
+            pass
+
+        self.assertEqual(packet.render({'a': [1, 'x', True, None]}),
+                         b'{\n  "a": [\n    1,\n    "x",\n'
+                         b'    true,\n    null\n  ]\n}\n')
+        for result in ({'a': Evil()}, {'a': [Evil()]},
+                       {'a': {'b': Evil()}}):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.render(result)
+
+
 if __name__ == '__main__':
     unittest.main()
