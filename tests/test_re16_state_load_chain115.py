@@ -38,6 +38,8 @@ class StateLoadChain115(unittest.TestCase):
         for row in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = row.split("  ", 1)
             listed[name] = digest
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-016-state-load-chain-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'calls.tsv', 'cases.tsv', 'constants.json', 'flow.tsv', 'instructions.tsv', 'measure.json', 'negative-controls.tsv', 'outcome-classes.tsv', 'summary.json'])
         self.assertEqual(sorted(listed), sorted(p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256"))
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
