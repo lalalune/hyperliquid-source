@@ -19,9 +19,9 @@ def main():
     args = parser.parse_args()
     out = ROOT / 'work/worker42-coin-replay'
     out.mkdir(parents=True, exist_ok=True)
-    for path, expected in json.loads((HERE/'inputs.json').read_text()).items():
+    for path, expected in json.loads((HERE/'inputs.json').read_text(encoding="utf-8")).items():
         require(digest((ROOT/path).read_bytes()) == expected, 'input digest: '+path)
-    rec = json.loads((HERE/'compiler-record.json').read_text())
+    rec = json.loads((HERE/'compiler-record.json').read_text(encoding="utf-8"))
     previous = ROOT/'research/work-items/RE-010-alt-action-serializers'
     start, end = rec['start'], rec['end']
     source = (previous/'bodies.bin').read_bytes()[rec['source_offset']:rec['source_offset']+end-start]
@@ -77,7 +77,7 @@ def main():
     require(struct.unpack('<QII',rd(location+8,16)) == (59,641,42), 'panic location tuple')
     require(rd(links[location],59) == b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs', 'panic source filename')
     require(links[panic] == 0x1680e60 and links[panic] in frames, 'panic GOT binding')
-    helpers = json.loads((HERE/'helpers.json').read_text())
+    helpers = json.loads((HERE/'helpers.json').read_text(encoding="utf-8"))
     for helper in helpers:
         s = helper['source']; body = (ROOT/s['path']).read_bytes()[s['offset']:s['offset']+s['length']]
         require(digest(body) == s['body_sha256'] == helper['target_body_sha256'], 'helper digest')
@@ -122,8 +122,8 @@ def main():
         struct.pack_into('<i',bad,r['offset'],0x2eac1f0-(start+r['offset']+4))
         require(not accept(bad), 'integer writer substitution rejected')
     result = dict(target_sha256=SHA,start=hex(start),end=hex(end),source_sha256=digest(source),linked_sha256=digest(linked),raw_equal_before=sum(a==b for a,b in zip(source,target)),raw_equal_after=len(linked),normalization_masks=[],bindings=bindings,prior_helpers_raw_equal_bytes=sum(h['end']-h['start'] for h in helpers),controls=dict(byte_flips=len(linked),relocation_shifts=11,boundary_changes=4,wrong_payload_calls=2),fresh_compiler_matches=fresh)
-    (out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
-    (out/'observations.txt').write_text('\n'.join(observations)+'\n')
+    (out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    (out/'observations.txt').write_text('\n'.join(observations)+'\n', encoding="utf-8")
     (out/'linked.bin').write_bytes(linked)
     print(f"PASS {result['raw_equal_before']} -> {len(linked)}/{len(linked)} raw bytes; 11 relocations; 694 prior helper bytes; 549 corruption controls; {len(fresh)} fresh object matches")
 if __name__ == '__main__': main()
