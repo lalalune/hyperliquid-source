@@ -173,15 +173,15 @@ def main():
   for n in [0,1,31,32,limit-1,limit,limit+1,(1<<63)-1,(1<<64)-1]:
    fits=n<=limit;need(fits==(n*24<1<<63),'allocation boundary');bounds.append([n,fits])
   records={'target':PIN,'fde':f,'file_offset':im.read(BASE,641)[0],'target_body_hex':tb.hex(),'target_sha256':sha(tb),'lsda':ls,'call_census':calls,'static_facts':{hex(k):v for k,v in facts.items()},'caller':{'va':hex(0x518ea03),'bytes':caller.hex(),'owner_fde':owner},'target_relocations':rels,'target_next':helper,'source':{'size':len(sb),'sha256':sha(sb),'body_hex':sb.hex(),'relocations':sr,'lsda_hex':sls.hex(),'lsda_entries':se,'helpers':sh},'paired_regions':PAIRS,'comparison':count,'controls':{'rejected':rejected,'accepted_equivalent':accepted,'relocation_kinds':reloc_controls,'static_operands':fact_controls,'lsda_endpoints':boundary,'lsda_pad_mutants':lsda_mutants,'allocation_boundaries':bounds},'versions':{'rustc':run('rustc','--version').strip(),'python':sys.version.split()[0],'capstone':capstone.__version__},'parsers':{p:sha((ROOT/'tools'/p).read_bytes()) for p in ['fde_extents.py','grow_family_panic_static.py']}}
-  if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n')
-  else:need(json.loads((HERE/'records.json').read_text())==json.loads(json.dumps(records)),'retained evidence replay')
+  if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
+  else:need(json.loads((HERE/'records.json').read_text(encoding="utf-8"))==json.loads(json.dumps(records)),'retained evidence replay')
   print(f'target {PIN}; full FDE 641 bytes; source {len(sb)} bytes; raw identity FALSE')
   print(f'two builds identical; paired target/source bytes and non-NOP instructions: {count}')
   print(f'byte controls rejected={rejected}; equivalent accepted={accepted}; relocation controls={reloc_controls}; static operand controls={fact_controls}; LSDA endpoint controls={boundary}; changed pads={lsda_mutants}; allocation boundaries={len(bounds)}')
   print('target next size='+str(helper['fde']['end']-helper['fde']['start'])+'; source next size='+str(sh['next']['size'])+'; helper identity NOT established')
   exe=td/'tests';run('rustc','--crate-name','materialize','--edition','2021','--test','-C','opt-level=2',str(HERE/'candidate.rs'),'-o',str(exe));print(run(str(exe),'--test-threads=1','--nocapture'))
   for name,old,new in [('reverse','iter.collect()','iter.rev().collect()'),('omit','iter.collect()','iter.skip(1).collect()')]:
-   s=(HERE/'candidate.rs').read_text();need(old in s,'mutant anchor');p=td/(name+'.rs');p.write_text(s.replace(old,new));exe=td/name
+   s=(HERE/'candidate.rs').read_text(encoding="utf-8");need(old in s,'mutant anchor');p=td/(name+'.rs');p.write_text(s.replace(old,new), encoding="utf-8");exe=td/name
    run('rustc','--crate-name','materialize','--edition','2021','--test','-C','opt-level=2',str(p),'-o',str(exe))
    q=subprocess.run([str(exe),'--test-threads=1'],cwd=ROOT,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
    need(q.returncode!=0 and 'tests::consuming_materialization ... FAILED' in q.stdout,'compiled mutant rejected by ownership/content test');print('compiled '+name+' mutant rejected')
