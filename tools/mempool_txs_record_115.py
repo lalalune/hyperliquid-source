@@ -152,7 +152,7 @@ def relative_relocations(data):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text lookup requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
@@ -231,7 +231,7 @@ def bind(data, fdes):
     into_global = sorted(k for k, v in rel.items() if GLOBAL <= v < GLOBAL + 8)
     if into_global != [GLOBAL_SLOT]:
         raise ValueError('global slot census changed')
-    bss = next(s for s in sections(data) if s['name'] == '.bss')
+    bss = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.bss'")))([s for s in sections(data) if s['name'] == '.bss'])
     if not bss['address'] <= GLOBAL < bss['address'] + bss['size']:
         raise ValueError('global left .bss')
     if read_va(data, PANIC[0], len(PANIC[1])) != PANIC[1]:
