@@ -34,9 +34,14 @@ def _field(obj, name):
     # Only fields the predicate actually reads go through here,
     # so an unread deleted field (elem_index off the group-0
     # arm, selector with no nonempty later group) stays unread.
-    if name not in obj.__dict__:
+    # A dict-subclass __dict__ with a raising __contains__
+    # crashed the membership test raw instead of the missing-field
+    # refusal every deleted field gets.
+    state = obj.__dict__
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
         raise ValueError("predicate is missing field %r" % name)
-    return obj.__dict__[name]
+    return state[name]
 
 
 def _exact_int(value, name):
