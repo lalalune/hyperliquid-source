@@ -566,6 +566,8 @@ def live_check():
 
 
 def main():
+    if tuple(sys.argv[1:]) not in ((), ('--live',), ('--write-cases',), ('--verify-cases',)):
+        raise SystemExit('usage: get_file_checksum_func_name115.py [--live|--write-cases|--verify-cases]')
     if len(sys.argv) > 1 and sys.argv[1] == "--live":
         return live_check()
     if len(sys.argv) > 1 and sys.argv[1] == "--write-cases":
