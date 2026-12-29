@@ -38,25 +38,25 @@ for at,x in [(0x451210,'00003043000030450000000000000000'),(0x450170,'0000000000
              (0x458d50,struct.pack('<d',1e9).hex()),(0x459010,struct.pack('<d',float('inf')).hex())]:
     assert im.read(at,len(x)//2).hex()==x
     print(hex(at),x)
-source=(sampler/'sample.rs').read_text()
-assert sha(source.encode())==json.loads((sampler/'results.json').read_text())['records'][0]['source_sha256']
-sources=json.loads((prior/'results.json').read_text())['sources']
+source=(sampler/'sample.rs').read_text(encoding="utf-8")
+assert sha(source.encode())==json.loads((sampler/'results.json').read_text(encoding="utf-8"))['records'][0]['source_sha256']
+sources=json.loads((prior/'results.json').read_text(encoding="utf-8"))['sources']
 receiver=Path('src/node115-owned-tcp-receive/src/lib.rs')
-original=receiver.read_text()
+original=receiver.read_text(encoding="utf-8")
 assert sha(original.rsplit('\nimpl Receiver {',1)[0].encode())==sources[str(receiver)]
 current={p:sha(Path(p).read_bytes()) for p in sources}
 print('historical and live',sources[str(receiver)],current[str(receiver)])
 out=Path('work/timed3911')
 out.mkdir(exist_ok=True)
 # One test crate grants private fixture access without editing recorder code.
-test=(here/'check.rs').read_text().replace('../owned-completion/check.rs',str(prior/'check.rs'))
-(out/'test.rs').write_text(source+'\n'+(here/'boundary.rs').read_text()+'\n'+test)
+test=(here/'check.rs').read_text(encoding="utf-8").replace('../owned-completion/check.rs',str(prior/'check.rs'))
+(out/'test.rs').write_text(source+'\n'+(here/'boundary.rs').read_text(encoding="utf-8")+'\n'+test, encoding="utf-8")
 
 def build(directory,variant=original):
     deps=Path(directory)/'release/deps'
     cmd=['rustc','+1.95.0','-O','-Cllvm-args=-disable-nounwind-inference','-L',str(out)]
     extern=[]
-    (out/'receive.rs').write_text(variant)
+    (out/'receive.rs').write_text(variant, encoding="utf-8")
     for path,name in zip(sources,['node115_tcp_frame_plan','node115_lz4_decode','node115_owned_tcp_receive'],strict=True):
         lib=out/('lib'+name+'.rlib')
         live=Path(path)==receiver
@@ -87,4 +87,4 @@ for before,after in [('decoded.len(), wire.len()','wire.len(), decoded.len()'),
     print('incorrect variant rejected',after)
 assert build(a)==first
 (here/'results.json').write_text(json.dumps(dict(target_sha256=place.SHA,spans=rows,sources=current,
-   recorder_sha256=sha(source.encode()),comparison='caller slices and Rust behavior'),indent=2)+'\n')
+   recorder_sha256=sha(source.encode()),comparison='caller slices and Rust behavior'),indent=2)+'\n', encoding="utf-8")
