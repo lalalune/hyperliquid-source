@@ -1186,8 +1186,10 @@ class Machine:
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
-            value = self.get(row.b, width)
-            self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
+            # A not-taken move writes nothing: rewriting the destination
+            # at operand width would zero-extend an r32 destination.
+            if self.condition(row.cc):
+                self.put(row.a, width, self.get(row.b, width))
         elif op in ("inc", "dec"):
             carry = self.cf
             carry_unsupported = "cf" in self.unsupported_flags
