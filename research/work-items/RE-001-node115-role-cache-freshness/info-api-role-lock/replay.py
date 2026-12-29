@@ -18,7 +18,7 @@ rel = check_output(["readelf","-rW",node],text=True)
 slots = {int(a,16):int(b,16) for a,b in re.findall(
     r"^([a-f0-9]+)\s+\S+\s+R_X86_64_RELATIVE\s+([a-f0-9]+)",rel,re.M)}
 base,end = 0x25055d0,0x2505b68
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 for start,stop in [(base,end),(0x47721f0,0x4772528),(0x4770c30,0x4770c8e),(0x24ae7b0,0x24ae858)]:
     row, = [r for r in index if r.startswith(f"{start:#x}\t{stop:#x}\t")]
     print(row)
