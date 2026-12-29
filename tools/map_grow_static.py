@@ -251,7 +251,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
@@ -262,7 +262,7 @@ def _relocations(data):
 
 def _dynsym_names(data):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     sym = secs[ds_idx]
@@ -311,7 +311,7 @@ def slot_bindings(data):
 
 def _text(data):
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     return data[text['offset']:text['offset'] + text['size']], \
         text['address']
 
