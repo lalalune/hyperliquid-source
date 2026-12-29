@@ -11,6 +11,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class RevmVersion115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'crates.sha256', 'excerpts.tsv', 'offline.log', 'revm-deps.json', 'score.py', 'sets.json'])
         listed = dict(reversed(line.split("  ")) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
         self.assertEqual(set(listed), {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"})
         for name, digest in listed.items():
