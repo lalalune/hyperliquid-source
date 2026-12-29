@@ -170,8 +170,8 @@ def main():
       'tools':{'capstone':capstone.__version__,'rustc':subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip()}}
     results={'records.json':json.dumps(result,indent=2)+'\n','fresh.hex':source.hex()+'\n'}
     for name,data in results.items():
-        if '--record' in sys.argv:(HERE/name).write_text(data)
-        need((HERE/name).read_text()==data,'stale '+name)
+        if '--record' in sys.argv:(HERE/name).write_text(data, encoding="utf-8")
+        need((HERE/name).read_text(encoding="utf-8")==data,'stale '+name)
     print(f'PASS node115 {PIN}: complete {len(body)}-byte target helper, {len(ins)} instructions, {len(refs)} helper/data references')
     print(f'PASS two fresh builds: {len(source)} bytes; extent mismatch vs {len(body)}, retained without aligned credit')
     print(f'PASS {cases} independent byte-stream fixtures, {cases} second appends, {lengths} length-width controls, {withdrawals} composed withdrawals, {len(FACTS)+2} static rejection controls')
