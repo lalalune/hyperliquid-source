@@ -46,13 +46,13 @@ def main():
     b = dis(binary, sym=syms[0])
     with tempfile.TemporaryDirectory() as tmp:
         pa, pb = Path(tmp, "node.txt"), Path(tmp, "rebuilt.txt")
-        pa.write_text("\n".join(a) + "\n")
-        pb.write_text("\n".join(b) + "\n")
+        pa.write_text("\n".join(a) + "\n", encoding="utf-8")
+        pb.write_text("\n".join(b) + "\n", encoding="utf-8")
         diff = subprocess.run(["diff", str(pa), str(pb)], capture_output=True, text=True).stdout
     changed = sum(1 for l in diff.splitlines() if l[:1] in "<>")
     print("%s %d %d diff=%d" % (syms[0], len(a), len(b), changed))
     if len(sys.argv) > 5:
-        Path(sys.argv[5]).write_text(diff)
+        Path(sys.argv[5]).write_text(diff, encoding="utf-8")
 
 
 if __name__ == "__main__":
