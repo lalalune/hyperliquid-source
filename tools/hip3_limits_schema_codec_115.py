@@ -35,6 +35,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -102,7 +121,7 @@ class Image:
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
-            r_off, r_info, r_add = struct.unpack_from('<QQq', self.data, pos)
+            r_off, r_info, r_add = _unpack_from_strict('<QQq', self.data, pos)
             if r_off in wanted and (r_info & 0xffffffff) == 8:
                 if r_off in out:
                     raise Reject('duplicate relocation at 0x%x' % r_off)
@@ -165,13 +184,13 @@ def decode(image, va):
             index = None if idx == 4 else idx
             b = sib & 7
             if b == 5 and mod == 0:
-                disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
+                disp = sx(_unpack_from_strict('<I', raw, i)[0], 32)
                 i += 4
             else:
                 base = b | (rex_b << 3)
         elif rm == 5 and mod == 0:
             riprel = True
-            disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
+            disp = sx(_unpack_from_strict('<I', raw, i)[0], 32)
             i += 4
         else:
             base = rm | (rex_b << 3)
@@ -179,7 +198,7 @@ def decode(image, va):
             disp = sx(raw[i], 8)
             i += 1
         elif mod == 2:
-            disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
+            disp = sx(_unpack_from_strict('<I', raw, i)[0], 32)
             i += 4
         return reg, ('mem', base, index, scale, disp, riprel), (m >> 3) & 7
 
