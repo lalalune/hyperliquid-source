@@ -140,7 +140,7 @@ print('target lanes, then TLS',expected)
 print('source lanes, then TLS',actual)
 assert actual==expected
 bad=tmp/'swapped.rs'
-bad.write_text((p/'book.rs').read_text().replace('        b,\n        a,','        a,\n        b,'))
+bad.write_text((p/'book.rs').read_text(encoding="utf-8").replace('        b,\n        a,','        a,\n        b,'), encoding="utf-8")
 other,rr=build('swapped',bad)
 def differences(v):
     return [i for i,x in enumerate(v) if x!=expected[i]]
