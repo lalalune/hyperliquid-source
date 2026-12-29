@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in ["node115-orderbook", "node115-assets"]:
         path = json.dumps(str(Path("src", name).resolve()))
         manifest.append(name + "={path=" + path + "}")
-    (root / "Cargo.toml").write_text("\n".join(manifest) + "\n")
+    (root / "Cargo.toml").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     (root / "observe.rs").write_bytes(Path(__file__).with_name("observe.rs").read_bytes())
     actual = subprocess.run(["cargo", "run", "--quiet", "--offline", "--manifest-path", str(root / "Cargo.toml")],
                             input="\n".join(events), capture_output=True, text=True, check=True).stdout.splitlines()
