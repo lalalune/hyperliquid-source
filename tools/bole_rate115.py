@@ -376,6 +376,16 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 1 and window[pos + 1] == 0x70):
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("vpshufd", ("x", reg), rm,
+                      w=32 if vex_l else 16, cc=vex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1191,6 +1201,23 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vpshufd":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            if row.b[0] == "x":
+                src = (ymm[row.b[1]] if row.width == 32 else self.xmm[row.b[1]])
+            else:
+                src = self.memory.read(self.address(row.b), row.width)
+            result = 0
+            for half in range(bits // 128):
+                for index in range(4):
+                    select = (row.target >> (2 * index)) & 3
+                    lane = (src >> (128 * half + 32 * select)) & 0xFFFFFFFF
+                    result |= lane << (128 * half + 32 * index)
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
