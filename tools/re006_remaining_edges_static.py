@@ -634,7 +634,7 @@ def analyze(data):
                          else 'unknown')] += 1
             if flag == 'register':
                 register_sites.append(a)
-            i = addrs.index(a)
+            i = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, a)
             post = [rows[x][1] for x in addrs[i + 1:i + 5]]
             if any('cmov' in t for t in post[:3]):
                 subset_2608_rule += 1
@@ -674,8 +674,8 @@ def analyze(data):
                 'flag': flag,
                 'dst': dst,
                 'post_cmov': [rows[x][1] for x in
-                              addrs[addrs.index(cx) + 1:
-                                    addrs.index(cx) + 5]],
+                              addrs[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, cx) + 1:
+                                    (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, cx) + 5]],
             }
             wtexts = [_norm(rows[x][1]) for x in window[:cmov_at]]
             if mnem == 'cmovne' and dst == 'rax':
@@ -684,9 +684,8 @@ def analyze(data):
                         f'branchless site {_hx(a)}: rax-zero pattern '
                         f'drift: {wtexts}')
                 entry['class'] = 'rax-zero-return'
-                entry['zero_row'] = [_hx(window[wtexts.index(
-                    'xor %eax,%eax')]),
-                    rows[window[wtexts.index('xor %eax,%eax')]][1]]
+                entry['zero_row'] = [_hx(window[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(wtexts, 'xor %eax,%eax')]),
+                    rows[window[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(wtexts, 'xor %eax,%eax')]][1]]
             elif mnem == 'cmovne' and src == 'rdx' and dst != 'rdx':
                 zero = _last_writer(rows, dst, a, window=40)
                 if not zero or zero.get('form') != 'imm' \
@@ -712,15 +711,13 @@ def analyze(data):
                         f'branchless site {_hx(a)}: copy-zero pattern '
                         f'drift: {wtexts}')
                 entry['class'] = 'copy-zero-on-eq'
-                entry['zero_row'] = [_hx(window[wtexts.index(
-                    'mov $0x0,%eax')]),
-                    rows[window[wtexts.index('mov $0x0,%eax')]][1]]
+                entry['zero_row'] = [_hx(window[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(wtexts, 'mov $0x0,%eax')]),
+                    rows[window[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(wtexts, 'mov $0x0,%eax')]][1]]
             elif mnem == 'cmove' and dst == 'rdx':
                 if 'mov $0x0,%eax' in wtexts and src == 'rax':
                     entry['class'] = 'rdx-zero-on-eq'
-                    entry['zero_row'] = [_hx(window[wtexts.index(
-                        'mov $0x0,%eax')]),
-                        rows[window[wtexts.index('mov $0x0,%eax')]][1]]
+                    entry['zero_row'] = [_hx(window[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(wtexts, 'mov $0x0,%eax')]),
+                        rows[window[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(wtexts, 'mov $0x0,%eax')]][1]]
                 else:
                     zero = _last_writer(rows, src, a, window=40)
                     if not zero or zero.get('form') != 'imm' \
@@ -737,7 +734,7 @@ def analyze(data):
             # first read of the destination after the cmov
             names = _ALIASES.get(dst, (dst,))
             first_use = None
-            ci = addrs.index(cx)
+            ci = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, cx)
             for x in addrs[ci + 1:ci + 9]:
                 t = rows[x][1]
                 if any(re.search(r'%' + n + r'\b', t) for n in names):
