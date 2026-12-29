@@ -39,16 +39,33 @@ def _unique_object(pairs):
     return result
 
 
+def _reject_constant(token):
+    raise ValueError(f"non-JSON number {token}")
+
+
+def _finite_float(token):
+    value = float(token)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite number {token}")
+    return value
+
+
 def _parse(path, raw):
     """One registry file judged by the reader contract (byte_progress).
 
     Duplicate keys must not shadow a whole "windows"/"shards" list, and
     malformed JSON is a clear exit 2, not a traceback. Schema-less legacy
     revisions stay readable (this tool takes a revision), but a recorded
-    schema must be the reader's 1.
+    schema must be the reader's 1. Non-JSON numbers (NaN/Infinity) and
+    overflowing literals such as 1e999 are refused as loads_evidence
+    refuses them: plain json.loads decoded them to non-finite floats in
+    fields this sweep does not read, so a registry the reader rejects
+    whole still reported clean here.
     """
     try:
-        value = json.loads(raw, object_pairs_hook=_unique_object)
+        value = json.loads(raw, object_pairs_hook=_unique_object,
+                           parse_constant=_reject_constant,
+                           parse_float=_finite_float)
     except ValueError as error:
         malformed(path, f'is not valid JSON: {error}')
     if not isinstance(value, dict):
