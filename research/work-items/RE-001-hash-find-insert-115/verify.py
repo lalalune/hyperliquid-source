@@ -46,7 +46,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['(none): the window reads no GOT or RELATIVE slot. Its only external', 'calls are PLT stubs (the hash callee 0x61c34a0, memcmp, operator', 'new, _M_need_rehash, the rehash callee 0x5f0e520, sized operator', 'delete[], __stack_chk_fail, _Unwind_Resume). The caller census', 'likewise finds no RELATIVE slot whose addend is 0x5f0e660.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
