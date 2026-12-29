@@ -101,8 +101,8 @@ def main():
      bb=val if isinstance(val,bytes) else val.to_bytes(o.size,'little',signed=False)
      need(0<=p and p+len(bb)<=n,'bounded initialized write');buf[p:p+len(bb)]=bb;covered.update(range(p,p+len(bb)))
    need(len(covered)==n,'fully initialized output');names.append(buf.decode('ascii'))
-  (td/'oracle').write_text('\n'.join(names)+'\n')
-  (td/'tests.rs').write_text((HERE/'candidate.rs').read_text()+(HERE/'tests.rs').read_text())
+  (td/'oracle').write_text('\n'.join(names)+'\n', encoding="utf-8")
+  (td/'tests.rs').write_text((HERE/'candidate.rs').read_text(encoding="utf-8")+(HERE/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
   subprocess.run(['rustc','--edition=2021','--test','-C','opt-level=2',str(td/'tests.rs'),'-o',str(td/'tests')],check=True)
   subprocess.run([str(td/'tests'),'--test-threads=1'],env=dict(os.environ,KIND_ORACLE=str(td/'oracle')),check=True)
   # Corrupt one opcode in each compiled instruction, excluding digest guards.
@@ -128,8 +128,8 @@ def main():
    except ValueError:rejected+=1
   need(rejected==11,'table mutations rejected')
   # Actual compiled wrong-string mutation must fail literal/immediate comparison.
-  mutant=(HERE/'candidate.rs').read_text().replace('=>"Vault Close"','=>"Vault Cl0se"')
-  need(mutant!=(HERE/'candidate.rs').read_text(),'mutation applies');(td/'mut.rs').write_text(mutant)
+  mutant=(HERE/'candidate.rs').read_text(encoding="utf-8").replace('=>"Vault Close"','=>"Vault Cl0se"')
+  need(mutant!=(HERE/'candidate.rs').read_text(encoding="utf-8"),'mutation applies');(td/'mut.rs').write_text(mutant, encoding="utf-8")
   subprocess.run(['rustc','--edition=2021','--crate-type=lib','--emit=obj','-C','opt-level=3',str(td/'mut.rs'),'-o',str(td/'mut.o')],check=True)
   try:compare(im,(td/'mut.o').read_bytes())
   except ValueError:pass
@@ -164,7 +164,7 @@ def main():
   result['disassembly']=[[hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).rstrip()] for i in rows.values()]
   result['support_sha256']={p:sha((ROOT/p).read_bytes()) for p in [SUPPORT,'tools/fde_extents.py','tools/elf_index.py','tools/grow_family_panic_static.py']}
   result['tools']={'capstone':capstone.__version__,'python':sys.version.split()[0]}
-  if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(result,indent=2)+'\n')
-  else:need(result==json.loads((HERE/'records.json').read_text()),'retained observations')
+  if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+  else:need(result==json.loads((HERE/'records.json').read_text(encoding="utf-8")),'retained observations')
   print(json.dumps({k:result[k] for k in ['target_bytes','source_bytes','instructions','names','table_mutations_rejected','compiled_mutations_rejected','opcode_mutations_rejected','relocation_mutations_rejected']},indent=2))
 if __name__=='__main__':main()
