@@ -549,15 +549,15 @@ def reconstructed_match(name, wire_names):
 
 
 MUTANTS = {
-    'case_insensitive': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s.lower() == n.lower()), ('unknown', None)),
+    'case_insensitive': lambda s, w: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: ('unknown', None) if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((('ok', i) for i, n in enumerate(w) if s.lower() == n.lower())), object()),
     'prefix_match': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s and n.startswith(s)), ('unknown', None)),
     'pascal_alias': lambda s, w: reconstructed_match(s[:1].lower() + s[1:], w),
     'rust_suffix_alias': lambda s, w: reconstructed_match(s[:-6] if s.endswith(b'Action') else s, w),
     'drop_last_variant': lambda s, w: reconstructed_match(s, w[:-1]),
     'off_by_one_index': lambda s, w: (lambda r: ('ok', r[1] + 1) if r[0] == 'ok' else r)(reconstructed_match(s, w)),
     'swap_order_cancel': lambda s, w: reconstructed_match(s, [w[i] for i in (lambda l: l[:3] + [l[4], l[3]] + l[5:])(list(range(len(w))))]),
-    'length_only_check': lambda s, w: next((('ok', i) for i, n in enumerate(w) if len(s) == len(n) and s[:4] == n[:4]), ('unknown', None)),
-    'ignore_last_byte': lambda s, w: next((('ok', i) for i, n in enumerate(w) if len(s) == len(n) and s[:-1] == n[:-1]), ('unknown', None)),
+    'length_only_check': lambda s, w: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: ('unknown', None) if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((('ok', i) for i, n in enumerate(w) if len(s) == len(n) and s[:4] == n[:4])), object()),
+    'ignore_last_byte': lambda s, w: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: ('unknown', None) if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((('ok', i) for i, n in enumerate(w) if len(s) == len(n) and s[:-1] == n[:-1])), object()),
     'accept_trailing_nul': lambda s, w: reconstructed_match(s.rstrip(b'\0'), w),
 }
 
@@ -655,7 +655,7 @@ def generate(out_dir):
             fmt = lambda r: f'ok:{r[1]}' if r[0] == 'ok' else 'unknown'
             case_rows.append(f'{label}\t{kind}\t{s.hex()}\t{len(s)}\t{fmt(got)}\t{fmt(want)}\t{uv}\t{bc}\t{len(m.trace)}')
             if kind == 'exact':
-                store = next(pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)
+                store = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)), object())
                 stores.setdefault(store, []).append(s)
                 arm = m.trace[m.trace.index(insns[11].va) + 1] if insns[11].va in m.trace else None
                 word = cache[store].b[1]
