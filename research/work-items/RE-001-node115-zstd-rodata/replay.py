@@ -155,11 +155,11 @@ def main():
     if args.register:
         (ROOT / REPORT).write_bytes(report)
         (ROOT / SHARD).parent.mkdir(exist_ok=True)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=2) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=2) + "\n", encoding="utf-8")
         index["evidence_sha256"].update({SOURCE:body, REPORT:digest(report)})
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     require((ROOT / REPORT).read_bytes() == report and bp.load_registry(ROOT, SHARD) == shard
             and SHARD in index["shards"], "registered evidence drift")
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
