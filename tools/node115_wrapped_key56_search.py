@@ -146,7 +146,7 @@ def decode_one(data, offset, base):
             rr, rm, _ = modrm(8)
             # MOVZX's destination has operand width, source is byte sized.
             name = rr['name']
-            rr = reg(REG8.index(name), width, rex)
+            rr = reg((lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(REG8, name), width, rex)
             op, operands = 'movzx', [rr, rm]
         elif second == 0x1f:
             _, rm, extension = modrm(width)
