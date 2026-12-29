@@ -148,6 +148,14 @@ def append_group_element(groups, capacities, index, value, refcounts):
     _exact_shape(groups, list, "groups")
     _exact_shape(capacities, list, "capacities")
     _exact_shape(refcounts, dict, "refcounts")
+    # groups and capacities are the parallel entry arrays:
+    # a length mismatch is no caller state, yet an index
+    # inside both truncated lengths appended into a group
+    # whose capacity slot belongs to a different entry set.
+    # Refuse before any mutation.
+    if len(groups) != len(capacities):
+        raise QwordInsertGrowError(
+            "groups and capacities are not parallel arrays")
     if type(index) is not int:
         raise QwordInsertGrowError("group index must be an exact integer")
     # 0x5f78065 movslq %esi,%rsi: the index is the signed low dword,
