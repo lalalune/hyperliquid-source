@@ -13,6 +13,20 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 from gas_auction_price import decode as context_decode
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET_REL = 'research/work-items/RE-001-node115-record-insertion'
@@ -381,7 +395,7 @@ def _observe(data):
     padding = []
     for a, b in ((START - 5, START), (END, END + 1)):
         raw = image.read(a, b - a)
-        require(raw == b'\xcc' * (b - a), 'INT3 padding changed')
+        require(raw == _strict_repeat(b'\xcc', b - a), 'INT3 padding changed')
         padding.append(dict(start=a, end=b, size=b-a, bytes=raw.hex()))
     require(any(f['end'] == START - 5 for f in image.fdes)
             and any(f['start'] == END + 1 for f in image.fdes), 'adjacent FDE boundary changed')
