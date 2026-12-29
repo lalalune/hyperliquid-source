@@ -359,7 +359,7 @@ def record_geometry(stream, store_idx):
 def raw_direct_counts(data, secs, wanted):
     """Raw census: e8/e9 byte occurrences in .text whose rel32 lands
     on a wanted start (counts only, unverified)."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     base, off, size = text['address'], text['offset'], text['size']
     counts = {w: 0 for w in wanted}
     for op in (0xE8, 0xE9):
@@ -596,7 +596,7 @@ def analyze(data):
                            sorted(all_targets))
     imms = imm_materialisations(data, list(exec_secs.values()),
                                 sorted(all_targets), md)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
     dynsym_hits = 0
     for i in range(dynsym['size'] // 24):
         val = struct.unpack_from('<Q', data,
@@ -761,7 +761,7 @@ def frames_lines(data, records):
     wanted = {int(e['body']['start'], 16) for e in records['stored']}
     wanted |= {int(r['body']['start'], 16)
                for e in records['stored'] for r in e['readers']}
-    frame_sec = next(s for s in secs if s['name'] == '.eh_frame')
+    frame_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.eh_frame'")))([s for s in secs if s['name'] == '.eh_frame'])
     lines = []
     for f in fdes:
         if f['start'] not in wanted:
