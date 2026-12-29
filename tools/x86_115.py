@@ -622,6 +622,9 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not (opsize or rep or repne):
+            reg, rm = modrm(True)
+            return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps", 0x5D: "minps", 0x5E: "divps", 0x5F: "maxps"}[two], ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1720,6 +1723,37 @@ class Machine:
                                   | (((value >> 64) << row.b[1]) & MASK[8]) << 64) if row.b[1] < 64 else 0
         elif op == "psrldq":
             self.xmm[row.a[1]] = 0 if row.b[1] > 15 else self.xmm[row.a[1]] >> (8 * row.b[1])
+        elif op in ("addps", "mulps", "subps", "minps", "divps", "maxps"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in (0, 32, 64, 96):
+                one_bits = left >> shift & MASK[4]
+                two_bits = right >> shift & MASK[4]
+                one = struct.unpack("<f", struct.pack("<I", one_bits))[0]
+                two = struct.unpack("<f", struct.pack("<I", two_bits))[0]
+                if op in ("minps", "maxps"):
+                    # The second operand wins when unordered or equal,
+                    # exactly as in the scalar minsd/maxsd step.
+                    take_left = one < two if op == "minps" else one > two
+                    lanes.append(one_bits if take_left else two_bits | (0x400000 if two != two else 0))
+                    continue
+                nan = next((bits for bits in (one_bits, two_bits)
+                            if bits >> 23 & 0xFF == 0xFF and bits & 0x7FFFFF), None)
+                if nan is not None:
+                    lanes.append(nan | 0x400000)
+                    continue
+                result = {"addps": one + two, "subps": one - two,
+                          "mulps": one * two}.get(op)
+                if result is None:
+                    result = fdiv(one, two)
+                if result != result:
+                    lanes.append(0xFFC00000)
+                else:
+                    try:
+                        lanes.append(struct.unpack("<I", struct.pack("<f", result))[0])
+                    except OverflowError:
+                        lanes.append(0xFF800000 if result < 0 else 0x7F800000)
+            self.xmm[row.a[1]] = sum(lane << shift for lane, shift in zip(lanes, (0, 32, 64, 96)))
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
