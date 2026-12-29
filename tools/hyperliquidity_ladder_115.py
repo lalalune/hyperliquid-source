@@ -903,7 +903,7 @@ def main():
         "%s\t%s\t%s" % (n, m_, "undetected" if h is None else h) for n, m_, h in controls])
     write_lines(out / "measure.json", [json.dumps({"cases": CASES, "negative_controls": len(controls),
                                                     "negative_detected": detected, "mismatches": mismatches},
-                                                   indent=1, sort_keys=True)])
+                                                   indent=1, sort_keys=True, allow_nan=False)])
     if detected != len(controls):
         raise SystemExit("undetected controls: " + ", ".join(c[0] for c in controls if c[2] is None))
 
