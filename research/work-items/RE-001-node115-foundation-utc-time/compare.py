@@ -127,9 +127,9 @@ def main():
     outputs = {"records.json": json.dumps(records, indent=2) + "\n", "rebuilt.hex": bodies.hex() + "\n"}
     for name, content in outputs.items():
         if args.save:
-            (HERE / name).write_text(content)
+            (HERE / name).write_text(content, encoding="utf-8")
         else:
-            require((HERE / name).read_text() == content, "saved evidence differs: " + name)
+            require((HERE / name).read_text(encoding="utf-8") == content, "saved evidence differs: " + name)
     for r in records["records"]:
         c = r["comparison"]
         print(f'{r["name"]}: {c["raw_equal_bytes"]}/{c["bytes"]} raw; {c["relocation_bytes"]} relocation bytes')
