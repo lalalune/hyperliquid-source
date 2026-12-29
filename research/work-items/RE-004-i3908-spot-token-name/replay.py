@@ -56,14 +56,14 @@ def object_data(obj, section):
 
 
 def build(control=False):
-    text = (HERE / SOURCE).read_text()
+    text = (HERE / SOURCE).read_text(encoding="utf-8")
     if control:
         # Preserve all source coordinates while removing the empty-table branch.
         text = text.replace("if len == 0 {", "if false {").replace("let len =", "let _len =")
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / SOURCE).parent.mkdir(parents=True)
-        (root / SOURCE).write_text(text)
+        (root / SOURCE).write_text(text, encoding="utf-8")
         subprocess.run(FLAGS, cwd=root, check=True)
         path, = root.glob("spot_meta.spot_meta.*.o")
         obj = Object(path.read_bytes())
