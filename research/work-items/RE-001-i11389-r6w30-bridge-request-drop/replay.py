@@ -49,7 +49,7 @@ def place(raw, rows, base, bindings):
     return bytes(out)
 
 def main():
-    x=json.loads((PACKET/'inputs.json').read_text())
+    x=json.loads((PACKET/'inputs.json').read_text(encoding="utf-8"))
     raw=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     require(sha(raw)==x['target_sha256']=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301','artifact digest')
     e=ELFFile(io.BytesIO(raw))
@@ -125,7 +125,7 @@ def main():
           'placed_table_hex':linked_table.hex(),'negative_controls_rejected':len(controls),'controls':controls,
           'tests':test_log,'new_registered_windows':0,'full_scope_gate_changes':0}
         saved=PACKET/'results.json'
-        if saved.exists(): require(json.loads(saved.read_text())==result,'saved results drift')
+        if saved.exists(): require(json.loads(saved.read_text(encoding="utf-8"))==result,'saved results drift')
         print(json.dumps(result,indent=2))
 
 if __name__=='__main__':main()
