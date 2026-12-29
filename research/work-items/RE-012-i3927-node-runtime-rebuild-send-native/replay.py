@@ -91,11 +91,11 @@ assert witness is not None
 # Retain the ordinary Option<Vec> alternative as a reproducible negative result:
 # valid allocations agree, but its signed-positive hot-path predicate differs
 # from the target on non-sentinel high-bit raw capacities.
-source=(H/'native.rs').read_text()
+source=(H/'native.rs').read_text(encoding="utf-8")
 a=source.index('        let second = std::ptr::addr_of_mut!((*p).second);')
 b=source.index('\n    }\n}',a)
 negative=W/'option_negative.rs'
-negative.write_text(source[:a]+'        ManuallyDrop::drop(&mut (*p).second);'+source[b:])
+negative.write_text(source[:a]+'        ManuallyDrop::drop(&mut (*p).second);'+source[b:], encoding="utf-8")
 nraw,nplaced,nrel,nexception=compile_once('negative',negative)
 nops={x.address:x for x in m.cs.disasm(nplaced,m.START)}
 nsites=lsda(nexception)
@@ -125,9 +125,9 @@ record={'target_sha256':m.DIGEST,'fde':m.fde,'target_body_sha256':sha(m.raw),
 outputs={'results.json':json.dumps(record,indent=2)+'\n',
          'candidate.txt':'\n'.join(f'{x.address-m.START:03x} {x.bytes.hex()} {x.mnemonic} {x.op_str}'.rstrip() for x in ops.values())+'\n'}
 for name,text in outputs.items():
-    (W/name).write_text(text)
-    if '--record' in sys.argv:(H/name).write_text(text)
-    else: assert (H/name).read_text()==text,name
+    (W/name).write_text(text, encoding="utf-8")
+    if '--record' in sys.argv:(H/name).write_text(text, encoding="utf-8")
+    else: assert (H/name).read_text(encoding="utf-8")==text,name
 print(f'PASS: {len(cs)} compiled/target traces; {covered} instructions, {edges} conditional edges; 2 x 3456 native cases')
 print(f'EXTENT MISMATCH retained: {len(raw)} candidate vs {len(m.raw)} target; zero byte credit')
 print(f'PASS: {len(mutations)} instruction, {len(lsda_controls)} LSDA and one binding corruption controls; two reproducible builds')
