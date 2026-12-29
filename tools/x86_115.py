@@ -459,6 +459,13 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 1 and window[pos] & 0x7C == 0x78
+            and window[pos + 1] == 0xF7):
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vmaskmovdqu", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1529,13 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "vmaskmovdqu":
+            source = self.xmm[row.a[1]]
+            mask = self.xmm[row.b[1]]
+            base = self.regs[7]
+            for i in range(16):
+                if mask >> (8 * i + 7) & 1:
+                    self.memory.write(base + i, 1, (source >> (8 * i)) & 0xFF)
         else:
             self.step_vector(row, op)
         return row.next
