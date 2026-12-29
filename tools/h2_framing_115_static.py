@@ -295,7 +295,7 @@ def export(output,gnu,llvm):
         for provider,exe in [('gnu',gnu),('llvm',llvm)]:
             if provider=='gnu':argv=[exe,'-d','-w','-Mintel','--show-raw-insn',f'--start-address={a}',f'--stop-address={z}',str(TARGET)]
             else:argv=[exe,'--disassemble','--x86-asm-syntax=intel',f'--start-address={a}',f'--stop-address={z}',str(TARGET)]
-            p=subprocess.run(argv,capture_output=True);out=output/f'{name}.{provider}.txt';err=output/f'{name}.{provider}.stderr';out.write_bytes(p.stdout);err.write_bytes(p.stderr)
+            p=subprocess.run(argv,capture_output=True, stdin=subprocess.DEVNULL);out=output/f'{name}.{provider}.txt';err=output/f'{name}.{provider}.stderr';out.write_bytes(p.stdout);err.write_bytes(p.stderr)
             row=dict(name=name,provider=provider,argv=argv,exit_code=p.returncode,stdout_sha256=digest(p.stdout),stderr_sha256=digest(p.stderr));commands.append(row);(output/'commands.json').write_text(json.dumps(commands,indent=2)+'\n')
             require(p.returncode==0,'native decoder failed');got,joins=native_rows(p.stdout.decode(),a,z);row['lock_prefix_joins']=joins;row['instruction_rows']=len(got)
             require(got==want,'native boundary/byte disagreement '+name+' '+provider)
