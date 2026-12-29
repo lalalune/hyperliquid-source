@@ -13,6 +13,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
@@ -120,10 +126,10 @@ def constant(value, width):
 
 
 def numeric(value):
-    require(isinstance(value, tuple) and all(isinstance(x, frozenset) for x in value), 'not a scalar constant')
+    require(isinstance(value, tuple) and _strict_all(isinstance(x, frozenset) for x in value), 'not a scalar constant')
     out = 0
     for i, terms in enumerate(value):
-        require(all(type(t) is int for t in terms), 'arithmetic on symbolic input')
+        require(_strict_all(type(t) is int for t in terms), 'arithmetic on symbolic input')
         byte = 0
         for term in terms:
             byte ^= term
@@ -132,7 +138,7 @@ def numeric(value):
 
 
 def resize(value, width):
-    require(isinstance(value, tuple) and all(isinstance(x, frozenset) for x in value), 'unsupported expression resize')
+    require(isinstance(value, tuple) and _strict_all(isinstance(x, frozenset) for x in value), 'unsupported expression resize')
     return (value + constant(0, width))[:width]
 
 
