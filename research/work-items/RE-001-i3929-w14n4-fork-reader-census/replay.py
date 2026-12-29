@@ -29,7 +29,7 @@ census = json.loads((ROOT / 'research/work-items/RE-010-alt-trading-state-json-t
 shard = json.loads((ROOT / 'research/byte-windows/alt-trading-state-json-w2.json').read_bytes())
 registered = {w['start'] for w in shard['windows']}
 missing = [w for w in census['windows'] if w['start'] not in registered]
-assert missing == json.loads((HERE / 'focused-census-records.json').read_text())
+assert missing == json.loads((HERE / 'focused-census-records.json').read_text(encoding="utf-8"))
 assert len(missing) == 25
 assert sum(w['end']-w['start'] for w in missing) == 14802
 
