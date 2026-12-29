@@ -588,7 +588,7 @@ def generate(data, dest):
         },
         'immediate_sites': checked['immediate_sites'],
         'check_value': {
-            'helper_empty': f"0x{xxh3_64_short(b''):016x}",
+            'helper_empty': f"0x{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(xxh3_64_short(b''))}",
             'expected_helper_empty': '0x2d06800538d394c2',
             'helper_a': f"{xxh3_64_short(b'a'):#018x}",
             'expected_helper_a': '0xe6c632b61e964e1f',
