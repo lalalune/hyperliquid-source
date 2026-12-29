@@ -157,7 +157,12 @@ def jump(data, site, op, length, target):
 def lea(data, site, target=None):
     if type(site) is not int or (target is not None and type(target) is not int):
         raise ValueError('lea requires exact int site and target')
-    if read_va(data, site, 3)[1:2] != b'\x8d':
+    raw = read_va(data, site, 3)
+    # A 7-byte RIP-relative lea needs mod=00, rm=101 in the modrm
+    # byte: checking only the 0x8d opcode accepted e.g. 48 8d ff
+    # (lea rdi, [rdi], a 3-byte instruction) and computed a bogus
+    # RIP-relative target from the following bytes.
+    if raw[1:2] != b'\x8d' or raw[2] & 0xC7 != 0x05:
         raise ValueError(f'no lea at {site:#x}')
     got = rel_target(data, site, 7)
     if target is not None and got != target:
