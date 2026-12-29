@@ -21,7 +21,7 @@ code = {}
 with target.open('rb') as f:
     elf = ELFFile(f)
     text = elf.get_section_by_name('.text')
-    index = Path('work/index/node-115-fde.tsv').read_text().splitlines()
+    index = Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()
     for a, end in [(0x38c40f0, 0x38c51ee), (0x4373cf0, 0x4373da2),
                    (0x4d98c40, 0x4d98f80)]:
         assert any(line.startswith(f'{a:#x}\t{end:#x}\t{end-a}\t.text\t') for line in index)
