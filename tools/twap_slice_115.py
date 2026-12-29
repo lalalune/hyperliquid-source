@@ -448,6 +448,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xFB and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psubq", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1276,6 +1279,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "psubq":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(((((left >> (64 * i)) & MASK[8]) - ((right >> (64 * i)) & MASK[8])) & MASK[8]) << (64 * i) for i in range(2))
         else:
             self.step_vector(row, op)
         return row.next
