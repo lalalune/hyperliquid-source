@@ -108,7 +108,7 @@ def checkpoint_owners(difference, reference_tree, observation_tree):
 
     records = (Path(__file__).resolve().parent.parent /
                "RE-009-node115-checkpoint-to-root-slots" / "records.json")
-    fields = {row["index"]: row["key"] for row in json.loads(records.read_text())
+    fields = {row["index"]: row["key"] for row in json.loads(records.read_text(encoding="utf-8"))
               if row["scope"] == "exchange"}
 
     def owner(slot):
