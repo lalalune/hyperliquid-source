@@ -1132,7 +1132,7 @@ def collect(data):
     forks = image.forks()
     constants = image.constants()
     field_gates = image.field_gate_rows()
-    upper = next(row['binary64'] for row in constants['binary64_constants'] if row['label'] == 'percentile_upper')
+    upper = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((row['binary64'] for row in constants['binary64_constants'] if row['label'] == 'percentile_upper')), object())
     pcap = constants['percentile_count_cap']
     cap = constants['block_count_cap']
     cases = [
