@@ -107,9 +107,24 @@ def byte_getter(source):
     # selector, vector and default through properties, so the
     # byte returned would not be a byte of the modelled object
     # (the same reason the fields and vector are exact above).
-    _require_fields('ByteSource', '_byte', '_field', '_selector', '_vector_or_default')
+    _require_fields('ByteSource', '_byte', '_field', '_selector')
     if type(source) is not ByteSource:
         raise TypeError("source must be a ByteSource")
+    # The vector/default arm is a local function, not the
+    # module-level _vector_or_default helper: resolving it
+    # through module globals let a rebound helper return a
+    # byte that is neither the vector's first byte nor the
+    # default byte at +0x153.
+    def _vector_or_default(source):
+        vector = _field(source, "vector")
+        # Same exact-bytes refusal as the module-level helper:
+        # a bytearray spelling was assigned after construction
+        # and aliases an external buffer.
+        if type(vector) is not bytes:
+            raise TypeError("vector must be bytes")
+        if vector:
+            return vector[0]
+        return _byte(_field(source, "default"), "default")
     # Re-read each field at native width on the arm that reads
     # it, so post-construction mutation cannot alias a bool
     # flag/selector/default or a wide flag spelling; fields on
