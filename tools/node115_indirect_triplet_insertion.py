@@ -15,6 +15,12 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'RE-001-node115-indirect-triplet-insertion'
 PACKET = ROOT / 'research/work-items' / SLUG
@@ -225,7 +231,7 @@ def control_flow(rows):
             edges = [row['target'], following]
         else:
             edges = [following]
-        require(all(e in by_va for e in edges), 'Branch/fallthrough outside instruction boundaries')
+        require(_strict_all(e in by_va for e in edges), 'Branch/fallthrough outside instruction boundaries')
         successors[at] = edges
     seen, pending = set(), [START]
     while pending:
@@ -256,7 +262,7 @@ def entry_action(length, start):
 
 
 def key_value(words):
-    require(len(words) == 3 and all(type(w) is int and 0 <= w < 1 << 32 for w in words),
+    require(len(words) == 3 and _strict_all(type(w) is int and 0 <= w < 1 << 32 for w in words),
             'Expected three raw u32 key words')
     first, second, third = words
     return (first - (1 << 32) if first & (1 << 31) else first, second, third)
