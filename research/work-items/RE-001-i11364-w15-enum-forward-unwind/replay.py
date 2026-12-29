@@ -75,7 +75,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--write', action='store_true', help='record freshly measured results')
     a = ap.parse_args()
-    inputs = json.loads((HERE / 'inputs.json').read_text())
+    inputs = json.loads((HERE / 'inputs.json').read_text(encoding="utf-8"))
     for path, digest in inputs.items():
         require(sha((ROOT / path).read_bytes()) == digest, 'input pin ' + path)
     subprocess.run([sys.executable, '-B', str(HERE / 'audit.py')] + (['--write'] if a.write else []), check=True)
@@ -94,7 +94,7 @@ def main():
         for family, crate in FAMILIES:
             source = WI / family
             m = runpy.run_path(str(source / 'rebuild.py'))
-            committed = {r['start']: r for r in json.loads((source / 'records.json').read_text())['records']}
+            committed = {r['start']: r for r in json.loads((source / 'records.json').read_text(encoding="utf-8"))['records']}
             for lib, program, key, start, units in m['WINDOWS']:
                 dest = temp / program
                 dest.mkdir()
@@ -162,10 +162,10 @@ def main():
                   controls_rejected=controls, total_windows=len(rows), code_bytes=sum(r['size'] for r in rows))
     output = HERE / 'measurements.json'
     if a.write:
-        output.write_text(json.dumps(result, indent=2) + '\n')
-        (HERE / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+        output.write_text(json.dumps(result, indent=2) + '\n', encoding="utf-8")
+        (HERE / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n', encoding="utf-8")
     else:
-        require(json.loads(output.read_text()) == result, 'replay equals committed measurements')
+        require(json.loads(output.read_text(encoding="utf-8")) == result, 'replay equals committed measurements')
     print('PASS', len(rows), 'windows;', result['code_bytes'], 'code bytes;', controls)
 
 if __name__ == '__main__':
