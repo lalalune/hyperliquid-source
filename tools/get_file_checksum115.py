@@ -364,6 +364,7 @@ def verify_cases(path=CASES):
     rows = gen_cases()
     by_id = {r[1]: r for r in rows}
     mismatches = []
+    seen = set()
     with open(path) as fh:
         header = fh.readline()
         assert header.startswith("group\tcase_id\t"), header
@@ -372,12 +373,21 @@ def verify_cases(path=CASES):
                 line.rstrip("\n").split("\t")
             inputs = json.loads(inputs_json)
             expected = json.loads(expected_json)
+            if case_id in seen:
+                mismatches.append((case_id, "duplicate case id"))
+                continue
+            seen.add(case_id)
             if case_id not in by_id:
                 mismatches.append((case_id, "unknown case id"))
                 continue
             got = run_case(inputs)
             if got != expected:
                 mismatches.append((case_id, f"got {got} want {expected}"))
+    # A file that simply omits cases verified clean: every
+    # generated case must be present exactly once, or the
+    # packet attests coverage it never checked.
+    for case_id in sorted(set(by_id) - seen):
+        mismatches.append((case_id, "missing case"))
     if mismatches:
         for m in mismatches[:10]:
             print("MISMATCH", m, file=sys.stderr)
