@@ -264,11 +264,11 @@ def run_negative_controls(
             h_copy = tmp_path / "harness"
             shutil.copytree(HARNESS_DIR, h_copy)
             ws_toml = h_copy / "Cargo.toml"
-            ws_toml.write_text(ws_toml.read_text().replace("../../../../src/", abs_src_prefix))
+            ws_toml.write_text(ws_toml.read_text(encoding="utf-8").replace("../../../../src/", abs_src_prefix), encoding="utf-8")
             src_file = h_copy / ctl["file"]
-            txt = src_file.read_text()
+            txt = src_file.read_text(encoding="utf-8")
             require(ctl["old"] in txt, f"control pattern missing in {ctl['file']}")
-            src_file.write_text(txt.replace(ctl["old"], ctl["new"], 1))
+            src_file.write_text(txt.replace(ctl["old"], ctl["new"], 1), encoding="utf-8")
             deps_dir = warm_target_dir / "release" / "deps"
             for old_obj in deps_dir.glob(f"{spec['crate']}-*.rcgu.o"):
                 old_obj.unlink()
@@ -427,12 +427,12 @@ def build_and_verify(write_outputs: bool) -> dict:
 
     if write_outputs:
         (PACKET_DIR / "bodies.bin").write_bytes(bodies_bytes)
-        (PACKET_DIR / "records.json").write_text(records_text)
-        (PACKET_DIR / "offline.log").write_text(offline_log_text)
+        (PACKET_DIR / "records.json").write_text(records_text, encoding="utf-8")
+        (PACKET_DIR / "offline.log").write_text(offline_log_text, encoding="utf-8")
         write_manifest()
     else:
         require((PACKET_DIR / "bodies.bin").read_bytes() == bodies_bytes, "bodies.bin drift")
-        saved = json.loads((PACKET_DIR / "records.json").read_text())
+        saved = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))
         require(saved == payload, "records.json drift")
 
     return payload
@@ -447,7 +447,7 @@ def write_manifest() -> None:
         if rel == "MANIFEST.sha256" or "__pycache__" in rel or rel.endswith(".pyc"):
             continue
         entries.append(f"{sha256_file(path)}  {rel}")
-    (PACKET_DIR / "MANIFEST.sha256").write_text("\n".join(entries) + "\n")
+    (PACKET_DIR / "MANIFEST.sha256").write_text("\n".join(entries) + "\n", encoding="utf-8")
 
 
 def main() -> int:
