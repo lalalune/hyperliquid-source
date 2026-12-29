@@ -7,7 +7,7 @@ from capstone.x86 import X86_REG_RIP
 from elftools.elf.elffile import ELFFile
 P = pathlib.Path(__file__).resolve().parent
 ROOT = P.parents[2]
-J = json.loads((P/'target.json').read_text())
+J = json.loads((P/'target.json').read_text(encoding="utf-8"))
 TARGET = ROOT/'artifacts/node/115/hl-node'
 data = TARGET.read_bytes()
 assert hashlib.sha256(data).hexdigest() == J['target_sha256']
@@ -97,7 +97,7 @@ cases += [(rng.getrandbits(64),rng.choice([0,1,2,rng.getrandbits(64)]),bool(rng.
 fixture=''.join(f'{p} {w} {int(f)} {observe(p,w,f)[0]} {observe(p,w,f)[1]}\n' for p,w,f in cases)
 def run(cmd,**kw):return subprocess.run(cmd,check=True,text=True,capture_output=True,**kw).stdout
 with tempfile.TemporaryDirectory(prefix='.replay-', dir=P) as tmp:
-    t=pathlib.Path(tmp);(t/'vectors.txt').write_text(fixture)
+    t=pathlib.Path(tmp);(t/'vectors.txt').write_text(fixture, encoding="utf-8")
     flags=['rustc','+1.95.0','--edition=2021','-C','opt-level=3','-C','panic=unwind']
     run(flags+['--crate-name','candidate','--crate-type=lib','--emit=obj',str(P/'candidate.rs'),'-o',str(t/'candidate.o')])
     obj=ELFFile(io.BytesIO((t/'candidate.o').read_bytes()));section=obj.get_section_by_name('.text.shared_release');candidate=section.data()
@@ -121,8 +121,8 @@ with tempfile.TemporaryDirectory(prefix='.replay-', dir=P) as tmp:
     print(run([str(t/'tests'),str(t/'vectors.txt')]).strip())
     mutations=[('present != 0','present == 0'),('== 1 {','== 2 {'),('160, 0','159, 0')]
     for old,new in mutations:
-        source=(P/'candidate.rs').read_text();assert old in source
-        (t/'candidate.rs').write_text(source.replace(old,new));(t/'tests.rs').write_text((P/'tests.rs').read_text())
+        source=(P/'candidate.rs').read_text(encoding="utf-8");assert old in source
+        (t/'candidate.rs').write_text(source.replace(old,new), encoding="utf-8");(t/'tests.rs').write_text((P/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
         run(flags+[str(t/'tests.rs'),'-o',str(t/'mutant')])
         bad=subprocess.run([str(t/'mutant'),str(t/'vectors.txt')],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         assert bad.returncode!=0
