@@ -369,7 +369,7 @@ def read(data, va, n):
 
 
 def relocations(data):
-    sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     by_offset = {}
     for a, i, v in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
         by_offset.setdefault(a, []).append((i & 0xffffffff, i >> 32, v))
@@ -378,7 +378,7 @@ def relocations(data):
 
 def dynsym_name(data, index):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     ds = secs[ds_idx]
@@ -511,7 +511,7 @@ def branch_stream_identity(data):
 def direct_call_census(data):
     """One pass over .text: every E8 rel32 site for the traced
     targets, each attributed to its containing FDE."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     body = bytes(data[sec['offset']:sec['offset'] + sec['size']])
     base = sec['address']
     targets = {COLLECT: 'descriptor_stream_collect',
