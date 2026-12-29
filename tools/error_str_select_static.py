@@ -223,7 +223,7 @@ def generate(binary, output):
         (output / f'{a:x}.objdump.txt').write_bytes(
             asm.replace(str(snapshot), '<authenticated-node115>').encode('utf-8'))
         (output / 'frames.txt').write_bytes(('\n'.join(rows) + '\n').encode('utf-8'))
-    (output / 'records.json').write_bytes((json.dumps(report, indent=2) + '\n').encode('utf-8'))
+    (output / 'records.json').write_bytes((json.dumps(report, indent=2, sort_keys=True) + '\n').encode('utf-8'))
     return report
 
 
@@ -234,4 +234,4 @@ if __name__ == '__main__':
     args = ap.parse_args()
     r = generate(args.binary, args.output)
     print(json.dumps({'owner': r['owner']['start'], 'bytes': r['owner']['bytes'],
-                      'examples': len(r['examples']), 'executed': False}))
+                      'examples': len(r['examples']), 'executed': False}, sort_keys=True))
