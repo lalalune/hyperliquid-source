@@ -1327,7 +1327,7 @@ def run_case(m, c, fill=STACK_FILL):
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6] = INTERP_AT, HOST_AT
-    reg = lambda base: next(buf for lo, hi, buf in m.regions if lo == base)
+    reg = lambda base: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == base)), object())
     got = {"events": events, "box": None}
     try:
         m.run(ENTRIES[(c["fam"], c["tbl"])], limit=30000)
