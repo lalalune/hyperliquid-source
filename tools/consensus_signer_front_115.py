@@ -413,6 +413,12 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0x73 and opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("pslldqimm", rm, ("i", value), 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1218,6 +1224,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pslldqimm":
+            count = row.b[1] * 8
+            self.xmm[row.a[1]] = 0 if count > 127 else (self.xmm[row.a[1]] << count) & ((1 << 128) - 1)
         else:
             self.step_vector(row, op)
         return row.next
