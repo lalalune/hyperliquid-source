@@ -10,7 +10,7 @@ from elftools.elf.elffile import ELFFile
 base = Path(__file__).parent.parent / "rpc-block-release"
 with redirect_stdout(io.StringIO()) as output:
     old = runpy.run_path(str(base / "replay.py"))
-assert output.getvalue() == (base / "offline.log").read_text()
+assert output.getvalue() == (base / "offline.log").read_text(encoding="utf-8")
 lib = old["lib"]
 get = lib["get"]
 print("RE-011 #3922 node115", lib["pin"], "verified CGU16 baseline")
