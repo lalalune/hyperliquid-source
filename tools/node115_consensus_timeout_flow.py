@@ -370,6 +370,63 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x18 == 0x08 and window[pos + 2] & 7 and window[pos + 2] & 0x60 != 0x60 and window[pos + 3] == 0x57:
+        # AVX512DQ masked VREDUCESS, EVEX.LIG.66
+        # .0F3A.W0 57 /r ib register-source form
+        # with writemask aaa=k1-k7 (merging or
+        # zeroing): pp=66,
+        # m-mmmm=0F3A, EVEX.W=0.  Dest xmm is
+        # ModRM reg (EVEX.R inverted for xmm8-15;
+        # EVEX.R' must be 1, checked by the 0x13
+        # mask, which also forces m-mmmm=0F3A, so
+        # dest stays in xmm0-15), src1 xmm is
+        # EVEX.vvvv inverted (EVEX.V'=1 in P2, so
+        # src1 stays in xmm0-15), src2 is ModRM
+        # r/m xmm (EVEX.B inverted for xmm8-15;
+        # EVEX.X=0 with mod=3 would make src2
+        # xmm16-31), followed by imm8; src1,
+        # imm8, writemask aaa and zeroing z are
+        # packed in cc as src1 | imm8 << 4 |
+        # aaa << 12 | z << 15 (P2 & 0x18 == 0x08
+        # fixes EVEX.b=0 and EVEX.V'=1, aaa != 0,
+        # L'L != 11).  EVEX.L'L is ignored (LIG):
+        # L'L=01/10 execute natively as the same
+        # scalar form and are accepted, L'L=11
+        # is native #UD.  Only the masked form
+        # is accepted (EVEX.b=0, aaa=1-7, z as
+        # encoded, EVEX.V'=1): a memory src2
+        # (m32, disp8 scaled by 4), EVEX.b=1
+        # (SAE with a register src2,
+        # native-valid), aaa=0 (unmasked form,
+        # native-valid), z=1 with aaa=0 (native
+        # #UD), L'L=11, EVEX.V'=0 (src1
+        # xmm16-31), EVEX.R'=0 (dest xmm16-31),
+        # src2 xmm16-31, EVEX.W=1 (vreducesd,
+        # native-valid), pp other than 66
+        # (native #UD), m-mmmm 00/0F/0F38
+        # (native #UD), opcode 56 (vreduceps;
+        # with this vvvv it is native #UD),
+        # reserved EVEX bits, and a legacy
+        # prefix or REX before EVEX are
+        # rejected (memory src2, EVEX.b SAE,
+        # unmasked, EVEX.W=1 and xmm16-31 forms
+        # execute natively as separate
+        # variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vreducess memory source at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vreducess source xmm16-31 at %#x" % va)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vreducess", ("x", reg | vex_r), ("x", rm | vex_b), 16, cc=src1 | (imm8 << 4) | ((window[pos - 4] & 7) << 12) | ((window[pos - 4] >> 7) << 15))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1447,6 +1504,117 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vreducess":
+            # AVX512DQ masked VREDUCESS (EVEX.LIG
+            # .66.0F3A.W0 57 /r ib, register
+            # source, writemask aaa in cc >> 12
+            # & 7, zeroing z in cc >> 15): dest
+            # bits 31:0 = low f32 of src2 (row.b)
+            # minus round(src2), where round
+            # rounds to a multiple of 2^-M with
+            # M = imm8[7:4] fractional bits
+            # retained; dest bits 127:32 are
+            # copied from src1 (EVEX.vvvv, packed
+            # in cc low bits, imm8 in cc >> 4).
+            # Rounding mode is imm8[1:0] (0
+            # nearest-even, 1 floor, 2 ceil, 3
+            # truncate) when imm8[2] = 0; imm8[2]
+            # = 1 selects the modelled MXCSR
+            # default (nearest-even, no MXCSR
+            # modelled) and imm8[1:0] is ignored;
+            # imm8[3] suppresses the precision
+            # exception and does not change the
+            # result. Exact integer arithmetic,
+            # difference rounded to f32 in the
+            # same mode, so an exact zero
+            # difference is -0 only in floor mode,
+            # +0 otherwise, regardless of source
+            # sign. A NaN is returned with SNaN
+            # quieted and sign/payload preserved;
+            # infinity gives +0 in every mode.
+            # Both sources are read before dest
+            # is written, so dest may alias either
+            # source.  Only writemask bit 0
+            # matters: when it is clear, merging
+            # keeps the old dest low 32 bits and
+            # zeroing writes 0 there, while dest
+            # bits 127:32 are still copied from
+            # src1 (native-verified).
+            src1_value = self.xmm[row.cc & 15]
+            imm8 = (row.cc >> 4) & 0xFF
+            frac_bits = imm8 >> 4
+            mode = 0 if imm8 & 4 else imm8 & 3
+            a = self.xmm[row.b[1]] & 0xFFFFFFFF
+            sign = a & 0x80000000
+            exp = (a >> 23) & 0xFF
+            frac = a & 0x7FFFFF
+            if exp == 0xFF and frac:
+                lane_bits = a | 0x400000
+            elif exp == 0xFF:
+                lane_bits = 0
+            else:
+                if exp == 0:
+                    sig = frac
+                    k = -149
+                else:
+                    sig = frac | 0x800000
+                    k = exp - 150
+                if sign:
+                    sig = -sig
+                if k + frac_bits >= 0:
+                    diff = 0
+                else:
+                    divisor = 1 << (-(k + frac_bits))
+                    q, rem = divmod(sig, divisor)
+                    if mode == 0:
+                        if 2 * rem > divisor or (
+                                2 * rem == divisor and q & 1):
+                            q += 1
+                    elif mode == 2:
+                        if rem:
+                            q += 1
+                    elif mode == 3:
+                        if rem and sig < 0:
+                            q += 1
+                    diff = sig - q * divisor
+                if diff == 0:
+                    lane_bits = 0x80000000 if mode == 1 else 0
+                else:
+                    d_sign = 0x80000000 if diff < 0 else 0
+                    mag = -diff if diff < 0 else diff
+                    e = k + mag.bit_length() - 1
+                    shift = mag.bit_length() - 24
+                    if e < -126:
+                        shift += -126 - e
+                    if shift > 0:
+                        kept = mag >> shift
+                        rem = mag - (kept << shift)
+                        half = 1 << (shift - 1)
+                        inc = False
+                        if mode == 0:
+                            inc = rem > half or (
+                                rem == half and kept & 1)
+                        elif mode == 1:
+                            inc = bool(d_sign and rem)
+                        elif mode == 2:
+                            inc = bool(not d_sign and rem)
+                        if inc:
+                            kept += 1
+                    else:
+                        kept = mag << (-shift)
+                    if e >= -126:
+                        if kept >> 24:
+                            kept >>= 1
+                            e += 1
+                        lane_bits = (d_sign | ((e + 127) << 23)
+                                     | (kept & 0x7FFFFF))
+                    else:
+                        lane_bits = d_sign | kept
+            if not self.k[(row.cc >> 12) & 7] & 1:
+                lane_bits = (0 if row.cc >> 15 else
+                             self.xmm[row.a[1]] & 0xFFFFFFFF)
+            self.xmm[row.a[1]] = (src1_value & ~0xFFFFFFFF) | lane_bits
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
