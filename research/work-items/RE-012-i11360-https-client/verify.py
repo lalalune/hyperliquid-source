@@ -205,8 +205,8 @@ def main():
     for name, lines in files.items():
         text = "\n".join(lines) + "\n"
         if write:
-            (HERE / name).write_text(text)
-        elif (HERE / name).read_text() != text:
+            (HERE / name).write_text(text, encoding="utf-8")
+        elif (HERE / name).read_text(encoding="utf-8") != text:
             raise SystemExit("drift in " + name)
     print(X.SHA256)
     print("requests=%d flows=%d client_sites=%d functions=%d texts=%d%s" % (
