@@ -60,10 +60,10 @@ def body(a, n):
 core, = [w for w in windows if w["start"] == relative[slot]]
 assert unwrap in core["label"]
 assert sha(body(core["start"], core["end"]-core["start"])) == core["target_body_sha256"]
-kv = bytes.fromhex((src / "compiler.hex").read_text())
+kv = bytes.fromhex((src / "compiler.hex").read_text(encoding="utf-8"))
 assert len(kv) == 19
 kv_va = 0x34affe0
-assert sha(body(kv_va, 19)) == json.loads((src / "record.json").read_text())["target_body_sha256"]
+assert sha(body(kv_va, 19)) == json.loads((src / "record.json").read_text(encoding="utf-8"))["target_body_sha256"]
 
 
 def compile_pair(tmp):
@@ -176,5 +176,5 @@ for (name, start, size, caller, edge, edge_size), (raw, fixes) in zip(cases, bui
         caller=caller, relocations=fixes, rejected=equal+6,
         inputs={p: sha((src / p).read_bytes()) for p in ("probe.rs", "policy.rs")}))
     combined += raw
-(d / "compiler.hex").write_text(combined.hex() + "\n")
-(d / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+(d / "compiler.hex").write_text(combined.hex() + "\n", encoding="utf-8")
+(d / "records.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
