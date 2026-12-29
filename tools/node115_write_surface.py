@@ -260,6 +260,13 @@ def main():
     bad = []
     for rel in listed:
         p = os.path.normpath(os.path.join(pdir, rel))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(pdir))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(p)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (rel,))
         if not os.path.exists(p):
             bad.append(rel)
             continue
