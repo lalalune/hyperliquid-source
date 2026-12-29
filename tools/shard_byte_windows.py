@@ -218,7 +218,7 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT)
     args = parser.parse_args()
     summary = shard_registry(args.root)
-    print(json.dumps({k: v for k, v in summary.items() if k != 'shards'}, indent=2))
+    print(json.dumps({k: v for k, v in summary.items() if k != 'shards'}, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
