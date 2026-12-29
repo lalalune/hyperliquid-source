@@ -16,7 +16,7 @@ assert hashlib.sha256(data).hexdigest() == SHA
 elf = ELFFile(io.BytesIO(data)); text = elf.get_section_by_name('.text')
 base = text['sh_addr']; body = text.data()
 cs = Cs(CS_ARCH_X86, CS_MODE_64)
-rows = [line.split('\t') for line in (P / 'observations.tsv').read_text().splitlines()]
+rows = [line.split('\t') for line in (P / 'observations.tsv').read_text(encoding="utf-8").splitlines()]
 for addr, raw, asm in rows:
     addr = int(addr, 16); raw = bytes.fromhex(raw)
     assert body[addr-base:addr-base+len(raw)] == raw
@@ -88,27 +88,27 @@ for n in range(2):
     assert not any(i.mnemonic=='call' for i in cs.disasm(raw,0))
     objects.append(raw)
 assert objects[0]==objects[1]
-(W/'compiler.hex').write_text(objects[0].hex()+'\n')
+(W/'compiler.hex').write_text(objects[0].hex()+'\n', encoding="utf-8")
 # Source corruptions must fail owned tests, not just source/digest comparison.
 for label,old,new in [
  ('tag','Some(largest) => (1,','Some(largest) => (2,'),
  ('user','largest.user),','[0; 20]),'),
  ('offset','pub capacity: usize,\n    pub records: *const Record,','pub records: *const Record,\n    pub capacity: usize,')]:
     out=W/label; out.mkdir(exist_ok=True)
-    native=(P/'recovery.rs').read_text(); assert old in native
-    (out/'lib.rs').write_text(native.replace(old,new,1))
+    native=(P/'recovery.rs').read_text(encoding="utf-8"); assert old in native
+    (out/'lib.rs').write_text(native.replace(old,new,1), encoding="utf-8")
     lib=out/'libfunding_result_layout.rlib'
     run(['rustc','--edition=2021','--crate-name=funding_result_layout','--crate-type=rlib','-O',out/'lib.rs','--extern',f'node115_funding_settlement_user={W/"0/libnode115_funding_settlement_user.rlib"}','-o',lib])
     run(['rustc','--edition=2021','-O',P/'check.rs','--extern',f'funding_result_layout={lib}','--extern',f'node115_funding_settlement_user={W/"0/libnode115_funding_settlement_user.rlib"}','-L',W/'0','-o',out/'check'])
     r=run([out/'check'],False); assert r.returncode!=0 and 'assertion' in r.stderr
-    (out/'negative.log').write_text(r.stderr)
+    (out/'negative.log').write_text(r.stderr, encoding="utf-8")
 # The borrow must keep the original owner alive.
 borrow=W/'borrow.rs'
-borrow.write_text('extern crate funding_result_layout; use funding_result_layout::*; fn main(){let s=Settlement{records:Vec::new(),total_payment:0,largest:None}; let v=s.native_view(); drop(s); println!("{}",v.length);}')
+borrow.write_text('extern crate funding_result_layout; use funding_result_layout::*; fn main(){let s=Settlement{records:Vec::new(),total_payment:0,largest:None}; let v=s.native_view(); drop(s); println!("{}",v.length);}', encoding="utf-8")
 r=run(['rustc','--edition=2021',borrow,'--extern',f'funding_result_layout={W/"0/libfunding_result_layout.rlib"}','-L',W/'0','-o',W/'borrow'],False)
 assert r.returncode and 'E0505' in r.stderr
 report={'target_sha256':SHA,'compiler':version,'fde':bounds,'retained_instructions':len(rows),'semantic_anchors':len(facts),'target_mutations_rejected':6,'source_mutations_rejected':3,'owner_lifetime_control':'E0505','compiler_bytes':len(objects[0]),'compiler_sha256':hashlib.sha256(objects[0]).hexdigest(),'two_builds_equal':True,'compiler_calls':0,'compiler_relocations':[],'target_byte_identity':'not claimed; new borrowing adapter has no standalone target FDE','masks':[]}
-(W/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+(W/'report.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
 for name in ['report.json','compiler.hex']:
     if (P/name).exists(): assert (P/name).read_bytes()==(W/name).read_bytes(),name
 print(json.dumps(report,sort_keys=True))
