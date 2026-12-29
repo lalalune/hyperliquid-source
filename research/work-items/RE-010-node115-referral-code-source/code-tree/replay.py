@@ -75,7 +75,7 @@ for tree,n in ([(True,b+(b+1)*w) for b in range(1,12) for w in range(5,12)]
         hit = order==0
         stays = n>=imm(0x3cc9cbc) if tree else not hit and n>imm(0x3cc9e7d)
         expected.append(f'{"Tree" if stays else "Deque"} {str(hit).lower()} 15 {imm(0x3c19623)} 15 {imm(0x3c19674)} {15 if hit else 14} {imm(0x3c196fc) if hit else 0}')
-actual = a['common']['run_probe']((here/'probe.rs').read_text())
+actual = a['common']['run_probe']((here/'probe.rs').read_text(encoding="utf-8"))
 lines = actual.splitlines()
 assert len(lines)==len(expected)
 for i,(got,want) in enumerate(zip(lines,expected)):
