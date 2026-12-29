@@ -33,7 +33,7 @@ def norm(code, va):
     return rows
 
 
-for f in json.loads((HERE / 'functions.json').read_text())['functions']:
+for f in json.loads((HERE / 'functions.json').read_text(encoding="utf-8"))['functions']:
     hit = [s for s in syms if all(k in s.name for k in f['symbol'])]
     assert len(hit) == 1, (f['symbol'], len(hit))
     va, n = hit[0]['st_value'], hit[0]['st_size']
