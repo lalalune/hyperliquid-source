@@ -168,8 +168,8 @@ def main():
     files['records.json'] = json.dumps(record, indent=2)
     for name, text in files.items():
         if sys.argv[1:] == ['--write']:
-            (HERE / name).write_text(text + '\n')
-        require((HERE / name).read_text() == text + '\n', name + ' drift')
+            (HERE / name).write_text(text + '\n', encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == text + '\n', name + ' drift')
     print('Two equal builds, every relocation bound, every single-byte mutation rejected')
 
 
