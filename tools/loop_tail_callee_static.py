@@ -100,6 +100,20 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -701,8 +715,8 @@ def dispatcher_sites(data):
         call = spec['call']
         check(call in by_va, f'dispatcher site {call:#x} lost')
         idx = by_va[call]
-        setup_va, setup_txt = rows[idx - 2]
-        xor_va, xor_txt = rows[idx - 1]
+        setup_va, setup_txt = _strict_prev(rows, idx, 2)
+        xor_va, xor_txt = _strict_prev(rows, idx, 1)
         test_va, test_txt = rows[idx + 1]
         br_va, br_txt = rows[idx + 2]
         check(setup_va == spec['setup']
