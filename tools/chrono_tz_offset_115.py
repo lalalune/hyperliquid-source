@@ -941,7 +941,7 @@ def flag_rows(image, rows):
             continue
         owner = owner_of(image, site)
         body = rows.get(owner) or cpu.decode_range(image, owner, image.exact_fde(owner)[1])
-        position = next(i for i, row in enumerate(body) if row.va == site)
+        position = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, row in enumerate(body) if row.va == site)), object())
         values = {}
         for row in reversed(body[max(0, position - 14):position]):
             if row.op in ("jcc", "jmp", "call"):
