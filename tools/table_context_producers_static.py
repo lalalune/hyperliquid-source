@@ -28,6 +28,18 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -332,7 +344,7 @@ def analyze(data=None):
     store_records = []
     for st in stores:
         rows = rows_of(st["fde"])
-        src = st["src"].strip().lstrip("%")
+        src = _strict_lstrip(st["src"].strip(), "%")
         writers = _last_writes(rows, src, st["site"]) if src in {
             "rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp",
             "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15",
