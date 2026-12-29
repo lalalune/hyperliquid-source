@@ -103,7 +103,7 @@ def sites(image, instructions, imports, hits, helpers):
 
 
 def analyze(image):
-    execution = json.loads((HERE / 'execution.json').read_text())
+    execution = json.loads((HERE / 'execution.json').read_text(encoding="utf-8"))
     assert execution['target'] == SHA
     hits = execution['observed_calls']
     imports = r.imports(image)
@@ -215,11 +215,11 @@ def compile_crate(folder, threshold=400, tune=True):
     shutil.copytree(VENDOR/'indexmap-2.10.0/src', dep / 'src')
     core = dep/'src/map/core.rs'
     if tune:
-        lines = core.read_text().splitlines(keepends=True)
+        lines = core.read_text(encoding="utf-8").splitlines(keepends=True)
         for needle in ('get_index_of<', 'swap_remove_full<', 'pop('):
             pos, = [n for n,line in enumerate(lines) if 'pub(crate) fn '+needle in line]
             lines[pos] = '    #[inline(never)] ' + lines[pos].lstrip()
-        core.write_text(''.join(lines))
+        core.write_text(''.join(lines), encoding="utf-8")
     subprocess.run([*RUSTC, str(dep/'src/lib.rs'), '--edition=2021', '--crate-name', 'indexmap',
         '--crate-type=rlib', '-Awarnings', *OPT, '-Ccodegen-units=1', '--cfg', 'feature="std"',
         '-L', 'dependency='+str(folder), '--extern', 'hashbrown='+str(folder/'libhashbrown.rlib'),
@@ -309,7 +309,7 @@ def helper_checks(image, functions, data, fields, refs):
             assert len(rows)==8 and len(blob)==hi-lo
             assert compare(blob,expected,rows)['relocation_qualified']
             evidence = HERE.parent / 'RE-002-node115-indexmap-wave4-link'
-            previous = json.loads((evidence/'linked-comparison.json').read_text())
+            previous = json.loads((evidence/'linked-comparison.json').read_text(encoding="utf-8"))
             assert previous['target_sha256']==SHA
             p, = [a for a in previous['records'] if a['id'].endswith(f'{lo:x}')]
             assert p['target_body_sha256']==sha(expected)
