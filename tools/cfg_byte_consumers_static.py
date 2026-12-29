@@ -213,7 +213,7 @@ def read(data, segs, va, n):
 def disasm(path, start, end):
     out = subprocess.check_output(
         ['objdump', '-d', '--start-address=%#x' % start,
-         '--stop-address=%#x' % end, str(path)], text=True)
+         '--stop-address=%#x' % end, str(path)], text=True, stdin=subprocess.DEVNULL)
     insns = []
     for line in out.splitlines():
         m = LINE.match(line)
@@ -694,7 +694,7 @@ def analyze(data):
 
 def frames_for(path):
     out = subprocess.check_output(['readelf', '-wf', str(path)],
-                                  text=True)
+                                  text=True, stdin=subprocess.DEVNULL)
     lines = []
     for role, (a, _b) in BODIES.items():
         needle = 'pc=%016x..' % a
@@ -719,7 +719,7 @@ def generate(target, outdir):
     for name, (a, b) in EXCERPTS.items():
         raw = subprocess.check_output(
             ['objdump', '-d', '--start-address=%#x' % a,
-             '--stop-address=%#x' % b, str(target)])
+             '--stop-address=%#x' % b, str(target)], stdin=subprocess.DEVNULL)
         (out / ('%s.objdump.txt' % name)).write_bytes(raw)
     return payload
 
