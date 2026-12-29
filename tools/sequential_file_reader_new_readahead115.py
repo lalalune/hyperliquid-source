@@ -230,6 +230,61 @@ import random
 import sys
 import tempfile
 from pathlib import Path
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
@@ -675,7 +730,7 @@ def live_engine_check():
             p = Path(root) / "opts.txt"
             data = (b"[Version]\nrocksdb_version=8.1.1\n\n"
                     b"[DBOptions]\nmax_open_files=12345\n")
-            p.write_bytes(data)
+            _atomic_write_bytes(p, data)
             f = RealFSSequentialFile(p, alignment=4096)
             res = new_readahead_sequential_file(f, 8192)
             assert res["wrapped"] is True
@@ -703,7 +758,7 @@ def live_engine_check():
         # the same file comes back, the input is nulled.
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "a.txt"
-            p.write_bytes(b"hello")
+            _atomic_write_bytes(p, b"hello")
             f = RealFSSequentialFile(p, file_id="f2", alignment=4096)
             res = new_readahead_sequential_file(f, 4096)
             assert res["wrapped"] is False
@@ -716,7 +771,7 @@ def live_engine_check():
         # Leg 3: readahead 0 -- the move path (0 <= alignment).
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "b.txt"
-            p.write_bytes(b"hello")
+            _atomic_write_bytes(p, b"hello")
             f = RealFSSequentialFile(p, file_id="f3", alignment=4096)
             res = new_readahead_sequential_file(f, 0)
             assert res["wrapped"] is False
@@ -728,7 +783,7 @@ def live_engine_check():
         # rounding (Roundup(100, 1) == 100) and a 101-byte buffer.
         with tempfile.TemporaryDirectory() as root:
             p = Path(root) / "c.txt"
-            p.write_bytes(b"x" * 500)
+            _atomic_write_bytes(p, b"x" * 500)
             f = RealFSSequentialFile(p, file_id="f4", alignment=1)
             res = new_readahead_sequential_file(f, 100)
             assert res["wrapped"] is True
