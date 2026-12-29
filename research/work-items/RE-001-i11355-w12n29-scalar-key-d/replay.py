@@ -147,9 +147,9 @@ def check_snapshot(actual, expected):
     validate(actual)
 
 def main():
-    expected=json.loads((HERE/'observations.json').read_text()); actual=snapshot()
+    expected=json.loads((HERE/'observations.json').read_text(encoding="utf-8")); actual=snapshot()
     check_snapshot(actual,expected)
-    row=json.loads((HERE/"registry-subset.json").read_text())[0]
+    row=json.loads((HERE/"registry-subset.json").read_text(encoding="utf-8"))[0]
     assert row["start"]==B and row["end"]==B+99
     assert row["target_body_sha256"]==actual["records"][1]["body_sha256"]
     # Whole-body, exact data-object and unwind corruption controls.
@@ -207,8 +207,8 @@ def main():
                 assert g==w,(c,g,w)
         assert objects[0]==objects[1]
         mutant=td/'second'
-        source=(mutant/'wrapper.rs').read_text().replace('result.tag == 2','result.tag == 3')
-        (mutant/'wrapper.rs').write_text(source)
+        source=(mutant/'wrapper.rs').read_text(encoding="utf-8").replace('result.tag == 2','result.tag == 3')
+        (mutant/'wrapper.rs').write_text(source, encoding="utf-8")
         subprocess.run(['rustc','+1.95.0','--edition=2024','-C','opt-level=3',str(mutant/'driver.rs'),'-o',str(mutant/'mutant')],check=True)
         run=subprocess.run([str(mutant/'mutant')],input=inp,text=True,capture_output=True,check=True)
         got=[[int(v,16) for v in line.split()] for line in run.stdout.splitlines()]
