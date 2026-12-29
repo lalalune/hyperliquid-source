@@ -77,7 +77,18 @@ def compare(target, body, fields, frame, control):
                 source_sha256=sha256(body).hexdigest(), placed_sha256=sha256(out).hexdigest()), bytes(out)
 
 
+EXPECTED_CANDIDATE_JSON_EXACT = {'schema_version': 1, 'windows': [{'boundary_basis': 'Complete node #115 FDE and Rust tracker::prune STT_FUNC', 'component': 'l1-shared', 'end': 42656342, 'evidence': 'research/work-items/RE-001-i3914-round-prune-115/records.json', 'id': 'node115-i3914-round-prune-28ad910', 'label': 'Prune vote rounds below the cutoff and return removed rounds (0x28ad910)', 'source': {'body_sha256': 'c07051e6119e52faced034459c73c681f4fce485f641d71c119fc40a6225e835', 'encoding': 'binary', 'length': 2374, 'offset': 0, 'path': 'research/work-items/RE-001-i3914-round-prune-115/placed.bin'}, 'source_kind': 'Rust 1.95.0 round prune on 96-byte rows, 35 measured relocation placements', 'start': 42653968, 'target': 'node115', 'target_body_sha256': 'c07051e6119e52faced034459c73c681f4fce485f641d71c119fc40a6225e835'}]}
+
+def candidate_json_exact_mismatch(value):
+    return None if value == EXPECTED_CANDIDATE_JSON_EXACT else 'candidate.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if candidate_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'candidate.json'))):
+        raise AssertionError('candidate.json exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
