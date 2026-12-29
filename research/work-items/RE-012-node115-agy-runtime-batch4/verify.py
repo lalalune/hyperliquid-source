@@ -14,7 +14,7 @@ ROOT = HERE.parents[2]
 ELF = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 KINDS = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 41: 'GOTPCRELX', 42: 'REX_GOTPCRELX'}
-CASES = json.loads((HERE / 'cases.json').read_text())
+CASES = json.loads((HERE / 'cases.json').read_text(encoding="utf-8"))
 
 
 def need(ok, *what):
@@ -235,7 +235,7 @@ def _rustc_bin():
 
 
 def rebuild(server_edit=None, snap_edit=None):
-    lock = (HERE / 'harness/deps/Cargo.lock').read_text()
+    lock = (HERE / 'harness/deps/Cargo.lock').read_text(encoding="utf-8")
     need('registry+' not in lock, 'Cargo.lock contains registry+ crates.io entry')
     cargo = _cargo_bin()
     rustc = _rustc_bin()
@@ -254,14 +254,14 @@ def rebuild(server_edit=None, snap_edit=None):
             shutil.copy(HERE / 'harness' / fn, src_work / fn)
         if server_edit:
             old, new = server_edit
-            txt = (src_work / 'server.rs').read_text()
+            txt = (src_work / 'server.rs').read_text(encoding="utf-8")
             need(old in txt, 'server_edit anchor missing')
-            (src_work / 'server.rs').write_text(txt.replace(old, new, 1))
+            (src_work / 'server.rs').write_text(txt.replace(old, new, 1), encoding="utf-8")
         if snap_edit:
             old, new = snap_edit
-            txt = (src_work / 'snap.rs').read_text()
+            txt = (src_work / 'snap.rs').read_text(encoding="utf-8")
             need(old in txt, 'snap_edit anchor missing')
-            (src_work / 'snap.rs').write_text(txt.replace(old, new, 1))
+            (src_work / 'snap.rs').write_text(txt.replace(old, new, 1), encoding="utf-8")
 
         out_srv = src_work / 'out_server'
         out_srv.mkdir()
@@ -306,7 +306,7 @@ def select_cases(built):
 
 
 def load():
-    rec = json.loads((HERE / 'records.json').read_text())
+    rec = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     blob = (HERE / 'bodies.bin').read_bytes()
     out = []
     for m in rec['models']:
@@ -395,7 +395,7 @@ def main():
             models=models,
         )
         (HERE / 'bodies.bin').write_bytes(bytes(blob))
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=2) + '\n', encoding="utf-8")
         print(f'WROTE {len(models)} models, {len(blob)} bytes')
     else:
         rec, fs = load()
