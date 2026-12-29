@@ -47,7 +47,7 @@ def build(tmp):
         for k, va in TABLES.items():
             script += f".t{k} {va:#x} : {{ *{obj.name}(.data.rel.ro..Lanon.*.{k}) }}\n"
         script += f".got {got:#x} : {{ *(.got) }} }}"
-        (tmp/"layout").write_text(script)
+        (tmp/"layout").write_text(script, encoding="utf-8")
         out = tmp/"probe"
         run(lld, "-flavor", "gnu", "-pie", "--unresolved-symbols=ignore-all", "--no-relax",
             "-e", "0", "-z", "norelro", "-T", tmp/"layout", *sorted(tmp.glob("glue*.rcgu.o")),
@@ -102,7 +102,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for e in info["bodies"]:
         panic["opt"]["body"](c, rows, e["va"], bytes.fromhex(e["placed"]))
         if "constant" in e:
@@ -116,7 +116,7 @@ def main():
         raw = bytes.fromhex(e["record"])
         assert struct.unpack("<QQq", raw) == (e["slot"], 8, dest)
         c.compare(".rela.dyn", addr, raw)
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info, fdes=c.traces,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
