@@ -52,6 +52,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-node115-lu-coop-context"
 PACKET_DIR = PACKET
@@ -769,7 +783,7 @@ def _leb(data, p, signed):
     else:
         if result > _U64:
             raise ValueError("unsigned LEB128 value escapes u64")
-        if p - start > 1 and data[p - 1] == 0:
+        if p - start > 1 and _strict_prev(data, p, 1) == 0:
             raise ValueError("unsigned LEB128 value is not minimal")
     return result, p
 
