@@ -14,7 +14,7 @@ data = bytearray(Path(base['NODE']).read_bytes())
 require(hashlib.sha256(data).hexdigest() == base['SHA'])
 print('RE-010 #3914 Linux x86-64 #115', base['SHA'], 'capstone', cs.__version__)
 log, _, routes = base['extract'](data)
-require(log == (here.parent/'inline-fields/target.txt').read_text())
+require(log == (here.parent/'inline-fields/target.txt').read_text(encoding="utf-8"))
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 
@@ -105,6 +105,6 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
     src = Path('src/node115-slice20-equal/paired_bytes.rs').resolve()
     test = path/'fixture.rs'
     test.write_text(f'#[path="{src}"] mod model;\nconst ARMS: &[(u64,u8)] = &{fixtures};\n' +
-                    (here/'fixtures.rs').read_text())
+                    (here/'fixtures.rs').read_text(encoding="utf-8"), encoding="utf-8")
     sp.run(['rustc', '--edition=2024', '-O', test, '-o', path/'fixture'], check=True)
     sp.run([path/'fixture'], check=True)
