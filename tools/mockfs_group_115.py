@@ -66,6 +66,12 @@ class OptionGroup:
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
+        # SSO_LIMIT is libstdc++'s 15-char inline capacity:
+        # rebound, a heap-backed name reported inline (or a
+        # short name heap-backed), spelling the wrong storage.
+        if type(globals().get("SSO_LIMIT")) is not int or \
+                globals().get("SSO_LIMIT") != 15:
+            raise ValueError("SSO limit constant is not 15")
         return len(_name(self.name).encode()) > SSO_LIMIT
 
     @property
