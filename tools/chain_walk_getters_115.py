@@ -105,6 +105,12 @@ def run_getter(outer, slot_offset, out):
     # exact offset keeps its KeyError from the sentinel table.
     if type(slot_offset) is not int:
         raise ValueError("slot_offset must be an exact integer")
+    # MAX_NODES is the five-node walk bound: rebound to 0 the
+    # loop never ran and fell into the raw AssertionError;
+    # rebound larger it walked past the modelled chain.
+    if type(globals().get("MAX_NODES")) is not int or \
+            globals().get("MAX_NODES") != 5:
+        raise ValueError("max nodes constant is not 5")
     sentinel = SENTINELS[slot_offset]
     node = head_value(outer)
     if _is_null_ptr(node):
