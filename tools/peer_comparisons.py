@@ -148,6 +148,14 @@ def validate_overlap(data):
                 or any(type(entry) is not str for entry in net_new)):
             raise ValueError(
                 "overlap packet %s \"net_new\" is not a list of ranges" % work_item)
+        # Duplicate ranges must not pad the list to the expected
+        # length: two copies of one range beside two unregistered
+        # rows passed the count check below while the second new
+        # window was never listed, as duplicate packets/rows and
+        # repeated names are already refused elsewhere here.
+        if net_new is not None and len(set(net_new)) != len(net_new):
+            raise ValueError(
+                "overlap packet %s net_new repeats a range" % work_item)
         for entry in net_new or []:
             bounds = entry.split("..")
             if len(bounds) != 2:
