@@ -299,7 +299,7 @@ def replay(directory):
         else:
             require(len(code) != len(target), 're-evaluate prior mismatch')
         if pc == RECV:
-            original = json.loads((CHANNELS/'records.json').read_text())['records'][2]
+            original = json.loads((CHANNELS/'records.json').read_text(encoding="utf-8"))['records'][2]
             require(original['start'] == RECV and original['target'] == target.hex()
                     and original['source_size'] == 609, 'original isolated receive')
             out['isolated_receive_sha256'] = original['source_body_sha256']
@@ -314,15 +314,15 @@ if __name__ == '__main__':
     parser.add_argument('directory', type=Path)
     args = parser.parse_args()
     report, source = replay(args.directory)
-    expected = json.loads((HERE / 'records.json').read_text())
+    expected = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     if 'seconds_tag' in report['driver'][0]:
         # The original f64 None call elided the payload. Require the exact
         # corresponding driver and relocation layout for each saved build.
         width = len(bytes.fromhex(report['driver'][1]['deadline_bytes']))
         file = 'initialized-driver.json' if width == 28 else 'seconds-driver.json'
-        expected['driver'] = json.loads((HERE / file).read_text())
+        expected['driver'] = json.loads((HERE / file).read_text(encoding="utf-8"))
     require(json.loads(json.dumps(report)) == expected, 'records.json differs')
-    require((HERE / 'rebuilt.hex').read_text() == source, 'rebuilt.hex differs')
+    require((HERE / 'rebuilt.hex').read_text(encoding="utf-8") == source, 'rebuilt.hex differs')
     print(SHA256, len(report['calls']), 'calls,', report['native_mutations'], 'native mutations')
     for r in report['records']:
         c = r['comparison']
