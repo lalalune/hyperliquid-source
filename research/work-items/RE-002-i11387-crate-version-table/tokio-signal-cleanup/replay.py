@@ -88,14 +88,14 @@ def run():
         for name in ['src', 'tests', 'vendor', 'build.rs']:
             if (root/name).exists():
                 (copy/name).symlink_to(root/name)
-        manifest = (root/'Cargo.toml').read_text().replace('"../', '"'+str(root.parent)+'/')
-        (copy/'Cargo.toml').write_text(manifest)
+        manifest = (root/'Cargo.toml').read_text(encoding="utf-8").replace('"../', '"'+str(root.parent)+'/')
+        (copy/'Cargo.toml').write_text(manifest, encoding="utf-8")
         lock = copy/'Cargo.lock'
         lock.write_bytes((root/'Cargo.lock').read_bytes())
-        expected = tomllib.loads(lock.read_text())
+        expected = tomllib.loads(lock.read_text(encoding="utf-8"))
         subprocess.run(['cargo', 'metadata', '--offline', '--format-version=1'],
                        cwd=copy, stdout=subprocess.DEVNULL, check=True)
-        actual = tomllib.loads(lock.read_text())
+        actual = tomllib.loads(lock.read_text(encoding="utf-8"))
         if expected != actual:
             delay, = [p for p in expected['package'] if p['name'] == 'node115-restart-delay']
             assert 'dependencies' not in delay
