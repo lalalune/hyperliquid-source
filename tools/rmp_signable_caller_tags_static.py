@@ -341,9 +341,9 @@ def analyze(data):
             _pin(body, start, 0x36c285d, GRAND_A_INSPECTION, 'grand_a inspection instance')
             _pin(body, start, grand['success'], GRAND_A_SUCCESS, 'grand_a success block')
             _pin(body, start, 0x36c2911, GRAND_A_LAST_TAIL, 'grand_a last inspection tail')
-            if body.count(bytes.fromhex('81f9a2010000')) != ARM_COUNT:
+            if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(body, bytes.fromhex('81f9a2010000')) != ARM_COUNT:
                 raise ValueError('grand_a inspection compare count mismatch')
-            if body.count(bytes.fromhex('8b542413')) != ARM_COUNT:
+            if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(body, bytes.fromhex('8b542413')) != ARM_COUNT:
                 raise ValueError('grand_a inspection field load count mismatch')
             entry['equality_gate'] = {
                 'site': hex(grand['gate']), 'discriminant': partition['gate_discriminant'],
