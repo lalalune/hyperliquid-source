@@ -115,8 +115,15 @@ def guarded_field_getter(obj):
     # Native cmp %rdx,%rax compares the full qwords, so both sides are
     # read at 64-bit width like every other field in this run.
     _exact_dict(obj, "obj", {"ptr", "sentinel", "field30"})
-    if _wrap64(obj["ptr"]) == _wrap64(obj["sentinel"]):
+    ptr = _wrap64(obj["ptr"])
+    if ptr == _wrap64(obj["sentinel"]):
         return 1, 0
+    # The non-sentinel arm dereferences ptr+0x30: a null ptr
+    # (0, or a wide spelling wrapping to 0) is not the empty
+    # sentinel (obj+0x11e0), so returning field30 modelled a
+    # read through address 0x30 as a live field.
+    if ptr == 0:
+        raise ValueError("guarded ptr is null")
     return 1, _wrap64(obj["field30"])
 
 
