@@ -68,6 +68,31 @@ DIVISOR = 1e6
 class Machine(cpu.Machine):
     """Shared evaluator plus the few forms this path needs: ror, pcmpeqd, cvtsi2sd, divsd, movsd store."""
 
+    def __init__(self, image):
+        super().__init__(image)
+        self.af = False
+
+    def alu(self, kind, left, right, bits):
+        # AF is undefined after AND/OR/XOR (kinds 4/1/6) -- Intel SDM:
+        # OF/CF cleared, SF/ZF/PF from the result. Poison it instead of
+        # keeping the previous instruction's value (or no value at all).
+        # add/adc/sub/sbb/cmp define AF as the bit-3 carry/borrow,
+        # carry-in included; unknown operands leave AF unknown too.
+        carry = int(self.flags[0]) if kind in (2, 3) and self.flags[0] is not None else 0
+        result = super().alu(kind, left, right, bits)
+        if kind in (1, 4, 6) or left is None or right is None:
+            self.af = None
+        elif kind in (0, 2):
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        else:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        return result
+
+    def logic_flags(self, res, bits):
+        # TEST likewise leaves AF undefined.
+        super().logic_flags(res, bits)
+        self.af = None
+
     def shift(self, kind, value, count, bits):
         if kind != 1:
             return super().shift(kind, value, count, bits)
