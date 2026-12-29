@@ -30,7 +30,7 @@ def obligations(raw):
     return pins
 
 def main():
-    rec=json.loads((P/'target.json').read_text())
+    rec=json.loads((P/'target.json').read_text(encoding="utf-8"))
     root=next((q for q in P.parents if (q/'artifacts/node/115/hl-node').is_file()),None)
     require(root is not None,'missing authenticated target')
     b=(root/'artifacts/node/115/hl-node').read_bytes()
@@ -39,7 +39,7 @@ def main():
     a,z=rec['start'],rec['end']; offset=text['sh_offset']+a-text['sh_addr']
     require(offset==rec['file_offset'],'ELF coordinate')
     raw=b[offset:offset+z-a]
-    require(raw==bytes.fromhex((P/'target.hex').read_text()),'saved bytes')
+    require(raw==bytes.fromhex((P/'target.hex').read_text(encoding="utf-8")),'saved bytes')
     require(hashlib.sha256(raw).hexdigest()==rec['body_sha256'],'body hash')
     # The pinned raw FDE and its parsed PC range are checked independently of body bytes.
     cie_raw=bytes.fromhex(rec['cie_hex']); coff=rec['cie_file_offset']
@@ -73,7 +73,7 @@ def main():
             cmd=['rustc','+1.95.0','--crate-type','lib','--emit=obj','-C','opt-level=3','-C','panic=unwind',str(src),'-o',str(obj)]
             run(cmd)
             out=ELFFile(io.BytesIO(obj.read_bytes())); sec=out.get_section_by_name('.text.next_row'); body=sec.data();bodies.append(body)
-            require(body==bytes.fromhex((P/'candidate.hex').read_text()),'candidate body changed: review comparison')
+            require(body==bytes.fromhex((P/'candidate.hex').read_text(encoding="utf-8")),'candidate body changed: review comparison')
             require(len(body)==437,'candidate extent changed: review comparison')
             print('build',build,'target_extent',len(raw),'source_extent',len(body),'raw_equal',body==raw,'source_sha256',hashlib.sha256(body).hexdigest())
             require(body!=raw,'unexpected identity; review before credit')
@@ -83,7 +83,7 @@ def main():
                 print(run([str(exe)]).strip())
         require(bodies[0]==bodies[1],'two-build code mismatch')
         # A wrong traversal direction must fail the same synthetic boundary tests.
-        bad=tmp/'mutant.rs'; bad.write_text((P/'probe.rs').read_text().replace('Range::Tree(rows) => rows.next(),','Range::Tree(rows) => rows.next_back(),'))
+        bad=tmp/'mutant.rs'; bad.write_text((P/'probe.rs').read_text(encoding="utf-8").replace('Range::Tree(rows) => rows.next(),','Range::Tree(rows) => rows.next_back(),'), encoding="utf-8")
         exe=tmp/'mutant'
         run(['rustc','+1.95.0','--test','-C','opt-level=3',str(bad),'-o',str(exe)])
         res=subprocess.run([str(exe)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
