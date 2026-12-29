@@ -716,6 +716,7 @@ class Machine:
                 rot = count % size
                 res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
                 if count:
+                    self.af = None  # AF is undefined after rol (Intel SDM)
                     self.cf = bool(res & 1)
                     self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
             elif kind in (4, 5, 7):
@@ -741,6 +742,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
+                self.af = None  # AF is undefined after mul (Intel SDM)
             elif kind == 6:  # unsigned div of rdx:rax (or edx:eax) by r/m
                 if a == 0:
                     fail(f"divide by zero at {va:#x}")
@@ -751,7 +753,7 @@ class Machine:
                     fail(f"divide overflow at {va:#x}")
                 self.set_reg(0, size, q, f)
                 self.set_reg(2, size, r, f)
-                self.cf = self.of = None
+                self.cf = self.of = self.af = None
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -858,6 +860,7 @@ class Machine:
             prod = a * f["imm"]
             self.set_reg(f["reg"], size, prod & mask, f)
             self.cf = self.of = not -(1 << (size - 1)) <= prod < 1 << (size - 1)  # set iff the signed product overflows
+            self.af = None  # AF is undefined after imul (Intel SDM)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             # 0F6F is movdqa (66) / movdqu (F3); plain is the 64-bit
             # MMX movq and F2 is #UD.  PCMPEQB/PAND xmm need lone 66.
@@ -1042,7 +1045,7 @@ class Machine:
                 fail("lzcnt is outside the supported subset")
             a = self.get(f["rm"], size, f, va)
             self.zf = a == 0
-            self.cf = self.of = None
+            self.cf = self.of = self.af = None
             if a:
                 self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0feb:  # por

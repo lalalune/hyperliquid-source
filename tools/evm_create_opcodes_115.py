@@ -641,6 +641,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF
+                self.af = None  # AF is undefined after mul (Intel SDM)
             elif kind == 6:  # unsigned divide of rdx:rax (or edx:eax) by the operand
                 if size not in (32, 64):
                     fail("unsupported div width")
@@ -653,6 +654,7 @@ class Machine:
                     fail(f"divide overflow at {va:#x}")
                 self.set_reg(0, size, q, f)
                 self.set_reg(2, size, r, f)
+                self.cf = self.of = self.af = None  # undefined after div (Intel SDM)
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -755,6 +757,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.af = None  # AF is undefined after imul (Intel SDM)
         elif op in (0x0f10, 0x0f11) and (f["f2"] or f["rep"]):
             # movsd/movss move 8/4 bytes: a load clears the rest, a register form keeps it
             rm, count = f["rm"], 8 if f["f2"] else 4
