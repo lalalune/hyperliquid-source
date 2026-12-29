@@ -119,8 +119,8 @@ def main():
   test=tmp/'tests';run(['rustc','--edition=2021','--test','-C','opt-level=3',str(P/'tests.rs'),'-o',str(test)])
   test_output=run([str(test),'--nocapture','--test-threads=1'])
   # A plausible wrong interpretation (keep first) must fail the independent oracle.
-  (tmp/'helper.rs').write_text((P/'helper.rs').read_text().replace('std::mem::swap(later, earlier);','// negative control: keep first'))
-  (tmp/'tests.rs').write_text((P/'tests.rs').read_text())
+  (tmp/'helper.rs').write_text((P/'helper.rs').read_text(encoding="utf-8").replace('std::mem::swap(later, earlier);','// negative control: keep first'), encoding="utf-8")
+  (tmp/'tests.rs').write_text((P/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
   wrong=tmp/'wrong';run(['rustc','--edition=2021','--test','-C','opt-level=3',str(tmp/'tests.rs'),'-o',str(wrong)])
   failed=subprocess.run([str(wrong),'--test-threads=1'],cwd=ROOT,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
   assert failed.returncode!=0 and 'assertion `left == right` failed' in failed.stdout
@@ -133,8 +133,8 @@ def main():
   controls=dict(mutated_byte_offsets=controls,wrong_slot_bindings_rejected=2,first_wins_rejected=True),
   tools=dict(rustc=run(['rustc','--version']).strip(),python=platform.python_version(),capstone=capstone.__version__),build_flags=FLAGS)
  out=json.dumps(result,indent=2)+'\n'
- if '--record' in sys.argv:(P/'observations.json').write_text(out)
- else:assert (P/'observations.json').read_text()==out,'observation drift'
+ if '--record' in sys.argv:(P/'observations.json').write_text(out, encoding="utf-8")
+ else:assert (P/'observations.json').read_text(encoding="utf-8")==out,'observation drift'
  print('Target:',SHA);print('Complete helper: 453/461 raw equal; 461/461 after two GOTPCREL resolutions; no masks.')
  print('Two fresh builds identical; 15 byte corruptions and two wrong slot bindings rejected.')
  print('First-wins Rust negative control rejected.');print(test_output.strip())
