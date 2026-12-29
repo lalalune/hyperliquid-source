@@ -31,9 +31,9 @@ def dump(md,raw,start):
 
 def main():
     if '--record' not in sys.argv:
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
-    for name,digest in json.loads((P/'dependencies.json').read_text()).items():assert sha((ROOT/name).read_bytes())==digest,name
+    for name,digest in json.loads((P/'dependencies.json').read_text(encoding="utf-8")).items():assert sha((ROOT/name).read_bytes())==digest,name
     raw=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(raw)==DIGEST
     sections,index=unwind_index(raw);_,fdes=eh_frame_records(raw,sections)
     indexed={(r['start'],r['fde']) for r in index}
@@ -62,7 +62,7 @@ def main():
         assembly += [f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]
     assert read(0x9702ab,1)==b'\x16'
     # Validate focused catalogue records against target, not the mutable registry.
-    records=json.loads((P/'focused-records.json').read_text());assert records['target_sha256']==DIGEST
+    records=json.loads((P/'focused-records.json').read_text(encoding="utf-8"));assert records['target_sha256']==DIGEST
     for r in records['records']:assert sha(read(r['start'],r['end']-r['start']))==r['target_body_sha256']
     # Candidate E8 scan is only credited after complete containing-FDE decode.
     text=elf.get_section_by_name('.text');tb=text.data();base=text['sh_addr'];starts=sorted(bounds);xrefs=[]
@@ -101,19 +101,19 @@ def main():
     record=dict(target_sha256=DIGEST,rustc=run(['rustc','--version']).strip(),flags=flags,source_sha256=sha((P/'candidate.rs').read_bytes()),object_sha256=sha(objbytes),functions=observations,xrefs=xrefs,plt_helpers=plt,sentinel=dict(va='0x9702ab',hex='16'),comparisons=comparisons,normalization='none',captured_execution=False)
     outputs={'observations.json':json.dumps(record,indent=2)+'\n','target.asm':'\n'.join(assembly)+'\n','candidate.asm':'\n'.join(candidate_asm)+'\n'}
     for name,value in outputs.items():
-        if '--record' in sys.argv:(P/name).write_text(value)
-        else:assert (P/name).read_text()==value,name
+        if '--record' in sys.argv:(P/name).write_text(value, encoding="utf-8")
+        else:assert (P/name).read_text(encoding="utf-8")==value,name
     for opt in ['0','3']:
         exe=W/f'checks-{opt}'
         run(['rustc','--edition','2024','--test','checks.rs','-C',f'opt-level={opt}','-C','overflow-checks=yes','-o',exe])
         print(run([exe]).strip())
-    source=(P/'candidate.rs').read_text()
+    source=(P/'candidate.rs').read_text(encoding="utf-8")
     mutants=[('strict-length','proposed.len() <= n','proposed.len() < n'),('allow-growth','proposed.len() <= n','true'),('equal-order','c.compare(original, &proposed) < 0','c.compare(original, &proposed) <= 0'),('reverse-order','c.compare(original, &proposed) < 0','c.compare(original, &proposed) > 0'),('trailer-byte','[0x16,','[0x17,'),('limit-trailer','&limit[..m]','&limit[..]'),('key-trailer','let original = &key[..n];','let original = &key[..];')]
     for name,old,new in mutants:
         assert old in source
-        d=W/name;d.mkdir(exist_ok=True);(d/'candidate.rs').write_text(source.replace(old,new));(d/'checks.rs').write_bytes((P/'checks.rs').read_bytes())
+        d=W/name;d.mkdir(exist_ok=True);(d/'candidate.rs').write_text(source.replace(old,new), encoding="utf-8");(d/'checks.rs').write_bytes((P/'checks.rs').read_bytes())
         run(['rustc','--edition','2024','--test','checks.rs','-o',d/'test'],cwd=d)
-        result=subprocess.run([str(d/'test')],capture_output=True,text=True);(d/'output.log').write_text(result.stdout+result.stderr)
+        result=subprocess.run([str(d/'test')],capture_output=True,text=True);(d/'output.log').write_text(result.stdout+result.stderr, encoding="utf-8")
         assert result.returncode!=0,name
         print('rejected compiled mutant:',name)
     print('PASS: four FDEs,',len(xrefs),'validated direct xrefs; 2 deterministic complete Rust symbols; no masks')
