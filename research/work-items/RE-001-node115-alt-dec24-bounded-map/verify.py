@@ -118,7 +118,7 @@ def verify_packet(self_test=False):
     census = json.loads((HERE / "census.json").read_bytes())
     bodies = (HERE / "bodies.bin").read_bytes()
     bp.require(hashlib.sha256(bodies).hexdigest() == census["bodies_sha256"], "bodies.bin digest")
-    bp.require("registry+" not in (HERE / "harness/Cargo.lock").read_text(), "registry dependency")
+    bp.require("registry+" not in (HERE / "harness/Cargo.lock").read_text(encoding="utf-8"), "registry dependency")
     check_shard(census)
     bp.require([w["start"] for w in census["windows"]] == sorted(VALUES), "window set")
     name, pos = location(ROOT / dk.TARGET_REL)
@@ -197,9 +197,9 @@ def shard(census):
 
 
 def write(census, blob):
-    (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n", encoding="utf-8")
     (HERE / "bodies.bin").write_bytes(blob)
-    SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n")
+    SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n", encoding="utf-8")
     index_path = ROOT / "research/byte-windows.json"
     index = json.loads(index_path.read_bytes())
     index["shards"] = sorted(set(index["shards"]) | {SHARD.relative_to(ROOT).as_posix()})
