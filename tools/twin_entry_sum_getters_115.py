@@ -59,6 +59,17 @@ def _exact_entry(entry):
     return entry
 
 
+def _field(entry, name):
+    # The entry shape allows a subset of {f10, e50} so an
+    # unread field stays unread, but a field the running
+    # getter does read must be present: subscripting it
+    # crashed raw with KeyError instead of the model's
+    # ValueError refusal for a malformed entry.
+    if name not in entry:
+        raise ValueError("entry is missing field %r" % name)
+    return entry[name]
+
+
 def _exact_dict(value, what, allowed):
     if type(value) is not dict or any(
             type(key) is not str for key in value) or not (
@@ -76,7 +87,7 @@ def getter_a(entries):
     """Getter 0x5eec290: sum of leaf results over the entry range."""
     total = 0
     for entry in _exact_entries(entries):
-        total = (total + leaf_value(_exact_entry(entry)["f10"])) & MASK
+        total = (total + leaf_value(_field(_exact_entry(entry), "f10"))) & MASK
     return total
 
 
@@ -85,8 +96,8 @@ def getter_b(entries):
     total = 0
     for entry in _exact_entries(entries):
         _exact_entry(entry)
-        leaf_value(entry["f10"])  # called, return discarded, exactly as in the binary
-        total = (total + _exact_qword(entry["e50"], "e50")) & MASK
+        leaf_value(_field(entry, "f10"))  # called, return discarded, exactly as in the binary
+        total = (total + _exact_qword(_field(entry, "e50"), "e50")) & MASK
     return total
 
 
