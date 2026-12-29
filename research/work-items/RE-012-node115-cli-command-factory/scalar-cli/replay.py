@@ -10,7 +10,7 @@ import node_runtime_cli_validators_115 as elf
 img = elf.load()
 print(elf.SHA)
 bounds = elf.extents(img)
-records = json.loads(Path(__file__).resolve().parents[1].joinpath("records.json").read_text())
+records = json.loads(Path(__file__).resolve().parents[1].joinpath("records.json").read_text(encoding="utf-8"))
 assert records["targetSHA256"] == elf.SHA
 count = 0
 for row in records["validators"]:
