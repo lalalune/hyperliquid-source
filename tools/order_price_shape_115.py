@@ -418,6 +418,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x67 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("packuswb", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1245,6 +1248,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "packuswb":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def sat8u(value):
+                value = value - 65536 if value & 0x8000 else value
+                return max(0, min(255, value))
+            lanes = [sat8u((left >> (16 * i)) & 0xFFFF) for i in range(8)]
+            lanes += [sat8u((right >> (16 * i)) & 0xFFFF) for i in range(8)]
+            self.xmm[row.a[1]] = sum(value << (8 * i) for i, value in enumerate(lanes))
         else:
             self.step_vector(row, op)
         return row.next
