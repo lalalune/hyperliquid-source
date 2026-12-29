@@ -82,6 +82,33 @@ class LogicUndefAf(unittest.TestCase):
             m.step(mod.Insn(0x1003, 3, "neg", ("r", 0), None, 8))
             self.assertIs(m.af, True, mod.__name__)
 
+    def test_mul_div_poison_af_pf_both(self):
+        # AF/PF are also undefined after mul/imul/div (Intel SDM).
+        for mod in MODULES:
+            for op in ("mul", "imul1", "imul2"):
+                m = mod.Machine(None)
+                m.regs[0], m.regs[1] = 6, 7
+                m.af = m.pf = True
+                a = ("r", 1) if op != "imul2" else ("r", 0)
+                m.step(mod.Insn(0x1000, 3, op, a, ("r", 1), 8))
+                self.assertEqual(m.regs[0], 42, (mod.__name__, op))
+                self.assertIsNone(m.af, (mod.__name__, op))
+                self.assertIsNone(m.pf, (mod.__name__, op))
+            m = mod.Machine(None)
+            m.regs[1] = 6
+            m.af = m.pf = True
+            m.step(mod.Insn(0x1000, 4, "imul3", ("r", 0), ("r", 1), 8, target=7))
+            self.assertEqual(m.regs[0], 42, mod.__name__)
+            self.assertIsNone(m.af, mod.__name__)
+            self.assertIsNone(m.pf, mod.__name__)
+            m = mod.Machine(None)
+            m.regs[0], m.regs[1], m.regs[2] = 42, 7, 0
+            m.af = m.pf = True
+            m.step(mod.Insn(0x1000, 3, "div", ("r", 1), None, 8))
+            self.assertEqual(m.regs[0], 6, mod.__name__)
+            self.assertIsNone(m.af, mod.__name__)
+            self.assertIsNone(m.pf, mod.__name__)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -942,6 +942,10 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
+            # AF/PF are undefined after mul/imul/div (Intel SDM);
+            # poison both instead of leaving stale defined values.
+            self.af = self.pf = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
