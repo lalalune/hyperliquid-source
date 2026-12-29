@@ -363,6 +363,83 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x53 and window[pos + 1] == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0x1D:
+        # AVX512F/VL VCVTPS2PH,
+        # unmasked EVEX.128
+        # register-destination
+        # form (EVEX.128.66.
+        # 0F3A.W0 1D /r ib:
+        # pp=66, m-mmmm=0F3A,
+        # EVEX.W=0, EVEX.vvvv=
+        # 1111 reserved): the
+        # destination xmm is
+        # ModRM r/m (EVEX.B
+        # inverted for xmm8-15;
+        # EVEX.X must be 1, in
+        # the 0x53 mask above,
+        # so the destination
+        # stays in xmm0-15, the
+        # registers modelled
+        # here; EVEX.X=0 would
+        # make it xmm16-31) and
+        # the packed-single
+        # source xmm is ModRM
+        # reg (EVEX.R inverted
+        # for xmm8-15; EVEX.R'
+        # must be 1, also in
+        # the mask, or the
+        # source is xmm16-31).
+        # imm8 follows ModRM
+        # and is carried in cc.
+        # Only the unmasked
+        # 128-bit register-
+        # destination form is
+        # accepted: a writemask
+        # (aaa != 0, merging or
+        # with z zeroing; no
+        # mask registers
+        # modelled), a memory
+        # destination (m64,
+        # disp8 scaled by 8),
+        # L'L != 00 (ymm/zmm
+        # source forms), EVEX.b,
+        # EVEX.X=0 or EVEX.R'=0
+        # (xmm16-31 forms), z
+        # with aaa=0, EVEX.V'=0,
+        # EVEX.vvvv != 1111,
+        # EVEX.W=1, pp other
+        # than 66, m-mmmm other
+        # than 0F3A, another
+        # opcode, reserved EVEX
+        # bits incl. EVEX.U=0,
+        # and a legacy prefix or
+        # REX before EVEX are
+        # rejected (native #UD
+        # for L'L=11, z with
+        # aaa=0, EVEX.V'=0,
+        # EVEX.vvvv != 1111,
+        # EVEX.W=1, pp other
+        # than 66, m-mmmm other
+        # than 0F3A, opcode 1C,
+        # reserved bits incl.
+        # EVEX.U=0 and a legacy
+        # prefix or REX; aaa!=0,
+        # memory destination,
+        # L'L=01/10, EVEX.b,
+        # opcode 1E and xmm16-31
+        # forms execute natively
+        # as separate variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vcvtps2ph memory destination at %#x" % va)
+        imm8_val = window[pos]
+        pos += 1
+        return finish("vcvtps2ph", ("x", rm | vex_b), ("x", reg | vex_r), 16, cc=imm8_val)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1418,6 +1495,99 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtps2ph":
+            # AVX512F/VL
+            # VCVTPS2PH, EVEX.128.
+            # 66.0F3A.W0 1D /r ib,
+            # unmasked register
+            # destination: the
+            # four packed singles
+            # of the source (row.b
+            # xmm, ModRM reg)
+            # convert to half
+            # precision in the low
+            # 64 bits of the dest
+            # (row.a xmm, ModRM
+            # r/m); dest bits
+            # 127:64 are zeroed, so
+            # no old dest lane
+            # survives unmasked
+            # (native masked probes,
+            # rejected at decode,
+            # showed merging keeps
+            # old dest half lanes
+            # where the mask bit is
+            # clear and zeroing
+            # clears them, with the
+            # upper 64 bits zeroed
+            # either way; the memory
+            # form stores m64 at
+            # disp8 scaled by 8).
+            # imm8 (row.cc) selects
+            # rounding: bit 2 set
+            # means use MXCSR.RC
+            # (the modelled default
+            # is nearest-even; no
+            # MXCSR state here, so
+            # other MXCSR modes and
+            # FP exceptions are not
+            # modelled), else bits
+            # 1:0 give 0 nearest-
+            # even, 1 floor, 2 ceil,
+            # 3 truncate; imm8 bits
+            # above bit 2 are ignored
+            # natively.  Overflow
+            # gives infinity or the
+            # largest finite half
+            # (0x7BFF magnitude) per
+            # rounding and sign (RN
+            # threshold 65520); tiny
+            # values give subnormal
+            # halves or signed zero
+            # per rounding.  A NaN
+            # keeps its sign, sets
+            # the quiet bit, and
+            # keeps the top payload
+            # bits (native-verified:
+            # qNaN 0x7FC00000 to
+            # 0x7E00, sNaN
+            # 0x7F800001 to 0x7E00,
+            # 0xFFC12345 to 0xFE09);
+            # infinity and signed
+            # zero convert exactly.
+            # No flags are affected.
+            # Source is read before
+            # dest is written, so
+            # dest may alias it.
+            _src = self.xmm[row.b[1]]
+            _mode = 0 if row.cc & 4 else row.cc & 3
+            _out = 0
+            for _i in range(4):
+                _bits = (_src >> (32 * _i)) & 0xFFFFFFFF
+                _f = struct.unpack("<f", struct.pack("<I", _bits))[0]
+                if _f != _f:
+                    _h = ((_bits >> 16) & 0x8000) | 0x7C00 | ((_bits >> 13) & 0x3FF) | 0x200
+                else:
+                    if abs(_f) >= 65520.0:
+                        _h = 0xFC00 if _f < 0 else 0x7C00
+                    else:
+                        _h = struct.unpack("<H", struct.pack("<e", _f))[0]
+                    if _mode:
+                        _hv = struct.unpack("<e", struct.pack("<H", _h))[0]
+                        if _mode == 3:
+                            if abs(_f) < abs(_hv):
+                                _h -= 1
+                        elif _mode == 1:
+                            if _f < 0 and abs(_f) > abs(_hv):
+                                _h += 1
+                            elif _f > 0 and _f < _hv:
+                                _h -= 1
+                        elif _f > 0 and _f > _hv:
+                            _h += 1
+                        elif _f < 0 and abs(_f) < abs(_hv):
+                            _h -= 1
+                _out |= _h << (16 * _i)
+            self.xmm[row.a[1]] = _out
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
