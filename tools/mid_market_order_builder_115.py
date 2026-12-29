@@ -572,6 +572,10 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if (three == 0xF5 and opsize and not rep and not repne
+                    and window[pos] >> 6 != 3):
+                reg, rm = modrm()
+                return finish("wruss", rm, ("r", reg), 8 if wide else 4)
             if three in (0xF0, 0xF1) and repne and not rep:
                 # CRC32 (F2 0F38 F0/F1): the destination is always
                 # r32, or r64 with REX.W; cc carries the source width
@@ -1220,6 +1224,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "wruss":
+            # User shadow-stack write only; not modeled by the emulator.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
