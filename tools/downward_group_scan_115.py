@@ -146,6 +146,11 @@ def downward_scan(n, groups, index_array):
     if _signed32(n - 1) <= 0:
         return n
     _exact_list(groups, "groups")
+    if len(groups) < n:
+        # The scan starts at groups[n-1]: a count past the
+        # modelled array crashed with a raw IndexError instead
+        # of the model refusal every other bounds arm raises.
+        raise ValueError("count exceeds the modelled group array")
     i = _signed32(n - 1)
     while True:
         group = _exact_dict(groups[i], "group", {"pointers"})
