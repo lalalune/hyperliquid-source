@@ -14,6 +14,12 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-map-owner'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -419,7 +425,7 @@ def delegate_dealloc_census(data):
     sites=[site for site,slot in slot_call_targets(data,body,DELEGATE) if slot==DEALLOC_SLOT]
     if sites!=DELEGATE_DEALLOC_SITES:
         raise ValueError('delegate dealloc site census changed')
-    if not all(s>DELEGATE_RET for s in sites):
+    if not _strict_all(s>DELEGATE_RET for s in sites):
         raise ValueError('delegate dealloc site census changed')
     return [hex(s) for s in sites]
 
