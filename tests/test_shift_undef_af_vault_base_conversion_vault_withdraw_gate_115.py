@@ -86,6 +86,18 @@ class ShiftUndefAf(unittest.TestCase):
             m = step(mod, machine(mod, value=0x11), "4883f801")
             self.assertIs(m.af, False, mod.__name__)
 
+    def test_logic_ops_poison_af(self):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM); the
+        # and/or/xor/test branch must not keep the previous AF.
+        for mod in MODULES:
+            for code in ("4821d8",   # and rax, rbx
+                         "4809d8",   # or rax, rbx
+                         "4831d8",   # xor rax, rbx
+                         "4831c0",   # xor rax, rax
+                         "4885c0"):  # test rax, rax
+                m = step(mod, machine(mod), code)
+                self.assertIsNone(m.af, (mod.__name__, code))
+
 
 if __name__ == "__main__":
     unittest.main()
