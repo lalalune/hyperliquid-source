@@ -31,7 +31,7 @@ def imm(va,op):
 base = imm(0x517ba7e,'call')
 assert base == 0x593d920
 wave = Path('research/work-items/RE-001-node115-first-party-wave7-consolidation')
-record, = [r for r in json.loads((wave/'census.json').read_text())['records']
+record, = [r for r in json.loads((wave/'census.json').read_text(encoding="utf-8"))['records']
            if r['start'] == base]
 off = record['source_offset']
 built = (wave/'bodies.bin').read_bytes()[off:off+272]
