@@ -15,7 +15,7 @@ ROOT = HERE.parents[2]
 spec = importlib.util.spec_from_file_location('pl02', ROOT / 'research/work-items/RE-012-node115-profiled-locks-02/verify.py')
 pl02 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pl02)
-CASES = json.loads((HERE / 'cases.json').read_text())
+CASES = json.loads((HERE / 'cases.json').read_text(encoding="utf-8"))
 
 
 def build():
@@ -193,9 +193,9 @@ def main():
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         m = build()
         if '--write' in sys.argv:
-            (HERE / 'model.json').write_text(json.dumps(dict(models=m), indent=1) + '\n')
+            (HERE / 'model.json').write_text(json.dumps(dict(models=m), indent=1) + '\n', encoding="utf-8")
         else:
-            recorded = json.loads((HERE / 'model.json').read_text())['models']
+            recorded = json.loads((HERE / 'model.json').read_text(encoding="utf-8"))['models']
             changed = check_rebuild(m, recorded)
             # Preserve the published spellings in the byte-for-byte JSON replay.
             for new, old in zip(m, recorded, strict=True):
@@ -204,18 +204,18 @@ def main():
                     a['symbol'] = b['symbol']
             pl02.need(m == recorded, 'rebuilt model differs from model.json')
             print('Verified compiler-local symbol renames:', changed)
-    m = json.loads((HERE / 'model.json').read_text())['models']
+    m = json.loads((HERE / 'model.json').read_text(encoding="utf-8"))['models']
     res = [compare(x, c) for x, c in zip(m, CASES['cases'])]
     body, rec = records(m, res)
     if '--write' in sys.argv:
-        (HERE / 'result.json').write_text(json.dumps(dict(results=res), indent=1) + '\n')
+        (HERE / 'result.json').write_text(json.dumps(dict(results=res), indent=1) + '\n', encoding="utf-8")
         (HERE / 'bodies.bin').write_bytes(body)
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n', encoding="utf-8")
     else:
-        want = json.loads((HERE / 'result.json').read_text())['results']
+        want = json.loads((HERE / 'result.json').read_text(encoding="utf-8"))['results']
         pl02.need(res == want, 'result differs from result.json')
         pl02.need((HERE / 'bodies.bin').read_bytes() == body, 'bodies.bin differs')
-        pl02.need(json.loads((HERE / 'records.json').read_text()) == rec, 'records.json differs')
+        pl02.need(json.loads((HERE / 'records.json').read_text(encoding="utf-8")) == rec, 'records.json differs')
     for r in res:
         print(json.dumps({k: v for k, v in r.items() if k != 'insn_blocks'}, indent=1))
         for b in r['insn_blocks']:
