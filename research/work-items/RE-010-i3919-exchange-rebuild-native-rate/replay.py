@@ -17,8 +17,8 @@ def run(args,ok=True,input=None):
 
 def save(name,value):
  text=json.dumps(value,indent=2,sort_keys=True)+'\n'
- if record:(P/name).write_text(text)
- else:assert (P/name).read_text()==text,name
+ if record:(P/name).write_text(text, encoding="utf-8")
+ else:assert (P/name).read_text(encoding="utf-8")==text,name
 artifact=ROOT/'artifacts/node/115/hl-node'
 if artifact.exists():
  assert hashlib.sha256(artifact.read_bytes()).hexdigest()==SHA
@@ -50,10 +50,10 @@ if artifact.exists():
   constants={hex(a):read(a,n).hex() for a,n in [(0x459458,8),(0x459b50,8),(0x4559c0,16),(0x4592b0,8),(0x459a78,8),(0x4590d0,8),(0x459230,8)]}
   facts={'sha256':SHA,'fde':[hex(START),hex(END)],'bindings':bindings,'constants':constants,'incoming_direct_xrefs':xrefs,'address_relocations':address_relocations}
   save('target-facts.json',facts)
- if record:(P/'target.hex').write_text(body.hex()+'\n')
- else:assert body.hex()==(P/'target.hex').read_text().strip()
+ if record:(P/'target.hex').write_text(body.hex()+'\n', encoding="utf-8")
+ else:assert body.hex()==(P/'target.hex').read_text(encoding="utf-8").strip()
 else:
- body=bytes.fromhex((P/'target.hex').read_text());facts=json.loads((P/'target-facts.json').read_text());assert facts['sha256']==SHA
+ body=bytes.fromhex((P/'target.hex').read_text(encoding="utf-8"));facts=json.loads((P/'target-facts.json').read_text(encoding="utf-8"));assert facts['sha256']==SHA
  print('Isolated packet mode: retained body/data; full ELF authentication not repeated')
 ins=list(md.disasm(body,START));assert sum(i.size for i in ins)==len(body)
 # Bind full decoded instructions at independent control points, not only the digest.
@@ -104,8 +104,8 @@ for address in facts['bindings']:
  except AssertionError:pass
  else:raise AssertionError('binding mutation escaped')
 obs='\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
-if record:(P/'observations.tsv').write_text(obs)
-else:assert (P/'observations.tsv').read_text()==obs
+if record:(P/'observations.tsv').write_text(obs, encoding="utf-8")
+else:assert (P/'observations.tsv').read_text(encoding="utf-8")==obs
 # Reference generates logical rows without native maps or physical indices.
 def bits(x):return struct.pack('>d',x).hex()
 def minimum(a,b):return a if a<b else b
@@ -147,16 +147,16 @@ with tempfile.TemporaryDirectory(prefix='w20-rate-',dir=work) as td:
    e=ELFFile(f);s=e.get_section_by_name('.text.funding_native_rate');b=s.data();r=e.get_section_by_name('.rela.text.funding_native_rate');sy=e.get_section(r['sh_link']) if r else None
    return b,[{'offset':x['r_offset'],'type':x['r_info_type'],'addend':x['r_addend'],'symbol':sy.get_symbol(x['r_info_sym']).name or str(sy.get_symbol(x['r_info_sym'])['st_shndx'])} for x in r.iter_relocations()] if r else []
  compile_obj(t/'a.o');compile_obj(t/'b.o');code,relocs=extract(t/'a.o');assert (code,relocs)==extract(t/'b.o')
- if record:(P/'compiler.hex').write_text(code.hex()+'\n')
- else:assert code.hex()==(P/'compiler.hex').read_text().strip()
+ if record:(P/'compiler.hex').write_text(code.hex()+'\n', encoding="utf-8")
+ else:assert code.hex()==(P/'compiler.hex').read_text(encoding="utf-8").strip()
  report={'compiler':compiler,'flags':['--edition=2021','--crate-type=lib','--emit=obj','-C opt-level=3'],'target_bytes':len(body),'candidate_bytes':len(code),'raw_equal':body==code,'normalization':'none','candidate_relocations':relocs,'target_branches':[[hex(i.address),i.mnemonic,i.op_str] for i in ins if i.mnemonic.startswith('j') or i.mnemonic=='call'],'target_sha256':hashlib.sha256(body).hexdigest(),'candidate_sha256':hashlib.sha256(code).hexdigest(),'fixtures_sha256':hashlib.sha256(fixtures.encode()).hexdigest(),'fixture_count':len(lines)}
  save('comparison.json',report)
  for opt in ['0','3']:
   run(['rustc','--edition=2021','-C','opt-level='+opt,str(P/'check.rs'),'-o',str(t/'check')]);print('O'+opt,run([str(t/'check')],input=fixtures).stdout.strip(),flush=True)
  mutants=[('let mut sum = -0.0;','let mut sum = 0.0;'),('value * 0.125','value * 0.25'),('0x60 + index * 24','0x60 + index * 16'),('physical.wrapping_sub(capacity)','0'),('bound.is_finite() && correction.is_finite()','true'),('found.index >= len','found.index > len')]
- shutil.copy(P/'check.rs',t/'check.rs');source=(P/'recovery.rs').read_text()
+ shutil.copy(P/'check.rs',t/'check.rs');source=(P/'recovery.rs').read_text(encoding="utf-8")
  for before,after in mutants:
-  assert before in source;(t/'recovery.rs').write_text(source.replace(before,after))
+  assert before in source;(t/'recovery.rs').write_text(source.replace(before,after), encoding="utf-8")
   run(['rustc','--edition=2021','-C','opt-level=3',str(t/'check.rs'),'-o',str(t/'mutant')]);outcome=run([str(t/'mutant')],False,input=fixtures).returncode
   if before=='let mut sum = -0.0;':
    assert outcome==0;print('Retained negative result: positive-zero seed mutant survives numeric fixtures; seed remains statically pinned')
