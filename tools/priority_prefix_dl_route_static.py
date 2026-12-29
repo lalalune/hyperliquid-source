@@ -156,9 +156,14 @@ def branch_census(data,targets):
     def scan_op(op,kind,size,disp_at,extra=0):
         idx=body.find(op)
         while idx!=-1:
-            tgt=base+idx+size+extra+struct.unpack_from('<i',body,idx+disp_at)[0]
-            if tgt in found:
-                found[tgt][kind].append(base+idx)
+            # An opcode byte at the very tail of .text has no
+            # disp32 after it: unpacking past the body crashed
+            # the whole census with struct.error instead of
+            # skipping a truncated non-instruction.
+            if idx+disp_at+4<=len(body):
+                tgt=base+idx+size+extra+struct.unpack_from('<i',body,idx+disp_at)[0]
+                if tgt in found:
+                    found[tgt][kind].append(base+idx)
             idx=body.find(op,idx+1)
     scan_op(b'\xe8','e8',5,1)
     scan_op(b'\xe9','e9',5,1)
