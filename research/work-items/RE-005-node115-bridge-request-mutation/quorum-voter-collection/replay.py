@@ -76,7 +76,7 @@ plt = at(0x63f0a50,6)
 assert plt[:2]==b"\xff\x25" and 0x63f0a56+int.from_bytes(plt[2:],"little",signed=True)==0x64ee178
 print("PLT",plt.hex())
 del dynamic
-registry = json.loads(Path("research/byte-windows.json").read_text())
+registry = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
 for va in (0x4376e80,0x36e3320,0x43bd910):
     r, = [r for r in registry["windows"] if r["start"]==va]
     src = r["source"]
@@ -175,6 +175,6 @@ print([(v["raw_equal"],v["placed_equal"]) for v in bodies])
 result = dict(target_sha256=digest,inputs=inputs,bodies=bodies)
 print("one-bit negatives",sum(v["corruptions_rejected"] for v in bodies))
 out = Path(__file__).with_name("bodies.json")
-if not out.exists(): out.write_text(json.dumps(result,indent=2)+"\n")
-assert json.loads(out.read_text()) == result
+if not out.exists(): out.write_text(json.dumps(result,indent=2)+"\n", encoding="utf-8")
+assert json.loads(out.read_text(encoding="utf-8")) == result
 print(sha(out.read_bytes()),out.name)
