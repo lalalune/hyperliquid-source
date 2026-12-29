@@ -77,7 +77,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     h["validate"](c, rows, info)
     code = bytes.fromhex(info["trial"])
     for off, dest in EDGES.items():
@@ -91,7 +91,7 @@ def main():
         addr, _ = c.relative[link["slot"]]
         assert c.read(".rela.dyn", addr, 24).hex() != link["control"]
         c.compare(".rela.dyn", addr, bytes.fromhex(link["record"]))
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
