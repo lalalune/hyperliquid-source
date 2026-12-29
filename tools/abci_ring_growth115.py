@@ -11,6 +11,20 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -472,7 +486,7 @@ def model_history(keys, minimum, threshold):
                 new_capacity = capacity_after_growth(capacity, minimum)
                 plan = branch_plan(capacity, head, length, new_capacity)
                 growth_kind, new_head, source, destination, moved, _, _ = plan
-                physical.extend([None] * (new_capacity - capacity))
+                physical.extend(_strict_repeat([None], new_capacity - capacity))
                 physical[destination:destination + moved] = list(physical[source:source + moved])
                 capacity, head = new_capacity, new_head
             # The already studied insertion helper is treated as an assumed
