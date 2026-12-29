@@ -157,7 +157,7 @@ def relocations(data, secs):
 def readelf_frames(snapshot):
     """FDE ranges and raw readelf -wf lines from the snapshot."""
     native = subprocess.check_output(
-        ["readelf", "--debug-dump=frames", str(snapshot)], text=True)
+        ["readelf", "--debug-dump=frames", str(snapshot)], text=True, stdin=subprocess.DEVNULL)
     native = native.replace(str(snapshot), "<authenticated-node115>")
     ranges = []
     lines = {}
@@ -323,7 +323,7 @@ def disassemble(snapshot, lo, hi):
     native = subprocess.check_output(
         ["objdump", "-d", "-M", "intel",
          f"--start-address={lo:#x}", f"--stop-address={hi:#x}",
-         str(snapshot)], text=True)
+         str(snapshot)], text=True, stdin=subprocess.DEVNULL)
     native = native.replace(str(snapshot), "<authenticated-node115>")
     insns = []
     current = None
