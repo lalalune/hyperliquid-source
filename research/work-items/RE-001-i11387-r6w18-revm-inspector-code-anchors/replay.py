@@ -178,11 +178,11 @@ def main():
     parser=argparse.ArgumentParser(); parser.add_argument('--write',action='store_true'); args=parser.parse_args()
     result,assembly=measure()
     if args.write:
-        (HERE/'measurements.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
-        (HERE/'code-traces.txt').write_text(assembly)
+        (HERE/'measurements.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n', encoding="utf-8")
+        (HERE/'code-traces.txt').write_text(assembly, encoding="utf-8")
     else:
-        require(result == json.loads((HERE/'measurements.json').read_text()), 'measurements differ')
-        require(assembly == (HERE/'code-traces.txt').read_text(), 'code traces differ')
+        require(result == json.loads((HERE/'measurements.json').read_text(encoding="utf-8")), 'measurements differ')
+        require(assembly == (HERE/'code-traces.txt').read_text(encoding="utf-8"), 'code traces differ')
     print(json.dumps(result['counts'],sort_keys=True)); print('PASS: static evidence and three negative controls')
 if __name__ == '__main__':
     main()
