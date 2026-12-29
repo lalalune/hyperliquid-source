@@ -1074,6 +1074,8 @@ def generate(records):
 
 
 def main(argv):
+    if tuple(argv) not in ((), ('--generate',)):
+        raise SystemExit('usage: tls_value_object_static.py [--generate]')
     data = TARGET.read_bytes()
     records = analyze(data)
     if '--generate' in argv:
