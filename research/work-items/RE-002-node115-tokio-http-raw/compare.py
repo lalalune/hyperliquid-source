@@ -126,7 +126,7 @@ def compiler(folder):
     symbols = {s:roles[v] for v in roles for s in exe.names[v] if hints[v] in s}
     assert len(symbols)==len(roles)
     positions,files = {},set()
-    for line in (folder/"src/hl_hf_probe.map").read_text().splitlines():
+    for line in (folder/"src/hl_hf_probe.map").read_text(encoding="utf-8").splitlines():
         if ":(.text." not in line:
             continue
         loc,lma,size,align,entry = line.split(maxsplit=4)
