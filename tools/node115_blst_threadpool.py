@@ -16,6 +16,25 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -59,7 +78,7 @@ class Image:
                 continue
             require(sec['size'] % 24 == 0, 'partial RELA')
             for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-                dst, info, addend = struct.unpack_from('<QQq', self.data, off)
+                dst, info, addend = _unpack_from_strict('<QQq', self.data, off)
                 require(dst not in self.relocations, 'duplicate relocation destination')
                 self.relocations[dst] = dict(slot=hex(dst), kind=info & 0xffffffff,
                     symbol_index=info >> 32, addend=addend, file_offset=hex(off),
@@ -104,7 +123,7 @@ class Image:
             sym = self.by_name['.dynsym']
             index = row['symbol_index']
             require(index * 24 + 24 <= sym['size'], 'dynsym out of bounds')
-            name = struct.unpack_from('<I', self.data, sym['offset'] + index * 24)[0]
+            name = _unpack_from_strict('<I', self.data, sym['offset'] + index * 24)[0]
             strings = self.by_name['.dynstr']
             require(name < strings['size'], 'dynstr out of bounds')
             off = strings['offset'] + name
@@ -188,7 +207,7 @@ def zero_fill(image, va, length):
     require(stride >= 56 and off + stride * count <= len(data), 'invalid program headers')
     hits = []
     for i in range(count):
-        kind, flags, _, base, _, filesz, memsz, _ = struct.unpack_from('<IIQQQQQQ', data, off + i * stride)
+        kind, flags, _, base, _, filesz, memsz, _ = _unpack_from_strict('<IIQQQQQQ', data, off + i * stride)
         if kind == 1 and flags & 2 and base + filesz <= va and va + length <= base + memsz:
             hits.append({'zero_start': hex(base + filesz), 'zero_end': hex(base + memsz)})
     require(len(hits) == 1, 'global not uniquely writable zero-fill')
