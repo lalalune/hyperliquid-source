@@ -245,7 +245,7 @@ def generate(data, out):
     out = Path(out)
     if not (out / 'verify.py').is_file():
         raise ValueError('verify.py must already exist in output directory')
-    files = {'records.json': json.dumps(record, indent=2) + '\n', 'README.md': render(record)}
+    files = {'records.json': json.dumps(record, indent=2, sort_keys=True) + '\n', 'README.md': render(record)}
     for name, content in files.items():
         (out / name).write_text(content, encoding='utf-8')
     names = ['README.md', 'records.json', 'verify.py']
