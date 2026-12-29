@@ -175,6 +175,13 @@ def free_mem_with_cache(mem, log, this, size, lock_fail=None,
     this = _exact(this, "this")
     size = _exact(size, "size")
     lock_fail = _lock_fail_map(lock_fail)
+    # chain_call is invoked on the vcall arm, after the
+    # outer lock and the total subtraction: a non-callable
+    # spelling crashed raw with TypeError there, with the
+    # total already stored and no unlock sequence logged.
+    # Refuse it before any lock or store.
+    if chain_call is not None and not callable(chain_call):
+        raise ValueError("chain_call must be callable or None")
     if chain_call is None:
         def chain_call(fn, out, obj, total):
             return None
