@@ -63,13 +63,13 @@ def candidates(t, dirs, crate):
 
 
 def open_starts(t):
-    elsewhere = {int(a, 16) for a in json.loads((HERE / 'plan.json').read_text())['elsewhere']}
+    elsewhere = {int(a, 16) for a in json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))['elsewhere']}
     hit = census.occupied()
     return [a for a in t.starts if a not in elsewhere and not hit(a, t.fde[a])]
 
 
 def saved_starts(t):
-    return [w['start'] for w in json.loads((HERE / 'census.json').read_text())['windows']]
+    return [w['start'] for w in json.loads((HERE / 'census.json').read_text(encoding="utf-8"))['windows']]
 
 
 class Obj(census.Obj):
@@ -111,7 +111,7 @@ def main(argv):
               'against fresh objects' if dirs else 'from the saved packet')
     elif mode == '--control':
         t = census.Target()
-        doc = json.loads((HERE / 'census.json').read_text())
+        doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
         got = candidates(t, dirs, doc['crate'])
         hit = [w for w in doc['windows'] if w['start'] in got]
         print('control reproduces', len(hit), 'of', doc['windows_total'], 'windows,', sum(w['end'] - w['start'] for w in hit), 'bytes')
