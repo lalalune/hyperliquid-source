@@ -792,9 +792,9 @@ def generate(binary, output):
     (output / 'frames.txt').write_bytes(
         ('\n'.join(lines) + '\n').encode('utf-8'))
     (output / 'records.json').write_bytes(
-        (json.dumps(report, indent=2) + '\n').encode('utf-8'))
+        (json.dumps(report, indent=2, allow_nan=False) + '\n').encode('utf-8'))
     return report
 
 
 if __name__ == '__main__':
-    print(json.dumps(analyze(TARGET.read_bytes()), indent=2))
+    print(json.dumps(analyze(TARGET.read_bytes()), indent=2, allow_nan=False))
