@@ -174,7 +174,7 @@ def replay(write=False):
         else:
             require((ROOT / name).read_bytes() == data and registry["evidence_sha256"][name] == sha(data), name)
     if write:
-        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
     print(HERE.name, DIGEST, stats, "field and opcode controls passed")
     return report
 
