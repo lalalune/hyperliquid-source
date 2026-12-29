@@ -390,7 +390,7 @@ def analyze(data):
     actual = {index for index, (a, b) in enumerate(zip(left, right)) if a != b}
     require(actual <= covered, 'Twin byte differences escaped the classified instructions')
     require(len(DIFF_SITES) == 24, 'Diff site count changed')
-    text = next(section for section in section_list if section['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([section for section in section_list if section['name'] == '.text'])
     text_body = data[text['offset']:text['offset'] + text['size']]
     census = {spec['range'][0]: [] for spec in OWNERS.values()}
     cursor = text_body.find(b'\xe8')
