@@ -1410,6 +1410,11 @@ class Machine:
             self.put(row.a, width,
                      int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
         elif op == "bswap":
+            if width == 2:
+                # BSWAP r16: the result is architecturally
+                # undefined, so stepping refuses instead of
+                # inventing a 16-bit byte swap.
+                raise Halt("undefined bswap r16 at %#x" % row.va)
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op in ("bsr", "bsf"):
             source = self.get(row.b, width)
