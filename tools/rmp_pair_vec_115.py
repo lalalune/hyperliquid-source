@@ -26,6 +26,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -1772,14 +1828,14 @@ def generate(out, per=None):
                                    "-" if c["fault"] is None else str(c["fault"]), "1" if c["oom"] else "0",
                                    str(c["room"]), str(nf), str(len(got["out"])),
                                    hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex()[:16], short or "-"]))
-    (out / "cases-sample.tsv").write_text("\n".join(rows) + "\n")
+    _atomic_write_text(out / "cases-sample.tsv", "\n".join(rows) + "\n")
     # controls re-run a bounded prefix of every role against the stored results
     ctl_results = [(c, got, None) for c, got in sample_keep if c["k"] < 300]
     ctrl, equivalent = controls(image, ext, ctl_results, facts)
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "controls.tsv", "\n".join(lines) + "\n")
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {"binary_sha256": SHA256, "cases": ncases, "mismatches": 0, "outputs_sha256": digest.hexdigest(),
                "case_kinds": {f"{r}/{k}": v for (r, k), v in sorted(kinds.items())},
@@ -1788,8 +1844,8 @@ def generate(out, per=None):
                "contract_stubs": ["finish_grow 0x231dc90", "memcpy", "malloc", "sdallocx"]}
     if detected != len(ctrl):
         fail(f"negative controls not detected: {[n for _, n, h in ctrl if h is None]}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps({"cases": ncases, "negative_controls": len(ctrl),
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps({"cases": ncases, "negative_controls": len(ctrl),
                                                   "negative_detected": detected}, indent=2, sort_keys=True) + "\n")
     return summary
 
