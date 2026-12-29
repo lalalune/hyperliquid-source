@@ -2121,7 +2121,7 @@ def edits_for(image, rows, seen):
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.op in ("cmov", "set"):
-            at = next(i for i in range(row.size) if data[i] == 0x0F) + 1
+            at = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in range(row.size) if data[i] == 0x0F)), object()) + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.imm_at is not None and row.op not in ("call", "jmp"):
@@ -2201,7 +2201,7 @@ def structural_controls(image, harness, cases, locs, floor):
     wrong = Locations(image)
     wrong.index = wrong.size
     rows.append(("row index panic mapped to the size site", "detected" if first_failure(harness, cases, wrong, floor) is not None else "MISSED"))
-    probe = next(case for case in cases if case.name == "deque long route")
+    probe = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case in cases if case.name == "deque long route")), object())
     before, got = harness.run(probe)
     mangled = Case(probe.name, probe.mode, probe.entries, probe.key, probe.flag, probe.rows, r8=probe.r8 ^ 1, helper=probe.helper, cap=probe.cap, head=probe.head, blk=probe.blk)
     rows.append(("an altered opaque argument changes the logged helper request", "detected" if spec_run(mangled, locs, floor) != got else "MISSED"))
