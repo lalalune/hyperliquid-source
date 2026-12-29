@@ -578,6 +578,19 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF8 and bool(repne) != bool(rep) and not opsize:
+                # ENQCMD (F2 0F 38 F8) and ENQCMDS (F3 0F 38 F8)
+                # atomically enqueue the 64-byte descriptor at the
+                # memory source to the device address in the
+                # register operand; ZF reports the outcome (0 on
+                # success, 1 when the device asks for a retry).
+                # The 66 encoding is MOVDIR64B, handled separately.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError(
+                        "enqcmd register source at %#x" % va)
+                return finish("enqcmds" if rep else "enqcmd",
+                              ("r", reg), rm, 8)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1791,6 +1804,16 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("enqcmd", "enqcmds"):
+            self.memory.copy(self.regs[row.a[1]] & MASK[8],
+                             self.address(row.b), 64)
+            # This model has no device queue to reject the
+            # descriptor, so the enqueue always succeeds (ZF=0);
+            # the other arithmetic flags are undefined.
+            self.zf = False
+            self.unsupported_flags.discard("zf")
+            self.unsupported_flags.update(
+                ("cf", "of", "sf", "pf", "af"))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
