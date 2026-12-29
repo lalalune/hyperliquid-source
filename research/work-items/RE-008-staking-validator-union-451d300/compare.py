@@ -79,10 +79,10 @@ def main():
         r, = [x for x in elf.get_section_by_name(table).iter_relocations() if x["r_offset"] == addr]
         check(r["r_info_type"] == typ and
               elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name, "import")
-    up, down = (BASE/"bridge.rs").read_text(), (HERE/"probe.rs").read_text()
+    up, down = (BASE/"bridge.rs").read_text(encoding="utf-8"), (HERE/"probe.rs").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        source = up + down[down.index("use std::collections::BTreeSet;"):] + (HERE/"bounds.rs").read_text()
-        (Path(tmp)/"cases.rs").write_text(source)
+        source = up + down[down.index("use std::collections::BTreeSet;"):] + (HERE/"bounds.rs").read_text(encoding="utf-8")
+        (Path(tmp)/"cases.rs").write_text(source, encoding="utf-8")
         subprocess.run(lib.RUST+["cases.rs"], cwd=tmp, check=True)
         tests = subprocess.check_output(["./cases"], cwd=tmp, text=True).strip()
     print(tests)
