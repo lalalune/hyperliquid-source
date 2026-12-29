@@ -254,7 +254,7 @@ def target(name):
     if 'targets' not in CONFIG:
         raise ValueError('config/rea.json missing targets')
     relative = CONFIG['targets'][name]
-    item = next((i for i in load_manifest(ROOT)['files'] if i['path'] == relative), None)
+    item = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((i for i in load_manifest(ROOT)['files'] if i['path'] == relative)), object())
     if item is None:
         raise ValueError(f'config/rea.json target {name!r} has no provenance/artifacts.json entry')
     missing = [field for field in ('size', 'sha256') if field not in item]
