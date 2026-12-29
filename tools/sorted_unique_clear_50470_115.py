@@ -192,6 +192,12 @@ def clear_container(obj, tracker):
                     raise ValueError("chain node must be an exact dict with 'func'/'args'")
                 a, b = _args_pair(node["args"], "chain node args")
                 func = _call_operand(node["func"], "chain node func")
+                # The chain walk calls each node unconditionally:
+                # unlike the head, a null chain func has no
+                # skip arm, so recording a call to None models a
+                # call the binary cannot make. Refuse it.
+                if _is_null_pointer(func):
+                    raise ValueError("chain node func must be non-null")
                 tracker["chain_calls"].append((func, a, b))
                 tracker["chain_deleted"].append(32)  # 0x20 per node
         # +0x00 and +0x18 are zeroed on both paths; on the null-head
