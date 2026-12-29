@@ -286,7 +286,7 @@ def _strict_object(pairs):
     obj = {}
     for key, value in pairs:
         if key in obj:
-            raise ValueError("duplicate key %r" % key)
+            raise ValueError("duplicate key")
         obj[key] = value
     return obj
 
