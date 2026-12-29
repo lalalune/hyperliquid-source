@@ -1416,7 +1416,16 @@ def main():
         if name == "MANIFEST.sha256":
             ok = False
             break
-        if hashlib.sha256(read(os.path.join(PACKET, name))).hexdigest() != h:
+        _strict_manifest_full = os.path.normpath(
+            os.path.join(PACKET, name))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(PACKET))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(_strict_manifest_full)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (name,))
+        if hashlib.sha256(read(_strict_manifest_full)).hexdigest() != h:
             ok = False
     check("MANIFEST hashes", ok)
     check("MANIFEST excludes itself", "MANIFEST.sha256" not in man)
