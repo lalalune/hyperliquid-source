@@ -8,6 +8,62 @@ import subprocess
 import decimal_scaled_u64 as cpu
 import snapshot_selection_static as native
 from elf_index import sections
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
@@ -199,7 +255,7 @@ def build(binary,rustc,output):
     for _,old,_ in mutations:
         need(source.count(old)==1,'compiled mutation binding changed')
     output.mkdir(parents=True)
-    (output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected'])
+    _atomic_write_bytes(output/'inputs.tsv', result['inputs']);_atomic_write_bytes(output/'expected.tsv', result['expected'])
     commands=[]
     def run(argv,**kwargs):
         argv=list(map(str,argv));commands.append(argv)
@@ -221,19 +277,19 @@ def build(binary,rustc,output):
         _,exe=library(COMPONENT/'lib.rs',output/f'o{opt}',opt)
         p=run([exe],input=result['inputs'].decode())
         need(p.returncode==0 and p.stdout.encode()==result['expected'],'compiled Rust differs')
-        (output/f'output-o{opt}.tsv').write_text(p.stdout)
+        _atomic_write_text(output/f'output-o{opt}.tsv', p.stdout)
         profiles[str(opt)]={'rows':result['count'],'match':True,'stdout_sha256':sha(p.stdout.encode())}
     def test(source,folder):
         exe=folder/'smoke-test'
         p=run([rustc,'--edition=2021','--test',source,'-o',exe]);need(p.returncode==0,p.stderr)
         return run([exe])
     p=test(COMPONENT/'lib.rs',output);need(p.returncode==0,p.stdout+p.stderr)
-    (output/'unit-test-output.txt').write_text(p.stdout)
+    _atomic_write_text(output/'unit-test-output.txt', p.stdout)
     mutants=[]
     for name,old,new in mutations:
         folder=output/('mutant-'+name);folder.mkdir()
-        changed=folder/'lib.rs';changed.write_text(source.replace(old,new))
-        (folder/'target-smoke.tsv').write_bytes((COMPONENT/'target-smoke.tsv').read_bytes())
+        changed=folder/'lib.rs';_atomic_write_text(changed, source.replace(old,new))
+        _atomic_write_bytes(folder/'target-smoke.tsv', (COMPONENT/'target-smoke.tsv').read_bytes())
         _,exe=library(changed,folder/'build',3)
         p=run([exe],input=result['inputs'].decode())
         need(p.returncode==0,'mutant must emit comparison rows')
@@ -250,7 +306,7 @@ def build(binary,rustc,output):
             'compiled_mutants':mutants,'raw_own_rlib_equal':True,'rlib_sha256':sha(original),
             'source_sha256':sha(source.encode()),'rustc':version,'commands':commands,
             'authorized_offline_python_instruction_evaluation':True,'native_capture_executed':False}
-    (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n')
+    _atomic_write_text(output/'build-result.json', json.dumps(report,indent=2)+'\n')
     return report
 
 
