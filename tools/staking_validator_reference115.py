@@ -348,6 +348,93 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] & 0x87 == 0x87 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x51:
+        # AVX512F VSQRTSD, the masked scalar
+        # EVEX form (EVEX.NDS.LIG.F2.0F.W1
+        # 58 /r with writemask aaa=k1-k7,
+        # pp=F2, m-mmmm=0F; P0 low nibble
+        # 0001 fixes the reserved bits and
+        # m-mmmm=0F, P1 masked 0x87 == 0x87
+        # fixes EVEX.W=1, EVEX.U=1 and pp=F2
+        # with EVEX.vvvv the inverted first
+        # source, P2 bits 6:3 = 0001 fix
+        # L'L=00, EVEX.b=0 and EVEX.V'=1,
+        # aaa=1-7, z either, so the first
+        # source is xmm0-15): the
+        # destination is the ModRM reg
+        # field and the second source the
+        # r/m field, an xmm register or
+        # mem64 (disp8 scaled by 8); the
+        # first source, aaa and z pack into
+        # cc as src1 | aaa << 12 | z << 15.
+        # Registers above xmm15 (EVEX.R/R'
+        # or B/X extension) are rejected,
+        # as only xmm0-15 are modelled. The
+        # unmasked form (aaa=0), L'L=01/10
+        # forms, pp=66 opcode 58
+        # (vaddpd), opcodes 59/5C
+        # (vmulsd/vsubsd), EVEX.b register
+        # form (rounding/SAE) and
+        # xmm16-31 forms execute natively
+        # as separate variants; EVEX.W=0
+        # with pp=F2, pp=F3 or pp=none,
+        # EVEX.U=0, m-mmmm other than 0F,
+        # L'L=11, EVEX.b memory form, z
+        # without a mask, the reserved
+        # EVEX P0 bit, and a legacy prefix
+        # or REX before the EVEX prefix
+        # are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vsqrtsd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vsqrtsd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vsqrtsd", ("x", dest), operand, 8,
+                      cc=src | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -747,6 +834,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1482,6 +1570,74 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vsqrtsd":
+            # AVX512F VSQRTSD
+            # (EVEX.NDS.LIG.F2.0F.W1 51 /r,
+            # masked scalar double precision
+            # square root, merging or
+            # zeroing): if writemask bit 0
+            # is set, the low float64 of the
+            # destination gets the square
+            # root of the second source low
+            # (row.b, the r/m operand),
+            # correctly rounded to float64
+            # (round to nearest even,
+            # subnormals included); if mask
+            # bit 0 is clear, the low float64
+            # keeps the old destination low
+            # under merging or is zeroed
+            # under z. Bits 127:64 of the
+            # destination are copied from
+            # the first source (EVEX.vvvv)
+            # either way. row.cc packs src1
+            # (bits 3:0), the writemask
+            # register aaa (bits 14:12) and
+            # z (bit 15). Mask bits above
+            # bit 0 are ignored. A NaN second
+            # source propagates with the
+            # quiet bit set and sign and
+            # payload preserved; the square
+            # root of a negative value or
+            # negative infinity is the
+            # negative canonical quiet NaN
+            # 0xFFF8000000000000; sqrt(-0) is
+            # -0 and sqrt(+inf) is +inf.
+            # Writemask, both sources and
+            # the old destination are read
+            # before the destination write,
+            # so it may alias either source.
+            # Native-verified.
+            import math
+
+            def sqrt64(bits):
+                sign = bits >> 63
+                exp = (bits >> 52) & 0x7FF
+                mant = bits & 0xFFFFFFFFFFFFF
+                if exp == 0x7FF and mant:
+                    return bits | 0x0008000000000000
+                if sign and (exp or mant):
+                    return 0xFFF8000000000000
+                if exp == 0x7FF:
+                    return 0x7FF0000000000000
+                if not exp and not mant:
+                    return bits
+                value = struct.unpack("<d",
+                                      struct.pack("<Q", bits))[0]
+                return struct.unpack("<Q", struct.pack(
+                    "<d", math.sqrt(value)))[0]
+
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            if writemask & 1:
+                lane_bits = sqrt64(
+                    src2 & 0xFFFFFFFFFFFFFFFF)
+            elif row.cc >> 15:
+                lane_bits = 0
+            else:
+                lane_bits = old & 0xFFFFFFFFFFFFFFFF
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFFFFFFFFFF) | lane_bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
