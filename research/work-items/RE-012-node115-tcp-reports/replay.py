@@ -223,9 +223,9 @@ if __name__ == '__main__':
     result, data = replay(args.directory)
     for filename, contents in [('records.json', json.dumps(result, indent=2)+'\n'), ('rebuilt.hex', data)]:
         if args.write:
-            (HERE / filename).write_text(contents)
+            (HERE / filename).write_text(contents, encoding="utf-8")
         else:
-            require((HERE / filename).read_text() == contents, filename+' differs')
+            require((HERE / filename).read_text(encoding="utf-8") == contents, filename+' differs')
     print(SHA256, result['summary'], result['controls'])
     for row in result['records']:
         cmp = row['comparison']
