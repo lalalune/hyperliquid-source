@@ -400,7 +400,11 @@ def sleb(buf, off):
 
 
 def _elf_span(data, offset, size, what):
-    if offset > len(data) or size > len(data) - offset:
+    # Negative offset/size satisfy both comparisons below and let
+    # callers slice the image tail as if it were the named span.
+    if type(offset) is not int or type(size) is not int \
+            or offset < 0 or size < 0 \
+            or offset > len(data) or size > len(data) - offset:
         raise ValueError("%s span is outside the image" % what)
 
 
