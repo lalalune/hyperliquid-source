@@ -208,9 +208,9 @@ def main():
         inputs={str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in inputs},records=rows)
     output = json.dumps(doc,indent=2)+'\n'
     if args.write:
-        (HERE/'measurements.json').write_text(output)
+        (HERE/'measurements.json').write_text(output, encoding="utf-8")
     else:
-        require(json.loads((HERE/'measurements.json').read_text()) == json.loads(output), 'measurement replay drift')
+        require(json.loads((HERE/'measurements.json').read_text(encoding="utf-8")) == json.loads(output), 'measurement replay drift')
     for r in rows:
         print(r['name'],r['target_start'], 'FDE',r['fde']['comparison']['normalized_equal'],
               'CIE',r['cie']['comparison']['normalized_equal'],'LSDA raw',r['lsda']['comparison']['raw_equal'],
