@@ -10,6 +10,62 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'artifacts/node/115/hl-node'
@@ -746,8 +802,8 @@ def generate(data, out):
     write_tsv(out / 'sources.tsv', ['label', 'reference_va', 'reference_file_offset', 'reference_hex',
                                    'descriptor_va', 'descriptor_file_offset', 'descriptor_hex',
                                    'rela_file_offset', 'rela_hex', 'path_va', 'sanitized_path_suffix', 'line', 'column'], sources)
-    (out / 'bodies.json').write_text(json.dumps(bodies, indent=2, sort_keys=True) + '\n', encoding='utf-8')
-    (out / 'lineage.json').write_text(json.dumps(lineage_data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    _atomic_write_text(out / 'bodies.json', json.dumps(bodies, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    _atomic_write_text(out / 'lineage.json', json.dumps(lineage_data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     summary = {'target_release': '115', 'target_sha256': TARGET_SHA256,
                'address_coordinate': 'ELF virtual address before load bias',
                'file_coordinate': 'byte offset from start of artifact',
@@ -762,7 +818,7 @@ def generate(data, out):
                'selected_source_descriptors': len(sources),
                'selected_source_suffixes': len({row[10] for row in sources}),
                'warning': 'FDE ranges and selected windows are not a complete CFG or evidence of runtime execution.'}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    _atomic_write_text(out / 'summary.json', json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     return summary
 
 
