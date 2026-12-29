@@ -693,11 +693,13 @@ class Machine:
                 if kind == 4:
                     prod = (self.regs[0] & 0xff) * a
                     self.cf = self.of = prod > 0xff
+                    self.af = None  # AF is undefined after mul/imul (Intel SDM)
                 else:
                     al = self.regs[0] & 0xff
                     prod = (al - 256 if al >> 7 else al) * (a - 256 if a >> 7 else a)
                     low = prod & 0xff
                     self.cf = self.of = prod != (low - 256 if low >> 7 else low)
+                    self.af = None  # AF is undefined after mul/imul (Intel SDM)
                 self.regs[0] = (self.regs[0] & ~0xffff) | (prod & 0xffff)
             else:  # div/idiv r/m8: AX / r/m8 -> AL quotient, AH remainder
                 if a == 0:
@@ -717,7 +719,7 @@ class Machine:
                     if not -128 <= q <= 127:
                         fail(f"divide overflow at {va:#x}")
                 self.regs[0] = (self.regs[0] & ~0xffff) | ((r & 0xff) << 8) | (q & 0xff)
-                self.cf = self.of = None
+                self.cf = self.of = self.af = None
         elif 0xb0 <= op <= 0xb7:
             self.set_reg(f["r"], 8, f["imm"], f)
         elif op == 0xa8:
@@ -736,6 +738,7 @@ class Machine:
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
             res = a  # a masked count of 0 keeps the flags; a 32-bit write still clears the upper half
             if count:
+                self.af = None  # AF is undefined after rotates (Intel SDM); shifts re-poison via flags_logic
                 if kind in (0, 1):  # rol/ror: rotate modulo the width, CF/OF only
                     rot = count % size
                     if kind == 0:
@@ -792,12 +795,14 @@ class Machine:
                 if kind == 4:
                     prod = acc * a
                     self.cf = self.of = prod >> size != 0
+                    self.af = None  # AF is undefined after mul/imul (Intel SDM)
                 else:
                     sa = a - (1 << size) if a >> (size - 1) else a
                     sacc = acc - (1 << size) if acc >> (size - 1) else acc
                     prod = sacc * sa
                     low = prod & mask
                     self.cf = self.of = prod != (low - (1 << size) if low >> (size - 1) else low)
+                    self.af = None  # AF is undefined after mul/imul (Intel SDM)
                 self.set_reg(0, size, prod & mask, f)
                 self.set_reg(2, size, (prod >> size) & mask, f)
             elif kind in (6, 7):  # div/idiv: double-width accumulator / r/m
@@ -820,7 +825,7 @@ class Machine:
                         fail(f"divide overflow at {va:#x}")
                 self.set_reg(0, size, q & mask, f)
                 self.set_reg(2, size, r & mask, f)
-                self.cf = self.of = None
+                self.cf = self.of = self.af = None
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -904,6 +909,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.af = None  # AF is undefined after imul (Intel SDM)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
@@ -1059,7 +1065,7 @@ class Machine:
                 fail("lzcnt is outside the supported subset")
             a = self.get(f["rm"], size, f, va)
             self.zf = a == 0
-            self.cf = self.of = None
+            self.cf = self.of = self.af = None
             if a:
                 self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0feb:  # por
