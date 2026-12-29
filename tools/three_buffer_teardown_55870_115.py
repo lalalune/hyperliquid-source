@@ -55,10 +55,20 @@ def teardown(buf_a, buf_b, buf_c, ref48):
             continue
         end = _pointer("buffer %s end" % name, end)
         buffers.append((name, begin, end))
-    frees = [("sized_delete", name, begin, (end - begin) & MASK64)
-             for name, begin, end in buffers]
     if ref48 is not None:
         ref48 = _pointer("ref48", ref48)
+    # The four fields own distinct allocations: the same live
+    # begin pointer in two buffer fields (or in a buffer and
+    # ref48) is one allocation freed twice, which the ordered
+    # free list attested as two honest frees. Refuse the alias
+    # before any free is recorded; null fields stay skipped.
+    live = [begin for _name, begin, _end in buffers]
+    if ref48:
+        live.append(ref48)
+    if len(set(live)) != len(live):
+        raise ValueError("teardown fields alias one allocation")
+    frees = [("sized_delete", name, begin, (end - begin) & MASK64)
+             for name, begin, end in buffers]
     if ref48:
 
         frees.append(("release", ref48))
