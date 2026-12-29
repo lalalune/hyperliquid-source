@@ -36,6 +36,17 @@ landing pad calls through the cleanup slot 0x64df4c0 before
 freeing the sub-vector buffer and resuming.  Static evidence
 only; no captured code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -313,9 +324,9 @@ def direct_call_census(data):
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
-    by_start = {f['start']: f for f in fs}
-    found = {name: [] for name in CALL_CENSUS_TARGETS}
-    wanted = {v: k for k, v in CALL_CENSUS_TARGETS.items()}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fs))
+    found = strict_dict_comp(((name), ([])) for name in (CALL_CENSUS_TARGETS))
+    wanted = strict_dict_comp(((v), (k)) for k, v in (CALL_CENSUS_TARGETS.items()))
     i = raw.find(b'\xe8')
     while i != -1:
         if i + 5 <= len(raw):
@@ -361,7 +372,7 @@ def analyze(data):
                             'rdi_entry_loads': 1}:
             raise ValueError(f'{role} element field census changed')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
