@@ -20,10 +20,10 @@ def sha(b): return hashlib.sha256(b).hexdigest()
 def enc(frame): return {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()}
 
 def main():
-    for rel, digest in json.loads((HERE / 'inputs.json').read_text()).items():
+    for rel, digest in json.loads((HERE / 'inputs.json').read_text(encoding="utf-8")).items():
         assert sha((ROOT / rel).read_bytes()) == digest, ('input drift', rel)
-    selection = json.loads((HERE / 'selection.json').read_text())
-    records = json.loads((HERE / 'focused-records.json').read_text())
+    selection = json.loads((HERE / 'selection.json').read_text(encoding="utf-8"))
+    records = json.loads((HERE / 'focused-records.json').read_text(encoding="utf-8"))
     starts = {r['start'] for r in records}
     assert starts == {int(s, 16) for s in selection['open_row']['starts'].split()}
     assert not starts & {int(s, 16) for s in selection['prior_worker_starts']}
