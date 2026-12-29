@@ -40,10 +40,10 @@ else:
 record={'target':m.PIN,'functions':records,'dependency_fde':{k:hex(im.by_start[0x43bd550][k]) for k in ('start','end')},'cfg':edges,'slots':slots,'instruction_controls':controls,'parser_sha256':hashlib.sha256(PARSER.read_bytes()).hexdigest()}
 render='\n'.join(raw)+'\n'
 if '--record' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n');(HERE/'disassembly.txt').write_text(render)
+    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(HERE/'disassembly.txt').write_text(render, encoding="utf-8")
 else:
-    assert record==json.loads((HERE/'observations.json').read_text())
-    assert render==(HERE/'disassembly.txt').read_text()
+    assert record==json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
+    assert render==(HERE/'disassembly.txt').read_text(encoding="utf-8")
 version=subprocess.check_output(['rustc','--version'],text=True).strip();assert version.startswith('rustc 1.95.0 '),version
 out=ROOT/'work/worker35';out.mkdir(parents=True,exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='growth-',dir=out) as temp:
