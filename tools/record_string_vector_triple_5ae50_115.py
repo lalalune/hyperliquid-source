@@ -84,7 +84,13 @@ def _begin(container, name):
 
 
 def _span(begin, cap):
-    return (_qword("cap", cap) - begin) & MASK64
+    cap = _qword("cap", cap)
+    if cap < begin:
+        # Capacity end below begin is not a vector triple:
+        # the masked difference spelled a near-2**64 free
+        # span for a buffer that cannot exist.
+        raise ValueError("capacity end is below begin")
+    return cap - begin
 
 
 def _snapshot_string_vector(vec, name):
