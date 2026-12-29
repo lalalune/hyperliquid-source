@@ -651,8 +651,8 @@ def analyze(data):
     vt = vtable_record(data, rel, fdes)
     census = reference_census(data, rel, fdes)
     shared = shared_method_census(data, rel, fdes)
-    thunk = next(b for b in bodies(data, fdes)
-                 if b['role'] == 'panic_msg_thunk')
+    thunk = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((b for b in bodies(data, fdes)
+                 if b['role'] == 'panic_msg_thunk')), object())
     require(thunk['sha256'] == '2d00fd36dc6102ab0738e08907482'
             'bb818bca6e76e32a5b941eabf431f20767a',
             'panic_msg_thunk hash differs from PR #3000/#3012')
