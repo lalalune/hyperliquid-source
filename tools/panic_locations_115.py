@@ -9,6 +9,19 @@ tools/operand_audit_115.py, which compares the compiled operands but does not re
 repository root.
 """
 import sys, struct, importlib.util, re, json, os
+
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
 sys.path.insert(0, 'tools'); import byte_progress
 spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
 B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
@@ -42,7 +55,7 @@ def harness_lines(pk, f):
             return text.split('\n')
     return []
 for pk in sys.argv[1:]:
-    pk = pk.rstrip('/'); bad = 0; n = 0
+    pk = _strict_rstrip(pk, '/'); bad = 0; n = 0
     for w in reg:
         if w['target'] != 'node115' or not w['evidence'].startswith(pk + '/'): continue
         for f, l, c in sorted(set(locs(w['start'], w['end'] - w['start']))):
