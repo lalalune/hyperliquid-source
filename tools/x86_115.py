@@ -170,6 +170,10 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def to_float32(bits):
+    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +278,35 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 1 and not vex_l and opcode == 0x51 and (vex_pp in (2, 3) or vex_v == 0):
+            reg, rm = modrm(True)
+            return finish("vsqrt", ("x", reg), rm, 16, cc=vex_v, target=vex_pp)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1824,30 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vsqrt":
+            pp = row.target
+            size = 8 if pp in (1, 3) else 4
+            scalar = pp in (2, 3)
+            source = self.vector(row.b)
+            result = self.xmm[row.cc] & ~MASK[size] if scalar else 0
+            for index in range(1 if scalar else 16 // size):
+                shift = 8 * size * index
+                bits = (source >> shift) & MASK[size]
+                value = (to_float if size == 8 else to_float32)(bits)
+                quiet = 1 << (51 if size == 8 else 22)
+                indef = 0xFFF8000000000000 if size == 8 else 0xFFC00000
+                if value != value:
+                    lane = bits | quiet
+                elif value < 0:
+                    lane = indef
+                elif value == 0:
+                    lane = bits
+                else:
+                    root = math.sqrt(value)
+                    lane = to_bits(root) if size == 8 else struct.unpack(
+                        "<I", struct.pack("<f", root))[0]
+                result |= lane << shift
+            self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
