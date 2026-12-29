@@ -218,7 +218,7 @@ def verify_rip_refs(data, exec_secs, target, md):
 def linear_stream(data, segs, body, md):
     begin, end = body
     off = va_offset(segs, begin)
-    return list(md.disasm(data[off:off + (end - begin)], begin))
+    return list((lambda _strict_disasm_fn, _strict_disasm_code, _strict_disasm_addr: (lambda _strict_disasm_rows: _strict_disasm_rows if sum(_strict_disasm_i.size for _strict_disasm_i in _strict_disasm_rows) == len(_strict_disasm_code) and (not _strict_disasm_rows or _strict_disasm_rows[0].address == _strict_disasm_addr) else (_ for _ in ()).throw(ValueError('strict-disasm-trailing: incomplete decode, trailing bytes unattested')))(list(_strict_disasm_fn(_strict_disasm_code, _strict_disasm_addr))))(md.disasm, data[off:off + (end - begin)], begin))
 
 
 def reg_root(name):
