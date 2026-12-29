@@ -32,7 +32,7 @@ def verify_target(data, target):
     for row in target['functions']:
         raw=data[row['file_offset']:row['file_offset']+row['end']-row['start']]
         require(digest(raw)==row['sha256'], 'target body')
-        require(raw==bytes.fromhex((P/row['hex']).read_text()), 'frozen body')
+        require(raw==bytes.fromhex((P/row['hex']).read_text(encoding="utf-8")), 'frozen body')
         fde=bytes.fromhex(row['fde_hex']); off=row['fde_file_offset']
         require(data[off:off+len(fde)]==fde,'frozen FDE')
     for row in target['literals']:
@@ -45,7 +45,7 @@ def enc(n):
     out.append(n); return bytes(out)
 
 def main():
-    target=json.loads((P/'target.json').read_text())
+    target=json.loads((P/'target.json').read_text(encoding="utf-8"))
     data=(ROOT/target['path']).read_bytes()
     verify_target(data,target)
     damaged=bytearray(data); damaged[target['functions'][0]['file_offset']]^=1
@@ -53,15 +53,15 @@ def main():
     except ValueError as e: require(str(e)=='target digest','wrong corruption rejection')
     else: raise ValueError('corrupt target accepted')
     del damaged, data
-    for name, expected in json.loads((P/'source-inputs.json').read_text()).items():
+    for name, expected in json.loads((P/'source-inputs.json').read_text(encoding="utf-8")).items():
         require(digest((V/Path(name).relative_to(SOURCE_PREFIX)).read_bytes())==expected,'source drift: '+name)
-    original=(V/'db/seqno_to_time_mapping.cc').read_text().splitlines(True)
-    require(''.join(original[202:211]) in (P/'reference-decode.cc').read_text(), 'reference excerpt drift')
+    original=(V/'db/seqno_to_time_mapping.cc').read_text(encoding="utf-8").splitlines(True)
+    require(''.join(original[202:211]) in (P/'reference-decode.cc').read_text(encoding="utf-8"), 'reference excerpt drift')
     # Direct calls are verified independently of the census names.
     cs=Cs(CS_ARCH_X86,CS_MODE_64)
-    calls={i.address:int(i.op_str,16) for i in cs.disasm(bytes.fromhex((P/'5f38be0.hex').read_text()),0x5f38be0) if i.mnemonic=='call'}
+    calls={i.address:int(i.op_str,16) for i in cs.disasm(bytes.fromhex((P/'5f38be0.hex').read_text(encoding="utf-8")),0x5f38be0) if i.mnemonic=='call'}
     require(calls=={0x5f38c17:0x61bd540,0x5f38c3c:0x61bd540,0x5f38cce:0x61cf670,0x5f38d03:0x63f0d70},'decode call closure')
-    callers=[i.address for i in cs.disasm(bytes.fromhex((P/'5f3a2e0.hex').read_text()),0x5f3a2e0) if i.mnemonic=='call' and i.op_str=='0x5f38be0']
+    callers=[i.address for i in cs.disasm(bytes.fromhex((P/'5f3a2e0.hex').read_text(encoding="utf-8")),0x5f3a2e0) if i.mnemonic=='call' and i.op_str=='0x5f38be0']
     require(len(callers)==1,'Add(string) caller')
     print('Target SHA-256:',SHA)
     print('Static bodies, literals, direct calls and target-byte corruption control: PASS')
@@ -102,20 +102,20 @@ def main():
         print('Offline cases:',len(cases),'output sha256:',digest(reference.encode()))
         print('Golden outcomes:',json.dumps(rows[:len(gold)]))
         # Real compiled negative controls, not a bypassed comparator.
-        source=(P/'candidate.rs').read_text()
+        source=(P/'candidate.rs').read_text(encoding="utf-8")
         mutants={
           'strict_tenth_byte':source.replace('value |= u64::from(byte & 0x7f)', 'if i == 9 && byte > 1 { return None; }\n        value |= u64::from(byte & 0x7f)'),
           'no_first_field_commit':source.replace('pair.sequence = take_u64(input).ok_or(DecodeError::Sequence)?;', 'let sequence = take_u64(input).ok_or(DecodeError::Sequence)?;').replace('    Ok(())','    pair.sequence = sequence;\n    Ok(())',1),
           'swap_fields':source.replace('pair.sequence = take_u64','pair.time = take_u64').replace('pair.time = take_u64(input).ok_or(DecodeError::Time)?','pair.sequence = take_u64(input).ok_or(DecodeError::Time)?')}
         for name,src in mutants.items():
             require(src!=source,'ineffective mutant')
-            path=d/(name+'.rs');path.write_text(src)
+            path=d/(name+'.rs');path.write_text(src, encoding="utf-8")
             run([*rust,path,'-o',d/name])
             output=run([d/name],input=payload,text=True)
             require(output!=reference,'undetected mutant '+name)
             count=sum(a!=b for a,b in zip(reference.splitlines(),output.splitlines()))
             print('Rejected compiled mutant:',name,'differing cases:',count)
-        native=bytes.fromhex((P/'5f38be0.hex').read_text())
+        native=bytes.fromhex((P/'5f38be0.hex').read_text(encoding="utf-8"))
         for label,path,symbol in [('Rust',d/'candidate.o','decode_pair'),('C++',d/'reference.o','_ZN7rocksdb18SeqnoToTimeMapping13SeqnoTimePair6DecodeERNS_5SliceE')]:
             raw=body(path,symbol)
             print('Full-body comparison:',json.dumps({'language':label,'target_length':len(native),'candidate_length':len(raw),'candidate_sha256':digest(raw),'raw_equal':raw==native,'normalization':'none','ABI_equal_claim':False},sort_keys=True))
@@ -133,7 +133,7 @@ def main():
                                 if 0<=off<len(raw):
                                     require(r['r_info_type'] in (2,4),'unexpected relocation type')
                                     reloc.append({'offset':off,'kind':r['r_info_type'],'width':4,'addend':r['r_addend'],'symbol':syms.get_symbol(r['r_info_sym']).name})
-                census=next(x for x in json.loads((P/'catalogue-subset.json').read_text()) if x['start']==0x5f38be0)
+                census=next(x for x in json.loads((P/'catalogue-subset.json').read_text(encoding="utf-8")) if x['start']==0x5f38be0)
                 require([{k:r[k] for k in ('offset','kind','width','addend')} for r in reloc]==census['relocations'],'fresh relocation drift')
                 masked_source=bytearray(raw);masked_target=bytearray(native)
                 for r in reloc:
@@ -146,7 +146,7 @@ def main():
                 print('Fresh C++ relocation records:',json.dumps(reloc,sort_keys=True))
         run(['g++',*flags,'-c',V/'util/coding.cc','-o',d/'coding.o'])
         helper=body(d/'coding.o','_ZN7rocksdb14GetVarint64PtrEPKcS1_Pm')
-        require(helper==bytes.fromhex((P/'61bd540.hex').read_text()),'fresh varint helper raw bytes')
+        require(helper==bytes.fromhex((P/'61bd540.hex').read_text(encoding="utf-8")),'fresh varint helper raw bytes')
         print('Fresh C++ varint helper complete raw bytes: PASS',len(helper),digest(helper))
         print('All source-only offline checks: PASS; no target execution')
 
