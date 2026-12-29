@@ -32,6 +32,21 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_json_default(value):
+    """Serialise bytes as hex; refuse every other non-JSON value.
+
+    The previous default stringified any value json could not encode
+    (bytes as their repr, sets in hash order, arbitrary objects via
+    str()), so a type regression silently changed the emitted text
+    instead of failing. Bytes keep their exact hex form; anything else
+    now raises TypeError, matching the strict as_json helper already
+    used by node115_consensus_timeout_flow.
+    """
+    if isinstance(value, bytes):
+        return value.hex()
+    raise TypeError("not JSON serializable: %s" % type(value).__name__)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402,F401
@@ -2191,7 +2206,7 @@ def build(data, out):
                                                        len(got['log']), got['panic'] is not None)).encode())
         if n % 32 == 0:
             spec = case.get('iter') or case.get('value') or case.get('item3') or case.get('state') or ''
-            case_rows.append((n, fam, ci + 1, case['mode'], json.dumps(spec, default=lambda o: o.hex() if isinstance(o, bytes) else str(o), sort_keys=True),
+            case_rows.append((n, fam, ci + 1, case['mode'], json.dumps(spec, default=_strict_json_default, sort_keys=True),
                               json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:]),
                               json.dumps(case.get('plan')), case.get('alloc_fail', ''), steps, '%x' % got['out'][0],
                               got['cap'], len(got['data']), len(got['log']), 'ok' if not r else 'MISMATCH'))
