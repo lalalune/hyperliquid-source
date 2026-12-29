@@ -12,7 +12,7 @@ here = Path(__file__).resolve().parent
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     old = runpy.run_path(str(here.parent / "word-visitor-identity/replay.py"))
-assert log.getvalue() == (here / "visitor-replay.txt").read_text()
+assert log.getvalue() == (here / "visitor-replay.txt").read_text(encoding="utf-8")
 read, frames, sha = (old[k] for k in ("read", "frames", "sha"))
 print("node115", sha(old["target"]), "Capstone", capstone.__version__)
 cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -70,7 +70,7 @@ def renderer(obj):
     assert len(data) == symbol["st_size"]
     return data
 
-before = bytes.fromhex((here / "before.hex").read_text())
+before = bytes.fromhex((here / "before.hex").read_text(encoding="utf-8"))
 after = renderer(old["obj"])
 native = read(0x3046740, 154)
 stores = read(0x30467a3, 29)
@@ -108,9 +108,9 @@ print("GLOB_DAT", hex(slot), "memcpy")
 import json
 
 shard = Path("research/byte-windows/dep-vendored-crates-05.json")
-assert str(shard) in json.loads(Path("research/byte-windows.json").read_text())["shards"]
+assert str(shard) in json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["shards"]
 wanted = {0x43ca520, 0x43513c0, 0x2f7fe90, 0x3046740}
-for row in json.loads(shard.read_text())["windows"]:
+for row in json.loads(shard.read_text(encoding="utf-8"))["windows"]:
     va = row["start"]
     if va not in wanted:
         continue
