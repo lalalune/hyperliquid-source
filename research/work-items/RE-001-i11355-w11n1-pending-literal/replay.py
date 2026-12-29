@@ -141,6 +141,6 @@ def main():
         'controls':controls,'verdict':'not admissible as exact copy; literal objection corrected; both callees unequal'}
     print(json.dumps(result,indent=2))
     expected=HERE/'observations.json'
-    if expected.exists():require(json.loads(expected.read_text())==json.loads(json.dumps(result)), 'saved observations drift')
+    if expected.exists():require(json.loads(expected.read_text(encoding="utf-8"))==json.loads(json.dumps(result)), 'saved observations drift')
 
 if __name__=='__main__':main()
