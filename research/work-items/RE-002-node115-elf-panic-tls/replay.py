@@ -50,7 +50,7 @@ def link(obj, folder, layout):
     lld = Path(subprocess.check_output(
         ['rustc', '+1.95.0', '--print', 'target-libdir'], text=True).strip()).parent/'bin/rust-lld'
     script, part, image = (folder/name for name in ('layout.ld', 'part.o', 'link.elf'))
-    script.write_text(layout)
+    script.write_text(layout, encoding="utf-8")
     subprocess.run(['objcopy', '--only-section=.text.*panic_count17is_zero_slow_path',
                     '--only-section=.text.*panic_count8increase',
                     '--only-section=.bss.*GLOBAL_PANIC_COUNT*',
@@ -74,7 +74,7 @@ def link(obj, folder, layout):
 
 
 def build(obj):
-    layout = (HERE/'layout.ld').read_text()
+    layout = (HERE/'layout.ld').read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         folder = Path(tmp)
         bodies = link(obj, folder, layout)
@@ -161,7 +161,7 @@ if __name__ == '__main__':
         result['metrics'] = verify(result, bodies)
         print('two matching builds', result['object_sha256'], result['controls'])
         if '--write' in sys.argv:
-            report.write_text(json.dumps(result, indent=2)+'\n')
+            report.write_text(json.dumps(result, indent=2)+'\n', encoding="utf-8")
             linked.write_bytes(bodies)
         require(result == json.loads(report.read_bytes()) and linked.read_bytes() == bodies,
                 'rebuild drift')
