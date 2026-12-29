@@ -313,16 +313,16 @@ def generate(binary, output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / 'node115.elf'
         snapshot.write_bytes(data)
-        frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True)
+        frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True, stdin=subprocess.DEVNULL)
         for a, b in (START, MAIN):
             rows = [l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             frame_lines.extend(rows)  # MAIN may have no FDE; that is recorded, not required.
             asm = subprocess.check_output(
                 ['objdump', '-d', '-M', 'intel', '--insn-width=16',
-                 f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snapshot)], text=True)
+                 f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snapshot)], text=True, stdin=subprocess.DEVNULL)
             (output / f'{a:x}.objdump.txt').write_bytes(
                 asm.replace(str(snapshot), '<authenticated-node115>').encode('utf-8'))
-        raw = subprocess.check_output(['readelf', '-rW', str(snapshot)], text=True)
+        raw = subprocess.check_output(['readelf', '-rW', str(snapshot)], text=True, stdin=subprocess.DEVNULL)
         rows = [l for l in raw.splitlines()
                 if l.startswith(f'{LIBC_SLOT:016x} ') or l.startswith(f'{LANG_SLOT:016x} ')]
         if len(rows) != 2:
