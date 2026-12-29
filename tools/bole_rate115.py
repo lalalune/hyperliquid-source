@@ -383,6 +383,14 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0x72 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if reg & 7 != 6:
+                raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("pslldmm", rm, ("i", value), 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1191,6 +1199,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pslldmm":
+            value = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            count = row.b[1]
+            low = 0
+            for index in range(2):
+                lane = (value >> (32 * index)) & 0xffffffff
+                low |= (0 if count > 31 else (lane << count) & 0xffffffff) << (32 * index)
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | low
         else:
             self.step_vector(row, op)
         return row.next
