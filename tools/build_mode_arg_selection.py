@@ -434,7 +434,7 @@ def rip_ref_census(data, secs):
     retained sites are then byte-verified by the pin set / README.
     """
     import numpy as np
-    text = next(s for s in secs if s.get('name') == '.text')
+    text = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((s for s in secs if s.get('name') == '.text')), object())
     blob = data[text['offset']:text['offset'] + text['size']]
     base_va = text['address']
     hits = {t: [] for t in CENSUS_TARGETS}
