@@ -21,7 +21,7 @@ PACKET = WI/"RE-009-i3910-setter41"
 
 def pins(name):
     return {path: digest for digest, path in
-            (row.split("  ") for row in (HERE/name).read_text().splitlines())}
+            (row.split("  ") for row in (HERE/name).read_text(encoding="utf-8").splitlines())}
 
 
 def rejected(good, measured):
