@@ -16,13 +16,13 @@ run(['rustc','--version']); run(['g++','--version']); run(['objdump','--version'
 V=ROOT/'src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb'
 run(['g++','-std=c++17','-O2','-DNDEBUG','-DROCKSDB_PLATFORM_POSIX','-DROCKSDB_LIB_IO_POSIX','-ffunction-sections','-fdata-sections','-I'+str(V),'-I'+str(V/'include'),P/'reference.cc',V/'table/block_based/data_block_hash_index.cc',V/'util/hash.cc','-Wl,--gc-sections','-o',W/'reference'])
 with (W/'reference.txt').open('w') as out: run([W/'reference'],stdout=out)
-expected=(P/'reference.sha256').read_text().strip()
+expected=(P/'reference.sha256').read_text(encoding="utf-8").strip()
 assert hashlib.sha256((W/'reference.txt').read_bytes()).hexdigest()==expected
 print('PASS unchanged public-source oracle: 84 cases, output SHA256',expected)
 source=ROOT/'src/node115-db/src/block_reader/hash_index.rs'
 def build(src,name,opt):
  wrapper=W/(name+'.rs')
- wrapper.write_text('#[path = '+repr(str(src)).replace("'",'"')+'] mod hash_index;\ninclude!('+repr(str(P/'checks.rs')).replace("'",'"')+');\n')
+ wrapper.write_text('#[path = '+repr(str(src)).replace("'",'"')+'] mod hash_index;\ninclude!('+repr(str(P/'checks.rs')).replace("'",'"')+');\n', encoding="utf-8")
  exe=W/name
  run(['rustc','--edition=2024','--test','-C','opt-level='+str(opt),'-C','overflow-checks=yes',wrapper,'-o',exe])
  return exe
@@ -38,10 +38,10 @@ mutations=[
  ('native_cast','i32::MIN\n    };','i32::MAX\n    };'),
  ('reset','self.entries.clear();','// omitted clear'),
 ]
-original=source.read_text()
+original=source.read_text(encoding="utf-8")
 for name,old,new in mutations:
  assert original.count(old)==1,(name,original.count(old))
- mutant=W/(name+'_source.rs'); mutant.write_text(original.replace(old,new))
+ mutant=W/(name+'_source.rs'); mutant.write_text(original.replace(old,new), encoding="utf-8")
  exe=build(mutant,name,0)
  with (W/(name+'.log')).open('w') as log:
   result=subprocess.run([str(exe)],env=env,stdout=log,stderr=subprocess.STDOUT)
