@@ -22,7 +22,7 @@ import sys
 allocator = Path("research/work-items/RE-002-node115-alloc-ring-row-units/probe.rs")
 assert sha(allocator.read_bytes()) == "9879ccc0843c92f14c70a5e36120df7ff648f2561c632046daeafa2abc3eb938"
 old = Path("research/work-items/RE-002-node115-harness-rematch-05")
-census = json.loads((old / "census.json").read_text())
+census = json.loads((old / "census.json").read_text(encoding="utf-8"))
 assert census["target_sha256"] == digest
 
 def extract(folder):
