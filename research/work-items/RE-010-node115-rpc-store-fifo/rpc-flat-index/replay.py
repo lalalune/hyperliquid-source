@@ -68,7 +68,7 @@ def compare(obj, name, start, size, offsets, callers):
 
 print("RE-011 #3922", pin, "pyelftools", elftools.__version__, flush=True)
 subprocess.run(["python3", "-B", packet.parent/"verify.py", "--target", target], check=True)
-records = json.loads((packet.parent/"records.json").read_text())
+records = json.loads((packet.parent/"records.json").read_text(encoding="utf-8"))
 check(records["target_sha256"] == pin, "target")
 windows = {int(w["start"], 16): w for w in records["windows"]}
 with target.open("rb") as file:
