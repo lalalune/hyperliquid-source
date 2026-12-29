@@ -34,6 +34,8 @@ class NodeVisorStateSaveThread(unittest.TestCase):
         REBUILD.check_operands(self.elf, self.labels, self.compiled, {function: bytes(code)})
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-visor-state-save-thread/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node_runtime_visor_state_save_thread_115.py', 'README.md', 'build.sh', 'compiled.json', 'controls.py', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/lib.rs', 'probe/hl/Cargo.toml', 'probe/hl/src/main.rs', 'probe/node/Cargo.toml', 'probe/node/src/lib.rs', 'probe/node/src/node.rs', 'rebuild.py', 'rebuilt.bin', 'records.json'])
         for expected, relative in parse_manifest(PACKET / 'MANIFEST.sha256'):
             self.assertEqual(digest(resolved(ROOT, PACKET, relative)), expected)
 
