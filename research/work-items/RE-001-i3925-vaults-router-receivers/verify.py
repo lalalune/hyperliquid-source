@@ -123,7 +123,18 @@ def check_routes(image, lea, sub, wrapper, distribution):
     return table
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', '0x60a360  6 -> 0x285c7e0  42 -> 0x283cf80 -> 0x2bddac0  map +0xa18', '0x927b08  6 -> 0x5342e30  42 -> 0x5330160 -> 0x54a6000  map +0xa18', '0x927c78  6 -> 0x5343700  42 -> 0x53300a0 -> 0x54a53c0  map +0x1588', '36 prefixes agree, 6 shifted closed-flag controls detected']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def verify():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     image = x.load_image(expected=SHA)
     rel = image.relative()
     require(rel[DISTRIBUTE] == 0x44a97b0 and rel[QUANTITY] == 0x446bdd0, "slot destinations")
