@@ -10,7 +10,7 @@ prev = root.parent / "driver-callback-5ce8a90"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     prior = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+assert log.getvalue() == (prev / "offline.txt").read_text(encoding="utf-8")
 h = prior["h"]
 spawn = h["spawn"]
 ctx = spawn["ctx"]
