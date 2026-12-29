@@ -4,8 +4,9 @@ The RE-006 overlap accounting and the owned registry rows are read through
 one validated reader: a duplicated JSON key, a non-JSON number, a mistyped
 ``registered_exact`` (a bare string made the membership test a substring
 match), a repeated packet/row, an address spelling ``int(..., 16)`` would
-have tolerated (signs, underscores, whitespace), or a count that disagrees
-with the rows it summarises is refused whole, instead of silently deciding
+have tolerated (signs, underscores, whitespace), a count that disagrees
+with the rows it summarises, or a ``net_new`` listing naming ranges
+that are not the packet's unregistered rows, is refused whole, instead of silently deciding
 which peer rows count as corroborated. Two owned windows on one interval
 are likewise refused instead of the later row overwriting the owner.
 """
@@ -148,6 +149,7 @@ def validate_overlap(data):
                 or any(type(entry) is not str for entry in net_new)):
             raise ValueError(
                 "overlap packet %s \"net_new\" is not a list of ranges" % work_item)
+        listed_net_new = []
         for entry in net_new or []:
             bounds = entry.split("..")
             if len(bounds) != 2:
@@ -160,7 +162,9 @@ def validate_overlap(data):
                 raise ValueError(
                     "overlap packet %s net_new range is empty"
                     % work_item)
+            listed_net_new.append((start, end))
         total_bytes = registered = registered_bytes = 0
+        unregistered = set()
         for row in packet_rows:
             if type(row) is not dict:
                 raise ValueError(
@@ -197,6 +201,8 @@ def validate_overlap(data):
             if exact:
                 registered += 1
                 registered_bytes += size
+            else:
+                unregistered.add((start, end))
             rows.append((work_item, start, end, exact))
         # A recorded summary that disagrees with its own rows would move
         # the corroboration counts without any row changing.
@@ -218,6 +224,14 @@ def validate_overlap(data):
                 "overlap packet %s lists %d net_new ranges for %d "
                 "unregistered rows"
                 % (work_item, len(net_new), expected["net_new_windows"]))
+        # Count alone does not tie the listing to the rows: a packet
+        # could name ranges it never compared (or repeat one range
+        # and omit another) and still pass, so the accounting would
+        # attest net-new extents that are not its unregistered rows.
+        if net_new is not None and set(listed_net_new) != unregistered:
+            raise ValueError(
+                "overlap packet %s net_new ranges are not its "
+                "unregistered rows" % work_item)
         sha_equal = packet.get(
             "already_registered_source_sha_equal_target_windows")
         if sha_equal is not None and sha_equal > registered:
