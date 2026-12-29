@@ -128,5 +128,5 @@ out['data_bytes']=sum(d['length'] for d in out['data'])+96
 if '--record' in sys.argv:
  print(json.dumps(out,indent=2))
 else:
- assert out==json.loads((P/'observations.json').read_text())
+ assert out==json.loads((P/'observations.json').read_text(encoding="utf-8"))
  print(f"PASS: {out['data_bytes']} complete physical data bytes; 3 RELATIVE records; 2 fresh identical Rust objects; {controls} corruption controls; no target execution")
