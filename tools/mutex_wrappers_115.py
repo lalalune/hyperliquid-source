@@ -75,18 +75,25 @@ def run_wrapper(op, mutex, result, error_text):
         raise ValueError("error_text must be UTF-8 encodable")
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
-    if isinstance(mutex, bool):
+    # Judge the token by its real type, not isinstance: an object
+    # whose __class__ property lies (claiming int) passed the
+    # isinstance checks below and then crashed int.__and__ with a
+    # raw TypeError, and a raising __class__ leaked its own
+    # exception past this guard. A lying token is just opaque.
+    _mutex_type = type(mutex)
+    if _mutex_type is bool:
         raise ValueError("mutex pointer must not be a bool")
     # A non-integer number cannot spell the qword pointer:
     # 0.0/0j/Decimal(0)/Fraction(0) slipped past the null guard
     # below as opaque tokens, and 1.5 is no pointer either.
     # Opaque non-numeric tokens and integer spellings pass on.
-    if isinstance(mutex, Number) and not isinstance(mutex, int):
+    if issubclass(_mutex_type, Number) \
+            and not issubclass(_mutex_type, int):
         raise ValueError("mutex pointer must not be a "
                          "non-integer number")
     # Read the qword through int.__and__ so an int subclass cannot
     # invent a null (or non-null) pointer through an __and__ override.
-    if mutex is None or (isinstance(mutex, int)
+    if mutex is None or (issubclass(_mutex_type, int)
                          and int.__and__(mutex, (1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
     # The pthread result is tested at dword width; a bool result
