@@ -162,7 +162,13 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     for field in ("field_0x330", "head"):
         if field not in source:
             raise ValueError("source is missing %s" % field)
+    head = source["head"]
     value = setup1(source["field_0x330"], source)
+    # setup1 received the source dict: replacing its head
+    # while running redirected the walk below to a chain
+    # the caller never handed over. Refuse before setup2.
+    if source.get("head") is not head:
+        raise ValueError("head replaced during setup1")
     events.append("setup1 called (0x60a1500)")
     temp = setup2("temp-slot", value)
     events.append("setup2 called (0x603d410)")
@@ -183,7 +189,7 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
         else:
             events.append("temp inline: no free")
 
-    node = source["head"]
+    node = head
     previous_slot = _exact(sentinel, "sentinel slot") & MASK64
     for index in range(MAX_NODES):
         if node is None:
