@@ -63,6 +63,17 @@ def _exact_dict(value, name, keys):
     # Only the records on a getter's own read path are checked,
     # so an unread sub-object spelling stays unread, and a
     # missing documented field still raises KeyError.
+    # The key sets are the documented closed shapes: rebound,
+    # an undocumented field beside field788 was accepted as
+    # part of the outer object the getter loads.
+    if globals().get("_OUTER_KEYS") != {"field788"} or \
+            globals().get("_MEMBER_KEYS") != \
+            {"field30", "field8e8", "field928"} or \
+            globals().get("_SUB30_KEYS") != \
+            {"fieldb30", "field1008"} or \
+            globals().get("_SUB8E8_KEYS") != \
+            {"fieldcd0", "fielda70", "fielda78"}:
+        raise ValueError("getter key sets are not the documented shapes")
     if type(value) is not dict:
         raise ValueError("%s must be an exact dict" % name)
     # A str-subclass key hashes and compares equal to the
