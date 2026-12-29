@@ -45,11 +45,11 @@ record={'target_sha256':m.PIN,'start':hex(BASE),'end':hex(END),'file_offset':hex
         'cfg':cfg,'xrefs':xrefs,'bindings':{k:hex(v) for k,v in bindings.items()},
         'parser_sha256':hashlib.sha256(PARSER.read_bytes()).hexdigest()}
 if '--record' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n')
-    (HERE/'original.txt').write_text(raw)
+    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+    (HERE/'original.txt').write_text(raw, encoding="utf-8")
 else:
-    assert record==json.loads((HERE/'observations.json').read_text())
-    assert raw==(HERE/'original.txt').read_text()
+    assert record==json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
+    assert raw==(HERE/'original.txt').read_text(encoding="utf-8")
 version=subprocess.check_output(['rustc','--version'],text=True).strip()
 assert version.startswith('rustc 1.95.0 '),version
 out=ROOT/'work/round8-35';out.mkdir(parents=True,exist_ok=True)
