@@ -217,6 +217,13 @@ def trim_history(history, limit):
     # otherwise raises only after earlier slices are erased.
     limit = _exact(limit, "limit")
     _check_history(history, all_entries=True)
+    # _check_history accepts an exact tuple of slices (the
+    # size walk only reads it), but the trim loop erases with
+    # pop(0): a tuple spelling crashed raw with AttributeError
+    # after the Pre-GC line. Materialize it as the list the
+    # erase loop walks, before logging or erasing.
+    if type(history.slices) is tuple:
+        history.slices = list(history.slices)
     lines = [pre_gc_log_line(history)]
     while history.slices and stats_history_size(history) > limit:
         history.slices.pop(0)
