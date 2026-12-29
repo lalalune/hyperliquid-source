@@ -456,10 +456,10 @@ def main(suite):
     blob = json.dumps(summary, indent=1, sort_keys=True) + "\n"
     files = suite.HERE / "vectors.tsv", suite.HERE / "verification.json"
     if "--write" in sys.argv:
-        files[0].write_text(text)
-        files[1].write_text(blob)
+        files[0].write_text(text, encoding="utf-8")
+        files[1].write_text(blob, encoding="utf-8")
         print("WROTE")
-    elif files[0].read_text() != text or files[1].read_text() != blob:
+    elif files[0].read_text(encoding="utf-8") != text or files[1].read_text(encoding="utf-8") != blob:
         print("MISMATCH: vectors.tsv or verification.json differs from the target", file=sys.stderr)
         return 1
     scope = [table["%#x" % start] for start in suite.SCOPE]
