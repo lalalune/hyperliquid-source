@@ -31,6 +31,20 @@ the fallback rolls back only when the built key exceeds the
 +0x28 maximum length (a zero maximum disables the check).
 """
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 SNAPSHOT_VTABLE = 0x64C92D0
@@ -363,7 +377,7 @@ def fallback(out, obj, arg3, arg4, arg5, hash64):
             if count_before >> 31:
                 raise ValueError("saved counter is negative as a size")
             kept = obj["hashes"][:count_before]
-            obj["hashes"] = kept + [0] * (count_before - len(kept))
+            obj["hashes"] = kept + _strict_repeat([0], count_before - len(kept))
         obj["flags"] = flags_before
         out.code, out.code2, out.msg = ABORTED_MEMORY_LIMIT, 0, None
         return out
