@@ -52,7 +52,7 @@ def compare(build):
     image = guards.load_image()
     deps = build / "release/deps"
     doc, source = guards.verify(deps, image)
-    require(guards.routes(image) == (guards.HERE / "routes.tsv").read_text(), "six router paths")
+    require(guards.routes(image) == (guards.HERE / "routes.tsv").read_text(encoding="utf-8"), "six router paths")
     objects = []
     for p in sorted(deps.glob("storage_guards-*.o")):
         b = p.read_bytes()
@@ -285,10 +285,10 @@ def register(doc, blob, write):
         for name, content in payloads.items():
             (HERE / name).write_bytes(content)
             index["evidence_sha256"][REL + "/" + name] = digest(content)
-        (ROOT / SHARD).write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
         if SHARD not in index["shards"]:
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     for name, content in payloads.items():
         require((HERE / name).read_bytes() == content and
                 index["evidence_sha256"][REL + "/" + name] == digest(content), name)
