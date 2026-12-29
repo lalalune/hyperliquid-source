@@ -166,6 +166,11 @@ class Tree:
             raise ValueError("node id must not be the header sentinel")
         if node_id == self.header:
             raise ValueError("node id must not be the header itself")
+        # Zero is the null link: root/child links read 0 as null,
+        # so a node registered at id 0 can never be reached and
+        # registering it silently loses the node.
+        if node_id == 0:
+            raise ValueError("node id must not be the null link")
         if type(node) is not Node:
             raise ValueError("node must be an exact Node")
         self.nodes[node_id] = node
