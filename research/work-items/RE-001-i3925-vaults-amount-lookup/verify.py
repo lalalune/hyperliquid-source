@@ -135,7 +135,7 @@ def inspect(raw, image):
           and "Default$GT$7default" in ctor and relative[CELL] == 0x3714110, "constructor")
     check(image.exact_fde(0x3714110)[1] == 0x3714141, "constructor extent")
     default = HERE.parent / "RE-001-i3925-vaults-third-default/body.hex"
-    check(data(0x3714110, 49) == bytes.fromhex(default.read_text()), "constructor code")
+    check(data(0x3714110, 49) == bytes.fromhex(default.read_text(encoding="utf-8")), "constructor code")
     location(names[0x19C], TABLE + 40, 20)
     table = section(names[0x195])
     check(table.data() == data(TABLE, 40) and struct.unpack("<5Q", table.data()) == (0, 8, 8, 0, 0),
@@ -218,12 +218,12 @@ def main():
         check(not any(w["target"] == "node115" and w["start"] < END and START < w["end"]
                       for w in registry.load()["windows"]), "occupied interval")
         print("pre-registration overlaps 0, interval free")
-        BODY.write_text(body.hex() + "\n")
-        RECORD.write_text(json.dumps(result, indent=2) + "\n")
+        BODY.write_text(body.hex() + "\n", encoding="utf-8")
+        RECORD.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         pins = {str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in [BODY, RECORD]}
         check(registry.upsert_windows([window], evidence=pins) == (0, 1), "registration")
-    check(portable(json.loads(RECORD.read_text())) == portable(result)
-          and bytes.fromhex(BODY.read_text()) == body,
+    check(portable(json.loads(RECORD.read_text(encoding="utf-8"))) == portable(result)
+          and bytes.fromhex(BODY.read_text(encoding="utf-8")) == body,
           "committed evidence drift")
     check(not registry.overlaps(), "registry overlap")
     index = registry.load()
