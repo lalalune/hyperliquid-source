@@ -370,6 +370,101 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos] & 0x90 == 0x90 and window[pos + 1] & 0x87 == 0x06 and window[pos + 2] & 0xF8 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0xC2:
+        # AVX512F/VL VCMPSS, the masked
+        # scalar form (EVEX.NDS.LIG.128.F3
+        # .0F.W0 C2 /r ib with writemask
+        # aaa=k1-k7, pp=F3, m-mmmm=0F;
+        # P0 low nibble 0001 fixes the
+        # reserved bits and m-mmmm=0F and
+        # EVEX.R/R' must both be 1, as the
+        # destination is a k register
+        # (ModRM reg field only, k0-k7;
+        # R or R' clear is native #UD), P1
+        # masked 0x87 == 0x06 fixes
+        # EVEX.W=0, EVEX.U=1 and pp=F3 with
+        # EVEX.vvvv the inverted first
+        # source, P2 masked 0xF8 == 0x08
+        # fixes EVEX.z=0 (zeroing is not
+        # encodable for a k destination),
+        # EVEX.L'L=00, EVEX.b=0 and
+        # EVEX.V'=1, with aaa=1-7; the
+        # first source is therefore
+        # xmm0-15): the destination k
+        # register is the ModRM reg field
+        # and the second source the r/m
+        # field, an xmm register or mem32
+        # (disp8 scaled by 4), followed by
+        # imm8 whose low five bits are the
+        # comparison predicate (bits 7:5
+        # are ignored natively); the first
+        # source, aaa and predicate pack
+        # into cc as src1 | aaa << 12 |
+        # pred << 16. Sources above xmm15
+        # (EVEX.B/X extension on the r/m
+        # register, or EVEX.V'=0 for the
+        # first source) are rejected, as
+        # only xmm0-15 are modelled. The
+        # unmasked form (aaa=0), EVEX.W=1
+        # with pp=F2 (vcmpsd), pp=00
+        # (vcmpps), L'L=01/10 and EVEX.b
+        # with a register operand execute
+        # natively as separate variants
+        # outside this scope; z set,
+        # L'L=11, EVEX.b with a memory
+        # operand, EVEX.W=1 with pp=F3,
+        # pp=66 or F2, EVEX.U=0, m-mmmm
+        # other than 0F, EVEX.R/R' clear,
+        # and a legacy prefix or REX before
+        # the EVEX prefix are native #UD.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcmpss register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        pred = window[pos] & 0x1F
+        pos += 1
+        return finish("vcmpss", ("k", dest), operand, 4,
+                      cc=src | aaa << 12 | pred << 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -795,6 +890,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1429,6 +1525,99 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcmpss":
+            # AVX512F/VL VCMPSS
+            # (EVEX.NDS.LIG.128.F3.0F.W0 C2
+            # /r ib, masked scalar single
+            # precision compare to a k
+            # register): the low float32
+            # lane of the first source
+            # (EVEX.vvvv) is compared with
+            # the low lane of the second
+            # source (row.b, the r/m
+            # operand) under the imm8
+            # predicate (low five bits;
+            # 0 EQ_OQ, 1 LT_OS, 2 LE_OS,
+            # 3 UNORD_Q, 4 NEQ_UQ, 5 NLT_US,
+            # 6 NLE_US, 7 ORD_Q, 8 EQ_UQ,
+            # 9 NGE_US, 10 NGT_US,
+            # 11 FALSE_OQ, 12 NEQ_OQ,
+            # 13 GE_OS, 14 GT_OS, 15 TRUE_UQ,
+            # 16 EQ_OS, 17 LT_OQ, 18 LE_OQ,
+            # 19 UNORD_S, 20 NEQ_US,
+            # 21 NLT_UQ, 22 NLE_UQ, 23 ORD_S,
+            # 24 EQ_US, 25 NGE_UQ, 26 NGT_UQ,
+            # 27 FALSE_OS, 28 NEQ_OS,
+            # 29 GE_OQ, 30 GT_OQ, 31 TRUE_US;
+            # quiet/signalling variants give
+            # the same result bit). The
+            # destination k register gets
+            # bit 0 = predicate result AND
+            # writemask bit 0 (aaa=k1-k7):
+            # a clear mask bit forces 0, it
+            # does not preserve the old
+            # destination bit, and all
+            # higher destination bits are
+            # zeroed in every case; mask
+            # bits above bit 0 are ignored.
+            # There is no zeroing form.
+            # row.cc packs src1 (bits 3:0),
+            # the writemask register aaa
+            # (bits 14:12) and the predicate
+            # (bits 20:16). Signed zeros
+            # compare equal, subnormals
+            # compare exactly, infinities
+            # order normally, and any NaN
+            # input makes the relation
+            # unordered. Writemask and both
+            # sources are read before the
+            # destination write, so the
+            # destination may alias the
+            # writemask register.
+            # Native-verified.
+            from fractions import Fraction
+
+            def classify(bits):
+                sign = bits >> 31
+                exp = (bits >> 23) & 0xFF
+                mant = bits & 0x7FFFFF
+                if exp == 0xFF and mant:
+                    return None
+                if exp == 0xFF:
+                    return float("-inf") if sign else float("inf")
+                if exp == 0:
+                    value = Fraction(mant, 1 << 149)
+                else:
+                    value = Fraction((1 << 23) | mant) \
+                        * Fraction(2) ** (exp - 150)
+                return -value if sign else value
+
+            first = classify(self.xmm[row.cc & 0x0F]
+                             & 0xFFFFFFFF)
+            second = classify(self.vector(row.b)
+                              & 0xFFFFFFFF)
+            if first is None or second is None:
+                relation = "unord"
+            elif first == second:
+                relation = "eq"
+            elif first < second:
+                relation = "lt"
+            else:
+                relation = "gt"
+            true_preds = {
+                "eq": (0, 2, 5, 7, 8, 10, 13, 15, 16, 18,
+                       21, 23, 24, 26, 29, 31),
+                "lt": (1, 2, 4, 7, 9, 10, 12, 15, 17, 18,
+                       20, 23, 25, 26, 28, 31),
+                "gt": (4, 5, 6, 7, 12, 13, 14, 15, 20, 21,
+                       22, 23, 28, 29, 30, 31),
+                "unord": (3, 4, 5, 6, 8, 9, 10, 15, 19, 20,
+                          21, 22, 24, 25, 26, 31),
+            }[relation]
+            writemask = self.k[(row.cc >> 12) & 7]
+            pred = (row.cc >> 16) & 0x1F
+            self.k[row.a[1]] = 1 if pred in true_preds \
+                and writemask & 1 else 0
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
