@@ -11,7 +11,7 @@ base = Path('research/work-items/RE-002-node115-i11390-a/sysroot-raw-body-frames
 with redirect_stdout(StringIO()) as log:
     ctx = run_path(str(base/'compare.py'))
 require, digest, record, word, delta, compare = (ctx[k] for k in ('require','digest','record','word','delta','compare'))
-require(log.getvalue() == (base/'offline.log').read_text())
+require(log.getvalue() == (base/'offline.log').read_text(encoding="utf-8"))
 elf, node, lib, by_code, bias = (ctx[k] for k in ('elf','node','lib','by_code','bias'))
 print('RE-002 #11390 Linux x86-64 #115', digest(node), 'baseline', digest(log.getvalue().encode()))
 print(check_output(['rustc','-Vv']).decode().strip())
