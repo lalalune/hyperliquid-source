@@ -380,6 +380,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.zf = self.sf = self.cf = self.pf = False
+        self.af = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -478,6 +479,11 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
+        # AF is undefined after AND/OR/XOR/TEST (and after a
+        # nonzero-count shift landing here); poison it instead of
+        # keeping a stale value. Rotates/zero-count shifts do not
+        # call this and keep AF.
+        self.af = None
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
@@ -489,6 +495,10 @@ class Machine:
         if not count:
             return res
         self.flags_logic(res, size)
+        # AF is undefined after a shift with a nonzero count (Intel
+        # SDM); poison it instead of keeping the previous value.
+        # Rotates and a zero count leave AF unchanged.
+        self.af = None
         if kind == 4:  # shl
             self.cf = bool(a >> (size - count) & 1) if count <= size else False
             of = self.cf != bool(res >> (size - 1))
@@ -503,6 +513,7 @@ class Machine:
         return res
 
     def flags_add(self, a, b, size):
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -513,6 +524,7 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        self.af = (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -524,6 +536,7 @@ class Machine:
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
+        self.af = (a & 0xF) < (b & 0xF) + cin
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
         hb = size - 1
@@ -533,6 +546,7 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
@@ -661,18 +675,21 @@ class Machine:
                 res = (a << count) & mask
                 if count:
                     self.flags_logic(res, w)
+                    self.af = None  # AF undefined after shift (Intel SDM)
                     self.cf = bool(a >> (w - count) & 1) if count <= w else False
                     self.of = bool(res >> (w - 1)) != self.cf if count == 1 else None
             elif kind == 5:  # shr
                 res = a >> count
                 if count:
                     self.flags_logic(res, w)
+                    self.af = None  # AF undefined after shift (Intel SDM)
                     self.cf = bool(a >> (count - 1) & 1) if count <= w else False
                     self.of = bool(a >> (w - 1)) if count == 1 else None
             else:  # sar
                 res = (sx(a, w) >> count) & mask
                 if count:
                     self.flags_logic(res, w)
+                    self.af = None  # AF undefined after shift (Intel SDM)
                     self.cf = bool(a >> (count - 1) & 1) if count <= w else bool(a >> (w - 1))
                     self.of = False if count == 1 else None
             self.put(f["rm"], w, res, f, va)
@@ -1254,6 +1271,7 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.af = None  # AF undefined after SHLD/SHRD (Intel SDM)
                 self.cf = bool(a >> (64 - count) & 1)
                 if count == 1:
                     self.of = self.cf != bool(res >> 63)
@@ -1269,6 +1287,7 @@ class Machine:
                 res = ((a >> count) | (b << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.af = None  # AF undefined after SHLD/SHRD (Intel SDM)
                 if op == 0x0fa4:
                     self.cf = bool(a >> (64 - count) & 1)
                     of = self.cf != bool(res >> 63)

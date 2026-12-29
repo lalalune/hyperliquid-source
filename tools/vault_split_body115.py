@@ -111,14 +111,47 @@ F.decode = decode
 class Machine(F.Machine):
     def __init__(self, image, patches=None):
         super().__init__(image, patches)
+        # AF was never initialised by the parent Machine; start it
+        # defined so a shift can poison it (see step below).
+        self.af = False
         self.cur = None
         self.branches = {}
         self.counts = {}
 
+    def set_logic(self, result, width):
+        super().set_logic(result, width)
+        # AF is undefined after AND/OR/XOR/TEST (and after a
+        # nonzero-count shift landing here); poison it instead of
+        # keeping a stale value. Rotates/zero-count shifts do not
+        # call this and keep AF.
+        self.af = None
+
+    def add_sub(self, left, right, carry, width, subtract):
+        result = super().add_sub(left, right, carry, width, subtract)
+        # AF is the carry/borrow out of bit 3 for arithmetic.
+        if subtract:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        else:
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        return result
+
     def step(self, row):
         self.cur = row
         self.counts[row.va] = self.counts.get(row.va, 0) + 1
+        # AF is undefined after SHL/SHR/SAR/SHLD/SHRD with a nonzero
+        # masked count (Intel SDM); a zero count and rotates leave
+        # it unchanged. The parent handler never touches AF, so
+        # poison it here instead of keeping a stale value.
+        poison_af = False
+        if row.op in ("shl", "shr", "sar"):
+            count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if row.width == 8 else 31)
+            poison_af = count != 0
+        elif row.op in ("shld", "shrd", "shrdi"):
+            count = (row.target if row.target is not None else self.regs[RCX]) & (63 if row.width == 8 else 31)
+            poison_af = count != 0
         result = super().step(row)
+        if poison_af:
+            self.af = None
         if row.op == "jcc":
             self.branches.setdefault(row.va, [0, 0])[result == row.target] += 1
         return result
