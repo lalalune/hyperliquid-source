@@ -415,6 +415,13 @@ def main():
     ok(len(man) == 15, "MANIFEST entries %d != 15" % len(man))
     for h, relpath in man:
         p = os.path.normpath(os.path.join(PACKET, relpath))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(PACKET))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(p)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (relpath,))
         with open(p, "rb") as f:
             ok(hashlib.sha256(f.read()).hexdigest() == h,
                "MANIFEST hash mismatch for %s" % relpath)
