@@ -16,6 +16,62 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections
 from fde_extents import fde_extents
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -213,7 +269,7 @@ def generate(binary, out):
     data = binary.read_bytes()
     summary, edges, functions, windows, data, secs = extract(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    _atomic_write_text(out / 'summary.json', json.dumps(summary, indent=2) + '\n')
     write_tsv(out / 'edges.tsv', ['edge', 'from', 'to', 'observation'], edges)
     write_tsv(out / 'functions.tsv', ['role', 'start_va', 'end_va', 'fde_extent_bytes', 'body_sha256'], functions)
     win_rows = []
@@ -224,7 +280,7 @@ def generate(binary, out):
     manifest = []
     for path in sorted(p for p in out.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'):
         manifest.append(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}')
-    (out / 'MANIFEST.sha256').write_text('\n'.join(manifest) + '\n')
+    _atomic_write_text(out / 'MANIFEST.sha256', '\n'.join(manifest) + '\n')
     return summary
 
 
