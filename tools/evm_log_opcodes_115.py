@@ -1769,7 +1769,7 @@ def site_rows(image, ext):
 def digest(obs):
     o = trim(obs)
     o["records"] = [r.hex() for r in o["records"]]
-    return hashlib.sha256(json.dumps(o, sort_keys=True, default=str).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(o, sort_keys=True).encode()).hexdigest()
 
 
 def tag(x):
