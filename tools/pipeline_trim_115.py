@@ -153,6 +153,8 @@ def pipeline_prologue(count, groups, flag, steps=None):
     if steps is not None and type(steps) is not list:
         raise PipelineTrimError(
             "steps is not an exact list")
+    if steps is groups:
+        raise PipelineTrimError("steps must not alias groups")
     seq = steps if steps is not None else []
     seq.append(("0x5f6b660",))
     trimmed = trim_trailing_empty_groups(count, groups)
