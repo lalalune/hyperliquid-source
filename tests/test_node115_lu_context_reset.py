@@ -136,6 +136,8 @@ class TestContextReset(unittest.TestCase):
                     verifier.check_census(RAW)
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-context-reset/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_context_reset.py', '../../../tests/test_node115_lu_context_reset_identity.py', '../../../tools/node115_lu_context_reset.py', 'EVIDENCE.md', 'README.md', 'records.json', 'rs_entry.hex', 'rs_entry.objdump.txt', 'rs_loop.hex', 'rs_loop.objdump.txt', 'rs_zero1.hex', 'rs_zero1.objdump.txt', 'rs_zero2.hex', 'rs_zero2.objdump.txt'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             man = _f.read().strip().splitlines()
         self.assertEqual(len(man), 14)
