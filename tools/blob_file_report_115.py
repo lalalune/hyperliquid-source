@@ -121,7 +121,15 @@ def format_double(value):
     # (bool is already excluded, as type(True) is bool).
     if type(value) not in (int, float):
         raise ValueError("value must be a number")
-    return format(value, ".6g")
+    # An exact int is accepted above, but one past the double
+    # range overflowed the .6g conversion raw (OverflowError)
+    # instead of refusing like every other malformed value here;
+    # the modelled quantity is an IEEE double, which has no
+    # such magnitude.
+    try:
+        return format(value, ".6g")
+    except OverflowError:
+        raise ValueError("value is outside the double range") from None
 
 
 def check_append_room(existing_len, append_len):
