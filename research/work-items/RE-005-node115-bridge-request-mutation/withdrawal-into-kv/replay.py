@@ -119,5 +119,5 @@ record = dict(target_sha256=digest, start=start, end=start+19, size=19, offset=0
                  dict(offset=15,kind="R_X86_64_GOTPCREL",destination=got,addend=-4)],
     placed_equal=19, rejected=13)
 print(raw.hex(),target.hex(),record["raw_equal"],"raw equal, 19 placed, 13 rejected")
-(d/"compiler.hex").write_text(raw.hex()+"\n")
-(d/"record.json").write_text(json.dumps(record,indent=2)+"\n")
+(d/"compiler.hex").write_text(raw.hex()+"\n", encoding="utf-8")
+(d/"record.json").write_text(json.dumps(record,indent=2)+"\n", encoding="utf-8")
