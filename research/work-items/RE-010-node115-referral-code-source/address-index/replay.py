@@ -57,7 +57,7 @@ def position(first,second,key):
     return f'Vacant({idx+offset+(part[idx]<key)})'
 
 def compare(expected):
-    result = common['run_probe']((Path(__file__).parent/'probe.rs').read_text()).splitlines()
+    result = common['run_probe']((Path(__file__).parent/'probe.rs').read_text(encoding="utf-8")).splitlines()
     assert len(expected)==len(result)
     for i,(a,b) in enumerate(zip(expected,result)):
         assert a==b,(i,a,b)
