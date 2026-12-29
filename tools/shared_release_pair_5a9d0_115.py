@@ -81,6 +81,16 @@ def release_control(count, flag_nonzero):
     # before comparing or reporting the old count. A bool count
     # must not alias 1 (the destroy-helper arm).
     count = _exact(count, "count", MASK64)
+    # SENTINEL is the native sentinel count and DESTROY_HELPER
+    # the destroy routine's address: rebound, an ordinary count
+    # took the zero-and-vtable arm (SENTINEL=1) or the destroy
+    # op named a routine that is not the helper; deleted, the
+    # compare crashed raw. The null arm above reads neither.
+    if type(globals().get("SENTINEL")) is not int or \
+            globals().get("SENTINEL") != 0x100000001 or \
+            type(globals().get("DESTROY_HELPER")) is not int or \
+            globals().get("DESTROY_HELPER") != 0x5D35070:
+        raise ValueError("release constants are not the native values")
     if count == SENTINEL:
         return [("zero_count",), ("call_vtable_slot_0x10",),
                 ("call_vtable_slot_0x18",)]
