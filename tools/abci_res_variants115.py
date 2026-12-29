@@ -348,7 +348,7 @@ def map_variants(image):
         require(entry == expected_entry, 'unexpected jump-table entry')
         scan = image.read(entry, 40)
         pattern = b'\x41\x80\x7e\x0b\x00'
-        require(scan.count(pattern) == 1, 'missing or ambiguous mode comparison')
+        require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(scan, pattern) == 1, 'missing or ambiguous mode comparison')
         cmp_site = entry + scan.index(pattern)
         zero = branch(image, cmp_site + len(pattern), 'je')
         count = 1 if payload_site is None else 2
@@ -362,7 +362,7 @@ def map_variants(image):
         require(map_ok['target'] == join, 'map and array arms do not join')
         near = image.read(join, 30)
         mode_one = b'\x41\x80\x7e\x0b\x01'
-        require(near.count(mode_one) == 1, 'missing or ambiguous named-mode comparison')
+        require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(near, mode_one) == 1, 'missing or ambiguous named-mode comparison')
         named_cmp = join + near.index(mode_one)
         named_skip = branch(image, named_cmp + len(mode_one), 'jne')
         label_site = named_skip['target']
