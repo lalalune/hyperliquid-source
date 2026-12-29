@@ -77,7 +77,10 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
 def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
     _require_fields('EvidenceError', 'struct')
     # The corruption control damages a bytearray copy of the call bytes.
-    if type(raw) not in (bytes, bytearray) or type(site) is not int or type(expected_target) is not int:
+    # Identity, not membership: tuple membership compares with
+    # ==, so a metaclass __eq__ that always answers True passed
+    # a foreign buffer spelling the E8 call bytes.
+    if (type(raw) is not bytes and type(raw) is not bytearray) or type(site) is not int or type(expected_target) is not int:
         raise ValueError('direct-call verify requires exact bytes raw and int site/target')
     # Site/target are 64-bit virtual addresses (the E8 rel32 target is
     # computed in a qword RIP): a negative or wider-than-qword spelling
