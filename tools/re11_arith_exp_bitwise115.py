@@ -2645,7 +2645,7 @@ EX_EXPECTED_CALLS = {EX_EXP_BODY: [(0x298f7b1, "direct", EX_POW)]}  # every othe
 def ex_role(f):
     if f == EX_POW:
         return "0xa", "256-bit wrapping square-and-multiply power, exponent consumed in place (inferred role)"
-    op = next(op for op in EX_OPS if EX_HANDLERS[op][0] == f)
+    op = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((op for op in EX_OPS if EX_HANDLERS[op][0] == f)), object())
     return f"{op:#x}", EX_HANDLERS[op][1] + " handler (inferred name)"
 
 
@@ -2676,8 +2676,8 @@ def ex_static_evidence(image):
         if calls != EX_EXPECTED_CALLS.get(f, []):
             fail(f"body {f:#x} has unexpected calls {[(hex(a), k) for a, k, _ in calls]}")
         op, what = ex_role(f)
-        gate = next((EX_HANDLERS[o][3] for o in EX_OPS if EX_HANDLERS[o][0] == f), None)
-        arity = next((EX_HANDLERS[o][2] for o in EX_OPS if EX_HANDLERS[o][0] == f), None)
+        gate = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((EX_HANDLERS[o][3] for o in EX_OPS if EX_HANDLERS[o][0] == f)), object())
+        arity = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((EX_HANDLERS[o][2] for o in EX_OPS if EX_HANDLERS[o][0] == f)), object())
         funcs[f"{f:#x}"] = {"opcode": op, "role": what, "arity": arity, "min_spec_byte": gate,
                             "fde_end": f"{hi:#x}", "fde_bytes": hi - lo,
                             "sha256": hashlib.sha256(image.code(lo, hi - lo)).hexdigest(),
