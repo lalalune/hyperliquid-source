@@ -239,6 +239,10 @@ def dynamic_symbol_name(data, index):
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    # A negative index read the word before .dynsym as a name
+    # offset and returned that symbol; refuse out-of-range indexes.
+    if not 0 <= index < dynsym['size'] // 24:
+        raise ValueError('dynamic symbol index out of range')
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
     start = dynstr['offset'] + name_off
     return data[start:data.index(b'\0', start)]
