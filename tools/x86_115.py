@@ -579,6 +579,16 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and not opsize and bool(rep) != bool(repne) \
+                and window[pos] in (0xFE, 0xFF) \
+                and not (rep and window[pos] == 0xFF):
+            # PVALIDATE (F2 0F 01 FF), RMPUPDATE (F2 0F 01 FE)
+            # and RMPADJUST (F3 0F 01 FE) manipulate SEV-SNP
+            # page state, which is not modeled.
+            name = ("pvalidate" if repne and window[pos] == 0xFF
+                    else "rmpupdate" if repne else "rmpadjust")
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1801,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pvalidate", "rmpupdate", "rmpadjust"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
