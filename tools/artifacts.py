@@ -209,7 +209,13 @@ def fetch_one(root, item):
                     f.write(block)
                     written += len(block)
         check(temp, item)
-        temp.chmod(0o644)
+        # A recovered ELF (hl-visor has a recovery_url) must stay
+        # runnable: the manifest pins bytes, not mode, so chmod 0o644
+        # silently stripped the executable bit the LFS copy carries
+        # while the size/SHA-256 checks still passed.
+        with temp.open('rb') as handle:
+            magic = handle.read(4)
+        temp.chmod(0o755 if magic == b'\x7fELF' else 0o644)
         os.replace(temp, path)
     finally:
         if temp is not None:
