@@ -391,6 +391,18 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 2 and window[pos + 1] & 3 == 3
+            and window[pos + 3] in (0x52, 0x53)
+            and window[pos + 4] >> 6 != 3):
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        name = "vp4dpwssd" if window[pos + 3] == 0x52 else "vp4dpwssds"
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 4
+        reg, rm = modrm(vector=True)
+        return finish(name, ("x", reg), rm, w=16, target=evex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1162,6 +1174,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vp4dpwssd", "vp4dpwssds"):
+            ops = getattr(self, "vp4dp_ops", None)
+            if ops is None:
+                ops = self.vp4dp_ops = []
+            addr = self.address(row.b)
+            ops.append((op, row.a[1], row.target, addr,
+                        self.memory.read(addr, 8)))
         else:
             self.step_vector(row, op)
         return row.next
