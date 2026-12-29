@@ -28,6 +28,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -176,7 +190,7 @@ def _store450_census(data, secs, fdes, starts, rows_of):
             if (modrm_off == i - 1) != ((modrm & 7) != 4):
                 continue
             op = blob[op_off]
-            rex = blob[op_off - 1]
+            rex = _strict_prev(blob, op_off, 1)
             if not 0x48 <= rex <= 0x4F:
                 continue
             if op == 0x89 or (op == 0xC7 and (modrm >> 3) & 7 == 0):
