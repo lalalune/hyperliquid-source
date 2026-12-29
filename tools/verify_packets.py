@@ -172,8 +172,14 @@ def unlisted_files(root, manifested, pinned):
 
     None outside a git checkout, where committed files cannot be told apart.
     """
+    # `root` names the checkout to read: an inherited GIT_DIR/GIT_WORK_TREE
+    # (a hook or CI wrapper) would make ls-files answer for that foreign
+    # repository instead, so every committed packet file here read as
+    # listed and the unlisted-file check passed without checking anything.
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith('GIT_')}
     query = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', '--', PACKETS],
-                           capture_output=True)
+                           capture_output=True, env=env)
     if query.returncode:
         return None
     found = []
