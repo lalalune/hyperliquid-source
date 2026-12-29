@@ -108,5 +108,5 @@ row = dict(id="node115-writer-iterator-cleanup-4c2b990", target="node115",
                        length=57, body_sha256=sha(body)),
            relocations=dict(path=str(packet/"records.json"), pointer=["relocations"]))
 assert (packet/"body.bin").read_bytes() == body
-assert json.loads((packet/"records.json").read_text()) == record
-assert json.loads((packet/"candidate.json").read_text()) == {"windows":[row]}
+assert json.loads((packet/"records.json").read_text(encoding="utf-8")) == record
+assert json.loads((packet/"candidate.json").read_text(encoding="utf-8")) == {"windows":[row]}
