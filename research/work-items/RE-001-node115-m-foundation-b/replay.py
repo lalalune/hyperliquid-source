@@ -13,7 +13,7 @@ names = ['write_str','write_char','write_fmt']
 starts = [0x14cd3b0,0x41c6bb0,0x41c6cf0]
 core = 0x1680500
 fde = {}
-for line in Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]:
+for line in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]:
     a,b,n,section,*_ = line.split()
     if int(a,16) in starts+[core]:
         assert section == '.text' and int(b,16)-int(a,16)==int(n)
