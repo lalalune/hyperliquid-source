@@ -733,7 +733,7 @@ def collect(data: bytes) -> dict[str, object]:
         raise ValueError('address 09 unexpectedly appears in private enumeration')
     modes, modes_off, mode_section = read_va(data, sec, 0x7a1784, 15)
     mode_rows = [{'input': i, 'mode': value, 'byte_va': hex(0x7a1784 + i),
-                  'file_offset': hex(modes_off + i), 'raw_hex': f'{value:02x}'} for i,value in enumerate(modes)]
+                  'file_offset': hex(modes_off + i), 'raw_hex': f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(value)}'} for i,value in enumerate(modes)]
     summary = {'target_sha256': TARGET_SHA256, 'selected_fde_intervals': len(fdes),
                'selected_fde_bytes': sum(r['byte_count'] for r in fdes), 'selected_byte_windows': len(windows),
                'selected_direct_edges': len(edges), 'selected_rip_references': len(rip),
