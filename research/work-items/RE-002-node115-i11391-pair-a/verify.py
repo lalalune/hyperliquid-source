@@ -140,7 +140,7 @@ def build(tmp, target, dialect="11", extra=(), adjust=3, icf="none", anchor=D):
     flags = [f"-std=c++{dialect}", *CC, *ADJUST[:adjust], *extra]
     run("g++", *flags, "-I"+str(R/"snappy"), "-I"+str(R), "-c", S, "-o", obj)
     layout = tmp/"layout.ld"
-    layout.write_text((P/"layout.ld").read_text().replace(hex(D), hex(anchor)))
+    layout.write_text((P/"layout.ld").read_text(encoding="utf-8").replace(hex(D), hex(anchor)), encoding="utf-8")
     run(LLD, "-flavor", "gnu", "--threads=1", "-pie", "-T", layout, "--gc-sections",
         "--entry=0", "--icf="+icf, *("--undefined="+s for s in ROOTS), obj, LIB, "-o", pie)
     syms = {s:(int(a,16),int(n,16)) for a,n,kind,s in
