@@ -28,7 +28,7 @@ SOURCE = (HERE / "compiled.bin").relative_to(ROOT).as_posix()
 
 def literals(archive):
     lock = HERE.with_name("RE-002-node115-thinlto-std-vendor-census") / "sv1/Cargo.lock"
-    package, = (p for p in tomllib.loads(lock.read_text())["package"]
+    package, = (p for p in tomllib.loads(lock.read_text(encoding="utf-8"))["package"]
                 if p["name"] == "curve25519-dalek-ng" and p["version"] == "4.1.1")
     require(digest(archive.read_bytes()) == package["checksum"], "locked crate archive")
     with tarfile.open(archive) as crate:
@@ -150,11 +150,11 @@ def main(out, archive, write):
     if write:
         (ROOT / SOURCE).write_bytes(compiled)
         (ROOT / REPORT).write_bytes(report)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=2)+"\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=2)+"\n", encoding="utf-8")
         index["evidence_sha256"].update({SOURCE:digest(compiled), REPORT:digest(report)})
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2)+"\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2)+"\n", encoding="utf-8")
     require((ROOT / SOURCE).read_bytes() == compiled and (ROOT / REPORT).read_bytes() == report
             and bp.load_registry(ROOT, SHARD) == shard and SHARD in index["shards"], "replay")
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
