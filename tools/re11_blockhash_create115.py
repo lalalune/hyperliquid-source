@@ -41,6 +41,25 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -2609,7 +2628,7 @@ def shared_layout(image):
         for label, body in slots.items():
             if image.relative.get(table + 8 * ops[label]) != body:
                 fail(f"slot {ops[label]:#x} of {table:#x} does not hold {body:#x}")
-        rows[f"{table:#x}"] = {"SLOAD": f"{sload:#x}", **{k: f"{v:#x}" for k, v in slots.items()}}
+        rows[f"{table:#x}"] = _strict_merge_pinned({"SLOAD": f"{sload:#x}"}, {k: f"{v:#x}" for k, v in slots.items()})
     return rows
 
 
