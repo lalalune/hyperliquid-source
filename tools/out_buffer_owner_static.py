@@ -152,11 +152,23 @@ def slot_bindings(data):
     return out
 
 
+def _qword(value,name):
+    # Capacity/pointer/length are qword fields of the triple.
+    # Unchecked spellings aliased them: True freed as capacity 1,
+    # 0.0 suppressed the free as capacity 0, -1 and 2**64 freed
+    # as capacities no qword holds, and a negative prefill size
+    # recorded alloc/copy of a negative byte count.
+    if type(value) is not int or not 0 <= value < 1<<64:
+        raise ValueError(f'{name} must be exact int in qword range')
+    return value
+
+
 def should_free(capacity):
     """The map-hit free guard, modelling the pinned bytes: the
     replaced entry's buffer is freed unless its capacity word is
     0 or one of the two sentinel values bracketed by the
     movabs/cmp pair (signed-less-than 0x8000000000000002)."""
+    capacity=_qword(capacity,'capacity')
     return capacity!=0 and capacity not in FREE_SENTINELS
 
 
@@ -165,10 +177,29 @@ def inline_prefill(size,events=None):
     modelling the pinned bytes: allocate size bytes through the
     alloc slot, copy size bytes through the memcpy slot, and
     store the triple {capacity=size, pointer, length=size}."""
+    size=_qword(size,'size')
+    if events is not None and type(events) is not list:
+        raise ValueError('events must be exact list or None')
     if events is not None:
         events.append(('alloc',size))
         events.append(('copy',size))
     return size,size
+
+
+def _triple(value,name):
+    if type(value) is not tuple or len(value)!=3:
+        raise ValueError(f'{name} must be a (capacity, pointer, length) triple')
+    capacity,pointer,length=value
+    _qword(capacity,name+' capacity')
+    _qword(pointer,name+' pointer')
+    _qword(length,name+' length')
+    # A triple whose length passes its capacity (sentinel
+    # capacities excepted: they spell no allocation) describes
+    # bytes past the buffer the free guard is about to release.
+    if capacity not in FREE_SENTINELS and length>capacity:
+        raise ValueError(
+            f'{name} length {length} passes capacity {capacity}')
+    return value
 
 
 def store_into_entry(old,new):
@@ -176,6 +207,8 @@ def store_into_entry(old,new):
     out triple replaces the entry's triple; the replaced buffer
     is freed through the dealloc slot exactly when should_free
     holds for the replaced capacity."""
+    old=_triple(old,'old')
+    new=_triple(new,'new')
     freed=None
     if should_free(old[0]):
         freed=(old[1],old[0])
