@@ -409,8 +409,16 @@ def ctor_replay(reg, add_library):
     visited. On this target the map is empty, so the list is empty.
     """
     visited = []
+    seen = set()
     node = reg.before_begin
     while not _is_null_qword(node):
+        # chain() refuses a cyclic chain, but this walk did
+        # not: a node whose nxt loops back replayed (and
+        # re-registered) the same creators forever.
+        node = _addr(node, "node address")
+        if node in seen:
+            raise ValueError("cyclic registrar chain")
+        seen.add(node)
         name = StdString(reg.mem, node + NODE_KEY).value()
         creator = reg.mem.get(node + NODE_VALUE, FN_MANAGER)
         visited.append((name, creator))
