@@ -86,6 +86,12 @@ def parse_block_size(spec: str) -> int:
         raise SpecError("spec must be an exact string")
     idx = spec.find(":")
     if idx < 0:
+        # The no-colon default is the pinned 32: rebound, a
+        # spec without a colon built a cipher of another block
+        # size; the colon arm never reads the default.
+        if type(globals().get("DEFAULT_BLOCK_SIZE")) is not int or \
+                globals().get("DEFAULT_BLOCK_SIZE") != 32:
+            raise ValueError("default block size constant is not 32")
         return DEFAULT_BLOCK_SIZE
     suffix = spec[idx + 1:]
     # 0x61d1540 copies the suffix as a C string for strtoull, then reads
