@@ -183,8 +183,7 @@ def _check_control_counts(control):
     for name in ("use_count", "weak_count"):
         value = getattr(control, name, None)
         if type(value) is not int or value < 0:
-            raise ValueError("control %s is not a live count: %r"
-                             % (name, value))
+            raise ValueError("control %s is not a live count" % name)
     use = control.use_count & 0xFFFFFFFF
     weak = control.weak_count & 0xFFFFFFFF
     if use == 0:
