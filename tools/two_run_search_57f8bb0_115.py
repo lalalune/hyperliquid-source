@@ -155,6 +155,14 @@ def two_run_search(f0, f2, f3, keys, key):
         raise ValueError(
             "descriptor start %d past ring end %d" % (start, f0))
     skip = (f0 - start) & MASK
+    # f0 is the ring end run A wraps at, so the logical length
+    # cannot exceed it: f3 > f0 makes run B overlap run A and
+    # read past the ring end, fabricating matches from records
+    # the ring never holds (the start-past-end guard above
+    # refuses the same geometry for the head word).
+    if f3 > f0:
+        raise ValueError(
+            "descriptor length %d past ring capacity %d" % (f3, f0))
     if f3 <= skip:
         return _search_from_base(keys, start, f3, key)
     len1 = f3 - skip
