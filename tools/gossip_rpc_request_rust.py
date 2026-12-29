@@ -26,7 +26,7 @@ def main():
   'fast-invalid-consumes':('if slow { *input = &source[1..]; }','if slow || marker >= 253 { *input = &source[1..]; }'),
  }
  for label,(old,new) in mutations.items():
-  assert raw.count(old)==1
+  assert (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(raw, old)==1
  calls=[]
  def run(args,name,input=None,ok=True):
   print('$ '+name,flush=True)
