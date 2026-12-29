@@ -422,7 +422,7 @@ def model(c, mut=frozenset()):
 
 # ---------------------------------------------------------------- evaluation rig
 def region(m, lo):
-    return next(buf for a, b, buf in m.regions if a == lo)
+    return (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for a, b, buf in m.regions if a == lo)), object())
 
 
 def rd(m, at, n):
