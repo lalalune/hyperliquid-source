@@ -124,7 +124,7 @@ def extract(data, authenticate=True):
     caller_fdes = [f for f in fdes if f['start'] == 0x4e08ed0]
     demand(caller_fdes == [{'fde': 0xf25dac, 'cie': CIE, 'start': 0x4e08ed0,
                             'end': 0x4e09953, 'lsda': None}], 'caller FDE changed')
-    frame = next(s for s in secs if s['name'] == '.eh_frame')
+    frame = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.eh_frame'")))([s for s in secs if s['name'] == '.eh_frame'])
     demand(frame['address'] == frame['offset'], '.eh_frame mapping changed')
     cie = cies[CIE]
     demand(cie == {'va': CIE, 'augmentation': 'zR', 'code_align': 1, 'data_align': -8,
