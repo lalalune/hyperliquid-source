@@ -106,6 +106,13 @@ def hash_delegate(data, seed):
     # -- 65 uint16 elements spell 130 bytes and slip into the
     # 129..240 contract range the native len in rsi never had.
     _require_fields('MASK', 'PRIME64_1', '_avalanche', '_exact', '_mix16')
+    # SECRET is the 192-byte .rodata table: a truncated or
+    # respelled table made _rd64 zero-pad the secret reads
+    # past its end, hashing with secret bytes that are not
+    # in the table instead of refusing.
+    if type(globals().get("SECRET")) is not bytes or \
+            len(globals().get("SECRET")) != 192:
+        raise ValueError("secret table is not the 192-byte table")
     if type(data) is memoryview:
         if data.ndim != 1 or data.format not in (None, "B", "b", "c"):
             raise TypeError("data must be a one-dimensional byte buffer")
