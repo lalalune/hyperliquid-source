@@ -97,7 +97,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for key, body in info["placed"].items():
         row = rows[key]
         a = int(key, 16)
@@ -113,7 +113,7 @@ def main():
         if dest != PANIC:
             c.compare(".got", got, bytes.fromhex(edge["got"]))
             c.compare(".rela.dyn", r, bytes.fromhex(edge["rela"]))
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], links_repeated=2, **info, fdes=c.traces,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
