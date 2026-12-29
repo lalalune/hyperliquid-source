@@ -22,6 +22,12 @@ import struct
 import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-sources'
 JUMP_TABLE = 0x799c8c
 STATES = 5
@@ -290,7 +296,7 @@ def _analyze(data):
     cert = certificate(data)
     gate_report = gate._analyze(data)            # pins both FDE bodies, Location, seeds, failure return
     sources = slice_sources(cert, gate_report['certificate'])
-    require(all(s['appended'] and s['appended'] != 'INCONSISTENT' for s in sources), 'slice source unresolved')
+    require(_strict_all(s['appended'] and s['appended'] != 'INCONSISTENT' for s in sources), 'slice source unresolved')
     return {'target_sha256': SHA, 'caller': [hex(CALLER[0]), hex(CALLER[1])],
             'caller_sha256': gate.BODY_SHA[CALLER], 'depends_on_packet': 'RE-001-node115-fee-schedule-gate',
             'certificate': cert, 'slice_sources': sources,
