@@ -92,7 +92,7 @@ def behavior():
         if release: base+=["-Cpanic=abort"]
         run(base+[P/"checks.rs","-o",W/"checks"])
         print(("release" if release else "debug")+": "+run([W/"checks"]).strip(),flush=True)
-    src=(ROOT/"src/bincode-fork/src/lib.rs").read_text()
+    src=(ROOT/"src/bincode-fork/src/lib.rs").read_text(encoding="utf-8")
     start=src.index("pub fn encode_to_vec<")
     function=src[start:src.index("\n}\n",start)+3]
     mutants={
@@ -110,7 +110,7 @@ def behavior():
     mutants["ignore-write-error"]=function[:pos]+function[pos:].replace("val.encode(&mut encoder)?;","let _ = val.encode(&mut encoder);",1)
     for name,mutant in mutants.items():
         assert mutant!=function
-        (W/"mutant.rs").write_text((P/"checks.rs").read_text()+"\n"+mutant)
+        (W/"mutant.rs").write_text((P/"checks.rs").read_text(encoding="utf-8")+"\n"+mutant, encoding="utf-8")
         run(base+[W/"mutant.rs","-o",W/"mutant"])
         r=subprocess.run([W/"mutant"],capture_output=True,text=True)
         assert r.returncode and "assertion" in r.stderr,name
@@ -119,11 +119,11 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("--write",action="store_true");a=ap.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE,(0,0));W.mkdir(parents=True,exist_ok=True)
     if (P/"validation.json").exists():
-        for path,digest in json.loads((P/"validation.json").read_text())["input_hashes"].items():
+        for path,digest in json.loads((P/"validation.json").read_text(encoding="utf-8"))["input_hashes"].items():
             assert sha((ROOT/path).read_bytes())==digest,path
     obs,asm=static()
     for name,content in {"observations.json":json.dumps(obs,indent=2)+"\n","target.asm":asm}.items():
-        if a.write:(P/name).write_text(content)
-        else:assert (P/name).read_text()==content,name
+        if a.write:(P/name).write_text(content, encoding="utf-8")
+        else:assert (P/name).read_text(encoding="utf-8")==content,name
     print("PASS complete FDE/CFG, 4 helper FDEs, incoming calls, allocator RELA, 12 byte corruptions",flush=True)
     behavior()
