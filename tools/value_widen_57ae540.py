@@ -216,6 +216,12 @@ def widen(inp, out):
         out[0] = 6
         return _dispatch_residue(CASE_ADDRS[15], 6)
     # Unit cases: only the output tag byte is written.
+    # OUT_TAGS is the pinned dispatch table: rebound, a unit
+    # case wrote a tag no arm produces (tag 16 as tag 0).
+    # Refuse a rebound table before the tag byte lands.
+    if globals().get("OUT_TAGS") != (0, 1, 1, 1, 1, 2, 2, 2, 2,
+            3, 3, 4, 5, 5, 6, 6, 8, 8, 7, 9, 10, 11):
+        raise ValueError("OUT_TAGS table is not the pinned dispatch")
     out_tag = OUT_TAGS[tag]
     out[0] = out_tag
     return _dispatch_residue(CASE_ADDRS[tag], out_tag)
