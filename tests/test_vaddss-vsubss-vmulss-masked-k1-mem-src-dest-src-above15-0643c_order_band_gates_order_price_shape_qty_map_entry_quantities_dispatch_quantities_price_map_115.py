@@ -1,0 +1,99 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import order_band_gates_115  # noqa: E402
+import order_price_shape_115  # noqa: E402
+import qty_map_entry_115  # noqa: E402
+import quantities_dispatch115  # noqa: E402
+import quantities_price_map_115  # noqa: E402
+MODULES = [order_band_gates_115, order_price_shape_115, qty_map_entry_115, quantities_dispatch115, quantities_price_map_115]
+
+class FakeMemory:
+    def __init__(self): self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count): self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0) for i in range(count)), "little")
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, bytes([0x90]))
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+def machine(mod, zmm=None, k=None, mem=None, regs=None):
+    m = mod.Machine.__new__(mod.Machine)
+    m.regs = [0] * 16; m.xmm = [0] * 32; m.k = [0] * 8; m.zmm = [0] * 32
+    m.memory = FakeMemory(); m.intercepts = {}
+    m.cf = m.zf = m.sf = m.of = m.pf = m.af = False
+    for i, v in (regs or {}).items(): m.regs[i] = v
+    for i, v in (zmm or {}).items(): m.zmm[i] = v; m.xmm[i] = v & ((1 << 128) - 1)
+    for i, v in (k or {}).items(): m.k[i] = v
+    for addr, (count, value) in (mem or {}).items(): m.memory.write(addr, count, value)
+    return m
+
+UP = (0xCAFEBABE << 96) | (0x12345678 << 64) | (0xDEADBEEF << 32)
+
+class MaskedMemSrcDestSrcAbove15AddSubMulSs(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                cases = [
+                    ([0x62, 0xE1, 0x6E, 0x01, 0x58, 0x48, 0x01], "vaddss", 17, ("m", 0, None, 1, 4, False), 4, 1153, 7),
+                    ([0x62, 0x21, 0x7E, 0x81, 0x58, 0x7C, 0x81, 0x02], "vaddss", 31, ("m", 1, 8, 4, 8, False), 4, 1033, 8),
+                    ([0x62, 0xE1, 0x66, 0x01, 0x5C, 0x08], "vsubss", 17, ("m", 0, None, 1, 0, False), 4, 1233, 6),
+                    ([0x62, 0xE1, 0x06, 0x81, 0x5C, 0x40, 0x02], "vsubss", 16, ("m", 0, None, 1, 8, False), 4, 2009, 7),
+                    ([0x62, 0xE1, 0x56, 0x01, 0x59, 0x62, 0x03], "vmulss", 20, ("m", 2, None, 1, 12, False), 4, 1377, 7),
+                    ([0x62, 0x21, 0x76, 0x81, 0x59, 0x7C, 0x81, 0x04], "vmulss", 31, ("m", 1, 8, 4, 16, False), 4, 1129, 8),
+                ]
+                for raw, op, a, b, width, cc, size in cases:
+                    r = dec(mod, raw)
+                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size),
+                        (op, ("x", a), b, width, cc, size))
+                base = [0x62, 0xE1, 0x6E, 0x01, 0x58, 0x48, 0x01]
+                bad = []
+                for idx, val in [(1, 0xF1), (1, 0xE2), (1, 0xE5), (1, 0xE0),
+                                 (2, 0xEE), (2, 0x6F), (2, 0x6D), (2, 0x6A),
+                                 (3, 0x00), (3, 0x02), (3, 0x09), (3, 0x11), (3, 0x21), (3, 0x41), (3, 0x61),
+                                 (4, 0x00),
+                                 (5, 0xC8), (5, 0xF8)]:
+                    b = list(base); b[idx] = val; bad.append(b)
+                bad.append([0x66] + base); bad.append([0x48] + base)
+                for raw in bad:
+                    with self.assertRaises(Exception):
+                        dec(mod, raw)
+
+    def test_execute(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                # vaddss xmm17{k1=1}, xmm18 (1.5), [rax+4]=2.25 -> 3.75, upper from src1
+                m = machine(mod, zmm={17: 0x11111111, 18: UP | 0x3FC00000}, k={1: 1},
+                            mem={4: (4, 0x40100000)})
+                m.step(dec(mod, [0x62, 0xE1, 0x6E, 0x01, 0x58, 0x48, 0x01]))
+                self.assertEqual(m.zmm[17], UP | 0x40700000)
+                self.assertEqual(m.xmm[17], UP | 0x40700000)
+                # vaddss xmm31{k1=0}{z}, xmm16, [rcx+r8*4+8] -> low zeroed, upper src1
+                m = machine(mod, zmm={31: 0x22222222, 16: UP | 0x3F800000}, k={1: 0},
+                            regs={1: 0, 8: 0}, mem={8: (4, 0x40000000)})
+                m.step(dec(mod, [0x62, 0x21, 0x7E, 0x81, 0x58, 0x7C, 0x81, 0x02]))
+                self.assertEqual(m.zmm[31], UP)
+                # vsubss xmm17{k1=2} merging mask bit0 clear keeps old dest low, upper src1
+                m = machine(mod, zmm={17: 0x11111111, 19: UP | 0x40B00000}, k={1: 2},
+                            mem={0: (4, 0x3FC00000)})
+                m.step(dec(mod, [0x62, 0xE1, 0x66, 0x01, 0x5C, 0x08]))
+                self.assertEqual(m.zmm[17], UP | 0x11111111)
+                # vsubss xmm16{k1=1}{z}, xmm31 (5.5), [rax+8]=1.5 -> 4.0
+                m = machine(mod, zmm={16: 0x33333333, 31: UP | 0x40B00000}, k={1: 1},
+                            mem={8: (4, 0x3FC00000)})
+                m.step(dec(mod, [0x62, 0xE1, 0x06, 0x81, 0x5C, 0x40, 0x02]))
+                self.assertEqual(m.zmm[16], UP | 0x40800000)
+                # vmulss xmm20{k1=3}, xmm21 (-2.0), [rdx+12]=3.0 -> -6.0
+                m = machine(mod, zmm={20: 0x44444444, 21: UP | 0xC0000000}, k={1: 3},
+                            mem={12: (4, 0x40400000)})
+                m.step(dec(mod, [0x62, 0xE1, 0x56, 0x01, 0x59, 0x62, 0x03]))
+                self.assertEqual(m.zmm[20], UP | 0xC0C00000)
+                # vmulss xmm31{k1=0}{z}, xmm17, SIB mem -> low zeroed, upper src1
+                m = machine(mod, zmm={31: 0x55555555, 17: UP | 0x40000000}, k={1: 0},
+                            regs={1: 0, 8: 0}, mem={16: (4, 0x40400000)})
+                m.step(dec(mod, [0x62, 0x21, 0x76, 0x81, 0x59, 0x7C, 0x81, 0x04]))
+                self.assertEqual(m.zmm[31], UP)
+if __name__ == "__main__":
+    unittest.main()
