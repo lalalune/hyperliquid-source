@@ -578,6 +578,9 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0x2B and opsize and not (rep or repne):
+                reg, rm = modrm(True)
+                return finish("packusdw", ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1747,6 +1750,14 @@ class Machine:
         elif op == "packuswb":
             words = [(value >> (16 * index)) & 0xFFFF for value in (self.xmm[row.a[1]], self.vector(row.b)) for index in range(8)]
             self.xmm[row.a[1]] = sum((0 if w & 0x8000 else min(w, 0xFF)) << (8 * index) for index, w in enumerate(words))
+        elif op == "packusdw":
+            lanes = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                for index in range(4):
+                    lane = (value >> (32 * index)) & MASK[4]
+                    lanes.append(lane - (1 << 32) if lane & SIGN[4] else lane)
+            self.xmm[row.a[1]] = sum(max(0, min(0xFFFF, lane)) << (16 * index)
+                                     for index, lane in enumerate(lanes))
         elif op in ("packsswb", "packssdw"):
             size = 2 if op == "packsswb" else 4
             count = 16 // size
