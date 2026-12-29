@@ -40,7 +40,7 @@ def _records(path):
 def _target(row):
     key = NODE, 'text'
     if key not in _cache:
-        _cache[key] = next(s for s in sections(_read(NODE)) if s['name'] == '.text')
+        _cache[key] = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(_read(NODE)) if s['name'] == '.text'])
     text = _cache[key]
     begin = text['offset'] + row['start'] - text['address']
     body = _read(NODE)[begin:begin + row['end'] - row['start']]
