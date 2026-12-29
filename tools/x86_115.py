@@ -579,6 +579,16 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] in (0x20, 0x22):
+            # PINSRB (66 0F 3A 20) inserts a byte, PINSRD (66 0F 3A 22)
+            # a dword and PINSRQ (REX.W) a qword from r/m into the xmm
+            # lane selected by imm8; the other lanes are kept.
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            size = 1 if three == 0x20 else (8 if wide else 4)
+            return finish("pinsr", ("x", reg), rm, max(size, 4), cc=size, target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1801,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pinsr":
+            size = row.cc
+            lane = row.target & (16 // size - 1)
+            shift = 8 * size * lane
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~(MASK[size] << shift)
+                                  | self.get(row.b, size) << shift)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
