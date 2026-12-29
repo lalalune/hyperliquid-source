@@ -144,6 +144,8 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(rec["census"]["LEA"], ["0x63b90ea"])
 
     def test_manifest_covers_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-driver/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_driver.py', '../../../tests/test_node115_lu_driver_identity.py', '../../../tools/node115_lu_driver.py', 'EVIDENCE.md', 'README.md', 'dr_call1.hex', 'dr_call1.objdump.txt', 'dr_call2.hex', 'dr_call2.objdump.txt', 'dr_call3.hex', 'dr_call3.objdump.txt', 'dr_entry.hex', 'dr_entry.objdump.txt', 'dr_gate.hex', 'dr_gate.objdump.txt', 'dr_lock2.hex', 'dr_lock2.objdump.txt', 'records.json'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f if line.strip()]
         self.assertEqual(len(entries), 18)
