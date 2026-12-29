@@ -179,14 +179,14 @@ def main(argv=None):
         require((bodies, listed) == packed(build()), "two builds differ")
         print("two clean builds agree,", len(bodies), "compiled bytes")
     else:
-        bodies, listed = (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "records.json").read_text())["compiled"]
+        bodies, listed = (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "records.json").read_text(encoding="utf-8"))["compiled"]
     document = report(Image(), bodies, listed)
     text = json.dumps(document, indent=1) + "\n"
     if args.write:
         (HERE / "bodies.bin").write_bytes(bodies)
-        (HERE / "records.json").write_text(text)
+        (HERE / "records.json").write_text(text, encoding="utf-8")
     require((HERE / "bodies.bin").read_bytes() == bodies, "bodies.bin differs")
-    require((HERE / "records.json").read_text() == text, "records.json differs")
+    require((HERE / "records.json").read_text(encoding="utf-8") == text, "records.json differs")
     for r in document["records"]:
         print(f"{r['start']:#x} {r['bytes']} bytes, {r['equal_outside_operands']} equal outside "
               f"{len(r['relocations'])} operands: {r['label']}")
