@@ -189,6 +189,12 @@ def slot_replace(owner, key, a, b, slot, hooks):
         hooks.insert_a(node, a, b)
     else:
         hooks.insert_b(node, a, b)
+    if type(slot) is not list or len(slot) != 1:
+        # The insert hooks ran after the slot check above: a
+        # hook that shrank the slot left no cell for the store
+        # below, crashing raw after the insert already ran.
+        raise ValueError("slot must be a one-element list holding "
+                         "the current node or None")
     old = slot[0]
     old_is_null = _is_null_pointer(old, "old node")
     slot[0] = node
