@@ -389,6 +389,16 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0x0F and not rep and not repne
+            and window[pos] == 0x38 and window[pos + 1] in (0xF0, 0xF1)
+            and window[pos + 2] >> 6 != 3):
+        load = window[pos + 1] == 0xF0
+        pos += 2
+        reg, rm = modrm()
+        w = 8 if wide else (2 if opsize else 4)
+        if load:
+            return finish("movbe", ("r", reg), rm, w=w)
+        return finish("movbe", rm, ("r", reg), w=w)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1221,6 +1231,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movbe":
+            value = self.get(row.b, width)
+            swapped = int.from_bytes(value.to_bytes(width, "little"),
+                                     "big")
+            self.put(row.a, width, swapped)
         else:
             self.step_vector(row, op)
         return row.next
