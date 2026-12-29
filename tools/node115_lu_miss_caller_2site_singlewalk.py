@@ -60,6 +60,20 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
                       "RE-001-node115-lu-miss-caller-2site-singlewalk")
@@ -442,7 +456,7 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 1521", END - START == 1521)
-    prev = fdes[i - 1]
+    prev = _strict_prev(fdes, i, 1)
     check("prev FDE 0x63d17e0..0x63d2a80",
           prev == (0x63D17E0, 0x63D2A80), str(prev))
     check("prev gap 0", START - prev[1] == 0)
