@@ -219,12 +219,16 @@ def run_case(rig: emu.Rig, row: dict) -> dict:
 
 def verify() -> dict:
     vectors = json.loads(VECTORS.read_text())
-    require(vectors["targetSha256"] == emu.SHA256, "vector target digest")
+    require(type(vectors) is dict, "signing vectors must be an exact dict")
+    require(vectors.get("targetSha256") == emu.SHA256, "vector target digest")
+    cases = vectors.get("cases")
+    require(type(cases) is list and len(cases) > 0,
+            "signing vectors must contain at least one case")
     image = emu.load_image()
     rig = emu.Rig(image)
     rig.real_extra.update(HELPER_CLOSURE)
     rig.set_mode(False)  # Run original Keccak update/final/permutation bodies.
-    rows = [run_case(rig, row) for row in vectors["cases"]]
+    rows = [run_case(rig, row) for row in cases]
     return {
         "targetSha256": emu.SHA256,
         "interpreter": "tools/action_wire_signing_digest_115.py::Rig",
