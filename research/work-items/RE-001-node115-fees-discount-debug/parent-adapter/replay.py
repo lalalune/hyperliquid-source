@@ -100,10 +100,10 @@ print(platform.system(), platform.machine(), platform.python_version())
 print(output("rustc", "+1.95.0", "-V"), output("objdump", "--version").splitlines()[0])
 print(*FLAGS, "probe.rs")
 node = NODE.read_bytes()
-assert sha(node) == SHA == json.loads(Path("work/index/node-115-fde.json").read_text())["binary_sha256"]
+assert sha(node) == SHA == json.loads(Path("work/index/node-115-fde.json").read_text(encoding="utf-8"))["binary_sha256"]
 print("node115", SHA, "probe.rs", sha((HERE / "probe.rs").read_bytes()))
 ends = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     start, end, _, section, *_ = line.split("\t")
     if section == ".text":
         ends[int(start, 16)] = int(end, 16)
