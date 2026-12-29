@@ -183,6 +183,21 @@ class UnorderedMap:
         self.next_resize = 0
         self.destroyed = False
 
+    def _check_bucket_geometry(self):
+        # bucket_count is both the hash divisor and the bucket
+        # array's length: a count respelled after construction
+        # crashed find with a raw ZeroDivisionError (0) or
+        # IndexError (past the array), and a count shrunk below
+        # the array made every inserted key unreachable. Refuse
+        # a count that does not spell the array before any walk
+        # or mutation, like the find-family bucket guards.
+        buckets = _field(self, "buckets")
+        count = _field(self, "bucket_count")
+        if type(buckets) is not list or not buckets \
+                or type(count) is not int or count != len(buckets):
+            raise ValueError(
+                "bucket_count must be an exact int spelling len(buckets)")
+
     def _need_rehash(self, n):
         """_Prime_rehash_policy::_M_need_rehash: rehash when the
         incoming element count exceeds next_resize."""
@@ -214,6 +229,7 @@ class UnorderedMap:
         hash, then key length, then memcmp; on a miss allocate a
         0x48-byte node, rehash if the policy demands, link it and
         return its value vector."""
+        self._check_bucket_geometry()
         h = _hash_bytes(key.encode())
         b = h % _field(self, "bucket_count")
         node = _field(self, "buckets")[b]
@@ -235,6 +251,7 @@ class UnorderedMap:
     def find(self, key):
         """Read-only lookup (the registry's find path): same chain
         walk, no insertion."""
+        self._check_bucket_geometry()
         h = _hash_bytes(key.encode())
         node = _field(self, "buckets")[h % _field(self, "bucket_count")]
         while not _is_null_qword(node):
@@ -252,6 +269,7 @@ class UnorderedMap:
         array in place and reset element_count / before_begin.
         bucket_count and next_resize are kept; freeing the array is
         the dispose's job (0x5ff7935..0x5ff7947)."""
+        self._check_bucket_geometry()
         for head in list(_field(self, "buckets")):
             node = head
             while not _is_null_qword(node):
