@@ -43,8 +43,8 @@ def changed(value, path=''):
 def store(file, rows):
     data = '\n'.join(rows) + '\n'
     if '--write' in sys.argv:
-        file.write_text(data)
-    W.need(file.read_text() == data, f'{file.name} differs')
+        file.write_text(data, encoding="utf-8")
+    W.need(file.read_text(encoding="utf-8") == data, f'{file.name} differs')
 
 
 def main():
@@ -54,7 +54,7 @@ def main():
     rows = ['word\tcase\ttag\twritten\tnamed']
     seeds = {}
     counts = Counter()
-    for line in CORPUS.read_text().splitlines()[1:]:
+    for line in CORPUS.read_text(encoding="utf-8").splitlines()[1:]:
         word, case, compact, named, *_ = line.split('\t')
         c, m = bytes.fromhex(compact), bytes.fromhex(named)
         a = W.run(image, m)
