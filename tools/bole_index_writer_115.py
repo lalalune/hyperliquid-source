@@ -356,6 +356,99 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x03 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and not window[pos + 2] & 0x80 and window[pos + 3] == 0x3E:
+        # AVX512BW/VL VPCMPUB/VPCMPUW
+        # family, masked EVEX.128 VPCMPUW
+        # (EVEX.NDS.128.66.0F3A.W1 3E /r ib
+        # with writemask aaa=k1-k7, pp=66,
+        # m-mmmm=0F3A; P0 low nibble 0011
+        # fixes reserved bits and
+        # m-mmmm=0F3A, P1 masked 0x87 == 0x85
+        # fixes EVEX.W=1, EVEX.U=1 and pp=66
+        # with EVEX.vvvv the inverted first
+        # source, P2 bits 6:3 = 0001 fix
+        # L'L=00, EVEX.b=0 and EVEX.V'=1,
+        # aaa=1-7, z=0 (z=1 is #UD, no
+        # zeroing form for a k destination),
+        # so the first source is xmm0-15):
+        # destination is the k register in
+        # the ModRM reg field (EVEX.R/R'
+        # extension is #UD, dest k0-k7) and
+        # the second source the r/m field,
+        # an xmm register or mem128 (disp8
+        # scaled by 16), followed by imm8
+        # whose low 3 bits select the
+        # unsigned word predicate (upper
+        # imm bits ignored); first source,
+        # predicate and aaa pack into cc as
+        # src1 | pred << 4 | aaa << 12.
+        # Registers above xmm15 rejected.
+        # Unmasked form (aaa=0), wider
+        # EVEX.256/512 forms, opcode 3F
+        # vpcmpw, EVEX.W=0 (vpcmpub byte
+        # compare) and xmm16-31 forms
+        # execute natively as separate
+        # variants; EVEX.b (register or
+        # memory, no broadcast), pp other
+        # than 66, EVEX.U=0, m-mmmm other
+        # than 0F3A, L'L=11, z=1, k-dest
+        # extension, reserved P0 bit, and
+        # legacy prefix or REX before EVEX
+        # are rejected (native #UD except
+        # m-mmmm=0F38, different instr).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 7:
+            raise EvidenceError("vpcmpuw register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpcmpuw register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8_val = window[pos]
+        pos += 1
+        return finish("vpcmpuw", ("k", dest), operand, 16,
+                      cc=src | (imm8_val & 7) << 4 | aaa << 12)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -778,6 +871,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1443,6 +1537,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpcmpuw":
+            # AVX512BW/VL VPCMPUW
+            # (EVEX.128.66.0F3A.W1 3E /r ib,
+            # masked form, destination k):
+            # bit i set when unsigned word
+            # lane i of src1 compares to
+            # src2 under imm8 predicate
+            # (0 eq, 1 lt, 2 le, 3 false,
+            # 4 ne, 5 nlt, 6 nle, 7 true),
+            # ANDed with writemask aaa
+            # (bits 0-7); upper dest k bits
+            # zeroed. z must be 0 (decode
+            # rejects z=1). row.cc packs
+            # src1 (3:0), predicate (6:4),
+            # aaa (14:12). Writemask and
+            # sources read before dest
+            # write, dest may alias aaa.
+            # Native-verified.
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.vector(row.b)
+            writemask = self.k[(row.cc >> 12) & 7]
+            pred = (row.cc >> 4) & 7
+            result = 0
+            for lane in range(8):
+                a = (src1 >> (16 * lane)) & 0xFFFF
+                b = (src2 >> (16 * lane)) & 0xFFFF
+                hit = (a == b, a < b, a <= b, False,
+                       a != b, not a < b,
+                       not a <= b, True)[pred]
+                if hit:
+                    result |= 1 << lane
+            self.k[row.a[1]] = result & writemask & 0xFF
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
