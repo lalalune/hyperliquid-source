@@ -1616,7 +1616,7 @@ def controls(image, cases, results):
                                                 ("set" if at < 0x2000000 else "map"))]
         res = evaluate(image, rel, override={imm_at: new}, stop_on_first=True)
         caught = sum(1 for r in res if not r[3])
-        rows.append(("code-byte", f"{imm_at:#x}:{old:02x}->{new:02x}", what, "detected" if caught else "MISSED"))
+        rows.append(("code-byte", f"{imm_at:#x}:{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(old)}->{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(new)}", what, "detected" if caught else "MISSED"))
     for label, field in (("model seed differs from the table seed", "seed"), ("global seed word 0 differs", "g")):
         caught = 0
         for c, _, got, _ in results[:400]:
