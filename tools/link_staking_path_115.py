@@ -591,7 +591,7 @@ def collect(data):
     fmt = switch_targets(data, secs, fmt_table, count, selected[0x2bcbbf0])
     dispatch = switch_targets(data, secs, dispatch_table, count, selected[0x55f99b0])
     # The formatter arm reaches the independently pinned name above.
-    selected_index = next((i for i, _, _, _, target in fmt if target == 0x2bcca03), None)
+    selected_index = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((i for i, _, _, _, target in fmt if target == 0x2bcca03)), object())
     if (selected_index != 11 or dispatch[selected_index][4] != 0x55f9efe
             or selector[selected_index][4] != 0x4e100cd):
         raise ValueError('selected switch arms differ')
