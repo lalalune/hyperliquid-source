@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x448ec10, 0x448ef7b), CFI, 9 callee and 3 caller FDEs verified
+LSDA 0x33b404 matches rustc, cleanups +0x33e and +0x339, panic in cleanup +0x365
+Calls 0x2c5a3e8, 0x55d0918, 0x55d2a78 via 0x64e7da8 and result tests verified
+Deallocator and panic GOT slots, _Unwind_Resume PLT and jump slot verified
+ID and keyword validator references, 10000 limit and placeholder format verified
+Raw rustc SHA-256 6e36bc9871fec835ae14abf7e2b1b27fad7d0a4a133450abc8be7eadadc5b55b
+Before placement 60/875 differing bytes
+17 RELA placements verified, including three messages
+Placed and target SHA-256 bcc69386e39e7b4a6ee5be4c717c9b923830f4c3b02154329ce9c360464c4166
+0/875 differing bytes
+Rejected one-byte call opcode corruption at +0x35
+Rejected one-byte GOT displacement corruption at +0x181
+running 12 tests
+test tests::deque_out_of_bounds_hit_is_a_miss ... ok
+test tests::duplicate_precedes_side_and_parent_checks ... ok
+test tests::missing_parent_in_empty_and_populated_maps ... ok
+test tests::panic_in_cleanup_aborts_test_child ... ok
+test tests::parent_must_be_question_before_keyword_check ... ok
+test tests::prefix_arithmetic_saturates_at_machine_boundary ... ok
+test tests::registry_limit_propagates_before_validation ... ok
+test tests::returned_old_template_is_dropped ... ok
+test tests::side_byte_boundaries_in_both_positions ... ok
+test tests::unused_keyword_error_and_placeholder_success ... ok
+test tests::unwinding_drops_input_once_and_preserves_map ... ok
+test tests::wrapped_deque_and_nonzero_tree_index ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
