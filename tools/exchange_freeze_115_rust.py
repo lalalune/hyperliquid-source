@@ -36,7 +36,7 @@ def build(rustc, output):
     # Check the pinned compiler before creating output or replaying the
     # freeze: a wrong/missing rustc otherwise leaves a partial output
     # directory that then blocks every retry as 'output must be new'.
-    version = subprocess.check_output([str(rustc), '-Vv'], text=True)
+    version = subprocess.check_output([str(rustc), '-Vv'], text=True, timeout=600)
     need(version.startswith('rustc 1.94.1 ('), 'pinned compiler required')
     # Validate every mutation binding, including the secondary
     # '|cadence|' rename the secondary-period mutant also needs,
