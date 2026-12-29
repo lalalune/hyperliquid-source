@@ -29,7 +29,7 @@ def at(a,n):
 rr={r['r_offset']:r['r_addend'] for r in e.get_section_by_name('.rela.dyn').iter_relocations() if r['r_info_type']==8}
 fdes={x['initial_location']:x for x in e.get_dwarf_info().EH_CFI_entries() if isinstance(x,FDE)}
 md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);md.detail=True
-expected=json.loads((P/'focused.json').read_text())
+expected=json.loads((P/'focused.json').read_text(encoding="utf-8"))
 for r in expected['functions']:
  a=r['address'];f=fdes[a];n=f['address_range']
  need(n==r['length'] and sha(at(a,n))==r['sha256'],'function body/FDE identity')
@@ -73,7 +73,7 @@ need(expected['coverage_selection']['overlaps']==[],'selection was uncovered')
 print('TOOLS',capstone.__version__,elftools.__version__)
 run(['rustc','+1.95.0','-vV']);run(['objdump','--version'])
 with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
- t=Path(td);src=t/'model.rs';src.write_text((P/'model.rs').read_text())
+ t=Path(td);src=t/'model.rs';src.write_text((P/'model.rs').read_text(encoding="utf-8"), encoding="utf-8")
  objects=[]
  for i in range(2):
   o=t/f'model{i}.o';run(['rustc','+1.95.0','-O','--crate-type=lib','--emit=obj','--remap-path-prefix',str(t)+'=/packet',str(src),'-o',str(o)]);objects.append(o.read_bytes())
@@ -83,11 +83,11 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
  print('COMPARISON',json.dumps({'target_bytes':N,'candidate_bytes':len(cb),'target_sha256':sha(body),'candidate_sha256':sha(cb),'raw_equal':body==cb,'normalization':[],'candidate_hex':cb.hex(),'positional_difference_offsets':[i for i,(a,b) in enumerate(zip(body,cb)) if a!=b]},sort_keys=True))
  run(['objdump','-dr','--disassemble=candidate',str(t/'model0.o')])
  def test(source,name):
-  src.write_text(source);exe=t/name
+  src.write_text(source, encoding="utf-8");exe=t/name
   run(['rustc','+1.95.0','-O','--test',str(src),'-o',str(exe)])
   p=subprocess.run([str(exe),'--test-threads=1'],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
   print(name);print(p.stdout);return p.returncode
- source=(P/'model.rs').read_text();need(test(source,'positive')==0,'Rust tests')
+ source=(P/'model.rs').read_text(encoding="utf-8");need(test(source,'positive')==0,'Rust tests')
  mutants={
  'leaked_clone':source.replace('unsafe { reorder(slice, &mut handle); }','unsafe { reorder(slice, &mut handle); }\n        std::mem::forget(handle);'),
  'skip_helper':source.replace('unsafe { reorder(slice, &mut handle); }','let _ = (slice, &mut handle);'),
