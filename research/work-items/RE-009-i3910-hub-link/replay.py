@@ -297,7 +297,7 @@ def historical():
         folder = f"research/work-items/RE-009-i3910-storage-relocations-wave{wave}"
         path = ROOT / folder
         data = (path / "placed.bin").read_bytes()
-        for r in json.loads((path / "comparison.json").read_text())["records"]:
+        for r in json.loads((path / "comparison.json").read_text(encoding="utf-8"))["records"]:
             pc = r["start"]
             if pc not in HELD:
                 continue
