@@ -28,6 +28,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-field1-5-varint-reader'
@@ -92,7 +111,7 @@ def relocations(data):
     require(sec['size'] % 24 == 0, 'truncated.rela.dyn section')
     by_offset = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, off)
+        r_offset, r_info, r_addend = _unpack_from_strict('<QQq', data, off)
         by_offset.setdefault(r_offset, []).append((r_info & 0xffffffff, r_addend))
     return by_offset
 
@@ -167,7 +186,7 @@ def copy_semantics(data, role, base, table_va):
     slow_slot = base + 0xb0 + struct.unpack_from('<i', body, 0xac)[0]
     require(slow_slot == SLOW_SLOT, f'{role} slow-path slot changed')
     for rel in (0xc2, 0xda):
-        slot = base + rel + 6 + struct.unpack_from('<i', body, rel + 2)[0]
+        slot = base + rel + 6 + _unpack_from_strict('<i', body, rel + 2)[0]
         require(slot == COPY_CTOR_SLOTS[role],
                 f'{role} error constructor slot changed')
     raw = read(data, table_va, 16)[1]
@@ -241,7 +260,7 @@ def slow_semantics(data):
     require(SLOW + 0x5d + disp == SLOW_TABLE,
             'slow dispatch table reference changed')
     for rel in (0x119, 0x131):
-        slot = SLOW + rel + 6 + struct.unpack_from('<i', body, rel + 2)[0]
+        slot = SLOW + rel + 6 + _unpack_from_strict('<i', body, rel + 2)[0]
         require(slot == CTOR_SLOT, 'slow error constructor slot changed')
     raw = read(data, SLOW_TABLE, 16)[1]
     entries = list(struct.unpack('<4i', raw))
@@ -318,8 +337,8 @@ def census(data):
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
-        if va + 5 + struct.unpack_from('<i', body, i + 1)[0] in targets:
-            role = targets[va + 5 + struct.unpack_from('<i', body, i + 1)[0]]
+        if va + 5 + _unpack_from_strict('<i', body, i + 1)[0] in targets:
+            role = targets[va + 5 + _unpack_from_strict('<i', body, i + 1)[0]]
             c = containing(va)
             calls[role].append({'site': hex(va),
                                 'containing_fde': (f'{c[0]:#x}..{c[1]:#x}'
@@ -329,7 +348,7 @@ def census(data):
     for opcode in (b'\xff\x15', b'\xff\x25'):
         j = body.find(opcode)
         while j != -1:
-            slot = base + j + 6 + struct.unpack_from('<i', body, j + 2)[0]
+            slot = base + j + 6 + _unpack_from_strict('<i', body, j + 2)[0]
             if slot == SLOW_SLOT:
                 slot_refs.append(hex(base + j))
             j = body.find(opcode, j + 1)
