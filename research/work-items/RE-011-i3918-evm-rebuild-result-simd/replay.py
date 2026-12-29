@@ -13,11 +13,11 @@ import fde_extents
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def run(args,**kw):return subprocess.run(args,cwd=ROOT,check=True,capture_output=True,text=True,**kw)
 def save(name,text):
-    (W/name).write_text(text)
-    if (P/name).exists():assert (P/name).read_text()==text, name
+    (W/name).write_text(text, encoding="utf-8")
+    if (P/name).exists():assert (P/name).read_text(encoding="utf-8")==text, name
 manifest=P/'MANIFEST.sha256'
 if manifest.exists():
-    for row in manifest.read_text().splitlines():
+    for row in manifest.read_text(encoding="utf-8").splitlines():
         digest,path=row.split('  ',1);assert sha((ROOT/path).read_bytes())==digest,path
 raw=c.TARGET.read_bytes();assert sha(raw)==c.SHA115
 image=c.Image(raw);start,end=0x4ef75a0,0x4ef76df
@@ -123,8 +123,8 @@ mutations={
     'scalar-low':('digits[(byte & 15) as usize]','digits[(byte & 14) as usize]')}
 rejected={}
 for name,(old,new) in mutations.items():
-    text=(P/'candidate.rs').read_text();assert old in text
-    path=W/(name+'.rs');path.write_text(text.replace(old,new));_,_,wrong=build(path,name)
+    text=(P/'candidate.rs').read_text(encoding="utf-8");assert old in text
+    path=W/(name+'.rs');path.write_text(text.replace(old,new), encoding="utf-8");_,_,wrong=build(path,name)
     rejected[name]=sum(a!=b for a,b in zip(expected,wrong));assert rejected[name]>0
 # In-memory target mutations bypass the digest guard only for these scratch decodes.
 controls=[]
