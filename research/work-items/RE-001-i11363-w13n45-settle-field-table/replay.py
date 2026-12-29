@@ -7,7 +7,7 @@ from elftools.elf.relocation import RelocationSection
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 P=pathlib.Path(__file__).resolve().parent
 ROOT=pathlib.Path.cwd()
-OBS=json.loads((P/'observations.json').read_text())
+OBS=json.loads((P/'observations.json').read_text(encoding="utf-8"))
 TARGET=ROOT/'artifacts/node/115/hl-node'
 raw=TARGET.read_bytes()
 assert hashlib.sha256(raw).hexdigest()==OBS['target_sha256']
@@ -24,7 +24,7 @@ for r in regions.values():
 fde=regions['fde']; fb=bytes.fromhex(fde['hex'])
 assert fde['va']+8+struct.unpack_from('<i',fb,8)[0]==regions['dispatch']['va']
 assert struct.unpack_from('<I',fb,12)[0]==231
-assert fde['va']+4-struct.unpack_from('<I',fb,4)[0]==int(json.loads((P/'fde-record.json').read_text())['cie_va'],16)
+assert fde['va']+4-struct.unpack_from('<I',fb,4)[0]==int(json.loads((P/'fde-record.json').read_text(encoding="utf-8"))['cie_va'],16)
 textva=regions['dispatch']['va']; tableva=regions['table']['va']
 placements={'.text.settle_field':textva,'.rodata.settle_field':tableva,'.LCPI0_0':0x452d00,'.LCPI0_1':0x4515c0}
 cmd=['rustc','+1.95.0','--crate-type','lib','--edition','2021','-C','opt-level=3','-C','panic=abort','--emit=obj']
@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory(prefix='w45-settle-',dir=ROOT/'work') as td:
     for r in relocs:
         k='dispatch' if r['section']=='.text.settle_field' else 'table'
         m=dict(got);x=bytearray(m[k]);struct.pack_into('<i',x,r['offset'],r['value']+1);m[k]=bytes(x);assert not equal(m)
-    wrong=d/'wrong.rs';wrong.write_text((P/'dispatch.rs').read_text().replace('"details" => {out[1]=2','"details" => {out[1]=1'))
+    wrong=d/'wrong.rs';wrong.write_text((P/'dispatch.rs').read_text(encoding="utf-8").replace('"details" => {out[1]=2','"details" => {out[1]=1'), encoding="utf-8")
     compile_source(wrong,d/'wrong.o')
     try: bad,_=placed(d/'wrong.o'); rejected=not equal(bad)
     except AssertionError: rejected=True
