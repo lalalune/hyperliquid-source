@@ -15,8 +15,23 @@ import struct
 import sys
 from bisect import bisect_right
 
+
+def _env_or_default(name, default=None):
+    """Return the environment override, or default when it is unset/empty.
+
+    environ.get(name, default) returns "" when the variable is set
+    but empty (a common CI misconfiguration), silently overriding the
+    default with an empty command/path instead of falling back to it.
+    An empty or whitespace-only override is treated as unset, matching
+    doctor.py and the existing `environ.get(...) or default` sites.
+    """
+    value = os.environ.get(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip()
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BIN = os.environ.get("HL_NODE_BIN", os.path.join(ROOT, "artifacts/node/115/hl-node"))
+BIN = _env_or_default("HL_NODE_BIN", os.path.join(ROOT, "artifacts/node/115/hl-node"))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-bintableinit-caller-2sites-walk-60rsp")
 SLUG = "RE-001-node115-lu-bintableinit-caller-2sites-walk-60rsp"
 NAME = "bintableinit_caller_walk_60rsp_2sites"
