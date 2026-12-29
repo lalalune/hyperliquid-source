@@ -109,6 +109,25 @@ class LogicUndefAf(unittest.TestCase):
             for flag in ("cf", "of", "sf", "zf", "pf", "af"):
                 self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
 
+    def test_pushf_popf_af_transport_registry_map(self):
+        m = transport.Machine(None)
+        m.regs[0] = 0x0F
+        m.regs[1] = 0x01
+        m.step(transport.Insn(0x1000, 3, "add", ("r", 0), ("r", 1), 8))
+        self.assertIs(m.af, True)  # carry out of bit 3
+        m.regs[4] = transport.STACK_TOP - 0x100
+        rsp = m.regs[4]
+        m.step(transport.Insn(0x1003, 1, "pushf", None, None, 8))
+        self.assertTrue(m.memory.read(rsp - 8, 8) & 0x010)  # AF bit 4
+        m.af = False
+        m.step(transport.Insn(0x1004, 1, "popf", None, None, 8))
+        self.assertIs(m.af, True)
+        # Poisoned AF must not materialise as a defined 0.
+        m = run_op(transport, "xor", 5, 5)
+        self.assertIsNone(m.af)
+        with self.assertRaises(transport.Halt):
+            m.step(transport.Insn(0x1005, 1, "pushf", None, None, 8))
+
 
 if __name__ == "__main__":
     unittest.main()
