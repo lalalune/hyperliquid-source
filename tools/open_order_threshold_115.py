@@ -309,7 +309,7 @@ def decode_one(code, i, va):
         if b2 in (0xb6, 0xb7):
             reg, rm = modrm(8 if b2 == 0xb6 else 16)
             return done('movzx', (gpr(reg | rr << 3, width), rm))
-        raise EvidenceError(f'{va:#x}: unlisted opcode 0f {b2:02x}')
+        raise EvidenceError(f'{va:#x}: unlisted opcode 0f {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(b2)}')
     if b < 0x40 and b & 7 in (4, 5):
         bits = 8 if b & 7 == 4 else width
         return done(ALU[b >> 3], (gpr(0, bits), imm(1 if bits == 8 else 2 if bits == 16 else 4)), bits)
@@ -425,7 +425,7 @@ def decode_one(code, i, va):
         if reg == 4:
             return done('jmpr', (rm,), 64)
         raise EvidenceError(f'{va:#x}: unlisted ff /{reg}')
-    raise EvidenceError(f'{va:#x}: unlisted opcode {b:02x}')
+    raise EvidenceError(f'{va:#x}: unlisted opcode {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(b)}')
 
 
 def fix_rip(op, next_va):
