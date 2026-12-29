@@ -465,6 +465,12 @@ def decode(read, va):
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
+            if width == 2:
+                # BSWAP with a 16-bit operand size has an undefined
+                # result (Intel SDM); refuse it instead of inventing
+                # a defined 16-bit swap that preserves the upper bits.
+                # 66 + REX.W is width 8 above and stays defined.
+                raise EvidenceError("undefined 16-bit bswap at %#x" % va)
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
