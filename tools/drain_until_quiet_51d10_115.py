@@ -62,9 +62,9 @@ class DrainObject:
     """
 
     def __init__(self, pending_qword=0, pending_dword=0):
-        self.pending_qword = _pending(pending_qword, UINT64_MAX,
+        self.pending_qword = _pending(pending_qword, (1 << 64) - 1,
                                       "pending_qword")
-        self.pending_dword = _pending(pending_dword, UINT32_MAX,
+        self.pending_dword = _pending(pending_dword, (1 << 32) - 1,
                                       "pending_dword")
 
 
@@ -117,7 +117,7 @@ def drain_until_quiet(obj, worker):
         pending_qword = getattr(obj, "pending_qword", missing)
         if pending_qword is missing:
             raise ValueError("pending_qword field must be stored")
-        if _pending(pending_qword, UINT64_MAX,
+        if _pending(pending_qword, (1 << 64) - 1,
                     "pending_qword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
@@ -126,7 +126,7 @@ def drain_until_quiet(obj, worker):
         pending_dword = getattr(obj, "pending_dword", missing)
         if pending_dword is missing:
             raise ValueError("pending_dword field must be stored")
-        if _pending(pending_dword, UINT32_MAX,
+        if _pending(pending_dword, (1 << 32) - 1,
                     "pending_dword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
