@@ -40,7 +40,7 @@ def build(src,test=False):
             cmd += ["--extern",f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         d = Path(tmp)
-        (d/"restore.rs").write_text(src)
+        (d/"restore.rs").write_text(src, encoding="utf-8")
         if test:
             for level in ("0","3"):
                 subprocess.run(cmd+["--edition=2021","--test","-Copt-level="+level],cwd=d,check=True)
@@ -179,7 +179,7 @@ def main():
     t = Target()
     require(sha(t.data)==SHA,"target")
     print("node #115",SHA,*FLAGS)
-    src = (HERE/"restore.rs").read_text()
+    src = (HERE/"restore.rs").read_text(encoding="utf-8")
     first = build(src)
     def one(model,token):
         value, = [v for name,v in model.items() if token in name and "11AbciStateDe" in name]
