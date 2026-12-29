@@ -170,7 +170,7 @@ def inspect(data):
     matches = [f for f in fdes if f['start'] == START]
     if matches != [FDE]:
         raise ValueError('unexpected FDE')
-    frame = next(x for x in secs if x['name'] == '.eh_frame')
+    frame = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.eh_frame'")))([x for x in secs if x['name'] == '.eh_frame'])
     def frame_bytes(va, n):
         off = frame['offset'] + va - frame['address']
         return data[off:off+n]
