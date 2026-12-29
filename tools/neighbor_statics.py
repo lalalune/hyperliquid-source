@@ -671,8 +671,8 @@ def analyze(data):
     rel = relocations(data)
     fdes = body_map(data)
     census = text_census(data, fdes)
-    thunk = next(b for b in bodies(data, fdes)
-                 if b['role'] == 'panic_msg_thunk')
+    thunk = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((b for b in bodies(data, fdes)
+                 if b['role'] == 'panic_msg_thunk')), object())
     require(thunk['sha256'] == PR3000_PANIC_MSG_THUNK_SHA256,
             'panic_msg_thunk hash differs from PR #3000')
     return {
