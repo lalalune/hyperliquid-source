@@ -146,11 +146,11 @@ def run():
     call, = [i for i in decode(img.read(".text", restore["start"], restore["end"] - restore["start"]),
                                restore["start"]) if i.address == 0x446878f]
     check(call.bytes[0] == 0xe8 and call.operands[0].imm == BASE, "restore call")
-    save = json.loads((SAVE / "records.json").read_text())
-    wave = json.loads((WAVE / "comparison.json").read_text())
-    tok = json.loads((TOKEN / "records.json").read_text())
+    save = json.loads((SAVE / "records.json").read_text(encoding="utf-8"))
+    wave = json.loads((WAVE / "comparison.json").read_text(encoding="utf-8"))
+    tok = json.loads((TOKEN / "records.json").read_text(encoding="utf-8"))
     check(all(d["target_sha256"] == SHA for d in (save, wave, tok)), "target")
-    raw = bytes.fromhex((SAVE / "rebuilt.hex").read_text())
+    raw = bytes.fromhex((SAVE / "rebuilt.hex").read_text(encoding="utf-8"))
     def original(va):
         r, = [x for x in save["records"] if x["start"] == va]
         p = r["source_offset"]
@@ -160,7 +160,7 @@ def run():
         return code, r["relocations"], names, r["symbol"]
 
     code, relas, names, _ = original(BASE)
-    index = json.loads((ROOT / "research/byte-windows.json").read_text())
+    index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     reg, = [x for x in index["windows"] if x["start"] == BASE]
     check(reg["component"] == "storage" and reg["end"] == BASE + SIZE, "registry scope")
     row, = [r for r in wave["records"] if r["id"] == reg["id"]]
@@ -236,7 +236,7 @@ if __name__ == "__main__":
     record = HERE / "records.json"
     output = run()
     if sys.argv[1:] == ["--record"]:
-        record.write_text(output)
+        record.write_text(output, encoding="utf-8")
     else:
-        check(len(sys.argv) == 1 and output == record.read_text(), "record drift")
+        check(len(sys.argv) == 1 and output == record.read_text(encoding="utf-8"), "record drift")
     print("PASS")
