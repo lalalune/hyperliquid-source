@@ -472,6 +472,19 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and window[pos + 1] & 3 == 1
+            and window[pos + 2] == 0x02):
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        return finish("vphaddd", ("x", reg), rm,
+                      w=(8 if vex_w else 4) if False else (32 if vex_l else 16), cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1300,6 +1313,33 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vphaddd":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            mask = (1 << bits) - 1
+            src1 = (ymm[row.cc] if row.width == 32 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if row.width == 32
+                        else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width) & mask
+            result = 0
+            for half in range(bits // 128):
+                for part, source in enumerate((src1, src2)):
+                    for pair in range(64 // 32):
+                        index = half * 4 + 2 * pair
+                        x = (source >> (32 * index)) & 4294967295
+                        y = (source >> (32 * (index + 1))) & 4294967295
+                        if x >> 31:
+                            x -= 4294967296
+                        if y >> 31:
+                            y -= 4294967296
+                        value = x + y
+                        result |= (value & 4294967295) << (half * 128 + part * 64 + 32 * pair)
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
