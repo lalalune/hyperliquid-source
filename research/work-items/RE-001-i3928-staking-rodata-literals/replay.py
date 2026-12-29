@@ -30,7 +30,7 @@ lit.require = lambda condition, message: require(bool(condition), message)  # to
 
 def builds(out):
     rows = {}
-    for line in (out / "builds.tsv").read_text().splitlines():
+    for line in (out / "builds.tsv").read_text(encoding="utf-8").splitlines():
         k, packet, count, _ = line.split("\t", 3)
         if int(count):
             rows[100 + int(k)] = packet
@@ -79,10 +79,10 @@ def register(results, write):
         (ROOT / REPORT).write_bytes(report)
         index["evidence_sha256"].update({SOURCE: digest(data), REPORT: digest(report)})
         for path, shard in sorted(shards.items()):
-            (ROOT / path).write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+            (ROOT / path).write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
             if path not in index.setdefault("shards", []):
                 index["shards"].append(path)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     require((ROOT / SOURCE).read_bytes() == data and (ROOT / REPORT).read_bytes() == report
             and all(bp.load_registry(ROOT, path) == shard and path in index["shards"]
                     for path, shard in shards.items()), "replay")
