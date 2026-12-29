@@ -50,6 +50,62 @@ def model(status,basis,first,second):
  return str(int(total<=cpu.U64 and status==1 and 2*total<3*basis))
 
 import itertools,capstone
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 def oracle(binary=native.TARGET):
  blob=Path(binary).read_bytes()
@@ -110,7 +166,7 @@ def build(binary,rustc,output):
  version=subprocess.check_output([str(rustc),'-Vv'],text=True);need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
  source=(COMPONENT/'lib.rs').read_text();mutations=[('checked-add','total.checked_add(weight)','Some(total.wrapping_add(weight))'),('wide-product','(total as u128) * 2','u128::from(total.wrapping_mul(2))'),('strictness','* 2 <','* 2 <=')]
  for _,old,_ in mutations:need(source.count(old)==1,'mutation binding changed')
- output.mkdir(parents=True);(output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected']);commands=[]
+ output.mkdir(parents=True);_atomic_write_bytes(output/'inputs.tsv', result['inputs']);_atomic_write_bytes(output/'expected.tsv', result['expected']);commands=[]
  def run(args,**kw):
   args=list(map(str,args));commands.append(args);return subprocess.run(args,capture_output=True,text=True,**kw)
  def library(source,folder,opt):
@@ -122,18 +178,18 @@ def build(binary,rustc,output):
  profiles={}
  for opt in (0,3):
   _,exe=library(COMPONENT/'lib.rs',output/f'o{opt}',opt);p=run([exe],input=result['inputs'].decode());need(p.returncode==0 and p.stdout.encode()==result['expected'],'compiled Rust differs')
-  (output/f'output-o{opt}.tsv').write_text(p.stdout);profiles[str(opt)]={'rows':result['rows'],'match':True,'stdout_sha256':sha(p.stdout.encode())}
- p=smoke(COMPONENT/'lib.rs',output);need(p.returncode==0,p.stdout+p.stderr);(output/'smoke-output.txt').write_text(p.stdout)
+  _atomic_write_text(output/f'output-o{opt}.tsv', p.stdout);profiles[str(opt)]={'rows':result['rows'],'match':True,'stdout_sha256':sha(p.stdout.encode())}
+ p=smoke(COMPONENT/'lib.rs',output);need(p.returncode==0,p.stdout+p.stderr);_atomic_write_text(output/'smoke-output.txt', p.stdout)
  mutants=[]
  for name,old,new in mutations:
-  folder=output/('mutant-'+name);folder.mkdir();changed=folder/'lib.rs';changed.write_text(source.replace(old,new));(folder/'target-smoke.tsv').write_bytes((COMPONENT/'target-smoke.tsv').read_bytes())
-  for module in ('selected.rs','selected_tests.rs'):(folder/module).write_bytes((COMPONENT/module).read_bytes())
+  folder=output/('mutant-'+name);folder.mkdir();changed=folder/'lib.rs';_atomic_write_text(changed, source.replace(old,new));_atomic_write_bytes(folder/'target-smoke.tsv', (COMPONENT/'target-smoke.tsv').read_bytes())
+  for module in ('selected.rs','selected_tests.rs'):_atomic_write_bytes(folder/module, (COMPONENT/module).read_bytes())
   _,exe=library(changed,folder/'build',3);p=run([exe],input=result['inputs'].decode());need(p.returncode==0,'mutant must emit rows')
   actual=p.stdout.splitlines();expected=result['expected'].decode().splitlines();mismatch=sum(a!=b for a,b in zip(actual,expected));need(len(actual)==len(expected) and mismatch>0,'mutant escaped')
   p=smoke(changed,folder);need(p.returncode!=0,'mutant passed target-smoke');mutants.append({'name':name,'mismatches':mismatch,'rows':len(actual),'compiled_smoke_exit':p.returncode})
  repeat,_=library(COMPONENT/'lib.rs',output/'o3-repeat',3);raw=(output/'o3/libnode115_weighted_fastfold.rlib').read_bytes();need(raw==repeat.read_bytes(),'raw own archive differs')
  report={'rows':result['rows'],'profiles':profiles,'compiled_mutants':mutants,'raw_own_rlib_equal':True,'rlib_sha256':sha(raw),'source_sha256':sha(source.encode()),'compiler':version,'commands':commands,'captured_process_executed':False,'offline_python_instruction_evaluation_authorized':True}
- (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n');return report
+ _atomic_write_text(output/'build-result.json', json.dumps(report,indent=2)+'\n');return report
 if __name__=='__main__':
  import argparse
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=native.TARGET);p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);args=p.parse_args();r=build(args.binary,args.rustc,args.output);print(json.dumps({k:r[k] for k in ('rows','compiled_mutants','raw_own_rlib_equal')}))
