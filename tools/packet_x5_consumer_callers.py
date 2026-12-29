@@ -357,7 +357,7 @@ def family_of(feat):
 def raw_direct_counts(data, secs, wanted):
     """H30's raw census: e8/e9 byte occurrences in .text whose rel32
     lands on a wanted start (counts only, unverified)."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     base, off, size = text['address'], text['offset'], text['size']
     counts = {w: 0 for w in wanted}
     for op in (0xE8, 0xE9):
@@ -480,7 +480,7 @@ def analyze(data):
         rip_refs.extend(h for h in verify_rip_refs(data, exec_secs,
                                                    t, md)
                         if h['form'] == 'ripmem')
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
     dynsym_hits = 0
     for i in range(dynsym['size'] // 24):
         val = struct.unpack_from('<Q', data,
@@ -722,7 +722,7 @@ def frames_lines(data, records):
     wanted = {int(c['body']['start'], 16) for c in records['callers']}
     wanted |= {int(c['body']['start'], 16)
                for c in records['consumers']}
-    frame_sec = next(s for s in secs if s['name'] == '.eh_frame')
+    frame_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.eh_frame'")))([s for s in secs if s['name'] == '.eh_frame'])
     lines = []
     for f in fdes:
         if f['start'] not in wanted:
