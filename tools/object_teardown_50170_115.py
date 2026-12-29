@@ -79,6 +79,11 @@ def _read_string(name, string):
     if not is_heap:
         return None
     pointer = _qword(name + ".pointer", _field(string, "pointer"))
+    if pointer == 0:
+        # A heap string's buffer is a live allocation: deleting
+        # the null pointer at capacity+1 is not a free the
+        # routine can produce for the heap form it selected.
+        raise ValueError("%s heap pointer is null" % name)
     size = (_qword(name + ".capacity",
                    _field(string, "capacity")) + 1) & MASK64
     return ("delete", pointer, size)
