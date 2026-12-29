@@ -7,6 +7,12 @@ import mmap
 from pathlib import Path
 import struct
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-gated-byte-consume'
@@ -96,7 +102,7 @@ def decode_body(body):
         p += len(raw)
     require(p == len(body) == END-START, 'body coverage')
     boundaries = {int(row['address'], 16) for row in rows}
-    require(all(int(row['branch_target'], 16) in boundaries for row in rows if 'branch_target' in row), 'branch boundary')
+    require(_strict_all(int(row['branch_target'], 16) in boundaries for row in rows if 'branch_target' in row), 'branch boundary')
     return rows
 
 
