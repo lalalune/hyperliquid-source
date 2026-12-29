@@ -51,7 +51,7 @@ UNIT = ("record a latency sample", r"4node16latency_samplers15LatencySamplers6re
 
 def control():
     """With the tuple bound by value the sample moves to a register, and the function must differ."""
-    source = (HERE / "source/node.rs").read_text()
+    source = (HERE / "source/node.rs").read_text(encoding="utf-8")
     old, new = "= match &sample {", "= match sample {"
     check(source.count(old) == 1, "one match")
     kept = prior.shutil.copy
@@ -59,7 +59,7 @@ def control():
     def edited(path, to):
         kept(path, to)
         if path.name == "node.rs":
-            (to / path.name).write_text(source.replace(old, new))
+            (to / path.name).write_text(source.replace(old, new), encoding="utf-8")
     prior.shutil.copy = edited
     try:
         objects = prior.build()
@@ -83,8 +83,8 @@ def main():
                   **known, control=control(), records=[record | {"source_offset": 0}])
     for name, content in (("records.json", json.dumps(result, indent=1)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(content+"\n")
-        check((HERE / name).read_text() == content+"\n", name)
+            (HERE / name).write_text(content+"\n", encoding="utf-8")
+        check((HERE / name).read_text(encoding="utf-8") == content+"\n", name)
     raw = record["comparison"]["raw_equal_bytes"]
     print(f"PASS #115 latency sampler {START:#x}, {SIZE} bytes, {raw} raw, {len(record['relocations'])} edges, "
           f"{SIZE} corruption controls, two builds, source control differs")
