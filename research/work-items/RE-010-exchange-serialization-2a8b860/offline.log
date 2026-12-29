@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 12 tests
+test tests::array_header_data_failure ... ok
+test tests::array_value_failure_stops_before_next_value ... ok
+test tests::compact_array_values_only ... ok
+test tests::each_key_failure_skips_its_value ... ok
+test tests::each_outlined_failure_preserves_owned_payload ... ok
+test tests::exchange_projection_layout ... ok
+test tests::final_aux_failure_overrides_previous_successes ... ok
+test tests::format_reloaded_after_header_and_each_inline_value ... ok
+test tests::map_header_marker_failure ... ok
+test tests::named_map_keys_and_arguments ... ok
+test tests::named_value_failure_stops_before_next_key ... ok
+test tests::serializer_and_result_layout ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x2a8b860, 0x2a8bbb1) and 20 callee ranges verified
+Matching zR CIE and FDE instructions, no LSDA or exception table for serialize
+Map and array markers and twelve outlined field keys verified
+Raw rustc SHA-256 6ff96d093c32df2b05e5922c4f28508220659c3cd9b3690d818e97f75f5b4295
+Before placement 108/849 differing bytes
+Six .rodata literals verified in node and object
+30 RELA fields placed (24 PLT32, 6 PC32)
+Target SHA-256 d38a01ebb30a94656c68929468fde70ff5c2b273fa62919dcc557a46b3ad74d2
+Placed SHA-256 d38a01ebb30a94656c68929468fde70ff5c2b273fa62919dcc557a46b3ad74d2
+After placement 0/849 differing bytes
+Rejected one-byte call opcode corruption at +0x2f5
+Rejected one-byte literal displacement corruption at +0xdd
