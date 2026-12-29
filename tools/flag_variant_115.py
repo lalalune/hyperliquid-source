@@ -66,6 +66,11 @@ def site_disposition(leaf_result, ebx, virtual_result):
     """
     leaf_result = _require_int("leaf_result", leaf_result, MASK32)
     ebx = _require_int("ebx", ebx, MASK32)
+    # The virtual result is a signed dword on every arm:
+    # the mismatch arm never read it, so a bool/text
+    # spelling was dispositioned as if a result had been
+    # supplied by the virtual call.
+    _require_int("virtual_result", virtual_result, MASK32)
     if leaf_result != ebx:
         return "away"
     virtual_result = _require_int(
