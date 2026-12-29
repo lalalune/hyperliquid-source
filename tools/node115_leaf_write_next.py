@@ -14,6 +14,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if "--root" in sys.argv:
@@ -171,7 +190,7 @@ def main():
     for off in range(len(text) - 5):
         byte = text[off]
         if byte in (0xE8, 0xE9):
-            rel = struct.unpack_from("<i", text, off + 1)[0]
+            rel = _unpack_from_strict("<i", text, off + 1)[0]
             tgt = TEXT_OFF + off + 0x1000 + 5 + rel
             if tgt in inv:
                 found[inv[tgt]]["E8" if byte == 0xE8 else "E9"].append(
