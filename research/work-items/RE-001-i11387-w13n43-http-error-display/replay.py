@@ -86,11 +86,11 @@ def candidate(e,expected_names):
 
 def main():
     if (P/'MANIFEST.sha256').exists():
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             h,n=line.split('  ',1);check(sha((P/n).read_bytes())==h,'manifest mismatch '+n)
-    r=json.loads((P/'target.json').read_text());focused=json.loads((P/'focused-inputs.json').read_text())
+    r=json.loads((P/'target.json').read_text(encoding="utf-8"));focused=json.loads((P/'focused-inputs.json').read_text(encoding="utf-8"))
     check(not focused['overlaps'],'baseline target already covered')
-    upstream=(P/'upstream-error.rs.txt').read_text()
+    upstream=(P/'upstream-error.rs.txt').read_text(encoding="utf-8")
     enum=upstream.split('enum ErrorKind {',1)[1].split('}',1)[0]
     source_names=re.findall(r'\w+\((?:\w+::)*(\w+)\)',enum)
     check(source_names==[row['name'] for row in r['entries']],'official enum order differs')
@@ -129,7 +129,7 @@ def main():
     names=[row['name'] for row in r['entries']]
     scratch=P/'.scratch';scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='http-dispatch-',dir=scratch) as tmp:
-        tmp=Path(tmp);src=(P/'probe.rs').read_text();flags=['rustc','--edition=2021','-O','-C','panic=abort']
+        tmp=Path(tmp);src=(P/'probe.rs').read_text(encoding="utf-8");flags=['rustc','--edition=2021','-O','-C','panic=abort']
         out=tmp/'probe';run(flags+[str(P/'probe.rs'),'-o',str(out)])
         ce=Image(out);ca,cb=candidate(ce,names)
         print('candidate_complete_symbol',len(cb),'body',cb.hex(),'raw_equal',cb==b)
@@ -145,7 +145,7 @@ def main():
     };
     fmt::Display::fmt(inner, f)''','''    fmt::Display::fmt(e.inner(), f)''')
         check(natural!=src,'natural-source substitution failed')
-        ns=tmp/'natural.rs';ns.write_text(natural)
+        ns=tmp/'natural.rs';ns.write_text(natural, encoding="utf-8")
         for model in ('pic','static'):
             no=tmp/('natural-'+model+'.o')
             run(flags+['-C','relocation-model='+model,'--emit=obj',str(ns),'-o',str(no)])
@@ -158,7 +158,7 @@ def main():
             'swapped_status_method':src.replace('vtable(&InvalidStatusCode),vtable(&InvalidMethod)','vtable(&InvalidMethod),vtable(&InvalidStatusCode)'),
         }
         for label,text in alternatives.items():
-            rs=tmp/(label+'.rs');rs.write_text(text);exe=tmp/label;run(flags+[str(rs),'-o',str(exe)])
+            rs=tmp/(label+'.rs');rs.write_text(text, encoding="utf-8");exe=tmp/label;run(flags+[str(rs),'-o',str(exe)])
             ae=Image(exe);aa,an=ae.symbol('dispatch')
             print('compiled_alternative',label,'length',an,'raw',ae.read(aa,an).hex())
             reject(label,lambda:candidate(ae,names))
