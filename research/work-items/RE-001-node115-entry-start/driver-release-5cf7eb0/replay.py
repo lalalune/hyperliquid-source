@@ -15,7 +15,7 @@ caller = root.parent / 'displaced-core-5cf8810'
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     ctx = runpy.run_path(str(caller / 'replay.py'))['ctx']
-assert log.getvalue() == (caller / 'offline.txt').read_text()
+assert log.getvalue() == (caller / 'offline.txt').read_text(encoding="utf-8")
 print('displaced replay passed', ctx['digest'], hashlib.sha256(log.getvalue().encode()).hexdigest())
 window, edge = ctx['window'], ctx['edge']
 catalogue = Path('research/catalogue/byte-coverage.json').read_bytes()
