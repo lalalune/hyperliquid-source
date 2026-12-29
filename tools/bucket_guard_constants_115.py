@@ -29,6 +29,25 @@ import math
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item
@@ -126,7 +145,7 @@ def rip(data, pin, imm=0):
         raise ValueError('rip requires exact bytes data, tuple pin and int imm')
     """Target of a rip-relative operand whose disp32 sits imm bytes before the instruction end."""
     raw = pinned(data, pin)
-    return pin[0] + len(raw) + struct.unpack_from('<i', raw, len(raw) - 4 - imm)[0]
+    return pin[0] + len(raw) + _unpack_from_strict('<i', raw, len(raw) - 4 - imm)[0]
 
 
 def relocations(data):
@@ -169,7 +188,7 @@ def direct_calls(data, targets):
         if i < 0 or i + 5 > len(raw):
             return out
         start = i + 1
-        target = base + i + 5 + struct.unpack_from('<i', raw, i + 1)[0]
+        target = base + i + 5 + _unpack_from_strict('<i', raw, i + 1)[0]
         if target in out:
             out[target].append(base + i)
 
@@ -198,7 +217,7 @@ def base_operands(raw, base, disp):
             if m & 0xC7 not in (0x44, 0x84) or raw[i + 1] != 0x24:
                 continue
             mod, at = m >> 6, i + 2
-        value = raw[at] if mod == 1 else struct.unpack_from('<I', raw, at)[0]
+        value = raw[at] if mod == 1 else _unpack_from_strict('<I', raw, at)[0]
         if value in disp:
             hits.append(i)
     return hits
@@ -283,7 +302,7 @@ def bind(data, fdes):
         for call in calls:
             _, window = read_va(data, call + 5, 0x30)
             at = next((i for i in range(len(window) - 6) if window[i:i + 2] == b'\xff\x15' and
-                       call + 5 + i + 6 + struct.unpack_from('<i', window, i + 2)[0] == 0x64e1010), None)
+                       call + 5 + i + 6 + _unpack_from_strict('<i', window, i + 2)[0] == 0x64e1010), None)
             if at is None:
                 raise ValueError(f'no record call after {call:#x}')
             before = window[:at]
