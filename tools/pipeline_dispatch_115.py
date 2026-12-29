@@ -21,6 +21,12 @@ def _qword(name, value):
         # ValueError with its own exception (and any repr side
         # effect ran on the refusal path itself).
         raise ValueError("%s is not a qword" % name)
+    # MASK64 is the qword width the flag and obj+0x10 field
+    # read at: rebound, the flag byte and the prologue's arg2
+    # truncated to a width the dispatcher never reads.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("mask64 constant is not the qword mask")
     return value & MASK64
 
 
