@@ -248,7 +248,15 @@ def main_init(opts):
 def apply_preset(opts):
     """Apply the preset 0x606ead0 on top of a default-init."""
     _check_option_keys(opts)
+    # +0x220 is a single-byte store (see PRESET_OVERRIDES note):
+    # only the low byte is cleared, the high byte already in the
+    # object survives. Writing the pinned 0xFF00 word wholesale
+    # fabricated the high byte for any object whose +0x220 word
+    # was not still the default 0xFF01.
+    current = opts.get(0x220)
     opts.update(PRESET_OVERRIDES)
+    if type(current) is int:
+        opts[0x220] = (current & ~0xFF) | (PRESET_OVERRIDES[0x220] & 0xFF)
     return opts
 
 
