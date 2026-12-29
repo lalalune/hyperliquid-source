@@ -362,7 +362,7 @@ def analyze(data):
     ]
     require(not owner_refs and not frame_refs,
             'An append or caller body is reached through a relocation')
-    text = next(section for section in section_list if section['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([section for section in section_list if section['name'] == '.text'])
     text_body = data[text['offset']:text['offset'] + text['size']]
     census = {spec['range'][0]: [] for spec in OWNERS.values()}
     for cursor in range(text['size'] - 5):
