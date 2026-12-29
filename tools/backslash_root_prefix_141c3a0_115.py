@@ -77,7 +77,11 @@ def backslash_root_prefix(buf):
     # Exact bytes/bytearray/memoryview only: a subclass can lie
     # through __bytes__/__getitem__ about the buffer whose first
     # bytes the routine reads.
-    if type(buf) not in (bytes, bytearray, memoryview):
+    # Identity, not membership: tuple membership compares the
+    # type with ==, so a metaclass __eq__ answering True let a
+    # foreign object spell the buffer through __bytes__.
+    if type(buf) is not bytes and type(buf) is not bytearray \
+            and type(buf) is not memoryview:
         raise TypeError("buf must be bytes")
     if type(buf) is memoryview and (buf.ndim != 1
                                     or not buf.c_contiguous):
