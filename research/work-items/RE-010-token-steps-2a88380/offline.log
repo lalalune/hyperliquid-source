@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 10 tests
+test tests::deque_misses_stop_after_the_initial_step ... ok
+test tests::each_error_is_dropped_once_before_the_next_operation ... ok
+test tests::initial_error_still_observes_a_new_map ... ok
+test tests::null_tree_root_stops_before_the_predicate ... ok
+test tests::predicate_false_suppresses_only_the_final_side ... ok
+test tests::projections_match_the_accessed_offsets ... ok
+test tests::removal_by_first_step_prevents_both_sides ... ok
+test tests::tree_hits_root_and_descends_in_unsigned_order ... ok
+test tests::tree_missing_edge_result_stops_processing ... ok
+test tests::wrapped_deque_searches_both_slices ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x2a88380, 0x2a88641) and six callee ranges verified
+Matching frame instructions, no LSDA or landing pads
+check_sub GOT 0x64e7180 -> 0x369b360 verified
+Success stores, tree offsets, deque stride and substate access verified
+Raw rustc SHA-256 6654c28858f684f813e92a382738258f5f9c702063db0b062b4216e0db6125e2
+Before placement 28/705 differing bytes
+9 RELA fields placed (8 PLT32, 1 GOTPCREL)
+Target SHA-256 bcefc58ea1c13bb1206e48b94960d6e238bfd00ed0becf3c983fd902f1e705db
+Placed SHA-256 bcefc58ea1c13bb1206e48b94960d6e238bfd00ed0becf3c983fd902f1e705db
+After placement 0/705 differing bytes
+Rejected one-byte call opcode corruption at +0xe9
+Rejected one-byte GOT displacement corruption at +0x206
