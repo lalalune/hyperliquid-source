@@ -106,7 +106,7 @@ def check():
             require(branch.mnemonic == "jne" and branch.operands[0].imm == status + offset,
                     "field error edge")
         # Apply the observed field propagation described in README to the Rust log.
-        rows = Path(__file__).with_name("rust.log").read_text().splitlines()[1:-1]
+        rows = Path(__file__).with_name("rust.log").read_text(encoding="utf-8").splitlines()[1:-1]
         require(len(rows) == 20, "case count")
         outer_tag = r[0x2e46997 if call == 0x2e46771 else 0x5aacc0b].operands[1].imm
         charge = u[scalar + 20].operands[1].imm
