@@ -34,6 +34,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -329,7 +348,7 @@ def cell_refs_in_body(data, secs, lo, hi):
     count, i, n = 0, 0, len(blob)
     while i < n - 7:
         if 0x48 <= blob[i] <= 0x4f and (blob[i + 2] & 0xc7) == 0x05:
-            disp = struct.unpack_from('<i', blob, i + 3)[0]
+            disp = _unpack_from_strict('<i', blob, i + 3)[0]
             if lo + i + 7 + disp == CELL:
                 count += 1
         i += 1
@@ -346,14 +365,14 @@ def census(data, secs, extents):
     while i < n - 6:
         two = blob[i:i + 2]
         if two in (b'\xff\x15', b'\xff\x25'):
-            disp = struct.unpack_from('<i', blob, i + 2)[0]
+            disp = _unpack_from_strict('<i', blob, i + 2)[0]
             if base + i + 6 + disp == SLOT:
                 hits.append((base + i, 'call' if two == b'\xff\x15'
                              else 'jmp'))
             i += 6
             continue
         if two == b'\xe8':
-            disp = struct.unpack_from('<i', blob, i + 1)[0]
+            disp = _unpack_from_strict('<i', blob, i + 1)[0]
             if base + i + 5 + disp == ACCESSOR[0]:
                 hits.append((base + i, 'e8'))
             i += 5
@@ -363,7 +382,7 @@ def census(data, secs, extents):
            (blob[i] == 0x48 and blob[i + 1] == 0x8b):
             modrm = blob[i + 2]
             if modrm & 0xc7 == 0x05:
-                disp = struct.unpack_from('<i', blob, i + 3)[0]
+                disp = _unpack_from_strict('<i', blob, i + 3)[0]
                 if base + i + 7 + disp == SLOT:
                     hits.append((base + i, 'load'))
             i += 1
@@ -382,7 +401,7 @@ def relocation_addend(data, secs, r_off_want):
             continue
         blob = data[s['offset']:s['offset'] + s['size']]
         for i in range(0, len(blob) - 23, 24):
-            r_off, r_info, r_add = struct.unpack_from('<QQq', blob, i)
+            r_off, r_info, r_add = _unpack_from_strict('<QQq', blob, i)
             if r_off == r_off_want:
                 return r_add
     raise ValueError(f'no relocation at {r_off_want:#x}')
