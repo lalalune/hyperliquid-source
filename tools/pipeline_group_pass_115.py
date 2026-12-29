@@ -45,6 +45,20 @@ count would take the heap-resize path with a wrapped size, which no
 valid group count reaches.
 """
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ZERO = b"\x00" * 16
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
@@ -131,7 +145,7 @@ class PipelineGroupPass:
             need = count - 8
             if len(self.heap) < need:
                 # Grow helper 0x5da8490: new slots' content unpinned.
-                self.heap.extend([None] * (need - len(self.heap)))
+                self.heap.extend(_strict_repeat([None], need - len(self.heap)))
             elif need < len(self.heap):
                 self.heap = self.heap[:need]
             while self.f30 <= 7:
