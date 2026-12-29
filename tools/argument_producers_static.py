@@ -3594,7 +3594,7 @@ def _value_writes(rows, reg, before):
 def _e8_callers(data, secs, ordered, targets):
     """Binary-wide E8 census: target name -> [(site, (fde_lo, fde_hi))]."""
     import bisect
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     tbody = _section_bytes(data, secs, text_sec['address'],
                            text_sec['address'] + text_sec['size'])
     tva = text_sec['address']
@@ -3624,7 +3624,7 @@ def _e8_callers(data, secs, ordered, targets):
 def _slot_callers(data, secs, ordered, slots):
     """Binary-wide ff15 census: slot name -> [(site, (fde_lo, fde_hi))]."""
     import bisect
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     tbody = _section_bytes(data, secs, text_sec['address'],
                            text_sec['address'] + text_sec['size'])
     tva = text_sec['address']
