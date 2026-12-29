@@ -54,7 +54,7 @@ with node.open("rb") as f:
     assert p == stop
     print("FDE", hex(frame), hex(start), hex(end), "LSDA", hex(lsda), len(rows), "rows")
     body = read(start - 4096, length)
-    baseline = (packet / "baseline.log").read_text().strip()
+    baseline = (packet / "baseline.log").read_text(encoding="utf-8").strip()
     assert hashlib.sha256(body).hexdigest() == baseline.split()[3]
     print(baseline)
     table = read(0x6f56d0, 20)
