@@ -363,7 +363,7 @@ def load_questions(root=ROOT):
         if (not isinstance(artifact, dict) or set(artifact) != {"path", "sha256"}
                 or artifact["path"] != "artifacts/node/115/hl-node"):
             raise ValueError(f"{path.name}: target must identify the node #115 artifact")
-        pinned = next((item for item in inventory["files"] if item["path"] == artifact["path"]), None)
+        pinned = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((item for item in inventory["files"] if item["path"] == artifact["path"])), object())
         if not pinned or artifact["sha256"] != pinned["sha256"]:
             raise ValueError(f"{path.name}: target digest differs from provenance/artifacts.json")
         if not isinstance(row["component"], str) or row["component"] not in component_ids:
@@ -658,7 +658,7 @@ def grant_reservation(ledger, *, question_id, definition_revision, owner, grante
         )
     prior_work = []
     if supersedes is not None:
-        prior = next((g for g in q_grants if g["reservation_revision"] == supersedes), None)
+        prior = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((g for g in q_grants if g["reservation_revision"] == supersedes)), object())
         if prior is None:
             raise ValueError(f"{question_id}: supersedes unknown revision {supersedes}")
         if supersedes in superseded:
@@ -695,7 +695,7 @@ def renew_reservation(ledger, *, question_id, reservation_revision, new_expires_
     validate_reservations(ledger, known_question_ids)
     q_grants = [g for g in ledger["grants"] if g["question_id"] == question_id]
     superseded = {g["supersedes"] for g in q_grants if g["supersedes"] is not None}
-    target = next((g for g in q_grants if g["reservation_revision"] == reservation_revision), None)
+    target = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((g for g in q_grants if g["reservation_revision"] == reservation_revision)), object())
     if target is None:
         raise ValueError(f"{question_id}: reservation rev {reservation_revision} not found")
     if reservation_revision in superseded:
