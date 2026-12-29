@@ -17,12 +17,27 @@ import struct
 import subprocess
 import sys
 
+
+def _env_or_default(name, default=None):
+    """Return the environment override, or default when it is unset/empty.
+
+    environ.get(name, default) returns "" when the variable is set
+    but empty (a common CI misconfiguration), silently overriding the
+    default with an empty command/path instead of falling back to it.
+    An empty or whitespace-only override is treated as unset, matching
+    doctor.py and the existing `environ.get(...) or default` sites.
+    """
+    value = os.environ.get(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip()
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PACKET = os.environ.get(
+PACKET = _env_or_default(
     "HL269_PACKET_DIR",
     os.path.join(ROOT, "research", "work-items",
                  "RE-001-node115-lu-opt-groups31-35-leaves"))
-BINARY = os.environ.get(
+BINARY = _env_or_default(
     "HL269_BINARY",
     os.path.join(ROOT, "artifacts", "node", "115", "hl-node"))
 BINARY_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -215,7 +230,7 @@ def collect_ranges(obj, out):
 
 
 def prior_ranges():
-    roots = os.environ.get("HL269_PRIOR_ROOTS")
+    roots = _env_or_default("HL269_PRIOR_ROOTS")
     if roots:
         dirs = roots.split(":")
     else:
