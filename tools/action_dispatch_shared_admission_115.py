@@ -68,11 +68,15 @@ def verify_call(data, text, site, kind, expected):
     if not text['address'] <= site < text['address'] + text['size']:
         raise EvidenceError(f'call outside .text: {site:#x}')
     if kind == 'direct':
+        if site + 5 > text['address'] + text['size']:
+            raise EvidenceError(f'call outside .text: {site:#x}')
         raw = data[offset:offset + 5]
         if len(raw) != 5 or raw[0] != 0xe8:
             raise EvidenceError(f'expected direct call at {site:#x}')
         actual = site + 5 + struct.unpack_from('<i', raw, 1)[0]
     elif kind == 'got':
+        if site + 6 > text['address'] + text['size']:
+            raise EvidenceError(f'call outside .text: {site:#x}')
         raw = data[offset:offset + 6]
         if len(raw) != 6 or raw[:2] != b'\xff\x15':
             raise EvidenceError(f'expected RIP-relative indirect call at {site:#x}')
@@ -89,6 +93,8 @@ def verify_marker(data, text, site, expected, marker):
     text = _section_record(text)
     offset = site - text['address'] + text['offset']
     if not text['address'] <= site < text['address'] + text['size']:
+        raise EvidenceError(f'marker outside .text: {site:#x}')
+    if site + len(expected) > text['address'] + text['size']:
         raise EvidenceError(f'marker outside .text: {site:#x}')
     if data[offset:offset + len(expected)] != expected:
         raise EvidenceError(f'{marker} marker bytes differ at {site:#x}')
