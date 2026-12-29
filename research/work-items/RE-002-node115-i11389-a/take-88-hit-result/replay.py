@@ -11,11 +11,11 @@ prior = here.parent/'take-88-vector-pad'
 log = io.StringIO()
 with redirect_stdout(log):
     model = runpy.run_path(str(prior/'trace.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 s,r,e = (model[k] for k in ('s','r','e'))
 print('node',s['sha'](s['elf']),'input replay',s['sha'](log.getvalue().encode()))
 base = model['src'].split('#[no_mangle]\npub fn select')[0]
-src = base + (here/'result.rs').read_text()
+src = base + (here/'result.rs').read_text(encoding="utf-8")
 def decode(va,n):
     data = s['body'](va,n)
     result = {i.address:i for i in e['md'].disasm(data,va)}
@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for label,probe in [('normal',tests),('short',tests.replace('take(5000)','take(4999)')),
                         ('lost total',tests.replace('Answer { bytes, rows, total }',
                                                     'Answer { bytes, total: rows.len(), rows }'))]:
-        Path(tmp,'tests.rs').write_text(probe)
+        Path(tmp,'tests.rs').write_text(probe, encoding="utf-8")
         cmd = 'rustc +1.95.0 -O -Coverflow-checks=yes --test tests.rs'
         print(cmd,label,s['sha'](probe.encode()))
         subprocess.run(cmd.split(),cwd=tmp,check=True)
