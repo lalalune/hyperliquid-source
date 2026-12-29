@@ -229,8 +229,14 @@ def erase(holder, slot):
     # own chain actually contains the node.
     if not _is_member(sentinel, node):
         raise ValueError("handle node is not linked into the list")
-    holder.size = (_qword("size", _field(holder, "size", "holder"))
-                   - 1) & MASK64
+    # Membership was just proved, so the holder holds at
+    # least this node: a size of zero disagrees with its own
+    # chain, and the unchecked decrement wrapped it to
+    # 2**64 - 1 while the node was unhooked and freed.
+    _size = _qword("size", _field(holder, "size", "holder"))
+    if _size == 0:
+        raise ValueError("holder size is zero for a linked node")
+    holder.size = _size - 1
     prev.next = nxt
     nxt.prev = prev
     node.freed = True
