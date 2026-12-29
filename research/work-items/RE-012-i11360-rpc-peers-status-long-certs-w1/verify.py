@@ -289,19 +289,19 @@ def main():
 
     if args.write:
         ctrls = run_controls(image, rows)
-        (HERE / "vectors.tsv").write_text(vec_text)
-        (HERE / "fdes.tsv").write_text(fde_text)
-        (HERE / "controls.json").write_text(json.dumps(ctrls, indent=2) + "\n")
+        (HERE / "vectors.tsv").write_text(vec_text, encoding="utf-8")
+        (HERE / "fdes.tsv").write_text(fde_text, encoding="utf-8")
+        (HERE / "controls.json").write_text(json.dumps(ctrls, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote {len(rows)} vectors, {len(fde_text.splitlines()) - 1} FDEs, {len(ctrls)} controls")
         return
 
-    if (HERE / "vectors.tsv").read_text() != vec_text:
+    if (HERE / "vectors.tsv").read_text(encoding="utf-8") != vec_text:
         raise SystemExit("FAIL: vectors.tsv mismatch")
-    if (HERE / "fdes.tsv").read_text() != fde_text:
+    if (HERE / "fdes.tsv").read_text(encoding="utf-8") != fde_text:
         raise SystemExit("FAIL: fdes.tsv mismatch")
     if args.self_test:
         ctrls = run_controls(image, rows)
-        expected = json.loads((HERE / "controls.json").read_text())
+        expected = json.loads((HERE / "controls.json").read_text(encoding="utf-8"))
         if ctrls != expected:
             raise SystemExit(f"FAIL: controls.json mismatch:\n{ctrls}\nvs\n{expected}")
         print(f"PASS: {len(rows)} vectors, {len(fde_text.splitlines()) - 1} FDEs, {len(ctrls)}/{len(ctrls)} controls verified")
