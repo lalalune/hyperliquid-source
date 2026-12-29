@@ -103,7 +103,7 @@ def main():
             probes[desc.decode()] = (raw, code, off-24, method, lit)
     assert sorted(probes) == names and len(names) == 98
     ends = {}
-    for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+    for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         start, end, _, section, *_ = line.split("\t")
         if section == ".text":
             ends[int(start, 16)] = int(end, 16)
@@ -169,7 +169,7 @@ def main():
     (work/"vtables.bin").write_bytes(output)
     for filename, data in [("records.json", dict(target_sha256=digest, tables=records)),
                            ("candidates.json", dict(schema_version=1, windows=[], data_windows=rows))]:
-        (work/filename).write_text(json.dumps(data, indent=1)+"\n")
+        (work/filename).write_text(json.dumps(data, indent=1)+"\n", encoding="utf-8")
     for filename in ("vtables.bin", "records.json", "candidates.json"):
         assert (packet/filename).read_bytes() == (work/filename).read_bytes(), filename
 
