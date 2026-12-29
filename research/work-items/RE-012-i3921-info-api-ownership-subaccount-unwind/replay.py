@@ -183,9 +183,9 @@ if __name__=='__main__':
     controls(b,r)
     print('PASS',len(ANCHORS),'semantic anchors and',len(PADS),'call-to-landing-pad expectations')
     if '--record' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(r,indent=2)+'\n');(HERE/'raw.txt').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(r,indent=2)+'\n', encoding="utf-8");(HERE/'raw.txt').write_text(raw, encoding="utf-8")
     else:
-        assert json.loads((HERE/'observations.json').read_text())==r
-        assert (HERE/'raw.txt').read_text()==raw
+        assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==r
+        assert (HERE/'raw.txt').read_text(encoding="utf-8")==raw
     print('PASS authenticated target; seven FDE extents; instruction-aligned CFG and LSDA ranges')
     print('Tools Python',sys.version.split()[0],'Capstone',capstone.__version__)
