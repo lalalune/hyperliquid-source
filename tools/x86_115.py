@@ -170,6 +170,84 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def _gf_mul(left, right):
+    result = 0
+    while right:
+        if right & 1:
+            result ^= left
+        left = ((left << 1) ^ 0x11B) & 0xFF if left & 0x80 else left << 1
+        right >>= 1
+    return result
+
+
+def _aes_sbox(value):
+    # GF(2^8) inverse (0 maps to 0) followed by the FIPS-197 affine
+    # transform; the inverse S-box is its inverse permutation.
+    inverse = next((i for i in range(256) if _gf_mul(value, i) == 1), 0)
+    result = inverse ^ 0x63
+    for shift in (1, 2, 3, 4):
+        result ^= ((inverse << shift) | (inverse >> (8 - shift))) & 0xFF
+    return result & 0xFF
+
+
+AES_SBOX = bytes(_aes_sbox(value) for value in range(256))
+AES_INV_SBOX = bytes(AES_SBOX.index(value) for value in range(256))
+
+
+def aes_round(op, state_bits, source_bits, rcon):
+    """One AES round instruction on raw 128-bit lanes (FIPS-197 order)."""
+    state = list(state_bits.to_bytes(16, "little"))
+    source = list(source_bits.to_bytes(16, "little"))
+    if op == "aeskeygenassist":
+        out = []
+        for dword in (1, 3):
+            word = source[4 * dword:4 * dword + 4]
+            out += [AES_SBOX[byte] for byte in word]
+            rotated = [AES_SBOX[byte] for byte in word[1:] + word[:1]]
+            rotated[0] ^= rcon & 0xFF
+            out += rotated
+        return int.from_bytes(bytes(out), "little")
+
+    def sub_bytes(box):
+        return [box[byte] for byte in state]
+
+    def shift_rows(rows, inverse=False):
+        out = [0] * 16
+        for row in range(4):
+            for col in range(4):
+                src_col = (col - row) % 4 if inverse else (col + row) % 4
+                out[row + 4 * col] = rows[row + 4 * src_col]
+        return out
+
+    def mix_columns(rows, matrix):
+        out = [0] * 16
+        for col in range(4):
+            column = rows[4 * col:4 * col + 4]
+            for row in range(4):
+                value = 0
+                for index in range(4):
+                    value ^= _gf_mul(matrix[row][index], column[index])
+                out[row + 4 * col] = value
+        return out
+
+    if op == "aesimc":
+        state = mix_columns(source, ((14, 11, 13, 9), (9, 14, 11, 13),
+                                     (13, 9, 14, 11), (11, 13, 9, 14)))
+        return int.from_bytes(bytes(state), "little")
+    if op in ("aesenc", "aesenclast"):
+        state = shift_rows(sub_bytes(AES_SBOX))
+        if op == "aesenc":
+            state = mix_columns(state, ((2, 3, 1, 1), (1, 2, 3, 1),
+                                        (1, 1, 2, 3), (3, 1, 1, 2)))
+    else:
+        state = shift_rows(state, inverse=True)
+        state = [AES_INV_SBOX[byte] for byte in state]
+        if op == "aesdec":
+            state = mix_columns(state, ((14, 11, 13, 9), (9, 14, 11, 13),
+                                        (13, 9, 14, 11), (11, 13, 9, 14)))
+    return int.from_bytes(bytes(a ^ b for a, b in zip(state, source)), "little")
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -578,7 +656,23 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if 0xDB <= three <= 0xDF and opsize and not (rep or repne):
+                # AESIMC/AESENC/AESENCLAST/AESDEC/AESDECLAST
+                # (66 0F 38 DB-DF), xmm destination, xmm/m128 source.
+                reg, rm = modrm(True)
+                return finish({0xDB: "aesimc", 0xDC: "aesenc", 0xDD: "aesenclast",
+                               0xDE: "aesdec", 0xDF: "aesdeclast"}[three],
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne):
+            three = window[pos]
+            pos += 1
+            if three == 0xDF:
+                # AESKEYGENASSIST xmm, xmm/m128, imm8 (RCON).
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("aeskeygenassist", ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1885,10 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("aesimc", "aesenc", "aesenclast", "aesdec",
+                    "aesdeclast", "aeskeygenassist"):
+            self.xmm[row.a[1]] = aes_round(op, self.xmm[row.a[1]],
+                                           self.vector(row.b), row.target)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
