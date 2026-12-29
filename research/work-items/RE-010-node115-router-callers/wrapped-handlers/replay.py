@@ -65,7 +65,7 @@ for clock in ((0xf6401a,8,999999),(0xf6401a,86399,999999999),(0xf6401a,0,0),
         for words in ((0,0),(1,0),(1,8249),(1,8250),(1,86400000),(1,2**64-1)):
             result=run(delay,clock,words)
             lines.append(' '.join(map(str,(*clock,delay,*words,result))))
-Path(__file__).with_name('cases.txt').write_text('\n'.join(lines)+'\n')
+Path(__file__).with_name('cases.txt').write_text('\n'.join(lines)+'\n', encoding="utf-8")
 print(len(lines),'cases')
 for at, args in [(0x3bed261,(.25,(0xf6401a,8,0),(1,8250))),
                  (0x3bed1be,(.25,(0xf6401a,8,0),(0,0)))]:
