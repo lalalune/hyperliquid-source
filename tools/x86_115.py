@@ -556,6 +556,14 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three == 0x41:
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("dppd", ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1788,6 +1796,19 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "dppd":
+            # imm8[5:4] selects the two products, imm8[1:0] masks the
+            # destination lanes; unselected products contribute +0 and
+            # masked-off lanes are zeroed.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            total = 0.0
+            for lane in range(2):
+                if row.target >> (4 + lane) & 1:
+                    total += (to_float((left >> (64 * lane)) & MASK[8])
+                              * to_float((right >> (64 * lane)) & MASK[8]))
+            self.xmm[row.a[1]] = sum(
+                (to_bits(total) if row.target >> lane & 1 else 0) << (64 * lane)
+                for lane in range(2))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
