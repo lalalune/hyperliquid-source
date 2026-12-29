@@ -157,7 +157,7 @@ class Image:
             off, info, _ = struct.unpack_from('<QQq', self.data, rp['offset'] + i * 24)
             if off == slot and info & 0xffffffff == 7:
                 all_secs = sections(self.data)
-                ds_idx = next((idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
+                ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'])
                 if ds_idx is None:
                     raise ValueError('missing .dynsym section')
                 dynsym = all_secs[ds_idx]
@@ -470,7 +470,7 @@ def reloc_name(img, slot):
             return ('relative', add)
         if info & 0xffffffff == 6:
             all_secs = sections(img.data)
-            ds_idx = next((idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
+            ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([idx for idx, s in enumerate(all_secs) if s['name'] == '.dynsym'])
             if ds_idx is None:
                 raise ValueError('missing .dynsym section')
             dynsym = all_secs[ds_idx]
