@@ -30,7 +30,7 @@ def main():
     for cmd in [c.RUST + ["-Vv"], [c.LLD, "-flavor", "gnu", "--version"]]:
         print(subprocess.check_output(cmd, text=True).strip())
     ends = {r["start"]: r["end"] for r in c.fde_extents(target)[1]}
-    layout = (HERE / "reader.ld").read_text()
+    layout = (HERE / "reader.ld").read_text(encoding="utf-8")
     isolated = layout.replace("KEEP(*(.text.*2deyNt*))", "*(.text.*2deyNt*)").replace(
         "0x64e6c38", "0x64e7f78")
     with tempfile.TemporaryDirectory(dir=c.ROOT / "work") as tmp:
