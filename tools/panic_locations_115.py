@@ -9,6 +9,20 @@ tools/operand_audit_115.py, which compares the compiled operands but does not re
 repository root.
 """
 import sys, struct, importlib.util, re, json, os
+
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
 sys.path.insert(0, 'tools'); import byte_progress
 spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
 B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
@@ -38,7 +52,7 @@ def harness_lines(pk, f):
             text = open(os.path.join(pk, 'harness', c['source'])).read()
             for mark, line in c.get('place_at_line', {}).items():
                 head, tail = text.split(mark)
-                text = head + '\n' * (line - 1 - head.count('\n')) + tail
+                text = head + _strict_repeat('\n', line - 1 - head.count('\n')) + tail
             return text.split('\n')
     return []
 for pk in sys.argv[1:]:
