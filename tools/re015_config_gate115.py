@@ -14,6 +14,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 if str(TOOLS) not in sys.path:
@@ -835,7 +841,7 @@ def sentinel_flow(rows):
                 0x51cfde6, 0x51d0c7c, 0x51d0e4a, 0x51d0ab8}
     require(writers == expected, 'constructor rbp writer inventory changed')
     sentinel = {0x51cf728, 0x51cfde6}
-    require(all(index[v]['kind'] == 'mov_imm' and
+    require(_strict_all(index[v]['kind'] == 'mov_imm' and
                 index[v]['immediate'] == 1 << 63 for v in sentinel),
             'constructor sentinel initialization changed')
     entry, targets = 0x51cf360, {0x51d0992, 0x51d0a80}
@@ -854,7 +860,7 @@ def sentinel_flow(rows):
             if following in index and state not in seen:
                 seen.add(state)
                 queue.append(state)
-    require(all(outcomes[t] == {True} for t in targets),
+    require(_strict_all(outcomes[t] == {True} for t in targets),
             'sentinel is not established on every modeled normal path')
     return len(seen), {k: sorted(v) for k, v in sorted(outcomes.items())}, sorted(writers)
 
@@ -1138,7 +1144,7 @@ def generate(im, out):
             changed[bit // 8] ^= 1 << (bit % 8)
             field_rows.append([label, 'one-bit', bit, bytes(changed).hex(),
                                field_match(changed, patterns), 13])
-    require(all(row[-2] == row[-1] for row in field_rows), 'field-probe expectation mismatch')
+    require(_strict_all(row[-2] == row[-1] for row in field_rows), 'field-probe expectation mismatch')
     write_tsv(out / 'field-probes.tsv', ['pattern', 'probe', 'changed_bit', 'input_hex',
                                         'actual_tag_model', 'expected_tag'], field_rows)
 
@@ -1151,7 +1157,7 @@ def generate(im, out):
             actual = chain_key_match(value, chain_patterns)
             key_probes.append([name.decode('ascii'), 'one-bit', bit, bytes(value).hex(),
                                '' if actual is None else actual, ''])
-    require(all(row[-2] == row[-1] for row in key_probes), 'chain-key probe mismatch')
+    require(_strict_all(row[-2] == row[-1] for row in key_probes), 'chain-key probe mismatch')
     write_tsv(out / 'chain-key-probes.tsv', ['name', 'probe', 'changed_bit', 'input_hex',
                                             'actual_tag_model', 'expected_tag'], key_probes)
     synthetic_trees = (
