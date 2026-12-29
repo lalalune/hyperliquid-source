@@ -313,8 +313,8 @@ def main(write):
     packet["vectors_sha256"] = digest(rows.encode())
     for file, content in [("cases.tsv", rows), ("records.json", json.dumps(packet, indent=2)+"\n")]:
         if write:
-            (HERE / file).write_text(content)
-        require((HERE / file).read_text() == content, file)
+            (HERE / file).write_text(content, encoding="utf-8")
+        require((HERE / file).read_text(encoding="utf-8") == content, file)
 
 
 if __name__ == "__main__":
