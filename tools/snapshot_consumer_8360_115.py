@@ -172,6 +172,14 @@ def build_map(snapshot, slot_now):
     # and entries past slot 13 hid unread beside the array.
     if type(snapshot["name"]) is not str:
         raise ValueError("snapshot name must be an exact string")
+    # The name is stored verbatim as the std::string "di"
+    # entry: a lone surrogate has no UTF-8 encoding, so it
+    # landed in the map as text the binary's string can
+    # never hold. Refuse it like the other exact fields.
+    try:
+        snapshot["name"].encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("snapshot name must be UTF-8 encodable")
     for field in ("counts", "values"):
         if type(snapshot[field]) not in (list, tuple) or \
                 len(snapshot[field]) != 14:
