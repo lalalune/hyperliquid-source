@@ -36,5 +36,19 @@ class TestRexB0x90Xchg(unittest.TestCase):
             self.assertEqual(r8, 0x5555666677778888)
 
 
+
+    def test_40_90_zero_extends_and_rex_without_b_is_nop(self):
+        rax, r8 = _run_one(bytes.fromhex("40 90"), 0x1111222233334444, 0x5555666677778888)
+        self.assertEqual(rax, 0x33334444)
+        self.assertEqual(r8, 0x5555666677778888)
+        rax, r8 = _run_one(bytes.fromhex("44 90"), 0x1111222233334444, 0x5555666677778888)
+        self.assertEqual(rax, 0x33334444)
+        self.assertEqual(r8, 0x5555666677778888)
+        for raw in ("4c 90",):
+            rax, r8 = _run_one(bytes.fromhex(raw), 0x1111222233334444, 0x5555666677778888)
+            self.assertEqual(rax, 0x1111222233334444)
+            self.assertEqual(r8, 0x5555666677778888)
+
+
 if __name__ == "__main__":
     unittest.main()
