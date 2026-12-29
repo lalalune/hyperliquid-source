@@ -800,6 +800,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -859,6 +860,9 @@ class Machine:
 
     def set_logic(self, result, width):
         _require_fields('MASK', 'SIGN')
+        # AND/OR/XOR/TEST (and shifts via this helper): AF is undefined
+        # (Intel SDM), so poison it instead of leaving a stale value.
+        self.af = None
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
@@ -879,6 +883,7 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value, width=8):
