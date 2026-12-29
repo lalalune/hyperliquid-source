@@ -65,6 +65,20 @@ import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_RIP
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -553,7 +567,7 @@ def analyze(data):
                 classification = 'other_use'
             else:
                 classification = 'address_only'
-            prev_insn = stream[li - 1] if li else None
+            prev_insn = _strict_prev(stream, li, 1) if li else None
             next_insn = stream[li + 1] if li + 1 < len(stream) else None
             rraw = va_bytes(data, segs, rb[0], rb[1] - rb[0])
             readers.append({
