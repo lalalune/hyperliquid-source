@@ -177,6 +177,6 @@ outputs={'measurements.json':json.dumps(summary,indent=2,sort_keys=True)+'\n',
  'selected-disassembly.tsv':'\n'.join(raw)+'\n'}
 for name,value in outputs.items():
     p=HERE/name
-    if '--write' in sys.argv:p.write_text(value)
-    else:assert p.read_text()==value, 'replay mismatch: '+name
+    if '--write' in sys.argv:p.write_text(value, encoding="utf-8")
+    else:assert p.read_text(encoding="utf-8")==value, 'replay mismatch: '+name
 print(json.dumps({'status':'PASS','fde_bytes':END-START,'instructions':len(ins),'calls':len(calls),'panic_locations':len(locations),'panic_references':92,'incoming_direct':len(incoming),'semantic_controls':len(controls)},sort_keys=True))
