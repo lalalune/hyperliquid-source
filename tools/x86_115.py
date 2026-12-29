@@ -579,6 +579,34 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0xD4, 0xD5, 0xD8, 0xD9, 0xDA, 0xDB, 0xDC,
+                   0xDD, 0xDE, 0xDF, 0xE0, 0xE3, 0xE4, 0xE5,
+                   0xE8, 0xE9, 0xEA, 0xEB, 0xEC, 0xED, 0xEE,
+                   0xEF, 0xF4, 0xF5, 0xF6, 0xF8, 0xF9, 0xFA,
+                   0xFB, 0xFC, 0xFD, 0xFE) \
+                and not (opsize or rep or repne):
+            # Plain forms of these opcodes are the MMX
+            # arithmetic/logic forms (the 66 forms are SSE2);
+            # mm state is not modeled.
+            reg, rm = modrm(True)
+            return finish({0xD4: "paddqmm", 0xD5: "pmullwmm",
+                           0xD8: "psubusbmm", 0xD9: "psubuswmm",
+                           0xDA: "pminubmm", 0xDB: "pandmm",
+                           0xDC: "paddusbmm", 0xDD: "padduswmm",
+                           0xDE: "pmaxubmm", 0xDF: "pandnmm",
+                           0xE0: "pavgbmm", 0xE3: "pavgwmm",
+                           0xE4: "pmulhuwmm", 0xE5: "pmulhwmm",
+                           0xE8: "psubsbmm", 0xE9: "psubswmm",
+                           0xEA: "pminswmm", 0xEB: "pormm",
+                           0xEC: "paddsbmm", 0xED: "paddswmm",
+                           0xEE: "pmaxswmm", 0xEF: "pxormm",
+                           0xF4: "pmuludqmm", 0xF5: "pmaddwdmm",
+                           0xF6: "psadbwmm", 0xF8: "psubbmm",
+                           0xF9: "psubwmm", 0xFA: "psubdmm",
+                           0xFB: "psubqmm", 0xFC: "paddbmm",
+                           0xFD: "paddwmm",
+                           0xFE: "padddmm"}[two],
+                          ("x", reg), rm, 8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1819,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("paddqmm", "pmullwmm", "psubusbmm", "psubuswmm", "pminubmm", "pandmm", "paddusbmm", "padduswmm", "pmaxubmm", "pandnmm", "pavgbmm", "pavgwmm", "pmulhuwmm", "pmulhwmm", "psubsbmm", "psubswmm", "pminswmm", "pormm", "paddsbmm", "paddswmm", "pmaxswmm", "pxormm", "pmuludqmm", "pmaddwdmm", "psadbwmm", "psubbmm", "psubwmm", "psubdmm", "psubqmm", "paddbmm", "paddwmm", "padddmm"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
