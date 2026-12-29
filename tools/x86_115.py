@@ -556,6 +556,14 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0xC7 and rep and not repne:
+            # RDPID (F3 0F C7 /7, mod=11) reads IA32_TSC_AUX into a
+            # 64-bit register; there is no 32-bit form and 66/REX.W
+            # do not change the operand size.
+            reg, rm = modrm()
+            if reg & 7 != 7 or rm[0] != "r":
+                raise EvidenceError("unsupported rdpid form at %#x" % va)
+            return finish("rdpid", rm, w=8)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -839,6 +847,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.tsc_aux = 0
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -1522,6 +1531,8 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "rdpid":
+            self.put(row.a, 8, self.tsc_aux)
         else:
             self.step_vector(row, op)
         return row.next
