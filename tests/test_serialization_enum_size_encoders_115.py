@@ -18,6 +18,8 @@ class SerializationEnumSizeEncodersTest(unittest.TestCase):
         ).stdout
 
     def test_manifest_and_records_shape(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-serialization-enum-size-encoders/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/enum12.rs', 'harness/enum6_ordered.rs', 'harness/enum6_usize.rs', 'harness/lib_ordered.rs', 'harness/lib_usize.rs', 'harness/negatives.rs', 'offline.log', 'rebuild.py', 'records.json'])
         mf = PACKET / 'MANIFEST.sha256'
         self.assertTrue(mf.is_file())
         for line in mf.read_text().splitlines():
