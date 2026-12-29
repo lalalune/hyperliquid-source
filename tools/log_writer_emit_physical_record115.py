@@ -122,6 +122,21 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_json_default(value):
+    """Serialise bytes as hex; refuse every other non-JSON value.
+
+    The previous default stringified any value json could not encode
+    (bytes as their repr, sets in hash order, arbitrary objects via
+    str()), so a type regression silently changed the emitted text
+    instead of failing. Bytes keep their exact hex form; anything else
+    now raises TypeError, matching the strict as_json helper already
+    used by node115_consensus_timeout_flow.
+    """
+    if isinstance(value, bytes):
+        return value.hex()
+    raise TypeError("not JSON serializable: %s" % type(value).__name__)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-log-writer-emit-physical-record-115")
@@ -992,14 +1007,14 @@ def main(argv=None):
         return 0
     if args.live_check:
         result = live_check()
-        print(json.dumps(result, indent=1, default=str))
+        print(json.dumps(result, indent=1, default=_strict_json_default))
         ok = all(v is True or isinstance(v, (int, list))
                  for v in result.values()
                  if isinstance(v, bool))
         return 0 if ok else 1
     result = live_check()
     print(json.dumps({k: v for k, v in result.items()
-                      if k != "wal_records"}, indent=1, default=str))
+                      if k != "wal_records"}, indent=1, default=_strict_json_default))
     return 0
 
 
