@@ -199,6 +199,8 @@ def resolve(owner, chain, invoked=None, lock=None):
         # matching the exact-integer check on cb8 itself. The
         # skip-cache arm installs nothing and does not read it.
         value = _qword(_field(out, "value"), "value")
+        if value == SENTINEL:
+            raise ValueError("resolved value is the unresolved sentinel")
         if lock is not None:
             with lock:
                 if _qword(_field(owner, "cb8"), "cb8") == SENTINEL:
