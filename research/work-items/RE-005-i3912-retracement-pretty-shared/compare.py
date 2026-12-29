@@ -173,8 +173,8 @@ def register():
     import re
     rel = HERE.relative_to(ROOT).as_posix()
     index_path = ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
-    doc = json.loads((HERE / "comparison.json").read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    doc = json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))
     rec = doc["records"][0]
     wid = "node115-retracement-pretty-shared-%x" % TARGET
     row = dict(id=wid, label="TrailingStopOrderAction retracement (pretty JSON, shared px variant writer) (0x%x)" % TARGET,
@@ -188,7 +188,7 @@ def register():
                relocations=dict(path=rel + "/comparison.json", pointer=["records", 0, "relocations"]))
     shard = [s for s in index["shards"] if re.fullmatch(r"fp-action-wire(-\d+)?\.json", s.rsplit("/", 1)[1])][-1]
     for s in index["shards"]:
-        data = json.loads((ROOT / s).read_text())
+        data = json.loads((ROOT / s).read_text(encoding="utf-8"))
         kept = [w for w in data["windows"] if w["id"] != wid]
         for w in kept:
             require(not (w.get("target") == "node115" and w["start"] < row["end"] and row["start"] < w["end"]),
