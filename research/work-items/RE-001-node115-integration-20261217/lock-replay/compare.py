@@ -30,12 +30,12 @@ def digest(data):
 
 
 def fixture(parent, packet, columns):
-    freeze = json.loads((packet / 'freeze.json').read_text())
+    freeze = json.loads((packet / 'freeze.json').read_text(encoding="utf-8"))
     if columns == 4:
         raw = (parent / 'cases.tsv').read_bytes()
         assert digest(raw) == freeze['fixtureSHA256']
     else:
-        raw = gzip.decompress(bytes.fromhex((packet / 'cases.tsv.gz.hex').read_text()))
+        raw = gzip.decompress(bytes.fromhex((packet / 'cases.tsv.gz.hex').read_text(encoding="utf-8")))
         assert digest(raw) == freeze.get('fixture_sha256', freeze.get('sha256'))
         assert digest((packet / 'oracle.py').read_bytes()) == freeze['oracle_sha256']
         oracle = runpy.run_path(str(packet / 'oracle.py'))
@@ -67,10 +67,10 @@ def compare(name, key, alias, probe, columns, packet, old, new):
         folder.mkdir(parents=True, exist_ok=True)
         source = src / 'lib.rs'
         if change == 'control':
-            code = source.read_text()
+            code = source.read_text(encoding="utf-8")
             assert code.count(old) == 1
             source = folder / 'control.rs'
-            source.write_text(code.replace(old, new))
+            source.write_text(code.replace(old, new), encoding="utf-8")
         library = folder / f'lib{crate}.rlib'
         exe = folder / 'probe'
         subprocess.check_call([*RUST, '--crate-type=rlib', '--crate-name', crate,
