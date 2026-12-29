@@ -310,16 +310,16 @@ def generate(binary, output):
     with tempfile.TemporaryDirectory() as directory:
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
-        frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
+        frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True, stdin=subprocess.DEVNULL)
         rows = [l for l in frames.splitlines() if f'pc={CHAIN[0]:016x}..{CHAIN[1]:016x}' in l]
         require(len(rows) == 1, 'native FDE disagreement')
         for name, (a, b) in {'map_sum': (0x36a2a8b, 0x36a2ad6), 'post_gate': (0x36a2d59, 0x36a30de), 'chain_iterator': CHAIN}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
-                                           f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True)
+                                           f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True, stdin=subprocess.DEVNULL)
             gate.decode_export(asm, a, b, code(data, a, b-a))
             (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
         full = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
-                                        f'--start-address={CALLER[0]:#x}', f'--stop-address={CALLER[1]:#x}', str(snap)], text=True)
+                                        f'--start-address={CALLER[0]:#x}', f'--stop-address={CALLER[1]:#x}', str(snap)], text=True, stdin=subprocess.DEVNULL)
     succ, text, indirect = gate.native_cfg(full, *CALLER)
     def stores_to(pattern):
         return {a for a, t in text.items() if re.match(r'^\w+\s+(?:QWORD|XMMWORD) PTR \[' + pattern + r'\],', t)}
