@@ -153,8 +153,8 @@ def main():
             'input.map(|(k,v)| (k,v.clone())).collect()',
             '{ let mut v: Vec<_> = input.collect(); v.reserve_exact(1); v }']
  for index,replacement in enumerate(mutations):
-  text=(HERE/'probe.rs').read_text();assert text.count('input.collect()')==1
-  mutant=WORK/'mutant.rs';mutant.write_text(text.replace('input.collect()',replacement))
+  text=(HERE/'probe.rs').read_text(encoding="utf-8");assert text.count('input.collect()')==1
+  mutant=WORK/'mutant.rs';mutant.write_text(text.replace('input.collect()',replacement), encoding="utf-8")
   build_test(mutant,'3')
   result=subprocess.run([str(WORK/'check')],capture_output=True)
   assert result.returncode!=0,('accepted Rust mutant',index)
@@ -163,7 +163,7 @@ def main():
  outputs={'comparison.json':json.dumps(result,indent=2)+'\n','original.tsv':'address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins),'candidate.hex':candidate.hex()+'\n','compiler.txt':run(['objdump','-dr','-Mintel','--section='+sec.name,str(WORK/'a.o')]).replace(str(WORK),'work/w18-name-collect')}
  outputs['compiler.txt']='\n'.join(x.rstrip() for x in outputs['compiler.txt'].splitlines())+'\n'
  for n,s in outputs.items():
-  if '--record' in sys.argv:(HERE/n).write_text(s)
-  else:assert (HERE/n).read_text()==s,('record drift',n)
+  if '--record' in sys.argv:(HERE/n).write_text(s, encoding="utf-8")
+  else:assert (HERE/n).read_text(encoding="utf-8")==s,('record drift',n)
  print(logs[0]);print(f'PASS {len(FACTS)} static corruptions; 4 Rust mutants; repeated objects equal; target {len(raw)} / candidate {len(candidate)} bytes; {len(relocations)} compiler relocations')
 if __name__=='__main__':main()
