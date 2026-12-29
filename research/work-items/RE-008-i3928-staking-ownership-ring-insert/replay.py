@@ -20,12 +20,12 @@ positive=json.loads(run([str(OUT/'probe-a')]))
 negatives={}
 for mutation in ['reverse_moves','stride40','strict_wrap','tie_back','stale_head','row40']:
     p=subprocess.run([str(OUT/'probe-a'),mutation],cwd=ROOT,text=True,capture_output=True)
-    (OUT/(mutation+'.stderr')).write_text(p.stderr)
+    (OUT/(mutation+'.stderr')).write_text(p.stderr, encoding="utf-8")
     assert p.returncode!=0 and ('assertion' in p.stderr or 'range end index' in p.stderr),mutation
     lines=p.stderr.splitlines()
     negatives[mutation]={'exit':p.returncode,'diagnostic':lines[2] if len(lines)>2 else p.stderr,
                          'stderr_sha256':hashlib.sha256(p.stderr.encode()).hexdigest()}
 result={'rustc':version.strip(),'static':json.loads(static),'positive':positive,
         'model_build_sha256':builds,'negative_controls':negatives}
-(OUT/'validation.json').write_text(json.dumps(result,indent=2)+'\n')
+(OUT/'validation.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
 print(json.dumps(result,indent=2))
