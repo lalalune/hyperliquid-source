@@ -123,6 +123,13 @@ def mem_mapping_release(mem, pair, env):
     if ptr == 0:
         return 0
     length = _rd64(mem, pair + 0x08)
+    # The descriptor spells the half-open range [ptr, ptr+length)
+    # in a 64-bit address space: a range whose end wraps past
+    # 2**64 (or exactly onto it, wrapping the end to 0) is not a
+    # mapping munmap can release, so refuse it before the call
+    # instead of handing the callee a wrapping range.
+    if length and ptr + length >= (1 << 64):
+        raise ValueError("mapping range wraps the address space")
     munmap = getattr(env, "munmap", None)
     if not callable(munmap):
         raise ValueError("env must supply a callable munmap")
