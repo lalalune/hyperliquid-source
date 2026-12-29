@@ -133,6 +133,12 @@ def deleting_destroy(obj, events, member_destroy):
     object itself (0x9b0 bytes). The window calls (not tail-jumps)
     the array delete, so the self delete runs after it in all cases.
     """
+    # OBJECT_SIZE is the 0x9b0 sized-delete span: rebound,
+    # the deleting destructor freed a span the routine
+    # never spells, after the member/array steps ran.
+    if type(globals().get("OBJECT_SIZE")) is not int or \
+            globals().get("OBJECT_SIZE") != 0x9B0:
+        raise ValueError("object size constant is not 0x9b0")
     destroy(obj, events, member_destroy)
     events.append(("sized_delete_self", OBJECT_SIZE))
     obj.freed = True
