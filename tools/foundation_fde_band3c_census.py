@@ -14,6 +14,62 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-fde-band3c-census'
@@ -365,12 +421,12 @@ def write_packet(packet, evidence, frames, window, tools):
     if packet.exists():
         _packet_names(packet, complete=False)
     packet.mkdir(parents=True, exist_ok=True)
-    (packet / 'evidence.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
-    (packet / 'frames.txt').write_text(frames, encoding='utf-8')
-    (packet / 'window.txt').write_text(window, encoding='utf-8')
-    (packet / 'tools.json').write_text(json.dumps(tools, indent=2) + '\n', encoding='utf-8')
+    _atomic_write_text(packet / 'evidence.json', json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
+    _atomic_write_text(packet / 'frames.txt', frames, encoding='utf-8')
+    _atomic_write_text(packet / 'window.txt', window, encoding='utf-8')
+    _atomic_write_text(packet / 'tools.json', json.dumps(tools, indent=2) + '\n', encoding='utf-8')
     entries = manifest_entries(packet)
-    (packet / 'MANIFEST.sha256').write_text(''.join('%s  %s\n' % (value, name)
+    _atomic_write_text(packet / 'MANIFEST.sha256', ''.join('%s  %s\n' % (value, name)
                                                      for name, value in entries.items()), encoding='utf-8')
 
 
