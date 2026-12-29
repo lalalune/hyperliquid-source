@@ -368,6 +368,96 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x08 and window[pos + 2] & 0x60 != 0x60 and window[pos + 2] & 0x07 and (not window[pos + 2] & 0x10 or window[pos + 4] >> 6 == 3) and window[pos + 3] == 0xA9:
+        # AVX512F/VL VFMADD213SS, the masked
+        # scalar form (EVEX.NDS.LIG.128.66
+        # .0F38.W0 A9 /r with writemask
+        # aaa=k1-k7, pp=66, m-mmmm=0F38;
+        # P0 low nibble 0010 fixes the
+        # reserved bits and m-mmmm=0F38,
+        # P1 masked 0x87 == 0x05 fixes
+        # EVEX.W=0, EVEX.U=1 and pp=66 with
+        # EVEX.vvvv the inverted first
+        # multiplicand source, P2 bit 3
+        # fixes EVEX.V'=1
+        # and aaa=1-7, z either; scalar
+        # EVEX.L'L is ignored for 00/01/10
+        # and EVEX.b is ignored with a
+        # register operand, so the addend
+        # is xmm0-15): the destination is
+        # the ModRM reg field (also the
+        # second multiplicand) and the
+        # addend the r/m field, an xmm
+        # register or mem32 (disp8 scaled
+        # by 4); the first multiplicand,
+        # aaa and z pack into cc as
+        # src1 | aaa << 12 | z << 15.
+        # Registers above xmm15 (EVEX.R/R'
+        # or B/X extension) are rejected,
+        # as only xmm0-15 are modelled. The
+        # unmasked form (aaa=0), EVEX.W=1
+        # (vfmadd213sd), opcodes 99/AB/B9
+        # (vfmadd132ss/vfmsub213ss/
+        # vfmadd231ss) and xmm16-31 forms
+        # execute natively as separate
+        # variants; L'L=11, EVEX.b with a
+        # memory operand, pp other than 66,
+        # EVEX.U=0, m-mmmm other than 0F38,
+        # z without a mask, the reserved
+        # EVEX P0 bit, and a legacy prefix
+        # or REX before the EVEX prefix are
+        # native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vfmadd213ss register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vfmadd213ss register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vfmadd213ss", ("x", dest), operand, 4,
+                      cc=src | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -788,6 +878,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1452,6 +1543,123 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfmadd213ss":
+            # AVX512F/VL VFMADD213SS
+            # (EVEX.NDS.LIG.128.66.0F38.W0 A9
+            # /r, masked scalar single
+            # precision fused multiply-add,
+            # 213 form, merging or zeroing):
+            # only the low float32 lane is
+            # computed, selected by writemask
+            # bit 0 only: bit 0 set gives the
+            # first source low lane
+            # (EVEX.vvvv) times the old
+            # destination low lane plus the
+            # addend low lane (row.b, the
+            # r/m operand),
+            # with a single rounding of the
+            # exact fused result to float32
+            # (round to nearest even,
+            # subnormals included); bit 0
+            # clear keeps the old destination
+            # low lane under merging or zeroes
+            # it under z. Destination bits
+            # 127:32 are preserved from the
+            # old destination in every case.
+            # row.cc packs src1 (bits 3:0),
+            # the writemask register aaa (bits
+            # 14:12) and z (bit 15). Mask bits
+            # above bit 0 are ignored. NaN
+            # inputs and invalid operations
+            # (inf times zero, inf product
+            # combined with opposite inf) give
+            # the canonical quiet NaN;
+            # infinities and signed zeros
+            # follow IEEE rules. Writemask,
+            # both sources and the old
+            # destination are read before the
+            # destination write, so it may
+            # alias either source.
+            # Native-verified.
+            from fractions import Fraction
+
+            def fma32(x, y, add):
+                def parts(bits):
+                    return bits >> 31, (bits >> 23) & 0xFF, bits & 0x7FFFFF
+
+                sx, ex, mx = parts(x)
+                sy, ey, my = parts(y)
+                sz, ez, mz = parts(add)
+                if (ex == 0xFF and mx) or (ey == 0xFF and my) \
+                        or (ez == 0xFF and mz):
+                    return 0x7FC00000
+                if (ex == 0xFF and ey == 0 and not my) \
+                        or (ey == 0xFF and ex == 0 and not mx):
+                    return 0x7FC00000
+                if ex == 0xFF or ey == 0xFF:
+                    if ez == 0xFF and sz != sx ^ sy:
+                        return 0x7FC00000
+                    return (sx ^ sy) << 31 | 0x7F800000
+                if ez == 0xFF:
+                    return sz << 31 | 0x7F800000
+
+                def value(sign, exp, mant):
+                    if exp == 0:
+                        result = Fraction(mant, 1 << 149)
+                    else:
+                        result = Fraction((1 << 23) | mant) \
+                            * Fraction(2) ** (exp - 150)
+                    return -result if sign else result
+
+                exact = value(sx, ex, mx) * value(sy, ey, my) \
+                    + value(sz, ez, mz)
+                if exact == 0:
+                    neg = ((ex == 0 and not mx)
+                           or (ey == 0 and not my)) \
+                        and ez == 0 and not mz and sx ^ sy and sz
+                    return 1 << 31 if neg else 0
+                sign = exact < 0
+                mag = -exact if sign else exact
+                exp = mag.numerator.bit_length() \
+                    - mag.denominator.bit_length()
+                if Fraction(2) ** exp > mag:
+                    exp -= 1
+                elif Fraction(2) ** (exp + 1) <= mag:
+                    exp += 1
+
+                def rounded(scaled):
+                    quot, rem = divmod(scaled.numerator,
+                                       scaled.denominator)
+                    if 2 * rem > scaled.denominator \
+                            or (2 * rem == scaled.denominator
+                                and quot & 1):
+                        quot += 1
+                    return quot
+
+                if exp >= -126:
+                    mant = rounded(mag / Fraction(2) ** (exp - 23))
+                    if mant == 1 << 24:
+                        mant >>= 1
+                        exp += 1
+                    if exp > 127:
+                        return sign << 31 | 0x7F800000
+                    return sign << 31 | (exp + 127) << 23 \
+                        | mant & 0x7FFFFF
+                return sign << 31 | rounded(mag * (1 << 149))
+
+            src1 = self.xmm[row.cc & 0x0F]
+            addend = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            if writemask & 1:
+                low = fma32(src1 & 0xFFFFFFFF,
+                            old & 0xFFFFFFFF,
+                            addend & 0xFFFFFFFF)
+            elif row.cc >> 15:
+                low = 0
+            else:
+                low = old & 0xFFFFFFFF
+            self.xmm[row.a[1]] = (old & ~0xFFFFFFFF) | low
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
