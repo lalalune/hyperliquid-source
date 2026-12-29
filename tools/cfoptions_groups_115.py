@@ -164,6 +164,11 @@ class GroupVector:
         if capacity < self.size:
             raise ValueError("capacity below size: vector triple broken")
         if self.size == capacity:
+            if capacity >= MAX_SIZE:
+                # Growth is capped at MAX_SIZE, so a full vector
+                # at the ceiling has no slot for another record:
+                # appending anyway spelled size > MAX_SIZE.
+                raise ValueError("capacity at MAX_SIZE: vector full")
             capacity = 1 if capacity == 0 else min(
                 2 * self.size, MAX_SIZE)
         self.capacity = capacity
