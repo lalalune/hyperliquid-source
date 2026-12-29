@@ -6,6 +6,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import order_host_checks_115 as mod  # noqa: E402
 
+_decode = mod.cpu.decode
+_Machine = mod.Machine
+_RAX, _RDX, _RCX = mod.RAX, mod.RDX, mod.RCX
+
 
 BASE = 0x1000
 
@@ -19,7 +23,7 @@ class FakeImage:
         self.slots, self.note_target, self.panic_targets = {}, None, set()
 
     def fetch(self, va):
-        return mod.cpu.decode(self.data, va - BASE, va)
+        return _decode(self.data, va - BASE, va)
 
     def fde_of(self, va):
         return BASE, BASE + self.size
@@ -33,14 +37,14 @@ START_RAX, RDX = 0xAAAAAAAA11223344, 5
 
 class DoubleShiftCountZero(unittest.TestCase):
     def shift(self, code, count, flags=(True, False, True, False)):
-        m = mod.Machine(FakeImage(bytes.fromhex(code)), {})
-        m.set_reg(mod.RAX, START_RAX)
-        m.set_reg(mod.RDX, RDX)
-        m.set_reg(mod.RCX, count)
+        m = _Machine(FakeImage(bytes.fromhex(code)), {})
+        m.set_reg(_RAX, START_RAX)
+        m.set_reg(_RDX, RDX)
+        m.set_reg(_RCX, count)
         m.flags = list(flags)
         m.pc = BASE
         m.step()
-        return m.get(mod.RAX, 64), m.flags
+        return m.get(_RAX, 64), m.flags
 
     def test_32_bit_zero_count_zero_extends_and_keeps_flags(self):
         # shld eax,edx,cl ; shrd eax,edx,cl ; shld eax,edx,0 (values measured on the CPU)
