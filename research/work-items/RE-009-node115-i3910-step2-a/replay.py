@@ -99,7 +99,7 @@ def poll_cleanup(t, frames, r):
 
 
 def callers(t, frames):
-    poll = json.loads(build.POLL.read_text())
+    poll = json.loads(build.POLL.read_text(encoding="utf-8"))
     r, = poll['records']
     check(poll['target_sha256'] == SHA and r['start'] == 0x2b2be60, 'poll source')
     edge, = [e for e in r['relocations'] if e['offset'] == 0x509]
