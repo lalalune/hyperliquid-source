@@ -231,18 +231,18 @@ def main():
             (HERE / "bodies" / "target.bin").write_bytes(target_body)
             for variant, (body, metadata, disassembly, build_log) in builds.items():
                 (HERE / "bodies" / f"{variant}.bin").write_bytes(body)
-                (HERE / "disassembly" / f"{variant}.txt").write_text(disassembly)
-            (HERE / "disassembly" / "target-and-xrefs.txt").write_text(target_disassembly)
-            (HERE / "comparison.json").write_text(json.dumps(doc, indent=2) + "\n")
-            (HERE / "offline.log").write_text("\n".join(f"CONTROL {variant}\n{builds[variant][3]}" for variant in EXPECTED_SIZES))
+                (HERE / "disassembly" / f"{variant}.txt").write_text(disassembly, encoding="utf-8")
+            (HERE / "disassembly" / "target-and-xrefs.txt").write_text(target_disassembly, encoding="utf-8")
+            (HERE / "comparison.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            (HERE / "offline.log").write_text("\n".join(f"CONTROL {variant}\n{builds[variant][3]}" for variant in EXPECTED_SIZES), encoding="utf-8")
         else:
-            previous = json.loads((HERE / "comparison.json").read_text())
+            previous = json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))
             assert previous == doc, "rebuilt comparison differs from committed comparison.json"
             assert (HERE / "bodies" / "target.bin").read_bytes() == target_body
-            assert (HERE / "disassembly" / "target-and-xrefs.txt").read_text() == target_disassembly
+            assert (HERE / "disassembly" / "target-and-xrefs.txt").read_text(encoding="utf-8") == target_disassembly
             for variant, (body, metadata, disassembly, build_log) in builds.items():
                 assert (HERE / "bodies" / f"{variant}.bin").read_bytes() == body
-                assert (HERE / "disassembly" / f"{variant}.txt").read_text() == disassembly
+                assert (HERE / "disassembly" / f"{variant}.txt").read_text(encoding="utf-8") == disassembly
         print(json.dumps({"target": doc["extent"], "candidates": {k: {"bytes": v["bytes"], "sha256": v["body_sha256"], "same_extent": False} for k, v in doc["candidates"].items()}, "corruption_controls": doc["corruption_controls"]}, indent=2))
         print("VERIFIED: target hash/FDE/xrefs, five relocation masks and controls, three offline extents, primary authored tests")
 
