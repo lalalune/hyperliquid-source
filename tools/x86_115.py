@@ -464,6 +464,13 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x01 and not (opsize or rep or repne) and window[pos] in (0xEE, 0xEF):
+            # RDPKRU/WRPKRU (0F 01 EE/EF): ECX must be zero (checked
+            # at step), the PKRU value moves through EAX and a read
+            # clears EDX.
+            pkru = "rdpkru" if window[pos] == 0xEE else "wrpkru"
+            pos += 1
+            return finish(pkru, w=4)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -839,6 +846,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.pkru = 0
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -1522,6 +1530,16 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("rdpkru", "wrpkru"):
+            if self.regs[RCX] & MASK[4]:
+                raise Halt("unmodelled %s with nonzero ECX at %#x" % (op, row.va))
+            if op == "rdpkru":
+                self.regs[RAX] = self.pkru
+                self.regs[RDX] = 0
+            else:
+                if self.regs[RDX] & MASK[4]:
+                    raise Halt("unmodelled wrpkru with nonzero EDX at %#x" % row.va)
+                self.pkru = self.regs[RAX] & MASK[4]
         else:
             self.step_vector(row, op)
         return row.next
