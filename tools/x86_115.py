@@ -459,6 +459,19 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0x0F and not opsize and rep and not repne and not rex
+            and window[pos] == 0x38
+            and window[pos + 1] in (0xDC, 0xDD, 0xDE, 0xDF)):
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(vector=True)
+        if opcode == 0xDC and rm[0] == "x":
+            return finish("loadiwkey", ("x", reg), rm, w=16)
+        if rm[0] == "x":
+            raise EvidenceError("aeskl memory operand at %#x" % va)
+        name = {0xDC: "aesenc128kl", 0xDD: "aesdec128kl",
+                0xDE: "aesenc256kl", 0xDF: "aesdec256kl"}[opcode]
+        return finish(name, ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1535,17 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("aesenc128kl", "aesdec128kl", "aesenc256kl",
+                    "aesdec256kl", "loadiwkey"):
+            ops = getattr(self, "aeskl_ops", None)
+            if ops is None:
+                ops = self.aeskl_ops = []
+            if op == "loadiwkey":
+                ops.append((op, row.a[1], row.b[1]))
+            else:
+                addr = self.address(row.b)
+                ops.append((op, row.a[1], addr,
+                            self.memory.read(addr, 8)))
         else:
             self.step_vector(row, op)
         return row.next
