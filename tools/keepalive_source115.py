@@ -147,7 +147,7 @@ def decoded(im, start, end):
 
 def frame_bytes(im, va):
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
-    sec = next(s for s in im.secs if s['name'] == '.eh_frame')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.eh_frame'")))([s for s in im.secs if s['name'] == '.eh_frame'])
     at = im.offset(va, 4)
     n = struct.unpack_from('<I', im.data, at)[0]
     need(4 <= n < 0xffffffff and at + 4 + n <= sec['offset'] + sec['size'], 'frame bounds')
@@ -255,7 +255,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
                 need(len(names) == 1, 'helper call closure')
                 observed.append(names[0]);helper_calls.append({'va': hex(i.address), 'slot': hex(slot), 'symbol': names[0]})
         need(observed == ['setsockopt'] * 3 + ['__errno_location'], 'helper import order')
-    rela = next(s for s in im.secs if s['name'] == '.rela.dyn')
+    rela = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in im.secs if s['name'] == '.rela.dyn'])
     relocation_rows = []
     needed_slots = set(IMPORTS.values()) | set(LOCATIONS) | set(METADATA)
     for slot, (record, _, _, _) in METADATA.items():
