@@ -97,9 +97,9 @@ def object_record(path,section):
 
 def main():
     if not RECORD:
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
-    inputs=json.loads((P/'inputs.json').read_text())
+    inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
     for path,digest in inputs['files'].items():assert sha((ROOT/path).read_bytes())==digest,path
     W.mkdir(parents=True,exist_ok=True)
     original,asm,target,dest=static()
@@ -138,7 +138,7 @@ def main():
     assert output==expected, next(((i,a,b) for i,(a,b) in enumerate(zip(output,expected)) if a!=b),'length')
     # Deliberately change native offsets, byte projection, limb order, padding,
     # dynamic framing, and the compound no-write contract. Compile each mutant.
-    source=(P/'implementation.rs').read_text();driver=(P/'driver.rs').read_text()
+    source=(P/'implementation.rs').read_text(encoding="utf-8");driver=(P/'driver.rs').read_text(encoding="utf-8")
     mutations={
         'address_shift':('token.0[1..21]','token.0[2..22]'),
         'integer_limb_order':('token.word(32-i*8)','token.word(8+i*8)'),
@@ -151,7 +151,7 @@ def main():
     for name,(old,new) in mutations.items():
         assert source.count(old)==1,name
         folder=W/name;folder.mkdir(exist_ok=True)
-        (folder/'implementation.rs').write_text(source.replace(old,new));(folder/'driver.rs').write_text(driver)
+        (folder/'implementation.rs').write_text(source.replace(old,new), encoding="utf-8");(folder/'driver.rs').write_text(driver, encoding="utf-8")
         run(flags+external+[folder/'driver.rs','-o',folder/'driver'])
         bad=run([folder/'driver'],input=wire).splitlines()
         count=sum(a!=b for a,b in zip(bad,expected));assert count>0,name;rejected[name]=count
@@ -165,7 +165,7 @@ def main():
     result=dict(fixtures=len(cases),output_sha256=sha(('\n'.join(output)+'\n').encode()),mutants_rejected=rejected,integrity_controls=controls,identical_builds=True,rustc=run(['rustc','-vV']).strip(),comparison=comparison)
     products={'records.json':json.dumps(original,indent=2)+'\n','observations.asm':asm,'results.json':json.dumps(result,indent=2)+'\n','fresh.hex':body.hex()+'\n','linked-dynamic.hex':dep_body.hex()+'\n'}
     for name,value in products.items():
-        if RECORD:(P/name).write_text(value)
-        else:assert (P/name).read_text()==value,name
+        if RECORD:(P/name).write_text(value, encoding="utf-8")
+        else:assert (P/name).read_text(encoding="utf-8")==value,name
     print(json.dumps(result,indent=2))
 if __name__=='__main__':main()
