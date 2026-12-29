@@ -73,6 +73,12 @@ def _require(obj, offset):
 
 def get_field70(obj):
     """Return the dword at obj+0x70, zero-extended (0x5d8d0c0)."""
+    # MASK32 is the dword load width: rebound narrower, the
+    # getter returned a field truncated below the width the
+    # mov at obj+0x70 actually loads.
+    if type(globals().get("MASK32")) is not int or \
+            globals().get("MASK32") != (1 << 32) - 1:
+        raise ValueError("mask32 constant is not the dword mask")
     return _exact(_require(obj, 0x70), "field70") & MASK32
 
 
