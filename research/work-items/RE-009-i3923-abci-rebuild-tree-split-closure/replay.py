@@ -152,7 +152,7 @@ def main():
     report={'target_sha256':DIGEST,'caller':{'fde':['0x4de4a60','0x4de509a'],'site':'0x4de4ab7','bytes':call.hex(),'callee':'0x4ca3ca0'},'records':records}
     # Earlier peer placement left five operands unresolved in this exact split body.
     prior_path=ROOT/'research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json'
-    prior=json.loads(prior_path.read_text())
+    prior=json.loads(prior_path.read_text(encoding="utf-8"))
     def rows(x):
         if isinstance(x,dict):
             if x.get('id')=='node115-rust-vendor-w8-rust-alloc-4ca3ca0': yield x
@@ -171,16 +171,16 @@ def main():
     check([g['offset'] for g in gaps]==[856,1210,2159,2166,2234],'five prior unresolved operands')
     report['prior_peer_binding_gaps']=gaps
     report['provenance']={'probe_sha256':sha((HERE/'probe.rs').read_bytes()),'allocator_sha256':sha((HERE/'../RE-009-node115-abci-history-split-off/probe/alloc.rs').read_bytes()),'rustc':subprocess.check_output(['rustc','+1.95.0','-Vv'],text=True).strip(),'flags':flags[2:]}
-    rendered=json.dumps(report,indent=2)+'\n';(out/'comparison.json').write_text(rendered)
-    text='\n\n'.join(texts)+'\n';(out/'target.txt').write_text(text)
-    if (HERE/'comparison.json').exists():check(json.loads((HERE/'comparison.json').read_text())==report,'saved report')
-    if (HERE/'target.txt').exists():check((HERE/'target.txt').read_text()==text,'saved disassembly')
+    rendered=json.dumps(report,indent=2)+'\n';(out/'comparison.json').write_text(rendered, encoding="utf-8")
+    text='\n\n'.join(texts)+'\n';(out/'target.txt').write_text(text, encoding="utf-8")
+    if (HERE/'comparison.json').exists():check(json.loads((HERE/'comparison.json').read_text(encoding="utf-8"))==report,'saved report')
+    if (HERE/'target.txt').exists():check((HERE/'target.txt').read_text(encoding="utf-8")==text,'saved disassembly')
     lines=text.splitlines();points=[0x4ca3ca0+g['offset'] for g in gaps];selected=[]
     for i,line in enumerate(lines):
         if line and any(int(line.split()[0],16)<=p<int(line.split()[0],16)+15 for p in points):
             selected.extend(lines[max(0,i-1):i+2])
     edges='ELF virtual addresses; selected instructions around the five resolved relocation fields.\n'+'\n'.join(dict.fromkeys(selected))+'\n'
-    check((HERE/'original-edges.txt').read_text()==edges,'saved focused disassembly')
+    check((HERE/'original-edges.txt').read_text(encoding="utf-8")==edges,'saved focused disassembly')
     run(['rustc','+1.95.0','--edition=2024','--test','-Copt-level=2',HERE/'probe.rs','-o',out/'cases'])
     run([out/'cases','--nocapture'])
     print('PASS: three complete compiler bodies, all relocation destinations and Location contents checked; no captured execution.')
