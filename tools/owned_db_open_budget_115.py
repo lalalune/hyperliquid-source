@@ -242,7 +242,7 @@ def inspect(data, *, authenticated=True):
     callers = _direct_calls(text, base, START)
     if callers != [0x37BF00C]:
         raise ValueError("direct call changed")
-    home_raw = next(raw for va, raw, _message in ANCHORS if va == 0x452470C)
+    home_raw = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((raw for va, raw, _message in ANCHORS if va == 0x452470C)), object())
     home = 0x452470C + 5 + struct.unpack_from("<i", bytes.fromhex(home_raw), 1)[0]
     opened = 0x4524882 + 5 + struct.unpack_from("<i", bytes.fromhex("e889a483ff"), 1)[0]
     if home != 0x44699C0 or opened != 0x3D5ED10:
