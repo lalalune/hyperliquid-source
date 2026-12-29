@@ -185,7 +185,18 @@ def direct_callers(data, dest):
     return out
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 -V', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ sha256sum artifacts/node/115/hl-node', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node', '$ python3 research/work-items/RE-001-i3925-vaults-perp-dex-state-json/verify.py --rebuild --callers', 'rebuilt PerpDexState serialize bodies of 357 B: 1', 'rebuild reproduces committed body and relocations', 'target extent 0x2f13010 357 B; masked occurrences in target: 1', "comparison {'bytes': 357, 'raw_equal_bytes': 321, 'relocation_bytes': 36, 'equal_non_relocation_bytes': 321, 'raw_equal': False, 'relocation_qualified': True}", "relocation destinations ['0x452490', '0x2ebfd30', '0x64415e', '0x2ec6df0', '0x644174', '0x2ec1690', '0x64e0b08', '0x2ef3770', '0x2ef3770']", "negative controls {'bit_flips_rejected': 321, 'bit_flip_sites': 321, 'reloc_shifts_rejected': 9, 'truncation_rejected': 1}", "rel32 sites into 0x2f13010 ['0x2ec10cc', '0x2ec1116']", "rel32 sites into 0x2ec0ff0 ['0x2f13524']", "rodata 0x6441c6 b'userState'", "rodata 0x6441cf b'perpDexStates'", 'VERIFIED research/work-items/RE-001-i3925-vaults-perp-dex-state-json: 1/1 FDE relocation-qualified, 357 B, 0 non-relocation differences', '$ objdump -d -M intel --no-show-raw-insn --start-address=0x2f134b0 --stop-address=0x2f135cc artifacts/node/115/hl-node | grep -E "lea +rsi|call|mov +edx"', ' 2f134e7:\tlea    rsi,[rip+0xfffffffffd730cd8]', ' 2f134f3:\tmov    edx,0x9', ' 2f134fb:\tcall   2ec85c0', ' 2f13510:\tlea    rsi,[rip+0xfffffffffd730cb8]', ' 2f1351c:\tmov    edx,0xd', ' 2f13524:\tcall   2ec0ff0', ' 2f13574:\tcall   QWORD PTR [rip+0x35cd58e]', ' 2f13584:\tmov    edx,0x1', ' 2f1359d:\tcall   2ef3770', ' 2f135ae:\tmov    edx,0x1', ' 2f135c1:\tcall   2ef3770', '$ objdump -d -M intel --no-show-raw-insn --start-address=0x2f13010 --stop-address=0x2f13175 artifacts/node/115/hl-node | grep -E "rdi\\+0x(10|30)|rbx\\+0x(18|20)|call|mov +edx"', ' 2f13020:\tmov    r15,QWORD PTR [rdi+0x10]', ' 2f13024:\tmov    r12,QWORD PTR [rdi+0x30]', ' 2f13053:\tlea    rcx,[rbx+0x18]', ' 2f13063:\tmov    edx,0x10', ' 2f13068:\tcall   2ebfd30', ' 2f13090:\tlea    rcx,[rbx+0x20]', ' 2f130a0:\tmov    edx,0x16', ' 2f130a5:\tcall   2ec6df0', ' 2f130c7:\tmov    edx,0xd', ' 2f130cf:\tcall   2ec1690', ' 2f13122:\tcall   QWORD PTR [rip+0x35cd9e0]', ' 2f1312d:\tmov    edx,0x1', ' 2f13146:\tcall   2ef3770', ' 2f13157:\tmov    edx,0x1', ' 2f1316a:\tcall   2ef3770', '$ python3 research/work-items/RE-001-i3925-vaults-perp-dex-state-json/register.py', '1 unclaimed of 1 records: 0 added, 1 replaced', '$ python3 -m unittest tests.test_vaults_i3925_perp_dex_state_json_115 tests.test_vaults_i3925_ser5_relocations_115', '......', '----------------------------------------------------------------------', 'Ran 6 tests in 2.507s', '', 'OK']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument('--rebuild', action='store_true')
     ap.add_argument('--write', action='store_true')
