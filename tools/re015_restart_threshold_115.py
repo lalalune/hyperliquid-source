@@ -462,6 +462,11 @@ def threshold_step(previous_count, reader_word):
 
 
 def tsv(out, name, headers, rows):
+    # name is a plain artifact filename: '../x.tsv' or an
+    # absolute path silently wrote outside the output directory
+    # the caller chose, overwriting whatever was there.
+    if type(name) is not str or not name or name in ('.', '..') or Path(name).name != name:
+        raise ValueError('tsv name must be a plain filename')
     with (out / name).open('w', encoding='utf-8', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(headers)
