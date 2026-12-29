@@ -143,7 +143,7 @@ def main():
         proof = dict(target_sha256=SHA, model=m, record=record(m, models, image))
         print(build.name, "length", len(bytes.fromhex(m["body"])), "matches")
         if args.write:
-            records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+            records.write_text(json.dumps(proof, separators=(",", ":")) + "\n", encoding="utf-8")
             bodies.write_bytes(bytes.fromhex(m["body"]))
         require(json.loads(records.read_bytes()) == proof, "packet drift")
     proof = json.loads(records.read_bytes())
