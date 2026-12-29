@@ -415,6 +415,8 @@ class TtlCompactionFilter:
     def filter_v2(self, level, key, value_type, existing_value,
                   changed_value=None):
         """0x5d2e4a0.  Returns (decision, new_value, value_changed)."""
+        if type(value_type) is not int:
+            raise ValueError("value_type must be an exact int")
         if value_type == K_VALUE:
             # FilterV2 delegates to Filter (slot 0x98) for kValue:
             # expiry first, then the wrapped-null check.
@@ -443,6 +445,8 @@ class TtlCompactionFilter:
     def filter_v3(self, level, key, value_type, existing_value,
                   changed_value=None):
         """0x5d2f8a0.  kWideColumnEntity is kept; otherwise FilterV2."""
+        if type(value_type) is not int:
+            raise ValueError("value_type must be an exact int")
         if value_type == K_WIDE_COLUMN_ENTITY:
             return (KEEP, None, False)
         # Slot 21 (FilterV2) is the canonical base here, so FilterV3
