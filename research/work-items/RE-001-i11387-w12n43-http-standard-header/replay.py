@@ -112,21 +112,21 @@ class Overlay:
 def main():
     manifest=P/'MANIFEST.sha256'
     if manifest.exists():
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding="utf-8").splitlines():
             digest, name=line.split('  ',1)
             check(sha((P/name).read_bytes())==digest, 'packet manifest mismatch: '+name)
     target = Path(os.environ.get('NODE115_ELF', 'artifacts/node/115/hl-node')).resolve()
     e = Elf(target, SHA)
     check(sha(e.raw) == SHA, 'target digest mismatch')
-    record = json.loads((P/'target.json').read_text())
+    record = json.loads((P/'target.json').read_text(encoding="utf-8"))
     check(record['target_sha256'] == SHA, 'record digest mismatch')
     addr = int(record['start'],16); body = e.read(addr,record['length'])
     check(body.hex() == record['body_hex'] and sha(body)==record['body_sha256'], 'body record mismatch')
     fde,pos,fb = e.fde(addr)
     check(fde['initial_location']==addr and fde['address_range']==30, 'complete extent mismatch')
     check(pos==record['fde_section_offset'] and fb.hex()==record['fde_hex'], 'FDE record mismatch')
-    rows = json.loads((P/'headers.json').read_text())['records']
-    excerpt=(P/'source-excerpt.txt').read_text()
+    rows = json.loads((P/'headers.json').read_text(encoding="utf-8"))['records']
+    excerpt=(P/'source-excerpt.txt').read_text(encoding="utf-8")
     extracted=re.findall(r'\((\w+), (\w+), b"([^"]+)"\);',excerpt)
     check([list(r) for r in extracted]==rows, 'source excerpt/order mismatch')
     names = [r[2] for r in rows]
@@ -173,7 +173,7 @@ def main():
         for label, ns in [('uppercase_headers',[s.upper() for s in names]),
                           ('reversed_header_order',names[::-1]),
                           ('http_methods',['GET','HEAD','POST','PUT','DELETE','CONNECT','OPTIONS','TRACE','PATCH'])]:
-            rs=tmp/(label+'.rs'); rs.write_text(alternate(ns)); out=tmp/label
+            rs=tmp/(label+'.rs'); rs.write_text(alternate(ns), encoding="utf-8"); out=tmp/label
             run(flags+[str(rs),'-o',str(out)])
             ae=Elf(out); aa,an=ae.symbol('header_name'); ab=ae.read(aa,an)
             print('alternative',label,'extent',an,'raw',ab.hex())
