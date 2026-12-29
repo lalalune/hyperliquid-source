@@ -171,7 +171,7 @@ def build():
     image = X.load_image(ROOT / "artifacts/node/115/hl-node", SHA)
     rel = image.relative()
     col = Collector(image)
-    rows = (PREV / "arms.tsv").read_text().splitlines()
+    rows = (PREV / "arms.tsv").read_text(encoding="utf-8").splitlines()
     samples, cases = [], {}
     for tag, (child, desc, visit) in ARMS.items():
         row = rows[tag + 1].split("\t")
@@ -222,7 +222,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
     doc = build()
-    assert (HERE / "oracle.json").read_text() == json.dumps(doc, indent=1, sort_keys=True) + "\n"
+    assert (HERE / "oracle.json").read_text(encoding="utf-8") == json.dumps(doc, indent=1, sort_keys=True) + "\n"
     print("SHA-256", SHA)
     print(len(ARMS), "arms,", len(doc["bodies"]), "FDEs,", len(doc["samples"]),
           "images,", len(doc["cases"]), "cases")
