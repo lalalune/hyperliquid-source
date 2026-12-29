@@ -293,7 +293,10 @@ def format_double(value, width, prec):
         prec -= 1 << 32
     if prec < 0:
         prec = 6
-    if abs(width) > MAXLEN or prec > MAXLEN:
+    # Pinned 2000-byte snprintf budget: reading the rebindable
+    # MAXLEN global let a rebound constant lift this bound (or
+    # shrink it) away from the native budget.
+    if abs(width) > 2000 or prec > 2000:
         raise ValueError("width/precision out of range")
     if math.isnan(value):
         negative = struct.pack("<d", value)[7] & 0x80
@@ -364,7 +367,9 @@ def format_row_bytes(label, metrics):
         else:
             out.append(spec.encode("ascii") % value)
     assert vi == len(values), (vi, len(values))
-    return b"".join(out)[:MAXLEN - 1]
+    # Pinned 2000-byte snprintf budget (1999 payload bytes): a
+    # rebound MAXLEN truncated the row at a foreign budget.
+    return b"".join(out)[:2000 - 1]
 
 
 def format_row(label, metrics):
