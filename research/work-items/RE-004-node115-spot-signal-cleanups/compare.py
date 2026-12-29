@@ -51,7 +51,7 @@ def compare(directory, trees=False):
     caller.CALLS[1] = (ROLES[ERROR], 4, ERROR)
     signal = caller.analyze(obj, sym["st_shndx"], node.data, node.frame(va), node.code(va))
     print(hex(va), section.data_size, signal["raw_equal_positions"], "raw positions, unqualified")
-    old = json.loads((views.BASE / "comparison.json").read_text())
+    old = json.loads((views.BASE / "comparison.json").read_text(encoding="utf-8"))
     matched = {}
     for index, name in [(3, "running"), (4, "trigger")]:
         edge = signal["calls"][index]
