@@ -1847,7 +1847,7 @@ def controls(image, ext, msgs, results, sites):
     for va, label, at in sites:
         cases = [c for c, _ in gots if c["body"] == va]
         _, bad = evaluate(image, ext, msgs, cases, override={at: image.code(at, 1)[0] ^ 0x01}, stop_on_first=True)
-        rows.append(("bytes", f"{label}@{at:#x}", cases.index(bad[0][0]) if bad else None))
+        rows.append(("bytes", f"{label}@{at:#x}", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(cases, bad[0][0]) if bad else None))
     return rows
 
 
