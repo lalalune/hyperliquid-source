@@ -71,16 +71,16 @@ for iteration in range(2):
         for name in ("Cargo.lock", "lib.rs", "remove.rs"):
             shutil.copyfile(source/name, r.S/name)
         (r.S/"vendor").symlink_to((source/"vendor").resolve())
-        manifest = (source/"Cargo.toml").read_text()
+        manifest = (source/"Cargo.toml").read_text(encoding="utf-8")
         assert manifest.count('"inline-more", ') == 1
-        (r.S/"Cargo.toml").write_text(manifest.replace('"inline-more", ', ''))
-        manifest = (r.S/"Cargo.toml").read_text().replace('[lib]', '[[bin]]\nname="testproj"')
-        (r.S/"Cargo.toml").write_text(manifest)
+        (r.S/"Cargo.toml").write_text(manifest.replace('"inline-more", ', ''), encoding="utf-8")
+        manifest = (r.S/"Cargo.toml").read_text(encoding="utf-8").replace('[lib]', '[[bin]]\nname="testproj"')
+        (r.S/"Cargo.toml").write_text(manifest, encoding="utf-8")
         with (r.S/"lib.rs").open("a") as f:
-            f.write((here/"entry.rs").read_text())
+            f.write((here/"entry.rs").read_text(encoding="utf-8"))
         src = r.S/"remove.rs"
-        assert src.read_text().count("inline(always)") == 1
-        src.write_text(src.read_text().replace("inline(always)", "inline(never)"))
+        assert src.read_text(encoding="utf-8").count("inline(always)") == 1
+        src.write_text(src.read_text(encoding="utf-8").replace("inline(always)", "inline(never)"), encoding="utf-8")
         r.run("cargo","rustc","--offline","--locked","--release","--manifest-path",
               r.S/"Cargo.toml","--target-dir",folder,"--","--emit=obj","-Ccodegen-units=1")
         obj, = (folder/"release/deps").glob("testproj-*.o")
