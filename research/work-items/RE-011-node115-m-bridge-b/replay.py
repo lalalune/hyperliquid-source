@@ -184,7 +184,7 @@ for row in rows:
 files = {"source.hex":pool.hex()+"\n", "records.json":encode(records),
          "candidates.json":encode(dict(schema_version=1,windows=[],data_windows=rows))}
 for name,data in files.items():
-    (out/name).write_text(data)
+    (out/name).write_text(data, encoding="utf-8")
     if (P/name).exists():
-        assert (P/name).read_text() == data, name
+        assert (P/name).read_text(encoding="utf-8") == data, name
 print("matches",len(rows),"bytes",sum(r["size"] for r in rows),"relative",len(records))
