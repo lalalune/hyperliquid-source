@@ -301,6 +301,13 @@ def main():
     hash_bad = False
     for rel, want in man.items():
         p = os.path.normpath(os.path.join(pkt, rel))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(pkt))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(p)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (rel,))
         got = hashlib.sha256(open(p, "rb").read()).hexdigest()
         if got != want:
             fail("MANIFEST hash mismatch for %s" % rel)
