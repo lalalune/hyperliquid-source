@@ -84,7 +84,7 @@ for key in expected_slots:
 report={'target_sha256':SHA,'range':[hex(START),hex(END)],'body_sha256':hashlib.sha256(body).hexdigest(),'bytes':len(body),'instructions':len(ins),'fde_offset':hex(fde.offset),'cie_offset':hex(fde.cie.offset),'facts':len(FACTS),'changed_instruction_controls':len(FACTS),'relocation_controls':3,'relocations':slots}
 print(json.dumps(report,indent=2),flush=True)
 text='\n'.join(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
-assert text==(P/'target.asm').read_text()
+assert text==(P/'target.asm').read_text(encoding="utf-8")
 for slot in slots:
     va=int(slot,16)
     references=[i.address for i in ins if i.mnemonic=='call' and '[rip' in i.op_str and i.address+i.size+int.from_bytes(i.bytes[-4:],'little',signed=True)==va]
