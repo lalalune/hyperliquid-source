@@ -1,0 +1,57 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 22 tests
+test tests::all_256_one_byte_inputs ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::last_index_update_time ... ok
+test tests::leg_to_state ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::ltv ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::oracle_px ... ok
+test tests::pc ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test tests::short_l_lower ... ok
+test tests::short_m_lower ... ok
+test tests::short_m_upper ... ok
+test tests::short_o_lower ... ok
+test tests::short_p_upper ... ok
+test tests::short_t_lower ... ok
+test tests::short_t_upper ... ok
+test tests::short_v_lower ... ok
+test tests::short_y_lower ... ok
+test tests::yearly_rate_curve ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xdb4dc [0x2b98b30, 0x2b98e1e), 750 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 c3336bd6710c162b0af7c6a8188a6998680bd62baaa51f36e4922b19332e586a
+Before placement 8/750 differing bytes
+Placed 2 text, 22+45 jump table and 1 unwind PC32 fields in memory
+Verified 22 length slots at 0x607864 with 0/88 differing bytes
+Length jump table SHA-256 efae26c23fb6698d30e414769343f69e432393ecf0df9ac32ba880db18e56a6a
+Verified 45 char slots at 0x6078bc with 0/180 differing bytes
+Char jump table SHA-256 ce8a1c1269afef1d07c08a6cf162591597bdeaf5f1c2742270c9a99932fc94ba
+Length  1 -> +0x03f M -> (9, 4)
+Length  1 -> +0x1ed T -> (9, 0)
+Length  1 -> +0x2af o -> (9, 8)
+Length  1 -> +0x2b8 P -> (9, 2)
+Length  1 -> +0x2c1 t -> (9, 1)
+Length  1 -> +0x2ca v -> (9, 9)
+Length  1 -> +0x2d3 l -> (9, 6)
+Length  1 -> +0x2dc m -> (9, 5)
+Length  1 -> +0x2e5 y -> (9, 7)
+Length 17 -> +0x048 yearly_rate_curve -> (9, 7)
+Length  2 -> +0x0f8 pc -> (9, 3)
+Length 22 -> +0x112 last_index_update_time -> (9, 0)
+Length  3 -> +0x1f6 ltv -> (9, 9)
+Length  9 -> +0x21c oracle_px -> (9, 8)
+Length 12 -> +0x259 leg_to_state -> (9, 6)
+All 65 multi-byte comparisons and 9 char-table cases verified, default +0x2a6 -> (9, 10)
+Target SHA-256 eb113e9a8146855869d9dc46854b39b97ed0c6bba4740aaeee37d027d9d53ab9
+Placed SHA-256 eb113e9a8146855869d9dc46854b39b97ed0c6bba4740aaeee37d027d9d53ab9
+After placement 0/750 differing bytes
+Rejected one-byte yearly_rate_curve literal corruption at +0x4a
+Rejected one-byte length-table PC32 displacement corruption at +0x13
