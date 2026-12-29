@@ -403,6 +403,13 @@ def main():
                     continue
                 digest, rel = line.split(None, 1)
                 path = os.path.normpath(os.path.join(PACKET, rel))
+                _strict_manifest_root = os.path.dirname(os.path.dirname(
+                    os.path.dirname(os.path.realpath(PACKET))))
+                if os.path.commonpath([_strict_manifest_root,
+                                        os.path.realpath(path)]) != _strict_manifest_root:
+                    raise ValueError(
+                        "MANIFEST entry escapes the repository "
+                        "(strict-manifest-escape): %r" % (rel,))
                 with open(path, "rb") as fh:
                     got = hashlib.sha256(fh.read()).hexdigest()
                 if got != digest:
