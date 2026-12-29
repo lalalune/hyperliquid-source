@@ -8,7 +8,7 @@ assert __debug__
 w = Path(sys.argv[1])
 b = Path(sys.argv[2]).read_bytes()
 slots = {}
-for line in (w / 'slots').read_text().splitlines():
+for line in (w / 'slots').read_text(encoding="utf-8").splitlines():
     addr, _, kind, value = line.split()
     assert kind == 'R_X86_64_RELATIVE'
     slots[int(addr, 16)] = int(value, 16)
@@ -64,7 +64,7 @@ for name, fde, va, count in [('Task', 0x4cf420, 0x2aaf700, 10),
     print(name, hex(start), hex(start+length), 'LSDA including padding', hex(eh), table_bytes.hex())
     for data in (src, target):
         print(sha256(data).hexdigest(), data.hex())
-    rows = [line.split() for line in (w / 'a' / (name+'.rel')).read_text().splitlines()]
+    rows = [line.split() for line in (w / 'a' / (name+'.rel')).read_text(encoding="utf-8").splitlines()]
     assert len(rows) == count
     check(target, rows, True)
     for at in (0, int(rows[0][0], 16)):
