@@ -285,6 +285,15 @@ def build_map(counters, slot_now, last):
     counters = [_exact_qword(c, "counter") for c in counters]
     slot_now = _exact_qword(slot_now, "slot_now")
     last = _exact_qword(last, "last")
+    # The nine registry names are the distinct counter keys:
+    # a duplicated name (or one spelling db.uptime) made
+    # insert_or_assign overwrite an earlier counter, so the
+    # snapshot silently lost a value. Refuse it up front.
+    names = globals().get("REGISTRY")
+    if type(names) is not tuple or len(names) != 9 or \
+            any(type(n) is not str for n in names) or \
+            len(set(names)) != 9 or "db.uptime" in names:
+        raise ValueError("registry names are not nine distinct keys")
     out = {}
     for i in range(9):
         name = map_at({k: REGISTRY[k] for k in range(9)}, i)
