@@ -1359,7 +1359,7 @@ def rip_references(data, target):
     """Every rip-relative reference to target in .text (the
     series census: REX-prefixed modrm-checked scan plus the
     FF 15/FF 25 forms)."""
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
@@ -1382,7 +1382,7 @@ def rip_references(data, target):
 
 def dynsym_name(data, index):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     ds = secs[ds_idx]
@@ -1442,7 +1442,7 @@ def config_slot_census(data):
     check(records == CONFIG_SLOT_REFS,
           f'config slot reference census mismatch: {records}')
     # No direct or tail call anywhere targets the callee.
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
