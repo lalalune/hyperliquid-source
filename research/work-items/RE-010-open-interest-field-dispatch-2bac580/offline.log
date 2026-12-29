@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 10 tests
+test tests::asset_to_recent_oi ... ok
+test tests::assets_at_open_interest_cap ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::override_max_oi_per_second ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test tests::reset_recent_oi_bucket_guard ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xdbaac [0x2bac580, 0x2bac949), 969 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 c55a8fe10711cd8396cc9e6315974ab4fed3a9b05dd7f994a7a16a7fc2ba6acf
+Before placement 4/969 differing bytes
+Placed 1 text, 11 jump table and 1 unwind PC32 fields in memory
+Verified 11 destinations at 0x6091e0 with 0/44 differing jump table bytes
+Jump table SHA-256 6eb2847312758835e15042094206c049026caa32e553f0e4f9095ac2f5b2655b
+Length 18 -> +0x021 asset_to_recent_oi -> (9, 0)
+Length 27 -> +0x0dd assets_at_open_interest_cap -> (9, 3)
+Length 26 -> +0x1f1 override_max_oi_per_second -> (9, 1)
+Length 28 -> +0x2fb reset_recent_oi_bucket_guard -> (9, 2)
+All 99 byte comparisons verified, default +0x3c0 -> (9, 4)
+Target SHA-256 85390b2132f06c0acd6850593e33f60ff18871d5bb5680fd42b21c321b018deb
+Placed SHA-256 85390b2132f06c0acd6850593e33f60ff18871d5bb5680fd42b21c321b018deb
+After placement 0/969 differing bytes
+Rejected one-byte asset_to_recent_oi literal corruption at +0x23
+Rejected one-byte PC32 displacement corruption at +0x14
