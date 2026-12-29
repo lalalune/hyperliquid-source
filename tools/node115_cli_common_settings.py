@@ -10,6 +10,12 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-cli-common-settings'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -106,7 +112,7 @@ def splice(chunks, size):
             require(result[index] is None or result[index] == value,
                     'comparison overlap')
             result[index] = value
-    require(all(value is not None for value in result), 'complete comparison bytes')
+    require(_strict_all(value is not None for value in result), 'complete comparison bytes')
     return bytes(result).decode('ascii')
 
 
