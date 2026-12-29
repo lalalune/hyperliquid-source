@@ -23,6 +23,25 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-fee-schedule-gate'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -339,7 +358,7 @@ def certificate(data):
         require(int(desc['exit_to'], 16) == nxt, 'loop exit does not reach next check')
         require(int(desc['fail_to'], 16) == FAIL, 'loop failure does not reach the shared failure entry')
     tail = parse_pairs_and_ranges(data)
-    return {'loops': loops, 'helper': parse_helper(data), **tail}
+    return _strict_merge_pinned({'loops': loops, 'helper': parse_helper(data)}, tail)
 
 
 def analyze(data):
