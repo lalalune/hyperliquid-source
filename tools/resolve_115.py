@@ -74,7 +74,15 @@ def _check_slot_keys(obj):
     # refuse it before any callee and again before the stores
     # (a lookup can respell a slot while it runs).
     for key in obj:
-        if key in ("slot_0x10", "slot_0x38") and type(key) is not str:
+        # Compare by exact str value only: `key in (...)` invoked
+        # a foreign key's __eq__, so a raising __eq__ replaced
+        # this check (and ran caller code) even though the key
+        # spells neither slot. A str-subclass spelling of a slot
+        # is still refused, compared through str.__eq__ so its
+        # own __eq__ cannot lie either.
+        if isinstance(key, str) and type(key) is not str and \
+                (str.__eq__(key, "slot_0x10")
+                 or str.__eq__(key, "slot_0x38")):
             raise ValueError("cached slot key must be an exact string")
 
 
