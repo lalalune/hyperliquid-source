@@ -43,7 +43,7 @@ def main():
                 off = sec['sh_offset'] + va - sec['sh_addr']
                 return data[off:off+n]
         raise ValueError('VA outside file-backed section')
-    seeds = json.loads((P/'seeds.json').read_text())
+    seeds = json.loads((P/'seeds.json').read_text(encoding="utf-8"))
     methods = {va: label for label, vas in seeds.items() for va in vas}
     check(len(seeds) == 18 and len(methods) == 54, 'seed scope changed')
     dr = elf.get_section_by_name('.data.rel.ro')
@@ -184,9 +184,9 @@ def main():
     expected=P/'observations.json'
     rendered=json.dumps(report,indent=2,sort_keys=True)+'\n'
     if expected.exists():
-        check(expected.read_text()==rendered,'stored observations differ')
+        check(expected.read_text(encoding="utf-8")==rendered,'stored observations differ')
     else:
-        expected.write_text(rendered)
+        expected.write_text(rendered, encoding="utf-8")
     print(json.dumps(report['results'],indent=2))
     print(testlog.rstrip())
 
