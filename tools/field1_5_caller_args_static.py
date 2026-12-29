@@ -35,6 +35,60 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-field1-5-caller-args'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -548,7 +602,7 @@ def exports(data):
     out = {}
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / 'hl-node'
-        snapshot.write_bytes(data)
+        _atomic_write_bytes(snapshot, data)
         for role, (a, b, _) in ranges.items():
             asm = subprocess.check_output(
              ['objdump', '-d', '-M', 'intel', '--insn-width=16',
@@ -889,7 +943,7 @@ def generate(binary, output):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / 'hl-node'
-        snapshot.write_bytes(data)
+        _atomic_write_bytes(snapshot, data)
         native = subprocess.check_output(['readelf', '-wf', str(snapshot)],
                                          text=True)
         ranges = dict(OWNERS)
@@ -899,7 +953,7 @@ def generate(binary, output):
             needle = f'pc={a:016x}..{b:016x}'
             wanted += [ln for ln in native.splitlines() if needle in ln]
         require(len(wanted) == len(ranges), 'owner frame lines missing')
-        (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
+        _atomic_write_text(output / 'frames.txt', '\n'.join(wanted) + '\n')
         for role, (a, b, _) in ranges.items():
             asm = subprocess.check_output(
              ['objdump', '-d', '-M', 'intel', '--insn-width=16',
@@ -908,11 +962,9 @@ def generate(binary, output):
             ins = decode_export(asm, a, b, read(data, a, b - a)[1])
             for va in REQUIRED_STARTS[role]:
                 require(va in ins, f'{role} instruction start missing')
-            (output / f'{role}.objdump.txt').write_bytes(
-             asm.replace(str(snapshot), '<authenticated-node115>')
+            _atomic_write_bytes(output / f'{role}.objdump.txt', asm.replace(str(snapshot), '<authenticated-node115>')
              .encode('utf-8'))
-    (output / 'records.json').write_text(
-     json.dumps(payload, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(output / 'records.json', json.dumps(payload, indent=1, sort_keys=True) + '\n')
     return payload
 
 
