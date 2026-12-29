@@ -141,6 +141,12 @@ def stats_emit(obj, produce, emit, events):
         raise ValueError("obj must be an exact dict")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
+    # Only an exact str key is the +0x548 slot: a missing field
+    # crashed raw with KeyError instead of refusing like the
+    # other shape checks here, and a str-subclass key spelled
+    # the gate from a field nobody stored under that name.
+    if not any(type(key) is str and key == "ptr_0x548" for key in obj):
+        raise ValueError("obj is missing field ptr_0x548")
     field = _pointer(obj["ptr_0x548"], "+0x548 pointer")
     if field is None:
         events.append("early-return: +0x548 slot null")
