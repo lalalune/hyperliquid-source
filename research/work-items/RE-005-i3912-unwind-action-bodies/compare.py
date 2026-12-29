@@ -562,7 +562,7 @@ def assess(t, plan, candidates, failures):
 @lru_cache(maxsize=16)
 def archived(packet, file):
     path = HERE.parent / packet / file
-    return bytes.fromhex(path.read_text()) if path.suffix == '.hex' else path.read_bytes()
+    return bytes.fromhex(path.read_text(encoding="utf-8")) if path.suffix == '.hex' else path.read_bytes()
 
 
 def project(t, plan, data):
@@ -677,7 +677,7 @@ def main():
     target(t, plan)
     if args.objects:
         candidates, alternate = [], []
-        for job in (HERE / 'builds.txt').read_text().splitlines():
+        for job in (HERE / 'builds.txt').read_text(encoding="utf-8").splitlines():
             batch, diffs = compare_build(t, plan, args.objects / job)
             candidates.append(batch)
             alternate.extend(diffs)
@@ -691,12 +691,12 @@ def main():
         out = args.output.resolve()
         require(out.is_relative_to(ROOT / 'work') and out != ROOT / 'work', 'use work/ for scratch')
         out.mkdir(parents=True, exist_ok=False)
-        (out / 'results.json').write_text(text)
-        (out / 'records.tsv').write_text(rows)
+        (out / 'results.json').write_text(text, encoding="utf-8")
+        (out / 'records.tsv').write_text(rows, encoding="utf-8")
         (out / 'objects.bin').write_bytes(pack(data))
     else:
-        require((HERE / 'results.json').read_text() == text, 'frozen totals')
-        require((HERE / 'records.tsv').read_text() == rows, 'per-record replay')
+        require((HERE / 'results.json').read_text(encoding="utf-8") == text, 'frozen totals')
+        require((HERE / 'records.tsv').read_text(encoding="utf-8") == rows, 'per-record replay')
         if args.objects:
             # The chosen raw code, fields, unwind content and switch destinations must
             # all recur. A different checkout path may change symbol and CGU hashes.
