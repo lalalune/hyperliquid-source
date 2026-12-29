@@ -81,8 +81,8 @@ def main():
     table += "".join(" ".join(map(str, row)) + "\n" for row in rows)
     output = Path(sys.argv[1])
     if sys.argv[2:] == ["--write"]:
-        output.write_text(table)
-    assert output.read_text() == table
+        output.write_text(table, encoding="utf-8")
+    assert output.read_text(encoding="utf-8") == table
     print(len(rows), "rows", hashlib.sha256(table.encode()).hexdigest())
     for col in (7, 9):
         print("diagnostic traces", col, sorted(set(r[col] for r in rows)), "nonempty", sum(r[col] != "-" for r in rows))
