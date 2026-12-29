@@ -607,16 +607,16 @@ class Machine:
                 self.pf = None  # PF is undefined after tzcnt
                 self.put(ins.a, r, size)
             elif mn.startswith('set'):
-                self.put(ins.a, int(self.cond(CC.index(mn[3:]))), 1)
+                self.put(ins.a, int(self.cond((lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(CC, mn[3:]))), 1)
             elif mn.startswith('cmov'):
                 if size not in (4, 8):
                     raise Reject('16-bit cmov is not modelled')
-                if self.cond(CC.index(mn[4:])):
+                if self.cond((lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(CC, mn[4:])):
                     self.put(ins.a, self.get(ins.b, size), size)
                 elif size == 4:
                     self.put(ins.a, self.get(ins.a, 4), 4)
             elif mn.startswith('j') and mn not in ('jmp', 'jmp_mem') and ins.target is not None:
-                if self.cond(CC.index(mn[1:])):
+                if self.cond((lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(CC, mn[1:])):
                     nxt = ins.target
             elif mn == 'jmp' and ins.target in self.stubs:
                 self.call_stub(self.stubs[ins.target])
@@ -1290,7 +1290,7 @@ def real_set():
 
 def err_words2(stage, k):
     _require_fields('STAGES')
-    sid = STAGES.index(stage)
+    sid = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(STAGES, stage)
     return (0x0e10_0000_0000_0000 | (sid << 40) | k, 0x0e20_0000_0000_0000 | sid, 0x0e30_0000_0000_0000 | k)
 
 
