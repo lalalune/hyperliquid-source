@@ -127,3 +127,28 @@ class FamilyCallersPacketTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FamilyCallersRawRefScanTailTests(unittest.TestCase):
+    """A truncated e8/e9 at the .text tail is not a reference.
+
+    The ff15/ff25 arm already skips a truncated tail; the e8/e9
+    arms unpacked rel32 unconditionally and crashed with
+    struct.error when the opcode sat in the last four bytes.
+    """
+
+    def _scan(self, data):
+        secs = [{'name': '.text', 'address': 0x1000, 'offset': 0,
+                 'size': len(data)}]
+        return packet._raw_ref_scan(data, secs, [0x2000], {})
+
+    def test_truncated_call_tail_is_skipped_not_a_crash(self):
+        # A valid call to 0x2000, then a lone e8 in the last byte.
+        data = bytes([0xE8, 0xFB, 0x0F, 0x00, 0x00, 0x90, 0x90, 0xE8])
+        out = self._scan(data)
+        self.assertEqual(out[0x2000]['call'], [0x1000])
+
+    def test_truncated_jump_tail_is_skipped_not_a_crash(self):
+        data = bytes([0x90] * 6 + [0xE9, 0x01])
+        out = self._scan(data)
+        self.assertEqual(out[0x2000]['jmp'], [])
