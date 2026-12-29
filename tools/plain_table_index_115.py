@@ -194,10 +194,30 @@ def varint_encode(value):
             return bytes(out)
 
 
+def _check_boundaries(boundaries):
+    # The boundaries are the histogram's fixed bucket edges: a
+    # non-empty, strictly increasing run of exact qwords. An
+    # empty table crashed bucket_index/Histogram with a raw
+    # IndexError, and an unsorted or float/bool-spelled table
+    # bucketed values into edges no bucket array spells (the
+    # binary table is the 109 increasing boundaries).
+    if type(boundaries) not in (list, tuple) or not boundaries \
+            or any(type(b) is not int or b < 0 for b in boundaries) \
+            or any(boundaries[i] >= boundaries[i + 1]
+                   for i in range(len(boundaries) - 1)):
+        raise ValueError(
+            "boundaries must be a non-empty strictly increasing "
+            "list of exact non-negative ints")
+    return list(boundaries)
+
+
 def bucket_index(value, boundaries):
     """Bucket index 0x606afa0: std::lower_bound over the boundaries —
     the first index j with boundaries[j] >= value; value >= last
     boundary returns count - 1."""
+    boundaries = _check_boundaries(boundaries)
+    if type(value) is not int or value < 0:
+        raise ValueError("value must be an exact non-negative int")
     if value >= boundaries[-1]:
         return len(boundaries) - 1
     lo, hi = 0, len(boundaries)
@@ -230,7 +250,7 @@ class Histogram:
     """
 
     def __init__(self, boundaries):
-        self.boundaries = list(boundaries)
+        self.boundaries = _check_boundaries(boundaries)
         self.min = self.boundaries[-1]
         self.max = 0
         self.count = 0
@@ -238,8 +258,22 @@ class Histogram:
         self.sum_of_squares = 0
         self.buckets = [0] * len(self.boundaries)
 
+    def _check_geometry(self):
+        # One bucket per boundary: a bucket array truncated or
+        # lengthened after construction made percentile/to_string
+        # silently drop recorded buckets (or walk past the last
+        # boundary), and record() crashed raw on the short array.
+        _check_boundaries(self.boundaries)
+        if type(self.buckets) is not list \
+                or len(self.buckets) != len(self.boundaries) \
+                or any(type(b) is not int or b < 0 for b in self.buckets):
+            raise ValueError(
+                "buckets must be a list of exact non-negative ints, "
+                "one per boundary")
+
     def record(self, value):
         _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
+        self._check_geometry()
         value = _u64(value)
         bucket = bucket_index(value, self.boundaries)
         self.buckets[bucket] = _u64(self.buckets[bucket] + 1)
@@ -280,6 +314,7 @@ class Histogram:
         bucket returns its lower boundary; past the last bucket
         returns (double)max; an empty histogram returns 0.0."""
         _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
+        self._check_geometry()
         threshold = float(self.count) * (float(pct) / 100.0)
         if len(self.buckets) == 0:
             return float(self.max)
@@ -310,6 +345,7 @@ class Histogram:
     def to_string(self):
         """Renderer 0x606b6f0: the exact ToString text form."""
         _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
+        self._check_geometry()
         lines = []
         lines.append("Count: %d Average: %.4f  StdDev: %.2f\n"
                      % (self.count, self.average(), self.stddev()))
@@ -417,8 +453,8 @@ class PlainTableIndex:
 
     def __init__(self, boundaries, entries_per_chunk=4, sample_interval=0,
                  bucket_gate=0, ratio=0.0, allocate=None):
-        self.boundaries = list(boundaries)
         self.histogram = Histogram(boundaries)
+        self.boundaries = list(self.histogram.boundaries)
         self.store = ChunkedStore(entries_per_chunk)
         self.last_key = b""
         self.stored_hash = 0
