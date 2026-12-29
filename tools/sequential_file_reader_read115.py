@@ -749,6 +749,14 @@ def _direct_read(reader, file_obj, n, scratch, priority, sret, events):
     # Alignment math (0x60492d7-0x6049379).
     alignment = file_obj.get_required_buffer_alignment()
     events.append(["alignment", alignment])
+    # The align math masks with alignment - 1, so a zero or
+    # non-power-of-two alignment silently produced size 0 (or a
+    # bogus window) and an OK empty result for a nonzero read
+    # instead of refusing the impossible buffer alignment.
+    if type(alignment) is not int or alignment < 1 \
+            or alignment & (alignment - 1):
+        raise ValueError("required buffer alignment must be a "
+                         "positive power of two")
     aligned_offset = old_offset & ~(alignment - 1)
     offset_advance = old_offset - aligned_offset
     size = ((old_offset + n + alignment - 1) & ~(alignment - 1)) \
