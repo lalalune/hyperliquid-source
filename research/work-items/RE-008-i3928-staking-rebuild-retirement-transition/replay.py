@@ -122,7 +122,7 @@ def main():
     for i in instructions:
         if i.address in pins or i.mnemonic=='call':
             raw.append(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip())
-    (OUT/'original.tsv').write_text('\n'.join(raw)+'\n')
+    (OUT/'original.tsv').write_text('\n'.join(raw)+'\n', encoding="utf-8")
     version=run(['rustc','--version']).strip();assert '1.95.0' in version
     options=['--edition=2021','-C','opt-level=3','-C','overflow-checks=yes','-C','codegen-units=2']
     builds=[]
@@ -151,15 +151,15 @@ def main():
         'key_prefix_only':('key.cmp(signer)','key[..16].cmp(&signer[..16])'),
         'wrong_owner':('owner: *owner','owner: *signer'),
     }
-    outcomes={};src=MODULE.read_text()
+    outcomes={};src=MODULE.read_text(encoding="utf-8")
     for name,(old,new) in mutations.items():
         assert src.count(old)==1,(name,src.count(old))
         dest=OUT/name;dest.mkdir(exist_ok=True)
-        (dest/'retirement_transition.rs').write_text(src.replace(old,new))
+        (dest/'retirement_transition.rs').write_text(src.replace(old,new), encoding="utf-8")
         shutil.copyfile(HERE/'checks.rs',dest/'checks.rs')
         run(['rustc','--test','checks.rs',*options,'-o','checks'],dest)
         p=subprocess.run([str(dest/'checks')],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-        (dest/'output.log').write_text(p.stdout);assert p.returncode==101,(name,p.returncode)
+        (dest/'output.log').write_text(p.stdout, encoding="utf-8");assert p.returncode==101,(name,p.returncode)
         outcomes[name]=p.returncode
     result={'target_sha256':PIN,'reference_revision': 'b3b10d332',
         'tools':{'rustc':version,'capstone':capstone.__version__,'ar':run(['ar','--version']).splitlines()[0]},
@@ -172,7 +172,7 @@ def main():
                       'call_target_identity':'not established: owned layouts and allocator differ'},
         'static_mutations_rejected':rejected,'compiled_source_mutations':outcomes}
     assert not result['comparison']['raw_equal']
-    (OUT/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    (OUT/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     print(json.dumps({'target_bytes':len(body),'source_bytes':builds[0]['length'],
                      'comparison':result['comparison'],'static_controls':rejected,'source_controls':outcomes},indent=2))
 if __name__=='__main__':main()
