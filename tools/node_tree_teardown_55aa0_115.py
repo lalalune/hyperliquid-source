@@ -114,6 +114,11 @@ def destroy(root, emit):
     Because events are snapshotted, emit mutating the tree cannot
     change the remaining teardown.
     """
+    # NODE_SIZE is the 0x38 sized-delete span: rebound, every
+    # free event spelled a size the routine never frees.
+    if type(globals().get("NODE_SIZE")) is not int or \
+            globals().get("NODE_SIZE") != 0x38:
+        raise ValueError("node size constant is not 0x38")
     if not callable(emit):
         raise TypeError("emit must be callable")
     events = []
