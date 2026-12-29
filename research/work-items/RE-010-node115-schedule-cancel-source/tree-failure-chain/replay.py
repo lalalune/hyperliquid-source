@@ -8,7 +8,7 @@ from pathlib import Path
 aliases = Path(__file__).resolve().parent.parent / "tree-aliases"
 with contextlib.redirect_stdout(io.StringIO()) as log:
     a = runpy.run_path(str(aliases / "replay.py"))
-assert log.getvalue() == (aliases / "trace.txt").read_text()
+assert log.getvalue() == (aliases / "trace.txt").read_text(encoding="utf-8")
 n = a["n"]
 base, image = n["base"], n["image"]
 print("node115", base["digest"], "probe", base["sha"](base["expected"]))
