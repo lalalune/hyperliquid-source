@@ -606,6 +606,13 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two in (0x52, 0x53) and not opsize and not repne:
+            # RSQRTPS/RSQRTSS and RCPPS/RCPSS: the approximate
+            # reciprocal table is not modeled, so stepping refuses
+            # (below) instead of inventing results.
+            reg, rm = modrm(True)
+            name = {0x52: "rsqrt", 0x53: "rcp"}[two] + ("ss" if rep else "ps")
+            return finish(name, ("x", reg), rm, 4 if rep else 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x75, True): "pcmpeqw", (0x76, True): "pcmpeqd",
@@ -1791,6 +1798,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("rsqrtps", "rsqrtss", "rcpps", "rcpss"):
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
