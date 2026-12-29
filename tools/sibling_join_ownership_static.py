@@ -553,8 +553,8 @@ def relative_map(data):
 
 def sym_names(data):
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
+    dynstr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in secs if s['name'] == '.dynstr'])
     table = data[dynstr['offset']:dynstr['offset'] + dynstr['size']]
 
     def name(idx):
@@ -620,7 +620,7 @@ def slots(data):
 
 
 def _text(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     return sec, data[sec['offset']:sec['offset'] + sec['size']]
 
 
