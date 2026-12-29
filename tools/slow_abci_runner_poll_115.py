@@ -142,7 +142,16 @@ def imm32_sites(data, value):
     if type(value) is not int or not 0 <= value < 1 << 32:
         raise ValueError('value must be an exact dword')
     base, code = text(data)
-    return [base + m.start() for m in re.finditer(re.escape(struct.pack('<I', value)), code)]
+    # Overlapping occurrences are distinct sites: finditer consumes
+    # each 4-byte match, so a dword repeated at a 1-byte stride
+    # (e.g. 0x01010101 in five 0x01 bytes) was censused once.
+    needle = struct.pack('<I', value)
+    sites = []
+    start = code.find(needle)
+    while start != -1:
+        sites.append(base + start)
+        start = code.find(needle, start + 1)
+    return sites
 
 
 def bind(data, fdes):
