@@ -235,6 +235,11 @@ def bind(data):
 
 
 def _exact_evidence(value, active=()):
+    # Depth is bounded: acyclic evidence nested thousands
+    # deep recursed into a raw RecursionError instead of
+    # this refusal. Real packets nest a few levels.
+    if len(active) > 100:
+        raise ValueError('render requires evidence nested at most 100 deep')
     # The recursive check had no cycle guard, so a cyclic exact
     # dict/list recursed until RecursionError instead of refusing
     # with ValueError. Track only the containers on the current
