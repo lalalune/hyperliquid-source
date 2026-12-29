@@ -349,6 +349,61 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] & 0x08 and window[pos + 2] & 0x07 and not window[pos + 2] & 0x10 and window[pos + 2] & 0x60 in (0x20, 0x40) and window[pos + 3] == 0x65 and window[pos + 4] >> 6 == 3:
+        # AVX512F VBLENDMPS and
+        # VBLENDMPD, the masked
+        # EVEX.256/512 register forms
+        # (EVEX.NDS.256/512.66.0F38
+        # .W0/W1 65 /r, pp=66,
+        # m-mmmm=0F38, L'L=01/10,
+        # EVEX.U=1, EVEX.V'=1 and
+        # EVEX.R'=1 so destination
+        # and first source stay in
+        # ymm/zmm0-15, aaa=k1-k7, z
+        # either way, EVEX.b=0):
+        # P0 low five bits 10010 fix
+        # R'=1, the reserved bits
+        # and m-mmmm, P1 low three
+        # bits 101 fix U=1 and pp=66
+        # with W and inverted vvvv
+        # free, and P2 fixes V'=1,
+        # b=0, aaa=1-7 and L'L=01/10
+        # with z either way (aaa=0,
+        # z with aaa=0, L'L=00/11,
+        # V'=0, R'=0, b=1 with a
+        # register source, pp other
+        # than 66, m-mmmm other than
+        # 0F38, U=0, the reserved P0
+        # bits, another opcode, and
+        # a legacy prefix or REX
+        # before EVEX are rejected;
+        # the memory, unmasked,
+        # 128-bit and ymm/zmm16-31
+        # forms are separate
+        # variants; EVEX.X is ignored
+        # in the register form, as
+        # natively). The destination
+        # is the ModRM reg field, the
+        # first source is EVEX.vvvv,
+        # and the second source is
+        # the r/m field, register
+        # only (mod == 3, inverted
+        # R/B extension bits); cc
+        # packs src1 | aaa << 4 |
+        # z << 7 | L'L << 8 | W << 11.
+        evex_b = 0 if window[pos] & 0x20 else 8
+        w = window[pos + 1] >> 7
+        src1 = (~(window[pos + 1] >> 3)) & 0x0F
+        ll = window[pos + 2] >> 5 & 3
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        reg, rm = (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8)
+        cc = src1 | aaa << 4 | z << 7 | ll << 8 | w << 11
+        return finish("vblendmpd" if w else "vblendmps", ("x", dest), ("x", rm | evex_b), 32 if ll == 1 else 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -752,6 +807,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1484,6 +1540,46 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vblendmps", "vblendmpd"):
+            # AVX512F masked EVEX.256/512
+            # blend, register forms
+            # (66.0F38.W0/W1 65 /r; row.cc
+            # packs src1 | aaa << 4 |
+            # z << 7 | L'L << 8 | W << 11):
+            # the writemask is the blend
+            # selector, a set lane takes
+            # the second source lane and
+            # a clear lane takes the
+            # first source lane merging
+            # or is zeroed with z; the
+            # old destination lane is
+            # never kept and lanes copy
+            # bitwise (NaN payloads
+            # unquieted). The full-width
+            # result is stored in the
+            # destination register entry,
+            # bits above the operand
+            # width zeroed. Sources and
+            # writemask are read before
+            # the destination is written.
+            # Native-verified (32 masked
+            # 256/512 register vectors).
+            writemask = self.k[row.cc >> 4 & 7]
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.xmm[row.b[1]]
+            ll = row.cc >> 8 & 3
+            width = 256 if ll == 1 else 512
+            lane_bits = 64 if op == "vblendmpd" else 32
+            result = 0
+            for lane in range(width // lane_bits):
+                if writemask >> lane & 1:
+                    value = src2 >> (lane_bits * lane) & ((1 << lane_bits) - 1)
+                elif row.cc & 0x80:
+                    value = 0
+                else:
+                    value = src1 >> (lane_bits * lane) & ((1 << lane_bits) - 1)
+                result |= value << (lane_bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
