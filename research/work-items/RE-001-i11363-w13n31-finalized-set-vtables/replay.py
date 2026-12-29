@@ -173,7 +173,7 @@ def main():
         run(['rustc','+1.95.0','--edition','2021','--test',str(PACKET/'probe.rs'),'-o',str(test)])
         testlog=run([str(test)]);print(testlog.strip())
     rows=inspect_target();placed=[compare(r,first) for r in rows]
-    prior=json.loads((PACKET/'prior-records.json').read_text())['records']
+    prior=json.loads((PACKET/'prior-records.json').read_text(encoding="utf-8"))['records']
     check(len(prior)==len(rows))
     for row, old in zip(rows,prior):
         check(old['start']==row['method_va'] and old['end']==row['method_va']+25)
@@ -182,8 +182,8 @@ def main():
             'build':first,'rows':rows,'comparisons':placed,'negative_controls':controls(rows,first),
             'fresh_builds_equal':True,'no_target_execution':True}
     record=PACKET/'observations.json'
-    if '--record' in sys.argv:record.write_text(json.dumps(result,indent=2)+'\n')
-    else:check(result==json.loads(record.read_text()))
+    if '--record' in sys.argv:record.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else:check(result==json.loads(record.read_text(encoding="utf-8")))
     print(json.dumps({'complete_vtables':len(rows),'method_copies_rechecked':len(rows),
         'corruption_controls_rejected':result['negative_controls'],'fresh_builds_equal':True}))
 if __name__=='__main__':main()
