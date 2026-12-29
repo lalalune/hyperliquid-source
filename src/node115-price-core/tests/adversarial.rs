@@ -58,7 +58,7 @@ fn elapsed_at_or_above_bucket_and_2_pow_64_clamps_to_floor() {
 }
 
 #[test]
-fn midpoint_decay_and_checked_add_overflow_fallback() {
+fn midpoint_decay_and_overflow_saturates_at_start() {
     // 50% elapsed across span 800 -> floor 200 + 400 = 600.
     assert_eq!(
         quote_from_rounded_word(50.0_f64.to_bits(), 100, 1_000, 200),
@@ -69,10 +69,20 @@ fn midpoint_decay_and_checked_add_overflow_fallback() {
         quote_from_rounded_word(10.0_f64.to_bits(), 100, u64::MAX, u64::MAX),
         Ok(u64::MAX)
     );
-    // When span rounds up to 2^64 (u64::MAX - 0) and floor = 10 -> product saturates to u64::MAX,
-    // checked_add(floor) overflows and falls back to floor.
+    // When the span rounds up to 2^64 and floor = 10, the product saturates
+    // to u64::MAX; adding the floor must saturate and cap at start, not
+    // fall back to the floor at zero elapsed time.
     assert_eq!(
         quote_from_rounded_word(0.0_f64.to_bits(), 100, u64::MAX, 10),
-        Ok(10)
+        Ok(u64::MAX)
+    );
+    assert_eq!(
+        quote_from_rounded_word(0.0_f64.to_bits(), 100, u64::MAX - 2, 1),
+        Ok(u64::MAX - 2)
+    );
+    // Binary64 span rounding must not push the quote above start either.
+    assert_eq!(
+        quote_from_rounded_word(0.0_f64.to_bits(), 100, 1_000_000_000_000_000_000, 5),
+        Ok(1_000_000_000_000_000_000)
     );
 }
