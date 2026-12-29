@@ -78,7 +78,11 @@ def _owner_field(owner, name):
     for key in owner:
         if type(key) is str and key == name:
             return owner[key]
-    raise KeyError(name)
+    # A missing documented owner field is a malformed
+    # spelling like any other: refuse with the ValueError
+    # every other shape check here raises, not a raw KeyError
+    # from the field lookup.
+    raise ValueError("owner is missing field %r" % name)
 
 
 def _chunk_for(chunks, slot):
