@@ -106,6 +106,15 @@ def destroy(obj, events, member_destroy):
     # setters would report a teardown that never landed.
     if type(obj) is not Object:
         raise ValueError("obj must be an exact Object")
+    # VPTR/MEMBER_DESTROY are the native addresses this window
+    # installs and calls: rebound, the trace reported a vptr
+    # and member destroy the binary never uses; deleted, the
+    # stores crashed raw after validation.
+    if type(globals().get("VPTR")) is not int or \
+            globals().get("VPTR") != 0x64CC5D8 or \
+            type(globals().get("MEMBER_DESTROY")) is not int or \
+            globals().get("MEMBER_DESTROY") != 0x605CC30:
+        raise ValueError("destructor constants are not the native values")
     # Validate the +0x48 slot before the first side effect: a
     # bool array refuses with the object untouched, not after
     # the member is destroyed and the vptr replaced.
@@ -133,6 +142,12 @@ def deleting_destroy(obj, events, member_destroy):
     object itself (0x9b0 bytes). The window calls (not tail-jumps)
     the array delete, so the self delete runs after it in all cases.
     """
+    # OBJECT_SIZE is the sized-delete size the binary passes:
+    # checked before destroy runs so a rebound size cannot
+    # free the wrong size after the member teardown landed.
+    if type(globals().get("OBJECT_SIZE")) is not int or \
+            globals().get("OBJECT_SIZE") != 0x9B0:
+        raise ValueError("object size constant is not 0x9b0")
     destroy(obj, events, member_destroy)
     events.append(("sized_delete_self", OBJECT_SIZE))
     obj.freed = True
