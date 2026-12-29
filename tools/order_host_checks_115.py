@@ -693,7 +693,7 @@ def probe_eval_for(body):
         m = new_machine(image, panic_hooks(image))
         table = c.table
         if c.kind == "bad_index":
-            slot = next(s for s in range(table.buckets) if table.slot[s] == c.bad and table.ctrl[s] == c.hashes[c.bad] >> 57)
+            slot = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((s for s in range(table.buckets) if table.slot[s] == c.bad and table.ctrl[s] == c.hashes[c.bad] >> 57)), object())
             c.bad_value = len(c.keys) + 3
             table.slot[slot] = c.bad_value
         place_imap(m, 0, MAP, table, c.keys, None, stride, key_off, None)
@@ -878,7 +878,7 @@ def corrupt_slot(mp, key):
     """Point the slot of `key` past the entry list; the probe must refuse it with (index, length)."""
     i = mp.keys.index(key)
     h2 = sip13(mp.sip[0], mp.sip[1], key) >> 57
-    slot = next(s for s in range(mp.table.buckets) if mp.table.slot[s] == i and mp.table.ctrl[s] == h2)
+    slot = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((s for s in range(mp.table.buckets) if mp.table.slot[s] == i and mp.table.ctrl[s] == h2)), object())
     mp.table.slot[slot] = len(mp.keys) + 3
     return (len(mp.keys) + 3, len(mp.keys))
 
