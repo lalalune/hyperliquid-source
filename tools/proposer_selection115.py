@@ -217,8 +217,8 @@ def capture(data):
     bodies = [body(elf, elf.fde(a)) for a in STARTS]
     tables = []
     for start in (0x4d38fd0, 0x4d391b0):
-        target_body = next(b for b in bodies if b['start'] == start)
-        row = next(r for r in target_body['rip_operands'] if r['section'] == '.rodata')
+        target_body = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((b for b in bodies if b['start'] == start)), object())
+        row = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in target_body['rip_operands'] if r['section'] == '.rodata')), object())
         address = row['address']
         raw = elf.read(address, 16)
         targets = [address + x for x in struct.unpack('<4i', raw)]
