@@ -88,12 +88,16 @@ def _raw_ref_scan(data, secs, targets, slots):
                'slot_call': [], 'slot_jmp': []} for t in targets}
     for match in re.finditer(rb'\xe8', blob):
         i = match.start()
+        if i + 5 > size:
+            continue  # truncated rel32 at the .text tail is no call
         va = va0 + i
         tgt = va + 5 + struct.unpack_from('<i', blob, i + 1)[0]
         if tgt in wanted:
             out[tgt]['call'].append(va)
     for match in re.finditer(rb'\xe9', blob):
         i = match.start()
+        if i + 5 > size:
+            continue  # truncated rel32 at the .text tail is no jump
         va = va0 + i
         tgt = va + 5 + struct.unpack_from('<i', blob, i + 1)[0]
         if tgt in wanted:
