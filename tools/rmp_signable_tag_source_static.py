@@ -26,6 +26,61 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-tag-source'
@@ -987,18 +1042,17 @@ def generate(binary, output):
     for owner in result['owners']:
         start, end = OWNERS[owner['role']]
         frames += [l for l in readelf if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
-    (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
+    _atomic_write_text(output / 'frames.txt', '\n'.join(frames) + '\n')
     for role in OWNERS:
         if role in WINDOWS:
             text = ''
             for (wstart, wend), part in zip(WINDOWS[role], exports[role]):
                 text += f'# window {wstart:#x}..{wend:#x}\n'
                 text += part.replace(str(binary), '<authenticated-node115>')
-            (output / f'{role}.objdump.txt').write_text(text)
+            _atomic_write_text(output / f'{role}.objdump.txt', text)
         else:
-            (output / f'{role}.objdump.txt').write_text(
-                exports[role].replace(str(binary), '<authenticated-node115>'))
-    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+            _atomic_write_text(output / f'{role}.objdump.txt', exports[role].replace(str(binary), '<authenticated-node115>'))
+    _atomic_write_text(output / 'records.json', json.dumps(result, indent=2, sort_keys=True) + '\n')
     return result
 
 
