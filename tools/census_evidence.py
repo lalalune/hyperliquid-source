@@ -288,6 +288,12 @@ def _own_measurements(root, registry, prefix):
             w = own.get(row.get('id')) if isinstance(row, dict) else None
             if w and all(row.get(key) == w[key] for key in ('start', 'end', 'target_body_sha256')):
                 digest = row.get('source_body_sha256', row.get('sha256', row['target_body_sha256']))
+                # The digest is what ties this wave row to the body it
+                # measured; a spelling that is not a digest must not
+                # enter the census as an authenticated placement.
+                if not _is_digest(digest):
+                    raise ValueError(
+                        f'census wave measurement without a source digest: {w["id"]}')
                 result.add((file, w['id'], w['start'], w['end'], digest))
     return result
 
