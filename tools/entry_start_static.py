@@ -315,7 +315,7 @@ def generate(binary, output):
         snapshot.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True)
         for a, b in (START, MAIN):
-            rows = [l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows = [l for l in frames.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(a)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(b)}' in l]
             frame_lines.extend(rows)  # MAIN may have no FDE; that is recorded, not required.
             asm = subprocess.check_output(
                 ['objdump', '-d', '-M', 'intel', '--insn-width=16',
@@ -324,7 +324,7 @@ def generate(binary, output):
                 asm.replace(str(snapshot), '<authenticated-node115>').encode('utf-8'))
         raw = subprocess.check_output(['readelf', '-rW', str(snapshot)], text=True)
         rows = [l for l in raw.splitlines()
-                if l.startswith(f'{LIBC_SLOT:016x} ') or l.startswith(f'{LANG_SLOT:016x} ')]
+                if l.startswith(f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(LIBC_SLOT)} ') or l.startswith(f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(LANG_SLOT)} ')]
         if len(rows) != 2:
             raise ValueError('native entry relocation disagreement')
         (output / 'selected-relocations.txt').write_bytes(('\n'.join(rows) + '\n').encode('utf-8'))
