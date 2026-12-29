@@ -47,6 +47,15 @@ SUBSTITUTIONS = MappingProxyType({BLOCK_CURRENT: BLOCK_LEGACY,
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
+# Pinned .rodata magics as decode_gate must see them: rebinding a
+# public BLOCK_*/PAIR2_* name after import must not rewrite which
+# trailing qword the gate accepts as the legacy/pair2 magic or
+# which normalized magic it reports.
+_PINNED_BLOCK_LEGACY = BLOCK_LEGACY
+_PINNED_BLOCK_CURRENT = BLOCK_CURRENT
+_PINNED_PAIR2_WRITTEN = PAIR2_WRITTEN
+_PINNED_PAIR2_CURRENT = PAIR2_CURRENT
+
 
 def _exact(value, name):
     """Require an exact int field value; reject bool/float aliasing.
@@ -131,16 +140,16 @@ def decode_gate(trailing, expected):
     # against the expected qword in r9; wider bits are not read.
     trailing = _exact(trailing, "trailing") & MASK64
     expected = _exact(expected, "expected") & MASK64
-    if trailing == BLOCK_LEGACY:
-        if expected not in (0, BLOCK_CURRENT):
+    if trailing == _PINNED_BLOCK_LEGACY:
+        if expected not in (0, _PINNED_BLOCK_CURRENT):
             return (False, None, None, "error")
-        return (True, BLOCK_CURRENT, 5, "decode48")
-    if trailing == PAIR2_WRITTEN:
-        if expected not in (0, PAIR2_CURRENT):
+        return (True, _PINNED_BLOCK_CURRENT, 5, "decode48")
+    if trailing == _PINNED_PAIR2_WRITTEN:
+        if expected not in (0, _PINNED_PAIR2_CURRENT):
             return (False, None, None, "error")
-        return (True, PAIR2_CURRENT, 0, "decode48")
+        return (True, _PINNED_PAIR2_CURRENT, 0, "decode48")
     if expected == 0 or trailing == expected:
-        if trailing == BLOCK_CURRENT:
-            return (True, BLOCK_CURRENT, None, "decode_current")
+        if trailing == _PINNED_BLOCK_CURRENT:
+            return (True, _PINNED_BLOCK_CURRENT, None, "decode_current")
         return (True, trailing, 0, "decode48_versioned")
     return (False, None, None, "error")
