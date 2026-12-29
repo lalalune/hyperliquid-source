@@ -215,6 +215,20 @@ def object_teardown(obj):
     add(_read_buffer("buf_80", members["buf_80"]))
     add(_read_string("str_28", members["str_28"]))
     add(_read_string("str_08", members["str_08"]))
+    # Every sized delete in the ten phases frees a distinct
+    # allocation: the same pointer spelled by two members
+    # (a heap string and a buffer, two strings, an element
+    # string and a chain node, ...) was sized-deleted twice,
+    # once per phase that named it. Census the delete
+    # pointers and refuse a repeat before the op list escapes.
+    seen = set()
+    for op in ops:
+        if op[0] != "delete":
+            continue
+        if op[1] in seen:
+            raise ValueError(
+                "same allocation sized-deleted twice: %#x" % op[1])
+        seen.add(op[1])
     return ops
 
 
