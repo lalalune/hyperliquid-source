@@ -590,7 +590,7 @@ CALL_TARGETS = {
 
 
 def call_censuses(data):
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
     wanted = {v: k for k, v in CALL_TARGETS.items()}
@@ -719,7 +719,7 @@ def tls_census(data):
     # The accessor's cell sits at fs:-0x1130; with the TLS
     # block occupying [tp-0x1180, tp) the cell anchor is
     # block offset 0x50, inside the file-backed template.
-    tdata = next(s for s in sections(data) if s['name'] == '.tdata')
+    tdata = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.tdata'")))([s for s in sections(data) if s['name'] == '.tdata'])
     base = tdata['address']
     cell = {}
     for name, off in (('counter', 0x50), ('tag', 0x58),
