@@ -14,7 +14,7 @@ prior = here.parent/'cursor-string'
 with redirect_stdout(StringIO()) as log:
     s = run_path(str(prior/'compare.py'))
 require, code, node, e, c, std, md = (s[k] for k in 'require code node e c std md'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 digest = std['digest']
 print('RE-002 #11390 Linux x86-64 #115',digest(node),'prior',digest(log.getvalue().encode()))
 rel = c['relative']
