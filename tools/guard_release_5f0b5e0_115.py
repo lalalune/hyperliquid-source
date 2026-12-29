@@ -108,7 +108,12 @@ def guard_release(slot, mem):
         # before the lock byte is cleared. Exact bytearray only:
         # a subclass dropping the lock-byte store through
         # __setitem__ would clear owns while the lock stays set.
-        if type(mem) is not bytearray or device >= len(mem):
+        # The slot is the 16-byte stack lock slot and mem the
+        # address space its device pointer indexes: the same
+        # bytearray for both made the lock-byte store land
+        # inside the slot itself, clearing a byte of the
+        # device pointer (or the owns byte) it just read.
+        if type(mem) is not bytearray or mem is slot or device >= len(mem):
             # No repr of mem: same exploding-__repr__ escape, and
             # a genuine large mem would be dumped whole.
             raise ValueError(
