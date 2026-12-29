@@ -488,7 +488,8 @@ def decode(read, va):
             return finish("pextrw", ("r", reg), rm, 4, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
-            value = immediate(1) & 0xFF
+            # Only imm8[2:0] selects the predicate; the rest is ignored.
+            value = immediate(1) & 7
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
@@ -624,9 +625,8 @@ def decode(read, va):
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
-            if immediate(1) != 0:
-                raise EvidenceError("unsupported compare predicate at %#x" % va)
-            return finish("cmpeqsd", ("x", reg), rm, 8)
+            value = immediate(1) & 7
+            return finish("cmpsd", ("x", reg), rm, 8, target=value)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8)
@@ -1773,19 +1773,28 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
-        elif op == "cmppd":
-            if row.target not in (2, 5):
-                raise Halt("unmodelled compare predicate at %#x" % row.va)
-            left, right = self.xmm[row.a[1]], self.vector(row.b)
-            value = 0
-            for shift in (0, 64):
-                one, two = to_float((left >> shift) & MASK[8]), to_float((right >> shift) & MASK[8])
-                if (one <= two) if row.target == 2 else not one < two:
-                    value |= MASK[8] << shift
-            self.xmm[row.a[1]] = value
-        elif op == "cmpeqsd":
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
-            self.set_low(row.a[1], MASK[8] if left == right else 0)
+        elif op in ("cmppd", "cmpsd"):
+            # Predicates 0-7: EQ, LT, LE, UNORD, NEQ, NLT, NLE, ORD.
+            # The negated forms are true for NaN inputs, UNORD/ORD test
+            # only for NaN, and CMPSD keeps the destination high qword.
+            def compare(one, two):
+                unordered = one != one or two != two
+                return (one == two, one < two, one <= two, unordered,
+                        one != two, not one < two, not one <= two,
+                        not unordered)[row.target]
+            if op == "cmpsd":
+                one = to_float(self.low(row.a))
+                two = to_float(self.low(row.b))
+                self.set_low(row.a[1], MASK[8] if compare(one, two) else 0)
+            else:
+                left, right = self.xmm[row.a[1]], self.vector(row.b)
+                value = 0
+                for shift in (0, 64):
+                    one = to_float((left >> shift) & MASK[8])
+                    two = to_float((right >> shift) & MASK[8])
+                    if compare(one, two):
+                        value |= MASK[8] << shift
+                self.xmm[row.a[1]] = value
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "movmskpd":
