@@ -18,7 +18,7 @@ assert p["digest"](b) == p["SHA"]
 print("Linux x86-64 #115", p["SHA"], platform.python_version(), capstone.__version__)
 targets = {a: (i, j) for i, row in enumerate(p["ROWS"]) for j, a in enumerate(row)}
 frames = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     a, e, _, sec, fde, *_ = line.split()
     if sec == ".text":
         frames[int(a, 16)] = int(e, 16), fde
