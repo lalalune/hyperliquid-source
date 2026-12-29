@@ -136,6 +136,12 @@ def fallback_lookup(obj, query, index, callee):
     # wraps at 64 bits, so index bits 61-63 do not select the entry.
     # A masked -1 becomes 2**61 - 1: still out of range, raising
     # IndexError from the list rather than wrapping to the end.
+    # ENTRY_INDEX_MASK drops the index bits the scaled load
+    # shifts out: rebound wider/narrower, the array load read
+    # an entry the (%rax,%rbx,8) addressing never selects.
+    if type(globals().get("ENTRY_INDEX_MASK")) is not int or \
+            globals().get("ENTRY_INDEX_MASK") != ((1 << 64) - 1) >> 3:
+        raise ValueError("entry index mask constant is not pinned")
     entry = _ptr(array[index & ENTRY_INDEX_MASK], "array entry")
     if entry is not None:
         return entry
