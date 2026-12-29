@@ -274,6 +274,36 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if ((vex_map == 1 and opcode in (0x63, 0x6B, 0x67, 0x60, 0x61, 0x62, 0x6C, 0x68, 0x69, 0x6A, 0x6D))
+                or (vex_map == 2 and opcode == 0x2B)) and not vex_l and vex_pp == 1:
+            reg, rm = modrm(True)
+            return finish("vpackunpck", ("x", reg), rm, 16, cc=vex_v, target=opcode)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1821,37 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vpackunpck":
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            if row.target in (0x63, 0x6B, 0x67, 0x2B):
+                size = 4 if row.target in (0x6B, 0x2B) else 2
+                count = 16 // size
+                lanes = []
+                for value in (left, right):
+                    for i in range(count):
+                        lane = (value >> (8 * size * i)) & MASK[size]
+                        lanes.append(lane - (1 << (8 * size)) if lane & SIGN[size] else lane)
+                result = 0
+                for i, lane in enumerate(lanes):
+                    if row.target == 0x67:
+                        packed = 0 if lane < 0 else min(lane, 0xFF)
+                    elif row.target == 0x2B:
+                        packed = 0 if lane < 0 else min(lane, 0xFFFF)
+                    else:
+                        half = 4 * size
+                        packed = max(-(1 << (half - 1)), min((1 << (half - 1)) - 1, lane))
+                    result |= (packed & MASK[size // 2]) << (4 * size * i)
+                self.xmm[row.a[1]] = result
+            else:
+                size = {0x60: 1, 0x61: 2, 0x62: 4, 0x6C: 8,
+                        0x68: 1, 0x69: 2, 0x6A: 4, 0x6D: 8}[row.target]
+                count = 16 // size
+                start = count // 2 if row.target >= 0x68 else 0
+                lanes = []
+                for i in range(start, start + count // 2):
+                    lanes.append((left >> (8 * size * i)) & MASK[size])
+                    lanes.append((right >> (8 * size * i)) & MASK[size])
+                self.xmm[row.a[1]] = sum(lane << (8 * size * i) for i, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
