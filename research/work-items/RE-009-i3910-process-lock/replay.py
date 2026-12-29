@@ -264,7 +264,7 @@ def controls(node, plan, doc):
 
 def receipts(doc):
     """Bind the saved compiler output and Cargo inputs to the Linux transcript."""
-    lines = (HERE / 'links.log').read_text().splitlines()
+    lines = (HERE / 'links.log').read_text(encoding="utf-8").splitlines()
     check(lines[0] == 'rustc 1.95.0 (59807616e 2026-04-14)' and
           'host: x86_64-unknown-linux-gnu' in lines, 'compiler receipt')
     for i in range(9, 18):
@@ -303,7 +303,7 @@ def main():
         validate(node, plan, fresh, True)
         if args.record:
             receipts(fresh)
-            saved.write_text(json.dumps(fresh, sort_keys=True, indent=2) + '\n')
+            saved.write_text(json.dumps(fresh, sort_keys=True, indent=2) + '\n', encoding="utf-8")
     doc = read(saved)
     receipts(doc)
     validate(node, plan, doc, not args.links)
