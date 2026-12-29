@@ -94,7 +94,7 @@ def require(condition, message):
 
 
 def relocations(data):
-    sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     by_offset = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, off)
@@ -105,7 +105,7 @@ def relocations(data):
 
 def dynsym_name(data, index):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     ds = secs[ds_idx]
@@ -589,7 +589,7 @@ def access_inventory(role, asm):
 def census(data):
     """Direct E8 call sites for the reader families and the owners,
     plus the rip-relative lea references to the twins."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, off, size = sec['address'], sec['offset'], sec['size']
     body = data[off:off + size]
     _, fs, _ = fde_extents(data)
