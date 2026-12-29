@@ -95,10 +95,10 @@ def main():
                    compiled=info, node115_size=END - START, ratio=ratio, hunks=hunks, builds=len(a.builds))
         if a.write:
             require(len(set(a.builds)) == 2, "two builds required")
-            path.write_text(json.dumps(doc, indent=1) + "\n")
-        rec = json.loads(path.read_text())
+            path.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+        rec = json.loads(path.read_text(encoding="utf-8"))
         require({k: v for k, v in rec.items() if k != "builds"} == {k: v for k, v in doc.items() if k != "builds"}, "compare.json drift")
-    rec = json.loads(path.read_text())
+    rec = json.loads(path.read_text(encoding="utf-8"))
     require(rec["node115"] == node and rec["target_sha256"] == SHA, "node115 side drift")
     require(rec["node115"]["insns"] == len(theirs), "instruction count")
     print(HERE.name, SHA, "builds", len(a.builds))
