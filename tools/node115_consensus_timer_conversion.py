@@ -153,7 +153,7 @@ def produce(data=None):
     caller_body, caller_offset = read(CALLER_START, CALLER_END - CALLER_START)
     caller_instructions, constants = check_caller(caller_body, read)
 
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    rela = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     relocs = list(struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']]))
 
     def relocation_at(va):
