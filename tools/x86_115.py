@@ -170,6 +170,67 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def sha_step(op, dst, src, imm, xmm0):
+    """SHA extensions (0F 38 C8-CD, 0F 3A CC) on raw 128-bit lanes."""
+    mask = MASK[4]
+    d = [(dst >> (32 * i)) & mask for i in range(4)]
+    s = [(src >> (32 * i)) & mask for i in range(4)]
+
+    def rol(value, count):
+        return ((value << count) | (value >> (32 - count))) & mask
+
+    def rotr(value, count):
+        return ((value >> count) | (value << (32 - count))) & mask
+
+    def pack(lanes):
+        return sum(lane << (32 * i) for i, lane in enumerate(lanes))
+
+    if op == "sha1nexte":
+        return pack(s[:3] + [(rol(d[3], 30) + s[3]) & mask])
+    if op == "sha1msg1":
+        return pack([d[0] ^ s[2], d[1] ^ s[3], d[2] ^ d[0], d[3] ^ d[1]])
+    if op == "sha1msg2":
+        w16 = rol(d[3] ^ s[2], 1)
+        return pack([rol(d[0] ^ w16, 1), rol(d[1] ^ s[0], 1),
+                     rol(d[2] ^ s[1], 1), w16])
+    if op == "sha256msg1":
+        sigma = lambda x: rotr(x, 7) ^ rotr(x, 18) ^ (x >> 3)
+        return pack([(d[i] + sigma(d[i + 1] if i < 3 else s[0])) & mask
+                     for i in range(4)])
+    if op == "sha256msg2":
+        sigma = lambda x: rotr(x, 17) ^ rotr(x, 19) ^ (x >> 10)
+        lanes = [(d[0] + sigma(s[2])) & mask, (d[1] + sigma(s[3])) & mask]
+        lanes += [(d[2] + sigma(lanes[0])) & mask,
+                  (d[3] + sigma(lanes[1])) & mask]
+        return pack(lanes)
+    if op == "sha1rnds4":
+        a, b, c, e = d[3], d[2], d[1], d[0]
+        constant = (0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6)[imm & 3]
+        extra = 0
+        for word in s[::-1]:
+            if imm & 3 == 0:
+                f = (b & c) ^ (~b & e)
+            elif imm & 3 == 2:
+                f = (b & c) ^ (b & e) ^ (c & e)
+            else:
+                f = b ^ c ^ e
+            a, b, c, e, extra = ((f + rol(a, 5) + word + constant + extra) & mask,
+                                 a, rol(b, 30), c, e)
+        return pack([e, c, b, a])
+    # sha256rnds2: dst holds (C, D, G, H), src holds (A, B, E, F), and
+    # the two pre-computed W+K sums are the low dwords of xmm0.
+    a, b, c, dd = s[3], s[2], d[3], d[2]
+    e, f, g, h = s[1], s[0], d[1], d[0]
+    for i in range(2):
+        wk = (xmm0 >> (32 * i)) & mask
+        t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25))
+              + ((e & f) ^ (~e & g)) + wk) & mask
+        t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22))
+              + ((a & b) ^ (a & c) ^ (b & c))) & mask
+        h, g, f, e, dd, c, b, a = g, f, e, (dd + t1) & mask, c, b, a, (t1 + t2) & mask
+    return pack([f, e, b, a])
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -578,7 +639,25 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if 0xC8 <= three <= 0xCD and not (opsize or rep or repne):
+                # SHA1NEXTE/SHA1MSG1/SHA1MSG2/SHA256RNDS2/SHA256MSG1/
+                # SHA256MSG2 (0F 38 C8-CD), xmm destination, xmm/m128
+                # source; SHA256RNDS2 also reads xmm0 implicitly.
+                reg, rm = modrm(True)
+                return finish({0xC8: "sha1nexte", 0xC9: "sha1msg1",
+                               0xCA: "sha1msg2", 0xCB: "sha256rnds2",
+                               0xCC: "sha256msg1", 0xCD: "sha256msg2"}[three],
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and not (opsize or rep or repne):
+            three = window[pos]
+            pos += 1
+            if three == 0xCC:
+                # SHA1RNDS4 xmm, xmm/m128, imm8 (function select).
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("sha1rnds4", ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1870,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("sha1nexte", "sha1msg1", "sha1msg2", "sha1rnds4",
+                    "sha256rnds2", "sha256msg1", "sha256msg2"):
+            self.xmm[row.a[1]] = sha_step(op, self.xmm[row.a[1]],
+                                          self.vector(row.b), row.target,
+                                          self.xmm[0])
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
