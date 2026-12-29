@@ -87,6 +87,13 @@ def prepare(outer, move, init):
     # later reads see. Refuse before the swap, init, or release
     # bookkeeping lands; init may still fill the fields in.
     _exact_dict(new, "new inner")
+    # The fresh inner is a distinct object: move() returning
+    # the old inner (or outer itself) was swapped in, init-ed
+    # in place, and then had its refcount decremented as the
+    # released old inner -- a self-cycle / double role no
+    # copy-on-write prepare produces. Refuse before the swap.
+    if new is inner or new is outer:
+        raise ValueError("move must produce a fresh inner")
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
     inner["refcount"] = _signed_count(
