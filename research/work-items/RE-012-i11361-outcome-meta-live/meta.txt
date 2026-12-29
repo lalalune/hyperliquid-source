@@ -1,0 +1,92 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2976327: the request takes the stored reply at +0xdd8 of the handler
+0x2976368: with 0x29d2af0
+0x2a6a9ba: the loop sleeps 10.0 seconds, then asks again
+0x2aed9d1: one start of the handler asks before the loop, with 0x2a6a660
+0x2cb8ff4: the other start does, with 0x2978090
+0x2c21514: a settlement calls 0x3c05bf0, slot 0x64e7aa8
+direct calls of 0x2b91db0, the projection: 0x2a38afb, 0x2a38ebc
+direct calls of 0x4716070, the removal of an outcome: 0x3c05cb6
+direct calls of 0x3ed3fd0, its swap with the last row: 0x471615c
+direct calls of 0x47161b0, the removal of a question: 0x3c06490
+direct calls of 0x2a6a660, the query: 0x2a6a834, 0x2aed9d1
+direct calls of 0x2978090, the box of the query: 0x2cb8ff4
+nothing (rows, tree): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 45 bytes
+one outcome (rows): 1 states, the last with 1 outcomes, 0 questions and 0 deployers: 151 bytes
+three outcomes (rows): 1 states, the last with 3 outcomes, 0 questions and 0 deployers: 365 bytes
+rows out of the order of their numbers (rows): 1 states, the last with 3 outcomes, 2 questions and 0 deployers: 583 bytes
+texts (rows): 1 states, the last with 2 outcomes, 2 questions and 0 deployers: 540 bytes
+a question (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 480 bytes
+a question with settled outcomes (rows): 1 states, the last with 2 outcomes, 1 questions and 0 deployers: 374 bytes
+a question with settled outcomes only (rows): 1 states, the last with 1 outcomes, 1 questions and 0 deployers: 266 bytes
+a question with only its fallback (rows): 1 states, the last with 1 outcomes, 1 questions and 0 deployers: 263 bytes
+sets of two tree levels (rows): 1 states, the last with 1 outcomes, 1 questions and 0 deployers: 337 bytes
+a question whose outcomes are gone (rows): 1 states, the last with 0 outcomes, 1 questions and 0 deployers: 165 bytes
+no pair, side one of outcome 0 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+no pair, side one of outcome 1 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+no pair, side one of outcome 2 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+no pair, side two (rows): 1 states, the last with 3 outcomes, 0 questions and 0 deployers: 258 bytes
+two pairs, side one of outcome 0 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+two pairs, side one of outcome 1 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+two pairs, side one of outcome 2 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+two pairs, side two (rows): 1 states, the last with 3 outcomes, 0 questions and 0 deployers: 258 bytes
+another quote token, side one of outcome 0 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+another quote token, side one of outcome 1 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+another quote token, side one of outcome 2 (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 373 bytes
+another quote token, side two (rows): 1 states, the last with 3 outcomes, 0 questions and 0 deployers: 258 bytes
+no pairs at all (rows): 1 states, the last with 2 outcomes, 0 questions and 0 deployers: 45 bytes
+two pairs of both sides (rows): 1 states, the last with 1 outcomes, 0 questions and 0 deployers: 45 bytes
+a token past the last (rows): 1 states, the last with 1 outcomes, 0 questions and 0 deployers: panics, an absent row
+a pair past the last (rows): 1 states, the last with 1 outcomes, 0 questions and 0 deployers: panics, an index past the end
+quote tokens (rows): 1 states, the last with 4 outcomes, 0 questions and 0 deployers: 478 bytes
+a quote token of an outcome (rows): 1 states, the last with 4 outcomes, 0 questions and 0 deployers: 476 bytes
+a quote token of an outcome that is gone (rows): 1 states, the last with 1 outcomes, 0 questions and 0 deployers: 149 bytes
+a quote token of an outcome with other tokens (rows): 1 states, the last with 1 outcomes, 0 questions and 0 deployers: 149 bytes
+owners (rows, rows_wrapped, tree, tree1): 1 states, the last with 6 outcomes, 0 questions and 3 deployers: 1741 bytes
+a deployer without an outcome (rows, rows_wrapped, tree, tree1): 1 states, the last with 1 outcomes, 0 questions and 1 deployers: 726 bytes
+deployers without outcomes (rows, rows_wrapped, tree, tree1): 1 states, the last with 0 outcomes, 0 questions and 3 deployers: 1060 bytes
+fifteen deployers (rows, rows_wrapped, tree, tree1): 1 states, the last with 1 outcomes, 0 questions and 15 deployers: 4613 bytes
+deployers of outcomes, but no rows (rows): 1 states, the last with 2 outcomes, 0 questions and 0 deployers: 258 bytes
+scales of outcomes (rows): 1 states, the last with 14 outcomes, 0 questions and 0 deployers: 1927 bytes
+fee scale 0 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 45 bytes
+fee scale 1 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 62 bytes
+fee scale 2 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 62 bytes
+fee scale 3 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 62 bytes
+fee scale 4 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 62 bytes
+fee scale 5 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 62 bytes
+fee scale 6 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 71 bytes
+fee scale 7 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 69 bytes
+fee scale 8 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 70 bytes
+fee scale 9 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 62 bytes
+fee scale 10 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 64 bytes
+fee scale 11 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 78 bytes
+fee scale 12 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 72 bytes
+fee scale 13 (rows): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 62 bytes
+both scales (rows): 1 states, the last with 1 outcomes, 0 questions and 0 deployers: 193 bytes
+paused (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 480 bytes
+other words (rows): 1 states, the last with 3 outcomes, 1 questions and 0 deployers: 480 bytes
+the votes of the blocks in hl-node (rows): 8 states, the last with 6 outcomes, 2 questions and 0 deployers: 980 bytes
+a question loses its outcomes (rows): 11 states, the last with 1 outcomes, 0 questions and 0 deployers: 164 bytes
+the last row takes the place of a settled one (rows): 13 states, the last with 0 outcomes, 0 questions and 0 deployers: 45 bytes
+the last question takes the place of a settled one (rows): 9 states, the last with 2 outcomes, 1 questions and 0 deployers: 394 bytes
+fourteen outcomes (rows): 5 states, the last with 12 outcomes, 1 questions and 0 deployers: 1495 bytes
+the states of the ledger packet: 100 cases with 182 votes, 16 different replies
+read of the exchange by the replies: +0x98, +0xa0, +0xb0, +0xb8, +0xe0, +0xe8, +0xf0, +0xf8, +0x110, +0x118, +0x170, +0x178, +0x180, +0x188, +0x1a0, +0x1a8, +0x1b8, +0x1c0, +0x218, +0x220, +0x228, +0x230, +0x248
+stand-ins of the replies: 0x1680c10 panic 1, 0x1680cbf panic 1, 0x2a90a50 sleep 293, 0x6355830 alloc 7334, 0x635a7a0 realloc 833, 0x635de30 free 3158, clock 2764, memcmp 49, memcpy 25344, memset 22
+stand-ins of the votes and settlements: 0x241a3c0 events 588, 0x3c6ddd0 find_holders 209, 0x3fbb2a0 sink 610, 0x4524e40 alert 12, 0x6355830 alloc 15879, 0x635a7a0 realloc 3819, 0x635de30 free 8097, memcmp 5600, memcpy 16383, memset 208
+control 0x46dfad2=0x2, side one must have two pairs: of 3 replies of 3 cases 3 differ, 0 cases fail
+control 0x46dfb12=0x2, side two must have two pairs: of 1 replies of 1 cases 1 differ, 0 cases fail
+control 0x2c80adb=0x84, outcomes with one quote token are left out: of 4 replies of 4 cases 4 differ, 0 cases fail
+control 0x2371f26=0x74, later rows: those left out are the ones listed: of 5 replies of 5 cases 3 differ, 0 cases fail
+control 0x2c80b8b=0x2, a deployer is the owner of kind 2: of 4 replies of 1 cases 4 differ, 0 cases fail
+control 0x2c80b1d=0x60, another word as the scale of an outcome: of 1 replies of 1 cases 1 differ, 0 cases fail
+control 0x421b368=0x75, token 0 has its own name, and the others are USDC: of 1 replies of 1 cases 1 differ, 0 cases fail
+control 0x421b312=0xb, the name of a side counts by eleven: of 3 replies of 3 cases 1 differ, 0 cases fail
+control 0x229b5c2=0x70, the question as its fallback: of 1 replies of 1 cases 1 differ, 0 cases fail
+control 0x229b5cd=0x50, the settled outcomes as the named ones: of 2 replies of 2 cases 1 differ, 0 cases fail
+control 0x229b634=0x38, the named outcomes as the settled ones: of 2 replies of 2 cases 2 differ, 0 cases fail
+control 0x2b91f36=0x38, the number of the next outcome as the fee scale: of 1 replies of 1 cases 1 differ, 0 cases fail
+control 0x2375189=0x0, first deployer: an active one is deactivated: of 4 replies of 1 cases 4 differ, 0 cases fail
+control 0x237559e=0x0, later deployers: an active one is deactivated: of 4 replies of 1 cases 4 differ, 0 cases fail
+control 0x3c06682=0x38, a settled outcome goes back to the named ones: of 11 replies of 1 cases 1 differ, 1 cases fail
+control 0x3ed418a=0x98, the last row moves without its number: of 13 replies of 1 cases 5 differ, 1 cases fail

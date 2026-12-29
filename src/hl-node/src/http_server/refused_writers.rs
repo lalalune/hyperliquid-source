@@ -12,8 +12,7 @@
 //! A block with one of these actions is refused, so each store stays as it was created. The
 //! replies about perp annotations (+0x4638) are here too; `setPerpAnnotation` writes them. The
 //! token annotations (token row +0x80) are not refused: `0x2c543a0`, from `spotDeploy`, runs in
-//! blocks. `outcomeMeta` is here although `validatorL1Vote` changes its store in blocks: its reply
-//! does not follow them yet.
+//! blocks.
 
 use std::collections::BTreeMap;
 
@@ -23,10 +22,9 @@ use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
 use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::response::extended::{
     AssetAnnotationSnapshot, BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
-    OutcomeMetaSnapshot, all_borrow_lend_reserve_states_json, annotation_opt_json,
-    aqav2_interest_history_json, gossip_priority_auction_status_json, outcome_meta_json,
-    perp_categories_json, perp_concise_annotations_json, settled_outcome_json, settled_question_json,
-    token_concise_annotations_json, user_star_state_json, votes_json,
+    all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
+    gossip_priority_auction_status_json, perp_categories_json, perp_concise_annotations_json, settled_outcome_json,
+    settled_question_json, token_concise_annotations_json, user_star_state_json, votes_json,
 };
 
 use super::deployed_dexs;
@@ -157,13 +155,8 @@ pub(super) fn json(request: &InfoRequest, deployment: Option<&Deployment>) -> Op
         InfoRequest::SettledQuestion { .. } => settled_question_json(None),
         InfoRequest::UserStarState { .. } => user_star_state_json(&[]),
         // `0x2a3b6a0` -> `0x2efcaa0` (`Exchange + 0x1a28` governance map).
-        // See RE-012-i11361-votes-auctions-and-outcome-meta, also for the next.
+        // See RE-012-i11361-votes-auctions-and-outcome-meta.
         InfoRequest::Votes { .. } => votes_json(&[]),
-        // `0x2a389f0`/`0x2b91db0` -> `0x2efecb0`/`0x2f16a00`, the reply of an untouched
-        // `OutcomeTracker` (`fs = +0.0` omitted). Votes that register outcomes or change a description
-        // do change the tracker in blocks (`l1_votes::outcomes`), and this reply is then wrong: a known
-        // limit, see RE-012-i11361-live-vote-and-halt-replies.
-        InfoRequest::OutcomeMeta => outcome_meta_json(&OutcomeMetaSnapshot::default()),
         _ => return None,
     })
 }

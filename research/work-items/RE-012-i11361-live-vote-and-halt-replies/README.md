@@ -6,8 +6,8 @@
 - Claim status: observation (interpreted replies); inference where labelled.
 - Scope included: `isDelisted` for markets of the main DEX in `meta`, `allPerpMetas` and the `meta` member of
   `webData2`; `validatorL1Votes` and `outcomeTemplates` over a tracker and a table with rows.
-- Scope excluded: every other member of `webData2`, `outcomeMeta` and the other outcome replies, the state
-  format, and every progress gate. No byte window is registered.
+- Scope excluded: every other member of `webData2`, `outcomeMeta` ([its packet](../RE-012-i11361-outcome-meta-live/README.md))
+  and the other outcome replies, the state format, and every progress gate. No byte window is registered.
 
 Question: a decided `validatorL1Vote` halts a market or registers a template in the blocks of `hl-node`
 ([apply step](../RE-010-node115-l1-vote-apply/README.md), [outcomes](../RE-010-node115-l1-vote-outcome/README.md)). What do
@@ -114,6 +114,5 @@ ask over loopback HTTP before and after each vote of a signed block and after a 
   - In the two closures of `votes.py`: the clock, and the `lock xadd` that releases the read lock (`0x2a59b7d`, `0x2a58c40`).
   - In the tracker `0x3691520`: the active signers `0x4224b30` and the weights `0x4224130` of a new vote, as in the packet
     of the tracker. They decide who may vote, not what the reply shows.
-- `outcomeMeta` still answers as if no vote had registered an outcome, which is wrong after such a block.
 - A Main with custom margin tables still has no reply from `hl-node`, because their descriptions are not kept.
-- Next: the outcomes and questions of `outcomeMeta` (`0x2b91db0`).
+- Next: the order of the settlements of a question in a vote (`0x38ff720`).

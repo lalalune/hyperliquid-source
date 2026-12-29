@@ -1,0 +1,47 @@
+Runs on macOS arm64 with rustc/cargo 1.95.0 and Python 3.14.6, on the working tree of the commit that adds this packet. hl-node does
+not build there unmodified: cpufeatures 0.3.1 does not find libc. A rustc wrapper outside the repository gave it the one
+function it needs. No file of the repository was changed for that.
+
+$ python3 -B research/work-items/RE-012-i11361-outcome-meta-live/meta.py | cmp - meta.txt
+same
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- \
+      outcomes_are_listed the_reply_ a_settled_outcome an_outcome_that_is_gone
+test l1_votes::outcomes::tests::a_settled_outcome_is_noticed_where_the_reply_depends_on_it ... ok
+test http_server::vote_replies::tests::outcomes_are_listed_as_node115_lists_them ... ok
+test l1_votes::registration::tests::the_reply_after_each_vote_is_that_of_the_interpreted_code ... ok
+test engine::deployment_tests::l1_votes::an_outcome_that_is_gone_makes_the_reply_an_error ... ok
+test engine::deployment_tests::l1_votes::a_refused_change_is_the_reply_to_the_deciding_vote ... ok
+test engine::deployment_tests::l1_votes::the_reply_has_the_outcomes_that_signed_blocks_make ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 615 filtered out; finished in 2.45s
+
+$ bash research/work-items/RE-012-i11361-outcome-meta-live/controls.sh
+the outcomes are not read: rejected by 2 tests
+the last outcome is the first: rejected by 3 tests
+the last question is the first: rejected by 3 tests
+a token may have more than one pair: rejected by 1 tests
+the quote tokens may differ: rejected by 1 tests
+the first token has its own name: rejected by 1 tests
+a quote token of an outcome has its own name: rejected by 1 tests
+the sides change places: rejected by 3 tests
+the description is the name of an outcome: rejected by 3 tests
+the description is the name of a question: rejected by 3 tests
+the scale of an outcome is not read: rejected by 1 tests
+the fallback is a named outcome: rejected by 3 tests
+an outcome of a deployer has no venue: rejected by 1 tests
+an unknown outcome of a token is not noticed: rejected by 1 tests
+a settled outcome is not noticed: rejected by 3 tests
+a settled outcome after the last one is not noticed: rejected by 2 tests
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- \
+      vote_replies l1_votes refused_writers outcome http_server
+test result: ok. 85 passed; 0 failed; 0 ignored; 0 measured; 536 filtered out; finished in 11.56s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test votes_auctions_and_outcome_meta \
+      --test refused_writer_replies --test info_request --test wired_info_routes --test http_info_endpoints --test info_state
+tests/http_info_endpoints.rs: test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+tests/info_request.rs: test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+tests/info_state.rs: test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+tests/refused_writer_replies.rs: test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+tests/votes_auctions_and_outcome_meta.rs: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+tests/wired_info_routes.rs: test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s

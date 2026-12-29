@@ -1,6 +1,6 @@
-//! The replies of `validatorL1Votes` and `outcomeTemplates` from the vote tracker and the outcome
-//! markets, which the votes of signed blocks change. Evidence:
-//! `research/work-items/RE-012-i11361-live-vote-and-halt-replies`.
+//! The replies of `validatorL1Votes`, `outcomeTemplates` and `outcomeMeta` from the vote tracker and
+//! the outcome markets, which the votes of signed blocks change. Evidence:
+//! `research/work-items/RE-012-i11361-live-vote-and-halt-replies` and `RE-012-i11361-outcome-meta-live`.
 //!
 //! `Err` is a value that no block writes: a text that is not UTF-8, an unknown number, or the
 //! settlement of a question, whose set #115 lists in an order that is not known (`0x38ff720`).
@@ -9,14 +9,18 @@ use action_dispatch::l1_vote::{
     InstanceKey, OutcomeArgsKey, OutcomeKey, PricedInstanceKey, SettlementKey, SubDeployerKey, TemplateKey,
     TemplateRole, TrackedVote, TrackerTime, VoteKey, VoteText,
 };
+use action_dispatch::outcome::{Outcome, Owner, Question};
+use clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use info_api::response::extended::{
-    OutcomeArgsVote, OutcomeDeployVote, OutcomeSettlementVote, OutcomeSubDeployerVariant as Permission,
-    OutcomeTemplateEntry, OutcomeTemplateHint as Hint, OutcomeTemplateRole, PricedTemplateInstanceVote,
+    OutcomeArgsVote, OutcomeDeployVote, OutcomeMetaSnapshot, OutcomeQuestionEntry, OutcomeSettlementVote,
+    OutcomeSideSpec, OutcomeSpecEntry, OutcomeSubDeployerVariant as Permission, OutcomeTemplateEntry,
+    OutcomeTemplateHint as Hint, OutcomeTemplateRole, PricedTemplateInstanceVote,
     SubDeployerVote, TemplateInstanceVote, TemplateVote, ValidatorL1VoteAction, ValidatorL1VoteEntry,
     outcome_templates_json, validator_l1_votes_json,
 };
 
 use crate::l1_votes::{L1Votes, Outcomes};
+use crate::spot_deployment::SpotMarketInputs;
 
 type Read<T> = Result<T, &'static str>;
 
@@ -212,14 +216,91 @@ pub(super) fn templates_json(outcomes: Option<&Outcomes>) -> Read<String> {
     Ok(outcome_templates_json(&rows))
 }
 
+/// `0x46dfab0`: the quote token of a token with one pair. #115 panics past the last token or pair.
+fn quote_token(market: &SpotMarketInputs, token: usize) -> Read<Option<usize>> {
+    let row = market.pairs.tokens.get(token).ok_or("a token of an outcome has no row")?;
+    let [pair] = row.listed[..] else { return Ok(None) };
+    Ok(Some(market.pairs.pairs.get(pair).ok_or("a listed pair has no row")?.quote))
+}
+
+/// `0x421b2e0`. The first token has this name whatever its row says.
+fn token_name(market: &SpotMarketInputs, tokens: &[SpotTokenSpec], token: usize) -> Read<String> {
+    if market.outcome_links.contains_key(&token) {
+        return Err("the quote token is a side of an outcome");
+    }
+    if token == 0 {
+        return Ok("USDC".into());
+    }
+    Ok(tokens.get(token).ok_or("a quote token has no row")?.name.clone())
+}
+
+/// `0x2b91db0`: the outcomes whose two tokens have one pair each, with the same quote token
+/// (`0x2c80a40`), and all questions. A request to #115 gets the reply that a loop makes ten seconds
+/// after the last one (`0x2a6a7e0`). Here each request makes its own.
+///
+/// `Err` is what this state does not have: the venue of a deployer, the outcomes that were settled,
+/// or one that a token of the spot market belongs to.
+pub(crate) fn outcome_meta(
+    outcomes: Option<&Outcomes>,
+    market: Option<&SpotMarketInputs>,
+    tokens: &[SpotTokenSpec],
+) -> Read<OutcomeMetaSnapshot> {
+    let rows = outcomes.map(Outcomes::listed).transpose()?;
+    let is_known = |&id: &usize| rows.is_some_and(|(outcomes, _)| outcomes.contains_key(&(id as u64)));
+    if market.is_some_and(|market| !market.outcome_links.values().all(is_known)) {
+        return Err("the outcome of a spot token is not known");
+    }
+    let Some((outcomes, questions)) = rows else { return Ok(OutcomeMetaSnapshot::default()) };
+    let entry = |(&id, outcome): (&u64, &Outcome)| -> Read<Option<OutcomeSpecEntry>> {
+        if matches!(outcome.owner, Owner::Deployed(_)) {
+            return Err("the venue of a deployer is not known");
+        }
+        let market = market.ok_or("the spot pairs are not known")?;
+        let [one, two] = outcome.tokens;
+        let (Some(quote), other) = (quote_token(market, one)?, quote_token(market, two)?) else { return Ok(None) };
+        if other != Some(quote) {
+            return Ok(None);
+        }
+        let [yes, no] = &outcome.sides;
+        Ok(Some(OutcomeSpecEntry {
+            outcome: id,
+            name: text(&outcome.name)?,
+            description: text(&outcome.description)?,
+            side_specs: [OutcomeSideSpec { name: text(yes)? }, OutcomeSideSpec { name: text(no)? }],
+            quote_token: token_name(market, tokens, quote)?,
+            venue: None,
+            deployer_fee_scale: f64::from_bits(outcome.fee_scale),
+        }))
+    };
+    let question = |(&id, question): (&u64, &Question)| {
+        Ok(OutcomeQuestionEntry {
+            question: id,
+            name: text(&question.name)?,
+            description: text(&question.description)?,
+            fallback_outcome: question.fallback,
+            named_outcomes: question.remaining.clone(),
+            settled_named_outcomes: Default::default(),
+        })
+    };
+    Ok(OutcomeMetaSnapshot {
+        outcomes: outcomes.iter().filter_map(|row| entry(row).transpose()).collect::<Read<_>>()?,
+        questions: questions.iter().map(question).collect::<Read<_>>()?,
+        // No block makes a deployer or sets the fee scale.
+        ..Default::default()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use action_dispatch::l1_vote::VoteRound;
+    use info_api::response::extended::{OutcomeDeployerEntry, outcome_meta_json};
     use node115_base::bucket_guard::BucketGuard;
     use serde::Deserialize;
     use serde_json::Value;
 
     use super::*;
+    use crate::l1_votes::Counters;
+    use crate::spot_pairs::{PairToken, SpotPair};
 
     #[derive(Deserialize)]
     struct Votes {
@@ -345,6 +426,147 @@ mod tests {
             }
         }
         assert_eq!(templates_json(None).as_deref(), Ok("[]"));
+    }
+
+    /// Outcome: number, name, description, sides, tokens, owner (an address or a kind) and scale.
+    type OutcomeRow = (u64, String, String, [String; 2], [usize; 2], Value, u64);
+    /// Question: number, name, description, fallback, named outcomes and settled ones.
+    type QuestionRow = (u64, String, String, u64, Vec<u64>, Vec<u64>);
+    /// Deployer: address, name, whether it is active, and the addresses of each permission.
+    type VenueRow = (String, String, u8, Vec<(u8, Vec<String>)>);
+
+    #[derive(Deserialize)]
+    struct Meta {
+        case: String,
+        state: MetaState,
+        body: Option<String>,
+    }
+
+    #[derive(Deserialize)]
+    struct MetaState {
+        outcomes: Vec<OutcomeRow>,
+        questions: Vec<QuestionRow>,
+        /// The name and the pairs of each token.
+        tokens: Vec<(String, Vec<usize>)>,
+        pairs: Vec<(usize, usize)>,
+        owned: Vec<(usize, usize)>,
+        next_outcome: u64,
+        paused: u8,
+        fs: u64,
+        #[serde(default)]
+        venues: Vec<VenueRow>,
+    }
+
+    impl MetaState {
+        fn outcomes(&self) -> Outcomes {
+            let outcome = |(id, name, description, sides, tokens, owner, fee_scale): &OutcomeRow| {
+                let owner = match owner {
+                    Value::String(user) => Owner::Deployed(address(user)),
+                    kind if *kind == 0 => Owner::Canonical,
+                    _ => Owner::Unset,
+                };
+                let sides = sides.each_ref().map(|side| side.clone().into_bytes());
+                let (name, description) = (name.clone().into_bytes(), description.clone().into_bytes());
+                (*id, Outcome { owner, name, description, sides, tokens: *tokens, fee_scale: *fee_scale })
+            };
+            let question = |(id, name, description, fallback, named, _): &QuestionRow| {
+                let (name, description) = (name.clone().into_bytes(), description.clone().into_bytes());
+                (*id, Question { name, description, fallback: *fallback, remaining: named.iter().copied().collect() })
+            };
+            let (outcomes, questions) = (self.outcomes.iter().map(outcome), self.questions.iter().map(question));
+            let counters = Counters { next_outcome: self.next_outcome, ..Default::default() };
+            Outcomes::new(self.paused == 1, outcomes.collect(), questions.collect(), vec![]).with_counters(counters)
+        }
+
+        fn spot(&self) -> (SpotMarketInputs, Vec<SpotTokenSpec>) {
+            let mut market = SpotMarketInputs::default();
+            let registered = action_dispatch::set_referrer::Moment::new(1, 0, 0).unwrap();
+            market.pairs.pairs = self.pairs.iter().map(|&(base, quote)| SpotPair { base, quote, registered }).collect();
+            market.outcome_links = self.owned.iter().copied().collect();
+            let token = |(name, listed): &(String, Vec<usize>)| {
+                let spec = SpotTokenSpec { name: name.clone(), sz_decimals: 0, wei_decimals: 5 };
+                (PairToken { listed: listed.clone(), ..Default::default() }, spec)
+            };
+            let tokens;
+            (market.pairs.tokens, tokens) = self.tokens.iter().map(token).unzip();
+            (market, tokens)
+        }
+
+        fn deployers(&self) -> Vec<OutcomeDeployerEntry> {
+            let mut rows: Vec<_> = self.venues.iter().collect();
+            rows.sort_by_key(|(deployer, ..)| deployer);
+            let entry = |(deployer, name, active, grants): &VenueRow| OutcomeDeployerEntry {
+                deployer: address(deployer),
+                venue: name.clone(),
+                deactivated: *active == 0,
+                sub_deployers: grants
+                    .iter()
+                    .map(|(variant, users)| {
+                        let row = SubDeployerKey { variant: *variant, user: [0; 20], allowed: true };
+                        (sub_deployer(&row).unwrap().variant, users.iter().map(|user| address(user)).collect())
+                    })
+                    .collect(),
+            };
+            rows.into_iter().map(entry).collect()
+        }
+    }
+
+    /// What hl-node does not know about a state. `step` counts the states of a case.
+    fn unknown(case: &str, step: usize) -> Option<&'static str> {
+        let settled = Some("which outcomes were settled is not known");
+        match (case, step) {
+            ("rows out of the order of their numbers" | "a question with settled outcomes", _)
+            | ("a question with settled outcomes only" | "sets of two tree levels", _)
+            | ("a question whose outcomes are gone" | "a quote token of an outcome" | "other words", _)
+            | ("a question loses its outcomes", 4..=9)
+            | ("the last row takes the place of a settled one", 6..=10)
+            | ("the last question takes the place of a settled one", 5..)
+            | ("fourteen outcomes", 3..) => settled,
+            ("owners" | "fifteen deployers" | "deployers of outcomes, but no rows", _) => {
+                Some("the venue of a deployer is not known")
+            }
+            ("a quote token of an outcome that is gone", _) => Some("the outcome of a spot token is not known"),
+            ("a quote token of an outcome with other tokens", _) => Some("the quote token is a side of an outcome"),
+            // #115 panics here.
+            ("a token past the last", _) => Some("a token of an outcome has no row"),
+            ("a pair past the last", _) => Some("a listed pair has no row"),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn outcomes_are_listed_as_node115_lists_them() {
+        let vectors: Vec<Meta> =
+            read(include_str!("../../../../research/work-items/RE-012-i11361-outcome-meta-live/states.jsonl"));
+        let (mut answered, mut refused, mut completed, mut step) = (0, 0, 0, 0);
+        for (i, Meta { case, state, body }) in vectors.iter().enumerate() {
+            step = if i > 0 && vectors[i - 1].case == *case { step + 1 } else { 0 };
+            let bytes = Outcomes::encode(Some(&state.outcomes()));
+            let kept = Outcomes::decode(&mut &bytes[..]).unwrap();
+            let (market, tokens) = state.spot();
+            let reply = outcome_meta(kept.as_ref(), Some(&market), &tokens);
+            if let Some(reason) = unknown(case, step) {
+                assert_eq!(reply, Err(reason), "{case} {step}");
+                refused += 1;
+                continue;
+            }
+            let mut meta = reply.unwrap();
+            // A state here has no place for these two.
+            assert!(meta.deployers.is_empty() && meta.fee_scale.to_bits() == 0);
+            if !state.venues.is_empty() || state.fs != 0 {
+                meta.deployers = state.deployers();
+                meta.fee_scale = f64::from_bits(state.fs);
+                completed += 1;
+            }
+            assert_eq!(Some(outcome_meta_json(&meta)), *body, "{case} {step}");
+            answered += 1;
+        }
+        assert_eq!((answered, refused, completed), (69, 31, 16));
+        let empty = r#"{"outcomes":[],"questions":[],"deployers":[]}"#;
+        assert_eq!(outcome_meta_json(&outcome_meta(None, None, &[]).unwrap()), empty);
+        // The market tells of outcomes that the engine was not given.
+        let (market, tokens) = vectors.iter().find(|vector| vector.case == "one outcome").unwrap().state.spot();
+        assert_eq!(outcome_meta(None, Some(&market), &tokens), Err("the outcome of a spot token is not known"));
     }
 
     /// Only a damaged ledger has these, and the request must not take the server down.

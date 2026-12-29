@@ -245,9 +245,11 @@ impl Exchange for Ledger<'_, '_> {
 mod tests {
     use super::super::Outcomes;
     use super::*;
+    use crate::http_server::outcome_meta;
     use crate::spot_pairs::{PairBook, PairToken};
     use action_dispatch::l1_vote::{OutcomeArgsKey, VoteText};
     use clearinghouse::spot_clearinghouse::SpotBalance;
+    use info_api::response::extended::outcome_meta_json;
     use serde_json::{Value, json};
 
     const CASES: &str = include_str!("../../../../research/work-items/RE-010-node115-outcome-registration-ledger/cases.jsonl");
@@ -495,5 +497,46 @@ mod tests {
             cases += 1;
         }
         assert_eq!((cases, votes), (100, 182));
+    }
+
+    /// `outcomeMeta` after each vote of these cases, in the packet with outcomes that start at 0
+    /// (RE-012-i11361-outcome-meta-live).
+    #[test]
+    fn the_reply_after_each_vote_is_that_of_the_interpreted_code() {
+        const REPLIES: &str = include_str!("../../../../research/work-items/RE-012-i11361-outcome-meta-live/votes.jsonl");
+        let mut lines = REPLIES.lines().map(|line| serde_json::from_str::<Value>(line).unwrap());
+        let bodies = lines.next().unwrap();
+        let mut votes = 0;
+        for (line, want) in CASES.lines().zip(lines.by_ref()) {
+            let given: Value = serde_json::from_str(line).unwrap();
+            assert_eq!(given["name"], want["case"]);
+            let mut case = defaults();
+            case.as_object_mut().unwrap().extend(given.as_object().unwrap().clone());
+            let mut node = Node::new(&case);
+            let mut outcomes = Outcomes::new(false, [].into(), [].into(), vec![]).with_counters(Counters {
+                next_outcome: 0,
+                next_question: number(&case["next_question"]),
+                outcomes_today: number(&case["today"]),
+                daily_limit: number(&case["daily_limit"]),
+                outcome_limit: number(&case["limit"]),
+                question_limit: 100,
+                first_free_token: number(&case["free_from"]),
+            });
+            let mut replies = list(&want["replies"]).iter();
+            for step in list(&case["votes"]) {
+                let (kind, values) = step.as_object().unwrap().iter().next().unwrap();
+                if kind == "give" {
+                    give(&mut node.spot, list(values));
+                    continue;
+                }
+                let _ = outcomes.apply(&vote(kind, list(values)), Ok(node.parts())).unwrap();
+                let meta = outcome_meta(Some(&outcomes), Some(&node.market), &node.spot.tokens).unwrap();
+                let body = &bodies["bodies"][number(replies.next().unwrap()) as usize];
+                assert_eq!(outcome_meta_json(&meta), body.as_str().unwrap(), "{} {votes}", given["name"]);
+                votes += 1;
+            }
+            assert_eq!(replies.next(), None);
+        }
+        assert_eq!((votes, lines.next()), (182, None));
     }
 }

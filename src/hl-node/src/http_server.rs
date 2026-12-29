@@ -68,7 +68,7 @@ use info_api::response::extended::{
     ExtraAgentEntry, FIRST_CUSTOM_MARGIN_TABLE_ID, MultiSigSignersSnapshot, PerpDexStatusSnapshot,
     SpotDeployStateSnapshot, UserRoleReply, builtin_margin_table, delegations_json,
     deploy_auction_status_json, exchange_status_json, extra_agents_json, multisig_signers_json,
-    perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
+    outcome_meta_json, perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
@@ -84,6 +84,8 @@ use serde::de::IgnoredAny;
 use crate::engine::{NodeEngine, UserRole, format_hex_20, format_hex_32};
 use crate::info_request::{self, FileSnapshot, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
+#[cfg(test)]
+pub(crate) use vote_replies::outcome_meta;
 
 /// Of both `/info` and `/evm` (`0x2a5f03b`).
 pub const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
@@ -764,6 +766,14 @@ pub(crate) fn handle_info_request(
             Ok(json) => json,
             Err(reason) => return unanswered(wire_name, reason),
         },
+        // `0x2a389f0` -> `0x2efecb0`.
+        InfoRequest::OutcomeMeta => {
+            let market = eng.deployment().and_then(|deployment| deployment.spot_market.as_ref());
+            match vote_replies::outcome_meta(eng.outcomes(), market, eng.spot_tokens()) {
+                Ok(meta) => outcome_meta_json(&meta),
+                Err(reason) => return unanswered(wire_name, reason),
+            }
+        }
         // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),

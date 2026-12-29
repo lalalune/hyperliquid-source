@@ -39,8 +39,9 @@ EVIDENCE = {
     **{name: I + "outcome-and-star-replies" for name in (
         "outcomeDeployerLimits", "settledOutcome", "settledQuestion", "userStarState")},
     **{name: I + "live-vote-and-halt-replies" for name in ("validatorL1Votes", "outcomeTemplates")},
+    "outcomeMeta": I + "outcome-meta-live",
     **{name: I + "votes-auctions-and-outcome-meta" for name in (
-        "votes", "outcomeMeta", "perpDeployAuctionStatus", "spotPairDeployAuctionStatus", "spotDeployState")},
+        "votes", "perpDeployAuctionStatus", "spotPairDeployAuctionStatus", "spotDeployState")},
     **{name: I + "core-info-replies" for name in (
         "maxMarketOrderNtls", "spotMeta", "spotClearinghouseState", "delegatorSummary", "maxBuilderFee",
         "approvedBuilders")},

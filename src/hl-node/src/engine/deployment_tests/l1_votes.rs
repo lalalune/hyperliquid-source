@@ -10,7 +10,7 @@ use crate::spot_token_deployment::SpotTokenInputs;
 use action_dispatch::l1_vote::{TrackedVote, TrackerTime, VoteKey, VoteRound};
 use action_wire::user::nested::outcome::{
     AssociateNamedOutcome, EvmRebalance, KeywordHint, OutcomeDescription, OutcomeOperation, OutcomeTemplate, Question,
-    StandaloneOutcome, TemplateGroup, TemplateRole, ValidatorL1Vote as Vote,
+    QuestionDescription, StandaloneOutcome, TemplateGroup, TemplateRole, ValidatorL1Vote as Vote,
 };
 use clearinghouse::spot_clearinghouse::SpotBalance;
 use node115_assets::{Px, Side, Sz};
@@ -107,14 +107,23 @@ fn poll(node: &mut NodeEngine, ms: u64, bytes: &[u8]) -> [ActionResult; 3] {
 
 /// The replies of `/info` over HTTP. The node comes back for the next block.
 fn served<const N: usize>(node: NodeEngine, requests: [&str; N]) -> (NodeEngine, [String; N]) {
+    let (node, replies) = asked(node, requests);
+    let body = |(status, body): (u16, String)| {
+        assert_eq!(status, 200, "{body}");
+        body
+    };
+    (node, replies.map(body))
+}
+
+/// The same with the status of each.
+fn asked<const N: usize>(node: NodeEngine, requests: [&str; N]) -> (NodeEngine, [(u16, String); N]) {
     let node = Arc::new(RwLock::new(node));
     let config =
         HttpServerConfig { bind_addr: (Ipv4Addr::LOCALHOST, 0).into(), serve_info: true, serve_evm_rpc: false };
     let server = LocalHttpServer::start(Arc::clone(&node), config).unwrap();
     let replies = requests.map(|request| {
         let reply = http_post(server.local_addr(), "/info", request).unwrap();
-        assert_eq!(reply.status_code, 200, "{request}: {}", reply.body);
-        reply.body
+        (reply.status_code, reply.body)
     });
     server.stop();
     (Arc::into_inner(node).unwrap().into_inner().unwrap(), replies)
@@ -502,6 +511,94 @@ fn votes_make_outcomes_with_their_tokens_and_pairs() {
     assert_eq!((counters.next_outcome, counters.next_question, counters.outcomes_today), (12, 4, 1));
     assert_eq!(node.ledgers.spot.tokens.len(), tokens + 10);
     home.reopen(node);
+}
+
+const OUTCOME_META: &str = r#"{"type":"outcomeMeta"}"#;
+
+/// A vote of RE-012-i11361-outcome-meta-live.
+fn outcome_vote(step: &serde_json::Value) -> Vec<u8> {
+    let (kind, v) = step.as_object().unwrap().iter().next().unwrap();
+    let (number, text) = (|i: usize| v[i].as_u64().unwrap(), |i: usize| v[i].as_str().unwrap());
+    let args = |i| StandaloneOutcome {
+        quote_token: number(i),
+        name_and_description: (text(i + 1), text(i + 2)),
+        side_names: (text(i + 3), text(i + 4)),
+    };
+    vote(Vote::O(match &kind[..] {
+        "standalone" => OutcomeOperation::RegisterTokensAndStandaloneOutcome(args(0)),
+        "associate" => OutcomeOperation::RegisterAndAssociateNamedOutcome(AssociateNamedOutcome {
+            question: number(0),
+            args: args(1),
+        }),
+        "question_tokens" => OutcomeOperation::RegisterTokensAndQuestion(Question {
+            quote_token: number(0),
+            question_name_and_description: (text(1), text(2)),
+            fallback_name_and_description: (text(3), text(4)),
+            named_outcomes: v[5].as_array().unwrap().iter().map(|row| (row[0].as_str().unwrap(), row[1].as_str().unwrap())).collect(),
+        }),
+        "outcome" => OutcomeOperation::ChangeOutcomeDescription(OutcomeDescription { outcome: number(0), description: text(1) }),
+        "question" => {
+            OutcomeOperation::ChangeQuestionDescription(QuestionDescription { question: number(0), description: text(1) })
+        }
+        other => panic!("{other}"),
+    }))
+}
+
+/// `outcomeMeta` before the vote that decides, after it and after a restart, for each vote that node #115 took in
+/// RE-012-i11361-outcome-meta-live.
+#[test]
+fn the_reply_has_the_outcomes_that_signed_blocks_make() {
+    let states = include_str!("../../../../../research/work-items/RE-012-i11361-outcome-meta-live/states.jsonl");
+    let mut states = states
+        .lines()
+        .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+        .filter(|state| state["case"] == "the votes of the blocks in hl-node");
+    let body = |state: &serde_json::Value| state["body"].as_str().unwrap().to_owned();
+    let home = Home::new("l1-outcome-meta");
+    let mut node = engine(&home);
+    let check = |node: NodeEngine, want: &str| {
+        let (node, [reply]) = served(node, [OUTCOME_META]);
+        assert_eq!(reply, want);
+        node
+    };
+    let mut want = body(&states.next().unwrap());
+    // Without outcome markets, and with none in them.
+    node = check(node, &want);
+    let counters = Counters { daily_limit: 100, outcome_limit: 100, question_limit: 100, ..Default::default() };
+    *node.outcomes_mut() = Some(Outcomes::new(false, [].into(), [].into(), vec![]).with_counters(counters));
+    let mut decided = 0;
+    for (i, state) in states.enumerate() {
+        let (bytes, ms) = (outcome_vote(&state["step"]), START + 10 * (i as u64 + 1));
+        install_with(&mut node, ms, &bytes, STAKES);
+        let tag = state["reply"].as_array().map(|reply| reply[0].as_u64().unwrap() as u16);
+        // A description and a named outcome take a fifth of the stake, the others a twentieth.
+        let decides = if ["associate", "outcome", "question"].iter().any(|kind| state["step"].get(kind).is_some()) { 2 } else { 1 };
+        for j in 0..3 {
+            let reply = send(&mut node, ms + j, &[action(ms + j, &bytes)]).unwrap();
+            assert_eq!(reply, [tag.filter(|_| j == decides).map_or(Applied, Rejected)], "{i} {j}");
+            if j == decides {
+                want = body(&state);
+                decided += 1;
+            }
+            node = check(node, &want);
+        }
+        node = check(home.reopen(node), &want);
+    }
+    assert_eq!(decided, 7);
+}
+
+/// #115 has another order after a settlement, which no block here makes. Then the reply is an error, and not one
+/// with a wrong order.
+#[test]
+fn an_outcome_that_is_gone_makes_the_reply_an_error() {
+    let home = Home::new("l1-outcome-gone");
+    let mut node = engine(&home);
+    let rows = [(0, Default::default()), (2, Default::default())];
+    *node.outcomes_mut() = Some(Outcomes::new(false, rows.into(), [].into(), vec![]));
+    let error = r#"{"error":"outcomeMeta: which outcomes were settled is not known"}"#;
+    let (node, replies) = asked(home.reopen(node), [OUTCOME_META, VOTE_REPLIES[1]]);
+    assert_eq!(replies, [(500, error.to_owned()), (200, "[]".to_owned())]);
+    drop(node);
 }
 
 #[test]
