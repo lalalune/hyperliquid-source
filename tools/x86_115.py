@@ -274,6 +274,40 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 3 and not vex_l and vex_pp == 1 and not vex_v and 0x60 <= opcode <= 0x63:
+            reg, rm = modrm(True)
+            return finish({0x60: "vpcmpestrm", 0x61: "vpcmpestri",
+                           0x62: "vpcmpistrm", 0x63: "vpcmpistri"}[opcode],
+                          ("x", reg), rm, 8 if vex_w else 4,
+                          target=immediate(1) & 0xFF)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1825,84 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vpcmpestrm", "vpcmpestri", "vpcmpistrm", "vpcmpistri"):
+            imm = row.target
+            size = 2 if imm & 1 else 1
+            count = 16 // size
+            signed = bool(imm & 2)
+            def elements(value):
+                lanes = [(value >> (8 * size * i)) & MASK[size] for i in range(count)]
+                if signed:
+                    lanes = [lane - (1 << (8 * size)) if lane & SIGN[size] else lane
+                             for lane in lanes]
+                return lanes
+            reg_lanes = elements(self.xmm[row.a[1]])
+            mem_lanes = elements(self.vector(row.b))
+            if op in ("vpcmpestrm", "vpcmpestri"):
+                def length(register):
+                    value = self.regs[register] & MASK[row.width]
+                    if value & SIGN[row.width]:
+                        value -= 1 << (8 * row.width)
+                    return min(abs(value), count)
+                reg_valid, mem_valid = length(RAX), length(RDX)
+            else:
+                reg_valid = next((i for i, lane in enumerate(reg_lanes) if lane == 0), count)
+                mem_valid = next((i for i, lane in enumerate(mem_lanes) if lane == 0), count)
+            mode = (imm >> 2) & 3
+            def compare(mem_index, reg_index):
+                reg_ok, mem_ok = reg_index < reg_valid, mem_index < mem_valid
+                if not (reg_ok and mem_ok):
+                    if mode == 2:
+                        return not reg_ok and not mem_ok
+                    if mode == 3:
+                        return not reg_ok
+                    return False
+                if mode == 1:
+                    if reg_index % 2 == 0:
+                        return mem_lanes[mem_index] >= reg_lanes[reg_index]
+                    return mem_lanes[mem_index] <= reg_lanes[reg_index]
+                return mem_lanes[mem_index] == reg_lanes[reg_index]
+            result = 0
+            if mode == 3:
+                result = (1 << count) - 1
+                for start in range(count):
+                    for offset in range(count - start):
+                        if not compare(start + offset, offset):
+                            result &= ~(1 << start)
+                            break
+            elif mode == 2:
+                for index in range(count):
+                    if compare(index, index):
+                        result |= 1 << index
+            elif mode == 1:
+                for mem_index in range(count):
+                    for reg_index in range(0, count, 2):
+                        if compare(mem_index, reg_index) and compare(mem_index, reg_index + 1):
+                            result |= 1 << mem_index
+                            break
+            else:
+                for mem_index in range(count):
+                    if any(compare(mem_index, reg_index) for reg_index in range(count)):
+                        result |= 1 << mem_index
+            if imm & 0x10:
+                result ^= (1 << mem_valid) - 1 if imm & 0x20 else (1 << count) - 1
+            self.cf, self.zf = result != 0, mem_valid < count
+            self.sf, self.of = reg_valid < count, bool(result & 1)
+            self.af = self.pf = False
+            self.unsupported_flags.difference_update(("cf", "zf", "sf", "of", "af", "pf"))
+            if op in ("vpcmpestri", "vpcmpistri"):
+                if not result:
+                    index = count
+                elif imm & 0x40:
+                    index = result.bit_length() - 1
+                else:
+                    index = (result & -result).bit_length() - 1
+                self.put(("r", RCX), row.width, index)
+            elif imm & 0x40:
+                self.xmm[0] = sum(MASK[size] << (8 * size * i)
+                                  for i in range(count) if result >> i & 1)
+            else:
+                self.xmm[0] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
