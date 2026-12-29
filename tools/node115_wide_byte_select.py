@@ -14,6 +14,20 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-wide-byte-select'
@@ -264,7 +278,7 @@ def model(slots, depth=None, entry_rax=0):
     after = list(slots)
     if depth < 2:
         return {'depth': depth, 'slots': after, 'rax': (entry_rax & ~255) | 44}
-    index, value = slots[depth - 1], slots[depth - 2]
+    index, value = _strict_prev(slots, depth, 1), _strict_prev(slots, depth, 2)
     after[depth - 2] = (value >> (8 * (31 - index))) & 255 if index < 32 else 0
     return {'depth': depth - 1, 'slots': after, 'rax': 0}
 
