@@ -1336,7 +1336,7 @@ def mutant_rows(image, consts):
     for va, x in CODE_MUTANTS:
         old = image.code(va, 1)[0]
         r = evaluate(image, override={va: old ^ x}, consts=consts, stop_on_first=True)
-        rows.append(f"code@{va:#x}:{old:02x}->{old ^ x:02x}\tcode-bytes\t{'killed' if r['bad'] else 'SURVIVED'}")
+        rows.append(f"code@{va:#x}:{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(old)}->{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(old ^ x)}\tcode-bytes\t{'killed' if r['bad'] else 'SURVIVED'}")
     return rows
 
 
