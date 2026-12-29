@@ -191,7 +191,7 @@ for t, caller, slow, table in roles:
     reject(t+" body bit", rebuilt, bytes([rebuilt[0]^1])+rebuilt[1:])
 
 for file in [Path("research/data-windows.json"), *Path("research/data-windows").glob("*.json")]:
-    for r in json.loads(file.read_text()).get("data_windows", []):
+    for r in json.loads(file.read_text(encoding="utf-8")).get("data_windows", []):
         for _, pair in slots.values():
             assert r["address"]+r["size"] <= pair[0] or pair[0]+16 <= r["address"], file
         for c in rows:
