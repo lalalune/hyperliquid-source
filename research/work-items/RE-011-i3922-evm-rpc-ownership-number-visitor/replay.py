@@ -203,8 +203,8 @@ def main():
     require(proofs[0]==proofs[1],'both complete nested bindings agree')
     output=ROOT/'work/number-visitor-replay'
     output.mkdir(exist_ok=True)
-    (output/'observations.json').write_text(json.dumps(obs,indent=2)+'\n')
-    (output/'bindings.json').write_text(json.dumps(proofs,indent=2)+'\n')
+    (output/'observations.json').write_text(json.dumps(obs,indent=2)+'\n', encoding="utf-8")
+    (output/'bindings.json').write_text(json.dumps(proofs,indent=2)+'\n', encoding="utf-8")
     compare_archive(obs,proofs[0][0]['section'])
     if '--record' in sys.argv: print(json.dumps(obs,indent=2))
     else:
