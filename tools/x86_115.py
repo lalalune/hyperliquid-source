@@ -579,6 +579,18 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] in (0xD8, 0xD9, 0xDA, 0xDB, 0xDC,
+                                     0xDD, 0xDE, 0xDF, 0xFA):
+            # AMD SVM forms VMRUN/VMMCALL/VMLOAD/VMSAVE/STGI/
+            # CLGI/SKINIT/INVLPGA (0F 01 D8-DF) and MCOMMIT
+            # (0F 01 FA); hypervisor state is not modeled.
+            name = {0xD8: "vmrun", 0xD9: "vmmcall", 0xDA: "vmload",
+                    0xDB: "vmsave", 0xDC: "stgi", 0xDD: "clgi",
+                    0xDE: "skinit", 0xDF: "invlpga",
+                    0xFA: "mcommit"}[window[pos]]
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1803,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vmrun", "vmmcall", "vmload", "vmsave", "stgi", "clgi", "skinit", "invlpga", "mcommit"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
