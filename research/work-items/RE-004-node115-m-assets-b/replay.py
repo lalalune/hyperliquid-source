@@ -53,10 +53,10 @@ def build(tmp):
         src.parent.mkdir(parents=True, exist_ok=True)
         for line, col in pairs:
             symbol = f'site{len(specs)}'
-            lines = (P/'site.rs').read_text().splitlines()
+            lines = (P/'site.rs').read_text(encoding="utf-8").splitlines()
             lines.extend([''] * (line-2-len(lines)))
             lines.extend([f'site!({symbol},', ' '*(col-1)+'std::panic::Location::caller());'])
-            src.write_text('\n'.join(lines)+'\n')
+            src.write_text('\n'.join(lines)+'\n', encoding="utf-8")
             obj = symbol+'.o'
             subprocess.run(['rustc','+1.95.0','--crate-name',symbol,'--crate-type=lib',
                             '-O','--emit=obj',name,'-o',obj],cwd=tmp,check=True)
