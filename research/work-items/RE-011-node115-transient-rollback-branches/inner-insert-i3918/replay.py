@@ -35,8 +35,8 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     (r.S/"vendor").symlink_to((source/"vendor").resolve())
     lanes = "".join(f"        state.write_u64(self.0[{i}]);\n" for i in range(4))
     loop = "        for lane in self.0 {\n            state.write_u64(lane);\n        }\n"
-    original = (source/"remove.rs").read_text().replace(lanes, loop)
-    (r.S/"remove.rs").write_text(original)
+    original = (source/"remove.rs").read_text(encoding="utf-8").replace(lanes, loop)
+    (r.S/"remove.rs").write_text(original, encoding="utf-8")
     before, _, _ = r.build(Path(tmp), "restore_slot")
     assert r.digest(before) == "feea4315eeb4881d459de0a33a19eb4904355bbd4053c8979330461cd93249a9"
     assert sum(a != b for a, b in zip(before, expected)) == 19
