@@ -14,7 +14,7 @@ digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 img = load_image(expected=digest)
 slots = img.relative()
 base = Path('research/work-items/RE-002-node115-sysroot-residual-census')
-census = json.loads((base/'census.json').read_text())['records']
+census = json.loads((base/'census.json').read_text(encoding="utf-8"))['records']
 deps = Path(sys.argv[1])/'x86_64-unknown-linux-gnu/release/deps'
 drift, quick = 0x4f619f0, 0x4ec44f0
 
