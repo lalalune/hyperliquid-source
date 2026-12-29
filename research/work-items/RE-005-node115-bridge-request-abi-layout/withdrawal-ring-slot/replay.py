@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory(dir="work") as temp:
               [j for j, (a,b) in enumerate(zip(raw,body)) if a != b])
         for shift in (0, 8):
             script = root / "layout.ld"
-            script.write_text((here/"place.ld").read_text().replace("0x64dfb50", hex(0x64dfb50+shift)))
+            script.write_text((here/"place.ld").read_text(encoding="utf-8").replace("0x64dfb50", hex(0x64dfb50+shift)), encoding="utf-8")
             elf = root / "ring.so"
             subprocess.run(["ld", "-shared", "-T", script, obj, "-o", elf], check=True)
             sym, = [s for s in run("nm", "-S", elf).splitlines() if "withdrawal_position" in s]
@@ -106,7 +106,7 @@ with tempfile.TemporaryDirectory(dir="work") as temp:
             else:
                 check_got(elf)
                 assert candidate == body
-                assert candidate == bytes.fromhex((here/"linked.hex").read_text())
+                assert candidate == bytes.fromhex((here/"linked.hex").read_text(encoding="utf-8"))
                 print("raw equal", size, hashlib.sha256(candidate).hexdigest(), candidate.hex())
                 for j in (0, 0x44, size-1):
                     altered = bytearray(candidate)
