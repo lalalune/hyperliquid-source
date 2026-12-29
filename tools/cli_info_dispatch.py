@@ -29,6 +29,25 @@ import hashlib
 import json
 import struct
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -113,8 +132,8 @@ def parse_sections(data):
     raw = []
     for index in range(shnum):
         entry = shoff + index * shentsize
-        name_off, sh_type = struct.unpack_from('<II', data, entry)
-        flags, addr, offset, size = struct.unpack_from('<QQQQ', data, entry + 8)
+        name_off, sh_type = _unpack_from_strict('<II', data, entry)
+        flags, addr, offset, size = _unpack_from_strict('<QQQQ', data, entry + 8)
         if sh_type != 8 and size and offset + size > len(data):
             raise AssertionError('section %d overruns the file' % index)
         if flags & 0x2 and addr + size > 1 << 64:
@@ -199,7 +218,7 @@ def scan_references(text, text_va, wanted):
         while position >= 0:
             field = position + len(prefix)
             if field + 4 <= len(text):
-                displacement = struct.unpack_from('<i', text, field)[0]
+                displacement = _unpack_from_strict('<i', text, field)[0]
                 if text_va + field + 4 + displacement == wanted:
                     hits.add(text_va + position)
             position = text.find(prefix, position + 1)
@@ -391,7 +410,7 @@ def parse_fdes(data, section):
         record = pos
         if pos + 4 > limit:
             raise AssertionError('truncated record length at 0x%x' % record)
-        length = struct.unpack_from('<I', data, pos)[0]
+        length = _unpack_from_strict('<I', data, pos)[0]
         pos += 4
         if length == 0:
             if any(data[pos:limit]):
@@ -400,14 +419,14 @@ def parse_fdes(data, section):
         if length == 0xFFFFFFFF:
             if pos + 8 > limit:
                 raise AssertionError('truncated 64-bit record length at 0x%x' % record)
-            length = struct.unpack_from('<Q', data, pos)[0]
+            length = _unpack_from_strict('<Q', data, pos)[0]
             pos += 8
         if length < 4:
             raise AssertionError('record at 0x%x is shorter than its CIE pointer' % record)
         record_end = pos + length
         if record_end > limit:
             raise AssertionError('FDE record at 0x%x overruns .eh_frame' % record)
-        cie_pointer = struct.unpack_from('<I', data, pos)[0]
+        cie_pointer = _unpack_from_strict('<I', data, pos)[0]
         field = pos
         pos += 4
         if cie_pointer == 0:
@@ -550,7 +569,7 @@ def main():
     observed = data[reference_offset:reference_offset + len(REFERENCE_BYTES)]
     if observed != REFERENCE_BYTES:
         raise AssertionError('reference bytes are %s, pinned %s' % (observed.hex(), REFERENCE_BYTES.hex()))
-    displacement = struct.unpack_from('<i', data, reference_offset + 3)[0]
+    displacement = _unpack_from_strict('<i', data, reference_offset + 3)[0]
     target_va = REFERENCE_VA + INSTRUCTION_LENGTH + displacement
     if target_va != TOKEN_VA:
         raise AssertionError('instruction at 0x%x resolves to 0x%x, not 0x%x' % (REFERENCE_VA, target_va, TOKEN_VA))
