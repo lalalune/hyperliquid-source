@@ -102,15 +102,26 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     # that revisits a node (a cycle that never reaches the
     # header), detected by node identity rather than by counting
     # past an arbitrary cap that also rejects long valid chains.
+    # A revisit is only a cycle when the node's next pointer is
+    # the same spelling as on the earlier visit: the callee runs
+    # between visits and may rewire next_node (the walk reloads
+    # it after the call), so a node revisited with next rewired
+    # to the header terminates natively instead of cycling.
+    # Track (node, next) states, keeping both alive so ids are
+    # not reused, and refuse only a repeated state.
     seen = set()
+    _alive = []
     while node is not header:
         if node is None:
             raise ValueError("list chain does not terminate at the header")
         if type(node) is not ListNode:
             raise ValueError("list chain holds a node that is not an exact list node")
-        if id(node) in seen:
+        _next_now = _field(node, "next_node", "list node")
+        _state = (id(node), id(_next_now))
+        if _state in seen:
             raise ValueError("list chain does not terminate at the header")
-        seen.add(id(node))
+        seen.add(_state)
+        _alive.append((node, _next_now))
         # Preflight both modelled fields before the callee runs so a
         # deleted/respelled field refuses before this element reaches
         # the callee, then reload node->next AFTER pair_total returns
