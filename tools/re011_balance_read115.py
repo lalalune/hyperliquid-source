@@ -12,6 +12,12 @@ import struct
 import sys
 import tomllib
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
@@ -810,7 +816,7 @@ def address_dispatch(image):
 def array_model(states, extra):
     """Branch model with normal child/cleanup returns; not a JSON parser."""
     require(len(states) == len(ARRAY_ELEMENTS), 'expected twenty abstract probe states')
-    require(all(x in ('present', 'absent', 'error') for x in states), 'invalid element state')
+    require(_strict_all(x in ('present', 'absent', 'error') for x in states), 'invalid element state')
     require(extra in ('present', 'absent', 'error'), 'invalid extra-probe state')
     for i, state in enumerate(states):
         if state == 'error':
