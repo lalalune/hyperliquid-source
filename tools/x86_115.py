@@ -170,6 +170,36 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def gf2p8_step(op, dst, src, imm):
+    """GFNI (66 0F 38 CF, 66 0F 3A CE/CF) on raw 128-bit lanes."""
+
+    def mul(left, right):
+        result = 0
+        for _ in range(8):
+            if right & 1:
+                result ^= left
+            left = ((left << 1) ^ 0x1B) & 0xFF if left & 0x80 else left << 1
+            right >>= 1
+        return result
+
+    def byte(value, index):
+        return (value >> (8 * index)) & 0xFF
+
+    if op == "gf2p8mulb":
+        return sum(mul(byte(dst, i), byte(src, i)) << (8 * i) for i in range(16))
+    result = 0
+    for quad in range(2):
+        matrix = [byte(src, 8 * quad + j) for j in range(8)]
+        for i in range(8):
+            value = byte(dst, 8 * quad + i)
+            if op == "gf2p8affineinvqb" and value:
+                value = next(x for x in range(1, 256) if mul(value, x) == 1)
+            affine = sum((bin(value & matrix[7 - j]).count("1") & 1) << j
+                         for j in range(8))
+            result |= (affine ^ imm) << (8 * (8 * quad + i))
+    return result
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -578,7 +608,23 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xCF and opsize and not (rep or repne):
+                # GF2P8MULB (66 0F 38 CF), xmm destination, xmm/m128 source.
+                reg, rm = modrm(True)
+                return finish("gf2p8mulb", ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne):
+            three = window[pos]
+            pos += 1
+            if three in (0xCE, 0xCF):
+                # GF2P8AFFINEQB/GF2P8AFFINEINVQB xmm, xmm/m128, imm8;
+                # the immediate is XORed into every result byte.
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("gf2p8affineqb" if three == 0xCE
+                              else "gf2p8affineinvqb",
+                              ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1837,9 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("gf2p8mulb", "gf2p8affineqb", "gf2p8affineinvqb"):
+            self.xmm[row.a[1]] = gf2p8_step(op, self.xmm[row.a[1]],
+                                            self.vector(row.b), row.target)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
