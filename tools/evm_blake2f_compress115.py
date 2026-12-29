@@ -2387,9 +2387,9 @@ def build(out):
         "jumps_with_one_arm": sum(1 for r in branches if bool(r[4]) != bool(r[5])),
         "jumps_never_executed": sum(1 for r in branches if not r[4] and not r[5]),
     }
-    write_lines(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True).split("\n"))
+    write_lines(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True, allow_nan=False).split("\n"))
     measure = {"cases": counter.cases + ccounter.cases, "negative_controls": total, "negative_detected": found, "equivalent": 0}
-    write_lines(out / "measure.json", json.dumps(measure, indent=1, sort_keys=True).split("\n"))
+    write_lines(out / "measure.json", json.dumps(measure, indent=1, sort_keys=True, allow_nan=False).split("\n"))
     return measure
 
 
@@ -2397,7 +2397,7 @@ def main():
     parser = argparse.ArgumentParser(description="Regenerate the BLAKE2 F precompile evidence for node #115.")
     parser.add_argument("--out", required=True, help="evidence folder to regenerate")
     args = parser.parse_args()
-    print(json.dumps(build(args.out), sort_keys=True))
+    print(json.dumps(build(args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
