@@ -67,6 +67,12 @@ def _is_null_qword(value):
     if isinstance(value, int) and type(value) is not int:
         raise ValueError("pointer qword is not an exact integer: %r"
                          % (value,))
+    # A float/complex spelling is not an opaque token either:
+    # 0.0 hash-equals the null qword yet read as live, so the
+    # callback subtracted from field18 on a null [inner].
+    if type(value) in (float, complex):
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
