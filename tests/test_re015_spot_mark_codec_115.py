@@ -65,6 +65,8 @@ class SpotMarkCodec115(unittest.TestCase):
             self.assertEqual((PACKET / name).read_bytes(), text.encode('ascii'), name)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-spot-mark-codec-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'functions.tsv', 'instructions.tsv', 'negative-controls.tsv', 'paths.tsv', 'serializer-arms.tsv', 'serializer-cases.tsv', 'summary.json', 'variant-pool.tsv', 'variant-refs.tsv', 'visitor-cases.tsv', 'visitor-literals.tsv'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         names = sorted(n for _, n in rows)
         self.assertEqual(names, sorted(p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'))
