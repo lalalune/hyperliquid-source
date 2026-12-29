@@ -1333,7 +1333,7 @@ def edits_for(image, rows, seen):
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.op in ("cmov", "set"):
-            at = next(index for index in range(row.size) if data[index] == 0x0F) + 1
+            at = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((index for index in range(row.size) if data[index] == 0x0F)), object()) + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.imm_at is not None and row.op not in ("call", "jmp"):
@@ -1437,7 +1437,7 @@ def structural_controls(image, harness, cases):
                  "detected" if relative.get(TABLE_SLOT + 0x20) != ENTRY else "MISSED"))
     rows.append(("identification", "table slot of the 0x...0810 neighbour does not hold the body",
                  "detected" if relative.get(TABLE_SLOT - 0x20) != ENTRY else "MISSED"))
-    probe = next(case for case in cases if case.name == "first half: index 1.5")
+    probe = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case in cases if case.name == "first half: index 1.5")), object())
     run = harness.run(probe)
     if judge(run, probe) is not None:
         raise EvidenceError("probe disagrees")
@@ -1457,7 +1457,7 @@ def structural_controls(image, harness, cases):
         return tamper
 
     def drop_one_divide(events, heap, statics, state):
-        at = next(index for index, event in enumerate(events) if event[0] == "div")
+        at = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((index for index, event in enumerate(events) if event[0] == "div")), object())
         if sum(1 for event in events if event[0] == "div") != 2:
             raise EvidenceError("probe should make two divides")
         return events[:at] + events[at + 1:], heap, statics, state
