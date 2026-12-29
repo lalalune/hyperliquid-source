@@ -54,9 +54,9 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     root = pathlib.Path(tmp)
     for old in [True, False]:
         for f in ["lib.rs", "base.rs"]:
-            contents = run("git","show",f"{base}:{src/f}") if old else (src/f).read_text()
+            contents = run("git","show",f"{base}:{src/f}") if old else (src/f).read_text(encoding="utf-8")
             print("baseline" if old else "fixed", f, sha(contents.encode()))
-            (root/f).write_text(contents)
+            (root/f).write_text(contents, encoding="utf-8")
         with (root/"lib.rs").open("a") as out:
             out.write(driver.replace("SCALE", "" if old else 'println!("s{}",POWERS[d as usize].to_bits());'))
         for opt in ["0","3"]:
