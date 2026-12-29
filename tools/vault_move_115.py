@@ -2495,7 +2495,7 @@ def sites(image, reached):
 
 def site_name(row, raw_byte):
     func, va, at, x, kind = row
-    return f"byte:{func}:{va:#x}:{at:#x}:{kind}:{raw_byte:02x}^{x:02x}"
+    return f"byte:{func}:{va:#x}:{at:#x}:{kind}:{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(raw_byte)}^{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(x)}"
 
 
 def run_controls(image, lay, reached, owner_hits, helper_hits):
