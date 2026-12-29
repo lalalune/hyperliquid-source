@@ -29,6 +29,25 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, SHA256, TARGET, fixed, read_va, relative_relocations
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-field-i-stop-kind-115'
 
@@ -100,7 +119,7 @@ def bind(data, fdes):
         if rel.get(slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     table = read_va(data, BOOL_TABLE, 4 * 4)
-    arm = {m: BOOL_TABLE + struct.unpack_from('<i', table, (m - 0xc0) * 4)[0] for m in (0xc0, 0xc2, 0xc3)}
+    arm = {m: BOOL_TABLE + _unpack_from_strict('<i', table, (m - 0xc0) * 4)[0] for m in (0xc0, 0xc2, 0xc3)}
     if arm[0xc2] != 0x3482435 or arm[0xc3] != 0x3482549:
         raise ValueError('bool decoder table changed')
     if read_va(data, TUPLE_TEXT[0], len(TUPLE_TEXT[1])) != TUPLE_TEXT[1]:
