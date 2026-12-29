@@ -399,7 +399,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
@@ -410,7 +410,7 @@ def _relocations(data):
 
 def _dynsym_name(data, index):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     ds = secs[ds_idx]
@@ -533,7 +533,7 @@ def stack_census(textmap):
 
 
 def direct_call_census(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
@@ -569,7 +569,7 @@ def rip_ref_census(data):
     instruction map by the caller.  Absolute imm64 occurrences are
     counted separately.
     """
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, off, size = sec['address'], sec['offset'], sec['size']
     raw = bytes(data[off:off + size])
     tags = (TAG_A, TAG_B, TAG_REC)
