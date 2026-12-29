@@ -150,6 +150,13 @@ class SharedPtr:
             selector_zero = _byte(selector_zero, "selector") == 0
         use_count = _dword(self.cb.use_count, "use count")
         weak_count = _dword(self.cb.weak_count, "weak count")
+        # A use count of zero means this reference was
+        # already released (and the block disposed): a
+        # second release decremented through zero, wrapping
+        # the count to 2**32-1 on a dead control block
+        # instead of refusing the double release.
+        if use_count == 0:
+            raise ValueError("shared_ptr already released")
         if (use_count, weak_count) == (1, 1):
             trace.append("release: (1,1) fast path")
             self.cb.use_count = 0
