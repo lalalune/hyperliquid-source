@@ -426,8 +426,8 @@ def inspect_static(data):
         require(containing == owner and row['site'] + 5 <= containing['end'], 'caller containment changed')
         row['owner_start'] = containing['start']
         # Local decoding is evidence of alignment, not a whole-caller CFG proof.
-        row['local_decode_start'] = next(c['start'] for c in contexts
-                                        if c['instructions'][-1]['va'] == row['site'])
+        row['local_decode_start'] = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((c['start'] for c in contexts
+                                        if c['instructions'][-1]['va'] == row['site'])), object())
     lea = decode(read(data, secs, LOCATION_SITE, 7), LOCATION_SITE)
     require(len(lea) == 1 and lea[0]['assembly'].startswith('lea rdi, qword [rip+'),
             'source Location reference changed')
