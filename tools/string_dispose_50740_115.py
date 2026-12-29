@@ -113,6 +113,11 @@ def dispose_record_strings(record):
         raise ValueError("record must be an exact Record with an exact fields dict")
     # Snapshot and validate every field before disposing any, so
     # a deleted slot refuses with nothing freed.
+    # FIELD_OFFSETS is the pinned disposal walk order: rebound,
+    # the four strings freed in another order (or twice), which
+    # is not the order the routine walks the record.
+    if globals().get("FIELD_OFFSETS") != (0x80, 0x60, 0x20, 0x00):
+        raise ValueError("field offsets are not the disposal order")
     snapshot = []
     for offset in FIELD_OFFSETS:
         if offset not in fields:
