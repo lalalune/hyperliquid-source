@@ -16,6 +16,20 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections, unwind_index  # noqa: E402
@@ -694,7 +708,7 @@ def decode_lsda(data, secs, fde):
 def relative_operand(body, base, pos):
     if pos >= 2 and body[pos - 2:pos] == b"\xff\x15":
         kind = "rip_indirect_call"
-    elif pos >= 1 and body[pos - 1] == 0xe8:
+    elif pos >= 1 and _strict_prev(body, pos, 1) == 0xe8:
         kind = "direct_call"
     else:
         raise ValueError("masked operand has unsupported opcode")
