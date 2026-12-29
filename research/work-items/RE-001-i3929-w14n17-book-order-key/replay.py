@@ -54,10 +54,10 @@ def number(v):
     return None
 
 def registry_rows():
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     windows = list(registry['windows'])
     for rel in registry.get('shards', []):
-        windows.extend(json.loads((ROOT / rel).read_text())['windows'])
+        windows.extend(json.loads((ROOT / rel).read_text(encoding="utf-8"))['windows'])
     return [(int(w['start']), int(w['end']), w['id']) for w in windows
             if w.get('target') == 'node115']
 
@@ -67,7 +67,7 @@ def sibling_rows():
         for path in sorted((ROOT / 'research/work-items').glob(pattern)):
             if path.parent == HERE or not (path.parent / 'MANIFEST.sha256').is_file():
                 continue
-            data = json.loads(path.read_text())
+            data = json.loads(path.read_text(encoding="utf-8"))
             records = data if isinstance(data, list) else data.get('windows', data.get('records', []))
             if not isinstance(records, list):
                 continue
@@ -94,7 +94,7 @@ def reject(fn, *args):
     raise AssertionError('negative control was accepted: ' + fn.__name__)
 
 def main():
-    evidence = json.loads((HERE / 'findings.json').read_text())
+    evidence = json.loads((HERE / 'findings.json').read_text(encoding="utf-8"))
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     identity(data)
     secs = sections(data)
@@ -141,8 +141,8 @@ def main():
     # without weakening, invoking or monkeypatching the original census verifier.
     a_path = ROOT / evidence['blocker']['wave2_path']
     b_path = ROOT / evidence['blocker']['sibling_path']
-    a = next(r for r in json.loads(a_path.read_text())['records'] if r['start'] == 0x23ccbc0)
-    b = next(r for r in json.loads(b_path.read_text())['records'] if r['start'] == 0x23ccbc0)
+    a = next(r for r in json.loads(a_path.read_text(encoding="utf-8"))['records'] if r['start'] == 0x23ccbc0)
+    b = next(r for r in json.loads(b_path.read_text(encoding="utf-8"))['records'] if r['start'] == 0x23ccbc0)
     require(a['end'] == b['end'] == 0x23ccd0e, 'blocker exact overlap')
     require(sha(at(a['start'], a['end']-a['start'], '.text')) == a['target_body_sha256'] ==
             evidence['blocker']['target_body_sha256'], 'blocker target bytes')
