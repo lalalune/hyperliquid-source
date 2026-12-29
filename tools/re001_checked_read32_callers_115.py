@@ -127,7 +127,7 @@ def collect(data):
     # Reuse the independently established leaf and its full-text direct-call census.
     root = leaf.extract(data)
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     _, fdes = eh_frame_records(data, secs)
     if [r['site'] for r in root['raw_direct_branches_to_entry']] != [s['site'] for s in SPECS]:
         raise ValueError('Caller census differs')
