@@ -7,6 +7,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-indirectexp"
 START = 0x63ce510
@@ -65,7 +84,7 @@ def sections(node):
     e_shnum = struct.unpack_from("<H", node, 0x3C)[0]
     e_shstrndx = struct.unpack_from("<H", node, 0x3E)[0]
     if e_shoff and (e_shnum == 0 or e_shstrndx == 0xFFFF):
-        first = struct.unpack_from("<IIQQQQIIQQ", node, e_shoff)
+        first = _unpack_from_strict("<IIQQQQIIQQ", node, e_shoff)
         if e_shnum == 0:
             e_shnum = first[5]
         if e_shstrndx == 0xFFFF:
@@ -73,7 +92,7 @@ def sections(node):
     hdrs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        vals = struct.unpack_from("<IIQQQQIIQQ", node, off)
+        vals = _unpack_from_strict("<IIQQQQIIQQ", node, off)
         hdrs.append(vals)
     strtab = hdrs[e_shstrndx]
     str_off, str_size = strtab[4], strtab[5]
@@ -100,18 +119,18 @@ def parse_eh_frame(node):
     fdes = []
     pos = 0
     while pos + 4 <= size:
-        length = struct.unpack_from("<I", node, base + pos)[0]
+        length = _unpack_from_strict("<I", node, base + pos)[0]
         if length == 0:
             break
         if length == 0xFFFFFFFF:
             break
         rec = base + pos
-        cie_id = struct.unpack_from("<I", node, rec + 4)[0]
+        cie_id = _unpack_from_strict("<I", node, rec + 4)[0]
         if cie_id != 0:
             # FDE: CIE pointer is rec+4; initial_location follows it,
             # then range is a fixed 4-byte field (not ULEB).
-            init = struct.unpack_from("<i", node, rec + 8)[0]
-            rng = struct.unpack_from("<I", node, rec + 12)[0]
+            init = _unpack_from_strict("<i", node, rec + 8)[0]
+            rng = _unpack_from_strict("<I", node, rec + 12)[0]
             # initial_location is PC-relative: address = (rec - base) +
             # eh_frame VA + 8 + init. eh_frame VA is section address.
             eh_va = sec[3]
@@ -966,7 +985,7 @@ def main():
         if nm == ".rela.dyn":
             dyn_total = s[5] // 24
             for j in range(dyn_total):
-                off, info, add = struct.unpack_from(
+                off, info, add = _unpack_from_strict(
                     "<QQq", node, s[4] + j * 24)
                 rtype = info & 0xFFFFFFFF
                 if rtype == 8:
@@ -995,7 +1014,7 @@ def main():
     pos = tbytes.find(b"\xe8")
     while pos != -1:
         if pos + 5 <= len(tbytes):
-            rel = struct.unpack_from("<i", tbytes, pos + 1)[0]
+            rel = _unpack_from_strict("<i", tbytes, pos + 1)[0]
             tgtv = tva + pos + 5 + rel
             va = tva + pos
             k = bisect.bisect_right(starts, va) - 1
