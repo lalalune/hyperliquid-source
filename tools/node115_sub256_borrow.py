@@ -15,6 +15,20 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'RE-001-node115-sub256-borrow'
 PACKET = ROOT / 'research/work-items' / SLUG
@@ -370,7 +384,7 @@ def build_records(data):
     instructions = decode_leaf(body)
     rule = certify_leaf(instructions)
     padding = read_va(data, secs, END, NEXT - END)
-    require(padding == b'\xcc' * (NEXT - END), 'INT3 padding changed')
+    require(padding == _strict_repeat(b'\xcc', NEXT - END), 'INT3 padding changed')
     hits = scan_rel32(data, texts[0], START)
     require([(h['site'], h['mnemonic']) for h in hits] == [(s, 'call') for s in SITES],
             'direct caller candidate census changed')
