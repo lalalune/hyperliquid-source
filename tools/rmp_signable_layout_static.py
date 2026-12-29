@@ -364,7 +364,7 @@ def generate(binary, output):
     readelf = executable('readelf', ['-wf', str(binary)], marker='FDE').splitlines()
     for owner in result['owners']:
         start, end = OWNERS[owner['role']]
-        lines = [l for l in readelf if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
+        lines = [l for l in readelf if 'FDE' in l and f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(start)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(end)}' in l]
         if len(lines) != 1:
             raise ValueError(f'expected one FDE line for {owner["role"]}')
         fde_line = lines[0]
@@ -395,7 +395,7 @@ def generate(binary, output):
     frames = []
     for owner in result['owners']:
         start, end = OWNERS[owner['role']]
-        frames += [l for l in readelf if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
+        frames += [l for l in readelf if 'FDE' in l and f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(start)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(end)}' in l]
     (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
     for role, (start, end) in OWNERS.items():
         dump = executable('objdump', ['-d', '-M', 'intel', '--insn-width=16', f'--start-address={start:#x}',
