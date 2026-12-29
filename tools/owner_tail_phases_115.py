@@ -635,8 +635,18 @@ def descriptor_size(value20):
         raise ValueError('descriptor_size requires exact int value20')
     """0x61c26f0 (with ecx=6 -> r10d=256, rbp=32, r11d=31): 32-bit
     unsigned arithmetic (0x61c26fe mov %edx,%esi; 0x61c273b..0x61c275a)."""
-    u32 = value20 & 0xFFFFFFFF
-    ceil = ((u32 + 255) & 0xFFFFFFFF) // 256
+    # value20 is the owner's u32 field: a spelling outside
+    # u32, or one whose ceil/alloc arithmetic wraps 32 bits,
+    # sized a tiny descriptor for a huge value (0xffffffff
+    # wrapped to n=0, size=31), so the arena allocation the
+    # descriptor points into was far smaller than the value
+    # it describes. Refuse instead of wrapping.
+    if not 0 <= value20 <= 0xFFFFFFFF:
+        raise ValueError('value20 must be a u32')
+    u32 = value20
+    ceil = (u32 + 255) // 256
+    if ceil * 32 + 31 > 0xFFFFFFFF:
+        raise ValueError('descriptor size overflows u32')
     alloc_base = (ceil * 32) & 0xFFFFFFFF
     n = alloc_base >> 3
     size = (alloc_base + 31) & 0xFFFFFFFF
