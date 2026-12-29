@@ -16,6 +16,18 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
 PACKET = os.path.join(ROOT, "research", "work-items", "RE-001-node115-lu-leaf-write-class")
@@ -250,7 +262,7 @@ def main():
         if not line:
             continue
         digest, rel = line.split(None, 1)
-        rel = rel.lstrip("*")
+        rel = _strict_lstrip(rel, "*")
         if rel == "MANIFEST.sha256":
             continue
         full = os.path.normpath(os.path.join(PACKET, rel))
