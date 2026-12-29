@@ -95,12 +95,12 @@ def main():
     raw='\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in rows)+'\n'
     for name,text in [('observations.json',json.dumps(result,indent=2)+'\n'),('original.tsv',raw),('rebuilt.hex',source.hex()+'\n')]:
         path=HERE/name
-        if record: need(not path.exists(),'record never overwrites');path.write_text(text)
-        else: need(path.read_text()==text,'retained '+name)
+        if record: need(not path.exists(),'record never overwrites');path.write_text(text, encoding="utf-8")
+        else: need(path.read_text(encoding="utf-8")==text,'retained '+name)
     # A semantic negative candidate: signed word ordering must not reproduce the body.
-    wrong=(HERE/'probe.rs').read_text().replace('left.word.cmp(&right.word)', '(left.word as i64).cmp(&(right.word as i64))')
+    wrong=(HERE/'probe.rs').read_text(encoding="utf-8").replace('left.word.cmp(&right.word)', '(left.word as i64).cmp(&(right.word as i64))')
     wrong=wrong.replace('../RE-001-i3914-l1-map-eq-and-cmp-wave2/l1_map_eq_cmp.rs', str(HERE.parent/'RE-001-i3914-l1-map-eq-and-cmp-wave2/l1_map_eq_cmp.rs'))
-    wrong_path=work/'wrong_signed.rs';wrong_path.write_text(wrong)
+    wrong_path=work/'wrong_signed.rs';wrong_path.write_text(wrong, encoding="utf-8")
     run(flags+['--emit=obj',str(wrong_path),'-o',str(work/'wrong.o')])
     wrong_elf=ELFFile(io.BytesIO((work/'wrong.o').read_bytes()))
     ws=next(s for s in wrong_elf.get_section_by_name('.symtab').iter_symbols() if 'compare_history' in s.name)
