@@ -490,6 +490,12 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0xC2 and not repne:
+            # Plain 0F C2 is CMPPS, F3 0F C2 is CMPSS; the predicate is
+            # imm8[2:0]. F2 0F C2 (CMPSD) is handled below.
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            return finish("cmpss" if rep else "cmpps", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1773,6 +1779,19 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op in ("cmpps", "cmpss"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = left & ~MASK[4] if op == "cmpss" else 0
+            for shift in (0,) if op == "cmpss" else (0, 32, 64, 96):
+                one = struct.unpack("<f", struct.pack("<I", (left >> shift) & MASK[4]))[0]
+                two = struct.unpack("<f", struct.pack("<I", (right >> shift) & MASK[4]))[0]
+                unordered = one != one or two != two
+                taken = (one == two, one < two, one <= two, unordered,
+                         one != two, not one < two, not one <= two,
+                         not unordered)[row.target]
+                if taken:
+                    value |= MASK[4] << shift
+            self.xmm[row.a[1]] = value
         elif op == "cmppd":
             if row.target not in (2, 5):
                 raise Halt("unmodelled compare predicate at %#x" % row.va)
