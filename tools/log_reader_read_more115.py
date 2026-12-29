@@ -211,6 +211,37 @@ READER_SIZE = 0xF0
 # Reader model
 # ---------------------------------------------------------------------------
 
+def _check_reader(reader):
+    """Refuse Reader geometry no block slice spells, before any
+    clear/read/drain mutates it.  Unchecked, buffer=5 zero-filled
+    five invented bytes, eof="false" drained as EOF, and a float
+    end_of_buffer_offset crashed only after the buffer had been
+    cleared and refilled.  buffer_ is a Slice over one
+    kBlockSize backing store; the offsets and pointer tokens are
+    qwords; eof_/read_error_ are single-byte bools."""
+    if type(reader) is not Reader:
+        raise ValueError("reader is not an exact Reader")
+    if type(reader.buffer) is not bytes:
+        raise ValueError("buffer must be exact bytes")
+    if len(reader.buffer) > K_BLOCK_SIZE:
+        raise ValueError(
+            "buffer of %d bytes passes the %d-byte block"
+            % (len(reader.buffer), K_BLOCK_SIZE))
+    if reader.buffer_data not in ("empty", "backing_store") \
+            or type(reader.buffer_data) is not str:
+        raise ValueError("buffer_data must name the slice storage")
+    for name in ("eof", "read_error"):
+        if type(getattr(reader, name)) is not bool:
+            raise ValueError("%s must be an exact bool" % name)
+    for name in ("eof_offset", "end_of_buffer_offset", "file_",
+                 "reporter_", "backing_store"):
+        value = getattr(reader, name)
+        if type(value) is not int or not 0 <= value < 1 << 64:
+            raise ValueError(
+                "%s must be exact int in qword range" % name)
+    return reader
+
+
 class Reader:
     """A Reader object: buffer_ as bytes, scalar fields, token ids for
     its pointer members (0 = null). Tokens stand in for heap pointers
@@ -219,7 +250,7 @@ class Reader:
     def __init__(self, buffer=b"", eof=False, read_error=False,
                  eof_offset=0, end_of_buffer_offset=0, file_=0,
                  reporter_=0, backing_store=0):
-        self.buffer = bytes(buffer)
+        self.buffer = buffer
         # buffer_data: "empty" (data == 0x4376fd, the empty-string
         # literal after clear()) or "backing_store" (data points into
         # the kBlockSize scratch after a successful read).
@@ -231,6 +262,7 @@ class Reader:
         self.file_ = file_
         self.reporter_ = reporter_
         self.backing_store = backing_store
+        _check_reader(self)
 
     def clear_buffer(self):
         """Slice::clear(): data = 0x4376fd (empty-string literal),
@@ -255,6 +287,15 @@ def read_more(reader, drop_size, error, read_fn, report_drop):
     Returns (return_value, events). Events are [kind, value] lists
     in binary order.
     """
+    # Re-read the geometry: fields mutated after construction
+    # must not reach the clear/read/drain below, and the
+    # out-params must be writable slots before either path
+    # writes through them.
+    _check_reader(reader)
+    for name, slot in (("drop_size", drop_size), ("error", error)):
+        if type(slot) is not list or len(slot) < 1:
+            raise ValueError(
+                "%s must be an exact list out-param slot" % name)
     events = []
     if not reader.eof and not reader.read_error:
         events.append(["gate", {"eof": False, "read_error": False,
@@ -266,7 +307,21 @@ def read_more(reader, drop_size, error, read_fn, report_drop):
         # file_->Read(kBlockSize, &buffer_, backing_store_, IO_TOTAL).
         ok, result, state = read_fn(reader, K_BLOCK_SIZE,
                                     reader.backing_store)
-        reader.buffer = bytes(result[:K_BLOCK_SIZE])
+        # The Status code byte and the result Slice: a truthy
+        # "false" used to take the ok arm, an int result
+        # zero-filled invented bytes, and a result past the
+        # requested block was silently truncated.  Refuse
+        # before the offset accounting and buffer install (the
+        # clear above is the binary's own first step).
+        if type(ok) is not bool:
+            raise ValueError("read status ok must be an exact bool")
+        if type(result) is not bytes or len(result) > K_BLOCK_SIZE:
+            raise ValueError(
+                "read result must be exact bytes within the "
+                "%d-byte block" % K_BLOCK_SIZE)
+        if state is not None and type(state) is not bytes:
+            raise ValueError("status state must be exact bytes or None")
+        reader.buffer = result
         reader.buffer_data = "backing_store"
         # end_of_buffer_offset_ += buffer_.size() -- BEFORE the
         # status check, so a failed read still advances it.
