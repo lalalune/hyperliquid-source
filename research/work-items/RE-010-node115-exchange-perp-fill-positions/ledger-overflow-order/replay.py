@@ -72,13 +72,13 @@ for va, branch in zip(list(sites)[:-1], (0x420700e, 0x420702c, 0x447260e, 0x4202
     assert mutant.observe(fixtures[i]) != expected[i]
     print("detected inverted overflow branch", hex(branch), i)
 
-source = (here.parent / "compare.rs").read_text()
+source = (here.parent / "compare.rs").read_text(encoding="utf-8")
 line = 'println!("{}", row.join(" "));'
 assert source.count(line) == 1
 (out / "compare.rs").write_text(source.replace(line, """
     let reports = result.reports.iter().map(|r| format!("{r:?}")).collect::<Vec<_>>();
     println!("{} {}", row.join(" "), reports.join(","));
-"""))
+"""), encoding="utf-8")
 lib = out / "build/debug"
 subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--extern",
                 f"exchange={lib}/libexchange.rlib", "-L", f"dependency={lib}/deps",
