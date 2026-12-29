@@ -24,7 +24,7 @@ for slot, sym in [(0x64ed290, "__libc_single_threaded@GLIBC_2.32"),
     assert sym in row.split()
     print(row)
 fde = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     a, b, _, _, f, *_ = line.split("\t")
     fde[int(a, 16)] = int(b, 16), int(f, 16)
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
