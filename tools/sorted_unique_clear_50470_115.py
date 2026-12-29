@@ -161,6 +161,11 @@ def clear_container(obj, tracker):
                 raise ValueError(
                     "pair must be an exact (first, second) tuple")
             validated.append((_qword(p[0]), _qword(p[1])))
+        # Elements live in the pair-array buffer: with no buffer
+        # (+0x28 null) a nonempty range disposes elements from
+        # storage that does not exist.
+        if validated and _freed_bytes(obj) is None:
+            raise ValueError("pair elements present without a buffer")
         pairs = sorted(validated, key=lambda p: (p[0], p[1]))
         _validate_disposal_tracker(tracker)
         obj["flag"] = False
