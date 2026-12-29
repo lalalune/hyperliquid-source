@@ -462,6 +462,12 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x01 and not (opsize or rep or repne) and window[pos] in (0xD0, 0xD1):
+            # XGETBV/XSETBV (0F 01 D0/D1): ECX selects the register,
+            # EDX:EAX carries the value.
+            name = "xgetbv" if window[pos] == 0xD0 else "xsetbv"
+            pos += 1
+            return finish(name, w=4)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -839,6 +845,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.xcr0 = 1
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -1522,6 +1529,21 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("xgetbv", "xsetbv"):
+            # XCR0 is model state starting at 1 (the x87 bit, which
+            # is always set). Only XCR0 itself is modeled; another
+            # ECX selector, or a write clearing bit 0, halts as
+            # unmodelled instead of silently succeeding.
+            if self.regs[RCX] & MASK[4]:
+                raise Halt("unmodelled XCR selector at %#x" % row.va)
+            if op == "xgetbv":
+                self.put(("r", RAX), 4, self.xcr0 & MASK[4])
+                self.put(("r", RDX), 4, self.xcr0 >> 32)
+            else:
+                value = (self.regs[RAX] & MASK[4]) | (self.regs[RDX] & MASK[4]) << 32
+                if not value & 1:
+                    raise Halt("unmodelled XCR0 write clearing bit 0 at %#x" % row.va)
+                self.xcr0 = value
         else:
             self.step_vector(row, op)
         return row.next
