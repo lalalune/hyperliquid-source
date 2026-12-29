@@ -128,8 +128,13 @@ def list_sum(header, nodes, per_element):
 
 def getter_list_sum(base, header, nodes, per_element):
     """The 0x5eeb490 getter: (stored_value, return_value)."""
-    return (list_sum(header, nodes, per_element)
-            + _exact_qword(base, "base")) & MASK64, 1
+    # Validate the base qword before the walk: list_sum calls
+    # the per-element callee once per node, so a malformed base
+    # was refused only after every callee side effect had run
+    # for a getter that never stores. A well-formed base sums
+    # and stores exactly as before.
+    base = _exact_qword(base, "base")
+    return (list_sum(header, nodes, per_element) + base) & MASK64, 1
 
 
 def getter_field(base, record):
