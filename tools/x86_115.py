@@ -188,7 +188,7 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, seg = 0, 0, False, False, False, 0
     while True:
         byte = window[pos]
         if byte == 0x66:
@@ -197,9 +197,14 @@ def decode(read, va):
             rep = True
         elif byte == 0xF2:
             repne = True
-        elif byte == 0xF0:
+        elif byte in (0xF0, 0x26, 0x2E, 0x36, 0x3E):
+            # LOCK and the ES/CS/SS/DS overrides: the segment
+            # overrides are ignored in 64-bit mode (2E/3E double
+            # as branch hint / CET NOTRACK on indirect branches).
             pass
-        elif byte != 0x2E:
+        elif byte in (0x64, 0x65):
+            seg = byte
+        else:
             break
         pos += 1
     if 0x40 <= window[pos] <= 0x4F:
@@ -260,6 +265,13 @@ def decode(read, va):
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
+        if seg and (any(operand and operand[0] == "m"
+                        for operand in (a, b))
+                    or op in ("movs", "cmps", "lods", "xlat")):
+            # An FS/GS base is not modeled; keep the exact
+            # length/operands and let step refuse instead of
+            # reading the unsegmented address.
+            op = "segmem"
         if (width if w is None else w) == 1 and not rex:
             if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
                 raise EvidenceError("high byte register at %#x" % va)
@@ -1791,6 +1803,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("segmem"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
