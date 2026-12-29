@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 12 tests
+test tests::bucket_guard ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::end_gas_wei ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::initial_gas_to_last_auction_gas_ratio ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::min_gas ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test tests::start_gas_wei ... ok
+test tests::token ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xdb4c8 [0x2b987e0, 0x2b98b2d), 845 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 7890f0b5d7f0cd2fa34e981ae59d4a1bca94bbb31aefcc005c285635752e59fc
+Before placement 4/845 differing bytes
+Placed 1 text, 33 jump table and 1 unwind PC32 fields in memory
+Verified 33 destinations at 0x6077e0 with 0/132 differing jump table bytes
+Jump table SHA-256 ae3aef6a3234f0b3d0aa891ee2cd17f779fa7ced08f94ccbfd416ae2fc1005d3
+Length  5 -> +0x021 token -> (9, 3)
+Length 11 -> +0x059 end_gas_wei -> (9, 2)
+Length 37 -> +0x0cd initial_gas_to_last_auction_gas_ratio -> (9, 4)
+Length  7 -> +0x245 min_gas -> (9, 5)
+Length 12 -> +0x291 bucket_guard -> (9, 0)
+Length 13 -> +0x2f5 start_gas_wei -> (9, 1)
+All 85 byte comparisons verified, default +0x344 -> (9, 6)
+Target SHA-256 7a0a2650faae4a85ceebf4055d0b5c196014ed3aad096e20a93edc6353715a4d
+Placed SHA-256 7a0a2650faae4a85ceebf4055d0b5c196014ed3aad096e20a93edc6353715a4d
+After placement 0/845 differing bytes
+Rejected one-byte token literal corruption at +0x23
+Rejected one-byte PC32 displacement corruption at +0x14
