@@ -68,7 +68,7 @@ def compare(image, directory):
              and u['kind'] == 4 and '25serialize_newtype_variant' in v]
     require(image.operand(CALLER, 110) == START and image.at(CALLER + 109, 1) == b'\xe8', 'parent edge')
     obj, body, fields = funcs[name]
-    digest = json.loads((P / 'comparison.json').read_text())['records'][0]['helpers'][hex(START)]['source_sha256']
+    digest = json.loads((P / 'comparison.json').read_text(encoding="utf-8"))['records'][0]['helpers'][hex(START)]['source_sha256']
     require(R.digest(body) == digest and len(body) == SIZE == len(image.body(START)), 'helper identity')
     print('helper', hex(START), R.short(name), digest)
     masks = [f for f, _ in fields]
