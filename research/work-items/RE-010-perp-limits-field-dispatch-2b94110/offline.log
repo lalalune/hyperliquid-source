@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 12 tests
+test tests::daily_px_range ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::max_n_users_with_positions ... ok
+test tests::max_transfer_ntl2 ... ok
+test tests::max_under_initial_margin_transfer_ntl2 ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::oi_sz_cap_per_perp ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test tests::total_oi_cap2 ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xdb0e4 [0x2b94110, 0x2b945f3), 1251 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 784b6ddda5938321fedf8d930239caad2769663f3246ea4e1726fd19df7b9339
+Before placement 4/1251 differing bytes
+Placed 1 text, 26 jump table and 1 unwind PC32 fields in memory
+Verified 26 destinations at 0x607408 with 0/104 differing jump table bytes
+Jump table SHA-256 b8630d46ab1c3abdb8b37aaaf41d1adde9a9d2eb549cd66c3ba32d554846bb23
+Length 13 -> +0x021 total_oi_cap2 -> (9, 0)
+Length 17 -> +0x0ab max_transfer_ntl2 -> (9, 2)
+Length 38 -> +0x15b max_under_initial_margin_transfer_ntl2 -> (9, 3)
+Length 14 -> +0x2dd daily_px_range -> (9, 4)
+Length 18 -> +0x36f oi_sz_cap_per_perp -> (9, 1)
+Length 26 -> +0x429 max_n_users_with_positions -> (9, 5)
+All 126 byte comparisons verified, default +0x4da -> (9, 6)
+Target SHA-256 da88d34dc22be34f950693c985c0d2a6a59838f696b55c12dec383ba6cacd1d6
+Placed SHA-256 da88d34dc22be34f950693c985c0d2a6a59838f696b55c12dec383ba6cacd1d6
+After placement 0/1251 differing bytes
+Rejected one-byte total_oi_cap2 literal corruption at +0x23
+Rejected one-byte PC32 displacement corruption at +0x14
