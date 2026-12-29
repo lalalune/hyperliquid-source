@@ -20,7 +20,10 @@ def own_machine(path):
     text=[(name,section) for name,section in image.sec.items() if name.startswith('.text') and section[2]]
     if len(text)!=1 or text[0][0]!='.text.node115_nonce_ring_is_ordered':
         raise ValueError('Exactly one known Rust scalar section required')
-    _,(_,offset,size)=text[0];body=data[offset:offset+size]
+    _,(_,offset,size)=text[0]
+    if type(offset) is not int or type(size) is not int or offset<0 or size<=0 or offset+size>len(data):
+        raise ValueError('Own Rust text section span escapes the object')
+    body=data[offset:offset+size]
     from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_REG,CS_OP_IMM,CS_OP_MEM
     cs=Cs(CS_ARCH_X86,CS_MODE_64);cs.detail=True
     instructions=list(cs.disasm(body,0x100000));rows=[]
@@ -122,6 +125,8 @@ def check_live_section(data, body):
     if any(prefix+name in image.sec for prefix in ('.rel','.rela')):
         raise ValueError('Relocated live ring predicate')
     _,offset,size = image.section(name)
+    if type(offset) is not int or type(size) is not int or offset<0 or size<0 or offset+size>len(data):
+        raise ValueError('Live ring predicate section span escapes the object')
     if data[offset:offset+size]!=body:
         raise ValueError('Live and isolated Rust ring predicates differ')
 
