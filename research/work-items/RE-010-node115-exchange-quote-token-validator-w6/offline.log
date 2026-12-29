@@ -1,0 +1,13 @@
+$ .venv/bin/python3 -B research/work-items/RE-010-node115-exchange-quote-token-validator-w6/verify.py --rebuild --self-test
+cargo test --offline --locked: 3 tests ok
+dual clean offline builds: 36 byte-identical .rcgu.o objects
+0x2c52d30 quote-token-validator-noop-a: 2067 B, non-reloc 1895/1895 (0 diffs), 43 relocs verified, unwind=equal, LSDA=73 B exact (section 76 B exact)
+0x55c3680 quote-token-validator-noop-b: 2067 B, non-reloc 1895/1895 (0 diffs), 43 relocs verified, unwind=equal, LSDA=73 B exact (section 76 B exact)
+0x55c3ea0 quote-token-validator-live: 2067 B, non-reloc 1895/1895 (0 diffs), 43 relocs verified, unwind=equal, LSDA=73 B exact (section 76 B exact)
+dual offline rebuild reproduced saved bodies.bin and census.json byte-for-byte
+saved 0x2c52d30 quote-token-validator-noop-a: 2067 B, non-reloc 1895/1895 (0 diffs), 43 relocs verified, unwind=equal, LSDA=73 B exact
+saved 0x55c3680 quote-token-validator-noop-b: 2067 B, non-reloc 1895/1895 (0 diffs), 43 relocs verified, unwind=equal, LSDA=73 B exact
+saved 0x55c3ea0 quote-token-validator-live: 2067 B, non-reloc 1895/1895 (0 diffs), 43 relocs verified, unwind=equal, LSDA=73 B exact
+MANIFEST.sha256 verified: 12 files ok
+self-test negative controls passed: 5685 non-reloc bit-flips rejected, relocation corruption rejected, CFA/LSDA corruption rejected, manifest corruption rejected
+OK
