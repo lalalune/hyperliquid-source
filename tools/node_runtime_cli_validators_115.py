@@ -1247,7 +1247,7 @@ def main():
     measure = {'cases': cases, 'negative_controls': neg, 'negative_detected': det, 'mismatches': bad}
     (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
     (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
-    print(json.dumps(measure))
+    print(json.dumps(measure, sort_keys=True))
     return 0 if bad == 0 and det == neg else 1
 
 
