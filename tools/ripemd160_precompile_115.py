@@ -432,6 +432,8 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x35 and not opsize and not rep and not repne:
+            return finish("sysexit", ("r", 0), ("r", 0), 8 if wide else 4)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1259,6 +1261,8 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "sysexit":
+            raise EvidenceError("sysexit returns from kernel entry, not modeled")
         else:
             self.step_vector(row, op)
         return row.next
