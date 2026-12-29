@@ -93,4 +93,4 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
                   evidence_sha256={root+'/loader.bin':digest(blob),
                                    root+'/offline.txt':digest((P/'offline.txt').read_bytes())})
     assert (P/'loader.bin').read_bytes() == blob
-    assert json.loads((P/'candidates.json').read_text()) == packet
+    assert json.loads((P/'candidates.json').read_text(encoding="utf-8")) == packet
