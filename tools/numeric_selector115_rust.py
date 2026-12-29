@@ -165,7 +165,7 @@ def verify(rustc,output):
     source_controls=[]
     changes=[('builtin',"input[8] == b'C'","input[8] == b'D'"),('leading_zero','digits.len() > 1','digits.len() > 2'),('at_zero','n == 0 || n >= 100_000_000','n >= 100_000_000'),('at_bound','n >= 100_000_000','n > 100_000_000'),('saturation','n.saturating_add(100_000_000)','n.wrapping_add(100_000_000)'),('checked_parse','n.checked_mul(10).and_then(|v| v.checked_add(digit as u64))','Some(n.wrapping_mul(10).wrapping_add(digit as u64))'),('fallback_payload','Selector::CopySource(input);','Selector::CopySource(if input.is_empty() { input } else { &input[1..] });')]
     for name,before,after in changes:
-        require(source.count(before)==1,'Source mutation anchor changed');obj=build(name,source.replace(before,after));m,code,_=own_machine(obj);witness=None
+        require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, before)==1,'Source mutation anchor changed');obj=build(name,source.replace(before,after));m,code,_=own_machine(obj);witness=None
         for b in cases[:15]:
             actual=evaluate(m,b);e=expected(b,p,table)
             if actual!=e:witness=dict(input_hex=b.hex(),expected=e,changed=actual);break
