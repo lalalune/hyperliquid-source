@@ -28,13 +28,13 @@ def build(reverse=False):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for name in ("lib.rs", "amount.rs"):
-            source = b["src"].with_name(name).read_text()
+            source = b["src"].with_name(name).read_text(encoding="utf-8")
             if reverse and name == "amount.rs":
                 field = "    pub store: AmountStore<4>,\n"
                 assert source.count(field) == 1
                 source = source.replace(field, "").replace("pub struct ThirdValue {\n",
                                                           "#[repr(C)]\npub struct ThirdValue {\n"+field)
-            (root/name).write_text(source)
+            (root/name).write_text(source, encoding="utf-8")
         sp.run(["rustc", "--edition=2021", "-O", "--crate-type=lib", "--emit=obj",
                 "lib.rs", "-o", "weights.o"], cwd=root, check=True)
         def read(*args):
