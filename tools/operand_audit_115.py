@@ -6,24 +6,37 @@ constants, strings, panic locations and pointer tables with what #115 loads. Run
 A window passes when any byte-equal compiled function also has equal operand content.
 """
 import sys, os, importlib.util, collections, struct
-sys.path.insert(0, "tools")
-import byte_progress
-spec = importlib.util.spec_from_file_location("fclamp", "research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py")
-B = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(B)
-pk = sys.argv[1].rstrip("/")
-wins = [w for w in byte_progress.load_registry(".")["windows"] if w["target"] == "node115" and w["evidence"].startswith(pk + "/")]
-T = B.Target()
-PATHS = []
 import re
 PATH = re.compile(rb"[A-Za-z0-9_./-]+[.]rs")
+PATHS = []
+B = None
+T = None
+wins = []
+if __name__ == "__main__":
+    sys.path.insert(0, "tools")
+    import byte_progress
+    spec = importlib.util.spec_from_file_location("fclamp", "research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py")
+    B = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(B)
+    pk = sys.argv[1].rstrip("/")
+    wins = [w for w in byte_progress.load_registry(".")["windows"] if w["target"] == "node115" and w["evidence"].startswith(pk + "/")]
+    T = B.Target()
 
 
 def same_data(T, O, shn, off, va, depth=0):
     """Like build.same_data, but a source path that differs only before its crate directory is recorded, not failed."""
     d, rel = O.data(shn), dict((r[0], r) for r in O.rel.get(shn, []))
     flags, entry = O.H[shn][2], O.H[shn][9]
-    end = d.index(b"\0", off) + 1 if flags & 0x20 else off + entry if flags & 0x10 else len(d)
+    if flags & 0x20:
+        try:
+            end = d.index(b"\0", off) + 1
+        except ValueError:
+            # An unterminated string operand is an operand
+            # mismatch the caller records, not a raw ValueError
+            # crashing the whole audit.
+            raise AssertionError("operand data is not NUL-terminated") from None
+    else:
+        end = off + entry if flags & 0x10 else len(d)
     out, i, skip, line = [], off, set(), set()
     while i < end:
         if i in rel:
@@ -82,12 +95,13 @@ def audit_exit(wins, found):
     return 1 if bad or len(found) < len(wins) else 0
 
 
-B.same_data = same_data
+if __name__ == "__main__":
+    B.same_data = same_data
 want = collections.defaultdict(list)
 for w in wins:
     want[w["end"] - w["start"]].append(w)
 objs = []
-for d in sys.argv[2:]:
+for d in (sys.argv[2:] if __name__ == "__main__" else []):
     for root, dirs, files in os.walk(d):
         objs += [os.path.join(root, f) for f in files if f.endswith(".o")]
 found = dict()
@@ -118,8 +132,8 @@ for a, b in sorted(set(PATHS))[:20]:
 bad = [v for v in found.values() if v[0] != "ok"]
 loc = sum(1 for v in bad if v[2].startswith("LOCATION"))
 missing = len(wins) - len(found)
-print("windows", len(wins), "checked", len(found), "mismatches", len(bad), "of which panic-location file only", loc, "missing", missing)
+if __name__ == "__main__": print("windows", len(wins), "checked", len(found), "mismatches", len(bad), "of which panic-location file only", loc, "missing", missing)
 # A check whose verdict is only printed passes every caller that
 # reads the exit status: a mismatch, and a window no compiled
 # function was found for, are failures, not a clean audit.
-sys.exit(audit_exit(wins, found))
+if __name__ == "__main__": sys.exit(audit_exit(wins, found))
