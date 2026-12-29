@@ -41,7 +41,12 @@ def last_index_predicate(link_byte, index, flag_byte, count):
     if not (_s32(index) > 0
             or (_exact_int(flag_byte, "flag_byte") & 0xFF) != 0):
         return 0
-    if _u32(_exact_int(count, "count") - 1) == _u32(index):
+    count = _s32(_exact_int(count, "count"))
+    # count is the element count, so its last index count-1
+    # exists only for count > 0. With count <= 0 the wrapped
+    # count-1 pattern matched a negative index (count 0,
+    # index -1) and reported a last element that cannot exist.
+    if count > 0 and _u32(count - 1) == _u32(index):
         return 1
     return 0
 
