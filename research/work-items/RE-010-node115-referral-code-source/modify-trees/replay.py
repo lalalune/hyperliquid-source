@@ -117,7 +117,7 @@ class Index:
         return height,total
 
 trees = [Index(0),Index(1)]
-out = common['run_probe']((here/'probe.rs').read_text())
+out = common['run_probe']((here/'probe.rs').read_text(encoding="utf-8"))
 lines = iter(out.splitlines())
 rows = nodes = snapshots = 0
 for i in range(64,len(data)):
