@@ -21,15 +21,15 @@ BOOL = """match bool::decode(decoder) {
 
 def source(explicit):
     # Keep the shared type definitions, both enum decoders and the prior probe test.
-    main = (BASE / "src/main.rs").read_text()
-    body = DECODE.read_text()
+    main = (BASE / "src/main.rs").read_text(encoding="utf-8")
+    body = DECODE.read_text(encoding="utf-8")
     token = "bool::decode(decoder)?"
     require(body.count(token) == 1, "boolean decode site")
     if explicit:
         body = body.replace(token, BOOL)
     start = main.index("#[path =")
     return (main[:start] + "mod decode {\n" + body + "}\n" +
-            main[main.index("fn main()"):] + (HERE / "cases.rs").read_text())
+            main[main.index("fn main()"):] + (HERE / "cases.rs").read_text(encoding="utf-8"))
 
 
 def build(directory, explicit, early):
@@ -43,7 +43,7 @@ def build(directory, explicit, early):
         args.extend(FLAGS)
     (directory / "scalar.rs").write_bytes((BASE / "src/scalar.rs").read_bytes())
     main = directory / "main.rs"
-    main.write_text(source(explicit))
+    main.write_text(source(explicit), encoding="utf-8")
     args.append(str(main))
     path = directory / "decoder.o"
     subprocess.run(args + ["--emit=obj", "-o", path], check=True)
@@ -90,7 +90,7 @@ def run(directory, image):
         diff = [i for i, (a, b) in enumerate(zip(placed, target)) if a != b]
         require(len(raw) == 414 and len(diff) == count, "unexpected comparison")
         if not early:
-            require(raw == bytes.fromhex((BASE / "rebuilt.hex").read_text()), "prior object")
+            require(raw == bytes.fromhex((BASE / "rebuilt.hex").read_text(encoding="utf-8")), "prior object")
         print("explicit bool", explicit, "early passes", early, "differences", diff)
         trials.append(dict(explicit=explicit, early=early, raw=raw.hex(), differences=diff,
                            source_sha256=sha(source(explicit).encode())))
@@ -114,7 +114,7 @@ def main():
     image = old.load_image()
     print("RE-012 #3911", old.SHA256)
     scalar = BASE.parent / "RE-005-node115-bincode-fork-cross-cgu-reloc-placements"
-    windows = json.loads((scalar / "linked-comparison.json").read_text())["windows"]
+    windows = json.loads((scalar / "linked-comparison.json").read_text(encoding="utf-8"))["windows"]
     record, = [r for r in windows if int(r["start"], 16) == old.SCALAR]
     i = record["linked_offset"]
     helper = (scalar / "linked-code.bin").read_bytes()[i:i+243]
@@ -129,9 +129,9 @@ def main():
     for name, data in [("placed.hex", placed.hex()), ("results.json", json.dumps(row, indent=2))]:
         path = HERE / name
         if path.exists():
-            require(path.read_text() == data + "\n", name + " drift")
+            require(path.read_text(encoding="utf-8") == data + "\n", name + " drift")
         else:
-            path.write_text(data + "\n")
+            path.write_text(data + "\n", encoding="utf-8")
     print("two matching builds", hex(old.START), len(placed), sha(placed))
 
 
