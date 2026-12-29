@@ -38,6 +38,10 @@ def _ptr(value, name="pointer"):
     # int subclass would be masked through its own __and__ (a dangling
     # pointer could report qword zero and be skipped as null), and an
     # unhashable spelling would die with TypeError mid-walk.
+    if type(value) is str and not value:
+        # An empty string spells no node pointer/id: it was
+        # walked and deleted as a node nobody linked.
+        raise ValueError("%s is not a pointer value" % name)
     if value is None or type(value) is str:
         return value
     if type(value) is int:
