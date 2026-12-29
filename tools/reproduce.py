@@ -111,13 +111,33 @@ def validate_inventory(value, source):
     """
     if type(value) is not dict:
         _fail(source, f'top level is {type(value).__name__}, not an object')
-    for field, kind in _REQUIRED.items():
+    # Pin the writer's field tables as literals: a mutated
+    # _REQUIRED/_OPTIONAL module table must not wave a truncated
+    # inventory through as one the writer could have made.
+    required = {
+        'file_size': 'count', 'elf_type': 'name-or-code',
+        'machine': 'name-or-code', 'entry': 'hex',
+        'sections': 'counts', 'has_symtab': 'bool',
+        'debug_sections': 'names', 'git_build_stamps': 'names',
+        'rustc_commits': 'names', 'source_roots': 'names',
+        'first_party_crates': 'counts',
+        'first_party_files': 'name-lists',
+        'vendored_crates': 'name-lists', 'forked_crates': 'counts',
+        'std_deps': 'name-lists', 'registry_crates': 'name-lists',
+    }
+    optional = {
+        'comment': 'names', 'build_id': 'hex-digits',
+        'needed': 'names', 'dynsym_count': 'count',
+        'fde_count_eh_frame_hdr': 'count',
+        'eh_frame_hdr_encodings': 'hex-list',
+    }
+    for field, kind in required.items():
         if field not in value:
             _fail(source, f'missing {field}')
         _check(kind, value[field], source, field)
     if value['file_size'] == 0:
         _fail(source, 'file_size is zero')
-    for field, kind in _OPTIONAL.items():
+    for field, kind in optional.items():
         if field in value:
             _check(kind, value[field], source, field)
     return value
