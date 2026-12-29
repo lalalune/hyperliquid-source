@@ -34,8 +34,8 @@ r = base['verify'](bounds,[(0x35a266b,0x35a2673),(0x35a270f,0x35a27b3),
     0x3529269:'movups xmmword ptr [rcx + rsi*4 + 0x110], xmm0'})
 limit = r[0x35a27a9].operands[1].imm
 repair = run_path(str(here/'oracle.py'))['repair']
-builder = (here.parent/'modify-trees/probe.rs').read_text().split('        if i == 64 || (i + 1)')[0]
-probe = (here.parent/'replace-separator/probe.rs').read_text()
+builder = (here.parent/'modify-trees/probe.rs').read_text(encoding="utf-8").split('        if i == 64 || (i + 1)')[0]
+probe = (here.parent/'replace-separator/probe.rs').read_text(encoding="utf-8")
 data = prior['data']
 def fixtures(step):
     return [((157*i%2111).to_bytes(20,'big'), f'p{step*i%2111:04}'.encode()) for i in range(2000)]
