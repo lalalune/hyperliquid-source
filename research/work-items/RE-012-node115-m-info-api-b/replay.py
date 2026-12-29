@@ -53,7 +53,7 @@ def xrefs(node):
 
 def built_records(obj, linked, linkmap):
     sections = list(obj.iter_sections())
-    lines = linkmap.read_text().splitlines()
+    lines = linkmap.read_text(encoding="utf-8").splitlines()
     dyn = dynamic(linked, 0, 2**64)
     records = {}
     for idx, s in enumerate(sections):
