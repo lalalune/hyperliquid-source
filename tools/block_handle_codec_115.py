@@ -42,6 +42,12 @@ def _exact(value, name):
 def encode_varint64(value):
     """The encoder loop shared by both EncodeTo bodies."""
     _exact(value, "varint64 value")
+    # MASK64 is the varint64 ceiling: rebound, valid qwords were
+    # refused (MASK64=0) or over-wide values encoded past the
+    # 10-byte cap; deleted, the compare crashed raw.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("varint64 mask constant is not the qword mask")
     if not 0 <= value <= MASK64:
         raise ValueError("varint64 value out of range")
     out = bytearray()
