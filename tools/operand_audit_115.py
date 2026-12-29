@@ -23,7 +23,19 @@ def same_data(T, O, shn, off, va, depth=0):
     """Like build.same_data, but a source path that differs only before its crate directory is recorded, not failed."""
     d, rel = O.data(shn), dict((r[0], r) for r in O.rel.get(shn, []))
     flags, entry = O.H[shn][2], O.H[shn][9]
-    end = d.index(b"\0", off) + 1 if flags & 0x20 else off + entry if flags & 0x10 else len(d)
+    if flags & 0x20:
+        # A SHF_STRINGS operand with no NUL terminator at/after off
+        # is malformed operand content: report it as the per-window
+        # OPERAND MISMATCH the caller records for AssertionError,
+        # instead of crashing the whole audit with ValueError and
+        # losing every other window's verdict.
+        try:
+            end = d.index(b"\0", off) + 1
+        except ValueError:
+            raise AssertionError(
+                "string operand at %#x has no NUL terminator" % (va,))
+    else:
+        end = off + entry if flags & 0x10 else len(d)
     out, i, skip, line = [], off, set(), set()
     while i < end:
         if i in rel:

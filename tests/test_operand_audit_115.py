@@ -74,6 +74,16 @@ class SameDataTargetTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             same_data(target, Obj(cyclic=True), 1, 0, 0x1000)
 
+    def test_unterminated_string_operand_is_mismatch_not_crash(self):
+        # SHF_STRINGS section whose bytes from the operand offset
+        # hold no NUL: malformed operand content, reported as the
+        # per-window mismatch, not a ValueError crashing the audit.
+        class Unterminated(Obj):
+            def data(self, shn):
+                return b"hello"
+        with self.assertRaises(AssertionError):
+            same_data(Target({}), Unterminated(), 2, 0, 0x2000)
+
     def test_relocated_string_still_compares_equal(self):
         target = Target({0x1000: 0x2000}, {0x2000: b"hello\x00"})
         self.assertEqual(same_data(target, Obj(), 1, 0, 0x1000),
