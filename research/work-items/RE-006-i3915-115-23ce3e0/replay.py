@@ -133,7 +133,7 @@ def baseline():
     require(digest == "65caf6f2dee50c31d2d305593832b1fd91c132617e32fb7b090f0037ad34a2cf", "old")
     print("registered cancel_perp", len(data), digest)
     rows = decode(data, 0)
-    rel = json.loads((OLD / "comparison.json").read_text())["comparisons"]["0x23ce3e0"]["object"]
+    rel = json.loads((OLD / "comparison.json").read_text(encoding="utf-8"))["comparisons"]["0x23ce3e0"]["object"]
     names = {x["offset"]: x["name"] for x in rel["relocations"]}
     require(names[0x1610] == names[0x1643] == "memcpy" and "7release" in names[0x1d66], "old calls")
     check(rows, {
