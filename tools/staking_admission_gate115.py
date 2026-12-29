@@ -345,6 +345,92 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0x18:
+        # AVX512F/VL VBROADCASTSS, the
+        # unmasked EVEX.128 form
+        # (EVEX.128.66.0F38.W0 18 /r,
+        # pp=66, m-mmmm=0F38, EVEX.W=0,
+        # EVEX.vvvv=1111, EVEX.V'=1):
+        # destination xmm is the ModRM
+        # reg field (EVEX.R inverted);
+        # EVEX.R' must be 1 so the dest
+        # stays in xmm0-15, the
+        # registers modelled here.  The
+        # source is the ModRM r/m field,
+        # an xmm register (EVEX.B
+        # inverted; EVEX.X = 0 with
+        # mod=3 would name xmm16-31,
+        # unmodelled, so rejected) or
+        # mem32 (disp8 scaled by 4,
+        # EVEX.X/B extend a SIB
+        # index/base); only the low
+        # dword of the source is used.
+        # Only the unmasked 128-bit
+        # form is accepted: a writemask
+        # (aaa != 0), L'L != 00 (the
+        # ymm/zmm forms), EVEX.b, z
+        # with aaa=0, pp other than 66,
+        # m-mmmm other than 0F38,
+        # EVEX.W = 1, EVEX.vvvv other
+        # than 1111, EVEX.V' = 0,
+        # another opcode, a legacy
+        # prefix or REX before EVEX,
+        # and the VEX form are all
+        # rejected (native #UD for
+        # EVEX.b, z with aaa=0, pp
+        # none/F3/F2, m-mmmm 0F/0F3A,
+        # EVEX.W = 1, EVEX.vvvv,
+        # EVEX.V', L'L = 11, opcode 19
+        # at 128 bits and a prefix
+        # before EVEX; the writemasked,
+        # ymm/zmm and xmm16-31 forms
+        # are valid but unmodelled,
+        # and the VEX form is the AVX2
+        # VBROADCASTSS, a different
+        # encoding).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vbroadcastss source xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vbroadcastss", ("x", reg | vex_r), operand, 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1422,6 +1508,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vbroadcastss":
+            # AVX512F/VL VBROADCASTSS
+            # (EVEX.128.66.0F38.W0 18,
+            # unmasked): row.a is the
+            # destination xmm, row.b the
+            # source (xmm or mem32); the
+            # low dword of the source is
+            # copied to all four dword
+            # lanes of the destination,
+            # upper source bits ignored.
+            # Source is read before the
+            # destination is written, so
+            # they may alias.
+            # Native-verified incl.
+            # register, memory and
+            # aliased sources and #UD
+            # for EVEX.b, z with aaa=0,
+            # pp other than 66, m-mmmm
+            # other than 0F38, EVEX.W=1,
+            # EVEX.vvvv, EVEX.V', L'L=11
+            # and a legacy prefix or REX
+            # before EVEX.
+            value = self.vector(row.b) & 0xFFFFFFFF
+            self.xmm[row.a[1]] = (value | (value << 32)
+                                  | (value << 64) | (value << 96))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
