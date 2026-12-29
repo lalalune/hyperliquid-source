@@ -34,6 +34,18 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -665,7 +677,7 @@ def analyze(data):
             cx = window[cmov_at]
             cmov_text = _norm(rows[cx][1])
             mnem, ops = _split_ops(rows[cx][1])
-            src, dst = ops[0].lstrip('%'), ops[-1].lstrip('%')
+            src, dst = _strict_lstrip(ops[0], '%'), _strict_lstrip(ops[-1], '%')
             entry = {
                 'fde': _hx(start),
                 'call_row': list(rows[a]),
