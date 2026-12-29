@@ -249,7 +249,7 @@ def bind(t, start, body, code, index, registered):
 def match():
     t = Target()
     blob = (HERE / 'bodies.bin').read_bytes()
-    bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
+    bodies = json.loads((HERE / 'bodies.json').read_text(encoding="utf-8"))['bodies']
     code = lambda c: blob[c['offset']:c['offset'] + c['length']]
     index = collections.defaultdict(list)
     for c in bodies:
@@ -257,7 +257,7 @@ def match():
     live = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
     registered = {w['start']: w for w in live}
     records, rejected = [], []
-    for start in (int(s, 16) for s in json.loads((HERE / 'targets.json').read_text())['starts']):
+    for start in (int(s, 16) for s in json.loads((HERE / 'targets.json').read_text(encoding="utf-8"))['starts']):
         end = t.fde[start]
         target, seen = t.read(start, end - start), []
         for c in bodies:
@@ -291,7 +291,7 @@ def match():
                'relocations': sum(len(r['relocations']) for r in records), 'bindings': dict(sorted(kinds.items())), 'rejected': len(rejected)}
     doc = {'schema_version': 1, 'work_item': 'RE-002', 'target_sha256': SHA, 'captured_binary_executed': False,
            'summary': summary, 'records': records, 'rejected': rejected}
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(summary, indent=1))
     for r in rejected:
         print('rejected', r['start'], r['reason'])
@@ -316,14 +316,14 @@ def register(records, blob):
                    'source_kind': 'rustc 1.95.0 compiler object (layout-equivalent probe)',
                    'boundary_basis': 'Complete .eh_frame .text FDE',
                    'evidence': ev, 'relocations': {'path': ev, 'pointer': ['records', i, 'relocations']}})
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':')) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':')) + '\n', encoding="utf-8")
     path = ROOT / 'research/byte-windows.json'
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     reg['evidence_sha256'][ev] = digest((HERE / 'windows.json').read_bytes())
     reg['evidence_sha256'][REL + '/bodies.bin'] = digest(blob)
-    path.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     print('registered', len(ws), SHARD)
 
 
