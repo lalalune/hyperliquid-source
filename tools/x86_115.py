@@ -579,6 +579,11 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x30 and opsize and not rep and not repne:
+            # WRMSRNS (66 0F 30): the non-serializing WRMSR.
+            # Privileged; MSR state is not modeled, so stepping
+            # refuses (unmodelled operation).
+            return finish("wrmsrns")
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
