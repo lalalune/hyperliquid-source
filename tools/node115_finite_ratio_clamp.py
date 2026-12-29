@@ -390,6 +390,13 @@ def model(numerator, divisor, epsilon=EPS):
     """Independent value model, not an instruction emulator or target execution."""
     require(all(type(v) is int and 0 <= v < (1 << 64) for v in (numerator, divisor)),
             'expected binary64 bit patterns')
+    # epsilon is the pinned rodata constant the leaf compares
+    # against, not a free parameter: an oversized spelling
+    # clamped a negative numerator the leaf rejects (and then
+    # rejected every ordinary divisor), while a bool/float
+    # spelling silently moved both boundaries.
+    require(type(epsilon) is int and epsilon == EPS,
+            'epsilon is the pinned rodata constant')
     if (numerator & ABS) >= INF or (divisor & ABS) >= INF:
         return {'status': 0, 'xmm0_bits': numerator, 'division_reached': False}
     x = numerator
