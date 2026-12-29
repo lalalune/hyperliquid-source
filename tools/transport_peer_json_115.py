@@ -417,6 +417,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x2B and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntps register operand at %#x" % va)
+            return finish("movntps", rm, ("x", reg), 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1240,6 +1245,8 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "movntps":
+            self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
         else:
             self.step_vector(row, op)
         return row.next
