@@ -77,5 +77,5 @@ def run(directory):
 a,b = sys.argv[1:]
 result,blob = run(a)
 assert (result,blob)==run(b)
-(here/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-(here/'placed.hex').write_text(blob.hex()+'\n')
+(here/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+(here/'placed.hex').write_text(blob.hex()+'\n', encoding="utf-8")
