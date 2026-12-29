@@ -188,6 +188,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     events = []
     out = Out()
     head_now = head
+    _seen_temps = set()
     # Phase A: +0x10 chain to the last non-null node, kind must be 0.
     if _exact(flag0, "flag0") & 0xFFFFFFFF != 0:
         if _is_null_qword(head_now):
@@ -206,6 +207,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         field = _field(last)
         _callable(builder, "builder")
         temp = _temp(builder(0, field))
+        # Each phase builds a fresh temp on the stack: the
+        # same Temp object handed back by a later phase is
+        # the record whose qword an earlier phase already
+        # deleted (or assigned), read again as live.
+        if id(temp) in _seen_temps:
+            raise ValueError("builder temp is reused across phases")
+        _seen_temps.add(id(temp))
         events.append(("build", 0, field))
         if _exact(_attr(temp, "flag", "builder temp"), "temp flag") & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
@@ -240,6 +248,9 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         field = _field(cand)
         _callable(builder, "builder")
         temp = _temp(builder(1, field))
+        if id(temp) in _seen_temps:
+            raise ValueError("builder temp is reused across phases")
+        _seen_temps.add(id(temp))
         events.append(("build", 1, field))
         if _exact(_attr(temp, "flag", "builder temp"), "temp flag") & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
@@ -273,6 +284,9 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     field = _field(cand)
     _callable(builder, "builder")
     temp = _temp(builder(2, field))
+    if id(temp) in _seen_temps:
+        raise ValueError("builder temp is reused across phases")
+    _seen_temps.add(id(temp))
     events.append(("build", 2, field))
     dword = _exact(_attr(temp, "dword", "builder temp"), "temp dword") & 0xFFFFFFFF
     word = _exact(_attr(temp, "word", "builder temp"), "temp word") & 65535
