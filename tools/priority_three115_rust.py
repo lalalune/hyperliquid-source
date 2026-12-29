@@ -4,6 +4,62 @@ import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
 import priority_prefix_static as native
 from fde_extents import eh_frame_records
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -142,7 +198,7 @@ def verify(rustc,output):
     source=(CRATE/'src/lib.rs').read_text(encoding='utf8');output.mkdir(parents=True,exist_ok=False)
     flags=['--crate-name','node115_priority_three','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
     def build(name,text):
-        d=output/name;d.mkdir();s=d/'lib.rs';s.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o';subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True);return obj
+        d=output/name;d.mkdir();s=d/'lib.rs';_atomic_write_text(s, text, encoding='utf8', newline='\n');obj=d/'own.o';subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True);return obj
     first=build('first',source);second=build('repeat',source);require(first.read_bytes()==second.read_bytes(),'Repeated own objects differ');machine,body,instructions=own_machine(first)
     values=corpus();evaluations=0
     for triple in values:
@@ -172,9 +228,9 @@ def verify(rustc,output):
         cp=bytes(changed[image.off(base,native.PREFIX_SIZE):image.off(base,native.PREFIX_SIZE)+native.PREFIX_SIZE]);a=native_projection(cp,4096,7,(7,11,13));e=native_projection(prefix,4096,7,(7,11,13));require(a!=e,'Native dataflow mutation inactive')
         native_controls.append(dict(name=name,va=hex(base+offset),values=[7,11,13],expected=e,changed=a,rejected=True))
     result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),native_model_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),flags=flags,unique_triples=len(values),state_pairs=9,evaluations=evaluations,mismatches=0,own_api_refusals=refusals,compiled_source_controls=controls,native_operand_controls=native_controls,own_code_bytes=len(body),own_code_instructions=len(instructions),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,captured_executed=False,target_code_identity_measured=False,scope='New logical defined-word/state projection of the helper-free exact-three-u8 normal cut. Original incoming XMM payloads/padding, result ABI, other lengths/errors, callers and protocol are excluded; own out-of-cut refusals are not native error claims. The16777216 domain is algebraic/separable, not executed count.')
-    (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n')
-    (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n',encoding='utf8',newline='\n')
-    for row in original['owners']:(output/(row['start']+'.capstone.txt')).write_text('\n'.join(row['export'])+'\n',encoding='utf8',newline='\n')
+    _atomic_write_text(output/'rust-validation.json', json.dumps(result,indent=2)+'\n', encoding='utf8', newline='\n')
+    _atomic_write_text(output/'own-rust.capstone.txt', '\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n', encoding='utf8', newline='\n')
+    for row in original['owners']:_atomic_write_text(output/(row['start']+'.capstone.txt'), '\n'.join(row['export'])+'\n', encoding='utf8', newline='\n')
     return result
 
 if __name__=='__main__':
