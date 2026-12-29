@@ -38,8 +38,8 @@ def rip(i):
 
 
 def compare():
-    old = json.loads((root/"locus-field-visitor/results.json").read_text())
-    new = json.loads(Path("work/locus-results.json").read_text())
+    old = json.loads((root/"locus-field-visitor/results.json").read_text(encoding="utf-8"))
+    new = json.loads(Path("work/locus-results.json").read_text(encoding="utf-8"))
     for a, b in zip(old, new, strict=True):
         assert b["raw_equal"] and a["compiler_hex"] == b["compiler_hex"]
         print("visitor replay", b["va"], b["size"], b["compiler_sha256"])
