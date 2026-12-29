@@ -316,14 +316,14 @@ def as_json(value):
 
 def archived(name, log, comparison_log):
     data = json.loads(gzip.decompress((HERE / name).read_bytes()))
-    lines = (HERE / log).read_text().splitlines()
+    lines = (HERE / log).read_text(encoding="utf-8").splitlines()
     for case in CASES:
         for entry in data[case]:
             raw = (json.dumps([entry], sort_keys=True, indent=2)+"\n").encode()
             expected = f"{sha(raw)} {case}-{entry['build']}.json"
             require(lines.count(expected) == 1, "capture missing from " + log)
     rows, result = validate(data)
-    verdict = (HERE / comparison_log).read_text().splitlines()
+    verdict = (HERE / comparison_log).read_text(encoding="utf-8").splitlines()
     for path, value in (("records.json", rows), ("comparison.json", result)):
         raw = (json.dumps(value, sort_keys=True, indent=2)+"\n").encode()
         require(f"{sha(raw)} {path}" in verdict, f"{path} from {comparison_log}")
