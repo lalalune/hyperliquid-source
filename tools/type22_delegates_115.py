@@ -114,7 +114,10 @@ def resolve_field(store, base, offset, flags):
             raise ValueError("store must be an exact dict")
         for key in store:
             if type(key) is int and key == addr:
-                return store[key]
+                target = store[key]
+                if type(target) is not int or not 0 <= target <= (1 << 64) - 1:
+                    raise ValueError('stored target must be an exact u64 pointer')
+                return target
         raise KeyError(addr)
     return addr
 
