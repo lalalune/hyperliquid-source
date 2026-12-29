@@ -11,6 +11,8 @@ PACKET_DIR = REPO_ROOT / 'research/work-items/RE-002-i3929-reth-chainspec-emulat
 class TestRethChainspecEmulation115(unittest.TestCase):
     def test_packet_manifest_matches_committed_files(self):
         manifest = PACKET_DIR / 'MANIFEST.sha256'
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-reth-chainspec-emulation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'emulate.py', 'offline.log', 'vectors.tsv'])
         self.assertTrue(manifest.is_file())
         rows = [
             line.strip().split('  ', 1)
