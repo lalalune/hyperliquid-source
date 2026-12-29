@@ -417,7 +417,7 @@ def readelf_frames(snapshot):
     if not snapshot.is_file():
         raise ValueError("snapshot is not a file")
     native = subprocess.check_output(
-        ["readelf", "--debug-dump=frames", str(snapshot)], text=True)
+        ["readelf", "--debug-dump=frames", str(snapshot)], text=True, stdin=subprocess.DEVNULL)
     native = native.replace(str(snapshot), "<authenticated-node115>")
     ranges = []
     lines = {}
@@ -630,7 +630,7 @@ def disassemble(snapshot, lo, hi):
     native = subprocess.check_output(
         ["objdump", "-d", "-M", "intel",
          f"--start-address={lo:#x}", f"--stop-address={hi:#x}",
-         str(snapshot)], text=True)
+         str(snapshot)], text=True, stdin=subprocess.DEVNULL)
     native = native.replace(str(snapshot), "<authenticated-node115>")
     insns = []
     current = None
