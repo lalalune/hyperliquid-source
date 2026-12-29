@@ -94,8 +94,8 @@ def main():
       'collector_allocation_slot':relocation,'mutations_rejected':[hex(a) for a in mutated],
       'branches':[{'va':hex(i.address),'condition':i.mnemonic,'target':hex(i.operands[0].imm)} for i in ins if i.group(capstone.CS_GRP_JUMP)]}
     def record(name,value):
-        if '--record' in sys.argv:(HERE/name).write_text(value)
-        else:assert (HERE/name).read_text()==value,name
+        if '--record' in sys.argv:(HERE/name).write_text(value, encoding="utf-8")
+        else:assert (HERE/name).read_text(encoding="utf-8")==value,name
     record('observations.json',json.dumps(data,indent=2)+'\n')
     record('raw.txt','\n'.join(f'{i.address:08x} {i.bytes.hex():28s} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n')
     print(f'Target {SHA}; FDE {START:#x}..{END:#x}: {len(body)} bytes / {len(ins)} instructions; {len(A)} anchors; {len(mutated)} mutations rejected')
@@ -123,12 +123,12 @@ def main():
         record('source-disassembly.txt','\n'.join(f'{i.address:04x} {i.bytes.hex():28s} {i.mnemonic} {i.op_str}'.rstrip() for i in MD.disasm(sb,0))+'\n')
         exe=tmp/'tests';subprocess.run(rust+['--edition=2024','--test',str(HERE/'model.rs'),'-o',str(exe)],check=True)
         subprocess.run([str(exe),'--test-threads=1'],check=True)
-        source=(HERE/'model.rs').read_text()
+        source=(HERE/'model.rs').read_text(encoding="utf-8")
         mutants=[('len - 1','0','pivot_exhaustive'),('distance < len','false','pivot_exhaustive'),
                  ('count - available)','count - available + 1)','ring_slices_exhaustive'),
                  ('out.write(1)','out.write(2)','selector_layout_and_ownership')]
         for n,(old,new,test) in enumerate(mutants):
-            assert old in source;path=tmp/f'mutant{n}.rs';path.write_text(source.replace(old,new));ex=tmp/f'mutant{n}'
+            assert old in source;path=tmp/f'mutant{n}.rs';path.write_text(source.replace(old,new), encoding="utf-8");ex=tmp/f'mutant{n}'
             subprocess.run(rust+['--edition=2024','--test',str(path),'-o',str(ex)],check=True,capture_output=True)
             result=subprocess.run([str(ex),test,'--test-threads=1'],capture_output=True,timeout=30)
             assert result.returncode==101,(n,result.returncode)
