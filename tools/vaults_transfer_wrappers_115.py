@@ -16,6 +16,21 @@ import pathlib
 import struct
 import sys
 
+
+def _defaultdict_peek(mapping, key):
+    """defaultdict-peek: read a defaultdict without inserting a phantom.
+
+    mapping[key] on a defaultdict auto-vivifies: a read for an absent
+    key inserts an empty default entry, so later iteration, len() or
+    items() over the mapping reports a key that was never recorded.
+    Returns the stored value when present and a fresh default (from
+    default_factory) when absent, without mutating the mapping.
+    """
+    if key in mapping:
+        return mapping[key]
+    factory = getattr(mapping, "default_factory", None)
+    return factory() if factory is not None else None
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2445,7 +2460,7 @@ def run_mutants(image, mutants, cases, k):
         harness = Harness(image, {at: new})
         harness.machine.step_limit = MUTANT_STEP_LIMIT
         killed, first = False, ""
-        for index, (case, want) in enumerate(by_subject[owner_of(image, va)]):
+        for index, (case, want) in enumerate(_defaultdict_peek(by_subject, owner_of(image, va))):
             if run_case(harness, case) != want:
                 killed, first = True, "%d" % index
                 break
