@@ -17,6 +17,12 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-012-worker-completion-115'
@@ -251,7 +257,7 @@ def extract(image, expected=None):
     bindings = []
     for va, exp in expected['bindings'].items():
         row = unique_writer(image, int(va, 16))
-        require(all(row[k] == v for k, v in exp.items()), 'binding changed: ' + va)
+        require(_strict_all(row[k] == v for k, v in exp.items()), 'binding changed: ' + va)
         bindings.append(row)
     locations = []
     for name, row in expected['source_locations'].items():
@@ -275,7 +281,7 @@ def extract(image, expected=None):
         require(raw.hex() == row['hex'], 'jump table bytes changed')
         targets = [base + d for d in struct.unpack('<' + 'i' * len(row['targets']), raw)]
         require([hex(t) for t in targets] == row['targets'], 'jump table target changed')
-        require(all(t in sites for t in targets), 'jump table destination not decoded start')
+        require(_strict_all(t in sites for t in targets), 'jump table destination not decoded start')
         require(not any(slot < base + len(raw) and base < slot + 8 for slot in image.relocations),
                 'jump table relocation changed')
         tables.append({'name': label, **row})
