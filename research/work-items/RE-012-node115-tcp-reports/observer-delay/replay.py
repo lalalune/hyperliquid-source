@@ -30,7 +30,7 @@ assert im.read(rel[0x64014c8],14) == b'base/src/lu.rs'
 assert im.read(0x64014d0,16) == struct.pack('<QII',14,220,26)
 assert fdes[0x15d5cb0][0] == 955
 print('RE-012 #3911',place.SHA,sys.version.split()[0])
-box = bytes.fromhex((HERE.parent/'observer-box/placed.hex').read_text())
+box = bytes.fromhex((HERE.parent/'observer-box/placed.hex').read_text(encoding="utf-8"))
 assert box == im.read(0x15d2fb0,535)
 for va, seconds in [(0x15d3035,1.),(0x15d30f9,30.)]:
     assert im.read(va,23) == b'\x48\xb8'+struct.pack('<d',seconds)+bytes.fromhex(
@@ -70,5 +70,5 @@ def compare(directory):
 
 a,b = [compare(d) for d in sys.argv[1:]]
 assert a == b
-(HERE/'placed.hex').write_text(a[1].hex()+'\n')
-(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=[a[0]]),indent=1)+'\n')
+(HERE/'placed.hex').write_text(a[1].hex()+'\n', encoding="utf-8")
+(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=[a[0]]),indent=1)+'\n', encoding="utf-8")
