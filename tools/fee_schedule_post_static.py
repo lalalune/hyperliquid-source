@@ -31,6 +31,12 @@ import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER, FAIL, RANGE_FAIL
 from fee_schedule_sources_static import match, disp
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-post'
 CHAIN = (0x36e1b90, 0x36e1bff)
 CC = {0x76: 'jbe', 0x77: 'ja', 0x86: 'jbe', 0x87: 'ja', 0x84: 'je', 0x85: 'jne'}
@@ -226,7 +232,7 @@ def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True))
     d = cert['discount_range']['fail_if']
     if taken(d[0].split()[1], last_discount, float(d[0].split()[2])) or taken(d[1].split()[1], 0.0, last_discount):
         return False
-    if not all(floors_ok):
+    if not _strict_all(floors_ok):
         return False
     if not all(cross_ok(cert, x) for i in (1, 3) for x in slices[i]):
         return False
