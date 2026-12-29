@@ -34,10 +34,10 @@ def build(d,negative=False):
         cmd=['rustc','--cap-lints=allow','--edition='+edition,'--crate-name',name,'--crate-type=rlib','-Copt-level=3','-Coverflow-checks=yes','--cfg','feature="std"',str(ROOT/path/entry),'-o',str(d/f'lib{name}.rlib'),'-Ldependency='+str(d)]
         if name=='http':
             for dep in ('bytes','fnv','itoa'):cmd+=['--extern',dep+'='+str(d/f'lib{dep}.rlib')]
-        r=subprocess.run(cmd,capture_output=True,text=True);(d/(name+'.log')).write_text(r.stdout+r.stderr);require(r.returncode==0,r.stderr)
+        r=subprocess.run(cmd,capture_output=True,text=True);(d/(name+'.log')).write_text(r.stdout+r.stderr, encoding="utf-8");require(r.returncode==0,r.stderr)
     cmd=['rustc','--edition=2021','--crate-name','map','--crate-type=cdylib','-Copt-level=3','-Coverflow-checks=yes','-Cllvm-args=--inline-threshold=300','-Cllvm-args=--tail-dup-size=0','-Clto=thin','-Csave-temps','--extern','http='+str(d/'libhttp.rlib'),'-Ldependency='+str(d),str(P/'model.rs'),'-o',str(d/'probe.so')]
     if negative:cmd+=['--cfg','negative']
-    r=subprocess.run(cmd,capture_output=True,text=True);(d/'model.log').write_text(r.stdout+r.stderr);require(r.returncode==0,r.stderr)
+    r=subprocess.run(cmd,capture_output=True,text=True);(d/'model.log').write_text(r.stdout+r.stderr, encoding="utf-8");require(r.returncode==0,r.stderr)
     objects=list(d.glob('probe.map*.o'));require(len(objects)==1,'single post-LTO model object')
     elf=ELFFile(io.BytesIO(objects[0].read_bytes()));ss=elf.get_section_by_name('.symtab');out={}
     for s in ss.iter_symbols():
@@ -96,7 +96,7 @@ def rejected(fn):
 def main():
     version=subprocess.check_output(['rustc','--version'],text=True).strip();require(version=='rustc 1.95.0 (59807616e 2026-04-14)','compiler pin')
     blob=(ROOT/'artifacts/node/115/hl-node').read_bytes();require(sha(blob)==SHA,'target SHA');im=Image(blob)
-    require(json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text())['binary_sha256']==SHA,'seed digest')
+    require(json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text(encoding="utf-8"))['binary_sha256']==SHA,'seed digest')
     work=ROOT/'work/worker47-round8';work.mkdir(parents=True,exist_ok=True);tmp=Path(tempfile.mkdtemp(prefix='replay-',dir=work))
     pos=build(tmp/'a');again=build(tmp/'b');neg=build(tmp/'negative',True);require(pos==again,'fresh object determinism')
     report=dict(target_sha256=SHA,rustc=version,capstone=capstone_version,pyelftools=elftools.__version__,model_sha256=sha((P/'model.rs').read_bytes()),two_builds_equal=True,compiler=pos,negative=neg,functions=[],sources={})
@@ -133,7 +133,7 @@ def main():
     report['caller']=dict(branches=cfg,start=hex(a),end=hex(e),sha256=sha(caller),call=f'{call.address:#x}: {call.bytes.hex()} {call.mnemonic} {call.op_str}',location_instruction=f'{witness.address:#x}: {witness.bytes.hex()} {witness.mnemonic} {witness.op_str}',location_va=hex(loc),path=path,line=line,column=col)
     report['controls']=dict(unmasked_mutations_rejected=mutations,relocation_mutations_rejected=masked,extent_controls=8)
     report['static_boundaries']=[dict(index_count=n,index_bytes=4*n,negative_bytes=2*n,bucket_bytes=104*n,extra_bytes=72*n) for n in (0,1,2,32768)]
-    output=json.dumps(report,sort_keys=True,indent=2)+'\n';(tmp/'observations.json').write_text(output)
-    if (P/'observations.json').exists():require(output==(P/'observations.json').read_text(),'committed observations replay')
+    output=json.dumps(report,sort_keys=True,indent=2)+'\n';(tmp/'observations.json').write_text(output, encoding="utf-8")
+    if (P/'observations.json').exists():require(output==(P/'observations.json').read_text(encoding="utf-8"),'committed observations replay')
     print(output,end='')
 if __name__=='__main__':main()
