@@ -33,7 +33,7 @@ def sha(data):
 
 def check():
     t = census.Target()
-    rec = json.loads((SOURCE / "records.json").read_text())
+    rec = json.loads((SOURCE / "records.json").read_text(encoding="utf-8"))
     body = (SOURCE / "body.bin").read_bytes()
     assert sha(body) == rec["body"]["source_sha256"]
     literals = rec["target_refs"]["literals"]
@@ -68,7 +68,7 @@ def check():
 
 def register(doc):
     rel, index_path = HERE.relative_to(ROOT).as_posix(), ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     rows = []
     for i, w in enumerate(doc["windows"]):
         rows.append({"id": f"{PREFIX}{w['start']:x}",
@@ -81,12 +81,12 @@ def register(doc):
                      "boundary_basis": "Complete #115 .eh_frame FDE and linked probe STT_FUNC of equal length",
                      "evidence": rel + "/census.json",
                      "relocations": {"path": rel + "/census.json", "pointer": ["windows", i, "relocations"]}})
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
     if SHARD not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [SHARD])
     index["evidence_sha256"][rel + "/census.json"] = sha((HERE / "census.json").read_bytes())
     index["evidence_sha256"][doc["source"]] = sha((ROOT / doc["source"]).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(rows), "in", SHARD)
 
 
@@ -98,8 +98,8 @@ if __name__ == "__main__":
     stored = HERE / "census.json"
     text = json.dumps(doc, separators=(",", ":")) + "\n"
     if a.register:
-        stored.write_text(text)
+        stored.write_text(text, encoding="utf-8")
         register(doc)
-    assert stored.read_text() == text, "census.json differs from a fresh check"
+    assert stored.read_text(encoding="utf-8") == text, "census.json differs from a fresh check"
     print("\n".join(log))
     print(doc["windows_total"], "windows", doc["bytes_total"], "bytes", doc["raw_equal_bytes"], "raw-equal")
