@@ -1034,7 +1034,7 @@ def mutant_rows(image, entries):
                 caught = any(not attempt(image, body, case) for case in battery)
             finally:
                 patch(image, va, old)
-            rows.append(f"{body}\t{va:#x}\t{kind}\t{old.hex()}\t{new:02x}\t{'killed' if caught else 'survived'}")
+            rows.append(f"{body}\t{va:#x}\t{kind}\t{old.hex()}\t{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(new)}\t{'killed' if caught else 'survived'}")
             killed += caught
             survived += not caught
     entries["mutants"] = rows
