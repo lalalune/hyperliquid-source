@@ -843,7 +843,7 @@ def generate(data):
         'decision_vectors': len(decision_rows), 'compact_vectors': len(compact_rows),
         'transition_vectors': len(transition_rows),
         'limitations': 'Selected static slices and synthetic models only; no target execution, whole CFG, wire handoff or implementation equivalence.'}
-    out['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode()
+    out['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
     return out
 
 
