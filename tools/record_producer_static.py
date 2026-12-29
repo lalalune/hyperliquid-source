@@ -105,6 +105,17 @@ never executed; byte values are recorded exactly as decoded.
 
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import hashlib
 import json
@@ -1101,7 +1112,7 @@ def owners(data):
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
-    extents = {(f['start'], f['end']): f for f in fdes}
+    extents = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fdes))
     records = {}
     for role, (start, end, digest) in OWNERS.items():
         start, end = int(start, 16), int(end, 16)
@@ -1132,8 +1143,7 @@ def check_pins(data):
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at +{rel:#x}')
         if role in EXPORTED:
-            records[role] = {hex(int(OWNERS[role][0], 16) + rel): expected
-                             for rel, expected, _ in rows}
+            records[role] = strict_dict_comp(((hex(int(OWNERS[role][0], 16) + rel)), (expected)) for rel, expected, _ in (rows))
     return records
 
 
@@ -1228,7 +1238,7 @@ def caller_census(data):
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
-    calls = {name: [] for name in CENSUS_SUBJECTS.values()}
+    calls = strict_dict_comp(((name), ([])) for name in (CENSUS_SUBJECTS.values()))
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
@@ -1237,7 +1247,7 @@ def caller_census(data):
             calls[CENSUS_SUBJECTS[target]].append(
                 {'site': hex(va), 'containing_fde': containing(va)})
         i = body.find(b'\xe8', i + 1)
-    tails = {name: [] for name in CENSUS_SUBJECTS.values()}
+    tails = strict_dict_comp(((name), ([])) for name in (CENSUS_SUBJECTS.values()))
     i = body.find(b'\xe9')
     while i != -1:
         va = base + i
@@ -1247,7 +1257,7 @@ def caller_census(data):
         i = body.find(b'\xe9', i + 1)
     # Rip-relative lea references, modrm-checked: REX + 8D + modrm
     # with mod 0 and r/m 5.
-    lea_refs = {name: [] for name in CENSUS_SUBJECTS.values()}
+    lea_refs = strict_dict_comp(((name), ([])) for name in (CENSUS_SUBJECTS.values()))
     for rex in (b'\x48', b'\x4c', b'\x49', b'\x4d'):
         j = body.find(rex)
         while j != -1:
