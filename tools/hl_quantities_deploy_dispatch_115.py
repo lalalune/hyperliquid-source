@@ -15,6 +15,19 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2532,7 +2545,7 @@ def detect(image, case_lists, patch):
             for index, case in enumerate(lists[kind]):
                 result, _ = compare(image, machine, case)
                 if result:
-                    return True, result.split(" ")[0].rstrip(":"), index, stage
+                    return True, _strict_rstrip(result.split(" ")[0], ":"), index, stage
     return False, "", -1, len(case_lists)
 
 
