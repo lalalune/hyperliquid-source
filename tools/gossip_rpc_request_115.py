@@ -152,7 +152,7 @@ def rip_target(data, va, prefix, length):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
