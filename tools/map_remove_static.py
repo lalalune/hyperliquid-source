@@ -820,7 +820,7 @@ def _objdump(path, start, end):
     return subprocess.check_output(
         ['objdump', '-d', '-M', 'intel', '--insn-width=16',
          f'--start-address={start:#x}', f'--stop-address={end:#x}',
-         str(path)]).decode('utf-8')
+         str(path)], stdin=subprocess.DEVNULL).decode('utf-8')
 
 
 WINDOWS = [
@@ -886,7 +886,7 @@ def generate(binary, output):
     try:
         native = subprocess.check_output(
             ['readelf', '--debug-dump=frames-interp',
-             str(snapshot)]).decode('utf-8')
+             str(snapshot)], stdin=subprocess.DEVNULL).decode('utf-8')
         lines = []
         for role, (a, b, _) in list(OWNERS.items()) + \
                 list(BOUNDARIES.items()):
