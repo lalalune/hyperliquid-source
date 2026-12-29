@@ -130,8 +130,14 @@ def _drop_slot(env, events, on_drop, *, unwinding):
         return
     dtor = (ARC_DTOR_FLAG_SET if _read(env.flag, "flag", 0xFF)
             else ARC_DTOR_FLAG_CLEAR)
-    env.arc_count = (_read(env.arc_count, "arc_count",
-                           (1 << 64) - 1) - 1) & ((1 << 64) - 1)
+    arc_count = _read(env.arc_count, "arc_count", (1 << 64) - 1)
+    # A zero counter means the Arc allocation is already gone:
+    # decrementing wrapped it to 2**64-1 (resurrecting the
+    # count) and still ran the shared release. Refuse before
+    # the decrement or any release event.
+    if arc_count == 0:
+        raise ValueError("arc_count is zero at slot drop")
+    env.arc_count = (arc_count - 1) & ((1 << 64) - 1)
     events.append("arc counter at +0x20 decremented to %d" % env.arc_count)
 
     def release():
