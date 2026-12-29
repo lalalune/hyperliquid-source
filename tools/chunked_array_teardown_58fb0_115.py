@@ -52,6 +52,17 @@ def chunked_array_teardown(holder):
     slots = holder["slots"]
     if type(slots) is not list:
         raise ValueError("slots must be an exact list")
+    # Each slot holds a distinct live 0x200 chunk pointer (the
+    # loop makes no null test): the same pointer twice freed
+    # one block twice, and a null/non-pointer slot spelled a
+    # chunk the holder does not hold.
+    _seen = set()
+    for _slot in slots:
+        if type(_slot) is not int or (_slot & MASK64) == 0:
+            raise ValueError("chunk slot is not a live pointer")
+        if (_slot & MASK64) in _seen:
+            raise ValueError("chunk slot pointer is duplicated")
+        _seen.add(_slot & MASK64)
     ops = []
     for _slot in slots:
         ops.append(("free_chunk", CHUNK_SIZE))
