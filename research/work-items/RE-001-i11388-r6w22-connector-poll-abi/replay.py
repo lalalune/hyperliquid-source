@@ -123,6 +123,6 @@ result={'target_sha256':DIGEST,'coordinate_system':'ELF virtual addresses','func
         'tools':{'python':sys.version.split()[0],'capstone':cs.__version__,'pyelftools':elftools.__version__}}
 outputs={'measurements.json':json.dumps(result,indent=2)+'\n','raw.txt':'\n'.join(raw)+'\n'}
 for name,content in outputs.items():
-    if '--write' in sys.argv: (P/name).write_text(content)
-    else: assert (P/name).read_text()==content, name+' drift'
+    if '--write' in sys.argv: (P/name).write_text(content, encoding="utf-8")
+    else: assert (P/name).read_text(encoding="utf-8")==content, name+' drift'
 print('PASS: target digest, 2 actual FDEs, 2 entry ABIs, shared override facts, cleanup divergence, 8 mutation rejections; 0 source-qualified bytes')
