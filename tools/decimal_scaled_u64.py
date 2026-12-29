@@ -27,6 +27,25 @@ import struct
 
 
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 
@@ -80,7 +99,7 @@ class Image:
         self.data = data
         shoff = struct.unpack_from("<Q", data, 0x28)[0]
         entsize, count, strndx = struct.unpack_from("<HHH", data, 0x3a)
-        rows = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * entsize) for i in range(count)]
+        rows = [_unpack_from_strict("<IIQQQQIIQQ", data, shoff + i * entsize) for i in range(count)]
         strings = rows[strndx][4]
         self.sections = {}
         for row in rows:
@@ -110,13 +129,13 @@ class Image:
         addr, off, _ = self.sections[".eh_frame_hdr"]
         if self.data[off + 3] != 0x3b:
             fail("unexpected .eh_frame_hdr table encoding")
-        count = struct.unpack_from("<I", self.data, off + 8)[0]
+        count = _unpack_from_strict("<I", self.data, off + 8)[0]
         rows = []
         for i in range(count):
-            start, fde = struct.unpack_from("<ii", self.data, off + 12 + 8 * i)
+            start, fde = _unpack_from_strict("<ii", self.data, off + 12 + 8 * i)
             start += addr
             fde_off = self.file_offset(fde + addr)
-            begin, size = struct.unpack_from("<iI", self.data, fde_off + 8)
+            begin, size = _unpack_from_strict("<iI", self.data, fde_off + 8)
             if begin + fde + addr + 8 != start:
                 fail(f"FDE at {fde + addr:#x} disagrees with the search table")
             rows.append((start, start + size))
@@ -250,7 +269,7 @@ def decode(data, off, va):
             p += modrm_length(data, p) + (1 if two == 0x3a else 0)
             return done(p, (0x0f, two, three), modrm)
         if 0x80 <= two <= 0x8f:
-            return done(p + 4, (0x0f, two), rel=struct.unpack_from("<i", data, p)[0])
+            return done(p + 4, (0x0f, two), rel=_unpack_from_strict("<i", data, p)[0])
         if two in PLAIN_TWO:
             return done(p, (0x0f, two))
         modrm = p
@@ -282,9 +301,9 @@ def decode(data, off, va):
     if 0xb8 <= op <= 0xbf:
         return done(p + (8 if rex & 8 else iz), op)
     if 0x70 <= op <= 0x7f or op in (0xeb, 0xe0, 0xe1, 0xe2, 0xe3):
-        return done(p + 1, op, rel=struct.unpack_from("<b", data, p)[0])
+        return done(p + 1, op, rel=_unpack_from_strict("<b", data, p)[0])
     if op in (0xe8, 0xe9):
-        return done(p + 4, op, rel=struct.unpack_from("<i", data, p)[0])
+        return done(p + 4, op, rel=_unpack_from_strict("<i", data, p)[0])
     if op == 0xc2:
         return done(p + 2, op)
     if op in (0xa0, 0xa1, 0xa2, 0xa3):
@@ -379,17 +398,17 @@ class Machine:
             if ((sib >> 3) & 7) | rexx != 4:
                 index = ((sib >> 3) & 7) | rexx
             if sib & 7 == 5 and mod == 0:
-                return ("m", None, index, scale, struct.unpack_from("<i", data, p)[0])
+                return ("m", None, index, scale, _unpack_from_strict("<i", data, p)[0])
             base = (sib & 7) | rexb
         elif mod == 0 and rm == 5:
-            return ("m", None, None, 1, insn.va + insn.size + struct.unpack_from("<i", data, p)[0])
+            return ("m", None, None, 1, insn.va + insn.size + _unpack_from_strict("<i", data, p)[0])
         else:
             base = rm | rexb
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", data, p)[0]
+            disp = _unpack_from_strict("<b", data, p)[0]
         elif mod == 2:
-            disp = struct.unpack_from("<i", data, p)[0]
+            disp = _unpack_from_strict("<i", data, p)[0]
         return ("m", base, index, scale, disp)
 
     def address(self, operand):
@@ -524,7 +543,7 @@ class Machine:
 
     def immediate(self, insn, size, bits):
         at = insn.off + insn.size - size
-        value = struct.unpack_from({1: "<b", 2: "<h", 4: "<i"}[size], self.image.data, at)[0]
+        value = _unpack_from_strict({1: "<b", 2: "<h", 4: "<i"}[size], self.image.data, at)[0]
         return value & ((1 << bits) - 1)
 
     def call(self, target, where):
