@@ -11,7 +11,7 @@ def digest(x):
 
 def build(d):
     modules = []
-    for row in (P/'sites.txt').read_text().splitlines():
+    for row in (P/'sites.txt').read_text(encoding="utf-8").splitlines():
         name, *sites = row.split()
         path = f'l1/src/exchange/{name}.rs'
         lines = ['[']
@@ -20,9 +20,9 @@ def build(d):
             lines += [''] * (line - len(lines) - 1)
             lines.append(' ' * (col-1) + 'core::panic::Location::caller(),')
         (d/path).parent.mkdir(parents=True, exist_ok=True)
-        (d/path).write_text('\n'.join(lines+ [']\n']))
+        (d/path).write_text('\n'.join(lines+ [']\n']), encoding="utf-8")
         modules.append(f'#[no_mangle] pub static {name}: [Site; {len(sites)}] = include!("{path}");')
-    (d/'modules.rs').write_text('\n'.join(modules))
+    (d/'modules.rs').write_text('\n'.join(modules), encoding="utf-8")
     (d/'probe.rs').write_bytes((P/'probe.rs').read_bytes())
     for cmd in ['rustc +1.95.0 --edition=2021 --crate-type=lib -O --emit=obj probe.rs',
                 'ld -shared -Bsymbolic -o probe.so probe.o']:
@@ -47,7 +47,7 @@ def dynamic(elf):
 
 def references(elf, slots):
     ranges = [tuple(int(x,16) for x in line.split()[:2]) for line in
-              Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]]
+              Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]]
     ranges.sort()
     base, text = section(elf,'.text')
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
