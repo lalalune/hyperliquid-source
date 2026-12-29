@@ -2304,7 +2304,7 @@ def _census(data, secs, ordered, decoded, targets):
     """
     _require_fields('BODIES', '_e8_target', '_hx', '_section_bytes', 'struct')
     import bisect
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     tbody = _section_bytes(data, secs, text_sec['address'],
                            text_sec['address'] + text_sec['size'])
     tva = text_sec['address']
