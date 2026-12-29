@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 8 tests
+test tests::all_8_accepted_fields ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::length_5_first_byte_split ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xaa81c [0x2742e00, 0x27432d0), 1232 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 20f06dd5cd3211691fd8db1a2018bdc877619ce4fb700d6f07e97f061159b608
+Before placement 4/1232 differing bytes
+Placed 1 text, 23 jump table and 1 unwind PC32 fields in memory
+Verified 23 destinations at 0x5f4b7c with 0/92 differing jump table bytes
+Jump table SHA-256 cb75fefdf152d5f96735e455705aa86b6fa9c71ebc498cd4b6604cf428398ce0
+Length  5 -> rates -> (9, 0)
+Length  5 -> tiers -> (9, 1)
+Length 11 -> destination -> (9, 4)
+Length 13 -> referrer_keep -> (9, 3)
+Length 17 -> referral_discount -> (9, 2)
+Length 20 -> stake_discount_tiers -> (9, 6)
+Length 24 -> weigh_spot_volume_double -> (9, 7)
+Length 27 -> extra_destination_fractions -> (9, 5)
+All 8 accepted field names verified, default +0x4c7 -> (9, 8)
+Target SHA-256 53be560937bcd579cca59def5d011a2142bc25dfbc1f55ee6f4f94cbcca26eda
+Placed SHA-256 53be560937bcd579cca59def5d011a2142bc25dfbc1f55ee6f4f94cbcca26eda
+After placement 0/1232 differing bytes
+Rejected one-byte tiers literal corruption at +0x38
+Rejected one-byte PC32 displacement corruption at +0x14
