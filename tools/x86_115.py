@@ -579,6 +579,28 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+
+        if two == 0x3A and opsize and not (rep or repne):
+            three = window[pos]
+            pos += 1
+            if three in (0x14, 0x15, 0x16, 0x17):
+                # PEXTRB/PEXTRW/PEXTRD/PEXTRQ/EXTRACTPS: the ModRM reg
+                # field is the XMM source, r/m the register/memory
+                # destination. Byte/word forms store a full dword to a
+                # register destination but only 1/2 bytes to memory.
+                reg, rm = modrm()
+                value = immediate(1) & 0xFF
+                if three == 0x14:
+                    return finish("pextrb", rm, ("x", reg),
+                                  4 if rm[0] == "r" else 1, target=value)
+                if three == 0x15:
+                    return finish("pextrw", rm, ("x", reg),
+                                  4 if rm[0] == "r" else 2, target=value)
+                if three == 0x16:
+                    return finish("pextrd", rm, ("x", reg),
+                                  8 if wide else 4, target=value)
+                return finish("extractps", rm, ("x", reg), 4, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1620,7 +1642,15 @@ class Machine:
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "pextrw":
-            self.put(row.a, 4, (self.xmm[row.b[1]] >> (16 * (row.target & 7))) & 0xFFFF)
+            self.put(row.a, row.width,
+                     (self.xmm[row.b[1]] >> (16 * (row.target & 7))) & 0xFFFF)
+        elif op == "pextrb":
+            self.put(row.a, row.width,
+                     (self.xmm[row.b[1]] >> (8 * (row.target & 15))) & 0xFF)
+        elif op in ("pextrd", "extractps"):
+            lane = row.target & (1 if row.width == 8 else 3)
+            self.put(row.a, row.width,
+                     (self.xmm[row.b[1]] >> (8 * row.width * lane)) & MASK[row.width])
         elif op == "punpcklbw":
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             self.xmm[row.a[1]] = int.from_bytes(bytes(byte for pair in zip(left[:8], right[:8]) for byte in pair), "little")
