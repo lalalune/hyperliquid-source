@@ -194,7 +194,7 @@ def replay(write=False, deps=None):
     if deps:
         rebuilt = compiler_metadata(deps, rows)
         if write:
-            metadata.write_text(json.dumps(rebuilt, sort_keys=True, indent=1)+"\n")
+            metadata.write_text(json.dumps(rebuilt, sort_keys=True, indent=1)+"\n", encoding="utf-8")
         check(rebuilt == json.loads(metadata.read_bytes()), "CGU drift")
     meta = json.loads(metadata.read_bytes())
     original = json.loads((S["PREV"] / "census.json").read_bytes())["records"]
@@ -250,7 +250,7 @@ def replay(write=False, deps=None):
         else:
             check((ROOT / path).read_bytes() == data and registry["evidence_sha256"][path] == sha(data), path)
     if write:
-        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
     print(HERE.name, DIGEST)
     print(json.dumps(stats), "all operand and opcode mutations rejected")
     return report
