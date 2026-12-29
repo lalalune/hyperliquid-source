@@ -7,7 +7,7 @@ from compare_hashes import BUILD, PRIOR, entries, require, sha
 def main():
     entries.BUILD = BUILD
     entries.main()
-    rows = [s.split("\t") for s in (PRIOR/"entries.tsv").read_text().splitlines()[1:]]
+    rows = [s.split("\t") for s in (PRIOR/"entries.tsv").read_text(encoding="utf-8").splitlines()[1:]]
     require(len(rows) == 98 and all(len(row) == 18 for row in rows), "fixture inventory")
     fixtures = "".join(" ".join(row[:12])+"\n" for row in rows)
     want = "".join(" ".join(row[12:])+"\n" for row in rows)
