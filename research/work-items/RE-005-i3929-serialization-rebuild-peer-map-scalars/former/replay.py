@@ -33,14 +33,14 @@ def run(args, cwd=ROOT, env=None):
 
 def save(name, data):
     if not isinstance(data,str): data=json.dumps(data,indent=2,sort_keys=True)+'\n'
-    if RECORD: (HERE/name).write_text(data)
-    else: assert (HERE/name).read_text()==data, name+' differs'
+    if RECORD: (HERE/name).write_text(data, encoding="utf-8")
+    else: assert (HERE/name).read_text(encoding="utf-8")==data, name+' differs'
 
 def build(model=None):
     with tempfile.TemporaryDirectory(prefix='build-',dir=WORK) as t:
         t=Path(t)
-        (t/'model.rs').write_text(model or (HERE/'model.rs').read_text())
-        (t/'probe.rs').write_text((HERE/'probe.rs').read_text())
+        (t/'model.rs').write_text(model or (HERE/'model.rs').read_text(encoding="utf-8"), encoding="utf-8")
+        (t/'probe.rs').write_text((HERE/'probe.rs').read_text(encoding="utf-8"), encoding="utf-8")
         run(['rustc','+1.95.0',*FLAGS,'--crate-type=rlib','--crate-name=size_model','-Cembed-bitcode=yes','-Ccodegen-units=1','-o','libsize_model.rlib','model.rs'],t)
         run(['rustc','+1.95.0',*FLAGS,'--crate-name=peers','-Clto=thin','-Ccodegen-units=7','-Csave-temps','--extern','size_model=libsize_model.rlib','-o','probe','probe.rs'],t)
         found=[]
@@ -137,7 +137,7 @@ def main():
     for r,dest in zip(rel,destinations):
         bad=bytearray(target);bad[r['offset']]^=1
         assert START+r['offset']+4+struct.unpack_from('<i',bad,r['offset'])[0]!=dest
-    source=(HERE/'model.rs').read_text()
+    source=(HERE/'model.rs').read_text(encoding="utf-8")
     old=source.replace('        let start = self.inner.len();\n        if !bytes.is_empty() {','        if !bytes.is_empty() {\n            let start = self.inner.len();').replace('        unsafe { self.inner.set_len','        let start = self.inner.len();\n        unsafe { self.inner.set_len')
     assert old!=source
     baseline,_=build(old);assert len(baseline['body'])==902
@@ -150,7 +150,7 @@ def main():
     print('PASS previous reload-after-copy model rejected: 902 bytes versus 886')
     # Capacity/append controls execute only this packet\'s independently authored writer.
     with tempfile.TemporaryDirectory(prefix='checks-',dir=WORK) as t:
-        t=Path(t); (t/'model.rs').write_text(source); (t/'checks.rs').write_text((HERE/'checks.rs').read_text())
+        t=Path(t); (t/'model.rs').write_text(source, encoding="utf-8"); (t/'checks.rs').write_text((HERE/'checks.rs').read_text(encoding="utf-8"), encoding="utf-8")
         for opt in ('0','3'):
             run(['rustc','+1.95.0','--edition=2021','-Copt-level='+opt,'-Coverflow-checks=yes','--crate-type=rlib','--crate-name=size_model','model.rs','-o','libsize_model.rlib'],t)
             run(['rustc','+1.95.0','--edition=2021','-Copt-level='+opt,'-Coverflow-checks=yes','--extern','size_model=libsize_model.rlib','checks.rs','-o','checks'],t)
@@ -159,7 +159,7 @@ def main():
                    ('retain old length','self.inner.set_len(start + bytes.len())','self.inner.set_len(start)')]
         for name,old,new in mutations:
             assert old in source
-            (t/'model.rs').write_text(source.replace(old,new))
+            (t/'model.rs').write_text(source.replace(old,new), encoding="utf-8")
             run(['rustc','+1.95.0','--edition=2021','-Copt-level=3','--crate-type=rlib','--crate-name=size_model','model.rs','-o','libsize_model.rlib'],t)
             run(['rustc','+1.95.0','--edition=2021','-Copt-level=3','--extern','size_model=libsize_model.rlib','checks.rs','-o','checks'],t)
             result=subprocess.run([t/'checks'],cwd=t,capture_output=True,text=True)
