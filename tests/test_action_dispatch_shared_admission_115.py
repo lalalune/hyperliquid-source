@@ -131,5 +131,20 @@ class ExactTypeControls(unittest.TestCase):
                 T.verify_marker(data, bad, 0x1005, b"\xc6\x00\x0f",
                                 "0x0f tag")
 
+
+class EmptyMarkerTest(unittest.TestCase):
+    def test_empty_marker_refuses_instead_of_crashing(self):
+        data = b"\xc6\x00\x0f"
+        text = {"address": 0x1000, "offset": 0, "size": 0x100}
+        # Control: the real marker verifies in both versions.
+        T.verify_marker(data, text, 0x1000, data, "0x0f tag")
+        # An empty expected field (a table entry like "2c0ede0:" decodes
+        # to b"") pins no bytes at all; it must refuse as evidence,
+        # not crash indexing expected[0].
+        for marker in ("0x0f tag", "0x120 store"):
+            with self.assertRaisesRegex(T.EvidenceError, "empty"):
+                T.verify_marker(data, text, 0x1000, b"", marker)
+
+
 if __name__ == '__main__':
     unittest.main()
