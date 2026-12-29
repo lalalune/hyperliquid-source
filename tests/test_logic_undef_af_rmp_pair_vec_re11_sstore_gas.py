@@ -76,5 +76,39 @@ class SstoreGasLogicUndefAf(LogicUndefAf, unittest.TestCase):
     mod = sstore
 
 
+
+class MulImulRolDivUndefAf(unittest.TestCase):
+    """AF is also undefined after mul/imul/rol/div (Intel SDM); the
+    arms must poison it instead of keeping the previous value."""
+
+    def drive(self, mod, op, reg, imm=0):
+        m = mod.Machine(None)
+        m.flags_add(0xF, 1, 32)
+        self.assertIs(m.af, True)
+        m.regs[0], m.regs[1], m.regs[2] = 100, 7, 0
+        form = {"op": op, "size": 64, "len": 4, "reg": reg, "rm": ("r", 1),
+                "imm": imm, "rex": 8, "r": 0, "rep": False, "f2": False,
+                "p66": False, "target": 0, "fs": False}
+        m.cache[0x1000] = form
+        m.step(0x1000)
+        return m.af
+
+    def check(self, mod, ops):
+        if "mul" in ops:
+            self.assertIsNone(self.drive(mod, 0xF7, 4))       # mul r/m
+        if "imul" in ops:
+            self.assertIsNone(self.drive(mod, 0x6B, 3, 7))    # imul r, r/m, imm8
+        if "rol" in ops:
+            self.assertIsNone(self.drive(mod, 0xC1, 0, 1))    # rol r/m, 1
+        if "div" in ops:
+            self.assertIsNone(self.drive(mod, 0xF7, 6))       # div r/m
+
+    def test_sstore_poisons_af(self):
+        self.check(sstore, "mul imul rol".split())
+
+    def test_rmp_poisons_af(self):
+        self.check(rmp, "mul imul rol div".split())
+
+
 if __name__ == "__main__":
     unittest.main()
