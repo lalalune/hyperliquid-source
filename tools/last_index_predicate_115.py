@@ -38,8 +38,12 @@ def last_index_predicate(link_byte, index, flag_byte, count):
     if (_exact_int(link_byte, "link_byte") & 0xFF) == 0:
         return 0
     index = _exact_int(index, "index")
-    if not (_s32(index) > 0
-            or (_exact_int(flag_byte, "flag_byte") & 0xFF) != 0):
+    # The flag arrives in rdx on every call: validate its exact
+    # spelling before the gate, instead of letting a positive
+    # index short-circuit past a garbage flag the caller
+    # never supplied as a byte.
+    flag_byte = _exact_int(flag_byte, "flag_byte")
+    if not (_s32(index) > 0 or (flag_byte & 0xFF) != 0):
         return 0
     if _u32(_exact_int(count, "count") - 1) == _u32(index):
         return 1
