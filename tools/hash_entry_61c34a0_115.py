@@ -35,6 +35,10 @@ contains no call instruction, reads nothing outside
 MASK32 = 0xFFFFFFFF
 MULT = 0xC6A4A793
 
+# Private pinned copy: rebinding the public MASK32 name must
+# not rewrite the 32-bit arithmetic mask.
+_MASK32_PINNED = MASK32
+
 
 def _s8(byte):
     return byte - 0x100 if byte >= 0x80 else byte
@@ -67,22 +71,22 @@ def hash_entry(data, seed):
     if type(data) is not bytes and type(data) is not bytearray:
         raise ValueError("data must be a bytes-like payload")
     length = len(data)
-    seed &= MASK32
-    h = (((length & MASK32) * MULT) & MASK32) ^ seed
+    seed &= _MASK32_PINNED
+    h = (((length & _MASK32_PINNED) * MULT) & _MASK32_PINNED) ^ seed
     words = length // 4
     for i in range(words):
         w = int.from_bytes(data[4 * i:4 * i + 4], "little")
-        h = (h + w) & MASK32
-        t = (h * MULT) & MASK32
+        h = (h + w) & _MASK32_PINNED
+        t = (h * MULT) & _MASK32_PINNED
         h = t ^ (t >> 16)
     rem = length - 4 * words
     if rem == 0:
         return h
     tail = data[4 * words:]
     if rem == 3:
-        h = (h + (_s8(tail[2]) << 16)) & MASK32
+        h = (h + (_s8(tail[2]) << 16)) & _MASK32_PINNED
     if rem >= 2:
-        h = (h + (_s8(tail[1]) << 8)) & MASK32
-    h = (h + _s8(tail[0])) & MASK32
-    t = (h * MULT) & MASK32
+        h = (h + (_s8(tail[1]) << 8)) & _MASK32_PINNED
+    h = (h + _s8(tail[0])) & _MASK32_PINNED
+    t = (h * MULT) & _MASK32_PINNED
     return t ^ (t >> 24)
