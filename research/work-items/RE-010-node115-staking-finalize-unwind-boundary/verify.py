@@ -226,14 +226,14 @@ def self_test(data, packet):
 def write_manifest(packet=HERE):
     names = sorted(p.name for p in packet.iterdir() if p.is_file() and p.name != "MANIFEST.sha256")
     lines = [f"{hashlib.sha256((packet / name).read_bytes()).hexdigest()}  {name}" for name in names]
-    (packet / "MANIFEST.sha256").write_text("\n".join(lines) + "\n")
+    (packet / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def verify_manifest():
     path = HERE / "MANIFEST.sha256"
     require(path.is_file(), "missing MANIFEST.sha256")
     entries = {}
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         digest, name = line.split("  ", 1)
         require(name not in entries, "duplicate manifest name")
         entries[name] = digest
@@ -260,18 +260,18 @@ def main():
     parser.add_argument("--out", type=Path, default=HERE,
                         help="separate directory for current-host verification output")
     args = parser.parse_args()
-    packet = json.loads((HERE / "records.json").read_text())
+    packet = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     data = args.target.read_bytes()
     summary = verify_packet(data, packet)
     summary["corruptions_rejected"] = self_test(data, packet)
     summary["python"] = platform.python_version()
     summary["capstone"] = capstone.__version__
-    retained = json.loads((HERE / "verification.json").read_text())
+    retained = json.loads((HERE / "verification.json").read_text(encoding="utf-8"))
     if args.write:
         require(args.out.resolve() != HERE.resolve() or summary == retained,
                 "preserve historical verification provenance; use --write --out with a separate directory")
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "verification.json").write_text(json.dumps(summary, indent=2) + "\n")
+        (args.out / "verification.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         write_manifest(args.out)
     else:
         verify_manifest()
