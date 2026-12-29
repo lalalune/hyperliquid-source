@@ -65,6 +65,12 @@ def release_control(ctrl, single_threaded=True):
     # (bool) half refuses with the block untouched.
     ctrl.use = _exact(ctrl.use, "use count", MASK32)
     ctrl.weak = _exact(ctrl.weak, "weak count", MASK32)
+    # SENTINEL is the packed (use=1, weak=1) qword: rebound,
+    # the last-owner arm never fired and the block was only
+    # decremented, never disposed or destroyed.
+    if type(globals().get("SENTINEL")) is not int or \
+            globals().get("SENTINEL") != 0x100000001:
+        raise ValueError("sentinel constant is not the packed (1,1) qword")
     if ctrl.combined() == SENTINEL:
         # Zero the whole count, then dispose virtual (+0x10) and
         # destroy virtual (+0x18) directly. The helper is NOT used.
