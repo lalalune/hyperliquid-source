@@ -72,7 +72,7 @@ def collect():
             name, typ, idx, val, sz = obj.syms[sym]
             need(kind == 2 and raw[8:12] == bytes(4), "PC32 FDE relocation")
             frames.setdefault(idx, []).append((off, raw, off+4-cid, rel, val+add))
-    registry = json.loads(REG.read_text())["windows"]
+    registry = json.loads(REG.read_text(encoding="utf-8"))["windows"]
     selected = [next(w for w in registry if w["start"] == x) for x in STARTS]
     outputs = []
     for w in selected:
@@ -144,7 +144,7 @@ def collect():
     inputs += sorted(Path("src/node115-first-party-byte-census/src").glob("*.rs"))
     # lib.rs uses existing repository modules via #[path].
     import re
-    inputs += [SRC.parent / p for p in re.findall(r'#\[path = "([^"]+)"\]', SRC.read_text())]
+    inputs += [SRC.parent / p for p in re.findall(r'#\[path = "([^"]+)"\]', SRC.read_text(encoding="utf-8"))]
     hashes = {str(p.resolve().relative_to(ROOT)):sha(p.read_bytes()) for p in inputs}
     return dict(target_sha256=SHA, component="evm", windows=len(outputs),
         source_inputs=hashes, build_command=["rustc",*FLAGS,str(SRC),"-o","<temporary>/census.o"],
@@ -163,9 +163,9 @@ def main():
     output = collect()
     encoded = json.dumps(output,indent=2,sort_keys=True)+"\n"
     if "--write" in sys.argv:
-        (HERE/"measurements.json").write_text(encoded)
+        (HERE/"measurements.json").write_text(encoded, encoding="utf-8")
     else:
-        need(encoded == (HERE/"measurements.json").read_text(), "replayed measurements unchanged")
+        need(encoded == (HERE/"measurements.json").read_text(encoding="utf-8"), "replayed measurements unchanged")
     print(json.dumps(dict(windows=output["windows"], **output["totals"],
         raw_fdes_equal=sum(r["fde_raw_equal"] for r in output["records"]),
         normalized_fdes_equal=sum(r["fde_normalized_equal"] for r in output["records"]),
