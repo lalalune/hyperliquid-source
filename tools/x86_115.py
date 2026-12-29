@@ -395,6 +395,16 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xC6, 0xC7) and window[pos] == 0xF8 \
+            and not (opsize or rep or repne):
+        # XBEGIN (C7 F8 rel32) starts an RTM transaction with
+        # the rel32 fallback; XABORT (C6 F8 ib) aborts it with
+        # the imm8 status code.
+        pos += 1
+        if byte == 0xC7:
+            rel = immediate(4)
+            return finish("xbegin", target=va + pos + rel)
+        return finish("xabort", ("i", immediate(1) & 0xFF))
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -579,6 +589,19 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and window[pos] == 0xD5 \
+                and not (opsize or rep or repne):
+            # XEND (0F 01 D5) commits the RTM transaction.
+            pos += 1
+            return finish("xend")
+        if two == 0x01 and window[pos] == 0xE8 \
+                and bool(rep) != bool(repne) and not opsize:
+            # XSUSLDTRK (F2 0F 01 E8) suspends and XRESLDTRK
+            # (F3 0F 01 E8) resumes RTM load tracking; the
+            # plain encoding is SERIALIZE, handled separately.
+            name = "xresldtrk" if rep else "xsusldtrk"
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -847,6 +870,8 @@ class Machine:
         self.keep_rdx = False
         self.step_limit = STEP_LIMIT
         self.xmm_result = None
+        self.rtm_depth = 0
+        self.rtm_fallback = None
 
     def read_code(self, va, count):
         offset = self.image.offset(va)
@@ -1522,6 +1547,27 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("xbegin", "xabort", "xend",
+                    "xsusldtrk", "xresldtrk"):
+            if op == "xbegin":
+                # The transaction always starts in this model;
+                # nesting keeps the outermost fallback, as on
+                # hardware, and EAX is left unchanged.
+                if not self.rtm_depth:
+                    self.rtm_fallback = row.target
+                self.rtm_depth += 1
+            elif not self.rtm_depth:
+                raise Halt("%s outside a transaction at %#x"
+                           % (op, row.va))
+            elif op == "xabort":
+                self.rtm_depth = 0
+                self.put(("r", RAX), 4,
+                         1 | (row.a[1] & 0xFF) << 24)
+                return self.rtm_fallback
+            elif op == "xend":
+                self.rtm_depth -= 1
+            # XSUSLDTRK/XRESLDTRK only toggle load tracking
+            # inside the transaction; no state changes here.
         else:
             self.step_vector(row, op)
         return row.next
