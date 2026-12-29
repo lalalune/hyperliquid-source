@@ -134,9 +134,9 @@ def derive(reference):
     node=q.Node()
     inputs=dmod.extract(ROOT/'artifacts/node/115/hl-node')
     dispatch=dmod.analyse(inputs)
-    assert dispatch==json.loads((ROOT/INPUTS[2]).read_text())
+    assert dispatch==json.loads((ROOT/INPUTS[2]).read_text(encoding="utf-8"))
     query=q.derive(node,lambda _:None)
-    prior=json.loads((ROOT/INPUTS[3]).read_text())
+    prior=json.loads((ROOT/INPUTS[3]).read_text(encoding="utf-8"))
     def without_owner(x):
         if isinstance(x,dict):return {k:without_owner(v) for k,v in x.items() if k!='owner'}
         if isinstance(x,list):return [without_owner(v) for v in x]
@@ -157,7 +157,7 @@ def derive(reference):
         bindings.append({'path':path,'sha256':hashlib.sha256(data).hexdigest()})
     http=subprocess.check_output(['git','show',f'{reference}:src/hl-node/src/http_server.rs'],cwd=ROOT).decode()
     body=http.split('fn handle_info_request(',1)[1].split('\nfn handle_evm_rpc',1)[0]
-    pairs=re.findall(r'Self::(\w+) => "(\w+)",',(ROOT/INPUTS[4]).read_text().split('as_wire_name')[1].split('discriminant')[0])
+    pairs=re.findall(r'Self::(\w+) => "(\w+)",',(ROOT/INPUTS[4]).read_text(encoding="utf-8").split('as_wire_name')[1].split('discriminant')[0])
     rust=dict((wire,variant) for variant,wire in pairs)
     mentioned=set(re.findall(r'InfoRequest::(\w+)',body))
     assert 'eng.delegator_summary(user).write_json' in body
@@ -235,15 +235,15 @@ def require_equal(record, derived):
 
 def main():
     path=HERE/'measurements.json'
-    reference=run('git','rev-parse','origin/main') if '--write' in sys.argv else json.loads(path.read_text())['reference_commit']
+    reference=run('git','rev-parse','origin/main') if '--write' in sys.argv else json.loads(path.read_text(encoding="utf-8"))['reference_commit']
     doc=derive(reference)
     table=render(doc)
     if '--write' in sys.argv:
-        path.write_text(json.dumps(doc,indent=2)+'\n')
-        (HERE/'table.md').write_text(table)
+        path.write_text(json.dumps(doc,indent=2)+'\n', encoding="utf-8")
+        (HERE/'table.md').write_text(table, encoding="utf-8")
     else:
-        require_equal(json.loads(path.read_text()),doc)
-        assert (HERE/'table.md').read_text()==table,'table differs'
+        require_equal(json.loads(path.read_text(encoding="utf-8")),doc)
+        assert (HERE/'table.md').read_text(encoding="utf-8")==table,'table differs'
     # Controls exercise the full deterministic comparator, not target behavior.
     controls=[]
     mutations=[('swapped request',lambda d:d['rows'][0].__setitem__('request','webData2')),('wrong response index',lambda d:d['rows'][36]['reply_layout'].__setitem__('index',36)),('invented state reader',lambda d:d['rows'][13]['state_reads']['readers'].append({'va':'0x1'})),('stale integration',lambda d:d['rows'][27]['integration'].__setitem__('status','200 placeholder')),('removed request',lambda d:d['rows'].pop())]
