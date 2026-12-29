@@ -15,6 +15,24 @@ V = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(V)
 
 
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class JournalInnerTstore5464420(unittest.TestCase):
     def test_verifier_and_mutations(self):
         result, callers, rejected = V.verify(controls=True, quiet=True)
@@ -78,10 +96,12 @@ class JournalInnerTstore5464420(unittest.TestCase):
             self.assertEqual(overlaps, [])
 
     def test_manifest(self):
-        entries = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(entries), 11)
-        for row in entries:
-            digest, name = row.split("  ", 1)
+        entries = manifest_entries((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
 
