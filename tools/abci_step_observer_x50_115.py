@@ -27,6 +27,20 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-abci-step-observer-x50-115'
@@ -258,11 +272,11 @@ def flag_accesses(data):
         start = index + 1
         if index < 3:
             continue
-        modrm = raw[index - 1]
+        modrm = _strict_prev(raw, index, 1)
         if modrm >> 6 != 2 or modrm & 7 == 4:
             continue
         reg = (modrm >> 3) & 7
-        op = raw[index - 2]
+        op = _strict_prev(raw, index, 2)
         if raw[index - 3:index - 1] == b'\x0f\xb6':
             begin, kind = index - 3, reads
         elif op == 0xc6 and reg == 0 or op == 0x88:
@@ -271,7 +285,7 @@ def flag_accesses(data):
             begin, kind = index - 2, reads
         else:
             continue
-        if begin and raw[begin - 1] in (0x40, 0x41, 0x44, 0x45):
+        if begin and _strict_prev(raw, begin, 1) in (0x40, 0x41, 0x44, 0x45):
             begin -= 1
         kind.add(base + begin)
     return sorted(stores), sorted(reads)
