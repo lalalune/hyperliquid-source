@@ -983,7 +983,7 @@ def analyze(data):
     # it is a static model, not an executed transaction.
     lane_rows = [(variant, i, 19 - i, 0x90 + i, i)
                  for variant in ("delegate", "static", "callcode", "alternate_call") for i in range(20)]
-    target_cases = [(f"{value:064x}", project_key(value).hex(), int(project_key(value) == normal_key))
+    target_cases = [(f"{(lambda _v: format(_v, '064x') if type(_v) is int and 0 <= _v < 16**64 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 064x')))(value)}", project_key(value).hex(), int(project_key(value) == normal_key))
                     for value in (0, 8, 9, 10, (1 << 160) | 9, (1 << 256) - 1)]
     zero, one = bytes(32), bytes(31) + b"\x01"
     classification_cases = []
