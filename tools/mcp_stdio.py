@@ -109,7 +109,16 @@ class JsonLineReader:
         # (infinity waits forever). Refuse statically, without
         # formatting the rejected value; a negative finite timeout
         # keeps the existing already-expired deadline behaviour.
-        if type(timeout) not in (int, float) or not math.isfinite(timeout):
+        # A huge exact int is finite mathematically but overflows
+        # float conversion inside math.isfinite (OverflowError,
+        # not this ValueError) and no monotonic deadline can
+        # represent it; refuse it with the same static refusal.
+        try:
+            _finite = math.isfinite(timeout)
+        except (OverflowError, TypeError):
+            _finite = False
+        if type(timeout) not in (int, float) or not _finite \
+                or timeout > 10 ** 12:
             raise ValueError('timeout must be a finite exact number')
         deadline = time.monotonic() + timeout
         while True:
