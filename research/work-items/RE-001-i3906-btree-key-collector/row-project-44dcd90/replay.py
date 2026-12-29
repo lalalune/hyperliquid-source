@@ -48,13 +48,13 @@ parent = {i.address: i for i in decoder.disasm(image[caller+delta:bounds[caller]
 assert parent[0x371320f].mnemonic == "call" and parent[0x371320f].op_str == hex(start)
 assert parent[0x3713214].op_str == "byte ptr [rsp + 0x40], 2"
 flags = "rustc +1.95.0 --edition=2021 --crate-type cdylib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 -Clto=thin -Cllvm-args=-inline-threshold=100 -Csave-temps row.rs".split()
-source = (here / "row.rs").read_text()
+source = (here / "row.rs").read_text(encoding="utf-8")
 
 
 def build(code):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
-        (root / "row.rs").write_text(code)
+        (root / "row.rs").write_text(code, encoding="utf-8")
         sp.run(flags, cwd=root, check=True)
         obj, = root.glob("row.row.*.rcgu.o")
         return extract(obj, "^project$")["project"]
