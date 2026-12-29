@@ -13,17 +13,33 @@ PKT = ROOT / "research/work-items/RE-010-node115-agy-action-dispatch-reg-deploye
 SHARD = ROOT / "research/byte-windows/agy-action-dispatch-reg-deployer-420d7f0.json"
 
 
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class TestActionDispatchRegDeployer420d7f0(unittest.TestCase):
-    def test_manifest_sha256(self) -> None:
-        manifest = PKT / "MANIFEST.sha256"
-        self.assertTrue(manifest.exists())
-        for line in manifest.read_text().splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            digest, fname = line.split()
-            actual = hashlib.sha256((PKT / fname).read_bytes()).hexdigest()
-            self.assertEqual(actual, digest, f"SHA-256 mismatch for {fname}")
+    def test_manifest_sha256(self):
+        entries = manifest_entries((PKT / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(PKT).as_posix() for p in PKT.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
 
     def test_verify_self_test(self) -> None:
         r = subprocess.run(
