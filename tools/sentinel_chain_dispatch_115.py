@@ -51,7 +51,7 @@ def _qword(name, value):
     """Read a vtable slot field at native qword width."""
     if type(value) is not int:
         raise ValueError("%s is not a qword" % name)
-    return value & MASK64
+    return value & ((1 << 64) - 1)
 
 
 def _field(node, name):
@@ -76,7 +76,12 @@ def run_sentinel(receiver, slot_offset):
     """
     if type(slot_offset) is not int:
         raise ValueError("slot_offset must be an exact integer")
-    sentinel = SENTINELS[slot_offset]
+    # Pin the sentinel addresses and the nine-node bound as
+    # literals: rebound SENTINELS/MAX_NODES/MASK64 globals
+    # must not move which slot counts as the default or how
+    # far the walk goes. An unmapped offset keeps its KeyError.
+    sentinel = {0x70: 0x5D2EFC0, 0x78: 0x5D2EF10,
+                0x98: 0x5D2F070}[slot_offset]
     # Nodes are the documented plain dicts: a dict subclass can
     # answer "next"/"slot_id"/"handler" differently from what it
     # holds, fabricating a chain the walk never linked.
@@ -84,14 +89,14 @@ def run_sentinel(receiver, slot_offset):
         raise ValueError("receiver must be an exact node dict")
     node = receiver
     prev = sentinel
-    for i in range(1, MAX_NODES + 1):
+    for i in range(1, 10):
         node = _field(node, "next")
         if node is not None and type(node) is not dict:
             raise ValueError("chain node must be an exact node dict")
         if node is None:
             raise ValueError("chain exhausted before the dispatch resolved")
         slot_id = _qword("slot_id", _field(node, "slot_id"))
-        if i == MAX_NODES or slot_id != prev:
+        if i == 9 or slot_id != prev:
             handler = _field(node, "handler")
             if not callable(handler):
                 raise ValueError("handler must be callable")
