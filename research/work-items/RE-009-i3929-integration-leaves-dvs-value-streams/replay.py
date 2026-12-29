@@ -49,9 +49,9 @@ def native():
     record=dict(target_sha256=DIGEST,windows=windows,relocations={hex(a):hex(b) for a,b in expected.items()})
     text='\n'.join(out)+'\n'
     if '--capture' in sys.argv:
-        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n');(P/'observations.txt').write_text(text)
+        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(P/'observations.txt').write_text(text, encoding="utf-8")
     else:
-        assert record==json.loads((P/'native.json').read_text());assert text==(P/'observations.txt').read_text()
+        assert record==json.loads((P/'native.json').read_text(encoding="utf-8"));assert text==(P/'observations.txt').read_text(encoding="utf-8")
     controls=0
     for w in windows:
         raw=bytes.fromhex(w['bytes'])
@@ -126,6 +126,6 @@ def check():
     print('PASS empty/all-absent/mixed/present; single-subtraction head; padding/absent-payload poison; field/order/sort/omitted-child controls; calendar and hash-block boundaries')
     print('synthetic empty:',expected[0]);print('synthetic mixed digest:',oracle(ref,rows,3,4).split()[1])
 if __name__=='__main__':
-    for p,h in json.loads((P/'source-hashes.json').read_text()).items():assert hashlib.sha256((ROOT/p).read_bytes()).hexdigest()==h,p
+    for p,h in json.loads((P/'source-hashes.json').read_text(encoding="utf-8")).items():assert hashlib.sha256((ROOT/p).read_bytes()).hexdigest()==h,p
     native()
     if '--capture' not in sys.argv:check()
