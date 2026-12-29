@@ -105,7 +105,7 @@ class Comparer:
         self.functions = {}   # node FDE -> best verdict over compiled candidates
         # bodies kept for registration: node FDE -> (symbol, body, [(offset, type, addend)]); DOBJ_KEEP names a list
         keep = os.environ.get('DOBJ_KEEP')
-        self.keep = {int(x, 16) for x in Path(keep).read_text().split()} if keep else set()
+        self.keep = {int(x, 16) for x in Path(keep).read_text(encoding="utf-8").split()} if keep else set()
         self.kept = {}
 
     def add(self, obj):
