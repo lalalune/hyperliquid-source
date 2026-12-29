@@ -66,9 +66,9 @@ def _effective(record):
     data = bytes(buffer)
     if type(length) is not int:
         raise ValueError("record length outside buffer")
-    # The length at +0x08 is a qword.
-    length &= (1 << 64) - 1
-    if length > len(data):
+    # The length at +0x08 is a qword: masking silently aliased an
+    # oversized/negative length (2**64+1) onto a 1-byte record.
+    if length < 0 or length > len(data):
         raise ValueError("record length outside buffer")
     return data[:length]
 
