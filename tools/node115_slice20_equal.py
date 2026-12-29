@@ -16,6 +16,12 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET_REL = 'research/work-items/RE-001-node115-slice20-equal'
 PACKET = ROOT / PACKET_REL
@@ -139,7 +145,7 @@ def leaf(code):
     require(len(code) == END - START and hashlib.sha256(code).hexdigest() == BODY_SHA,
             'leaf body changed')
     starts = {r['address'] for r in rows}
-    require(all(r.get('target', START) in starts for r in rows), 'leaf branch leaves instruction boundaries')
+    require(_strict_all(r.get('target', START) in starts for r in rows), 'leaf branch leaves instruction boundaries')
     require(not any(r['mnemonic'] in ('call', 'jmp') for r in rows), 'unexpected leaf callee')
     p = {r['address']: r for r in rows}
     rule = {
@@ -172,7 +178,7 @@ def control_flow(rows):
         after = row['address'] + row['size']
         edges[row['address']] = ([] if row['mnemonic'] == 'ret' else
                                  [after, row['target']] if row['mnemonic'] in ('je', 'jne') else [after])
-    require(all(target in edges for targets in edges.values() for target in targets),
+    require(_strict_all(target in edges for targets in edges.values() for target in targets),
             'control flow leaves the leaf')
     visited, pending = set(), [START]
     while pending:
