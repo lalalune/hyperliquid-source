@@ -181,10 +181,10 @@ record=dict(target_sha256=SHA,source_sha256=sha((P/'bridge.rs').read_bytes()),
  target_transfer=a,compiler_transfer=b,corruption_controls=controls,extent_controls=2,positive_disjoint_scratch_control=True,
  execution=False,full_behavior_claim=False)
 encoded=json.dumps(record,indent=2)+'\n'
-if (P/'comparison.json').exists():assert json.loads((P/'comparison.json').read_text())==json.loads(encoded)
-(OUT/'comparison.json').write_text(encoded)
+if (P/'comparison.json').exists():assert json.loads((P/'comparison.json').read_text(encoding="utf-8"))==json.loads(encoded)
+(OUT/'comparison.json').write_text(encoded, encoding="utf-8")
 (OUT/'compiler.bin').write_bytes(raw)
 (OUT/'bound.bin').write_bytes(bound)
-(OUT/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in cs.disasm(target,START))+'\n')
+(OUT/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in cs.disasm(target,START))+'\n', encoding="utf-8")
 print(json.dumps(dict(target_bytes=len(target),compiler_bytes=len(raw),symbolic_call_state_equal=True,
  corruption_controls=len(controls),extent_controls=2,two_builds_identical=True)))
