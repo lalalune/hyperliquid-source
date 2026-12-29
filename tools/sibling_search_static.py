@@ -36,6 +36,61 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export as _foundation_decode
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 PACKET_ID = 'RE-006-node115-sibling-search'
 PACKET_DIR = ROOT / 'research' / 'work-items' / PACKET_ID
@@ -2183,9 +2238,9 @@ def generate(data, out_dir):
     records = analyze(data)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'records.json').write_text(json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (out / 'frames.txt').write_bytes(_frames(data))
-    (out / 'sibling_search_full_body_35bf460_35bf4f2_objdump.txt').write_bytes(_sibling_export(data))
+    _atomic_write_text(out / 'records.json', json.dumps(records, indent=1, sort_keys=True) + '\n')
+    _atomic_write_bytes(out / 'frames.txt', _frames(data))
+    _atomic_write_bytes(out / 'sibling_search_full_body_35bf460_35bf4f2_objdump.txt', _sibling_export(data))
     return records
 
 
