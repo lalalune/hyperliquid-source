@@ -10,7 +10,7 @@ with redirect_stdout(StringIO()) as log:
     h = run_path(str(prior/'compare.py'))
 require, code, node, digest, ctx, rel, check, fde, md, bss, sections = (
     h[k] for k in 'require code node digest ctx rel check fde md bss sections'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',digest(node),'oom-hook',digest(log.getvalue().encode()))
 style, lookup, cache, lock = 0x5c9af30,0x5c81950,0x64fffc0,0x64ffff0
 for i,a in [(3247,cache),(3321,lock)]:
