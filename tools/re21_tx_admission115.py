@@ -1357,7 +1357,7 @@ def evaluate(image, override=None, mut=frozenset(), consts=None, stop_on_first=F
             if stop_on_first:
                 return {"bad": 1}
         tags[f"{exp['tag']:#x}"] = tags.get(f"{exp['tag']:#x}", 0) + 1
-        vrows.append(f"v{i}\t{group}\t{_fmt_ctx(ctx)}\t{''.join(f'{r:02x}' for r in recs)}\t{exp['tag']:#x}\t"
+        vrows.append(f"v{i}\t{group}\t{_fmt_ctx(ctx)}\t{''.join(f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(r)}' for r in recs)}\t{exp['tag']:#x}\t"
                      f"{exp['kind']}\t{','.join(f'{k}={v:x}' for k, v in sorted(exp.get('fields', {}).items()))}\t"
                      f"{steps}\t{'match' if ok else 'MISMATCH'}")
     prows, pbad, pstops = [], 0, {}
@@ -1432,7 +1432,7 @@ def mutant_rows(image, consts):
         if got != old:
             fail(f"code mutant byte at {va:#x} is {got:#x}, expected {old:#x}")
         r = evaluate(image, override={va: new}, consts=consts, stop_on_first=True)
-        rows.append(f"code@{va:#x}:{old:02x}->{new:02x}\tcode-bytes\t{'killed' if r['bad'] else 'SURVIVED'}")
+        rows.append(f"code@{va:#x}:{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(old)}->{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(new)}\tcode-bytes\t{'killed' if r['bad'] else 'SURVIVED'}")
     return rows
 
 
