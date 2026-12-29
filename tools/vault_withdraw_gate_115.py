@@ -389,6 +389,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xC3 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("movnti", rm, ("r", reg), 8 if wide else 4)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1161,6 +1166,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movnti":
+            self.memory.write(self.address(row.a), width, self.regs[row.b[1]])
         else:
             self.step_vector(row, op)
         return row.next
