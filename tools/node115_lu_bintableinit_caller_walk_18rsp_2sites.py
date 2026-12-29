@@ -795,11 +795,11 @@ def main(argv=()):
     check("records base", rec.get("base") == EXPECTED_BASE)
     try:
         gp = subprocess.run(["git", "rev-parse", "HEAD"], cwd=_path(ROOT),
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         head = gp.stdout.strip()
         if gp.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", head):
             ancestry = subprocess.run(["git", "merge-base", "--is-ancestor", EXPECTED_BASE, head],
-                                      cwd=ROOT, capture_output=True)
+                                      cwd=ROOT, capture_output=True, stdin=subprocess.DEVNULL)
             check("worktree descends from recorded base", ancestry.returncode == 0,
                   "got %s" % head)
         else:
