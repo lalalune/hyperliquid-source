@@ -81,12 +81,12 @@ fn main() {{
         }}
     }}
 }}
-''')
+''', encoding="utf-8")
     for bad in (False, True):
         if bad:
-            src = (crate/"src/selection.rs").read_text()
-            Path(tmp, "bad.rs").write_text(src.replace("row[3]", "row[4]"))
-            probe.write_text(probe.read_text().replace(str(crate.resolve()/"src/selection.rs"), "bad.rs"))
+            src = (crate/"src/selection.rs").read_text(encoding="utf-8")
+            Path(tmp, "bad.rs").write_text(src.replace("row[3]", "row[4]"), encoding="utf-8")
+            probe.write_text(probe.read_text(encoding="utf-8").replace(str(crate.resolve()/"src/selection.rs"), "bad.rs"), encoding="utf-8")
         binary = Path(tmp)/"probe"
         subprocess.run(["rustc", "--edition=2021", "-Adead_code", "-O", probe, "-o", binary], check=True)
         run = subprocess.run([binary], capture_output=True)
