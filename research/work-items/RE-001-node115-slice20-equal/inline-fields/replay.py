@@ -113,7 +113,7 @@ fn main() {
         }
     }
 }
-""")
+""", encoding="utf-8")
         exe = path/'oracle'
         subprocess.run(['rustc', '--edition=2024', '-O', harness, '-o', exe], check=True)
         subprocess.run([exe], check=True)
@@ -132,7 +132,7 @@ def main():
     frames = subprocess.check_output(['readelf', '-wf', NODE], text=True)
     require(frames.count(frame) == 1)
     print(frame)
-    expected = (HERE/'target.txt').read_text()
+    expected = (HERE/'target.txt').read_text(encoding="utf-8")
     require(raw == expected)
     compare(code, routes)
     for pos in [OUTER+4*77, INNER+4*17, 0x5378eb9-4096,
