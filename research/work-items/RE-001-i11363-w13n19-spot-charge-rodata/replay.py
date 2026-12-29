@@ -27,7 +27,7 @@ def hits(b,n):
 def elf(p): return ELFFile(io.BytesIO(p.read_bytes()))
 def main():
     W.mkdir(parents=True,exist_ok=True)
-    focused=json.loads((P/'focused-records.json').read_text())
+    focused=json.loads((P/'focused-records.json').read_text(encoding="utf-8"))
     equal(sha((R/SOURCE).read_bytes()),focused['source_sha256'])
     raw=(R/'artifacts/node/115/hl-node').read_bytes();equal(sha(raw),DIGEST)
     e=ELFFile(io.BytesIO(raw));ro=e.get_section_by_name('.rodata');rb=ro.data();off=VA-ro['sh_addr']
@@ -92,8 +92,8 @@ def main():
         st=be.get_section_by_name('.symtab');fn=next(x for x in st.iter_symbols() if x.name=='retain_charge')
         built.append({'kind':path.suffix or 'linked','section':s.name,'section_size':s['sh_size'],'section_flags':s['sh_flags'],'entry_size':s['sh_entsize'],'offset':o,'address':addr,'extent_end':addr+35,'payload':s.data()[o:o+35].hex(),'relocations':refs,'function_size':fn['st_size'],'suffix_occurrences':{str(n):[s['sh_addr']+i for i in hits(s.data(),TEXT[-n:])] for n in [4,7,12]}})
     result={'target_sha256':DIGEST,'source_sha256':focused['source_sha256'],'target_extent':[VA,VA+35],'file_offset':ro['sh_offset']+off,'target_occurrences':occurrences,'target_payload':TEXT.hex(),'target_code':code.hex(),'disassembly':[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins],'within_relocations':within,'incoming_relocations':incoming,'builds':built,'controls_rejected':controls,'masks':[],'target_suffix_occurrences':{str(n):[ro['sh_addr']+i for i in hits(rb,TEXT[-n:])] for n in [4,7,12]},'tools':{'rustc':run(['rustc','+1.95.0','--version']).strip(),'ld':run(['ld','--version']).splitlines()[0],'python':sys.version.split()[0],'pyelftools':elftools.__version__,'capstone':capstone.__version__}}
-    out=json.dumps(result,indent=2)+'\n';(W/'measurements.json').write_text(out)
-    if '--capture' in sys.argv:(P/'measurements.json').write_text(out)
-    else:equal(result,json.loads((P/'measurements.json').read_text()))
+    out=json.dumps(result,indent=2)+'\n';(W/'measurements.json').write_text(out, encoding="utf-8")
+    if '--capture' in sys.argv:(P/'measurements.json').write_text(out, encoding="utf-8")
+    else:equal(result,json.loads((P/'measurements.json').read_text(encoding="utf-8")))
     print('PASS: exact 35-byte extent; two target copies; object and linked PC32 relocations;',controls,'negative controls')
 if __name__=='__main__':main()
