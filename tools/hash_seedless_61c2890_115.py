@@ -170,6 +170,13 @@ def final_acc(data):
         # through stripes (and a final partial stripe read from
         # before the buffer) no entry would ever run.
         raise ValueError("data must be at least 241 bytes: %d" % n)
+    # INIT is the body's fixed accumulator seed: the list is
+    # module-mutable, so an edited entry silently reseeded
+    # every hash this model returns.
+    if INIT != [0x00000000C2B2AE3D, 0x9E3779B185EBCA87, 0xC2B2AE3D27D4EB4F,
+                0x165667B19E3779F9, 0x85EBCA77C2B2AE63, 0x0000000085EBCA77,
+                0x27D4EB2F165667C5, 0x000000009E3779B1]:
+        raise ValueError("INIT accumulator table is not the body seed")
     acc = INIT[:]
     nb = n >> 10
     for b in range(nb):
