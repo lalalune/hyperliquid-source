@@ -734,7 +734,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -787,6 +787,9 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        # AND/OR/XOR/TEST (and shifts sharing this helper) leave AF
+        # undefined; poison it instead of keeping a stale value.
+        self.af = None
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
@@ -806,6 +809,9 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+        # AF is the carry/borrow out of bit 3 (defined for add/sub/cmp/
+        # inc/dec/neg, all of which route through here).
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value, width=8):
@@ -981,11 +987,15 @@ class Machine:
                 product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
+                # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+                self.sf = self.zf = self.pf = self.af = None
             else:
                 product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+                # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+                self.sf = self.zf = self.pf = self.af = None
         elif op == "imul1":
             bits = 8 * width
             left = self.regs[RAX] & MASK[width]
@@ -1000,12 +1010,16 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> bits)
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
         elif op == "imul3":
             bits = 8 * width
             left = self.get(row.b, width)
             left -= (left >> (bits - 1)) << bits
             product = left * row.target
             self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
             self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
@@ -1091,6 +1105,8 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
             self.put(row.a, width, product)
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
@@ -1211,6 +1227,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            # All status flags are undefined after div/idiv; poison them.
+            self.cf = self.of = self.sf = self.zf = self.pf = self.af = None
         elif op == "idiv":
             divisor = self.get(row.a, width)
             divisor -= (divisor >> (8 * width - 1)) << (8 * width)
@@ -1234,6 +1252,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            # All status flags are undefined after div/idiv; poison them.
+            self.cf = self.of = self.sf = self.zf = self.pf = self.af = None
         elif op == "movsxd":
             if width == 8:
                 value = self.get(row.b, 4)
