@@ -29,6 +29,17 @@ def _unique_object(pairs):
     return result
 
 
+def _reject_constant(token):
+    raise ValueError("non-JSON number in byte registry: %s" % token)
+
+
+def _finite_float(token):
+    value = float(token)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError("non-finite number in byte registry: %s" % token)
+    return value
+
+
 def _contained_file(root, relative, what):
     """Resolve a registry path, refusing anything outside the repository.
 
@@ -73,8 +84,16 @@ def _load_registry_file(root, relative, what, windows_required,
                         allow_shards=False):
     """Load and validate one registry file; return (path, object, rows)."""
     path = _contained_file(root, relative, what)
+    # Strict numbers, as the reader (byte_progress.loads_evidence):
+    # plain json.loads decoded NaN/Infinity/1e999 in a shard this
+    # replacement does not rewrite, so the writer succeeded and left
+    # a registry the reader refuses whole. A hit shard or the index
+    # already failed at allow_nan=False serialization; an untouched
+    # shard slipped through.
     registry = json.loads(path.read_text(encoding="utf-8"),
-                          object_pairs_hook=_unique_object)
+                          object_pairs_hook=_unique_object,
+                          parse_constant=_reject_constant,
+                          parse_float=_finite_float)
     if type(registry) is not dict:
         raise ValueError("%s is not a registry object" % what)
     # Registries written before the schema field existed stay writable;
