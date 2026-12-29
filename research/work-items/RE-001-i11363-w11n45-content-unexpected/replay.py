@@ -29,7 +29,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
         tmp=pathlib.Path(td)
         script=tmp/'layout.ld'
-        script.write_text('SECTIONS { .text 0x158cc00 : { *(.text.*8dispatch17*) } .rodata 0x467ea0 : { *(.rodata.*8dispatch17*) } /DISCARD/ : { *(.text) *(.text.invoke) *(.eh_frame) } }')
+        script.write_text('SECTIONS { .text 0x158cc00 : { *(.text.*8dispatch17*) } .rodata 0x467ea0 : { *(.rodata.*8dispatch17*) } /DISCARD/ : { *(.text) *(.text.invoke) *(.eh_frame) } }', encoding="utf-8")
         compiled=[]
         for n in range(2):
             obj=tmp/f'{n}.o'; elf=tmp/f'{n}.elf'
@@ -53,7 +53,7 @@ def main():
         swapped=table[4:8]+table[:4]+table[8:]
         assert not same(swapped,table)
         # Semantic negative control: rebuild with incorrect sign extension.
-        bad=tmp/'bad.rs';bad.write_text((P/'dispatch.rs').read_text().replace('Content::I8(v) => Unexpected::Signed((*v).into())','Content::I8(v) => Unexpected::Signed(*v as u8 as i64)'))
+        bad=tmp/'bad.rs';bad.write_text((P/'dispatch.rs').read_text(encoding="utf-8").replace('Content::I8(v) => Unexpected::Signed((*v).into())','Content::I8(v) => Unexpected::Signed(*v as u8 as i64)'), encoding="utf-8")
         run('rustc','+1.95.0','--test','-C','opt-level=3',bad,'-o',tmp/'badtests')
         result=subprocess.run([str(tmp/'badtests')],capture_output=True,text=True)
         assert result.returncode != 0 and 'all_tags_and_layouts ... FAILED' in result.stdout
