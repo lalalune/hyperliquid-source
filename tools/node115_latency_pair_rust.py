@@ -107,7 +107,7 @@ def build(binary,rustc,output):
  need(result['selected_instructions']==json.loads((PACKET/'selected-instructions.json').read_text()),'selected instruction rows differ')
  need(result['conversions']==json.loads((PACKET/'conversion-bindings.json').read_text()),'conversion widths differ')
  need((COMPONENT/'target-smoke.tsv').read_bytes()==(PACKET/'target-smoke.tsv').read_bytes(),'smoke fixture differs')
- version=subprocess.check_output([str(rustc),'-Vv'],text=True);need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
+ version=subprocess.check_output([str(rustc),'-Vv'],text=True, timeout=600);need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
  source=(COMPONENT/'lib.rs').read_text();mutations=[('divisor','1_000_000_000.0','1_000_000.0'),('cap','value.min(60.0)','value.min(120.0)'),('correction','wide < 0','wide < -1'),('saved-value','saved_value: value,','saved_value: value.min(60.0),')]
  for _,old,_ in mutations:need(source.count(old)==1,'mutation binding changed')
  output.mkdir(parents=True);(output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected']);commands=[]
