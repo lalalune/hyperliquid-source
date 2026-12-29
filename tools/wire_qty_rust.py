@@ -154,7 +154,7 @@ def build(binary, rustc, output, controls=False):
 
     def execute(label, args, fail=False):
         process = subprocess.run(list(map(str, args)), cwd=ROOT, capture_output=True,
-                                 stdin=subprocess.DEVNULL)
+                                 stdin=subprocess.DEVNULL, timeout=600)
         for kind, raw in [('stdout', process.stdout), ('stderr', process.stderr)]:
             (output/(label+'.'+kind)).write_bytes(raw)
         calls.append({'label': label, 'exit': process.returncode,
