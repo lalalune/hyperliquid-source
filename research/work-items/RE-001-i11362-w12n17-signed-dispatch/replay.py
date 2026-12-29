@@ -19,7 +19,7 @@ def reject(fn):
     raise AssertionError('corruption accepted')
 
 def digest(b): return hashlib.sha256(b).hexdigest()
-inputs = json.loads((HERE/'inputs.json').read_text())
+inputs = json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
 binary = (ROOT/'artifacts/node/115/hl-node').read_bytes()
 check(digest(binary) == SHA == inputs['target_sha256'], 'target digest')
 reject(lambda: check(digest(binary[:-1]) == SHA, 'truncated target'))
@@ -42,7 +42,7 @@ for op,addr in [(0x12,0x546ba50),(0x13,0x546b6f0)]:
     saved=rel[slot]['r_info_type'];rel[slot]['r_info_type']=6
     reject(lambda: binding(slot,addr));rel[slot]['r_info_type']=saved
 # Anchors are focused copied registry records, not ownership by proximity.
-for anchor in json.loads((HERE/'anchor-subset.json').read_text()):
+for anchor in json.loads((HERE/'anchor-subset.json').read_text(encoding="utf-8")):
     start,end=anchor['start'],anchor['end']
     check(fde[start]['end']==end,'anchor FDE')
     sec=e.get_section_by_name('.text');off=sec['sh_offset']+start-sec['sh_addr']
@@ -82,7 +82,7 @@ for row in inputs['records']:
     check(sum(i.mnemonic=='ret' for i in ins)==2,'two return paths')
 check([i for i,(a,b) in enumerate(zip(bodies['SLT'],bodies['SGT'])) if a!=b]==[148,194],'peer differences')
 check(bodies['SLT'][148]==0x9c and bodies['SGT'][148]==0x9f and bodies['SLT'][194]==0x95 and bodies['SGT'][194]==0x94,'signed compare predicates')
-check((HERE/'target.asm').read_text()=='\n'.join(disassembly)+'\n','raw disassembly')
+check((HERE/'target.asm').read_text(encoding="utf-8")=='\n'.join(disassembly)+'\n','raw disassembly')
 
 # Independent mathematical oracle versus a static scalar transcription of the
 # observed sign-class / SUB-SBB / borrow+nonzero dataflow. This never runs target code.
@@ -150,7 +150,7 @@ with tempfile.TemporaryDirectory(prefix='.build-',dir=HERE) as td:
     got=[[int(v,16) for v in line.split()] for line in out.stdout.splitlines()]
     check(got==expected,'Rust full state mismatch')
 result=dict(target_sha256=SHA,bindings={'0x12':'0x546ba50','0x13':'0x546b6f0'},byte_corruption_controls=controls,table_controls=6,rust_cases=len(expected),null_underflow_cases=4,static_dataflow_cases=len(pairs)*2,semantic_mutant_detections={'unsigned':mutant_sign,'reversed':mutant_reverse,'non_strict':mutant_equal},comparisons=comparison,tools={'rustc':subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),'capstone':capstone.__version__},target_executed=False)
-if '--write' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-else:check(result==json.loads((HERE/'results.json').read_text()),'recorded results differ')
+if '--write' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+else:check(result==json.loads((HERE/'results.json').read_text(encoding="utf-8")),'recorded results differ')
 print(json.dumps({k:v for k,v in result.items() if k!='comparisons'},sort_keys=True))
 print('Full-body comparisons:',[(r['name'],r['target_length'],r['source_length'],r['raw_equal']) for r in comparison])
