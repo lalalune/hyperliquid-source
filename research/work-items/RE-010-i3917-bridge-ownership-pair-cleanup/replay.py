@@ -93,7 +93,7 @@ def source_object(path):
      rr.append(dict(offset=r['r_offset'],type=r['r_info_type'],addend=r['r_addend'],symbol=name))
   return dict(length=len(b),sha256=digest(b),hex=b.hex(),relocations=rr)
 def main():
- for name,sha in json.loads((P/'inputs.json').read_text()).items():need(digest((ROOT/name).read_bytes())==sha,'input '+name)
+ for name,sha in json.loads((P/'inputs.json').read_text(encoding="utf-8")).items():need(digest((ROOT/name).read_bytes())==sha,'input '+name)
  data=(ROOT/'artifacts/node/115/hl-node').read_bytes();need(digest(data)==SHA,'target digest')
  ss=elf_index.sections(data);_,fs=fde_extents.eh_frame_records(data,ss);fs={f['start']:f for f in fs}
  def read(a,n):
@@ -151,9 +151,9 @@ def main():
  result=dict(target_sha256=SHA,functions=records,dependencies=deps,allocator_slot=dict(address='0x64df4a0',type='R_X86_64_RELATIVE',addend='0x635de30'),source=builds[0],comparison=dict(mode='extent-mismatch',target_bytes=207,source_bytes=233,aligned_bytes_claimed=0),controls=dict(instruction_byte_mutations=207,wrong_valid_callees=2,nonentry=3),tools=dict(rustc=subprocess.check_output(['rustc','--version'],text=True).strip(),capstone=capstone.__version__))
  selected='address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{(i.mnemonic+' '+i.op_str).strip()}\n' for i in ii)
  if '--record' in sys.argv:
-  (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(P/'selected.tsv').write_text(selected)
+  (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'selected.tsv').write_text(selected, encoding="utf-8")
  else:
-  need(result==json.loads((P/'observations.json').read_text()),'retained observations');need(selected==(P/'selected.tsv').read_text(),'retained instructions')
+  need(result==json.loads((P/'observations.json').read_text(encoding="utf-8")),'retained observations');need(selected==(P/'selected.tsv').read_text(encoding="utf-8"),'retained instructions')
  print('PASS: 3 cleanup FDEs; 6 dependency FDEs; 57 middle instructions; 207 byte mutations; 2 wrong-callee controls; 3 nonentries; 2 source builds; 2 Rust tests.')
  print('RETAINED MISMATCH: Rust 233 bytes versus target 207; no aligned-byte or identity credit.')
 if __name__=='__main__':main()
