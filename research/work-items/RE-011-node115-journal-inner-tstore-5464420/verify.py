@@ -284,14 +284,14 @@ def verify(rebuild=False, controls=False, write=False, quiet=False):
     require(not write or (rebuild and path is not None), "--write requires --rebuild and #115")
     evidence = HERE / "evidence.json"
     body = HERE / "body.hex"
-    prior = None if write else json.loads(evidence.read_text())
+    prior = None if write else json.loads(evidence.read_text(encoding="utf-8"))
     if rebuild:
         symbol, src, relocs, ops = rebuild_from_source()
         has_lsda = False  # read_object requires a zR CIE and zero augmentation.
     else:
         comp = prior["compiled"]
         symbol, relocs, ops, has_lsda = comp["symbol"], comp["relocations"], comp["cfa_ops"], comp["has_lsda"]
-        src = bytes.fromhex(body.read_text())
+        src = bytes.fromhex(body.read_text(encoding="utf-8"))
     require("12JournalInner6tstore" in symbol, "compiled symbol")
     require(len(src) == SIZE and sha(src) == COMPILED_BODY_SHA256, "object digest")
     check_relocs(relocs)
@@ -322,10 +322,10 @@ def verify(rebuild=False, controls=False, write=False, quiet=False):
     }
     rejected = run_controls(src, target, relocs, ops) if controls else 0
     if write:
-        body.write_text("".join(src[i:i + 16].hex() + "\n" for i in range(0, len(src), 16)))
-        evidence.write_text(json.dumps(doc, indent=2) + "\n")
+        body.write_text("".join(src[i:i + 16].hex() + "\n" for i in range(0, len(src), 16)), encoding="utf-8")
+        evidence.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     else:
-        require(src == bytes.fromhex(body.read_text()), "saved body differs from rebuild")
+        require(src == bytes.fromhex(body.read_text(encoding="utf-8")), "saved body differs from rebuild")
         require(doc == prior, "evidence differs from verification")
     if not quiet:
         mode = "LIVE" if path else "OFFLINE"
