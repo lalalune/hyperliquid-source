@@ -56,7 +56,7 @@ def read_at(data, section, address, size):
 
 
 def relocations(data, all_sections):
-    section = next(s for s in all_sections if s['name'] == '.rela.dyn')
+    section = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in all_sections if s['name'] == '.rela.dyn'])
     require(section['size'] % 24 == 0, '.rela.dyn has a non-RELA64 size')
     found = {}
     for offset in range(section['offset'], section['offset'] + section['size'], 24):
