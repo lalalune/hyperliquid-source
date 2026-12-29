@@ -579,6 +579,25 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] in (0xC0, 0xC1, 0xC2, 0xC3, 0xC4,
+                                     0xC5, 0xCF, 0xD4, 0xD7):
+            # ENCLV/VMCALL/VMLAUNCH/VMRESUME/VMXOFF/PCONFIG/
+            # ENCLS/VMFUNC/ENCLU (0F 01 C0-C5/CF/D4/D7).
+            name = {0xC0: "enclv", 0xC1: "vmcall", 0xC2: "vmlaunch",
+                    0xC3: "vmresume", 0xC4: "vmxoff", 0xC5: "pconfig",
+                    0xCF: "encls", 0xD4: "vmfunc",
+                    0xD7: "enclu"}[window[pos]]
+            pos += 1
+            return finish(name)
+        if two == 0x37 and not (opsize or rep or repne):
+            return finish("getsec")          # GETSEC (0F 37)
+        if two in (0x78, 0x79) and not (opsize or rep or repne):
+            # VMREAD/VMWRITE (0F 78/79) move a VMCS field; the
+            # VMCS is not modeled. (66/F2 forms are EXTRQ/INSERTQ.)
+            reg, rm = modrm()
+            return finish("vmread" if two == 0x78 else "vmwrite",
+                          rm, ("r", reg), width)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1810,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("enclv", "vmcall", "vmlaunch", "vmresume", "vmxoff", "pconfig", "encls", "vmfunc", "enclu", "getsec", "vmread", "vmwrite"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch (privilege, descriptors, VMCS/SGX, shadow stack)
+            # is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
