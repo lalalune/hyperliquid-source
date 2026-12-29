@@ -38,7 +38,7 @@ def read_pages(cache):
     refs = {}
     counts = []
     for index, page in enumerate(sorted((cache/"pages").glob("node-*.json"))):
-        data = json.loads(page.read_text())["data"]["organization"]["repository"]
+        data = json.loads(page.read_text(encoding="utf-8"))["data"]["organization"]["repository"]
         conn = data["forks"]
         require(conn["totalCount"] == 183, "fork connection changed")
         counts.append(len(conn["nodes"]))
@@ -57,7 +57,7 @@ def import_snapshot(cache):
     refs = read_pages(cache)
     all_trees = {}
     for tree_id in {row[2] for row in refs.values()}:
-        response = json.loads((cache/"trees"/(tree_id+".json")).read_text())
+        response = json.loads((cache/"trees"/(tree_id+".json")).read_text(encoding="utf-8"))
         require(response["sha"] == tree_id and response["truncated"] is False, "truncated/misnamed tree")
         contents = collections.defaultdict(list)
         subdirs = {"": tree_id}
@@ -195,17 +195,17 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.import_snapshot:
         refs, trees = import_snapshot(args.cache)
-        (HERE/"trees.json").write_text(json.dumps(trees, sort_keys=True, separators=(",", ":"))+"\n")
+        (HERE/"trees.json").write_text(json.dumps(trees, sort_keys=True, separators=(",", ":"))+"\n", encoding="utf-8")
         with (HERE/"repositories.tsv").open("w") as f:
             writer = csv.writer(f, delimiter="\t", lineterminator="\n")
             writer.writerow(["repository", "default_branch", "commit", "tree"])
             writer.writerows([name]+r for name, r in sorted(refs.items()))
     with (HERE/"repositories.tsv").open() as f:
         refs = {r["repository"]: [r["default_branch"], r["commit"], r["tree"]] for r in csv.DictReader(f, delimiter="\t")}
-    trees = json.loads((HERE/"trees.json").read_text())
+    trees = json.loads((HERE/"trees.json").read_text(encoding="utf-8"))
     report = observe(refs, trees, args.cache/"blobs")
     if args.check:
-        require(report == json.loads((HERE/"findings.json").read_text()), "fork survey differs")
+        require(report == json.loads((HERE/"findings.json").read_text(encoding="utf-8")), "fork survey differs")
         print("PASS 184 pinned repos, 104 complete Git root trees and 49 Dockerfile, workflow, hld and signature blobs")
     else:
         print(json.dumps(report, indent=2, sort_keys=True))
