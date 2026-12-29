@@ -402,6 +402,9 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0x69 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("punpckhwdmm", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1198,6 +1201,11 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "punpckhwdmm":
+            left = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            right = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            low = sum((((left >> (16 * (2 + i))) & 0xffff) << (32 * i)) | (((right >> (16 * (2 + i))) & 0xffff) << (32 * i + 16)) for i in range(2))
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | low
         else:
             self.step_vector(row, op)
         return row.next
