@@ -17,6 +17,8 @@ def stable(path):
 
 class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-evm-rpc-call-targets/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'calltargets.py', 'got.tsv', 'leads.py', 'offline.log', 'report.py', 'summary.json', 'targets.tsv', 'verify.py', 'vtable-gaps.tsv', 'vtable-targets.tsv', 'vtables.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertEqual(len(lines), 12)
         for line in lines:
