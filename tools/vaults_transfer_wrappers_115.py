@@ -406,6 +406,12 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0xC7 and window[pos + 1] & 0x38 == 0x38
+            and window[pos + 1] >> 6 != 3):
+        pos += 1
+        reg, rm = modrm()
+        return finish("vmptrst", rm, ("r", reg), w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1219,6 +1225,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vmptrst":
+            # VMX state transition only; the emulator keeps no VMX state.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
