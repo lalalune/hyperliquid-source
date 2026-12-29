@@ -110,7 +110,7 @@ def verify_records(data, rows):
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
         raise EvidenceError(f'node #115 digest mismatch: {digest}')
-    text = next((s for s in sections(data) if s['name'] == '.text'), None)
+    text = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     if text is None:
         raise EvidenceError('missing .text section')
     _, fdes, _ = fde_extents(data)
