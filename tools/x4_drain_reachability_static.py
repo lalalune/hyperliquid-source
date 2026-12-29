@@ -439,8 +439,8 @@ def reference_census(data):
             rf'^\s+{site:x}:\t[0-9a-f ]+\t{kind}\s+{tgt:x}\b', re.M)
         check(bool(pat.search(text)),
               f'branch hit at {site:#x} is not an instruction boundary')
-        role = next(r for r, (a, b, _) in OWNERS.items()
-                    if a == fde['start'] and b == fde['end'])
+        role = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r, (a, b, _) in OWNERS.items()
+                    if a == fde['start'] and b == fde['end'])), object())
         found[tgt]['direct_branches'].append(
             {'site': hex(site), 'kind': kind, 'containing_body': role})
 
@@ -545,8 +545,8 @@ def reference_census(data):
     # (f) fall-through into drain_x4: the preceding FDE must be
     # the pinned preceding body and the gap must be int3 fill
     ordered = sorted(fdes, key=lambda f: f['start'])
-    idx = next(i for i, f in enumerate(ordered)
-               if f['start'] == DRAIN_TARGETS['drain_x4'])
+    idx = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, f in enumerate(ordered)
+               if f['start'] == DRAIN_TARGETS['drain_x4'])), object())
     prev = ordered[idx - 1]
     ps, pe, _ = OWNERS['preceding_body']
     check((prev['start'], prev['end']) == (ps, pe),
