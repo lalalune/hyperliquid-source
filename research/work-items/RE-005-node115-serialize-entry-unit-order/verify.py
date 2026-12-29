@@ -223,7 +223,7 @@ def re010(build: Path) -> dict:
                             'separate-unit', '--bin', 'wide'], env=env, check=True)
         finally:
             FIXED.unlink()
-        (build / 'done').write_text('ok\n')
+        (build / 'done').write_text('ok\n', encoding="utf-8")
     objects = sorted(deps.glob('wide-*.wide.*-cgu.*.rcgu.o'))
     require(objects, f'no wide objects under {deps}')
     hits = []
@@ -287,7 +287,7 @@ def main() -> None:
     ap.add_argument('--generate', action='store_true')
     args = ap.parse_args()
     records_path = PACKET / 'records.json'
-    records = json.loads(records_path.read_text()) if records_path.exists() else {}
+    records = json.loads(records_path.read_text(encoding="utf-8")) if records_path.exists() else {}
     node = dispatch.Node()
     got = {'static': static_checks(node)}
     region_checks(node, records['region']['rows'], records['region']['descents'])
@@ -299,7 +299,7 @@ def main() -> None:
         got['identical_bodies'] = scan(node)
     if args.generate:
         records.update(got)
-        records_path.write_text(json.dumps(records, indent=1) + '\n')
+        records_path.write_text(json.dumps(records, indent=1) + '\n', encoding="utf-8")
         print(f'wrote {records_path.relative_to(ROOT)}')
         return
     for k, v in got.items():
