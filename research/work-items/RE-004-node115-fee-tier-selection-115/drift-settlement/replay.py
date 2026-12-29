@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parent.parent
 prior = root / "group-settlement"
 with contextlib.redirect_stdout(io.StringIO()) as transcript:
     model = runpy.run_path(str(prior / "replay.py"))
-assert transcript.getvalue() == (prior / "cases.txt").read_text()
+assert transcript.getvalue() == (prior / "cases.txt").read_text(encoding="utf-8")
 replay, image, s = (model[k] for k in ("replay", "img", "s"))
 print("#", s.SHA)
 for slot in [0x64e8140, 0x64eb378]:
