@@ -12,8 +12,8 @@ from elftools.elf.elffile import ELFFile
 def sha(data):return hashlib.sha256(data).hexdigest()
 def run(args):return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True)
 def saved(name,text):
-    if sys.argv[1:]==['--record']:(HERE/name).write_text(text)
-    else:assert (HERE/name).read_text()==text,name
+    if sys.argv[1:]==['--record']:(HERE/name).write_text(text, encoding="utf-8")
+    else:assert (HERE/name).read_text(encoding="utf-8")==text,name
 
 def main():
     assert sys.argv[1:] in ([],['--record'])
@@ -22,8 +22,8 @@ def main():
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     records,raw,targets=m.collect(data)
-    assert records==json.loads((prior/'records.json').read_text())
-    assert raw==(prior/'instructions.tsv').read_text()
+    assert records==json.loads((prior/'records.json').read_text(encoding="utf-8"))
+    assert raw==(prior/'instructions.tsv').read_text(encoding="utf-8")
     print('target:',m.DIGEST,'static controls:',json.dumps(m.controls(records,targets),sort_keys=True))
     target=m.read(data,m.sections(data),0x2311590,224)
     saved('target.tsv','\n'.join(line for line in raw.splitlines() if 0x2311590<=int(line.split('\t')[0],16)<0x2311670)+'\n')
@@ -61,7 +61,7 @@ def main():
             source_bodies=[dict(section=n,length=len(b),sha256=sha(b)) for n,b in bodies],
             raw_equal=target==mainbody,normalization='none',relocations=rel)
         saved('comparison.json',json.dumps(result,indent=2)+'\n');print(json.dumps(result,sort_keys=True))
-        source=(HERE/'helper.rs').read_text()
+        source=(HERE/'helper.rs').read_text(encoding="utf-8")
         mutations={
             'signed-size':('(size as isize) > 0','size != 0','signed_buffer'),
             'callback-arguments':('*input.add(2), *input.add(3)','*input.add(3), *input.add(2)','tag22_callback_abi'),
@@ -71,7 +71,7 @@ def main():
         }
         for name,(old,new,test) in mutations.items():
             d=td/name;d.mkdir();assert source.count(old)==1
-            (d/'helper.rs').write_text(source.replace(old,new));(d/'tests.rs').write_bytes((HERE/'tests.rs').read_bytes())
+            (d/'helper.rs').write_text(source.replace(old,new), encoding="utf-8");(d/'tests.rs').write_bytes((HERE/'tests.rs').read_bytes())
             exe=d/'tests';run(['rustc','--edition=2021','--test','-C','opt-level=3',str(d/'tests.rs'),'-o',str(exe)])
             p=subprocess.run([str(exe),'--test-threads=1','--exact',test],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
             assert p.returncode==101,(name,p.returncode,p.stdout)
