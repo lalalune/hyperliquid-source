@@ -20,6 +20,20 @@ import struct
 import sys
 import types
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -367,7 +381,7 @@ class Machine:
             # Without any REX byte, byte registers 4-7 are the high bytes
             # ah/ch/dh/bh (bits 15:8 of rax/rcx/rdx/rbx), not spl/bpl/
             # sil/dil. An affine or partly known source stays unknown.
-            source = self.regs[reg - 4]
+            source = _strict_prev(self.regs, reg, 4)
             if source is None or source.a:
                 return None
             return const((source.v >> 8) & 0xFF)
@@ -742,7 +756,7 @@ class Machine:
             self.put(reg, 64 if size == 8 else 32 if size == 4 else 16, const(value))
             return
         if 0xb0 <= key <= 0xb7:
-            imm8 = data[insn.off + insn.size - 1]
+            imm8 = _strict_prev(data, insn.off + insn.size, 1)
             if not insn.rex and key >= 0xb4:
                 # Without any REX, b4-b7 are ah/ch/dh/bh (bits 15:8 of
                 # rax/rcx/rdx/rbx), not spl/bpl/sil/dil.
@@ -797,10 +811,10 @@ class Machine:
             self.test(self.read(operand, width), self.get(((data[insn.modrm] >> 3) & 7) | rexr, width), width)
             return
         if key == 0xa8:
-            self.test(self.get(RAX, 8), const(data[insn.off + insn.size - 1]), 8)
+            self.test(self.get(RAX, 8), const(_strict_prev(data, insn.off + insn.size, 1)), 8)
             return
         if key in (0xc1, 0xd1):
-            count = data[insn.off + insn.size - 1] if key == 0xc1 else 1
+            count = _strict_prev(data, insn.off + insn.size, 1) if key == 0xc1 else 1
             operand = self.operand(insn)
             kind = (data[insn.modrm] >> 3) & 7
             self.write(operand, bits, self.shift(self.read(operand, bits), kind, count, bits))
@@ -861,7 +875,7 @@ class Machine:
             return
         if kind == 0:
             width = 8 if key == 0xf6 else bits
-            imm = self.image.data[insn.off + insn.size - 1] if key == 0xf6 else self.immediate(insn, 2 if bits == 16 else 4)
+            imm = _strict_prev(self.image.data, insn.off + insn.size, 1) if key == 0xf6 else self.immediate(insn, 2 if bits == 16 else 4)
             self.test(self.read(operand, width), const(imm), width)
             return
         fail(f"unary form {kind} at {here:#x}")
