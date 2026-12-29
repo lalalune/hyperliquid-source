@@ -1,0 +1,141 @@
+# RE-002 #11364 — Wave 5d Multi-Component FP Unwind Closure (Node #115)
+target: artifacts/node/115/hl-node
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base_commit: bdf0209e0c6575b86b7744231799e5ca62c6ec45
+compiler: rustc 1.95.0 (59807616e 2026-04-14)
+captured_binaries_executed: false
+network_access: offline
+
+summary:
+  total_records: 118
+  equal: 101
+  padding: 17
+  fde_bytes: 12452
+  lsda_bytes: 8529
+  lsda_count: 64
+  by_component: orderbook=37 foundation=24 exchange=23 node-runtime=17 action-wire=8 l1-shared=6 action-dispatch=2 risk=1
+  source_packets: 47
+  ledger_total_before: 131419
+  ledger_total_after: 131537
+  overlap_committed_ledgers: 0
+  overlap_open_and_staged_prs: 0
+
+verified_records:
+  foundation      0x15d86b0 padding 99372f8780adeca9 fde= 44 lsda=  0 RE-001-i3929-small-listed-bodies
+  foundation      0x15da930 equal   555e579c6264a5d0 fde= 84 lsda= 53 RE-001-i3906-delay-cleanup
+  foundation      0x15dcde0 equal   4e60949365e4465e fde= 64 lsda= 57 RE-001-i3906-traced-outer-drop
+  orderbook       0x17deff0 equal   564ec7f3a6fad27f fde= 84 lsda=173 RE-006-node115-book-json-readers
+  orderbook       0x17ef280 equal   564ec7f3a6fad27f fde= 84 lsda=173 RE-006-node115-book-json-readers
+  exchange        0x1850600 equal   c94ea548624f61b4 fde=112 lsda=1169 RE-010-node115-exchange-map-readers
+  orderbook       0x1adb670 equal   bde5e956cb57d411 fde= 84 lsda=413 RE-006-node115-book-json-readers
+  orderbook       0x1b68ce0 equal   bde5e956cb57d411 fde= 84 lsda=413 RE-006-node115-book-json-readers
+  orderbook       0x1ecbce0 equal   8f90a128dc3a0815 fde= 84 lsda=225 RE-006-node115-book-json-readers
+  orderbook       0x1f18c40 equal   8156e4a5fa492678 fde= 84 lsda=485 RE-006-node115-book-json-readers
+  orderbook       0x1f4b070 equal   8f90a128dc3a0815 fde= 84 lsda=225 RE-006-node115-book-json-readers
+  orderbook       0x1f71600 equal   8156e4a5fa492678 fde= 84 lsda=485 RE-006-node115-book-json-readers
+  exchange        0x22e81c0 equal   a3278f1f4b300076 fde= 76 lsda= 37 RE-010-node115-exchange-cursor-run-22e81c0
+  exchange        0x235a050 equal   56c0a7716b366d09 fde= 84 lsda= 26 RE-010-node115-exchange-stake-cleanup
+  orderbook       0x23e0a30 equal   09e48cc76239fe4a fde= 80 lsda=  0 RE-006-i3915-book-user-iterator
+  orderbook       0x23e3680 equal   e324bf6446e20c5f fde= 84 lsda= 37 RE-006-i3915-cancelcalls
+  orderbook       0x241e670 equal   1e0f661647781901 fde= 68 lsda=  0 RE-004-i3913-fees-right-locations
+  orderbook       0x241f9e0 equal   1e0f661647781901 fde= 68 lsda=  0 RE-004-i3913-fees-right-locations
+  foundation      0x2421da0 equal   652a6fda5835353b fde= 56 lsda=  0 RE-001-i3914-exchange-vote-115
+  foundation      0x26a8e10 equal   5b26e3f7029fa444 fde=132 lsda=109 RE-001-node115-book-drop-glue
+  foundation      0x26b6d70 equal   5b26e3f7029fa444 fde=132 lsda=109 RE-001-node115-book-drop-glue
+  foundation      0x26d4570 equal   1b09048bd42d2eb6 fde= 84 lsda= 20 RE-001-node115-ipv4-attempt-26d4570
+  node-runtime    0x2754e50 equal   aa22cd9687c377bd fde= 64 lsda=  0 RE-012-i3927-node-runtime-dec24-wave9
+  exchange        0x27568f0 padding 78b5d4e38e8ddedc fde= 76 lsda=  0 RE-010-i3919-exchange-locus-sinks
+  exchange        0x2761c40 padding 05c71951e7d83031 fde= 68 lsda=  0 RE-010-i3919-exchange-reset-votes
+  exchange        0x2761cd0 equal   e62e4350007fd72f fde= 84 lsda= 37 RE-010-i3919-lending-attempt-callers
+  exchange        0x2761fe0 equal   f258e79e59939020 fde= 84 lsda= 37 RE-010-i3919-lending-attempt-callers
+  foundation      0x27f7890 equal   533952248e9efded fde= 84 lsda= 61 RE-006-node115-book-json-readers
+  action-wire     0x283b5b0 equal   9ba8686b746e9a67 fde=160 lsda=  0 RE-010-i3912-user-outcome-match
+  action-dispatch 0x285c7e0 padding 913798d5cdc92abd fde= 84 lsda= 21 RE-010-i3924-ad23-subaccount
+  l1-shared       0x28ac490 equal   3d0cf507a49fd362 fde= 84 lsda=125 RE-009-node115-agy-abci-b1
+  l1-shared       0x28aced0 equal   3d0cf507a49fd362 fde= 84 lsda=125 RE-009-node115-agy-abci-b1
+  node-runtime    0x2a50930 equal   ee97e69341f4141b fde= 84 lsda=109 RE-012-node115-agy-runtime-batch5
+  exchange        0x2a890d0 equal   f1f53884ae1b9882 fde= 96 lsda=  0 RE-010-node115-exchange-backstop-withdraw-2a890d0
+  node-runtime    0x2aa1170 equal   a6172a9dd6b459ba fde= 76 lsda=149 RE-012-i3927-suspended-startup
+  node-runtime    0x2aa59f0 equal   464f35848f17b932 fde= 64 lsda=161 RE-012-i3927-connection-work-drop
+  node-runtime    0x2aa7750 equal   464f35848f17b932 fde= 64 lsda=161 RE-012-i3927-connection-work-drop
+  node-runtime    0x2ac07c0 equal   00dcf3b0f9505ea0 fde= 68 lsda= 26 RE-012-i3927-connection-work-drop
+  action-wire     0x2bcbbf0 equal   2fa044d0b4524df3 fde=924 lsda=  0 RE-010-i3912-action-serializer-match
+  action-wire     0x2bce570 equal   2fa044d0b4524df3 fde=924 lsda=  0 RE-010-i3912-action-serializer-match
+  exchange        0x2c21ec0 equal   bb5e85c0d52b2148 fde= 84 lsda= 93 RE-010-i3919-question-events-inline
+  exchange        0x2c5d0f0 equal   8dfe27040b5ed958 fde= 76 lsda= 45 RE-010-i3919-question-events-inline
+  exchange        0x2c80670 equal   cc7eef6905e079cb fde=100 lsda=  0 RE-010-node115-exchange-bole-order
+  node-runtime    0x2c8d400 equal   a6172a9dd6b459ba fde= 76 lsda=149 RE-012-i3927-suspended-startup
+  orderbook       0x2d13840 equal   63b0a4ff1c3a6f98 fde= 40 lsda=  0 RE-001-node115-residual-retrace
+  orderbook       0x2d13930 equal   63b0a4ff1c3a6f98 fde= 40 lsda=  0 RE-001-node115-residual-retrace
+  orderbook       0x2d1ea60 equal   3a15366778f01419 fde= 84 lsda= 27 RE-006-i3915-internal-placed-insert
+  foundation      0x2d49a20 padding ffdab760d89c0213 fde= 44 lsda=  0 RE-001-node115-l1map-ref-debug-entries
+  foundation      0x2db0900 padding 3c77a0ecfe7b9354 fde= 68 lsda= 37 RE-001-node115-vote-reset-2db0900
+  orderbook       0x2dca280 equal   f5b117d04073240a fde= 84 lsda= 26 RE-006-trigger-remove-2dca280
+  orderbook       0x2dca860 equal   f5b117d04073240a fde= 84 lsda= 26 RE-006-trigger-remove-2dca280
+  action-wire     0x36b1600 equal   8c705ac2e5e391b0 fde=924 lsda=  0 RE-010-i3912-action-serializer-match
+  action-wire     0x36b3f80 equal   8c705ac2e5e391b0 fde=924 lsda=  0 RE-010-i3912-action-serializer-match
+  action-wire     0x36c5a80 equal   a3484899ba4ed830 fde= 20 lsda=  0 RE-010-node115-action-weight-dispatch
+  orderbook       0x38b3270 equal   63b0a4ff1c3a6f98 fde= 40 lsda=  0 RE-001-node115-residual-retrace
+  orderbook       0x38b3500 equal   63b0a4ff1c3a6f98 fde= 40 lsda=  0 RE-001-node115-residual-retrace
+  l1-shared       0x3be8990 equal   bd2cdb8c0ff40ee8 fde= 84 lsda= 37 RE-001-agent-approve-3be8990
+  foundation      0x3cf7320 equal   71a06baa62f36d3c fde=100 lsda= 33 RE-001-node115-foundation-latency-status
+  action-wire     0x3d38680 equal   3aac54a4ece68f12 fde= 32 lsda=  0 RE-010-node115-action-weight-dispatch
+  l1-shared       0x3f0ed80 equal   52e9f566be1b06d0 fde= 80 lsda=  0 RE-001-i3917-l1-tracker-signed-check
+  foundation      0x44dcd90 equal   76692fc3ad034a7f fde= 60 lsda=  0 RE-001-i3906-row-project-placement
+  foundation      0x4700820 equal   9a62cca129aca53c fde= 84 lsda= 73 RE-001-node115-alt-dec24-question-visitors
+  foundation      0x4701c90 equal   e9a2e7079b1f8aed fde= 84 lsda= 93 RE-001-node115-alt-dec24-question-visitors
+  foundation      0x470f750 equal   7d6b6d035f431366 fde= 84 lsda= 89 RE-001-node115-alt-dec24-question-visitors
+  exchange        0x4824bc0 equal   11e4033dcc15edef fde= 80 lsda=  0 RE-001-node115-l1shared-low-pending-prune
+  exchange        0x4827e70 equal   c94ea548624f61b4 fde=112 lsda=1169 RE-010-node115-exchange-map-readers
+  exchange        0x483a970 equal   a9b6ee3cbe189403 fde= 84 lsda= 81 RE-001-node115-l1shared-low-pending-prune
+  exchange        0x4847190 equal   a020da60485ac0d5 fde= 84 lsda= 56 RE-001-node115-l1shared-low-pending-prune
+  risk            0x4848f70 equal   84ceb86fedeaeb5e fde= 84 lsda= 53 RE-010-node115-exchange-map-readers
+  node-runtime    0x4d566f0 equal   e3980f233633e2f6 fde= 68 lsda=  0 RE-012-node115-agy-runtime-batch5
+  node-runtime    0x4d56a00 equal   44fc1690dc5a0025 fde= 68 lsda=  0 RE-012-node115-agy-runtime-batch5
+  foundation      0x4d99510 padding ffdab760d89c0213 fde= 44 lsda=  0 RE-001-node115-l1map-ref-debug-entries
+  foundation      0x4d9aa20 padding ffdab760d89c0213 fde= 44 lsda=  0 RE-001-node115-l1map-ref-debug-entries
+  foundation      0x4da6910 equal   652a6fda5835353b fde= 56 lsda=  0 RE-001-i3914-exchange-vote-115
+  foundation      0x4dc0ac0 padding 3c77a0ecfe7b9354 fde= 68 lsda= 37 RE-001-node115-vote-reset-2db0900
+  foundation      0x4ddc860 equal   8faabef0d149ce80 fde= 84 lsda= 41 RE-012-i3927-node-runtime-dec24-wave9
+  orderbook       0x4ddcae0 equal   288f0319dc2e6c1c fde= 84 lsda= 27 RE-006-trigger-remove-2dca280
+  orderbook       0x4dde1c0 equal   288f0319dc2e6c1c fde= 84 lsda= 27 RE-006-trigger-remove-2dca280
+  orderbook       0x4dde9a0 equal   d4ef5e357f856bb0 fde= 76 lsda= 37 RE-006-level-remove-4dde9a0
+  orderbook       0x4dded40 equal   d4ef5e357f856bb0 fde= 76 lsda= 37 RE-006-level-remove-4dde9a0
+  foundation      0x4ed9090 equal   b25211ee07891e46 fde= 84 lsda= 69 RE-006-book-order-449a510
+  foundation      0x4edcf20 equal   0910f648a80b7441 fde= 84 lsda= 69 RE-006-book-order-449a510
+  node-runtime    0x4fc2f30 padding 861c9ad4ca33f0fa fde= 84 lsda= 69 RE-012-node115-agy-runtime-batch4
+  foundation      0x510e650 equal   686cfaf18346ef31 fde= 84 lsda=177 RE-001-i3912-outcome-deploy-clone-units2
+  exchange        0x5184a30 padding 78b5d4e38e8ddedc fde= 76 lsda=  0 RE-010-i3919-exchange-locus-sinks
+  orderbook       0x5187640 equal   60d79292d984280f fde= 84 lsda= 38 RE-006-i3915-internal-placed-insert
+  orderbook       0x5187ac0 equal   60d79292d984280f fde= 84 lsda= 38 RE-006-i3915-internal-placed-insert
+  foundation      0x52076d0 equal   627058c5f6a7c8f3 fde= 84 lsda=185 RE-001-i3912-outcome-deploy-clone-units2
+  action-dispatch 0x5343700 equal   f690221412330e8c fde= 84 lsda= 28 RE-010-i3924-ad23-subaccount
+  l1-shared       0x5376540 equal   3d0cf507a49fd362 fde= 84 lsda=125 RE-009-node115-agy-abci-b1
+  l1-shared       0x5376f80 equal   3d0cf507a49fd362 fde= 84 lsda=125 RE-009-node115-agy-abci-b1
+  exchange        0x5490540 padding 05c71951e7d83031 fde= 68 lsda=  0 RE-010-i3919-exchange-reset-votes
+  exchange        0x54905d0 padding 05c71951e7d83031 fde= 68 lsda=  0 RE-010-i3919-exchange-reset-votes
+  exchange        0x559ff80 equal   f1f53884ae1b9882 fde= 96 lsda=  0 RE-010-node115-exchange-backstop-withdraw-2a890d0
+  exchange        0x55a01a0 equal   f1f53884ae1b9882 fde= 96 lsda=  0 RE-010-node115-exchange-backstop-withdraw-2a890d0
+  action-wire     0x567c830 equal   9ba8686b746e9a67 fde=160 lsda=  0 RE-010-i3912-user-outcome-match
+  orderbook       0x58e74c0 padding fee959b122a13b0e fde= 84 lsda= 20 RE-006-i3915-book-self-check
+  orderbook       0x58e8970 padding fee959b122a13b0e fde= 84 lsda= 20 RE-006-i3915-book-self-check
+  orderbook       0x58ef290 equal   09e48cc76239fe4a fde= 80 lsda=  0 RE-006-i3915-book-user-iterator
+  orderbook       0x58ef4f0 equal   09e48cc76239fe4a fde= 80 lsda=  0 RE-006-i3915-book-user-iterator
+  orderbook       0x5940ce0 equal   1e0f661647781901 fde= 68 lsda=  0 RE-004-i3913-fees-right-locations
+  orderbook       0x5941950 equal   1e0f661647781901 fde= 68 lsda=  0 RE-004-i3913-fees-right-locations
+  orderbook       0x59ff1e0 equal   63b0a4ff1c3a6f98 fde= 40 lsda=  0 RE-001-node115-residual-retrace
+  orderbook       0x59ff3a0 equal   63b0a4ff1c3a6f98 fde= 40 lsda=  0 RE-001-node115-residual-retrace
+  orderbook       0x5a11970 equal   11146ada26e7cd6b fde= 64 lsda=  0 RE-006-i3915-twap-secondary
+  orderbook       0x5a11b80 equal   11146ada26e7cd6b fde= 64 lsda=  0 RE-006-i3915-twap-secondary
+  orderbook       0x5a1d230 padding c9131126260160f1 fde= 76 lsda=  0 RE-006-i3915-twap-user-count
+  orderbook       0x5a1d500 padding c9131126260160f1 fde= 76 lsda=  0 RE-006-i3915-twap-user-count
+  exchange        0x5a31270 equal   cc7eef6905e079cb fde=100 lsda=  0 RE-010-node115-exchange-bole-order
+  node-runtime    0x5aa9710 equal   8d6836ab88e08d26 fde= 52 lsda=  0 RE-005-node115-m-serialization-a
+  node-runtime    0x5aa9850 equal   fe53afc772de49f5 fde= 60 lsda=  0 RE-005-node115-m-serialization-a
+  node-runtime    0x5aaa630 equal   545a4f96f1758164 fde= 68 lsda=  0 RE-005-node115-m-serialization-a
+  node-runtime    0x5aaa740 equal   8828ab488590f80a fde= 48 lsda=  0 RE-005-node115-m-serialization-a
+  node-runtime    0x5aaa810 equal   bfb719b4a8570c90 fde= 68 lsda=  0 RE-005-node115-m-serialization-a
+  node-runtime    0x5aaab70 equal   8828ab488590f80a fde= 48 lsda=  0 RE-005-node115-m-serialization-a
+  node-runtime    0x5aaac40 equal   ec713f614892e2be fde= 68 lsda=  0 RE-005-node115-m-serialization-a
+  exchange        0x5b7a610 equal   56c0a7716b366d09 fde= 84 lsda= 26 RE-010-node115-exchange-stake-cleanup
+  exchange        0x5b9c890 equal   56c0a7716b366d09 fde= 84 lsda= 26 RE-010-node115-exchange-stake-cleanup
