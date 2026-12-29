@@ -256,6 +256,17 @@ class ListCopyInsert:
                 raise
             try:
                 node = _nonnull_qword(node, "allocated node")
+                # A fresh node is a new allocation: returning a
+                # temp copy already built, a source node, the
+                # destination/position, or the end node aliases
+                # a live record, so the payload store overwrote
+                # it and one node was hooked/spliced as two
+                # copies. Refuse like the null node, cleaning up
+                # the temp copies already built.
+                if node in temp or node in seen or node in (
+                        dest, position, last):
+                    raise ListCopyInsertError(
+                        "allocated node aliases a live node")
             except ListCopyInsertError:
                 # operator new never hands back the null node to
                 # hook and splice into the destination. Refuse
