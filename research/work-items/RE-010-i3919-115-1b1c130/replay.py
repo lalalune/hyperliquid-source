@@ -158,7 +158,7 @@ def trace(seq, values, pad, branch=None):
 cases = [(0, 0, 0, 0), (2**64-1, 0, 7, 9), (0, 1, 2, 3),
          (2**64-1, 2**32-1, 0, 2**32-1), (23, 0xf6401a, 123, 456)]
 # Emit only initialized Rust members, never materialize Rust padding.
-source = (here / "counter.rs").read_text()
+source = (here / "counter.rs").read_text(encoding="utf-8")
 for n, (count, date, low, high) in enumerate(cases):
     source += f"""
 #[no_mangle]
