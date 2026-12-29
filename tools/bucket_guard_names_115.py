@@ -34,6 +34,25 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-bucket-guard-names-115'
@@ -452,7 +471,7 @@ def bind(data, fdes):
             raise ValueError(f'argument at {call:#x} does not point at the name struct')
         for pin in arg_pins:
             pinned(data, pin)
-        callers[wrapper].append({'call': hex(call), 'argument': reg, **info})
+        callers[wrapper].append(_strict_merge_pinned({'call': hex(call), 'argument': reg}, info))
 
     for pin in HOP_BODY + HOP_PAIR:
         pinned(data, pin)
