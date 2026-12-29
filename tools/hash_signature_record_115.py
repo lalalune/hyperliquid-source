@@ -16,6 +16,25 @@ import json
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -75,7 +94,7 @@ def locations(image):
         if add != va:
             continue
         off = image.file_offset(slot)
-        length, line, col = struct.unpack_from("<QII", data, off + 8)
+        length, line, col = _unpack_from_strict("<QII", data, off + 8)
         if length == len(SOURCE):
             rows.append((slot, line, col))
     return rows
@@ -101,7 +120,7 @@ def slot_of(image, insn):
     modrm = image.data[insn.modrm]
     if modrm & 0xC7 != 0x05:
         return None
-    return insn.va + insn.size + struct.unpack_from("<i", image.data, insn.modrm + 1)[0]
+    return insn.va + insn.size + _unpack_from_strict("<i", image.data, insn.modrm + 1)[0]
 
 
 def call_rows(image, start):
@@ -132,7 +151,7 @@ def body_constants(image, start):
         if insn.key == 0xFF and slot_of(image, insn) == 0x64E4EA8:
             if prev.key != 0xBF or prev.rex:
                 raise Fail(f"report call at {insn.va:#x} is not preceded by mov edi, imm32")
-            codes.append(struct.unpack_from("<I", image.data, prev.off + 1)[0])
+            codes.append(_unpack_from_strict("<I", image.data, prev.off + 1)[0])
     for va, kind, target, note in call_rows(image, start):
         if kind == "location":
             lines[int(note.split()[0][5:])] = target
