@@ -212,7 +212,7 @@ def register(im, records, files):
     R.CRATE = 'probe..Retracement'
     require(R.register(im, [dict(r, refers=[]) for r in records]) == (2, 2351), 'already covered')
     windows = {}
-    for w in json.loads(R.SHARD.read_text())['windows']:
+    for w in json.loads(R.SHARD.read_text(encoding="utf-8"))['windows']:
         if w['source']['path'] != R.REL + '/bodies.bin':
             continue
         require(w['component'] == 'action-wire' and 'dependency' not in w, 'ownership')
@@ -221,7 +221,7 @@ def register(im, records, files):
         w['label'] = f'TrailingStopOrderAction retracement ({mode} JSON)'
         w['boundary_basis'] = 'Complete #115 .text FDE, tag 89 retracement field path and Rust STT_FUNC'
         windows[w['id']] = w
-    pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
+    pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
     pins.update({R.REL+'/'+k: R.digest(v) for k, v in files.items()})
     replace_windows(ROOT, windows, pins)
 
