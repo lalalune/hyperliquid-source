@@ -406,6 +406,14 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 0 and window[pos] & 0x78 == 0x78
+            and window[pos + 1] == 0x52):
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vrsqrtps", ("x", reg), rm, w=32 if vex_l else 16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1219,6 +1227,26 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vrsqrtps":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            mask = (1 << bits) - 1
+            src1 = (ymm[row.cc] if row.width == 32 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if row.width == 32
+                        else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width) & mask
+            result = 0
+            for index in range(bits // 32):
+                shift = 32 * index
+                a = struct.unpack("<f", struct.pack("<I", (src2 >> shift) & 4294967295))[0]
+                value = 1.0 / math.sqrt(a) if a > 0 else float("nan")
+                result |= struct.unpack("<I", struct.pack("<f", value))[0] << shift
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
