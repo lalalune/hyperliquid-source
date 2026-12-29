@@ -32,10 +32,10 @@ def report():
 
 
 def build(tmp):
-    prefix = (here.parent/'iterator-release/release.rs').read_text().split('#[no_mangle]')[0]
-    source = prefix + (here/'pairs.rs').read_text()
+    prefix = (here.parent/'iterator-release/release.rs').read_text(encoding="utf-8").split('#[no_mangle]')[0]
+    source = prefix + (here/'pairs.rs').read_text(encoding="utf-8")
     print('pairs.rs combined',sha(source.encode()))
-    (tmp/'pairs.rs').write_text(source)
+    (tmp/'pairs.rs').write_text(source, encoding="utf-8")
     sp.run(['rustc','--edition=2021','-O','-Coverflow-checks=yes','--crate-type=rlib',
             '-Ccodegen-units=16','pairs.rs'],cwd=tmp,check=True)
     sp.run(['ar','x','libpairs.rlib'],cwd=tmp,check=True)
