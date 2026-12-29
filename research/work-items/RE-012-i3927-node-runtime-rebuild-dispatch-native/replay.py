@@ -10,7 +10,7 @@ sys.path.insert(0,str(HERE))
 def sha(b):return hashlib.sha256(b).hexdigest()
 def run(args,**kw):return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
 # Focused source inputs are content pinned; no whole catalogue or crate hash.
-inputs=json.loads((HERE/'inputs.json').read_text())
+inputs=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
 for path,digest in inputs['source_inputs'].items():assert sha((ROOT/path).read_bytes())==digest,path
 import oracle as o
 assert sha(o.image.data)==inputs['artifact_sha256']
@@ -52,7 +52,7 @@ for opt in ['0','3']:
 # Capture complete compiled symbol, all actual relocations and exception bytes.
 def compile_object(directory, source=None):
  directory.mkdir(parents=True,exist_ok=True)
- (directory/'native.rs').write_text(source if source is not None else (HERE/'native.rs').read_text())
+ (directory/'native.rs').write_text(source if source is not None else (HERE/'native.rs').read_text(encoding="utf-8"), encoding="utf-8")
  obj=directory/'native.o'
  run(['rustc','--edition=2021','--crate-type=lib','--emit=obj','-C','opt-level=3','-C','panic=unwind','-C','relocation-model=pic','--crate-name=dispatch_native',str(directory/'native.rs'),'-o',str(obj)])
  e=ELFFile(io.BytesIO(obj.read_bytes()));sym=next(s for s in e.get_section_by_name('.symtab').iter_symbols() if s.name=='cancel_native')
@@ -75,8 +75,8 @@ for name in bindings:assert any(r['symbol']==name for r in candidate['relocation
 from compiled import compare
 compiled_checks=compare(o,obj,bindings,all_cases,expected)
 # A real native double-unwind regression; normal traces alone cannot reject it.
-wrong=(HERE/'native.rs').read_text().replace('stream(self.0.add(0xd8));\n            self.0.add(0x17c).write(0);','let _clear = Clear(self.0.add(0x17c));\n            stream(self.0.add(0xd8));')
-assert wrong!=(HERE/'native.rs').read_text()
+wrong=(HERE/'native.rs').read_text(encoding="utf-8").replace('stream(self.0.add(0xd8));\n            self.0.add(0x17c).write(0);','let _clear = Clear(self.0.add(0x17c));\n            stream(self.0.add(0xd8));')
+assert wrong!=(HERE/'native.rs').read_text(encoding="utf-8")
 wrong_candidate,wrong_obj=compile_object(work/'rejected-double-clear',wrong)
 try:
     compare(o,wrong_obj,bindings,all_cases,expected)
@@ -102,13 +102,13 @@ for addr in [0x2ca409e,0x2ca40d0,0x2ca40e4,0x2ca40ed,0x2ca4107,0x2ca4114,0x2ca41
  assert witness is not None
  mutations.append({'site':hex(addr),'witness':witness})
 # Native source controls must independently fail against the same target oracle.
-source=(HERE/'native.rs').read_text()
+source=(HERE/'native.rs').read_text(encoding="utf-8")
 source_mutations=[('outer','3 => connect','2 => connect'),('buffer','capacity != 0','capacity == 0'),('clear','0x17c','0x17d'),('body','5 => {','7 => {'),('reference','== 1 {','== 2 {'),('order','let _clear = Clear(p.add(0x201));\n                        let _buffer = Buffer(p, 0x218);','let _buffer = Buffer(p, 0x218);')]
 rejected=[]
 for name,old,new in source_mutations:
  assert old in source,(name,old)
  d=work/('mutant-'+name);d.mkdir(exist_ok=True)
- (d/'native.rs').write_text(source.replace(old,new,1));shutil.copyfile(HERE/'probe.rs',d/'probe.rs')
+ (d/'native.rs').write_text(source.replace(old,new,1), encoding="utf-8");shutil.copyfile(HERE/'probe.rs',d/'probe.rs')
  run(['rustc','--edition=2021','-C','opt-level=3',str(d/'probe.rs'),'-o',str(d/'probe')])
  r=subprocess.run([str(d/'probe')],input=inputs_text,capture_output=True,text=True)
  assert r.returncode!=0 or r.stdout.splitlines()!=expected_lines,name
@@ -119,8 +119,8 @@ text=json.dumps(record,indent=2)+'\n'
 raw='TARGET\n'+'\n'.join(f'{x.address:x} {x.bytes.hex()} {x.mnemonic} {x.op_str}'.rstrip() for x in o.ops.values())+'\nCANDIDATE (section-relative)\n'
 raw+='\n'.join(f'{x.address:x} {x.bytes.hex()} {x.mnemonic} {x.op_str}'.rstrip() for x in o.cs.disasm(bytes.fromhex(candidate['body_hex']),0))+'\n'
 if '--record' in sys.argv:
- (HERE/'results.json').write_text(text);(HERE/'raw.txt').write_text(raw)
+ (HERE/'results.json').write_text(text, encoding="utf-8");(HERE/'raw.txt').write_text(raw, encoding="utf-8")
 else:
- assert text==(HERE/'results.json').read_text(),'results differ'
- assert raw==(HERE/'raw.txt').read_text(),'disassembly differs'
+ assert text==(HERE/'results.json').read_text(encoding="utf-8"),'results differ'
+ assert raw==(HERE/'raw.txt').read_text(encoding="utf-8"),'disassembly differs'
 print(json.dumps({'comparison':record['comparison'],'checks':checks,'compiled_checks':{'cases':compiled_checks['cases'],'coverage':compiled_checks['coverage'],'lsda_controls':len(compiled_checks['lsda_controls'])},'source_controls':rejected,'target_controls':len(mutations),'coverage':record['coverage']}))
