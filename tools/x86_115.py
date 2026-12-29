@@ -170,6 +170,70 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def to_float32(bits):
+    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+
+def half_to_float(half):
+    """IEEE half bits to single bits, exact; SNaN payloads are quieted."""
+    sign = half >> 15 & 1
+    exp, frac = half >> 10 & 0x1F, half & 0x3FF
+    if exp == 0x1F:
+        return sign << 31 | 0x7F800000 | (frac << 13 | (1 << 22 if frac else 0))
+    if exp == 0:
+        if frac == 0:
+            return sign << 31
+        # Subnormal half: normalize into a normal single.
+        shift = 0
+        while not frac & 0x400:
+            frac <<= 1
+            shift += 1
+        return sign << 31 | (127 - 14 - shift) << 23 | (frac & 0x3FF) << 13
+    return sign << 31 | (exp - 15 + 127) << 23 | frac << 13
+
+
+def float_to_half(bits, rounding):
+    """Single bits to half bits with the imm8 rounding mode
+    (0 nearest-even, 1 down, 2 up, 3 truncate); NaNs stay NaN."""
+    sign = bits >> 31 & 1
+    exp, frac = bits >> 23 & 0xFF, bits & 0x7FFFFF
+    if exp == 0xFF:
+        return sign << 15 | 0x7C00 | (0x200 | frac >> 13 if frac else 0)
+    value = to_float32(bits)
+    # Exact rational magnitude scaled to half ulps at the target binade.
+    from fractions import Fraction
+    mag = Fraction(abs(value)) if value else Fraction(0)
+    if mag >= 65520:  # rounds to infinity in every mode but truncate/down
+        if rounding == 3 or (rounding == 1 and not sign) or (rounding == 2 and sign):
+            return sign << 15 | 0x7BFF
+        return sign << 15 | 0x7C00
+    # Find the half exponent: value = m * 2^(e-10), m in [1024, 2048)
+    # for normals; subnormals use e = -14 with m below 1024.
+    e = -14
+    while mag >= Fraction(2) ** (e + 1):
+        e += 1
+    scaled = mag / Fraction(2) ** (e - 10)
+    whole = scaled.numerator // scaled.denominator
+    rem = scaled - whole
+    if rounding == 0:
+        up = rem > Fraction(1, 2) or (rem == Fraction(1, 2) and whole & 1)
+    elif rounding == 1:  # toward -inf
+        up = bool(rem) and bool(sign)
+    elif rounding == 2:  # toward +inf
+        up = bool(rem) and not sign
+    else:
+        up = False
+    whole += bool(up)
+    if whole >= 2048:
+        whole //= 2
+        e += 1
+    if e > 15:
+        return sign << 15 | 0x7C00
+    if e == -14 and whole < 1024:
+        return sign << 15 | whole
+    return sign << 15 | (e + 15) << 10 | (whole & 0x3FF)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +338,39 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and not vex_l and vex_pp == 1 and opcode == 0x13 and vex_v == 0 and not vex_w:
+            reg, rm = modrm(True)
+            return finish("vcvtph2ps", ("x", reg), rm, 16)
+        if vex_map == 3 and not vex_l and vex_pp == 1 and opcode == 0x1D and vex_v == 0 and not vex_w:
+            reg, rm = modrm(True)
+            return finish("vcvtps2ph", rm, ("x", reg), 16,
+                          target=immediate(1) & 0xFF)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1888,21 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vcvtph2ps":
+            source = self.xmm[row.b[1]] & MASK[8] if row.b[0] == "x" \
+                else self.memory.read(self.address(row.b), 8)
+            self.xmm[row.a[1]] = sum(half_to_float(source >> (16 * i) & 0xFFFF) << (32 * i)
+                                     for i in range(4))
+        elif op == "vcvtps2ph":
+            if row.target & 4:
+                raise Halt("unmodeled MXCSR rounding in VCVTPS2PH at %#x" % row.va)
+            source = self.xmm[row.b[1]]
+            result = sum(float_to_half(source >> (32 * i) & MASK[4], row.target & 3) << (16 * i)
+                         for i in range(4))
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = result
+            else:
+                self.memory.write(self.address(row.a), 8, result)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
