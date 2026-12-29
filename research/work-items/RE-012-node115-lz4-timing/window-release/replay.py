@@ -9,7 +9,7 @@ key, place = base['key'], base['place']
 data, fdes, rel = place.image()
 sha = place.sha
 source = here/'window.rs'
-prior = json.loads((items/'RE-002-node115-hashbrown-timing-growth-link/linked-comparison.json').read_text())
+prior = json.loads((items/'RE-002-node115-hashbrown-timing-growth-link/linked-comparison.json').read_text(encoding="utf-8"))
 assert prior['target_sha256']==place.SHA
 print(place.SHA,sys.version.split()[0],subprocess.check_output(['rustc','+1.95.0','-V'],text=True).strip())
 def read(pc):
@@ -28,7 +28,7 @@ layout = {'6writer':0x14c3950,'9flush_buf':0x1533e80,'io..error..Error':0x14c4d0
           'Buffer$u20$as':0x4779700,'_rjem_sdallocx':0x64df4a0,'close':0x64dfe78,
           'Registration$u20$as':0x64e10a0,'_Unwind_Resume':0x63f0a50,
           'panic_in_cleanup':0x64df4c0}
-registry = json.loads(Path('research/byte-windows.json').read_text())
+registry = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
 for va in (0x14c3950,0x1533e80,0x14c4d00,0x4779700,0x47637b0,0x47649a0):
     row, = (w for w in registry['windows'] if w['start']==va)
     assert sha(read(va))==row['target_body_sha256']
@@ -99,5 +99,5 @@ if __name__=='__main__':
     a,b=sys.argv[1:]
     result,blob=compare(a)
     assert (result,blob)==compare(b)
-    (here/'placed.hex').write_text(blob.hex()+'\n')
-    (here/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    (here/'placed.hex').write_text(blob.hex()+'\n', encoding="utf-8")
+    (here/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
