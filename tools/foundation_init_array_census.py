@@ -19,6 +19,12 @@ import json
 import struct
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 TARGET_SHA256 = (
     'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 )
@@ -137,7 +143,7 @@ def load_sections(data):
         stop = names.find(b'\x00', entry['name_off'])
         assert stop >= 0, 'unterminated section name'
         raw = names[entry['name_off']:stop]
-        assert all(0x20 <= byte < 0x7f for byte in raw), \
+        assert _strict_all(0x20 <= byte < 0x7f for byte in raw), \
             'section name is not printable ASCII'
         entry['name'] = raw.decode('ascii')
         if entry['index'] > 0:
@@ -343,7 +349,7 @@ def _parse_cie(data, offset, end, va):
     stop = data.find(b'\x00', offset + 1, end)
     assert stop >= 0, 'unterminated CIE augmentation string'
     raw_augmentation = data[offset + 1:stop]
-    assert all(0x20 <= byte < 0x7f for byte in raw_augmentation), \
+    assert _strict_all(0x20 <= byte < 0x7f for byte in raw_augmentation), \
         'CIE augmentation is not printable ASCII'
     augmentation = raw_augmentation.decode('ascii')
     offset = stop + 1
@@ -368,7 +374,7 @@ def _parse_cie(data, offset, end, va):
         letters = augmentation[1:]
         assert len(set(letters)) == len(letters), \
             'duplicate CIE augmentation letter'
-        assert all(char in 'RPLSBG' for char in letters), \
+        assert _strict_all(char in 'RPLSBG' for char in letters), \
             'unsupported CIE augmentation %r' % augmentation
         length, offset = _leb(data, offset, end, False)
         aug_end = offset + length
@@ -646,8 +652,8 @@ def check_excerpts(packet, lines, recorded, mismatches):
         assert text.endswith('\n') and '\r' not in text, \
             name + ' is not exact LF-terminated text'
         body = text[:-1].split('\n')
-        assert body and all(body), name + ' records no observed line'
-        assert all(line == line.strip() for line in body), \
+        assert body and _strict_all(body), name + ' records no observed line'
+        assert _strict_all(line == line.strip() for line in body), \
             name + ' line carries stray whitespace'
         assert len(body) <= 64, name + ' is longer than the bounded excerpt'
         last = {}
