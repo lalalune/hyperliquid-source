@@ -20,7 +20,7 @@ for tool in ["objdump", "readelf", "rustc", "cargo"]:
     print(command(tool, "--version").splitlines()[0])
 import json
 base, end = 0x24ae7b0, 0x24ae858
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 for start, stop in [(base,end),(0x25055d0,0x2505b68),(0x24e7690,0x24e77fa),(0x2a349b0,0x2a34a4c)]:
     row, = [r for r in index if r.startswith(f"{start:#x}\t{stop:#x}\t")]
     if start == base:
@@ -29,7 +29,7 @@ for start, stop in [(base,end),(0x25055d0,0x2505b68),(0x24e7690,0x24e77fa),(0x2a
 target = elf[base-4096:end-4096]
 print("target",digest(target),target.hex())
 prior = Path("research/work-items/RE-002-node115-harness-rematch-06")
-old, = [r for r in json.loads((prior/"census.json").read_text())["records"] if r["start"]==base]
+old, = [r for r in json.loads((prior/"census.json").read_text(encoding="utf-8"))["records"] if r["start"]==base]
 assert old["target_body_sha256"]==digest(target)
 print(old["label"],[r for r in old["references"] if r[0]=="?"])
 for site, callee in [(0x2aed84b,0x25055d0),(0x2cb8e6b,0x25055d0),(0x2505b34,base),(0x24ae7bf,0x24e7690)]:
