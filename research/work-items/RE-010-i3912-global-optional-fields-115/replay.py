@@ -63,6 +63,6 @@ def capture():
 if __name__ == '__main__':
     data = signing.table('word tags compact named', list(capture()))
     if len(sys.argv) == 2:
-        Path(sys.argv[1]).write_text(data)
+        Path(sys.argv[1]).write_text(data, encoding="utf-8")
     else:
-        require(data == (HERE / 'fields.tsv').read_text(), 'wire bytes')
+        require(data == (HERE / 'fields.tsv').read_text(encoding="utf-8"), 'wire bytes')
