@@ -331,8 +331,38 @@ class Halt(Exception):
 class Rig(cpu.Machine):
     def __init__(self, image, env, body):
         super().__init__(image)
+        self.af = False
         self.env, self.body, self.t = env, body, BODIES[body]
         self.mem.update(env.mem)
+
+    def alu(self, kind, left, right, bits):
+        # AF is undefined after AND/OR/XOR (kinds 4/1/6) -- Intel SDM:
+        # OF/CF cleared, SF/ZF/PF from the result. Poison it instead of
+        # keeping the previous instruction's value (or no value at all).
+        # add/adc/sub/sbb/cmp define AF as the bit-3 carry/borrow,
+        # carry-in included; unknown operands -- or an unknown carry-in
+        # for adc/sbb -- leave AF unknown too.
+        carry_in = self.flags[0]
+        carry = int(carry_in) if kind in (2, 3) and carry_in is not None else 0
+        if kind in (1, 4, 6) or left is None or right is None or (
+                kind in (2, 3) and carry_in is None):
+            # Poison before delegating: adc/sbb with unknown carry-in
+            # fail in the base evaluator, and AF must not stay stale.
+            self.af = None
+        result = super().alu(kind, left, right, bits)
+        if kind in (1, 4, 6) or left is None or right is None or (
+                kind in (2, 3) and carry_in is None):
+            self.af = None
+        elif kind in (0, 2):
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        else:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        return result
+
+    def logic_flags(self, res, bits):
+        # TEST likewise leaves AF undefined.
+        super().logic_flags(res, bits)
+        self.af = None
 
     def two_byte(self, insn, key, bits, rexr, here):
         # PCMPEQB xmm, xmm/m128 (66 0F 74): sixteen byte lanes, 0xff where
