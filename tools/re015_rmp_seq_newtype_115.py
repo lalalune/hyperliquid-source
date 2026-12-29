@@ -1205,6 +1205,12 @@ ELEM_ERR_W0 = (ERR_TAG, 0, 1, ERR_TAG | 3, ERR_TAG | 5, M64)
 # ---------------------------------------------------------------- reconstruction
 def mp_array(n, mut=frozenset()):
     """write_array_len(n as u32)."""
+    # The u32 cast is for large lengths; a negative n masked to
+    # a huge array header (True aliased 1), so a bogus length
+    # became a well-formed-looking header. Refuse non-exact or
+    # negative lengths before the cast.
+    if type(n) is not int or n < 0:
+        raise ValueError('mp_array requires exact non-negative int n')
     n &= 0xffff if "hdr-u16" in mut else 0xffffffff
     if n < (17 if "arr-fix17" in mut else 16):
         return bytes([0x90 | (n & 0xf)])
