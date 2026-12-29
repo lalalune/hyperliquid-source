@@ -456,15 +456,15 @@ def main():
             raise SystemExit("%s differs from central" % label)
     print("%d scenarios, identical in the three copies" % len(SCENARIOS))
     if args.write:
-        TABLE.write_text(good)
-    elif TABLE.read_text() != good:
+        TABLE.write_text(good, encoding="utf-8")
+    elif TABLE.read_text(encoding="utf-8") != good:
         raise SystemExit("cases.tsv differs from the derived table")
     if not args.no_mutants:
         rows = [row for c in COPIES for row in mutants(image, c, good)]
         text = "copy\taddress\tresult\n" + "".join("%s\t%#x\t%s\n" % row for row in rows)
         if args.write:
-            MUTANTS.write_text(text)
-        elif MUTANTS.read_text() != text:
+            MUTANTS.write_text(text, encoding="utf-8")
+        elif MUTANTS.read_text(encoding="utf-8") != text:
             raise SystemExit("mutants.tsv differs from the derived table")
         kinds = [row[2] for row in rows]
         print("conditional jumps: %d, killed %d, unreached %d, survived %d" % (
