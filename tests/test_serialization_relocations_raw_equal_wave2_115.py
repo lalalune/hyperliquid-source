@@ -22,6 +22,8 @@ def _rebuild():
 
 class SerializationRelocationsRawEqualWave2115(unittest.TestCase):
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-serialization-relocations-raw-equal-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'linked-comparison.json', 'offline.log', 'placed-code.bin', 'rebuild.py', 'specs.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
