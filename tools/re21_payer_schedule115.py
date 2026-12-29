@@ -1387,8 +1387,8 @@ def generate(out):
     }
     unexec = [f"{n}\t{va:#x}\t{f['bytes'].hex()}" for n, va, f in listing if va not in seen and n != "cost"]
     files = {
-        "summary.json": json.dumps(summary, indent=2, sort_keys=True) + "\n",
-        "constants.json": json.dumps(consts, indent=2, sort_keys=True) + "\n",
+        "summary.json": json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        "constants.json": json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n",
         "decoded-instructions.tsv": "function\tva\tlength\tbytes\topcode_key\texecuted\n" + "\n".join(
             f"{n}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{'yes' if va in seen else 'no'}"
             for n, va, f in listing if n != "cost") + "\n",
@@ -1416,7 +1416,7 @@ def main(argv=None):
         return 1
     bad = summary["schedule_mismatches"] + summary["compose_mismatches"] + summary["payer_mismatches"]
     bad += summary["negative_controls"] - summary["negative_controls_killed"]
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 1 if bad else 0
 
 
