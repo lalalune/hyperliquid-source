@@ -158,6 +158,15 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     # unread on every earlier failure arm, as pinned, and
     # refuses here instead of crashing raw after the bounds
     # checks have passed.
+    # The fold seeds are the routine's own immediates: a
+    # rebound seed validated the record under a fold the
+    # window never computes. Checked at the fold, so earlier
+    # failure arms stay unread as pinned.
+    for _name, _seed in (("SEED_SHIFTED_TRAILER", 0x77A00858DDD37F21),
+                         ("SEED_KEY", 0), ("SEED_VALUE", 0xD28AAD72F49BD50B),
+                         ("SEED_TAG_BYTE", 0xA5155AE5E937AA16)):
+        if type(globals().get(_name)) is not int or globals().get(_name) != _seed:
+            raise ValueError("hash seed constant is not the fold seed")
     if not callable(hash_fn):
         raise ValueError("hash_fn is not callable")
     # The protection qword is likewise read at the fold: refuse a
