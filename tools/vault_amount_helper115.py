@@ -376,6 +376,12 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x2A:
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntdqa register operand at %#x" % va)
+            return finish("movntdqa", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1120,6 +1126,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movntdqa":
+            self.xmm[row.a[1]] = self.vector(row.b)
         else:
             self.step_vector(row, op)
         return row.next
