@@ -220,8 +220,13 @@ def bind(data, fdes):
         raise ValueError('driver extent changed')
     rel = relative_relocations(data)
     locs = {hex(va): location(data, rel, va) for va in (LOC_COLLECT, LOC_CONSUMER, LOC_TOO_MANY)}
-    if not all(path.endswith(('rayon/src/iter/collect/mod.rs', 'rayon/src/iter/collect/consumer.rs'))
-               for path, _, _ in locs.values()):
+    # Each Location slot is bound to its own file: accepting either
+    # collect file for every slot let the collect and consumer
+    # Locations swap places and still pass as unchanged.
+    expected = {hex(LOC_COLLECT): 'rayon/src/iter/collect/mod.rs',
+                hex(LOC_CONSUMER): 'rayon/src/iter/collect/consumer.rs',
+                hex(LOC_TOO_MANY): 'rayon/src/iter/collect/consumer.rs'}
+    if not all(locs[va][0].endswith(suffix) for va, suffix in expected.items()):
         raise ValueError('collect Locations changed')
     slots = slot_calls_in(data, fdes, ACTION_MAP)
     path = (INSTALL, COLLECT_OUTER[0], COLLECT_OUTER[1], BRIDGE_OUTER, FOLD_OUTER,
