@@ -154,12 +154,12 @@ def main():
         rows = extract(args.build)
     else:
         require(not args.write, "writing needs a fresh build")
-        rows = {k: v["compiled"] for k, v in json.loads(path.read_text())["tables"].items()}
+        rows = {k: v["compiled"] for k, v in json.loads(path.read_text(encoding="utf-8"))["tables"].items()}
     records, raw = verify(rows)
     if args.write:
-        path.write_text(json.dumps(records, indent=2) + "\n")
+        path.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
         blob.write_bytes(raw)
-    require(records == json.loads(path.read_text()) and blob.read_bytes() == raw, "record drift")
+    require(records == json.loads(path.read_text(encoding="utf-8")) and blob.read_bytes() == raw, "record drift")
     print(f"{DIGEST} | 4 LazyLocks, {len(raw)} exact file bytes, 4 RELATIVE slots, 3 placed callbacks")
 
 
