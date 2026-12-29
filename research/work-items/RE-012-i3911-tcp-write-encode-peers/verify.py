@@ -495,7 +495,7 @@ def check_registry_and_stage(
         `work/i3911` and validated through `byte_progress.load_coverage`.
     """
     reg = bp.load_registry(ROOT)
-    comps = json.loads((ROOT / "research/components.json").read_text())["components"]
+    comps = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
     exact_spans: set[tuple[int, int]] = set()
     existing_spans: list[tuple[int, int, str]] = []
@@ -744,7 +744,7 @@ def generate_and_verify(generate: bool, double_build: bool) -> dict:
     if generate:
         unlinked_path.write_bytes(unlinked_blob)
         placed_path.write_bytes(placed_blob)
-        comp_path.write_text(comp_text)
+        comp_path.write_text(comp_text, encoding="utf-8")
     else:
         require(
             unlinked_path.read_bytes() == unlinked_blob,
@@ -755,7 +755,7 @@ def generate_and_verify(generate: bool, double_build: bool) -> dict:
             "rebuilt placed.bin differs from committed artifact",
         )
         require(
-            comp_path.read_text() == comp_text,
+            comp_path.read_text(encoding="utf-8") == comp_text,
             "rebuilt comparison.json differs from committed artifact",
         )
 
@@ -776,7 +776,7 @@ def generate_and_verify(generate: bool, double_build: bool) -> dict:
         lines = [
             f"{sha256_bytes((HERE / fn).read_bytes())}  {fn}" for fn in manifest_files
         ]
-        (HERE / "MANIFEST.sha256").write_text("\n".join(lines) + "\n")
+        (HERE / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     return {"summary": summary, "negative_controls": neg, "staging": staged}
 
