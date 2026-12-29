@@ -563,7 +563,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def encode_json(obj):
     _refuse_surrogate_text(obj)
-    return (json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 BOUNDARY_SLOTS = {
     0x64767a8: 0x443168,
@@ -1011,7 +1011,7 @@ def main(argv=None):
     evidence = generate(data)
     if args.historical is not None:
         historical = check_historical(args.historical.read_bytes())
-        print(json.dumps(historical, sort_keys=True))
+        print(json.dumps(historical, sort_keys=True, allow_nan=False))
     args.out.mkdir(parents=True, exist_ok=True)
     for name, contents in sorted(evidence.items()):
         (args.out / name).write_bytes(contents)
