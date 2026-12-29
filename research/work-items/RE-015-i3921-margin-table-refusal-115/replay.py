@@ -318,7 +318,7 @@ def main():
         lines.append(f"query {label:9} id {ident:<10} -> {result} row {row} 0x4556c50 {searched}")
     head = "dex_case\tdex\tid\tresult\trow"
     rows = [head] + [f"{lbl}\t{n}\t{i}\t{r}\t{w}" for lbl, n, i, r, w, _ in vec]
-    (HERE / "vectors.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     pv = poll_vectors(img)
     for n, kind, text in pv:
