@@ -176,8 +176,8 @@ def dynamic_symbol_name(data, index):
     if not 0 <= index < (1 << 32):
         raise ValueError('dynamic symbol index must fit the native 32-bit r_sym field')
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
+    dynstr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in secs if s['name'] == '.dynstr'])
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
     start = dynstr['offset'] + name_off
     return data[start:data.index(b'\0', start)].decode()
@@ -200,7 +200,7 @@ def text(data):
     _require_fields('sections')
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
