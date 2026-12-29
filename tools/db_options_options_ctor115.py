@@ -1081,7 +1081,7 @@ def _bin_path():
 
 def _sections(data):
     _require_fields('_bin_path', 're', 'subprocess')
-    out = subprocess.check_output(["readelf", "-SW", str(_bin_path())]).decode()
+    out = subprocess.check_output(["readelf", "-SW", str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     secs = {}
     for line in out.splitlines():
         m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
@@ -1139,7 +1139,7 @@ def _caller_scan(data, secs):
     tva, toff, tsize = secs[".text"]
     text = data[toff:toff + tsize]
     out = subprocess.check_output(
-        ["readelf", "--debug-dump=frames-interp", str(_bin_path())]).decode()
+        ["readelf", "--debug-dump=frames-interp", str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     fdes = {}
     for line in out.splitlines():
         m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
@@ -1219,7 +1219,7 @@ def _copy_map(data, secs):
     _require_fields('CTOR_END', 'CTOR_START', '_REG_SIZE', '_bin_path', 're', 'subprocess')
     out = subprocess.check_output(
         ["objdump", "-d", "--start-address=%#x" % CTOR_START,
-         "--stop-address=%#x" % CTOR_END, str(_bin_path())]).decode()
+         "--stop-address=%#x" % CTOR_END, str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     src_ranges, dst_ranges, calls = [], [], {}
     plain_addl = lock_addl = 0
 
