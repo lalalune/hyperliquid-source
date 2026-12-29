@@ -60,7 +60,7 @@ def link(data,out,changes=None,got=GOT):
  assert be.get_section_by_name(rel.name).data()==rel.data()
  obj=out.with_suffix('.o');obj.write_bytes(bound)
  script=out.with_suffix('.ld')
- script.write_text(f'SECTIONS {{ .text {START:#x} : {{ *({sec.name}) }} .got {got:#x} : {{ *(.got) }} .got.plt : {{ *(.got.plt) }} /DISCARD/ : {{ *(*) }} }}\n')
+ script.write_text(f'SECTIONS {{ .text {START:#x} : {{ *({sec.name}) }} .got {got:#x} : {{ *(.got) }} .got.plt : {{ *(.got.plt) }} /DISCARD/ : {{ *(*) }} }}\n', encoding="utf-8")
  run(['ld','--no-relax','--gc-sections','-e',fn.name,'-T',str(script),str(obj),'-o',str(out)])
  le=ELFFile(io.BytesIO(out.read_bytes()));body=le.get_section_by_name('.text')
  assert body['sh_addr']==START and body['sh_size']==SIZE
@@ -70,12 +70,12 @@ def link(data,out,changes=None,got=GOT):
  return body.data(),g.data(),records
 
 def main():
- lines=(P/'MANIFEST.sha256').read_text().splitlines();assert lines
+ lines=(P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines();assert lines
  for line in lines:
   h,name=line.split(maxsplit=1);assert sha((P/name.lstrip('*')).read_bytes())==h,name
- for row in json.loads((P/'source-provenance.json').read_text()):
+ for row in json.loads((P/'source-provenance.json').read_text(encoding="utf-8")):
   assert sha((P/row['path']).read_bytes())==row['sha256']
- focused=json.loads((P/'focused.json').read_text())
+ focused=json.loads((P/'focused.json').read_text(encoding="utf-8"))
  b=Path(os.environ.get('NODE115_ELF',str(ROOT/'artifacts/node/115/hl-node'))).read_bytes()
  assert sha(b)==focused['target_sha256']==SHA
  e=ELFFile(io.BytesIO(b))
@@ -146,6 +146,6 @@ def main():
    else:raise AssertionError(('surviving arithmetic control',off))
   result=dict(target_sha256=SHA,start=START,end=START+SIZE,raw_compiler_sha256=sha(raw),raw_compiler_hex=raw.hex(),raw_difference_offsets=[i for i,(a,b) in enumerate(zip(raw,original)) if a!=b],raw_equal_bytes=sum(a==b for a,b in zip(raw,original)),linked_sha256=sha(linked),linked_raw_equal_bytes=SIZE,mask_bytes=0,got_hex=got.hex(),relocations=recs,arithmetic=arithmetic,arithmetic_corruptions=rejected,link_corruptions=controls,wrong_got_address_rejected=True,byte_controls=SIZE,extent_controls=2,double_build_equal=True,relocation_metadata_controls=39,compiler=run(['rustc','+1.95.0','--version']).strip(),linker=run(['ld','--version']).splitlines()[0])
   archived=P/'comparison.json'
-  assert result==json.loads(archived.read_text())
+  assert result==json.loads(archived.read_text(encoding="utf-8"))
   print(json.dumps(result,indent=2))
 if __name__=='__main__':main()
