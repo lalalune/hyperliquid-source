@@ -127,6 +127,11 @@ def _destroy_chain(head, events, seen):
             name, nested = node
             if not _is_null_pointer(nested, "nested"):
                 events.append(("nested", name))
+            # _NODE_SIZE is the sized-delete span: rebound, every
+            # node was deleted at a size the routine never passes.
+            if type(globals().get("_NODE_SIZE")) is not int or \
+                    globals().get("_NODE_SIZE") != 0x58:
+                raise ValueError("node size constant is not 0x58")
             events.append(("delete", name, _NODE_SIZE))
             continue
         if _is_null_pointer(node, "next"):
