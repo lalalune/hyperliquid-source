@@ -16,6 +16,25 @@ import sys
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -407,7 +426,7 @@ def map_variants(image):
         for role, item in (('mode_zero', zero), ('map_header_ok', map_ok),
                            ('array_header_failure', arr_fail), ('skip_type_key', named_skip),
                            ('type_key_failure', key_fail), ('label_failure', label_fail)):
-            branches.append({'tag': tag, 'role': role, **item})
+            branches.append(_strict_merge_pinned({'tag': tag, 'role': role}, item))
     return table, rows, branches
 
 
@@ -558,7 +577,7 @@ def extra_branches(image):
     for tag, role, va, kind, expected_target in EXTRA_BRANCHES:
         decoded = branch(image, va, kind)
         require(decoded['target'] == expected_target, 'selected branch target changed')
-        result.append({'tag': tag, 'role': role, **decoded})
+        result.append(_strict_merge_pinned({'tag': tag, 'role': role}, decoded))
     return result
 
 
@@ -602,8 +621,7 @@ def status_paths(image):
         entry = table + struct.unpack('<i', raw)[0]
         literal = decode_string_load(image, string_site)
         require(entry == expected_entry and literal['text'] == name, 'order status arm changed')
-        rows.append({'tag': tag, 'table_va': slot, 'table_file_offset': image.offset(slot, 4),
-                     'table_bytes': raw.hex(), 'entry_va': entry, **literal})
+        rows.append(_strict_merge_pinned({'tag': tag, 'table_va': slot, 'table_file_offset': image.offset(slot, 4), 'table_bytes': raw.hex(), 'entry_va': entry}, literal))
     facts = {'order_entry_va': hex(0x518a280), 'cancel_entry_va': hex(0x518a630),
              'order_loop_va': hex(0x52e32a0), 'cancel_loop_va': hex(0x52a7b90),
              'order_element_stride': image.read(0x52e33af, 1)[0],
