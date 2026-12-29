@@ -29,6 +29,17 @@ import pathlib
 import struct
 import sys
 
+
+def _lazy_get(mapping, key, factory):
+    """Return mapping[key], building the default only when key is absent.
+
+    dict.get(key, default) evaluates default eagerly, so a default that can
+    raise (or has side effects) fires even when key is present. Passing a
+    factory keeps the present-key path free of that evaluation; the
+    absent-key result is exactly the old default.
+    """
+    return mapping[key] if key in mapping else factory()
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re16_state_materialize115 as mat  # noqa: E402
@@ -648,7 +659,7 @@ def got_const(image, fn):
     if fn not in (E670, E740):
         return None
     slot = GOT_670 if fn == E670 else GOT_740
-    return image.relative.get(slot, int.from_bytes(image.read(slot, 8), "little"))
+    return _lazy_get(image.relative, slot, lambda: int.from_bytes(image.read(slot, 8), "little"))
 
 
 def evaluate(image, fn, count, override=None, mut=frozenset(), stop_on_first=False, keep=None):
