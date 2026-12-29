@@ -562,6 +562,24 @@ def predict(length, duplicate, prior_rejection, values):
         raise ValueError('length must be an unsigned 64-bit integer')
     if type(duplicate) is not bool or type(prior_rejection) is not bool:
         raise ValueError('boolean predicates required')
+    # The facts are u8 tags/limits and u16 words read from the
+    # image: a float limit compared as a fractional bound, a
+    # bool tag aliased 0/1, a str word was returned as the
+    # outcome word, and a missing field crashed raw KeyError
+    # mid-branch. Validate the fields predict reads, at their
+    # native widths, before any branch.
+    for _name, _bits in (('success_outer_tag', 8), ('error_outer_tag', 8),
+                         ('wrapper_length_limit_exclusive', 8),
+                         ('name_max_inclusive', 8), ('name_min_inclusive', 8),
+                         ('wrapper_length_error_word', 16),
+                         ('prior_rejection_word', 16), ('long_error_word', 16),
+                         ('short_error_word', 16), ('duplicate_error_word', 16),
+                         ('success_word', 16)):
+        _v = values.get(_name)
+        if type(_v) is not int or not 0 <= _v < 1 << _bits:
+            raise ValueError('predict fact %s is not a native word' % _name)
+    if values['name_min_inclusive'] > values['name_max_inclusive']:
+        raise ValueError('predict name bounds are inverted')
     ok, err = values['success_outer_tag'], values['error_outer_tag']
     if prior_rejection:
         return ('prior_rejection', err, values['prior_rejection_word'], 'none')
