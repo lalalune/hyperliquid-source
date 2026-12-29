@@ -769,7 +769,7 @@ def generate(data, out):
         flags = [vector_invalid(byte, lane, constants) for lane in range(16)]
         if any(flag != (table[byte] == 255) for flag in flags):
             raise EvidenceError('vector classifier disagrees with binary lookup table')
-        character_rows.append((f'{byte:02x}', '-' if table[byte] == 255 else table[byte],
+        character_rows.append((f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(byte)}', '-' if table[byte] == 255 else table[byte],
                                int(table[byte] != 255), ''.join('1' if f else '0' for f in flags)))
     # The vector decode's per-character arithmetic is checked for all accepted pairs.
     valid = [v for v in range(256) if table[v] != 255]
@@ -801,7 +801,7 @@ def generate(data, out):
         status, result, bad = decode_hex(value, table)
         case_rows.append((label, value.hex(), len(value), status,
                           result.hex() if status == 'ok' else ('' if result is None else result),
-                          '' if bad is None else f'{bad:02x}'))
+                          '' if bad is None else f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(bad)}'))
 
     whitespace_mask = struct.unpack('<Q', image.read(0x1705647, 8, 4))[0]
     delimiter_inputs = ((True, b''), (True, b' ]'), (True, b'1'), (True, b' ,'),
