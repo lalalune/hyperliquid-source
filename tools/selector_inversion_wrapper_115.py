@@ -60,6 +60,16 @@ def _wrap64(value):
     return value & MASK64
 
 
+def _qword(value, name):
+    # link/source fields are raw qwords: a spelling outside
+    # 0..2**64-1 wrapped in _wrap64 and aliased a different
+    # selector object / record field (2**64 read as 0).
+    value = _exact_int(value, name)
+    if not 0 <= value <= MASK64:
+        raise ValueError("%s must be a qword" % name)
+    return value
+
+
 def _signed32(value):
     value &= MASK32
     return value - (1 << 32) if value >> 31 else value
@@ -78,7 +88,7 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
         return 1
     if link is None or source is None:
         raise ValueError("nonzero index requires link and source")
-    link = _exact_int(link, "link")
+    link = _qword(link, "link")
     # The source is the documented 4-tuple of raw qwords: unpacking
     # alone would read a dict as its keys (four integer keys pass
     # the exact-int checks and reach the selector as bogus records)
@@ -90,10 +100,10 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
             or len(source) != 4:
         raise ValueError("source must be an exact (f20, f28, f40, f48) tuple")
     f20, f28, f40, f48 = source
-    f20 = _exact_int(f20, "source+0x20")
-    f28 = _exact_int(f28, "source+0x28")
-    f40 = _exact_int(f40, "source+0x40")
-    f48 = _exact_int(f48, "source+0x48")
+    f20 = _qword(f20, "source+0x20")
+    f28 = _qword(f28, "source+0x28")
+    f40 = _qword(f40, "source+0x40")
+    f48 = _qword(f48, "source+0x48")
     selector_obj = _wrap64(link + 0x40)
     rec1 = (_wrap64(f20), _wrap64(f28 - 8))
     rec2 = (_wrap64(f40), _wrap64(f48 - 8))
