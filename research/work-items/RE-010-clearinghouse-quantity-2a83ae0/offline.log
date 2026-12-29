@@ -1,0 +1,24 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 9 tests
+test tests::auto_preserves_signed_quantity_and_scales_only_positive ... ok
+test tests::bad_index_drops_error_during_unwind ... ok
+test tests::credit_compares_unscaled_unsigned_limit ... ok
+test tests::debit_passes_scaled_amount_to_ledger ... ok
+test tests::multilevel_tree_restriction_precedes_conversion ... ok
+test tests::multiplication_boundary_precedes_both_checks ... ok
+test tests::sign_bit_panics_before_external_checks ... ok
+test tests::stale_search_hit_is_a_miss ... ok
+test tests::wrapped_rows_hit_miss_and_flag ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x2a83ae0, 0x2a83e48), caller, 7 callees and 3 formatters verified
+LSDA 0x255514 matches rustc, cleanup +0x34d and terminate +0x362
+Direct caller 0x2c64ad1, six GOT slots, panic data and _Unwind_Resume PLT verified
+Raw rustc SHA-256 19d5e793baa2d9645b781d6bce69d6ec9980d203c0f3fe55601704bab8854fe2
+Before placement 84/872 differing bytes
+21 RELA fields placed, including three panic sites
+Target SHA-256 1740b869cca92bf20b46ea63e21dca780637bf64d29e64faabc5fe0a53664862
+Placed SHA-256 1740b869cca92bf20b46ea63e21dca780637bf64d29e64faabc5fe0a53664862
+After placement 0/872 differing bytes
+Rejected one-byte call opcode corruption at +0x4d
+Rejected one-byte GOT displacement corruption at +0xb6
