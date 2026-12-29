@@ -106,6 +106,13 @@ def hash_delegate(data, seed):
     # -- 65 uint16 elements spell 130 bytes and slip into the
     # 129..240 contract range the native len in rsi never had.
     _require_fields('MASK', 'PRIME64_1', '_avalanche', '_exact', '_mix16')
+    # SECRET is the pinned 192-byte .rodata table: rebound, the
+    # stripes hashed against bytes the binary never holds (and
+    # a short table zero-padded through _rd64's slices).
+    import hashlib as _hashlib
+    if type(globals().get("SECRET")) is not bytes or \
+            _hashlib.sha256(globals().get("SECRET")).hexdigest() !=             "2cf2f88bf9b71283059b6df53e5bcde20adbfd9e8d6ce2c1ab106262bb283bed":
+        raise ValueError("secret table is not the pinned 192 bytes")
     if type(data) is memoryview:
         if data.ndim != 1 or data.format not in (None, "B", "b", "c"):
             raise TypeError("data must be a one-dimensional byte buffer")
