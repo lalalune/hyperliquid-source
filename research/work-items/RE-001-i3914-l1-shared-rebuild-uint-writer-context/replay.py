@@ -84,7 +84,7 @@ def certify(data,source,rels,ends):
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--record',action='store_true');args=ap.parse_args()
- inputs=json.loads((P/'inputs.json').read_text())
+ inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
  for f,h in inputs['files'].items():require(sha((R/f).read_bytes())==h,'input hash '+f)
  version=subprocess.check_output(['rustc','--version'],text=True).strip();require(version.startswith('rustc 1.95.0 '),'pinned compiler')
  sys.path.insert(0,str(R/'tools'));from elf_index import sections;from fde_extents import eh_frame_records
@@ -100,12 +100,12 @@ def main():
   run(['cargo','build','--release','--offline','--locked','-j2','--manifest-path',manifest,'--target-dir',str(build/'native')],cwd=R,env=env,stdout=out,stderr=subprocess.STDOUT)
  source,rels=source_object(build/'native');row,ins=certify(data,source,rels,ends)
  if args.record:
-  (P/'records.json').write_text(json.dumps(row,indent=2)+'\n')
+  (P/'records.json').write_text(json.dumps(row,indent=2)+'\n', encoding="utf-8")
   keep=[i for i in ins if i.mnemonic=='call' or i.address in {0x3d517f0,0x3d51810,0x3d5183c,0x3d5185b,0x3d51891,0x3d51925,0x3d5194f,0x3d519ca}]
-  (P/'observations.asm').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in keep)+'\n')
- else:require(row==json.loads((P/'records.json').read_text()),'fresh compiler/target records')
+  (P/'observations.asm').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in keep)+'\n', encoding="utf-8")
+ else:require(row==json.loads((P/'records.json').read_text(encoding="utf-8")),'fresh compiler/target records')
  # Evidence-corruption controls do not run captured instructions.
- saved=json.loads((P/'records.json').read_text())
+ saved=json.loads((P/'records.json').read_text(encoding="utf-8"))
  def compare(r):require(r==row,'records')
  controls=[]
  import copy
@@ -132,12 +132,12 @@ def main():
   for package in inputs['packages']:
    link=root/package;link.parent.mkdir(parents=True,exist_ok=True)
    if not link.exists():link.symlink_to(R/package,target_is_directory=True)
-  file=packet/'harness/src/lib.rs';original=file.read_text();require(original.count(before)==1,'mutation anchor')
-  file.write_text(original.replace(before,after))
+  file=packet/'harness/src/lib.rs';original=file.read_text(encoding="utf-8");require(original.count(before)==1,'mutation anchor')
+  file.write_text(original.replace(before,after), encoding="utf-8")
   log=build/f'mutant-{number}.log'
   with log.open('w') as out:
    result=subprocess.run(['cargo','test','--offline','--locked','-j2','--test','encoding','--manifest-path',str(packet/'harness/Cargo.toml'),'--target-dir',str(build/'mutation-target')],cwd=root,env=env,stdout=out,stderr=subprocess.STDOUT)
-  output=log.read_text()
+  output=log.read_text(encoding="utf-8")
   require(result.returncode!=0 and 'exhaustive_u16_and_width_boundaries ... FAILED' in output and 'test result: FAILED' in output,'compiled semantic mutant rejected')
  print(f'PASS: target {len(bytes.fromhex(row["target_hex"]))} bytes, compiler {len(source)} bytes; EXTENT MISMATCH, zero masks/credit')
  print(f'PASS: debug/release four tests each; {len(controls)} record-corruption controls; full target digest/FDE/CFG/xrefs')
