@@ -38,11 +38,20 @@ def _exact(value, name="field"):
 
 
 def _wrap64(value):
+    # MASK/SIGN64 are the pinned qword width and sign bit: a
+    # rebound MASK (0xff) truncated every field getter to a
+    # byte and a rebound SIGN64 flipped the count sign test.
+    if type(globals().get("MASK")) is not int or \
+            globals().get("MASK") != (1 << 64) - 1:
+        raise ValueError("MASK is not the qword mask")
     return _exact(value) & MASK
 
 
 def _signed64(value):
-    value = _exact(value) & MASK
+    if type(globals().get("SIGN64")) is not int or \
+            globals().get("SIGN64") != 1 << 63:
+        raise ValueError("SIGN64 is not the qword sign bit")
+    value = _wrap64(value)
     return value - (1 << 64) if value & SIGN64 else value
 
 
