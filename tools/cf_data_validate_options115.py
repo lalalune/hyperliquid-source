@@ -1650,6 +1650,8 @@ def live_engine_check():
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if len(argv) != len(set(argv)) or not set(argv) <= {'--write-cases', '--verify-cases', '--live'}:
+        raise SystemExit('usage: cf_data_validate_options115.py [--write-cases|--verify-cases|--live]')
     if "--write-cases" in argv:
         write_cases()
     if "--verify-cases" in argv:
