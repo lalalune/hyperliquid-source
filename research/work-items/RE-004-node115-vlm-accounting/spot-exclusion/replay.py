@@ -7,7 +7,7 @@ here = Path(__file__).resolve().parent
 prev = here.parent/'spot-books'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     books = runpy.run_path(str(prev/'replay.py'))
-assert log.getvalue() == (prev/'offline.log').read_text()
+assert log.getvalue() == (prev/'offline.log').read_text(encoding="utf-8")
 route = books['indexed']['route']
 dec, image, cpu = (route[k] for k in ('dec','image','cpu'))
 m = books['m']
