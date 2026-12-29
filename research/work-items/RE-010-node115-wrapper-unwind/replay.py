@@ -195,8 +195,8 @@ def main(write):
     encoded = json.dumps(data, default=bytes.hex, separators=(",", ":")).replace('},{"wave":', '},\n{"wave":') + "\n"
     output = HERE/"frames.json"
     if write:
-        output.write_text(encoded)
-    require(output.read_text() == encoded, "frame evidence drift")
+        output.write_text(encoded, encoding="utf-8")
+    require(output.read_text(encoding="utf-8") == encoded, "frame evidence drift")
 
 
 if __name__ == "__main__":
