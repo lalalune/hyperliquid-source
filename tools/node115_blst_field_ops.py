@@ -819,7 +819,7 @@ def check_image(data):
 
 
 def spec_by_name(name):
-    return next(s for s in FUNCS if s[0] == name)
+    return (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((s for s in FUNCS if s[0] == name)), object())
 
 
 # ---------------------------------------------------------------------------
