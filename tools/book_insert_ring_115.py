@@ -22,6 +22,20 @@ import struct
 import sys
 import types
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1669,7 +1683,7 @@ def spec_insert(case, variant=""):
         events.append(("grow", cap, head, length))
         new_cap = cap * 2 if cap else 4
         logical = [ring[(head + i) % cap] for i in range(length)] if cap else []
-        ring = logical + [bytes([COPY_FILL]) * ELEMENT_SIZE] * (new_cap - len(logical))
+        ring = logical + _strict_repeat([bytes([COPY_FILL]) * ELEMENT_SIZE], new_cap - len(logical))
         cap, head, buffer = new_cap, 0, GROWN
     index = head + length
     if variant == "wrap_none":
