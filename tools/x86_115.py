@@ -565,8 +565,10 @@ def decode(read, va):
                     # CRC32 (F2 0F38 F0/F1): the destination is always
                     # r32, or r64 with REX.W; cc carries the source width
                     # (F0 byte, F1 16/32/64 by 66/REX.W).
-                    if three == 0xF0 and opsize:
-                        raise EvidenceError("crc32 byte form with 66 at %#x" % va)
+                    # The 66 prefix is ignored on the byte form
+                    # (F2 0F38 F0): it only selects the r/m16 source
+                    # of the F1 form, so 66 F2 0F38 F0 is still
+                    # CRC32 r32/r64, r/m8.
                     if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                         rm = ("h", rm[1] - 4)
                     return finish("crc32", ("r", reg), rm,
