@@ -359,7 +359,7 @@ def check_pins(data):
 
 def rela_entries(data):
     secs = sections(data)
-    dyn = next(s for s in secs if s['name'] == '.rela.dyn')
+    dyn = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     out = {}
     for i in range(dyn['size'] // 24):
         off, info, add = struct.unpack_from(
@@ -551,7 +551,7 @@ def reference_census(data):
     ps, pe, _ = OWNERS['preceding_body']
     check((prev['start'], prev['end']) == (ps, pe),
           'preceding FDE is not the pinned preceding body')
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     check(is_int3_fill(data, text_sec, pe, DRAIN_TARGETS['drain_x4']),
           'gap before drain_x4 is not int3 fill')
     records['fallthrough'] = {
@@ -622,7 +622,7 @@ def parse_lsda(data, lsda_va, func_start):
     function start when the header omits it).
     """
     secs = sections(data)
-    tab = next(s for s in secs if s['name'] == '.gcc_except_table')
+    tab = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.gcc_except_table'")))([s for s in secs if s['name'] == '.gcc_except_table'])
     _, raw = read(tab['address'], data, tab['size'])
     base = tab['address']
     p = lsda_va - base
