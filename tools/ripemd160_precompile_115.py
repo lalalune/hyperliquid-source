@@ -429,6 +429,19 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 0x12 and window[pos + 1] & 0x87 == 0x81
+            and window[pos + 2] & 0x60 == 0x40 and not window[pos + 2] & 0x10
+            and window[pos + 3] == 0xc7
+            and (window[pos + 4] >> 3) & 7 == 2
+            and window[pos + 4] >> 6 != 3):
+        aaa = window[pos + 2] & 7
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 4
+        reg, rm = modrm(vector=True)
+        return finish("vgatherpf1qpd", ("k", aaa), rm, w=32)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1272,9 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vgatherpf1qpd":
+            # Prefetch hint only: no register, memory or flag state changes.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
