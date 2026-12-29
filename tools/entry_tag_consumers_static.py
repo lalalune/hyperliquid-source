@@ -352,7 +352,7 @@ def _leas(data, table, role):
 
 
 def _relocations(data):
-    s = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
+    s = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     if s is None:
         raise ValueError('missing.rela.dyn section')
     if s['size'] % 24 != 0:
@@ -367,7 +367,7 @@ def _relocations(data):
 
 def _dynsym_name(data, index):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     ds = secs[ds_idx]
