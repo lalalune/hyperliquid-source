@@ -272,6 +272,13 @@ def teardown(obj):
     buf_80 = _buffer("obj.buf_80", members["buf_80"], False)
     strvec_68 = _strings("obj.strvec_68", members["strvec_68"])
     buf_68 = _buffer("obj.buf_68", members["buf_68"], False)
+    # strvec_68 lives in the buf_68 allocation: elements
+    # present with a null begin disposed each string from
+    # no buffer and freed nothing, an inconsistent vector
+    # spelling the teardown must refuse before any op.
+    if strvec_68 and not buf_68[0]:
+        raise ValueError("obj.strvec_68 has elements but "
+                         "obj.buf_68 begin is null")
     buf_50 = _buffer("obj.buf_50", members["buf_50"], False)
     elems_38 = []
     for i, elem in enumerate(_vector("obj.elems_38",
