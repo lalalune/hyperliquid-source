@@ -119,6 +119,16 @@ class ShardByteWindows(unittest.TestCase):
         self.write_registry([window("a", "Core"), window("b", "core")])
         self.assert_refused_unchanged()
 
+    def test_normalization_spelling_collision_refused_unchanged(self):
+        # Composed and decomposed spellings of one component plan
+        # fp-caf\u00e9.json beside fp-cafe\u0301.json: two files on
+        # Linux, one file on a normalization-insensitive filesystem,
+        # where the second shard would overwrite the first while the
+        # index listed both.
+        self.write_registry([window("a", "caf\u00e9"),
+                             window("b", "cafe\u0301")])
+        self.assert_refused_unchanged()
+
     def test_path_unsafe_group_names_refused_unchanged(self):
         for label, rows in [
                 ("component-slash", [window("a", "zzz/nope")]),
