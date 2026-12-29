@@ -120,6 +120,6 @@ record=dict(target_sha256=SHA,source_sha256=sha((P/'split.rs').read_bytes()),bas
  boundary_partitions=len(fixtures),transfer_digest=sha('\n'.join(records).encode()),target_instructions=len(cov),compiler_instructions=len(ccov),all_instructions_visited=True,controls=controls,arithmetic_boundaries=arithmetic,
  target_execution=False,candidate_execution=False,helper_semantics_proven=False,universal_equivalence_proven=False)
 for name,data in [('comparison.json',json.dumps(record,indent=2)+'\n'),('observations.txt',dump(original)),('compiler.txt',dump(bytes(bound)))]:
- if (P/name).exists():assert (P/name).read_text()==data,name
- (OUT/name).write_text(data)
+ if (P/name).exists():assert (P/name).read_text(encoding="utf-8")==data,name
+ (OUT/name).write_text(data, encoding="utf-8")
 print(json.dumps(dict(boundary_partitions=len(fixtures),controls=len(controls),arithmetic_cases=len(arithmetic),comparison=record['comparison'])))
