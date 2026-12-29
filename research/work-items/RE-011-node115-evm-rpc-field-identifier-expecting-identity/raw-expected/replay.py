@@ -76,7 +76,7 @@ def build(folder):
         print(hex(va), "before", raw.hex(), "target", expected.hex())
         for location in (0x946227, 0x946226):
             script = f"SECTIONS {{ .rodata {location:#x} : {{ *(.rodata*) }} .text {va:#x} : {{ *(.text*) }} }}"
-            (Path(folder) / "layout.ld").write_text(script)
+            (Path(folder) / "layout.ld").write_text(script, encoding="utf-8")
             run("ld", "-T", "layout.ld", "field.o", "-o", "field")
             code = section("field", ".text")
             literal = section("field", ".rodata")
