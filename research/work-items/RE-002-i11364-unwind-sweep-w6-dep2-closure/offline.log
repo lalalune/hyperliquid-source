@@ -1,0 +1,9 @@
+# RE-002-i11364-unwind-sweep-w6-dep2-closure offline verification log
+# Target: artifacts/node/115/hl-node (SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+# Compiler: rustc 1.95.0 (59807616e 2026-04-14), 100% offline (-j 2)
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-w6-dep2-closure/verify.py --check
+CHECK PASS: 209 unwind records verified (175 equal, 34 padding; 15760 FDE B, 7087 LSDA B across 165 LSDAs; MANIFEST 5/5 OK)
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-w6-dep2-closure/verify.py --self-test
+SELF-TEST PASS: 209 unwind records (175 equal, 34 padding; 15760 FDE B, 7087 LSDA B across 165 LSDAs; MANIFEST 5/5 OK; 1214 controls rejected)

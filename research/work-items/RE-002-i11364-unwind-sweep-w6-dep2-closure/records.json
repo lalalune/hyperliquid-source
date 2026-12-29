@@ -1,0 +1,4005 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "partition": "dependency-only",
+  "total_records": 209,
+  "equal": 175,
+  "padding": 34,
+  "fde_bytes": 15760,
+  "lsda_count": 165,
+  "lsda_bytes": 7087,
+  "source_packets": 113,
+  "buckets": {
+    "foundation/rust-alloc": 116,
+    "foundation/rust-core": 35,
+    "foundation/vendored-crates": 25,
+    "exchange/rust-alloc": 8,
+    "exchange/rust-core": 7,
+    "exchange/vendored-crates": 5,
+    "risk/vendored-crates": 4,
+    "node-runtime/vendored-crates": 2,
+    "risk/rust-alloc": 2,
+    "abci/vendored-crates": 2,
+    "abci/rust-alloc": 1,
+    "foundation/rust-std": 1,
+    "node-runtime/rust-core": 1
+  },
+  "records": [
+    {
+      "start": "0x19d31c0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-spot-user-state-readers",
+      "result": "equal",
+      "record": "f54dd50fa4c0e83d",
+      "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h6ad82d45c2118efbE",
+      "fde_bytes": 84,
+      "lsda_bytes": 201,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f03860202bf0e38410e30420e28420e20420e18420e10410e08410ed003000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9bc40101bf0100df070000df070dba3400a1099e0ed23500bf17e5070000a41f0d9f3400b11f93020000c4210fe13300d321ec060000bf280dd93300cc289f010000eb29179f3400822a880500008a2fe701cd3500f1304a0000bb310dab3500cd310d90350086320dfd3400c5320ecd3500f3320d85340082330df0330091330dc43300a0330daf3300b23322a53501e4330ab43401f3330da5350190340ac73501a2340db4340184350ac7350193350da53501b8350dc735018a3628ba3601b2360e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 6976,
+        "types": []
+      }
+    },
+    {
+      "start": "0x1c3f8c0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-reserve-reader",
+      "result": "padding",
+      "record": "c1a4537c215e5ebd",
+      "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hd92529d712ad9bbfE",
+      "fde_bytes": 84,
+      "lsda_bytes": 73,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900583078c068d058e048f03860203f60f0e38410e30420e28420e20420e18420e10410e08410e9005000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b45013f00942e0000942e0d9c3400a12eb2050000d3330d803500e2330ded3400f1330dda340080340db834008d34240000b13421d43401e13439a235019a350e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 6824,
+        "types": []
+      }
+    },
+    {
+      "start": "0x1d743e0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-001-node115-l1map-json-readers",
+      "result": "equal",
+      "record": "1f40f02c6c4d01f2",
+      "symbol": "_RINvNtCse1QOeAnFZmd_10serde_json2de10from_traitNtNtB4_4read7StrReadNtNtCscjnUsrUwYU0_18l1map_json_readers5types11FirewallIpsEB17_",
+      "fde_bytes": 84,
+      "lsda_bytes": 53,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f0386020309010e38410e30420e28420e20420e18420e10410e08410e80020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b31012d590f990600ae020f840600bd02f6010000b30412990600c5044c000091050b9706008706089106018f062c00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 827,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2290d80",
+      "component": "risk",
+      "dependency": "vendored-crates",
+      "packet": "RE-008-i3926-commit-batch-reports",
+      "result": "equal",
+      "record": "f642e0748d212d96",
+      "symbol": "_RINvXs1q_NtNtCsjcrbxgurjy6_10serde_core3ser5implsTRmRNtCs8Md9WkWiizg_31node115_risk_margin_table_serde11MarginTableENtB9_9Serialize9serializeQINtNtCsbRmHPMKrUer_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEECse5EMQU192iy_23risk_margin_table_serde",
+      "fde_bytes": 68,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e30440e7083068c058d048e038f020308010e30410e28420e20420e18420e10420e08410e70",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 320,
+        "types": null
+      }
+    },
+    {
+      "start": "0x229c670",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-node115-user-chain-collectors",
+      "result": "equal",
+      "record": "2b9eecc6cc149dff",
+      "symbol": "_RNvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters5chainINtB4_5ChainINtNtB6_3map3MapINtNtB6_7flatten7FlatMapINtNtBa_6option8IntoIterRINtNtCsge0wvkcUhhj_29node115_user_chain_collectors3map5L1MapyAyjd_EEINtB25_4IteryB31_ENCNvNtB27_3one3one0ENCB3s_s_0EIB10_IB1g_IB1E_RIB23_yAyjb_EEIB39_yB4g_ENCB3s_s0_0ENCB3s_s1_0EENtNtNtB8_6traits8iterator8Iterator4nextB27_",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602036c080e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 2224,
+        "types": null
+      }
+    },
+    {
+      "start": "0x229d8b0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-node115-user-chain-collectors",
+      "result": "equal",
+      "record": "2b9eecc6cc149dff",
+      "symbol": "_RNvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters5chainINtB4_5ChainINtNtB6_3map3MapINtNtB6_7flatten7FlatMapINtNtBa_6option8IntoIterRINtNtCsge0wvkcUhhj_29node115_user_chain_collectors3map5L1MapyAyjd_EEINtB25_4IteryB31_ENCNvNtB27_3one3one0ENCB3s_s_0EIB10_IB1g_IB1E_RIB23_yAyjb_EEIB39_yB4g_ENCB3s_s0_0ENCB3s_s1_0EENtNtNtB8_6traits8iterator8Iterator4nextB27_",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602036c080e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 2224,
+        "types": null
+      }
+    },
+    {
+      "start": "0x22b4d20",
+      "component": "exchange",
+      "dependency": "rust-core",
+      "packet": "RE-010-i3919-exchange-flat-collect-23616f0",
+      "result": "equal",
+      "record": "e84f57015034540e",
+      "symbol": "_RNvXs1_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flattenINtB5_7FlatMapINtNtNtBb_5slice4iter4IterNtNtCsdG7Ke0VdieX_29node115_exchange_flat_collect4wide6RecordEINtNtCslNYArtu3iFV_5alloc3vec3VecNtB1w_4ItemENCNvB1w_7produce0ENtNtNtB9_6traits8iterator8Iterator4nextB1y_",
+      "fde_bytes": 44,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10410e18410e2083038e020376010e18410e10420e08410e20",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 398,
+        "types": null
+      }
+    },
+    {
+      "start": "0x22b9bf0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-address-set-rebuilds",
+      "result": "equal",
+      "record": "01cf74c0043bd9cd",
+      "symbol": "_RINvXsd_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3setINtB6_8BTreeSetNtCskkwuhBY5qCo_20node115_address_keys7AddressEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorB18_E9from_iterINtNtNtB20_8adapters3map3MapINtB6_8IntoIterB18_ENCNvCs1Dt6ljpjbhd_28node115_address_set_rebuilds6mapped0EEB3Y_",
+      "fde_bytes": 84,
+      "lsda_bytes": 77,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00283078c068d058e048f038602038b020e38410e30420e28420e20420e18420e10410e08410ef0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b4901456609ad0700e0020bc70600b0030bc20600bb03ec010000a70517970600ed05108a0700ff0511950600a7060bbc0601e0060b840701eb06550000c0070bdb0701cb071600007f0000",
+        "personality": "rust_eh_personality",
+        "range": 993,
+        "types": []
+      }
+    },
+    {
+      "start": "0x22b9fe0",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-i3919-exchange-asset-set-collect-22b9fe0",
+      "result": "equal",
+      "record": "7c9a46824fdab86f",
+      "symbol": "_RINvXsd_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3setINtB6_8BTreeSetjEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorjE9from_iterINtNtB1h_8adapters12GenericShuntINtNtB2p_3map3MapINtNtNtBc_3vec9into_iter8IntoItermENCNvNtCsgPCy9dlcvTp_34node115_exchange_asset_set_collect4wide7markets0EINtNtB1j_6result6ResultNtNtB1j_7convert10InfallibleNtB3M_5ErrorEEEB3O_",
+      "fde_bytes": 84,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203ed010e38410e30420e28420e20420e18420e10410e08410ef0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0129590fad0600ac020dd50600cb021dd30600e80291030000f90510ab06008b0611a106009c0688010000",
+        "personality": "rust_eh_personality",
+        "range": 932,
+        "types": []
+      }
+    },
+    {
+      "start": "0x22bd170",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-address-set-rebuilds",
+      "result": "equal",
+      "record": "01cf74c0043bd9cd",
+      "symbol": "_RINvXsd_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3setINtB6_8BTreeSetNtCskkwuhBY5qCo_20node115_address_keys7AddressEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorB18_E9from_iterINtNtNtB20_8adapters3map3MapINtB6_8IntoIterB18_ENCNvCs1Dt6ljpjbhd_28node115_address_set_rebuilds6mapped0EEB3Y_",
+      "fde_bytes": 84,
+      "lsda_bytes": 77,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00283078c068d058e048f038602038b020e38410e30420e28420e20420e18420e10410e08410ef0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b4901456609ad0700e0020bc70600b0030bc20600bb03ec010000a70517970600ed05108a0700ff0511950600a7060bbc0601e0060b840701eb06550000c0070bdb0701cb071600007f0000",
+        "personality": "rust_eh_personality",
+        "range": 993,
+        "types": []
+      }
+    },
+    {
+      "start": "0x22c0f80",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-address-set-rebuilds",
+      "result": "equal",
+      "record": "34a022d26a639651",
+      "symbol": "_RINvXsd_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3setINtB6_8BTreeSetNtCskkwuhBY5qCo_20node115_address_keys7AddressEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorB18_E9from_iterINtNtNtB20_8adapters3map3MapINtB6_8IntoIterNtCs1Dt6ljpjbhd_28node115_address_set_rebuilds6TaggedENCNvB3R_6tagged0EEB3R_",
+      "fde_bytes": 84,
+      "lsda_bytes": 77,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00283078c068d058e048f038602039b020e38410e30420e28420e20420e18420e10410e08410ef0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b4901456609c20700e0020bd20600c0030b8b0700cb03ec010000b70517a70600fd05109f07008f0611a50600b7060bcc0601f0060b850701fb06650000e0070bfb0701eb071600007f0000",
+        "personality": "rust_eh_personality",
+        "range": 1025,
+        "types": []
+      }
+    },
+    {
+      "start": "0x22fcb30",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-ring96-owner-layers",
+      "result": "equal",
+      "record": "0f2ff30b19dca681",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCs1VQLGaR7mhK_5probe5SmallEEB1f_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020327010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb00100",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15011180020bd40200e5020fa00301f4023200007f0000",
+        "personality": "rust_eh_personality",
+        "range": 422,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2306190",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-adjacent-map-unwind",
+      "result": "equal",
+      "record": "075f06061b4a7513",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5PairCEBI_",
+      "fde_bytes": 76,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e20440e800183048e038f0202be0e20410e18420e10420e08460e800102750e20410e18420e10420e08410e80010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d011790010bcd02009b01b9010000d40208e40201dc020e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 362,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2313a50",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-vault-buffer-ownership",
+      "result": "padding",
+      "record": "178bd2f4ec1bcb40",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCs1VQLGaR7mhK_5probe12VaultSummaryEEB1f_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020305010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb0010000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010bb20200c5020cfb0201d1023000007f0000",
+        "personality": "rust_eh_personality",
+        "range": 385,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2319890",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-node115-l1map-dedup-row104",
+      "result": "equal",
+      "record": "a2589cf93a5606b3",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17haa25b4c7e0b07fb1E",
+      "fde_bytes": 20,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 569,
+        "types": null
+      }
+    },
+    {
+      "start": "0x231a160",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-node115-l1map-dedup-rows",
+      "result": "equal",
+      "record": "7dd422063c4e8f3d",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h97666e0fc8edc1a7E",
+      "fde_bytes": 76,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020348030e38410e30420e28420e20420e18420e10410e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 862,
+        "types": null
+      }
+    },
+    {
+      "start": "0x231a4c0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-node115-l1map-dedup-rows",
+      "result": "equal",
+      "record": "b0a1562e6c32ef56",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h3ae56501012ce51aE",
+      "fde_bytes": 20,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 274,
+        "types": null
+      }
+    },
+    {
+      "start": "0x231a970",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-node115-l1map-dedup-rows",
+      "result": "equal",
+      "record": "32e21b1eaad61cb8",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h1f75dcd630b8000eE",
+      "fde_bytes": 76,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203ee010e38410e30420e28420e20420e18420e10410e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 516,
+        "types": null
+      }
+    },
+    {
+      "start": "0x231ad80",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-exchange-row-collectors",
+      "result": "equal",
+      "record": "fce1dd1f3c8c3433",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCsfBVAhF0mbsh_31node115_exchange_row_collectors6PlacedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterNtB15_7RequestENCNvNtB15_5place5first0EE9from_iterB15_",
+      "fde_bytes": 68,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28440e900183058c048e038f0202db0e28410e20420e18420e10420e08410e9001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d01163c06900200be010ffb0100fe010a8a020188023300007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 315,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231b210",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-exchange-batch-collectors",
+      "result": "equal",
+      "record": "6f6f158eae2d842c",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs9O49I3bGElc_33node115_exchange_batch_collectors6PlacedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2z_9enumerate9EnumerateINtNtB6_9into_iter8IntoIterNtB15_5OrderEENCNvNtB15_5place5batch0EE9from_iterB15_",
+      "fde_bytes": 68,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28470eb00183058c048e038f0202f70e28410e20420e18420e10420e08410eb001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d01163f06ad0200db010f9a02009d0208a70201a5023700007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 348,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231bad0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-exchange-batch-collectors",
+      "result": "equal",
+      "record": "6f6f158eae2d842c",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs9O49I3bGElc_33node115_exchange_batch_collectors6PlacedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2z_9enumerate9EnumerateINtNtB6_9into_iter8IntoIterNtB15_5OrderEENCNvNtB15_5place5batch0EE9from_iterB15_",
+      "fde_bytes": 68,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28470eb00183058c048e038f0202f70e28410e20420e18420e10420e08410eb001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d01163f06ad0200db010f9a02009d0208a70201a5023700007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 348,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231be40",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-inplace-row-collector",
+      "result": "equal",
+      "record": "1478bc39665fdc61",
+      "symbol": "_RINvNtNtCslNYArtu3iFV_5alloc3vec16in_place_collect18from_iter_in_placeINtNtNtCsgEmfK2I1SDS_4core4iter8adapters12GenericShuntINtNtB19_3map3MapINtNtB4_9into_iter8IntoIterNtCslxDjK94aN0H_26node115_bid_row_collectors3LegENCNvNtB2I_5route5first0EINtNtB1d_6result6ResultNtNtB1d_7convert10InfallibleNtNtB6_6string6StringEENtB2I_4BothEB2I_",
+      "fde_bytes": 80,
+      "lsda_bytes": 41,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f03860202e80e38410e30420e28420e20420e18420e10410e08410e7000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2501213f13b40200ac0105a70200cf0105810200d401630000b70208c70201bf020e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 333,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231c0c0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-exchange-row-collectors",
+      "result": "equal",
+      "record": "fce1dd1f3c8c3433",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCsfBVAhF0mbsh_31node115_exchange_row_collectors6PlacedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterNtB15_7RequestENCNvNtB15_5place5first0EE9from_iterB15_",
+      "fde_bytes": 68,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28440e900183058c048e038f0202db0e28410e20420e18420e10420e08410e9001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d01163c06900200be010ffb0100fe010a8a020188023300007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 315,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231c6b0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-exchange-row-collectors",
+      "result": "equal",
+      "record": "f8efc0abbd7d6e06",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtCsfBVAhF0mbsh_31node115_exchange_row_collectors5SliceEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtNtB4_9into_iter8IntoIterNtB13_3DueENCNvNtB13_5slice5first0EE9from_iterB13_",
+      "fde_bytes": 84,
+      "lsda_bytes": 32,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00383078c068d058e048f03860203a1030e38410e30420e28420e20420e18420e10410e08410ec0030000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011c5a138b0800c30413d30700c5051bcf0700bd0710d10700cd07610000",
+        "personality": "rust_eh_personality",
+        "range": 1070,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231cc30",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-exchange-row-collectors",
+      "result": "equal",
+      "record": "f8efc0abbd7d6e06",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtCsfBVAhF0mbsh_31node115_exchange_row_collectors5SliceEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtNtB4_9into_iter8IntoIterNtB13_3DueENCNvNtB13_5slice5first0EE9from_iterB13_",
+      "fde_bytes": 84,
+      "lsda_bytes": 32,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00383078c068d058e048f03860203a1030e38410e30420e28420e20420e18420e10410e08410ec0030000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011c5a138b0800c30413d30700c5051bcf0700bd0710d10700cd07610000",
+        "personality": "rust_eh_personality",
+        "range": 1070,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231d060",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-exchange-batch-collectors",
+      "result": "equal",
+      "record": "7668bd0ddff0dd15",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs9O49I3bGElc_33node115_exchange_batch_collectors8ModifiedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterNtB15_5OrderENCNvNtB15_6modify5batch0EE9from_iterB15_",
+      "fde_bytes": 68,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28470eb00183058c048e038f0202ee0e28410e20420e18420e10420e08410eb001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d01163f06a40200d2010f9102009402089e02019c023700007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 339,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231d2e0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-bid-row-collector",
+      "result": "equal",
+      "record": "c8d6631ce080b17f",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCsabquFtm8inx_25node115_bid_row_collector4bids4BothEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtNtB4_9into_iter8IntoIterNtB13_3BidENCNvB13_5first0EE9from_iterB15_",
+      "fde_bytes": 84,
+      "lsda_bytes": 49,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00b83078c068d058e048f03860203b9020e38410e30420e28420e20420e18420e10410e08410ef00b0000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff012d6013bf060073d0020000c3030e8b0600d1034c00009d041de70500ba049b010000d50510f90500e50589010000",
+        "personality": "rust_eh_personality",
+        "range": 878,
+        "types": []
+      }
+    },
+    {
+      "start": "0x231d720",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-exchange-batch-collectors",
+      "result": "equal",
+      "record": "7668bd0ddff0dd15",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs9O49I3bGElc_33node115_exchange_batch_collectors8ModifiedEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterNtB15_5OrderENCNvNtB15_6modify5batch0EE9from_iterB15_",
+      "fde_bytes": 68,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28470eb00183058c048e038f0202ee0e28410e20420e18420e10420e08410eb001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d01163f06a40200d2010f9102009402089e02019c023700007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 339,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2325340",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-vector80-guard-fanin",
+      "result": "equal",
+      "record": "7f1aa7fc54c85db9",
+      "symbol": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtCs1VQLGaR7mhK_5probe4WideENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBH_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202fe0e38410e30420e28420e20420e18420e10410e08410ea001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111f0010b970200a5020cbe0201b1021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 324,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2325cc0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-vector56-strides",
+      "result": "equal",
+      "record": "f1c852c1a4f8e978",
+      "symbol": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecINtCs1VQLGaR7mhK_5probe3RowKj4_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBI_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410ea001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010b87020095020cae0201a1021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 308,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2326b60",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-vector-count-offsets",
+      "result": "equal",
+      "record": "17cd6acd1d1f632e",
+      "symbol": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecINtCs1VQLGaR7mhK_5probe5OwnerKj4_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBI_",
+      "fde_bytes": 80,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202470e38410e30420e28420e20420e18420e10410e08410e4000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d01172408700046065d0060086a0185010c9e010191011300007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 164,
+        "types": []
+      }
+    },
+    {
+      "start": "0x23280f0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-vector56-strides",
+      "result": "equal",
+      "record": "f1c852c1a4f8e978",
+      "symbol": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecINtCs1VQLGaR7mhK_5probe3RowKj2_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBI_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410ea001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010b87020095020cae0201a1021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 308,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2328510",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-vector-count-offsets",
+      "result": "equal",
+      "record": "17cd6acd1d1f632e",
+      "symbol": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecINtCs1VQLGaR7mhK_5probe5OwnerKj6_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBI_",
+      "fde_bytes": 80,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202470e38410e30420e28420e20420e18420e10410e08410e4000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d01172408700046065d0060086a0185010c9e010191011300007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 164,
+        "types": []
+      }
+    },
+    {
+      "start": "0x23297e0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-vault-buffer-ownership",
+      "result": "equal",
+      "record": "5512ef34077e134a",
+      "symbol": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtCs1VQLGaR7mhK_5probe12VaultSummaryENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBH_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410eb001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010b87020095020cae0201a1021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 308,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2345470",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-ring-row-collectors",
+      "result": "equal",
+      "record": "3e75f417f252bd05",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTyIBL_yEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIteryBW_EE9from_iterCs4myvtNbgpIh_3one",
+      "fde_bytes": 84,
+      "lsda_bytes": 81,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860203f6010e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b4d01493f06fd0400a0020bd00400fc020fce04008b034d0000d8030bea0400920415b60400b9040dc80401d8040ae40401e2041e000080050dfb05018d054b0000d8050bf50501e3051e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 769,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2345780",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-tagged-rows-2345780",
+      "result": "equal",
+      "record": "41ba40da7fafab74",
+      "symbol": "_RINvCs5UMKa0tLCL8_9collector6gatherNtCsli3NGoEiSOP_3app3RowINtNtNtNtCsgEmfK2I1SDS_4core4iter7sources7from_fn6FromFnNCNvBz_4rowss_0EEBz_",
+      "fde_bytes": 84,
+      "lsda_bytes": 20,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f03860203e7010e38410e30420e28420e20420e18420e10410e08410e80020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011000e6020000e60267930400cd036c0000",
+        "personality": "rust_eh_personality",
+        "range": 569,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2345e90",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-i3919-exchange-key-chain-collect-2345e90",
+      "result": "equal",
+      "record": "137bad7b161402c9",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtNtCs5PJ18k35GPv_34node115_exchange_key_chain_collect4wide4ElemEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters5chain5ChainINtNtB2F_3map3MapINtNtB6_9into_iter8IntoIterTyNtNtB8_6string6StringEENCNvB15_7produce0EINtNtB2J_6option8IntoIterB13_EEE9from_iterB17_",
+      "fde_bytes": 84,
+      "lsda_bytes": 27,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203c3010e38410e30420e28420e20420e18420e10410e08410ec0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff01176406b60400a9030fa10400df0317940400f603c7010000",
+        "personality": "rust_eh_personality",
+        "range": 701,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2346690",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-user-chain-collectors",
+      "result": "equal",
+      "record": "207f1fd564486b32",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtNtCsge0wvkcUhhj_29node115_user_chain_collectors3map7AddressyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters5chain5ChainINtNtB2D_7flatten7FlatMapINtB14_4IterB12_INtB14_5L1MapyAyjb_EEINtNtB2D_3map3MapIB3Q_yB4j_ENCNCNvNtB16_5chain3all00ENCB4W_0EIB3r_IB3Q_B12_IB46_yAyjd_EEIB4r_IB3Q_yB5J_ENCNCB4W_s_00ENCB4W_s_0EEE9from_iterB16_",
+      "fde_bytes": 84,
+      "lsda_bytes": 20,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470eb00583078c068d058e048f03860203a9010e38410e30420e28420e20420e18420e10410e08410eb0050000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011000bf020000bf0251d303009003690000",
+        "personality": "rust_eh_personality",
+        "range": 505,
+        "types": []
+      }
+    },
+    {
+      "start": "0x23490c0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-ring-owned-80-inline",
+      "result": "equal",
+      "record": "6de7bc43bfcc9d39",
+      "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h34ae5970bdd7088bE",
+      "fde_bytes": 72,
+      "lsda_bytes": 61,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e30440e5083068c058d048e038f0203e2030e30410e28420e20420e18420e10420e08410e50",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b3901343006cb0800a50708860800ad070b81080089080bbf0801b3080ac508019b0905d90901a0090bd70901ab092e0000d9090b8c0a017f000000",
+        "personality": "rust_eh_personality",
+        "range": 1298,
+        "types": []
+      }
+    },
+    {
+      "start": "0x234bec0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-tree-refs-234bec0",
+      "result": "equal",
+      "record": "bd60659f7ce169e2",
+      "symbol": "_RINvCs5UMKa0tLCL8_9collector6gatherTRAhj14_RAyjb_EINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map4IterBz_BG_EECsli3NGoEiSOP_3app",
+      "fde_bytes": 64,
+      "lsda_bytes": 26,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0203b7020e28410e20420e18420e10420e08410e30",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011600c7050000c7050d900600d6050df30500e3052f0000",
+        "personality": "rust_eh_personality",
+        "range": 786,
+        "types": []
+      }
+    },
+    {
+      "start": "0x234cae0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-tree-digest-rows-to-vec",
+      "result": "equal",
+      "record": "a9c103f62318838b",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTAhj20_NtNtCs40XQP4ugOj8_13ring_row_pads6digest3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B11_EE9from_iterB15_",
+      "fde_bytes": 84,
+      "lsda_bytes": 93,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00283078c068d058e048f0386020374020e38410e30420e28420e20420e18420e10410e08410ef0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b5901522d068a060090020bce050095040fcc0500d10405ed0500d6040be80500900515b40500b7050dc60501d6050ae20501f0050a840601fa0520fd0601c10605e90601c6060be30601d106180000e90608f706017f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 899,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2350ba0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-filter-rows-2350ba0",
+      "result": "equal",
+      "record": "1208df7c567e959a",
+      "symbol": "_RINvCs5UMKa0tLCL8_9collector6gatherNtCsli3NGoEiSOP_3app3RowINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtBz_4RowsINtBz_4IterAhj14_Ayj17_EENCNvBz_4rows0EEBz_",
+      "fde_bytes": 84,
+      "lsda_bytes": 27,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860203ec020e38410e30420e28420e20420e18420e10410e08410eb0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011700900400009004229a060082051d9806009f05a5010000",
+        "personality": "rust_eh_personality",
+        "range": 836,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2350ef0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-ring-row-collectors",
+      "result": "padding",
+      "record": "1cdac01e49b55728",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecTAhj14_INtNtNtNtB8_11collections5btree3map8BTreeMapyyEEEINtB4_18SpecFromIterNestedB13_INtNtNtB1h_9vec_deque9into_iter8IntoIterB13_EE9from_iterCs4myvtNbgpIh_3one",
+      "fde_bytes": 72,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e30440e7083068c058d048e038f0203ef020e30410e28420e20420e18420e10420e08410e7000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011c3006b50600c20508860600a3060aaf0601b80608ec0601c0065400007f000000",
+        "personality": "rust_eh_personality",
+        "range": 916,
+        "types": []
+      }
+    },
+    {
+      "start": "0x23516a0",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-i3919-exchange-pair-collect-23516a0",
+      "result": "equal",
+      "record": "4b545c66c1f151a6",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecNtNtCsBAJHYZaUSp_29node115_exchange_pair_collect4wide4PairEINtB2_12SpecFromIterBU_INtNtNtCsgEmfK2I1SDS_4core4iter8adapters12GenericShuntINtNtB2h_3map3MapINtNtNtB2l_5slice4iter4IterBU_ENCNvBW_7produce0EINtNtB2l_6result6ResultNtNtB2l_7convert10InfallibleNtBW_5ErrorEEE9from_iterBY_",
+      "fde_bytes": 84,
+      "lsda_bytes": 32,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f0386020327020e38410e30420e28420e20420e18420e10410e08410ec0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011c00dd020000dd0214a20500ef031d900500c3041adf0400dd045a0000",
+        "personality": "rust_eh_personality",
+        "range": 695,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2354670",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-i3919-exchange-filter-collect-2354670",
+      "result": "equal",
+      "record": "e8cc54aad6587af5",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCs4IEQo68TgL3_31node115_exchange_filter_collect4wide4ItemEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtNtNtB2E_5slice4iter4IterNtB13_6RecordENCNvB13_7produce0EE9from_iterB15_",
+      "fde_bytes": 80,
+      "lsda_bytes": 16,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020377010e38410e30420e28420e20420e18420e10410e08410e60",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010c99021ba00300b40292010000",
+        "personality": "rust_eh_personality",
+        "range": 454,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2354d60",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-shunt-rows-5b70fb0",
+      "result": "equal",
+      "record": "2968c5f973dbb03a",
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h52708c8fa30217e6E",
+      "fde_bytes": 84,
+      "lsda_bytes": 57,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ee00283078c068d058e048f038602036f020e38410e30420e28420e20420e18420e10410e08410ee0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b35012e0092030000920317c10500b4041dac05008b05109d0500a0050ad60501af050abb0501c4050ad60501ce050e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 732,
+        "types": []
+      }
+    },
+    {
+      "start": "0x235b860",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-ring-owned-80-inline",
+      "result": "equal",
+      "record": "6de7bc43bfcc9d39",
+      "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h34ae5970bdd7088bE",
+      "fde_bytes": 72,
+      "lsda_bytes": 61,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e30440e5083068c058d048e038f0203e2030e30410e28420e20420e18420e10420e08410e50",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b3901343006cb0800a50708860800ad070b81080089080bbf0801b3080ac508019b0905d90901a0090bd70901ab092e0000d9090b8c0a017f000000",
+        "personality": "rust_eh_personality",
+        "range": 1298,
+        "types": []
+      }
+    },
+    {
+      "start": "0x235c990",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-ring-row-collectors",
+      "result": "equal",
+      "record": "f7490fe668959d5a",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTAhj20_NtNtCs40XQP4ugOj8_13ring_row_pads6digest3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B11_EE9from_iterB15_",
+      "fde_bytes": 76,
+      "lsda_bytes": 93,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e30470ec00283068c058d048e038f020348020e30410e28420e20420e18420e10420e08410ec0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b5901522c06dc050090020ba00500e2030f9e0500a40405bf0500a9040bba0500e2041586050089050d980501a8050ab40501c2050ad60501cc0520d00601940605bc060199060bb60601a406180000bc0608ca06017f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 854,
+        "types": []
+      }
+    },
+    {
+      "start": "0x235cf90",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-ring-row-collectors",
+      "result": "padding",
+      "record": "1cdac01e49b55728",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecTAhj14_INtNtNtNtB8_11collections5btree3map8BTreeMapyyEEEINtB4_18SpecFromIterNestedB13_INtNtNtB1h_9vec_deque9into_iter8IntoIterB13_EE9from_iterCs4myvtNbgpIh_3one",
+      "fde_bytes": 72,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e30440e7083068c058d048e038f0203ef020e30410e28420e20420e18420e10420e08410e7000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011c3006b50600c20508860600a3060aaf0601b80608ec0601c0065400007f000000",
+        "personality": "rust_eh_personality",
+        "range": 916,
+        "types": []
+      }
+    },
+    {
+      "start": "0x235db60",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-ring-row-collectors",
+      "result": "equal",
+      "record": "d93767ad88f44793",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtNtCs40XQP4ugOj8_13ring_row_pads4ring5InputNtBX_5ReplyEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBZ_",
+      "fde_bytes": 80,
+      "lsda_bytes": 61,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f038602037b050e38410e30420e28420e20420e18420e10410e08410e50",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b3901342a06d90b00ca0a08a10b00d20a0b9c0b00a40b0bcd0b01c30b08d30b01a70c08e00c01af0c0bde0c01ba0c260000e00c0b8b0d017f000000",
+        "personality": "rust_eh_personality",
+        "range": 1681,
+        "types": []
+      }
+    },
+    {
+      "start": "0x23616f0",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-i3919-exchange-flat-collect-23616f0",
+      "result": "equal",
+      "record": "ead487620fdbfc76",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCsdG7Ke0VdieX_29node115_exchange_flat_collect4wide4ItemEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlatMapINtNtNtB2C_5slice4iter4IterNtB13_6RecordEBR_NCNvB13_7produce0EE9from_iterB15_",
+      "fde_bytes": 84,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f038602037d020e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011d1408960500f30106bd0500b50308a005008c04169e0500a204e1010000",
+        "personality": "rust_eh_personality",
+        "range": 771,
+        "types": []
+      }
+    },
+    {
+      "start": "0x23692f0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-ring-row-collectors",
+      "result": "equal",
+      "record": "3e75f417f252bd05",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTyIBL_yEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIteryBW_EE9from_iterCs4myvtNbgpIh_3one",
+      "fde_bytes": 84,
+      "lsda_bytes": 81,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860203f6010e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b4d01493f06fd0400a0020bd00400fc020fce04008b034d0000d8030bea0400920415b60400b9040dc80401d8040ae40401e2041e000080050dfb05018d054b0000d8050bf50501e3051e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 769,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2369600",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-user-chain-collectors",
+      "result": "equal",
+      "record": "207f1fd564486b32",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtNtCsge0wvkcUhhj_29node115_user_chain_collectors3map7AddressyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters5chain5ChainINtNtB2D_7flatten7FlatMapINtB14_4IterB12_INtB14_5L1MapyAyjb_EEINtNtB2D_3map3MapIB3Q_yB4j_ENCNCNvNtB16_5chain3all00ENCB4W_0EIB3r_IB3Q_B12_IB46_yAyjd_EEIB4r_IB3Q_yB5J_ENCNCB4W_s_00ENCB4W_s_0EEE9from_iterB16_",
+      "fde_bytes": 84,
+      "lsda_bytes": 20,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470eb00583078c068d058e048f03860203a9010e38410e30420e28420e20420e18420e10410e08410eb0050000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011000bf020000bf0251d303009003690000",
+        "personality": "rust_eh_personality",
+        "range": 505,
+        "types": []
+      }
+    },
+    {
+      "start": "0x236d510",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-user-chain-collectors",
+      "result": "padding",
+      "record": "ad4d7156c70b6e4c",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTyNtNtCsge0wvkcUhhj_29node115_user_chain_collectors3one4ViewEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters5chain5ChainINtNtB2A_3map3MapINtNtB2A_7flatten7FlatMapINtNtB2E_6option8IntoIterRINtNtB17_3map5L1MapyAyjd_EEINtB4w_4IteryB4N_ENCNvB15_3one0ENCB5e_s_0EIB3o_IB3F_IB44_RIB4u_yAyjb_EEIB4V_yB5W_ENCB5e_s0_0ENCB5e_s1_0EEE9from_iterB17_",
+      "fde_bytes": 84,
+      "lsda_bytes": 39,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00483078c068d058e048f038602035a020e38410e30420e28420e20420e18420e10410e08410ec004000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff012300ab010000ab0109ab0500b401a5020000d90312980500ab0416800500c10490010000",
+        "personality": "rust_eh_personality",
+        "range": 721,
+        "types": []
+      }
+    },
+    {
+      "start": "0x23788c0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-flat-row-collector",
+      "result": "equal",
+      "record": "414f505c04d7a1c4",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCsdbX4vEsiRTf_26node115_flat_row_collector4wide3RowEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlatMapINtNtB4_9into_iter8IntoIterjEBR_NCNvB13_7produce0EE9from_iterB15_",
+      "fde_bytes": 84,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f0386020338040e38410e30420e28420e20420e18420e10410e08410ed0030000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011d170dd40800d30206fb0800d7050bde0800a10716dc0800b707a8020000",
+        "personality": "rust_eh_personality",
+        "range": 1247,
+        "types": []
+      }
+    },
+    {
+      "start": "0x23792e0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-user-chain-collectors",
+      "result": "padding",
+      "record": "ad4d7156c70b6e4c",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTyNtNtCsge0wvkcUhhj_29node115_user_chain_collectors3one4ViewEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters5chain5ChainINtNtB2A_3map3MapINtNtB2A_7flatten7FlatMapINtNtB2E_6option8IntoIterRINtNtB17_3map5L1MapyAyjd_EEINtB4w_4IteryB4N_ENCNvB15_3one0ENCB5e_s_0EIB3o_IB3F_IB44_RIB4u_yAyjb_EEIB4V_yB5W_ENCB5e_s0_0ENCB5e_s1_0EEE9from_iterB17_",
+      "fde_bytes": 84,
+      "lsda_bytes": 39,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00483078c068d058e048f038602035a020e38410e30420e28420e20420e18420e10410e08410ec004000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff012300ab010000ab0109ab0500b401a5020000d90312980500ab0416800500c10490010000",
+        "personality": "rust_eh_personality",
+        "range": 721,
+        "types": []
+      }
+    },
+    {
+      "start": "0x237d110",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-name-vote-collect",
+      "result": "equal",
+      "record": "666061f1ec5a0ea9",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtNtB6_6string6StringhEEINtB2_12SpecFromIterBU_INtNtNtCsgEmfK2I1SDS_4core4iter8adapters12GenericShuntINtNtB1J_3map3MapNtNtCsfd9hQQbjvoR_17name_vote_collect5names4RowsNCNvB2R_12checked_tree0EINtNtB1N_6result6ResultNtNtB1N_7convert10InfallibleNtB2R_5ErrorEEE9from_iterB2T_",
+      "fde_bytes": 84,
+      "lsda_bytes": 105,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f0386020352040e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b6501611b0fa20a002ae10400008b0514b80d00e8051d970d008506bb010000c0070f830a00cf0745000094080bb10d009f08d2010000f10910880a00810ac1010000c20b0d910d01cf0b3e00008d0c0b8b0d01980ca5010000bd0d0adb0d01c70d1a00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 1761,
+        "types": []
+      }
+    },
+    {
+      "start": "0x237e3b0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-deque-collect-rows",
+      "result": "equal",
+      "record": "0aea30ddb7acc663",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtCs8VQauyiOLJA_18deque_collect_rows9UserNonceINtBX_4TailINtBX_3MapyyEKj7_EEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBX_",
+      "fde_bytes": 80,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020374040e38410e30420e28420e20420e18420e10410e08410e70",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011c2a06b80900cc08088d0900a6090ab20901bb0908eb0901c3094c00007f000000",
+        "personality": "rust_eh_personality",
+        "range": 1295,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2381ef0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-deque-collect-rows",
+      "result": "equal",
+      "record": "b5bbe15b011e483d",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtNtB6_6string6StringINtCs8VQauyiOLJA_18deque_collect_rows4TailBV_Kjb_EEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterB1j_",
+      "fde_bytes": 84,
+      "lsda_bytes": 41,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f038602035b030e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2501203106a6070037f1050000a8060af40600b206770000a90708e00701b1075400007f000000",
+        "personality": "rust_eh_personality",
+        "range": 1029,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2383660",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-borrowed-rows-2383660",
+      "result": "equal",
+      "record": "7be9f5a3d1234720",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecRAhj20_EINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter7sources7from_fn6FromFnNCNvMCsli3NGoEiSOP_3appNtB2C_5Table6select0EE9from_iterB2C_",
+      "fde_bytes": 84,
+      "lsda_bytes": 27,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020343010e38410e30420e28420e20420e18420e10410e08410e80010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011700cb010000cb010bee0200e5011bec0200800293010000",
+        "personality": "rust_eh_personality",
+        "range": 403,
+        "types": []
+      }
+    },
+    {
+      "start": "0x244ba90",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-tree-digest-rows-to-vec",
+      "result": "equal",
+      "record": "a41a8447b2e4aa10",
+      "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj20_NtNtCs40XQP4ugOj8_13ring_row_pads6digest3ValE10dying_nextB1h_.llvm.14083552866095785696",
+      "fde_bytes": 80,
+      "lsda_bytes": 20,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b6020e38410e30420e28420e20420e18420e10410e08410e40",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0110008c0700008c070da807009907110000",
+        "personality": "rust_eh_personality",
+        "range": 938,
+        "types": []
+      }
+    },
+    {
+      "start": "0x245b4b0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-paired-data-key-growth",
+      "result": "equal",
+      "record": "812587f70acd5354",
+      "symbol": "_RNvCs1VQLGaR7mhK_5probe5build",
+      "fde_bytes": 48,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18410e2083048e038f02024c0e18420e10420e08450e20000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 190,
+        "types": null
+      }
+    },
+    {
+      "start": "0x24ab580",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-nullable-tail-hook",
+      "result": "equal",
+      "record": "b2a48f6cb0b021ad",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 60,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000420e10410e18410e2083038e0202500e18410e10420e08420e20440e18410e10420e08410e2000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1501102b0561003040000070027a01720e00007f000000",
+        "personality": "rust_eh_personality",
+        "range": 128,
+        "types": []
+      }
+    },
+    {
+      "start": "0x24b6520",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-ring-tree-slices",
+      "result": "equal",
+      "record": "f1c852c1a4f8e978",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSNtCs1VQLGaR7mhK_5probe4WideEBJ_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410ea001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010b87020095020cae0201a1021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 308,
+        "types": []
+      }
+    },
+    {
+      "start": "0x24b98a0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-foundation-vecdeque-insert-variants",
+      "result": "equal",
+      "record": "150cbe692d503180",
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h8746c8c31ecd278eE",
+      "fde_bytes": 64,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0202d10e28410e20420e18420e10420e08460e3000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011b26098102002fb7010000e601198102008402089402018c020e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 282,
+        "types": []
+      }
+    },
+    {
+      "start": "0x24bc8f0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-foundation-vecdeque-insert-variants",
+      "result": "equal",
+      "record": "150cbe692d503180",
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h5a267a64a42b41dbE",
+      "fde_bytes": 64,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0202d10e28410e20420e18420e10420e08460e3000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011b26098102002fb7010000e601198102008402089402018c020e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 282,
+        "types": []
+      }
+    },
+    {
+      "start": "0x25ebd70",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-shared-copy-vtable",
+      "result": "equal",
+      "record": "4b6f340b9a335b28",
+      "symbol": "_RNvXCs1VQLGaR7mhK_5probeNtB2_3RowNtB2_6Object4copy",
+      "fde_bytes": 28,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e108302680e08410e10",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 58,
+        "types": null
+      }
+    },
+    {
+      "start": "0x26095c0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-json-price-key-element",
+      "result": "equal",
+      "record": "32569d4bab12e7a4",
+      "symbol": "_RINvXs3_NtCsfxBu940MbsW_10serde_json3serINtB6_8CompoundQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCsa8LRVSYe2Kx_10serde_core3ser14SerializeTuple17serialize_elementRNtNtCs159RJK7YLtN_14json_price_key4keys8PriceKeyEB30_",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020387050e38410e30420e28420e20420e18420e10410e08410e80010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 1966,
+        "types": null
+      }
+    },
+    {
+      "start": "0x2706300",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-i3919-exchange-asset-set-collect-22b9fe0",
+      "result": "padding",
+      "record": "79123936d239723f",
+      "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoItermENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator8try_folduNCINvNtNtB15_8adapters3map12map_try_foldmINtNtB17_6result6ResultjNtNtCsgPCy9dlcvTp_34node115_exchange_asset_set_collect4wide5ErrorEuINtNtNtB17_3ops12control_flow11ControlFlowIB4d_jEENCNvB39_7markets0NCINvXB2b_INtB2b_12GenericShuntINtB29_3MapBI_B50_EIB2K_NtNtB17_7convert10InfallibleB37_EEBZ_8try_folduNCINvNvBZ_12try_for_each4calljB4S_NcNtB4S_5Break0E0B4S_E0E0B4c_EB3b_",
+      "fde_bytes": 60,
+      "lsda_bytes": 21,
+      "compiled": {
+        "cfa": "0400000000410e10420e18410e20470e900283048e0386020388010e20410e18420e10410e08410e9002000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011100ad020000ad0208980300b502bd010000",
+        "personality": "rust_eh_personality",
+        "range": 498,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2779680",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-remaining-row-capacity",
+      "result": "equal",
+      "record": "44ceb79808a831c7",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e3083068c058d048e038f02031d010e28420e20420e18420e10420e08460e30410e28420e20420e18420e10420e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 318,
+        "types": null
+      }
+    },
+    {
+      "start": "0x277ff30",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-row-stride-registers",
+      "result": "equal",
+      "record": "02cb2407f3852753",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs1VQLGaR7mhK_5probe5OwnerKj4_EEBJ_",
+      "fde_bytes": 84,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e3083068c058d048e038f0202950e28420e20420e18420e10420e08460e30410e28420e20420e18420e10420e08410e3000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011b2805b601007b03d00100c00108ca0101c8015a0000a20206aa02017f00000000",
+        "personality": "rust_eh_personality",
+        "range": 304,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2828af0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-iterator-row-capacity-gates",
+      "result": "equal",
+      "record": "44ceb79808a831c7",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs1VQLGaR7mhK_5probe5OwnerKb0_KB1a_EEBJ_",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e3083068c058d048e038f02031d010e28420e20420e18420e10420e08460e30410e28420e20420e18420e10420e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 318,
+        "types": null
+      }
+    },
+    {
+      "start": "0x293d490",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-001-i3929-short-field-pair",
+      "result": "equal",
+      "record": "a126531d842a0105",
+      "symbol": "_ZN18alt_action_harness9key_field17h74fb176253620f91E",
+      "fde_bytes": 44,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18410e2083048e038f027b0e18420e10420e08450e20",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 167,
+        "types": null
+      }
+    },
+    {
+      "start": "0x294c250",
+      "component": "exchange",
+      "dependency": "rust-core",
+      "packet": "RE-010-node115-perp-notional-fold",
+      "result": "equal",
+      "record": "a1a24543597bdeb4",
+      "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17hff8b47c5f4cdea76E",
+      "fde_bytes": 84,
+      "lsda_bytes": 49,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020339010e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2d012600a3020000a302089e0300ab024e0000f90223ae03009c03150000b10308c10301b9030e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 455,
+        "types": []
+      }
+    },
+    {
+      "start": "0x294d600",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-010-node115-l1map-member-find",
+      "result": "equal",
+      "record": "6df46037ca3b5cb7",
+      "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h95d039c9a51446a3E",
+      "fde_bytes": 76,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f038602030a010e38410e30420e28420e20420e18420e10410e080000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 291,
+        "types": null
+      }
+    },
+    {
+      "start": "0x294e680",
+      "component": "exchange",
+      "dependency": "rust-core",
+      "packet": "RE-010-i3919-exchange-pair-collect-23516a0",
+      "result": "padding",
+      "record": "507803866a1b3c03",
+      "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtNtBc_5slice4iter4IterNtNtCsBAJHYZaUSp_29node115_exchange_pair_collect4wide4PairENCNvB1p_7produce0ENtNtNtBa_6traits8iterator8Iterator8try_folduNCINvXB8_INtB8_12GenericShuntBN_INtNtBc_6result6ResultNtNtBc_7convert10InfallibleNtB1p_5ErrorEEB2C_8try_folduNCINvNvB2C_12try_for_each4callB1n_INtNtNtBc_3ops12control_flow11ControlFlowB1n_ENcNtB5D_5Break0E0B5D_E0IB5E_B5D_EEB1r_",
+      "fde_bytes": 80,
+      "lsda_bytes": 31,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860203a1010e38410e30420e28420e20420e18420e10410e08410e5000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011b00d7020000d70208d80300df02690000c8030eea0300d603320000",
+        "personality": "rust_eh_personality",
+        "range": 520,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2952250",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-rayon-collect-joins",
+      "result": "equal",
+      "record": "82c847d67a049e40",
+      "symbol": "_RNCINvNtCs2K42v2wO9xn_10rayon_core4join12join_contextNCINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerINtCsky7H24S2u0d_8indexmap6BucketNtNtCs9Fu0NPBtwaK_19rayon_collect_joins4rows4UserNtB37_9UserStateEEINtNtBY_3map11MapConsumerINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB37_5fills0ENvMs0_B2B_B2y_4refsEE0NCBR_s_0INtNtNtCslNYArtu3iFV_5alloc11collections11linked_list10LinkedListINtNtB6y_3vec3VecTB35_IB7v_NtB37_4FillEEEEB6r_E0B39_.llvm.6202629202849652601",
+      "fde_bytes": 84,
+      "lsda_bytes": 129,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900383078c068d058e048f03860203f2040e38410e30420e28420e20420e18420e10410e08410e90030000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b7d0172d5010c9f0c00ba031ce00b038e0408a40c00a0040ba60c00da0405a40c00af0506e70c00ae071fae0c00cd07d20100009f0905ab0b008e0a0b9f0c009e0a19e70c00bc0a11a90b00d20a0dae0c00e40a319f0c009a0b0dae0c00890c149f0c00b10c0adb0c01bd0c1ce10c01d90cb50100007f000100000000000000",
+        "personality": "rust_eh_personality",
+        "range": 1806,
+        "types": [
+          null
+        ]
+      }
+    },
+    {
+      "start": "0x2952960",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-rayon-collect-joins",
+      "result": "equal",
+      "record": "391d129cca9b96e0",
+      "symbol": "_RNCINvNtCs2K42v2wO9xn_10rayon_core4join12join_contextNCINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerINtCsky7H24S2u0d_8indexmap6BucketNtNtCs9Fu0NPBtwaK_19rayon_collect_joins4rows4UserNtB37_9UserStateEEINtNtBY_3map11MapConsumerINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB37_8holdings0ENvMs0_B2B_B2y_4refsEE0NCBR_s_0INtNtNtCslNYArtu3iFV_5alloc11collections11linked_list10LinkedListINtNtB6B_3vec3VecTB35_IB7y_TjyEEEEEB6u_E0B39_.llvm.6202629202849652601",
+      "fde_bytes": 84,
+      "lsda_bytes": 129,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900383078c068d058e048f03860203df040e38410e30420e28420e20420e18420e10410e08410e90030000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b7d0172d5010c8c0c00ba031ccd0b038e0408910c00a0040b930c00da0405910c00af0506d40c00ae071f9b0c00cd07bf0100008c0905980b00fb090b8c0c008b0a19d40c00a90a11960b00bf0a0d9b0c00d10a318c0c00870b0d9b0c00f60b148c0c009e0c0ac80c01aa0c1cce0c01c60cb80100007f000100000000000000",
+        "personality": "rust_eh_personality",
+        "range": 1790,
+        "types": [
+          null
+        ]
+      }
+    },
+    {
+      "start": "0x298a630",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-equal-size-scratch-lifetimes",
+      "result": "equal",
+      "record": "9aae5f53bf23eea5",
+      "symbol": "_RINvCs1VQLGaR7mhK_5probe5buildKb0_EB2_",
+      "fde_bytes": 52,
+      "lsda_bytes": 24,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e2083048e038f0202740e18420e10420e08410e20000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff01145510a00100652900008e0110a201009e011f0000",
+        "personality": "rust_eh_personality",
+        "range": 189,
+        "types": []
+      }
+    },
+    {
+      "start": "0x29e8ec0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-niche-versus-signed-gate",
+      "result": "equal",
+      "record": "bcaa15e31d87e1df",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 60,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10410e18410e2083038e0202960e18410e10420e08460e20440e18410e10420e08410e2000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011a0e05d001003405cb0100450dab0100f40111a8020185022900007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 302,
+        "types": []
+      }
+    },
+    {
+      "start": "0x29f89a0",
+      "component": "exchange",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-i11389-rayon-for-each-helpers",
+      "result": "equal",
+      "record": "dba574fd2588b173",
+      "symbol": "_RINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerNtNtCs7tyiuJGT64X_14rayon_for_each6passes5OwnerEINtNtB6_8flat_map15FlatMapConsumerINtNtB6_8for_each15ForEachConsumerNCNvB1K_5perpss_0ENCB3C_0EEB1M_.llvm.2164155768068560780",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203be010e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 531,
+        "types": null
+      }
+    },
+    {
+      "start": "0x29f8f40",
+      "component": "exchange",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-i11389-rayon-for-each-helpers",
+      "result": "equal",
+      "record": "139db268bb9e9ece",
+      "symbol": "_RINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerNtNtCs7tyiuJGT64X_14rayon_for_each6passes3RowEINtNtB6_8for_each15ForEachConsumerNCNvB1K_5perpss_0EEB1M_.llvm.2164155768068560780",
+      "fde_bytes": 72,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e30470eb00183068c058d048e038f020354010e30410e28420e20420e18420e10420e08410eb0010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 423,
+        "types": null
+      }
+    },
+    {
+      "start": "0x29f97e0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-rayon-collect-joins",
+      "result": "equal",
+      "record": "1cb04316d573c3a2",
+      "symbol": "_RINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerTNtNtCs9Fu0NPBtwaK_19rayon_collect_joins4rows4UserAyj9_EEINtNtB6_3map11MapConsumerINtNtB6_6filter14FilterConsumerNtNtB6_6extend15ListVecConsumerNCNvNtB1K_4more3dues_0ENCB41_0EEB1K_.llvm.2634982499933202714",
+      "fde_bytes": 84,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f0386020303030e38410e30420e28420e20420e18420e10410e08410eb0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011c00e3010000e3010dee0600f00181050000f10608810701f9060e00007f000000",
+        "personality": "rust_eh_personality",
+        "range": 903,
+        "types": []
+      }
+    },
+    {
+      "start": "0x29f9b70",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-i11389-rayon-for-each-helpers",
+      "result": "equal",
+      "record": "aacf3a294e8e9de5",
+      "symbol": "_RINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCsky7H24S2u0d_8indexmap6BucketyyEEINtNtB6_3map11MapConsumerINtNtB6_8for_each15ForEachConsumerNCNvNtCs7tyiuJGT64X_14rayon_for_each6passes6assets0ENvMs0_B1I_B1F_4refsEEB3j_.llvm.2164155768068560780",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f038602036a010e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 447,
+        "types": null
+      }
+    },
+    {
+      "start": "0x29fa7c0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-i11389-rayon-for-each-helpers",
+      "result": "equal",
+      "record": "aacf3a294e8e9de5",
+      "symbol": "_RINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCsky7H24S2u0d_8indexmap6BucketyyEEINtNtB6_3map11MapConsumerINtNtB6_8for_each15ForEachConsumerNCNvNtCs7tyiuJGT64X_14rayon_for_each6passes6assets0ENvMs0_B1I_B1F_4refsEEB3j_.llvm.2164155768068560780",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f038602036a010e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 447,
+        "types": null
+      }
+    },
+    {
+      "start": "0x29fada0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-rayon-collect-joins",
+      "result": "equal",
+      "record": "61ab10ca6e1cea58",
+      "symbol": "_RINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCsky7H24S2u0d_8indexmap6BucketNtNtCs9Fu0NPBtwaK_19rayon_collect_joins4rows4UserNtB2e_9UserStateEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB2e_5fills0ENvMs0_B1I_B1F_4refsEEB2g_.llvm.2634982499933202714",
+      "fde_bytes": 84,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f0386020361030e38410e30420e28420e20420e18420e10410e08410eb0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011c00e3010000e3010dcc0700f001df050000cf0708df0701d7070e00007f000000",
+        "personality": "rust_eh_personality",
+        "range": 997,
+        "types": []
+      }
+    },
+    {
+      "start": "0x29fb4b0",
+      "component": "exchange",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-i11389-rayon-for-each-helpers",
+      "result": "equal",
+      "record": "139db268bb9e9ece",
+      "symbol": "_RINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerNtNtCs7tyiuJGT64X_14rayon_for_each6passes3RowEINtNtB6_8for_each15ForEachConsumerNCNvB1K_5perpss_0EEB1M_.llvm.2164155768068560780",
+      "fde_bytes": 72,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e30470eb00183068c058d048e038f020354010e30410e28420e20420e18420e10420e08410eb0010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 423,
+        "types": null
+      }
+    },
+    {
+      "start": "0x29fc240",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-rayon-collect-joins",
+      "result": "equal",
+      "record": "c7c9061f6f012ab6",
+      "symbol": "_RINvNvNtNtCs8fVHRI0s9uU_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCsky7H24S2u0d_8indexmap6BucketNtNtCs9Fu0NPBtwaK_19rayon_collect_joins4rows4UserNtB2e_9UserStateEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB2e_8holdings0ENvMs0_B1I_B1F_4refsEEB2g_.llvm.2634982499933202714",
+      "fde_bytes": 84,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f038602034e030e38410e30420e28420e20420e18420e10410e08410eb0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011c00e3010000e3010db90700f001cc050000bc0708cc0701c4070e00007f000000",
+        "personality": "rust_eh_personality",
+        "range": 978,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2ac08b0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-clear-on-two-states",
+      "result": "equal",
+      "record": "87950ddcdead79b7",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 44,
+      "lsda_bytes": 16,
+      "compiled": {
+        "cfa": "0400000000410e1083026e0e08410e10520e08460e10410e08410e10",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010c1a054a00250556002a380000",
+        "personality": "rust_eh_personality",
+        "range": 98,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2b149d0",
+      "component": "node-runtime",
+      "dependency": "vendored-crates",
+      "packet": "RE-012-i3927-node-runtime-dec24-wave15",
+      "result": "equal",
+      "record": "500806533b8236a6",
+      "symbol": "_ZN5tokio6future8block_on8block_on17h816b57faff960b06E",
+      "fde_bytes": 84,
+      "lsda_bytes": 69,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f038602033e020e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b41013a0082020000820212d30500d60214dd05009e035ad30500fd0325d10500a20491010000b3051cd80500eb050b8b060180060391060183061400007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 791,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2b7f3a0",
+      "component": "exchange",
+      "dependency": "rust-core",
+      "packet": "RE-010-i3919-exchange-key-chain-collect-2345e90",
+      "result": "equal",
+      "record": "404258fdaeaa58d5",
+      "symbol": "_RINvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters5chainINtB5_5ChainINtNtB7_3map3MapINtNtNtCslNYArtu3iFV_5alloc3vec9into_iter8IntoIterTyNtNtB1n_6string6StringEENCNvNtCs5PJ18k35GPv_34node115_exchange_key_chain_collect4wide7produce0EINtNtBb_6option8IntoIterNtB2y_4ElemEENtNtNtB9_6traits8iterator8Iterator4folduNCINvNvB4e_8for_each4callB41_NCINvMsj_B1l_INtB1l_3VecB41_E14extend_trustedBO_E0E0EB2A_",
+      "fde_bytes": 56,
+      "lsda_bytes": 16,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e20440e6083048e038f0202eb0e20410e18420e10420e08410e6000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010cab0108fa0100b30189010000",
+        "personality": "rust_eh_personality",
+        "range": 316,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2ca4540",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-clear-on-two-states",
+      "result": "equal",
+      "record": "87950ddcdead79b7",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 44,
+      "lsda_bytes": 16,
+      "compiled": {
+        "cfa": "0400000000410e1083026e0e08410e10520e08460e10410e08410e10",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010c1a054a00250556002a380000",
+        "personality": "rust_eh_personality",
+        "range": 98,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2cac4d0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-pair-clone-precondition",
+      "result": "equal",
+      "record": "6161ee95b9b7a3c0",
+      "symbol": "_RNvCs1VQLGaR7mhK_5probe5build",
+      "fde_bytes": 80,
+      "lsda_bytes": 20,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202940e38410e30420e28420e20420e18420e10410e08410e4000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011000d1010000d1010ee10100df01200000",
+        "personality": "rust_eh_personality",
+        "range": 255,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2cdc7e0",
+      "component": "node-runtime",
+      "dependency": "vendored-crates",
+      "packet": "RE-012-i3927-node-runtime-dec24-wave15",
+      "result": "equal",
+      "record": "b21018a00186d3e1",
+      "symbol": "_ZN87_$LT$core..future..poll_fn..PollFn$LT$F$GT$$u20$as$u20$core..future..future..Future$GT$4poll17h9695e7b37b9c50bcE",
+      "fde_bytes": 80,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f03860203f8010e38410e30420e28420e20420e18420e10410e08410e60",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011c00aa010000aa0149970400f301a70200009a040bad0401a5040e00007f000000",
+        "personality": "rust_eh_personality",
+        "range": 563,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2cec1a0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-001-node115-l1map-json-readers",
+      "result": "equal",
+      "record": "9e5e567e1aa75f86",
+      "symbol": "_RINvXs5_NtCse1QOeAnFZmd_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCsjcrbxgurjy6_10serde_core2de12Deserializer16deserialize_enumNtNvXNvNtCscjnUsrUwYU0_18l1map_json_readers5typess2_1__NtB2r_10Hip3ActionNtB1j_11Deserialize11deserialize9___VisitorEB2t_.llvm.17340677317555329823",
+      "fde_bytes": 64,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20410e28440e6083058e048f038602032b040e28410e20420e18420e10410e08410e60",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d0116009d0900009d090dac0900b90905c60901be090e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 1228,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2de90e0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-two-width-owner",
+      "result": "equal",
+      "record": "ee32e44c1588158b",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 76,
+      "lsda_bytes": 12,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e2083048e038f02460e18420e10420e08410e2002460e18420e10420e08460e20440e18420e10420e08450e20000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff01082c056d0031710000",
+        "personality": "rust_eh_personality",
+        "range": 162,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2df4850",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3906-foundation-dec24-wave1",
+      "result": "equal",
+      "record": "d6a26ceea6594ab5",
+      "symbol": "_ZN4core3ptr258drop_in_place$LT$core..task..poll..Poll$LT$core..result..Result$LT$core..result..Result$LT$alloc..vec..Vec$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$$C$error..NodeError$GT$$C$case..join..JoinError$GT$$GT$$GT$17hc30d81988c4a9101E",
+      "fde_bytes": 104,
+      "lsda_bytes": 20,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e3083068c058d048e038f02490e28420e20420e18420e10420e08410e3002c20e28420e20420e18420e10420e08460e30440e28420e20420e18420e10420e08450e30000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011000af010000af0105fc0100b4017d0000",
+        "personality": "rust_eh_personality",
+        "range": 305,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2ee76e0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-ring-row-collectors",
+      "result": "equal",
+      "record": "9b932fe231ff0b13",
+      "symbol": "_RNvXse_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterTNtNtCs40XQP4ugOj8_13ring_row_pads4ring5InputNtBZ_5ReplyEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB11_",
+      "fde_bytes": 60,
+      "lsda_bytes": 12,
+      "compiled": {
+        "cfa": "0400000000420e10410e18410e2083038e027b0e18410e10420e08460e20440e18410e10420e08410e200000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010824055000294a0000",
+        "personality": "rust_eh_personality",
+        "range": 115,
+        "types": []
+      }
+    },
+    {
+      "start": "0x2eed140",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-residual-star-collect",
+      "result": "padding",
+      "record": "c9e8301ccb0b6180",
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17ha8186b37b9b9ed9bE",
+      "fde_bytes": 88,
+      "lsda_bytes": 32,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203c4010e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011c009502000095020ba80400bd0220f20300e003108a0400f0034b0000",
+        "personality": "rust_eh_personality",
+        "range": 571,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3001720",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3906-rmp-dispatch-offsets",
+      "result": "equal",
+      "record": "30eae1dcd4b1e168",
+      "symbol": "first",
+      "fde_bytes": 20,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 84,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3005000",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3906-rmp-dispatch-offsets",
+      "result": "equal",
+      "record": "30eae1dcd4b1e168",
+      "symbol": "first",
+      "fde_bytes": 20,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 84,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3012f60",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-node115-residual-collection-drops",
+      "result": "equal",
+      "record": "6821a0785abc3aa3",
+      "symbol": "_ZN4core3ptr77drop_in_place$LT$core..result..Result$LT$result..Optional$C$result..E$GT$$GT$17h9513698832a4d065E",
+      "fde_bytes": 20,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 96,
+        "types": null
+      }
+    },
+    {
+      "start": "0x30160a0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-node115-residual-collection-drops",
+      "result": "equal",
+      "record": "bd60e6281388310d",
+      "symbol": "_ZN4core3ptr80drop_in_place$LT$core..result..Result$LT$result..WithSideBig$C$result..E$GT$$GT$17h4fecf078de76e890E",
+      "fde_bytes": 44,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e108302650e08450e107b0e08460e10500e08460e10410e0800",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 132,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3019310",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-node115-residual-collection-drops",
+      "result": "equal",
+      "record": "09bec2ccebdd43d1",
+      "symbol": "_ZN4core3ptr95drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$result..Big$GT$$C$result..E$GT$$GT$17h29868abb73d34e1aE",
+      "fde_bytes": 96,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e3083068c058d048e038f0202a00e28420e20420e18420e10420e08450e30650e28420e20420e18420e10420e08460e30410e28420e20420e18420e10420e080000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 243,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3033ad0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3906-rmp-dispatch-offsets",
+      "result": "equal",
+      "record": "30eae1dcd4b1e168",
+      "symbol": "first",
+      "fde_bytes": 20,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 84,
+        "types": null
+      }
+    },
+    {
+      "start": "0x326d210",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-reserve-reader",
+      "result": "padding",
+      "record": "c1a4537c215e5ebd",
+      "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hd92529d712ad9bbfE",
+      "fde_bytes": 84,
+      "lsda_bytes": 73,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900583078c068d058e048f03860203f60f0e38410e30420e28420e20420e18420e10410e08410e9005000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b45013f00942e0000942e0d9c3400a12eb2050000d3330d803500e2330ded3400f1330dda340080340db834008d34240000b13421d43401e13439a235019a350e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 6824,
+        "types": []
+      }
+    },
+    {
+      "start": "0x35747a0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-btree-bulk-layouts",
+      "result": "equal",
+      "record": "3fc175587dbbfb79",
+      "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj14_NtCscAdrSd5J9l2_26node115_btree_bulk_layouts6RecordNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtB9_3vec9into_iter8IntoIterTB1y_B1E_EEENtNtB9_5alloc6GlobalEB1G_",
+      "fde_bytes": 84,
+      "lsda_bytes": 109,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00483078c068d058e048f03860203b40e0e38410e30420e28420e20420e18420e10410e08410ef0040000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b69016300af060000af060da31f00ec090da11f00800a0df01f00881505f41e008d15ee080000fb1d10b520008b1e1b0000a61e108d2000b81e19f51f00d31e10ee1f00e51e0ddc1f00891f0d9b1f01c71f0dd61f01f81f0d872001902017af2001a7201000007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 4151,
+        "types": []
+      }
+    },
+    {
+      "start": "0x357d4d0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-btree-bulk-layouts",
+      "result": "equal",
+      "record": "3fc175587dbbfb79",
+      "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj14_NtCscAdrSd5J9l2_26node115_btree_bulk_layouts6RecordNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtB9_3vec9into_iter8IntoIterTB1y_B1E_EEENtNtB9_5alloc6GlobalEB1G_",
+      "fde_bytes": 84,
+      "lsda_bytes": 109,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00483078c068d058e048f03860203b40e0e38410e30420e28420e20420e18420e10410e08410ef0040000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b69016300af060000af060da31f00ec090da11f00800a0df01f00881505f41e008d15ee080000fb1d10b520008b1e1b0000a61e108d2000b81e19f51f00d31e10ee1f00e51e0ddc1f00891f0d9b1f01c71f0dd61f01f81f0d872001902017af2001a7201000007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 4151,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3655cf0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-i3928-l1map-option-vec-row-115",
+      "result": "padding",
+      "record": "ec544c9251be1cfd",
+      "symbol": "_ZN137_$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$K$C$V$C$I$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hfb5879aaf6c61c38E",
+      "fde_bytes": 76,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203f4010e38410e30420e28420e20420e18420e10410e08000000000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 528,
+        "types": null
+      }
+    },
+    {
+      "start": "0x36cd840",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-pair-empty-unwind",
+      "result": "padding",
+      "record": "1b3ea894fd6f7d82",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe4PairEBI_",
+      "fde_bytes": 64,
+      "lsda_bytes": 29,
+      "compiled": {
+        "cfa": "0400000000420e10410e18440e800183038e02029f0e18410e10420e08460e8001780e18410e10420e08410e8001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1901154705eb01004ca6010000f20108820201fa010e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 264,
+        "types": []
+      }
+    },
+    {
+      "start": "0x36df160",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-dual-vector-tags",
+      "result": "equal",
+      "record": "168e87a32352f4e3",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe6GroupsEBI_",
+      "fde_bytes": 56,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10410e18440e800183038e02026a0e18410e10420e08460e8001027d0e18410e10420e0800",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 251,
+        "types": null
+      }
+    },
+    {
+      "start": "0x370e350",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-l1map-insert-rows",
+      "result": "padding",
+      "record": "6b0430a2d0ecba27",
+      "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hb8fde7177e91e115E",
+      "fde_bytes": 68,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28440ea00183058c048e038f02036a010e28410e20420e18420e10420e08410ea001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b29012200fd020000fd0210ea03008f0319aa0300c90319e4030183041ba604019e040e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 556,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3914f90",
+      "component": "risk",
+      "dependency": "vendored-crates",
+      "packet": "RE-010-node115-agy-action-wire-prune-fold-3914f90",
+      "result": "equal",
+      "record": "2658db08a30befbe",
+      "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17h5d37839c9d5c1562E",
+      "fde_bytes": 84,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f038602033d020e38410e30420e28420e20420e18420e10410e08410ec0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b290123880108960500ba010af60400a1030d940500ee030bd9040082050a8e05018c053e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 714,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3968880",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-011-node115-agy-bridge-bvs-callees",
+      "result": "equal",
+      "record": "32a9661686ed5a5a",
+      "symbol": "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h5caba679e0e139a0E",
+      "fde_bytes": 84,
+      "lsda_bytes": 81,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800483078c068d058e048f0386020394020e38410e30420e28420e20420e18420e10410e08410e80040000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b4d0146d1018001c90600ac030aba0600e7040db0060087050ab5060091055a0000eb0517ba060082061f0000a1060dba0600bd060af50601d9060afb0601e3060af50601ed061400007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 897,
+        "types": []
+      }
+    },
+    {
+      "start": "0x396d0a0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-011-node115-agy-bridge-bvs-callees",
+      "result": "equal",
+      "record": "c554c44feaeb0419",
+      "symbol": "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h080c293b957a4341E",
+      "fde_bytes": 84,
+      "lsda_bytes": 81,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00483078c068d058e048f038602030b020e38410e30420e28420e20420e18420e10410e08410ef0040000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b4d0146d301b301d30700e1030ac40700d10510ba070088060abf07009206470000d9061cc40700f506360000ab070dc40700c7070aff0701e3070a850801ed070aff0701f7071400007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 1035,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3c310c0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-body-before-short-label",
+      "result": "padding",
+      "record": "34e3d8074925b0c8",
+      "symbol": "_RNvCs1VQLGaR7mhK_5probe5build",
+      "fde_bytes": 40,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10440e30830202600e10410e08410e300000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15010e671079007c088c010184010e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 146,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d37600",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-001-i3929-short-field-pair",
+      "result": "equal",
+      "record": "a126531d842a0105",
+      "symbol": "_ZN18alt_action_harness9key_field17h74fb176253620f91E",
+      "fde_bytes": 44,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18410e2083048e038f027b0e18420e10420e08450e20",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 167,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3d3a930",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-template-row-collects",
+      "result": "equal",
+      "record": "c8e8607edf03104c",
+      "symbol": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h0cbc12e9b9ecf51cE",
+      "fde_bytes": 84,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00283078c068d058e048f0386020399020e38410e30420e28420e20420e18420e10410e08410ef0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d0117c0030bb50500cb03ed010000b8050aca0501c2050e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 720,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d5bfe0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-node115-template-row-collects",
+      "result": "padding",
+      "record": "f0eb4eb89df6df6a",
+      "symbol": "_ZN4core4iter8adapters11try_process17h7d0153260575aea1E",
+      "fde_bytes": 76,
+      "lsda_bytes": 41,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e30470ef00183068c058d048e038f020312010e30410e28420e20420e18420e10420e08410ef001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2501213e12ac0200de0105ca0200e301550000b8020ac40201d5020f950301e4023700007f0000",
+        "personality": "rust_eh_personality",
+        "range": 411,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d5c460",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-node115-template-row-collects",
+      "result": "padding",
+      "record": "8303a568de9d58d0",
+      "symbol": "_ZN4core4iter8adapters11try_process17haddf92bc1a3da473E",
+      "fde_bytes": 76,
+      "lsda_bytes": 29,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e30470ef00183068c058d048e038f020329010e30410e28420e20420e18420e10420e08410ef001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1901154a12c302005cf3010000cf020ae10201d9020e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 359,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d5e3f0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-template-row-collects",
+      "result": "equal",
+      "record": "cb4a961839a2816e",
+      "symbol": "_ZN5alloc3vec16in_place_collect18from_iter_in_place17h6e3e5a78c6abb5e2E",
+      "fde_bytes": 84,
+      "lsda_bytes": 41,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860202eb0e38410e30420e28420e20420e18420e10410e08410e8001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2501214015840200d00105890200d501400000950210ca0201aa0212c40201bc021400007f0000",
+        "personality": "rust_eh_personality",
+        "range": 336,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d60c20",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-cursor-index-scales",
+      "result": "equal",
+      "record": "0ef45bfba8e6c303",
+      "symbol": "_RNvXs0_Cs1VQLGaR7mhK_5probeINtB5_6CursorNtB5_5SmallENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB5_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020329010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb00100",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15011180020bd60200e5020c9f0301f1023400007f0000",
+        "personality": "rust_eh_personality",
+        "range": 421,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d64fd0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-iterator-row-capacity-gates",
+      "result": "equal",
+      "record": "44ceb79808a831c7",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs1VQLGaR7mhK_5probe5OwnerKb0_KB1a_EEBJ_",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e3083068c058d048e038f02031d010e28420e20420e18420e10420e08460e30410e28420e20420e18420e10420e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 318,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3d6c790",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-009-i3923-median-collector",
+      "result": "equal",
+      "record": "5202fd644636b267",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtCs9wUO1jyEOpt_10quantities5PriceNtB14_5StakeEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtNtNtB2r_5slice4iter4IterTNtCs8vLJZVOvG8R_15weighted_median7AddressNtB3O_4VoteEENCNvB3O_6median0EE9from_iterB3O_",
+      "fde_bytes": 84,
+      "lsda_bytes": 27,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020366010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011700cb050000cb0530e40700df0618e20700f70692010000",
+        "personality": "rust_eh_personality",
+        "range": 1033,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d6cba0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-key-value-texts",
+      "result": "equal",
+      "record": "460988fb95203a10",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtB6_6string6StringEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCs4T9PB9yAkkw_7fmtrows4IterB11_B11_ENCNvB2I_2f10EE9from_iterB2I_",
+      "fde_bytes": 84,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860202d90e38410e30420e28420e20420e18420e10410e08410e9002000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011d00ef020000ef02069f0800a0056d8a080094071df20700b10794010000",
+        "personality": "rust_eh_personality",
+        "range": 1093,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d6e270",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-map-iter-collectors",
+      "result": "equal",
+      "record": "fb115eeec05bf3a8",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_yEEINtB2_18SpecFromIterNestedB11_INtCstTnM1XXCwk_2it3OwnB12_yEE9from_iterB1I_",
+      "fde_bytes": 84,
+      "lsda_bytes": 65,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203be030e38410e30420e28420e20420e18420e10410e08410ee0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b3d01397a0de40700880209a30800d0040bed0700ba0518eb0700d205ce010000a0070be60700f0070a9d0801fa072c0000a60808b60801ae080e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 1084,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d6e6b0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-map-iter-collectors",
+      "result": "equal",
+      "record": "913f97cd29e21b48",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTyhEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCstTnM1XXCwk_2it3RefyTAyj3_hEENCNvNtB2r_5scene5first0EE9from_iterB2r_",
+      "fde_bytes": 84,
+      "lsda_bytes": 22,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f03860203bf020e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0112008004000080049c01fa05009c0584010000",
+        "personality": "rust_eh_personality",
+        "range": 800,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d70fd0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-map-iter-collectors",
+      "result": "equal",
+      "record": "468c8e778aa7bac5",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTyyINtNtNtCsgEmfK2I1SDS_4core3num7nonzero7NonZerohEEEINtB2_18SpecFromIterNestedB11_INtNtNtNtB1b_4iter8adapters3map3MapINtCstTnM1XXCwk_2it3OwnyNtB2Y_5QuoteENCNvNtB2Y_5scene5first0EE9from_iterB2Y_",
+      "fde_bytes": 84,
+      "lsda_bytes": 65,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203be030e38410e30420e28420e20420e18420e10410e08410ec0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b3d01397b0de90700b30206ab0800b90287030000c0050ff20700c50616eb0700a0070bed0700f5070aa50801ff072f0000ae0808be0801b6080e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 1092,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d72aa0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-007-node115-address-amount-rows",
+      "result": "padding",
+      "record": "d663c869d0ed915e",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_yEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtCs3VYCmrIE1sU_19address_amount_rows6l1_map4IterB12_yENCNvB2y_12address_rows0EE9from_iterB2y_",
+      "fde_bytes": 84,
+      "lsda_bytes": 22,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203cb020e38410e30420e28420e20420e18420e10410e08410ee001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011200a0040000a0048901890600a90586010000",
+        "personality": "rust_eh_personality",
+        "range": 815,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d73430",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-ring-values-3d73430",
+      "result": "equal",
+      "record": "4dd506ebf30b7471",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtCsli3NGoEiSOP_3app3RowEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtB13_4RowsAhj14_B11_ENCNvB13_12collect_rows0EE9from_iterB13_",
+      "fde_bytes": 84,
+      "lsda_bytes": 89,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203c4070e38410e30420e28420e20420e18420e10410e08410ec0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b550151980206901100a0020dba1000ad0293080000c00a12e81000bb0c1bc41000d60ce3010000b90e0fb81000c80e5200009a0f0bbf1000a50fc6010000eb100a8a1101f510360000ab1108bb1101b3110e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 2241,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d98540",
+      "component": "abci",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-node115-abci-vec-retain",
+      "result": "equal",
+      "record": "10e6f9ecd108083f",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$6retain17h01196e3c774470b7E",
+      "fde_bytes": 80,
+      "lsda_bytes": 24,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202c40e38410e30420e28420e20420e18420e10410e08410e4000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff01146d05da0100724b0000bd0108df0100c501530000",
+        "personality": "rust_eh_personality",
+        "range": 280,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d98b40",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-node115-l1map-vote-dedup",
+      "result": "equal",
+      "record": "32c23a145ed82ac5",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h374e144ae628ed8bE",
+      "fde_bytes": 80,
+      "lsda_bytes": 21,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020387020e38410e30420e28420e20420e18420e10410e08410e40",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0111d302059d0500fc0405a5050081056b0000",
+        "personality": "rust_eh_personality",
+        "range": 748,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d98e30",
+      "component": "risk",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-i3928-l1map-dedup-by-115",
+      "result": "equal",
+      "record": "101c8a08399b2396",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h19e0f2c80c41e213E",
+      "fde_bytes": 80,
+      "lsda_bytes": 21,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020364010e38410e30420e28420e20420e18420e10410e08410e40",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0111a50108fa0200d90205820300de02670000",
+        "personality": "rust_eh_personality",
+        "range": 453,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d99c40",
+      "component": "risk",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-i3928-l1map-option-vec-row-115",
+      "result": "equal",
+      "record": "b679856a11be1f60",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h565526dacb7e55fcE",
+      "fde_bytes": 76,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020326020e38410e30420e28420e20420e18420e10410e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 572,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3d9a700",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-node115-l1map-perp-rows-dedup",
+      "result": "equal",
+      "record": "4e939a6b6f374777",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17ha799401215f2c340E",
+      "fde_bytes": 84,
+      "lsda_bytes": 21,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020356020e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0111f0010bef0400c0040bf10400cb04700000",
+        "personality": "rust_eh_personality",
+        "range": 699,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d9af80",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-node115-l1map-vote-dedup",
+      "result": "equal",
+      "record": "0937205470ff4a17",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h5424e4998aa80adcE",
+      "fde_bytes": 80,
+      "lsda_bytes": 20,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202eb0e38410e30420e28420e20420e18420e10410e08410e4000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff01107208810200e001058b0200e501550000",
+        "personality": "rust_eh_personality",
+        "range": 314,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3d9b0c0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-node115-l1map-oracle-dedup",
+      "result": "equal",
+      "record": "4bc9f2ce076e9cf0",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h24c9345b6b90870cE",
+      "fde_bytes": 20,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 442,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3d9ba40",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-008-node115-l1map-nested-map-dedup",
+      "result": "equal",
+      "record": "c52c8beabc0b1758",
+      "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17hce7c50f2d2d15f17E",
+      "fde_bytes": 84,
+      "lsda_bytes": 21,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203d6020e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0111b0020bef0500c0050bf10500cb05570000",
+        "personality": "rust_eh_personality",
+        "range": 802,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dabed0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-map-iter-collectors",
+      "result": "equal",
+      "record": "f39d037b3505693c",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecTRAhj14_RAyj7_EEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections5btree3map4IterB15_B1c_EE9from_iterCstTnM1XXCwk_2it",
+      "fde_bytes": 68,
+      "lsda_bytes": 26,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e3083068c058d048e038f0203b3020e28420e20420e18420e10420e08410e300000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011600c5050000c5050d8e0600d4050df10500e1052f0000",
+        "personality": "rust_eh_personality",
+        "range": 784,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dc38f0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-ring-row-collectors",
+      "result": "equal",
+      "record": "37b112f3eeb3287f",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_TNtNtB6_6string6StringB12_Ayj5_EEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterCs4myvtNbgpIh_3one",
+      "fde_bytes": 80,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020336040e38410e30420e28420e20420e18420e10410e08410e70",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011b2a068709008e0808dc080096087400008a09089a090192090e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 1184,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dc4670",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-template-row-collects",
+      "result": "equal",
+      "record": "f6c28daad092221b",
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hfcbfe047751168f8E",
+      "fde_bytes": 84,
+      "lsda_bytes": 32,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00283078c068d058e048f0386020382020e38410e30420e28420e20420e18420e10410e08410ed0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011c00a1030000a10314e40500ca041dc505009e0510b00500ae054b0000",
+        "personality": "rust_eh_personality",
+        "range": 761,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dc4c20",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-ring-owned-row-collectors",
+      "result": "padding",
+      "record": "5c2c0a751f5d04f6",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecTAhj14_INtCs8RFagf8WZwJ_3map1PKj2_IBU_Ayj3_EKj8_EEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterB1d_",
+      "fde_bytes": 80,
+      "lsda_bytes": 14,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f03860203c8050e38410e30420e28420e20420e18420e10410e08410e7000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010a3c06ee0b0042bf0b0000",
+        "personality": "rust_eh_personality",
+        "range": 1537,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dc77c0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-007-node115-chained-key-set",
+      "result": "equal",
+      "record": "ecbbf632c754fa65",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecyEINtB2_12SpecFromIteryINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtB1m_5chain5ChainINtNtB1m_3map3MapINtNtCsecCIIsyUzzD_15chained_key_set6l1_map4IteryAyj8_ENCNvMB2Q_INtB2Q_5L1MapyB3A_E4keys0EB2w_EEE9from_iterB2S_",
+      "fde_bytes": 84,
+      "lsda_bytes": 21,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f0386020398020e38410e30420e28420e20420e18420e10410e08410ee0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011100fd010000fd018803c205008505620000",
+        "personality": "rust_eh_personality",
+        "range": 743,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dcd440",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-ring-row-collectors",
+      "result": "equal",
+      "record": "b7540a31b157cc67",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtNtCs40XQP4ugOj8_13ring_row_pads4ring5InputNtBX_5ReplyEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBZ_",
+      "fde_bytes": 80,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f038602037b050e38410e30420e28420e20420e18420e10410e08410e50",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2901222a06e00b00cb0a08ae0b00d30a0ba90b00b10b0bda0b01d00b1bf30b01eb0b0e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 1529,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dcda40",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-consuming-tree-pads",
+      "result": "equal",
+      "record": "be0ac408d7a4557f",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecTNtNtB8_6string6StringAyj4_EEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterCs40JeAzUrRju_19consuming_tree_pads",
+      "fde_bytes": 80,
+      "lsda_bytes": 14,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602033d040e38410e30420e28420e20420e18420e10410e08410e70",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010a2a06f9080030dc080000",
+        "personality": "rust_eh_personality",
+        "range": 1164,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dcfb50",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-consuming-tree-pads",
+      "result": "equal",
+      "record": "213e210f283aa8d1",
+      "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecTyNtNtCs40JeAzUrRju_19consuming_tree_pads4ring6OracleEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterB19_",
+      "fde_bytes": 80,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860203c7030e38410e30420e28420e20420e18420e10410e08410e50",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2901223206b708008c0708fa070094070bf50700fd070bb10801a7081bca0801c2080e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 1104,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3dcffa0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-map-keys-to-set",
+      "result": "padding",
+      "record": "a897ab5d72ca2fc8",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecAhj14_EINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtCsd9MQJ8hYFqN_8indexmap3map4iter4KeysBU_Ayjf_EEE9from_iterCsfMhEvMtbOxD_8key_sets",
+      "fde_bytes": 84,
+      "lsda_bytes": 16,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020388010e38410e30420e28420e20420e18420e10410e08410e8001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010cb70216af0300cd028c010000",
+        "personality": "rust_eh_personality",
+        "range": 473,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3ddbd00",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-subrange-buffer-order",
+      "result": "equal",
+      "record": "8f0b468a70bd6f5b",
+      "symbol": "_RNvCs1VQLGaR7mhK_5probe5build",
+      "fde_bytes": 60,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20410e28410e3083058c048e038f024c0e28410e20420e18420e10420e08410e300000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 157,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3ddd7f0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-map-before-vector20",
+      "result": "padding",
+      "record": "83902403eb7f20ad",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnedEBI_",
+      "fde_bytes": 76,
+      "lsda_bytes": 15,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e20440e800183048e038f0202b40e20410e18420e10420e08460e8001440e20410e18420e10420e08410e800100000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010b90010bd201009b015e0000",
+        "personality": "rust_eh_personality",
+        "range": 249,
+        "types": []
+      }
+    },
+    {
+      "start": "0x3fce690",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-001-node115-second-band-removal-set",
+      "result": "equal",
+      "record": "391dd5d3c89db82a",
+      "symbol": "_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h2cb2a0f18f6e8a68E",
+      "fde_bytes": 84,
+      "lsda_bytes": 137,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00283078c068d058e048f038602032e050e38410e30420e28420e20420e18420e10410e08410ed0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b8401017e00e2010000e201c104f40d00c90608dd0d00a50712f40d00cf070df20d00e40805f50c00f9080bf20d008409550000d90908b70d00830b058a0d00880b2a0000b20b32f20d00e40b3b00009f0c1cf20d00bd0c0dcc0d00ca0c1c0000e60c0da50d00f30c350000a80d1cc60d01d40d16ec0d01f70d0d8c0e01840e0e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 1810,
+        "types": []
+      }
+    },
+    {
+      "start": "0x41c4830",
+      "component": "risk",
+      "dependency": "vendored-crates",
+      "packet": "RE-008-i3926-commit-batch-reports",
+      "result": "equal",
+      "record": "f642e0748d212d96",
+      "symbol": "_RINvXs1q_NtNtCsjcrbxgurjy6_10serde_core3ser5implsTRmRNtCs8Md9WkWiizg_31node115_risk_margin_table_serde11MarginTableENtB9_9Serialize9serializeQINtNtCsbRmHPMKrUer_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEECse5EMQU192iy_23risk_margin_table_serde",
+      "fde_bytes": 68,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e30440e7083068c058d048e038f020308010e30410e28420e20420e18420e10420e08410e70",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 320,
+        "types": null
+      }
+    },
+    {
+      "start": "0x42204e0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-paired-label-unwind",
+      "result": "equal",
+      "record": "e24d9da0b5549465",
+      "symbol": "_RNvCs1VQLGaR7mhK_5probe5build",
+      "fde_bytes": 48,
+      "lsda_bytes": 18,
+      "compiled": {
+        "cfa": "0400000000420e10410e18410e2083038e0202620e18410e10420e08410e2000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010e007a00007a108c01008a011d0000",
+        "personality": "rust_eh_personality",
+        "range": 167,
+        "types": []
+      }
+    },
+    {
+      "start": "0x44f6e80",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-paired-data-key-growth",
+      "result": "equal",
+      "record": "812587f70acd5354",
+      "symbol": "_RNvCs1VQLGaR7mhK_5probe5build",
+      "fde_bytes": 48,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18410e2083048e038f02024c0e18420e10420e08450e20000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 190,
+        "types": null
+      }
+    },
+    {
+      "start": "0x45363d0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-ring-tree-slices",
+      "result": "equal",
+      "record": "f1c852c1a4f8e978",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSNtCs1VQLGaR7mhK_5probe4WideEBJ_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410ea001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010b87020095020cae0201a1021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 308,
+        "types": []
+      }
+    },
+    {
+      "start": "0x454f6f0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-node115-agy-action-wire-prune-fold-3914f90",
+      "result": "equal",
+      "record": "9b62fb3e527ab7e1",
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$6retain17h0ec700bd48339f69E",
+      "fde_bytes": 52,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18410e20440e4083048e038f020355010e20410e18420e10420e08410e40",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 381,
+        "types": null
+      }
+    },
+    {
+      "start": "0x46f5570",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-005-node115-pretty-content-copy",
+      "result": "equal",
+      "record": "36424699e0ecec96",
+      "symbol": "_RINvXs3_NtNtNtCsfn3sQyozaNV_5serde7private3ser7contentNtB6_7ContentNtNtCsjcrbxgurjy6_10serde_core3ser9Serialize9serializeQINtNtCsc9GiPJmESD1_10serde_json3ser10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB1Z_15PrettyFormatterEECs2q1S6SEio6a_14pretty_content.llvm.1760793140278018203",
+      "fde_bytes": 108,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f0386020321170e38410e30420e28420e20420e18420e10410e08410ed0010366080e38410e30420e28420e20420e18420e10410e08450ed001000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 8661,
+        "types": null
+      }
+    },
+    {
+      "start": "0x4820030",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-001-node115-btreeset-abstraction-return-visit-seq-4820030",
+      "result": "equal",
+      "record": "2c024fb01547d337",
+      "symbol": "_ZN207_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..collections..btree..set..BTreeSet$LT$T$GT$$GT$..deserialize..SeqVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h86a4cf15e29df5b5E",
+      "fde_bytes": 84,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203b9010e38410e30420e28420e20420e18420e10410e08410ef0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011dc40133e60300f701de010000d5030de40300e9030afb0301f3030e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 513,
+        "types": []
+      }
+    },
+    {
+      "start": "0x4820920",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-001-node115-btreeset-asset-wire-visit-seq-4820920",
+      "result": "equal",
+      "record": "690093e798bc5e63",
+      "symbol": "_ZN207_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..collections..btree..set..BTreeSet$LT$T$GT$$GT$..deserialize..SeqVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hcb5d2e6881d420ecE",
+      "fde_bytes": 84,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020339010e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011b5323e3020076dc010000d2020de10200e60208f60201ee020e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 380,
+        "types": []
+      }
+    },
+    {
+      "start": "0x497abe0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-spot-user-state-readers",
+      "result": "equal",
+      "record": "f54dd50fa4c0e83d",
+      "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h6ad82d45c2118efbE",
+      "fde_bytes": 84,
+      "lsda_bytes": 201,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f03860202bf0e38410e30420e28420e20420e18420e10410e08410ed003000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9bc40101bf0100df070000df070dba3400a1099e0ed23500bf17e5070000a41f0d9f3400b11f93020000c4210fe13300d321ec060000bf280dd93300cc289f010000eb29179f3400822a880500008a2fe701cd3500f1304a0000bb310dab3500cd310d90350086320dfd3400c5320ecd3500f3320d85340082330df0330091330dc43300a0330daf3300b23322a53501e4330ab43401f3330da5350190340ac73501a2340db4340184350ac7350193350da53501b8350dc735018a3628ba3601b2360e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 6976,
+        "types": []
+      }
+    },
+    {
+      "start": "0x4b7c150",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-reserve-reader",
+      "result": "padding",
+      "record": "c1a4537c215e5ebd",
+      "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hd92529d712ad9bbfE",
+      "fde_bytes": 84,
+      "lsda_bytes": 73,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900583078c068d058e048f03860203f60f0e38410e30420e28420e20420e18420e10410e08410e9005000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b45013f00942e0000942e0d9c3400a12eb2050000d3330d803500e2330ded3400f1330dda340080340db834008d34240000b13421d43401e13439a235019a350e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 6824,
+        "types": []
+      }
+    },
+    {
+      "start": "0x4c2fb10",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-split-landing-owner",
+      "result": "padding",
+      "record": "d6b62470c55fa35b",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 60,
+      "lsda_bytes": 41,
+      "compiled": {
+        "cfa": "0400000000420e10410e18410e2083038e02029d0e18410e10420e08460e20440e18410e10420e08410e200000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2501200b05cf01003c55b2010091012d0000be0109c90101d20108e20101da010e00007f000000",
+        "personality": "rust_eh_personality",
+        "range": 232,
+        "types": []
+      }
+    },
+    {
+      "start": "0x4e2aa80",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-002-i11390-array-partial-4e2aa80",
+      "result": "equal",
+      "record": "a810aa65320854b8",
+      "symbol": "_RNvXs_NtNtNtCsgEmfK2I1SDS_4core5array4iter10iter_innerAINtNtNtBa_3mem12maybe_uninit11MaybeUninitNtCsli3NGoEiSOP_3app5EventEj1_NtB4_11PartialDrop12partial_dropB1y_",
+      "fde_bytes": 64,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f024c0e28410e20420e18420e10420e08410e300000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b29012200fe010000fe01059602008702059102009d0205d10201b5020fd70201c4021900007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 349,
+        "types": []
+      }
+    },
+    {
+      "start": "0x4ef8240",
+      "component": "foundation",
+      "dependency": "rust-std",
+      "packet": "RE-012-i3927-fx-key-map",
+      "result": "equal",
+      "record": "57c59ecb5557393a",
+      "symbol": "_ZN3map3put17h894ae6c99394a817E",
+      "fde_bytes": 64,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28410e3083068c058e048f03860203b4010e28420e20420e18420e10410e08410e300000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 509,
+        "types": null
+      }
+    },
+    {
+      "start": "0x4f352c0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-five-niche-box",
+      "result": "equal",
+      "record": "27c405b64665548a",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 76,
+      "lsda_bytes": 17,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e2083048e038f02024d0e18420e10420e08450e207a0e18420e10420e08460e20410e18420e10420e08410e20000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010d006b00006b05a50100706a0000",
+        "personality": "rust_eh_personality",
+        "range": 218,
+        "types": []
+      }
+    },
+    {
+      "start": "0x4f35690",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-two-optional-row-buffers",
+      "result": "equal",
+      "record": "06b33ad6e4657328",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 96,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202980e38410e30420e28420e20420e18420e10410e08460e40440e38410e30420e28420e20420e18420e10410e08",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 194,
+        "types": null
+      }
+    },
+    {
+      "start": "0x50b4120",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-flat-log",
+      "result": "equal",
+      "record": "d362482d8818a8c0",
+      "symbol": "_RNvMs1_CsegVH9Ki77lD_8flat_logNtB5_9LogRecord9serialize",
+      "fde_bytes": 52,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18410e20440e3083048e038f0202ab0e20410e18420e10420e08410e3000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 283,
+        "types": null
+      }
+    },
+    {
+      "start": "0x5114130",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "packet": "RE-002-node115-json-price-key-element",
+      "result": "equal",
+      "record": "32569d4bab12e7a4",
+      "symbol": "_RINvXs3_NtCsfxBu940MbsW_10serde_json3serINtB6_8CompoundQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCsa8LRVSYe2Kx_10serde_core3ser14SerializeTuple17serialize_elementRNtNtCs159RJK7YLtN_14json_price_key4keys8PriceKeyEB30_",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020387050e38410e30420e28420e20420e18420e10410e08410e80010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 1966,
+        "types": null
+      }
+    },
+    {
+      "start": "0x51eea50",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-l1map-insert-rows",
+      "result": "padding",
+      "record": "6b0430a2d0ecba27",
+      "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hb8fde7177e91e115E",
+      "fde_bytes": 68,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28440ea00183058c048e038f02036a010e28410e20420e18420e10420e08410ea001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b29012200fd020000fd0210ea03008f0319aa0300c90319e4030183041ba604019e040e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 556,
+        "types": []
+      }
+    },
+    {
+      "start": "0x53128d0",
+      "component": "risk",
+      "dependency": "vendored-crates",
+      "packet": "RE-008-i3926-commit-batch-reports",
+      "result": "equal",
+      "record": "f642e0748d212d96",
+      "symbol": "_RINvXs1q_NtNtCsjcrbxgurjy6_10serde_core3ser5implsTRmRNtCs8Md9WkWiizg_31node115_risk_margin_table_serde11MarginTableENtB9_9Serialize9serializeQINtNtCsbRmHPMKrUer_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEECse5EMQU192iy_23risk_margin_table_serde",
+      "fde_bytes": 68,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10420e18420e20420e28410e30440e7083068c058d048e038f020308010e30410e28420e20420e18420e10420e08410e70",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 320,
+        "types": null
+      }
+    },
+    {
+      "start": "0x5346420",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-address-set-collects",
+      "result": "equal",
+      "record": "d7e76e4815f3bfb2",
+      "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h07435cc9c870dff5E",
+      "fde_bytes": 84,
+      "lsda_bytes": 31,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020363010e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011b0095030000950310cd0300a503100000b50311cb0300c603200000",
+        "personality": "rust_eh_personality",
+        "range": 486,
+        "types": []
+      }
+    },
+    {
+      "start": "0x543e780",
+      "component": "exchange",
+      "dependency": "rust-core",
+      "packet": "RE-010-i3919-exchange-pair-collect-23516a0",
+      "result": "padding",
+      "record": "507803866a1b3c03",
+      "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtNtBc_5slice4iter4IterNtNtCsBAJHYZaUSp_29node115_exchange_pair_collect4wide4PairENCNvB1p_7produce0ENtNtNtBa_6traits8iterator8Iterator8try_folduNCINvXB8_INtB8_12GenericShuntBN_INtNtBc_6result6ResultNtNtBc_7convert10InfallibleNtB1p_5ErrorEEB2C_8try_folduNCINvNvB2C_12try_for_each4callB1n_INtNtNtBc_3ops12control_flow11ControlFlowB1n_ENcNtB5D_5Break0E0B5D_E0IB5E_B5D_EEB1r_",
+      "fde_bytes": 80,
+      "lsda_bytes": 31,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860203a1010e38410e30420e28420e20420e18420e10410e08410e5000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011b00d7020000d70208d80300df02690000c8030eea0300d603320000",
+        "personality": "rust_eh_personality",
+        "range": 520,
+        "types": []
+      }
+    },
+    {
+      "start": "0x543f7c0",
+      "component": "exchange",
+      "dependency": "rust-core",
+      "packet": "RE-010-node115-perp-notional-fold",
+      "result": "equal",
+      "record": "a1a24543597bdeb4",
+      "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17hff8b47c5f4cdea76E",
+      "fde_bytes": 84,
+      "lsda_bytes": 49,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020339010e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2d012600a3020000a302089e0300ab024e0000f90223ae03009c03150000b10308c10301b9030e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 455,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5469310",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-equal-size-scratch-lifetimes",
+      "result": "padding",
+      "record": "6dceae271b2117d3",
+      "symbol": "_RINvCs1VQLGaR7mhK_5probe5buildKb1_EB2_",
+      "fde_bytes": 52,
+      "lsda_bytes": 24,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e2083048e038f0202a20e18420e10420e08410e2000000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0114610dce01006e4e0000bc0110d00100cc011f0000",
+        "personality": "rust_eh_personality",
+        "range": 235,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5644610",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-pair-clone-precondition",
+      "result": "equal",
+      "record": "6161ee95b9b7a3c0",
+      "symbol": "_RNvCs1VQLGaR7mhK_5probe5build",
+      "fde_bytes": 80,
+      "lsda_bytes": 20,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202940e38410e30420e28420e20420e18420e10410e08410e4000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011000d1010000d1010ee10100df01200000",
+        "personality": "rust_eh_personality",
+        "range": 255,
+        "types": []
+      }
+    },
+    {
+      "start": "0x57e53d0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-ring-tree-slices",
+      "result": "equal",
+      "record": "f1c852c1a4f8e978",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSNtCs1VQLGaR7mhK_5probe4WideEBJ_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410ea001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010b87020095020cae0201a1021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 308,
+        "types": []
+      }
+    },
+    {
+      "start": "0x57e9bc0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-foundation-vecdeque-insert-variants",
+      "result": "equal",
+      "record": "150cbe692d503180",
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17hbb9e1af70ea34614E",
+      "fde_bytes": 64,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0202d10e28410e20420e18420e10420e08460e3000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011b26098102002fb7010000e601198102008402089402018c020e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 282,
+        "types": []
+      }
+    },
+    {
+      "start": "0x57ed390",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-alloc-vecdeque-insert-offset-variants",
+      "result": "equal",
+      "record": "eaf30ef7701a491c",
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h7e260e2de4a0d83eE",
+      "fde_bytes": 64,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0202d10e28410e20420e18420e10420e08460e3000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011b26098102002fb7010000e6011981020088020898020190020e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 286,
+        "types": []
+      }
+    },
+    {
+      "start": "0x57ef400",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-foundation-vecdeque-insert-variants",
+      "result": "equal",
+      "record": "150cbe692d503180",
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h5a267a64a42b41dbE",
+      "fde_bytes": 64,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20410e28410e3083058c048e038f0202d10e28410e20420e18420e10420e08460e3000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011b26098102002fb7010000e601198102008402089402018c020e00007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 282,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5868ad0",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "packet": "RE-010-i3919-exchange-asset-set-collect-22b9fe0",
+      "result": "padding",
+      "record": "79123936d239723f",
+      "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoItermENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator8try_folduNCINvNtNtB15_8adapters3map12map_try_foldmINtNtB17_6result6ResultjNtNtCsgPCy9dlcvTp_34node115_exchange_asset_set_collect4wide5ErrorEuINtNtNtB17_3ops12control_flow11ControlFlowIB4d_jEENCNvB39_7markets0NCINvXB2b_INtB2b_12GenericShuntINtB29_3MapBI_B50_EIB2K_NtNtB17_7convert10InfallibleB37_EEBZ_8try_folduNCINvNvBZ_12try_for_each4calljB4S_NcNtB4S_5Break0E0B4S_E0E0B4c_EB3b_",
+      "fde_bytes": 60,
+      "lsda_bytes": 21,
+      "compiled": {
+        "cfa": "0400000000410e10420e18410e20470e900283048e0386020388010e20410e18420e10410e08410e9002000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011100ad020000ad0208980300b502bd010000",
+        "personality": "rust_eh_personality",
+        "range": 498,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5945290",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-ring96-owner-layers",
+      "result": "padding",
+      "record": "9c7e449475eaf7d6",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSNtCs1VQLGaR7mhK_5probe5SmallEBJ_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202fe0e38410e30420e28420e20420e18420e10410e08410ea00100000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111f0010b970200a5020fc10201b4021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 327,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5968b60",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-node115-order-into-iter-clone",
+      "result": "equal",
+      "record": "bdfedf6c4d0d3e7d",
+      "symbol": "_RNvXsd_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterINtNtCsbRnKFPUMI2k_16order_iter_clone5types10AssetOrderjEENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneB11_",
+      "fde_bytes": 80,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020393010e38410e30420e28420e20420e18420e10410e08410e80010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 442,
+        "types": null
+      }
+    },
+    {
+      "start": "0x59d1730",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-cursor-row-guards",
+      "result": "padding",
+      "record": "88c63d2aace07c42",
+      "symbol": "_RNvXs1_Cs1VQLGaR7mhK_5probeINtB5_6CursorNtB5_5EarlyENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB5_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020325010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb0010000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15011180020bd20200e5020c9b0301f1023000007f0000",
+        "personality": "rust_eh_personality",
+        "range": 417,
+        "types": []
+      }
+    },
+    {
+      "start": "0x59d3ab0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-cursor-row-guards",
+      "result": "equal",
+      "record": "d8297db8bd6a17d3",
+      "symbol": "_RNvXs1_Cs1VQLGaR7mhK_5probeINtB5_6CursorINtB5_3RowKjc_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB5_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020335010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb00100",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15011190020be20200f5020cab030181033000007f0000",
+        "personality": "rust_eh_personality",
+        "range": 433,
+        "types": []
+      }
+    },
+    {
+      "start": "0x59d3e10",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-cursor-row-guards",
+      "result": "equal",
+      "record": "d8b51ed68e174e9c",
+      "symbol": "_RNvXs1_Cs1VQLGaR7mhK_5probeINtB5_6CursorINtB5_3RowKj2_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB5_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020325010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb00100",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15011180020bd20200e5020c9b0301f1023000007f0000",
+        "personality": "rust_eh_personality",
+        "range": 417,
+        "types": []
+      }
+    },
+    {
+      "start": "0x59d4740",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-cursor-row-guards",
+      "result": "equal",
+      "record": "d8b51ed68e174e9c",
+      "symbol": "_RNvXs1_Cs1VQLGaR7mhK_5probeINtB5_6CursorINtB5_3RowKje_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB5_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020325010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb00100",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15011180020bd20200e5020c9b0301f1023000007f0000",
+        "personality": "rust_eh_personality",
+        "range": 417,
+        "types": []
+      }
+    },
+    {
+      "start": "0x59d48f0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-cursor-row-guards",
+      "result": "equal",
+      "record": "d8297db8bd6a17d3",
+      "symbol": "_RNvXs1_Cs1VQLGaR7mhK_5probeINtB5_6CursorINtB5_3RowKjc_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB5_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020335010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb00100",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15011190020be20200f5020cab030181033000007f0000",
+        "personality": "rust_eh_personality",
+        "range": 433,
+        "types": []
+      }
+    },
+    {
+      "start": "0x59d52b0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-cursor-row-guards",
+      "result": "equal",
+      "record": "d8b51ed68e174e9c",
+      "symbol": "_RNvXs1_Cs1VQLGaR7mhK_5probeINtB5_6CursorINtB5_3RowKje_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB5_",
+      "fde_bytes": 108,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020325010e38410e30420e28420e20420e18420e10410e08460eb001440e38410e30420e28420e20420e18420e10410e08410eb00100",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b15011180020bd20200e5020c9b0301f1023000007f0000",
+        "personality": "rust_eh_personality",
+        "range": 417,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5a3ded0",
+      "component": "node-runtime",
+      "dependency": "rust-core",
+      "packet": "RE-001-node115-p01-pair-drop-layouts",
+      "result": "equal",
+      "record": "f586655cdaa6c236",
+      "symbol": "_ZN4core3ptr52drop_in_place$LT$s5..S5$LT$s5..P5$LT$u64$GT$$GT$$GT$17h6c30d98de5e4c5e3E",
+      "fde_bytes": 64,
+      "lsda_bytes": 57,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e2083048e038f02027f0e18420e10420e08410e2002480e18420e10420e08450e200000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b35012f1605ee01003508e901005906e401006605df01007205da010077940100008b0208e10201af022ae70201d9021400007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 365,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5a43e70",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-capacity-across-release",
+      "result": "padding",
+      "record": "8f30abeb69615644",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 76,
+      "lsda_bytes": 18,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e2083048e038f0202560e18420e10420e08460e207a0e18420e10420e08460e20410e18420e10420e08410e2000000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010e4606af01007505c201007a7d0000",
+        "personality": "rust_eh_personality",
+        "range": 247,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5a4a380",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-001-i3929-nested-owner-transfer",
+      "result": "equal",
+      "record": "0823c5eb685d546f",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe5OwnerEBI_",
+      "fde_bytes": 56,
+      "lsda_bytes": 18,
+      "compiled": {
+        "cfa": "0400000000410e108302580e08450e10730e08450e10580e08450e10410e08410e10570e08410e10",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010e007f00007f058d01008401180000",
+        "personality": "rust_eh_personality",
+        "range": 156,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5a8c870",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-inner-hook-landing",
+      "result": "padding",
+      "record": "927cd3b1cbbf999d",
+      "symbol": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCs1VQLGaR7mhK_5probe6SharedE9drop_slowBI_",
+      "fde_bytes": 60,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000420e10410e18410e2083038e0202830e18410e10420e08460e20440e18410e10420e08410e200000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2901252c059801005102b101005a06c801006705c30100a70102ab0101bb011cfc0101d7012b00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 258,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5a8df90",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-weak-count-release",
+      "result": "padding",
+      "record": "dbd08546afb9bb26",
+      "symbol": "_RNvCs1VQLGaR7mhK_5probe7release",
+      "fde_bytes": 76,
+      "lsda_bytes": 15,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e20440e800183048e038f0202b50e20410e18420e10420e08460e8001440e20410e18420e10420e08410e800100000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff010b90010bd301009b01600000",
+        "personality": "rust_eh_personality",
+        "range": 251,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5accc80",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-map-iter-collectors",
+      "result": "equal",
+      "record": "fb5e12bdbf179314",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_Ahj4_EEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCstTnM1XXCwk_2it3RefB12_B18_ENCNvNtB2A_5scene5first0EE9from_iterB2A_",
+      "fde_bytes": 84,
+      "lsda_bytes": 22,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203fb020e38410e30420e28420e20420e18420e10410e08410ee0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011200b0040000b004aa01b90600da0589010000",
+        "personality": "rust_eh_personality",
+        "range": 867,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5acf4d0",
+      "component": "exchange",
+      "dependency": "rust-core",
+      "packet": "RE-010-i3919-exchange-flat-collect-23616f0",
+      "result": "equal",
+      "record": "e84f57015034540e",
+      "symbol": "_RNvXs1_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flattenINtB5_7FlatMapINtNtNtBb_5slice4iter4IterNtNtCsdG7Ke0VdieX_29node115_exchange_flat_collect4wide6RecordEINtNtCslNYArtu3iFV_5alloc3vec3VecNtB1w_4ItemENCNvB1w_7produce0ENtNtNtB9_6traits8iterator8Iterator4nextB1y_",
+      "fde_bytes": 44,
+      "lsda_bytes": 0,
+      "compiled": {
+        "cfa": "00420e10410e18410e2083038e020376010e18410e10420e08410e20",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null,
+        "personality": null,
+        "range": 398,
+        "types": null
+      }
+    },
+    {
+      "start": "0x5b1b440",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "packet": "RE-009-node115-event-pair-chain-drop",
+      "result": "equal",
+      "record": "92ca0552a5b59ce5",
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters5chain5ChainINtNtB4_6option8IntoIterNtNtCskpP4qWR0Uxb_29node115_event_pair_chain_drop5event7PayloadEB1i_EEB1K_",
+      "fde_bytes": 76,
+      "lsda_bytes": 57,
+      "compiled": {
+        "cfa": "0400000000420e10420e18410e2083048e038f020350010e18420e10420e08460e20410e18420e10420e08410e20024d0e18420e10420e08450e2000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b35012ebf0105da0300c80105bb0300a20305c00300a703230000ca0308d40301e10305fd0301ed0308830401f5031400007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 521,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b35f80",
+      "component": "abci",
+      "dependency": "vendored-crates",
+      "packet": "RE-009-i3923-abci-dec24-batch-action-helpers",
+      "result": "equal",
+      "record": "c54e9983d80d7d65",
+      "symbol": "_RINvNvNtNtCs95QA8KADKm4_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB6_9enumerate17EnumerateProducerINtNtB6_3zip11ZipProducerINtNtB8_5slice12IterProducerNtCs1IexTlTve3T_5batch6ActionEINtNtB8_3vec13DrainProducerINtNtCsgEmfK2I1SDS_4core6result6ResultAhj14_NtB2H_6StatusEEEEINtNtB6_3map11MapConsumerINtNtNtB6_7collect8consumer15CollectConsumerNtB2H_7CheckedENCNCNvNtCscplVUPT9fYh_13batch_actions5first7prepare00EEB63_",
+      "fde_bytes": 84,
+      "lsda_bytes": 105,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00683078c068d058e048f03860203ff070e38410e30420e28420e20420e18420e10410e08410ed0060000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b65015fd20413ec1100d30906991100d9098d060000e60f08ad1200c51019941300e01019f21200fb100dd111008a110da911009c11088e1301ac111acb1101d4110de61101e21208ec1201f512178e1301a71315f21301c7131dec1301e4131400007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 2552,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b389b0",
+      "component": "exchange",
+      "dependency": "vendored-crates",
+      "packet": "RE-009-i3923-abci-dec24-isolated-dex-holdings",
+      "result": "equal",
+      "record": "57c253e3657f4dfe",
+      "symbol": "_RINvNvNtNtCs95QA8KADKm4_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCs8jUfKKFCf2n_8indexmap6BucketAhj14_NtCsbtWy09uPUna_2l17AccountEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvCsddX4MfvFk0i_12dex_holdings8holdingss_0ENvMs0_B1I_B1F_4refsEEB4m_",
+      "fde_bytes": 84,
+      "lsda_bytes": 109,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800383078c068d058e048f038602031c090e38410e30420e28420e20420e18420e10410e08410e80030000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b690164c904109614008b0810941400cc091af11300ce0b0bf31300fc0c0dee1400890daf050000b8120dc01400c5124c000091130dee1400a0130dc01400af1310981400c1130dee1400d0130dc01400df1310ee14009b140dba1401a8140ab41401b2145400007f000000",
+        "personality": "rust_eh_personality",
+        "range": 2694,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b3aea0",
+      "component": "exchange",
+      "dependency": "vendored-crates",
+      "packet": "RE-009-i3923-abci-dec24-isolated-dex-holdings",
+      "result": "equal",
+      "record": "57c253e3657f4dfe",
+      "symbol": "_RINvNvNtNtCs95QA8KADKm4_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCs8jUfKKFCf2n_8indexmap6BucketAhj14_NtCsbtWy09uPUna_2l17AccountEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvCsddX4MfvFk0i_12dex_holdings8holdingss_0ENvMs0_B1I_B1F_4refsEEB4m_",
+      "fde_bytes": 84,
+      "lsda_bytes": 109,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800383078c068d058e048f038602031c090e38410e30420e28420e20420e18420e10410e08410e80030000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b690164c904109614008b0810941400cc091af11300ce0b0bf31300fc0c0dee1400890daf050000b8120dc01400c5124c000091130dee1400a0130dc01400af1310981400c1130dee1400d0130dc01400df1310ee14009b140dba1401a8140ab41401b2145400007f000000",
+        "personality": "rust_eh_personality",
+        "range": 2694,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b3c230",
+      "component": "abci",
+      "dependency": "vendored-crates",
+      "packet": "RE-009-i3923-abci-dec24-batch-action-helpers",
+      "result": "equal",
+      "record": "c54e9983d80d7d65",
+      "symbol": "_RINvNvNtNtCs95QA8KADKm4_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB6_9enumerate17EnumerateProducerINtNtB6_3zip11ZipProducerINtNtB8_5slice12IterProducerNtCs1IexTlTve3T_5batch6ActionEINtNtB8_3vec13DrainProducerINtNtCsgEmfK2I1SDS_4core6result6ResultAhj14_NtB2H_6StatusEEEEINtNtB6_3map11MapConsumerINtNtNtB6_7collect8consumer15CollectConsumerNtB2H_7CheckedENCNCNvNtCscplVUPT9fYh_13batch_actions5first7prepare00EEB63_",
+      "fde_bytes": 84,
+      "lsda_bytes": 105,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ed00683078c068d058e048f03860203ff070e38410e30420e28420e20420e18420e10410e08410ed0060000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b65015fd20413ec1100d30906991100d9098d060000e60f08ad1200c51019941300e01019f21200fb100dd111008a110da911009c11088e1301ac111acb1101d4110de61101e21208ec1201f512178e1301a71315f21301c7131dec1301e4131400007f00000000",
+        "personality": "rust_eh_personality",
+        "range": 2552,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b4ae00",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-vec-entry-drop-5b4ae00",
+      "result": "equal",
+      "record": "b4004d171fb7eb2d",
+      "symbol": "dispose",
+      "fde_bytes": 84,
+      "lsda_bytes": 37,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f038602036e010e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b21011dd50112870300e0020ba503009503089f0301b5030fd10301c4031300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 471,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b4d2c0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-vault-buffer-ownership",
+      "result": "equal",
+      "record": "5512ef34077e134a",
+      "symbol": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtCs1VQLGaR7mhK_5probe12VaultSummaryENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBH_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410eb001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010b87020095020cae0201a1021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 308,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b4ff50",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-i3929-tree-first-row248",
+      "result": "padding",
+      "record": "7df966f16a60f71d",
+      "symbol": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtCs1VQLGaR7mhK_5probe5LargeENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBH_",
+      "fde_bytes": 84,
+      "lsda_bytes": 25,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410ea00100000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b150111e0010b87020095020fb10201a4021300007f0000",
+        "personality": "rust_eh_personality",
+        "range": 311,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b6ddf0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-array-partial-4e2aa80",
+      "result": "equal",
+      "record": "6b40160dae75ece6",
+      "symbol": "_RINvMsj_NtCslNYArtu3iFV_5alloc3vecINtB6_3VecNtCsli3NGoEiSOP_3app6RecordE14extend_trustedINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB1x_5array4iter8IntoIterNtBI_5EventKj1_ENcNtBG_6Nested0EEBI_",
+      "fde_bytes": 76,
+      "lsda_bytes": 33,
+      "compiled": {
+        "cfa": "0400000000420e10420e18420e20420e28410e30470ee00183068c058d048e038f02029f0e30410e28420e20420e18420e10420e08410ee001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b1d011600b9010000b90116d80100df010ef50101ed010e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 251,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b70fb0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-002-i11390-shunt-rows-5b70fb0",
+      "result": "equal",
+      "record": "1456b62e77d1415e",
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h39b4f184477a8f15E",
+      "fde_bytes": 84,
+      "lsda_bytes": 57,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e800383078c068d058e048f03860203c7020e38410e30420e28420e20420e18420e10410e08410e80030000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b35012e00e7030000e7031a9906008c051d840600e30510f50500f8050aae060187060a9306019c060aae0601a6060e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 820,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b7ca10",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-alt-dec24-address-collections",
+      "result": "padding",
+      "record": "a300257742c53591",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtCsgKlgU5Uszfm_9low_value7AddressNtB14_5EntryEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtNtNtNtB6_11collections5btree3set4IterB12_ENCNvMB14_NtB14_5State3low0EE9from_iterB14_",
+      "fde_bytes": 84,
+      "lsda_bytes": 27,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f0386020316020e38410e30420e28420e20420e18420e10410e08410ec002000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011700d0020000d0021fc40400aa031bc20400c503a8010000",
+        "personality": "rust_eh_personality",
+        "range": 621,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b8bda0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-map-iter-collectors",
+      "result": "equal",
+      "record": "f08da514ec16a86f",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtCstTnM1XXCwk_2it4WrapyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtB14_3OwnAhj14_yENCNvNtB14_5scene5first0EE9from_iterB14_",
+      "fde_bytes": 84,
+      "lsda_bytes": 65,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860203ee030e38410e30420e28420e20420e18420e10410e08410ea0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b3d01397a0d9408009f0209d30800e0040b9d0800e805189b08008006d0010000d0070b960800a0080acd0801aa082c0000d60808e60801de080e00007f0000",
+        "personality": "rust_eh_personality",
+        "range": 1132,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5b91e90",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-012-node115-flagged-address-lists",
+      "result": "equal",
+      "record": "7c4f0997f6e7ea4f",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecNtNtNtCsgEmfK2I1SDS_4core3net7ip_addr8Ipv4AddrEINtB2_12SpecFromIterBU_INtNtNtNtB10_4iter8adapters3map3MapINtNtB27_6filter6FilterINtNtCsh1JIaK0GFTe_29node115_flagged_address_lists6l1_map4IterBU_NtNtB33_5lists4SeenENCNvB43_6active0ENCB4n_s_0EE9from_iterB33_",
+      "fde_bytes": 84,
+      "lsda_bytes": 27,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203b5020e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff011700e0030000e00308e00500e9041dde0500860580010000",
+        "personality": "rust_eh_personality",
+        "range": 774,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5ba2240",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-map-iter-collectors",
+      "result": "equal",
+      "record": "59bc0eecc6c9f7a3",
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_B12_EEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtNtNtNtB6_11collections5btree3set4IterB12_ENCNvNtCstTnM1XXCwk_2it5scene5first0EE9from_iterB3z_",
+      "fde_bytes": 84,
+      "lsda_bytes": 38,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f0386020301040e38410e30420e28420e20420e18420e10410e08410eb0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ffff0122009606000096060bcd080091071bcb08009d080df80800ac080dcf0800b908410000",
+        "personality": "rust_eh_personality",
+        "range": 1146,
+        "types": []
+      }
+    },
+    {
+      "start": "0x5ba49a0",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "packet": "RE-001-node115-l1map-insert-rows",
+      "result": "padding",
+      "record": "070613df07ba4550",
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h59f498040aded648E",
+      "fde_bytes": 80,
+      "lsda_bytes": 45,
+      "compiled": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860203fa010e38410e30420e28420e20420e18420e10410e08410e5000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "lsda": "ff9b2901222a09910500ca0308df0400d2030bda0400e2040b8b050181051ba405019c050e00007f0000000000",
+        "personality": "rust_eh_personality",
+        "range": 682,
+        "types": []
+      }
+    }
+  ]
+}
