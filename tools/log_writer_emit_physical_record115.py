@@ -849,7 +849,7 @@ def _bindings_rows():
     # Mask values (10 rows).
     for crc in (0, 1, 0x12345678, 0xE3069283, 0xFFFFFFFF, 0x80000000,
                 0xA282EAD8, 0xDEADBEEF, 0x01020304, 0x5F03B80):
-        add(f"bind-mask-{crc:08x}",
+        add(f"bind-mask-{(lambda _v: format(_v, '08x') if type(_v) is int and 0 <= _v < 16**8 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 08x')))(crc)}",
             {"check": "mask", "crc": crc},
             _check_binding({"check": "mask", "crc": crc}))
     # Writer offsets (8 rows).
