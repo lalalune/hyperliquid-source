@@ -93,7 +93,7 @@ def rel32_candidates(data, text_section):
                 break
             va = text_section['address'] + p - lo
             if va + 5 + struct.unpack_from('<i', data, p + 1)[0] == START:
-                found.append({'va': va, 'opcode': f'{opcode:02x}', 'bytes': data[p:p+5].hex()})
+                found.append({'va': va, 'opcode': f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(opcode)}', 'bytes': data[p:p+5].hex()})
             p += 1
     return sorted(found, key=lambda row: row['va'])
 
