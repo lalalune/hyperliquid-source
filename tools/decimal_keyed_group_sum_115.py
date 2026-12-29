@@ -70,6 +70,14 @@ def parse_decimal_u64(text):
     # only: a bytes/bytearray subclass can substitute different
     # digits through __bytes__, so the parsed key would not be
     # the key its stored bytes spell.
+    if type(text) is memoryview:
+        try:
+            text.ndim
+        except ValueError:
+            # A released view raises ValueError from ndim; refuse
+            # it with the same TypeError as any other malformed
+            # text instead of leaking that raw error.
+            raise TypeError("text must be bytes-like") from None
     if type(text) not in (bytes, bytearray, memoryview) or (
             type(text) is memoryview and (text.ndim != 1
                                           or not text.c_contiguous)):
