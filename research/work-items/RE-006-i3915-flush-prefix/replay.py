@@ -9,9 +9,9 @@ HERE2=Path(__file__).resolve().parent
 
 def build(cfg,n,tests,mode="explicit"):
     code=sources(cfg=='spot')
-    side=(HERE/'side.rs').read_text()
+    side=(HERE/'side.rs').read_text(encoding="utf-8")
     check(code.count(side)==1 and code.count('std::array::from_fn(|_| duplicate(&mut it))')==2,'source')
-    participant=(HERE2/'prefix.rs').read_text()
+    participant=(HERE2/'prefix.rs').read_text(encoding="utf-8")
     ctor='std::array::from_fn(|_| duplicate(&mut it))'
     if mode!='explicit':
         participant=participant.split('/// # Safety')[0]
@@ -21,13 +21,13 @@ def build(cfg,n,tests,mode="explicit"):
     out={}
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         d=Path(tmp)
-        (d/'batch.rs').write_text(code)
+        (d/'batch.rs').write_text(code, encoding="utf-8")
         if tests:
-            host=(HERE/'paths.rs').read_text()
-            host=host[:host.index('fn buffer()')]+(HERE2/'fixtures.rs').read_text()+host[host.index('unsafe fn duplicate'):]
+            host=(HERE/'paths.rs').read_text(encoding="utf-8")
+            host=host[:host.index('fn buffer()')]+(HERE2/'fixtures.rs').read_text(encoding="utf-8")+host[host.index('unsafe fn duplicate'):]
             if mode!='explicit':
                 host=host[:host.index('#[test]\nfn prefix_edges')]+host[host.index('unsafe fn duplicate'):]
-            (d/'test.rs').write_text(code+host)
+            (d/'test.rs').write_text(code+host, encoding="utf-8")
             subprocess.run(flags+['--test','test.rs','-o','tests'],cwd=d,check=True)
             check((b'2 passed; 0 failed' if mode=='explicit' else b'1 passed; 0 failed') in subprocess.check_output(['./tests','--test-threads=1'],cwd=d),'model tests')
         subprocess.run(flags+['-Copt-level=3','-Coverflow-checks=yes','-Crelocation-model=pie',
