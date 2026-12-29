@@ -68,11 +68,13 @@ def decode(body):
 
 def model(a, b):
     """Unsigned arithmetic, disjoint valid input/output buffers assumed."""
-    if type(a) is not int or type(b) is not int:
+    if type(a) is not int or type(b) is not int or not (
+            0 <= a < (1 << 256)) or not (0 <= b < (1 << 256)):
+        # The leaf reads four qword limbs per operand: a negative
+        # or wider-than-256-bit spelling is not an unsigned
+        # 256-bit input, and masking it silently aliased it to a
+        # different operand (model(-1, 0) summed 2**256 - 1).
         raise ValueError('expected unsigned 256-bit inputs')
-    # Four qword limbs per operand: bits above 256 never participate.
-    a &= (1 << 256) - 1
-    b &= (1 << 256) - 1
     total = a + b
     return total & ((1 << 256) - 1), total >> 256
 
