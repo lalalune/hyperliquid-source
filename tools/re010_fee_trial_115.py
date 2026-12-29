@@ -1201,7 +1201,7 @@ def build(image):
         'fields.tsv': tsv(fields), 'field-routes.tsv': tsv(routes),
         'descriptors.tsv': tsv(descriptors), 'lane-map.tsv': tsv(lane_rows), 'stores.tsv': tsv(stores), 'write-dataflow.tsv': tsv(flow), 'state-copy.tsv': tsv(state_copies), 'imports.tsv': tsv(imports),
         'immediates.tsv': tsv(immediates), 'literals.tsv': tsv(literals),
-        'summary.json': (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode(),
+        'summary.json': (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode(),
     }
     _validate_packet(packet)
     return packet
@@ -1326,7 +1326,7 @@ def _validate_packet(files):
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError('summary.json is not strict JSON: ' + str(exc))
     require(type(summary) is dict, 'summary.json is not an object')
-    require((json.dumps(summary, indent=2, sort_keys=True) + '\n').encode()
+    require((json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
             == blob, 'summary.json is not canonical JSON')
     require(set(summary) == {'schema', 'binary_sha256', 'coordinate_system',
                              'action_type', 'internal_tag', 'execute_bias',
