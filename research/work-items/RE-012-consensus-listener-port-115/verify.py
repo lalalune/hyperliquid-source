@@ -692,9 +692,9 @@ def main():
         summary["sole_controls"] = sole
     rendered = json.dumps(summary, indent=1) + "\n"
     if args.write:
-        (HERE / "records.json").write_text(rendered)
+        (HERE / "records.json").write_text(rendered, encoding="utf-8")
     else:
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         for key in [k for k in summary if k not in ("controls", "sole_controls") or "controls" in retained]:
             require(retained.get(key) == summary[key], f"records.json differs at {key}")
     print(json.dumps({k: summary[k] for k in ("facts", "listeners")}, indent=1))
