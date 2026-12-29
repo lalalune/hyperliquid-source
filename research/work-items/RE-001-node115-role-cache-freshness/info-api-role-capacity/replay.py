@@ -13,7 +13,7 @@ assert __debug__ and digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f
 print("RE-012 #3921 Linux x86-64 #115", digest, sys.version.split()[0])
 for tool in ("objdump", "rustc"):
     print(check_output([tool, "--version"], text=True).splitlines()[0])
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 for lo, hi in [(0x2aeaef0,0x2af0654),(0x2cb6500,0x2cbbbdf),(0x25055d0,0x2505b68),
                (0x24a5d60,0x24a5e7d),(0x24a5e80,0x24a619c),(0x2a5d0f0,0x2a5d696)]:
     row, = [r for r in index if r.startswith(f"{lo:#x}\t{hi:#x}\t")]
@@ -46,13 +46,13 @@ for lo,hi in [(0x24a5d60,0x24a5e38),(0x25055fe,0x2505639),(0x250564e,0x2505654),
               (0x2a5d30d,0x2a5d32d),(0x24a5e80,0x24a5ece)]:
     show(lo,hi)
 
-src = Path("src/info-api/src/role_cache.rs").read_text()
+src = Path("src/info-api/src/role_cache.rs").read_text(encoding="utf-8")
 with TemporaryDirectory(dir="work") as tmp:
     root = Path(tmp)
     (root/"boundary.rs").write_bytes(Path(__file__).with_name("boundary.rs").read_bytes())
     for delta, expected in [(0,"verified"),(-1,"early eviction"),(1,"late eviction")]:
         altered = src if not delta else src.replace("2_000_000",str(limit+delta))
-        (root/"role_cache.rs").write_text(altered)
+        (root/"role_cache.rs").write_text(altered, encoding="utf-8")
         exe = root/"probe"
         check_output(["rustc","+1.95.0","--edition=2021","-O",root/"boundary.rs","-o",exe])
         result = run([exe,str(limit)],stdout=PIPE,stderr=PIPE,text=True)
