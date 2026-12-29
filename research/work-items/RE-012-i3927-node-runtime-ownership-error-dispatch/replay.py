@@ -217,10 +217,10 @@ def main():
    if a not in FULL:records['caller_witnesses'].append(row)
  output=json.dumps(records,indent=2)+'\n';raw='\n'.join(raw)+'\n'
  if '--write' in sys.argv:
-  (HERE/'records.json').write_text(output);(HERE/'raw.txt').write_text(raw)
+  (HERE/'records.json').write_text(output, encoding="utf-8");(HERE/'raw.txt').write_text(raw, encoding="utf-8")
  else:
-  need((HERE/'records.json').read_text()==output,'saved records')
-  need((HERE/'raw.txt').read_text()==raw,'saved compact disassembly')
+  need((HERE/'records.json').read_text(encoding="utf-8")==output,'saved records')
+  need((HERE/'raw.txt').read_text(encoding="utf-8")==raw,'saved compact disassembly')
  print(f'PASS: {len(FULL)} complete dependency FDEs / {records["full_function_bytes"]} bytes; 8 frame-based dispatch bindings')
  print(f'PASS: {len(LANDINGS)} LSDA ownership edges; {controls} semantic corruption/boundary controls')
  print('No compiled comparison, execution, whole-poll identity or gate credit.')
