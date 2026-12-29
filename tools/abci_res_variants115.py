@@ -16,6 +16,12 @@ import sys
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -315,7 +321,7 @@ def decode_string_load(image, va):
     require(0 < length <= 64, 'unexpected selected string length')
     require(rel32(image, va + 15) == STRING_WRITER, 'unexpected string writer')
     literal = image.read(address, length)
-    require(all(32 <= x < 127 for x in literal), 'selected literal is not printable ASCII')
+    require(_strict_all(32 <= x < 127 for x in literal), 'selected literal is not printable ASCII')
     return {'load_va': va, 'load_file_offset': image.offset(va, 20),
             'literal_va': address, 'literal_file_offset': image.offset(address, length),
             'length': length, 'bytes': literal.hex(), 'text': literal.decode('ascii'),
@@ -788,7 +794,7 @@ def encode_subset(mode, tag, value=None):
         return result + bytes([0xc2 | value])
     if tag == 13:
         require(type(value) is tuple and len(value) == 3
-                and all(type(x) is int and 0 <= x < 128 for x in value),
+                and _strict_all(type(x) is int and 0 <= x < 128 for x in value),
                 'delayed fields outside modeled range')
         until, height, index = value
         return (result + structure(2) + key(b'delayedUntil') + bytes([until])
