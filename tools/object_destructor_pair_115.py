@@ -116,6 +116,14 @@ def destroy(obj, events, member_destroy):
         raise ValueError("events is not an exact list")
     if not callable(member_destroy):
         raise ValueError("member_destroy is not callable")
+    # The deleting destructor marks the object freed; destroying
+    # it again re-ran the member destroy and the sized self-delete
+    # on storage already returned to operator delete.
+    freed = _field(obj, "freed")
+    if type(freed) is not bool:
+        raise ValueError("freed flag must be an exact bool")
+    if freed:
+        raise ValueError("object already freed")
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
     member_destroy(member, events)
