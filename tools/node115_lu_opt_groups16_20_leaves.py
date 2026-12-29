@@ -467,6 +467,13 @@ def main():
             continue
         want_hash, relpath = parts[0], parts[1].strip()
         fpath = os.path.normpath(os.path.join(PACKET_DIR, relpath))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(PACKET_DIR))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(fpath)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (relpath,))
         if not os.path.isfile(fpath):
             fail("MANIFEST missing file %s" % relpath)
             continue
