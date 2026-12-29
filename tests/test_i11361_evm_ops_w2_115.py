@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-012-i11361-evm-ops-w2"
 class I11361EvmOpsW2(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i11361-evm-ops-w2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'offline.log', 'report.json', 'verify.py'])
         self.assertEqual(len(manifest), 4)
         for line in manifest:
             expected_hex, rel_name = line.split("  ", 1)
