@@ -11,7 +11,7 @@ assert __debug__
 prev = Path(__file__).resolve().parent.parent/'spot-routes'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     route = runpy.run_path(str(prev/'replay.py'))
-assert log.getvalue() == (prev/'offline.log').read_text()
+assert log.getvalue() == (prev/'offline.log').read_text(encoding="utf-8")
 m = route['m']
 print('spot-routes replay matched', m['digest'], m['cs'].__version__)
 for cmd in ['rustc -V', 'cargo -V', 'python3 -V']:
