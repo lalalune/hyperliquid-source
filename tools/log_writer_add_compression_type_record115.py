@@ -567,8 +567,8 @@ def generate_cases(seed=115):
         expected = _run_scenario(p)
         rows.append({"id": f"gate-{i:04d}", "group": "gate_encode",
                      "scenario": "gate_and_encode",
-                     "param": json.dumps(p, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(p, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 2: emit + flush outcomes (600) ---
     emit_codes = [0, 1, 2, 3, 5, 13]
@@ -596,8 +596,8 @@ def generate_cases(seed=115):
         expected = _run_scenario(p)
         rows.append({"id": f"emit-{i:04d}", "group": "emit_flush",
                      "scenario": "emit_flush_outcomes",
-                     "param": json.dumps(p, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(p, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 3: create + install (600) ---
     for i in range(600):
@@ -615,8 +615,8 @@ def generate_cases(seed=115):
         expected = _run_scenario(p)
         rows.append({"id": f"create-{i:04d}", "group": "create_install",
                      "scenario": "create_install",
-                     "param": json.dumps(p, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(p, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 4: bindings (600) ---
     rows.extend(_bindings_rows())
@@ -667,8 +667,8 @@ def _bindings_rows():
 
     def add(cid, scenario, param, expected):
         rows.append({"id": cid, "group": "bindings", "scenario": scenario,
-                     "param": json.dumps(param, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(param, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     funcs = [(0x5F041D0, 0x5F0441C, "main"),
              (0x5F04190, 0x5F041C4, "cold")]
