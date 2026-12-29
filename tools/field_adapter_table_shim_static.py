@@ -267,12 +267,12 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         rows=[l for l in native.splitlines() if f'pc={OWNER[0]:016x}..{OWNER[1]:016x}' in l]
         if len(rows)!=1:
             raise ValueError('native shim FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
-            f'--start-address={OWNER[0]:#x}',f'--stop-address={OWNER[1]:#x}',str(snapshot)],text=True)
+            f'--start-address={OWNER[0]:#x}',f'--stop-address={OWNER[1]:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         ins=decode_export(asm,OWNER[0],OWNER[1],read(data,OWNER[0],OWNER[1]-OWNER[0])[1])
         required=[0x168aa10,0x168aa13,0x168aa16,0x168aa1d]
         if not set(required)<=set(ins):
