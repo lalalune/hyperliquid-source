@@ -171,9 +171,13 @@ def _holder_plan(holder):
         "records", "phase2_inline", "phase2_heap", "phase2_count",
         "phase3_inline", "phase3_heap", "phase3_count", "tail_scalar",
         "phase2_heap_cleared", "phase3_heap_cleared"})
-    records = [_record_plan(record)
-               for record in _snapshot("records",
-                                       _field(holder, "records"))]
+    _raw_records = _snapshot("records", _field(holder, "records"))
+    # One record dict is one record slot: the same record
+    # twice was planned and torn down twice, disposing its
+    # heap items and pointer array a second time.
+    if len({id(record) for record in _raw_records}) != len(_raw_records):
+        raise ValueError("record is duplicated in the holder")
+    records = [_record_plan(record) for record in _raw_records]
     phase2 = _pointer_list_plan("phase2_inline", holder,
                                 "phase2_inline", "phase2_heap",
                                 "phase2_count")
