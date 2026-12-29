@@ -54,7 +54,7 @@ def main():
     if sys.argv[1:] == ['--dump']:
         print(result, end='')
         return
-    expected = (HERE / 'target.txt').read_text()
+    expected = (HERE / 'target.txt').read_text(encoding="utf-8")
     check(result == expected)
     print('exact target slices and unique slot PASS')
     for pos in [TABLE+144, 0x5379193-4096, 0x53791b2-4096,
