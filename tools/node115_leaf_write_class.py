@@ -136,7 +136,7 @@ def main():
         # objdump regeneration with header stripped
         out = subprocess.run(["objdump", "-d", f"--start-address={hex(a)}",
                               f"--stop-address={hex(b)}", BIN],
-                             capture_output=True, text=True).stdout
+                             capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
         saved = open(os.path.join(PACKET, name + ".objdump.txt")).read()
         check(f"{name} objdump regeneration", strip_header(out) == strip_header(saved))
         total_b += b - a
@@ -205,7 +205,7 @@ def main():
           f"got E8={len(found['completion']['E8'])} E9={len(found['completion']['E9'])}")
 
     # rela.dyn slots for the eight leaf handlers (readelf)
-    rela = subprocess.run(["readelf", "-r", BIN], capture_output=True, text=True).stdout
+    rela = subprocess.run(["readelf", "-r", BIN], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     rela_map = {}
     for line in rela.splitlines():
         m = re.match(r"^\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
