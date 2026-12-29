@@ -2119,7 +2119,7 @@ def builder_pins(image):
         values = tuple(struct.unpack_from("<d", image.blob, image.offset(at))[0] for at in loads)
         if values != factors:
             raise EvidenceError("price factors at %#x: %r" % (start, values))
-        tail = next(index for index, row in enumerate(rows) if row.op == "ret")
+        tail = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((index for index, row in enumerate(rows) if row.op == "ret")), object())
         calls = [row.target for row in rows[:tail] if row.op == "call"]
         if calls[0] != DROP_ERROR or calls[1] != best or calls[2] != tick or calls[3] != insert:
             raise EvidenceError("callees at %#x: %s" % (start, [hex(c) for c in calls]))
