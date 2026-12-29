@@ -181,6 +181,12 @@ def predicate(obj):
             # is equivalent and avoids lossy float conversion.
             meets_threshold = int.__ge__(score, 1)
         else:
+            # The 1.0 rodata threshold is the predicate's own:
+            # rebound, a sub-1.0 score matched an element the
+            # native compare rejects. Refuse a lying constant.
+            if type(globals().get("SCORE_THRESHOLD")) is not float or \
+                    globals().get("SCORE_THRESHOLD") != 1.0:
+                raise ValueError("score threshold is not the pinned 1.0")
             meets_threshold = float.__ge__(score, SCORE_THRESHOLD)
         if meets_threshold:
             return 1
