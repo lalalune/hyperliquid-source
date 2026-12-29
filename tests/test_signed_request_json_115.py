@@ -11,6 +11,8 @@ PACKET = ROOT / "research/work-items/RE-012-i11360-signed-request-json-w1"
 class TestSignedRequestJson115(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i11360-signed-request-json-w1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'controls.json', 'fdes.tsv', 'vectors.tsv', 'verify.py'])
         lines = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 5)
         for line in lines:
