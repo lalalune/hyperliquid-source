@@ -408,6 +408,10 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01 and window[pos + 1] == 0xd7):
+        pos += 2
+        return finish("enclu", ("r", 0), ("r", 0), w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1255,6 +1259,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "enclu":
+            # System state transition only; not modeled by the emulator.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
