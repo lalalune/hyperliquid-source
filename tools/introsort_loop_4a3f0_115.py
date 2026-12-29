@@ -56,6 +56,9 @@ SMALL_RANGE_BYTES = 0x100
 
 
 def _check(pairs):
+    # Qword width and the small-range floor are pinned as
+    # literals: rebound MASK/SMALL_RANGE_BYTES globals must
+    # not respell every element or the range floor.
     # The range is an exact list/tuple of exact (first, second)
     # tuples, as in the sibling pair insertion sort. Iterating
     # and unpacking alone lets a dict spell the range with its
@@ -72,7 +75,7 @@ def _check(pairs):
         first, second = pair
         if type(first) is not int or type(second) is not int:
             raise ValueError("qword out of range")
-        out.append((first & MASK, second & MASK))
+        out.append((first & ((1 << 64) - 1), second & ((1 << 64) - 1)))
     return out
 
 
@@ -324,7 +327,7 @@ def heapsort(pairs, lo, hi):
 def _loop(pairs, lo, hi, depth):
     a = pairs
     while True:
-        if (hi - lo) * 16 <= SMALL_RANGE_BYTES:
+        if (hi - lo) * 16 <= 0x100:
             return
         if depth == 0:
             _heapsort(a, lo, hi)
@@ -352,7 +355,7 @@ def introsort_loop(pairs, depth):
     # nonzero budget that partitions down to the small-range floor.
     if type(depth) is not int:
         raise ValueError("depth must be an exact integer")
-    depth &= MASK
+    depth &= (1 << 64) - 1
     out = _check(pairs)
     _loop(out, 0, len(out), depth)
     return out
