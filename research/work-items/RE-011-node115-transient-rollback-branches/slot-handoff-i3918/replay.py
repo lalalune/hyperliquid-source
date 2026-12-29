@@ -9,7 +9,7 @@ here = Path(__file__).resolve().parent
 with contextlib.redirect_stdout(io.StringIO()) as earlier:
     prior = runpy.run_path(str(here.parent/"seeded-entry-i3918/replay.py"))
 clean = lambda data: "\n".join(line.rstrip() for line in data.splitlines())+"\n"
-assert clean(earlier.getvalue()) == (here.parent/"seeded-entry-i3918/offline.log").read_text()
+assert clean(earlier.getvalue()) == (here.parent/"seeded-entry-i3918/offline.log").read_text(encoding="utf-8")
 print("seeded entry replay identical")
 run, node = prior["run"], prior["node"]
 image = node.read_bytes()
@@ -61,7 +61,7 @@ print("first",vectors.splitlines()[0],"vectors sha256",digest(vectors.encode()))
 for i in range(2):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         d=Path(tmp)
-        (d/"vectors.txt").write_text(vectors)
+        (d/"vectors.txt").write_text(vectors, encoding="utf-8")
         harness=d/"handoff.rs"
         harness.write_bytes((here/"differential.rs").read_bytes())
         prior["build"](d,harness,[
