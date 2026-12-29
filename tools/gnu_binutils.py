@@ -29,7 +29,12 @@ _VERSION = r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))?"
 
 def _banner_pattern(name):
     return (
-        rf"\ufffd*\s*GNU {re.escape(name)}"
+        # Only leading U+FFFD (non-UTF-8 localized bytes) may
+        # precede the banner; the \s* here also let an indented
+        # line attest, though the canonical banner starts at
+        # column 0 and an indented mention is quoted output,
+        # not the tool's own first line.
+        rf"\ufffd*GNU {re.escape(name)}"
         rf"(?: \(GNU Binutils(?:[ ;][^)]*)?\))? {_VERSION}"
         rf"(?:\s|\ufffd)*"
     )
