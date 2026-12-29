@@ -169,6 +169,20 @@ import sys
 from pathlib import Path
 
 
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -511,7 +525,7 @@ def validate_options(db_options, canary_ok=True, alloc_ok=True,
     if check == 0:
         result = Status.ok()
     else:
-        _n, code_name, message, _addr, _ln, _tail = CHECKS[check - 1]
+        _n, code_name, message, _addr, _ln, _tail = _strict_prev(CHECKS, check, 1)
         result = status_ctor(
             CODE[code_name], message, "",
             alloc_ok=alloc_ok and fail_ctor_at != check)
@@ -549,7 +563,7 @@ def run_case(inputs):
             return {"status": _status_dict(st)}
         if kind == "error":
             _n, code_name, message, _a, _l, _t = \
-                CHECKS[inputs["check"] - 1]
+                _strict_prev(CHECKS, inputs["check"], 1)
             st = status_ctor(CODE[code_name], message, "")
             return {"status": _status_dict(st),
                     "check": inputs["check"],
@@ -640,7 +654,7 @@ def _gen_group(rng, group, n):
                 pass  # defaults: all OK
             elif 1 <= mode <= 9:
                 # One check failing alone.
-                _n, overrides = _CHECK_FAIL_OVERRIDES[mode - 1]
+                _n, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, mode, 1)
                 if "db_paths_count" in overrides:
                     inputs["db_paths_count"] = overrides["db_paths_count"]
                 else:
@@ -649,8 +663,8 @@ def _gen_group(rng, group, n):
                 # Two checks failing: the earlier one must win.
                 first = rng.randrange(1, 9)
                 second = rng.randrange(first + 1, 10)
-                for _n, overrides in (_CHECK_FAIL_OVERRIDES[first - 1],
-                                      _CHECK_FAIL_OVERRIDES[second - 1]):
+                for _n, overrides in (_strict_prev(_CHECK_FAIL_OVERRIDES, first, 1),
+                                      _strict_prev(_CHECK_FAIL_OVERRIDES, second, 1)):
                     if "db_paths_count" in overrides:
                         inputs["db_paths_count"] = overrides["db_paths_count"]
                     else:
@@ -714,7 +728,7 @@ def _gen_group(rng, group, n):
             if mode in (0, 1, 2):
                 # BadAlloc in the Status ctor for one failing check.
                 check = rng.randrange(1, 10)
-                _n, overrides = _CHECK_FAIL_OVERRIDES[check - 1]
+                _n, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, check, 1)
                 if "db_paths_count" in overrides:
                     inputs["db_paths_count"] = overrides["db_paths_count"]
                 else:
@@ -736,7 +750,7 @@ def _gen_group(rng, group, n):
                 # BadAlloc AND a bad canary: the throw wins, the
                 # epilogue (and its canary check) never runs.
                 check = rng.randrange(1, 10)
-                _n, overrides = _CHECK_FAIL_OVERRIDES[check - 1]
+                _n, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, check, 1)
                 if "db_paths_count" in overrides:
                     inputs["db_paths_count"] = overrides["db_paths_count"]
                 else:
@@ -1017,7 +1031,7 @@ def live_engine_check():
     legs.append(("defaults validate OK",
                  validate_options(default_db_options()).is_ok(), None))
     for n, _c, msg, _a, _l, _t in CHECKS:
-        _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
+        _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, n, 1)
         opts = default_db_options()
         if "db_paths_count" in overrides:
             opts["db_paths"] = [{"path": "/p", "target_size": 1}] * \
