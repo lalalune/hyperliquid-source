@@ -54,14 +54,20 @@ class LahfSahfPushfPopfTests(unittest.TestCase):
         self.assertTrue(m.condition(0xA))         # jp
         self.assertFalse(m.condition(0xB))        # jnp
 
-    def test_lahf_and_pushf_refuse_unmodeled_integer_af(self):
-        # Integer AF is not modeled, so neither instruction may
-        # fabricate it.
-        for raw in ([0x9F], [0x9C]):
-            m = machine()
-            step(m, [0x48, 0x83, 0xC0, 0x01])     # add rax, 1
-            with self.assertRaisesRegex(x86_115.Halt, "flag read: af$"):
-                step(m, raw)
+    def test_lahf_and_pushf_read_integer_af_after_add(self):
+        # Add/sub supply AF: 0x0F + 1 carries out of bit 3, so both
+        # LAHF and PUSHF copy AF = 1 instead of refusing.
+        m = machine()
+        m.regs[x86_115.RAX] = 0x0F
+        step(m, [0x48, 0x83, 0xC0, 0x01])         # add rax, 1
+        step(m, [0x9F])                           # lahf
+        self.assertEqual(m.regs[x86_115.RAX] >> 8 & 0xFF, 0x12)
+        m = machine()
+        m.regs[x86_115.RAX] = 0x0F
+        step(m, [0x48, 0x83, 0xC0, 0x01])         # add rax, 1
+        top = m.regs[x86_115.RSP]
+        step(m, [0x9C])                           # pushfq
+        self.assertEqual(m.memory.read(top - 8, 8), 0x212)
 
     def test_pushf_popf_round_trip(self):
         m = machine()

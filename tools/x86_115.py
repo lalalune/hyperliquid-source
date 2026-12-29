@@ -915,8 +915,8 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
-        # Auxiliary carry is defined by x86 but not implemented
-        # here; consumers (LAHF, PUSHF) refuse it.
+        # AF is undefined after logic ops, so consumers (LAHF,
+        # PUSHF) refuse it until an add/sub supplies it.
         self.unsupported_flags.update(("af",))
         self.pf = bin(result & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         self.sf = bool(result & SIGN[width])
@@ -932,8 +932,11 @@ class Machine:
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
-        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
-        self.unsupported_flags.update(("af",))
+        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf", "af"))
+        # AF: carry/borrow out of bit 3, for add/sub and the adc/sbb
+        # carry-in alike; the xor of operands and result has bit 4
+        # set exactly when the low nibble carried or borrowed.
+        self.af = bool((left ^ right ^ result) & 0x10)
         self.pf = bin(result & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
@@ -1294,10 +1297,9 @@ class Machine:
         elif op in ("cld", "std"):
             self.df = op == "std"
         elif op == "lahf":
-            # AH = SF:ZF:0:AF:0:PF:1:CF. Integer PF/AF are unmodeled
-            # here, so this refuses after ALU ops exactly as JP does;
-            # it succeeds only when every bit it copies is supplied
-            # (SAHF, POPF, POPCNT, UCOMISD, entry state).
+            # AH = SF:ZF:0:AF:0:PF:1:CF. This refuses when a bit it
+            # copies is undefined (e.g. AF after a logic op); add/sub
+            # supply every bit, as do SAHF, POPF, POPCNT and UCOMISD.
             self.require_flags(("sf", "zf", "af", "pf", "cf"))
             ah = (int(self.sf) << 7 | int(self.zf) << 6 | int(self.af) << 4
                   | int(self.pf) << 2 | 1 << 1 | int(self.cf))
