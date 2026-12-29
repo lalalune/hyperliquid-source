@@ -494,7 +494,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_bytes(value):
     _refuse_surrogate_text(value)
-    return (json.dumps(value, indent=2, sort_keys=True) + '\n').encode('ascii')
+    return (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def checked_instruction(data, secs, address, expected):
@@ -857,7 +857,7 @@ def main():
     files = collect(raw)  # Authenticate and validate before creating output.
     if args.historical_node is not None:
         historical = verify_historical(args.historical_node.read_bytes())
-        print(json.dumps(historical, sort_keys=True))
+        print(json.dumps(historical, sort_keys=True, allow_nan=False))
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
         (args.out / name).write_bytes(files[name])
