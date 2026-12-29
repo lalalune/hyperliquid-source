@@ -76,10 +76,10 @@ def controls(row,body,target,rels,start):
 def execute(source):
     tgt=u.Target((ROOT/u.TARGET_REL).read_bytes())
     rows=[]
-    registry=json.loads((ROOT/'research/byte-windows.json').read_text())
+    registry=json.loads((ROOT/'research/byte-windows.json').read_text(encoding="utf-8"))
     windows=registry['windows'][:]
     for shard in registry['shards']:
-        windows.extend(json.loads((ROOT/shard).read_text())['windows'])
+        windows.extend(json.loads((ROOT/shard).read_text(encoding="utf-8"))['windows'])
     def number(x): return int(x,0) if isinstance(x,str) else x
     registered={number(w['start']):w for w in windows if w['component']=='dex-registry'}
     with tempfile.TemporaryDirectory(prefix='.build-',dir=HERE) as tmp:
@@ -134,13 +134,13 @@ if __name__=='__main__':
             subprocess.run(['tar','-xf','-','-C',source],stdin=git.stdout,check=True)
             if git.wait():
                 raise RuntimeError('cannot archive pinned Rust sources')
-        for path,digest in json.loads(pins.read_text()).items():
+        for path,digest in json.loads(pins.read_text(encoding="utf-8")).items():
             base = source if path.startswith('src/') else ROOT
             assert sha((base/path).read_bytes())==digest, 'changed input '+path
         result=execute(source)
     path=HERE/'measurements.json'
-    if '--write' in sys.argv: path.write_text(json.dumps(result,indent=2)+'\n')
-    else: assert json.loads(path.read_text())==result
+    if '--write' in sys.argv: path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: assert json.loads(path.read_text(encoding="utf-8"))==result
     for r in result['rows']:
         print(r['start'],r['augmentation'],'range',r['target_range']==r['compiled_range'],'program',r['target_program']==r['compiled_program'],'lsda',r['target_lsda']==r['compiled_lsda'])
 
