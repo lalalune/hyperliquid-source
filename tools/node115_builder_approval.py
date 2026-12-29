@@ -927,7 +927,7 @@ def generate(data, out):
                'system-vectors.tsv': tsv(model_rows), 'user-word-vectors.tsv': tsv(user_rows),
                'caller-vectors.tsv': tsv(caller_rows),
                'text-vectors.tsv': tsv(text_rows),
-               'summary.json': (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode()}
+               'summary.json': (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()}
     for name, payload in outputs.items():
         (out / name).write_bytes(payload)
     return summary
@@ -938,7 +938,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     summary = generate(TARGET.read_bytes(), args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
