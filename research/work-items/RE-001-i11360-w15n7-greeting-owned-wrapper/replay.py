@@ -69,12 +69,12 @@ def interpret(image,case,patches=None):
  return result+'|'+','.join(events)
 
 def main():
- pins=json.loads((P/'inputs.json').read_text())
+ pins=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
  for name,digest in pins['files'].items():assert sha((ROOT/name).read_bytes())==digest,name
  blob=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(blob)==SHA
  image=X.Image(blob);assert image.exact_fde(START)==(START,END)
  target=blob[image.offset(START):image.offset(START)+END-START]
- records=json.loads((P/'static.json').read_text())
+ records=json.loads((P/'static.json').read_text(encoding="utf-8"))
  for r in records['bodies']:
   a,e=int(r['start'],16),int(r['end'],16);assert image.exact_fde(a)==(a,e);assert sha(blob[image.offset(a):image.offset(a)+e-a])==r['sha256']
  for s,v in records['slots'].items():assert image.relative()[int(s,16)]==int(v,16)
@@ -104,14 +104,14 @@ def main():
     rels.append(dict(offset=r['r_offset'],type=r['r_info_type'],addend=r['r_addend'],symbol=name));mask.update(range(r['r_offset'],r['r_offset']+4))
    comparisons.append(dict(body=body.hex(),relocations=rels,unmasked_differences=[n for n,(a,b) in enumerate(zip(body,target)) if a!=b and n not in mask],length=len(body)))
   assert comparisons[0]==comparisons[1]
-  frozen=json.loads((P/'comparison.json').read_text());assert comparisons[0]==frozen
+  frozen=json.loads((P/'comparison.json').read_text(encoding="utf-8"));assert comparisons[0]==frozen
   print(f"Compiler: complete {len(target)}-byte FDE / {len(body)}-byte Rust body; {len(frozen['unmasked_differences'])} non-relocation differences retained")
-  source=(P/'candidate.rs').read_text()
+  source=(P/'candidate.rs').read_text(encoding="utf-8")
   mutations=[('allocation-size','allocate(3)','allocate(4)'),('release-predicate','self.capacity != 0','self.capacity == 0'),('error-payload','Err(e) => Err(e)','Err(_) => Err(Error::E0([0;3]))')]
   for name,old,new in mutations:
    assert source.count(old)==1
    directory=tmp/name;directory.mkdir()
-   (directory/'candidate.rs').write_text(source.replace(old,new))
+   (directory/'candidate.rs').write_text(source.replace(old,new), encoding="utf-8")
    (directory/'driver.rs').write_bytes((P/'driver.rs').read_bytes())
    exe=directory/'check'
    command(['rustc','+1.95.0','--edition=2021','-Copt-level=3','-Coverflow-checks=yes',directory/'driver.rs','-o',exe])
