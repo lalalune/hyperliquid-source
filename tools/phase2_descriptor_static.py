@@ -845,7 +845,7 @@ def generate(binary, output):
                                          text=True)
         for role, (a, b, _) in list(OWNERS.items()) + list(BOUNDARIES.items()):
             rows = [l for l in native.splitlines()
-                    if f'pc={a:016x}..{b:016x}' in l]
+                    if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(a)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(b)}' in l]
             if len(rows) != 1:
                 raise ValueError('native FDE disagreement')
             lines.extend(rows)
