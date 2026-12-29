@@ -327,12 +327,12 @@ def decode(read, va):
     if byte == 0xC2:
         return finish("ret", target=immediate(2) & 0xFFFF)
     if byte == 0xC9:
-        return finish("leave")
+        return finish("leave", w=stack)
     if byte == 0xC8:
         alloc = immediate(2) & 0xFFFF
         level = window[pos] & 31
         pos += 1
-        return finish("enter", ("i", alloc), ("i", level), w=8)
+        return finish("enter", ("i", alloc), ("i", level), w=stack)
     if 0xE0 <= byte <= 0xE3:
         rel = immediate(1)
         return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop", 0xE3: "jrcxz"}[byte],
@@ -1079,7 +1079,10 @@ class Machine:
             self.push(row.a[1], width)
         elif op == "leave":
             self.regs[RSP] = self.regs[RBP]
-            self.regs[RBP] = self.pop()
+            # 66h C9 (leavew) pops only BP, keeping the upper bits of
+            # RBP; RSP still takes the full frame pointer first.
+            value = self.pop(width)
+            self.regs[RBP] = value if width == 8 else (self.regs[RBP] & ~MASK[width]) | value
         elif op == "popm":
             # The destination address is computed after RSP is incremented,
             # so pop [rsp] writes above the popped slot, not into it.
@@ -1088,8 +1091,13 @@ class Machine:
         elif op == "enter":
             if row.b[1]:
                 raise Halt("unmodeled ENTER nesting level %d at %#x" % (row.b[1], row.va))
-            self.push(self.regs[RBP])
-            self.regs[RBP] = self.regs[RSP]
+            # 66h C8 (enterw) pushes only BP and loads BP from SP,
+            # keeping the upper bits of RBP; REX.W wins over 66h.
+            self.push(self.regs[RBP], width)
+            if width == 8:
+                self.regs[RBP] = self.regs[RSP]
+            else:
+                self.regs[RBP] = (self.regs[RBP] & ~MASK[width]) | (self.regs[RSP] & MASK[width])
             self.regs[RSP] = (self.regs[RSP] - row.a[1]) & MASK[8]
         elif op in ("bt", "btsr", "btr", "btc"):
             if row.b[0] == "r" and row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
