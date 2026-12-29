@@ -21,7 +21,7 @@ def serialize(x):
 
 def pins(name):
     return {path: digest for digest, path in
-            (line.split("  ") for line in (HERE/name).read_text().splitlines())}
+            (line.split("  ") for line in (HERE/name).read_text(encoding="utf-8").splitlines())}
 
 
 def predict(fill):
