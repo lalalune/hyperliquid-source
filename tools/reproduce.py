@@ -115,8 +115,11 @@ def validate_inventory(value, source):
         if field not in value:
             _fail(source, f'missing {field}')
         _check(kind, value[field], source, field)
-    if value['file_size'] == 0:
-        _fail(source, 'file_size is zero')
+    if value['file_size'] < 64:
+        # The writer reads an ELF64 header (fields up to +0x40)
+        # before reporting len(data): a smaller file_size is a
+        # spelling it could not have emitted.
+        _fail(source, 'file_size is smaller than an ELF64 header')
     for field, kind in _OPTIONAL.items():
         if field in value:
             _check(kind, value[field], source, field)
