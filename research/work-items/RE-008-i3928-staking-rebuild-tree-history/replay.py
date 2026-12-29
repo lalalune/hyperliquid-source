@@ -26,7 +26,7 @@ md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 _, fdes = eh_frame_records(binary, secs)
 code = {}
-for row in json.loads((HERE / 'bounds.json').read_text()):
+for row in json.loads((HERE / 'bounds.json').read_text(encoding="utf-8")):
     a, z = row['start'], row['end']
     assert any(f['start'] == a and f['end'] == z for f in fdes)
     body = read(a, z)
@@ -43,7 +43,7 @@ for row in json.loads((HERE / 'bounds.json').read_text()):
     print(f'FDE {a:#x}..{z:#x}: {len(body)} bytes; SHA256 {sha(body)}; fully decoded')
 
 pins = []
-for line in (HERE / 'original.tsv').read_text().splitlines():
+for line in (HERE / 'original.tsv').read_text(encoding="utf-8").splitlines():
     addr, raw, decoded = line.split('\t')
     i = code[int(addr, 16)]
     assert i.bytes.hex() == raw
@@ -141,18 +141,18 @@ with tempfile.TemporaryDirectory(dir=work, prefix='tree-history-') as tmp:
     assert wrong_key == 9504 and wrong_edge == 9792
     print(f'{len(rows)} independent decoded-layout comparisons and unregister compositions; output SHA256 {sha(outputs[0])}')
     print(f'Wrong preceding-key control: {wrong_key} differences; wrong child-edge control: {wrong_edge} differences')
-    source = (ROOT / 'src/node115-validator-unregister/tree_history.rs').read_text()
-    harness = (HERE / 'checks.rs').read_text()
+    source = (ROOT / 'src/node115-validator-unregister/tree_history.rs').read_text(encoding="utf-8")
+    harness = (HERE / 'checks.rs').read_text(encoding="utf-8")
     for label, before, after in [
         ('preceding-key', 'word(node, count * 8)', 'word(node, (count - 1) * 8)'),
         ('wrong-edge', '0x380 + count * 8', '0x380 + (count + 1) * 8'),
     ]:
         assert source.count(before) == 1
         mutant_source = d / f'{label}.rs'
-        mutant_source.write_text(source.replace(before, after))
+        mutant_source.write_text(source.replace(before, after), encoding="utf-8")
         mutant_harness = d / f'check_{label.replace("-", "_")}.rs'
         mutant_harness.write_text(harness.replace(
-            '../../../src/node115-validator-unregister/tree_history.rs', str(mutant_source)))
+            '../../../src/node115-validator-unregister/tree_history.rs', str(mutant_source)), encoding="utf-8")
         exe = d / label
         subprocess.run(rust + [str(mutant_harness), '--extern', f'node115_validator_unregister={lib}',
                               '-o', str(exe)], check=True)
