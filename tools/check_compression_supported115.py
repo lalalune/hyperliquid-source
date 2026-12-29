@@ -108,6 +108,20 @@ import sys
 from pathlib import Path
 
 
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -720,7 +734,7 @@ def run_case(inputs):
             return {"status": _status_dict(st)}
         if kind == "error":
             n = inputs["check"]
-            _n, _k, code_name = CHECKS[n - 1]
+            _n, _k, code_name = _strict_prev(CHECKS, n, 1)
             if n == 1:
                 _m, overrides = _CHECK_FAIL_OVERRIDES[0]
                 cf_opts = _opts(overrides)
@@ -1514,7 +1528,7 @@ def live_engine_check():
                  check_compression_supported(
                      default_cf_options()).is_ok(), None))
     for n, _k, code_name in CHECKS:
-        _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
+        _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, n, 1)
         cf_opts = _opts(overrides)
         st = check_compression_supported(cf_opts)
         if n == 1:
