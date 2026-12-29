@@ -3037,8 +3037,8 @@ def source_bridge(image):
     second_start, second_end = image.fde(inner_site)
     first = decode_range(image, first_start, first_end)
     second = decode_range(image, second_start, second_end)
-    outer = next((row for row in first if row.va == outer_site), None)
-    inner = next((row for row in second if row.va == inner_site), None)
+    outer = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((row for row in first if row.va == outer_site)), object())
+    inner = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((row for row in second if row.va == inner_site)), object())
     if (outer is None or outer.op != "call" or outer.target != second_start
             or inner is None or inner.op != "call" or inner.target != FOLD):
         raise EvidenceError("source-context call chain differs")
