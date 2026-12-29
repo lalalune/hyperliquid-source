@@ -177,7 +177,7 @@ def core(linked, suffix, va, size):
 
 
 def build(src, tmp):
-    print(src.name, json.loads((src/'.cargo_vcs_info.json').read_text())['git']['sha1'],
+    print(src.name, json.loads((src/'.cargo_vcs_info.json').read_text(encoding="utf-8"))['git']['sha1'],
           'errors.rs', sha((src/'src/errors.rs').read_bytes()))
     rust = ['rustc', '+1.95.0', '--edition=2018', '-O', '-C', 'overflow-checks=yes']
     lib = tmp/'libarrayvec.rlib'
@@ -239,7 +239,7 @@ helper = node.read(adapter, 19)
 print('adapter tail', hex(node.rel[node.rip(adapter+15)]))
 mask = {a+i for a in (7, 19, 38, 49) for i in range(4)}
 prior = HERE.parent/'RE-002-node115-integrated-node-windows'
-record, = [x for x in json.loads((prior/'records.json').read_text())['records'] if x['start'] == DEBUG]
+record, = [x for x in json.loads((prior/'records.json').read_text(encoding="utf-8"))['records'] if x['start'] == DEBUG]
 off = record['source_offset']
 body = (prior/'bodies.bin').read_bytes()[off:off+58]
 assert sha(body) == record['source_body_sha256'] and sha(target) == record['target_body_sha256']
