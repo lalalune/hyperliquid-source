@@ -343,6 +343,63 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] & 0x87 == 0x06 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x10:
+        # AVX512F VMOVSS, the masked scalar
+        # EVEX register-register form
+        # (EVEX.NDS.LIG.128.F3.0F.W0 10 /r
+        # with writemask aaa=k1-k7, pp=F3,
+        # m-mmmm=0F; P0 low nibble 0001
+        # fixes the reserved bits and
+        # m-mmmm=0F, P1 masked 0x87 == 0x06
+        # fixes EVEX.W=0, EVEX.U=1 and pp=F3
+        # with EVEX.vvvv the inverted first
+        # source, P2 bits 6:3 = 0001 fix
+        # L'L=00, EVEX.b=0 and EVEX.V'=1,
+        # aaa=1-7, z either, so the first
+        # source is xmm0-15): the
+        # destination is the ModRM reg
+        # field and the second source the
+        # r/m field, an xmm register only
+        # (mod=3); the first source, aaa
+        # and z pack into cc as
+        # src1 | aaa << 12 | z << 15.
+        # Registers above xmm15 (EVEX.R/R'
+        # or B/X extension) are rejected,
+        # as only xmm0-15 are modelled. The
+        # unmasked form (aaa=0), L'L=01/10
+        # forms and xmm16-31 forms execute
+        # natively as separate variants;
+        # the load form (EVEX.vvvv=1111 with
+        # a memory r/m, upper bits zeroed)
+        # and the opcode-11 store form are
+        # also separate variants, excluded
+        # here. A memory r/m with a real
+        # first source, EVEX.W=1 with pp=F3,
+        # pp other than F3 with W=0,
+        # EVEX.U=0, m-mmmm other than 0F,
+        # L'L=11, EVEX.b, z without a mask,
+        # the reserved EVEX P0 bit, and a
+        # legacy prefix or REX before the
+        # EVEX prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or mod != 3:
+            raise EvidenceError("vmovss register at %#x" % va)
+        operand = ("x", rm | evex_b | (evex_x << 1))
+        if operand[1] > 15:
+            raise EvidenceError("vmovss register at %#x" % va)
+        return finish("vmovss", ("x", dest), operand, 4,
+                      cc=src | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -754,6 +811,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1481,6 +1539,43 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmovss":
+            # AVX512F VMOVSS
+            # (EVEX.NDS.LIG.128.F3.0F.W0 10 /r,
+            # masked scalar single precision
+            # register move, merging or
+            # zeroing): if writemask bit 0 is
+            # set, the low float32 of the
+            # destination gets the second
+            # source low (row.b, the r/m
+            # register) copied bit for bit,
+            # NaN payloads included; if mask
+            # bit 0 is clear, the low float32
+            # keeps the old destination low
+            # under merging or is zeroed
+            # under z. Bits 127:32 of the
+            # destination are copied from
+            # the first source (EVEX.vvvv)
+            # either way. row.cc packs src1
+            # (bits 3:0), the writemask
+            # register aaa (bits 14:12) and z
+            # (bit 15). Mask bits above bit 0
+            # are ignored. Writemask, both
+            # sources and the old destination
+            # are read before the destination
+            # write, so it may alias either
+            # source. Native-verified.
+            src1 = self.xmm[row.cc & 0x0F]
+            src2 = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            if writemask & 1:
+                lane_bits = src2 & 0xFFFFFFFF
+            elif row.cc >> 15:
+                lane_bits = 0
+            else:
+                lane_bits = old & 0xFFFFFFFF
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFF) | lane_bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
