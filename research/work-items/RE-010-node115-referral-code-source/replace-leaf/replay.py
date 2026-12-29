@@ -35,8 +35,8 @@ r=base['verify']([(0x3c193d0,0x3c1a24b),(0x39023e0,0x390253f),(0x3712e80,0x3712f
     0x3c1a11c:'mov word ptr [rbp], 0x1a2'})
 move=r[0x35a26be]
 assert move.address+move.size+move.operands[-1].mem.disp==0x64df568
-src=(here.parent/'modify-trees/probe.rs').read_text().split('        if i == 64 || (i + 1)')[0]
-src=src.replace('2000u64','120u64')+'let _=prior;\n}\n'+(here/'probe.rs').read_text()+'\n}'
+src=(here.parent/'modify-trees/probe.rs').read_text(encoding="utf-8").split('        if i == 64 || (i + 1)')[0]
+src=src.replace('2000u64','120u64')+'let _=prior;\n}\n'+(here/'probe.rs').read_text(encoding="utf-8")+'\n}'
 data=prior['data']
 trees=[prior['Index'](side) for side in range(2)]
 for k in range(64,120):
