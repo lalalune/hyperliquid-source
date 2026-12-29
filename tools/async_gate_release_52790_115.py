@@ -188,7 +188,7 @@ def produce(data=None):
 
     # The cleanup shim loads the pinned panic string with length 0x24.
     shim_body, shim_offset = read(CLEANUP_SHIM, 0x14)
-    shim = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(shim_body, CLEANUP_SHIM))
+    shim = list((lambda _strict_disasm_fn, _strict_disasm_code, _strict_disasm_addr: (lambda _strict_disasm_rows: _strict_disasm_rows if sum(_strict_disasm_i.size for _strict_disasm_i in _strict_disasm_rows) == len(_strict_disasm_code) and (not _strict_disasm_rows or _strict_disasm_rows[0].address == _strict_disasm_addr) else (_ for _ in ()).throw(ValueError('strict-disasm-trailing: incomplete decode, trailing bytes unattested')))(list(_strict_disasm_fn(_strict_disasm_code, _strict_disasm_addr))))(Cs(CS_ARCH_X86, CS_MODE_64).disasm, shim_body, CLEANUP_SHIM))
     shim_decoded = {i.address: (i.mnemonic, i.op_str) for i in shim}
     if shim_decoded.get(0x1680caf) != ('lea', 'rdi, [rip - 0x12122f9]'):
         raise ValueError('Cleanup shim string LEA changed')
