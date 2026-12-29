@@ -29,7 +29,7 @@ for tool in ('rustc', 'ld', 'objcopy'):
 def build(source, got=0x64dfb50):
     with TemporaryDirectory(dir='work') as tmp:
         src, obj, so, raw = [Path(tmp)/('pivot.'+ext) for ext in ('rs','o','so','bin')]
-        src.write_text(source)
+        src.write_text(source, encoding="utf-8")
         run('rustc','-O','-Ccodegen-units=1','--crate-type','lib','--emit=obj',src,'-o',obj)
         run('ld','-shared','--section-start=.text='+hex(pivot),
             '--section-start=.got='+hex(got),obj,'-o',so)
@@ -53,7 +53,7 @@ def diff(data):
     return offsets
 
 
-src = (here/'pivot.rs').read_text()
+src = (here/'pivot.rs').read_text(encoding="utf-8")
 assert diff(build(src.replace('width >> 3 > 0','width >= 8'))) == [23,24]
 one = build(src)
 assert one == build(src) and diff(one) == []
