@@ -147,7 +147,7 @@ def collect(binary, packet, objdump):
     packet.mkdir(parents=True, exist_ok=False)
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for start, size, _ in FUNCTIONS:
-        instructions = list(cs.disasm(read(start, size), start))
+        instructions = list((lambda _strict_disasm_fn, _strict_disasm_code, _strict_disasm_addr: (lambda _strict_disasm_rows: _strict_disasm_rows if sum(_strict_disasm_i.size for _strict_disasm_i in _strict_disasm_rows) == len(_strict_disasm_code) and (not _strict_disasm_rows or _strict_disasm_rows[0].address == _strict_disasm_addr) else (_ for _ in ()).throw(ValueError('strict-disasm-trailing: incomplete decode, trailing bytes unattested')))(list(_strict_disasm_fn(_strict_disasm_code, _strict_disasm_addr))))(cs.disasm, read(start, size), start))
         text = "\n".join(f"{x.address:x}\t{x.bytes.hex()}\t{x.mnemonic}\t{x.op_str}"
                          for x in instructions) + "\n"
         result = subprocess.run([str(objdump), "-d", "-w", "--insn-width=16",
