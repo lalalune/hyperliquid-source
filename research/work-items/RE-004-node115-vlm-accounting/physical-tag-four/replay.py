@@ -42,7 +42,7 @@ for va, op, dest in [(0x560f241,"js",0x560f86b),(0x560f264,"je",0x560f48e),
     assert (code[va].mnemonic,code[va].operands[0].imm) == (op,dest)
 reject = code[0x560f4fa].operands[1].imm
 assert reject == 0x187
-traces = [s for s in (root/"spot-collection/offline.log").read_text().splitlines()
+traces = [s for s in (root/"spot-collection/offline.log").read_text(encoding="utf-8").splitlines()
           if s.startswith("trace ")]
 print("traces", hashlib.sha256("\n".join(traces).encode()).hexdigest())
 cases = {}
