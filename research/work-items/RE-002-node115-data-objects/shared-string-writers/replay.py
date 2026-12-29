@@ -49,7 +49,7 @@ def pair(obj, peer, t, groups):
     script += "\n".join(line for _, line in sorted(layout))
     script += "\n/DISCARD/ : { *(.text* .eh_frame .rodata* .gcc_except_table*) } }"
     tmp = obj.parent
-    (tmp/"script").write_text(script)
+    (tmp/"script").write_text(script, encoding="utf-8")
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     out = tmp/"peer.so"
     run(lld, "-flavor", "gnu", "-shared", "-Bsymbolic", "-T", tmp/"script",
@@ -95,11 +95,11 @@ def build(tmp):
 def main():
     c = shared["Comparison"]()
     rows = {int(l.split()[0], 16): l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     groups = candidates(c, rows)
     roots = {owner for _, owner, _ in groups.values()}
     old = {int(r["table"], 16) for r in json.loads(
-        (HERE.parent/"chrono-writer-relocations/records.json").read_text())["traces"]}
+        (HERE.parent/"chrono-writer-relocations/records.json").read_text(encoding="utf-8"))["traces"]}
     assert len(groups) == 44 and len(roots) == 12 and old <= roots
     with tempfile.TemporaryDirectory(dir="work") as a, tempfile.TemporaryDirectory(dir="work") as b:
         obj, peer, info = build(Path(a))
@@ -144,7 +144,7 @@ def main():
         print(json.dumps(dict(node115=shared["SHA"], builds=2, **info, traces=c.traces,
                               windows=c.windows, unique_bytes=len(c.data),
                               rejected_flips=2*len(c.windows)), indent=2))
-        (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+        (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
