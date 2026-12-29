@@ -159,7 +159,7 @@ def location(data, va):
 
 def scan(data):
     """One pass over .text: slot calls, and RIP-relative refs into the lazy cell."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     slots = {LINE_COUNT_SLOT: [], SECOND_SLOT: [], TOLERANCE_SLOT: []}
     for m in re.finditer(rb'\xff\x15', code):
