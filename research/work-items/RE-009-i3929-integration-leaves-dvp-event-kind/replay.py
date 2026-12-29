@@ -155,12 +155,12 @@ def controls(d,record):
 if __name__=='__main__':
     d=(ROOT/'artifacts/node/115/hl-node').read_bytes(); record,obs=extract(d)
     if sys.argv[1:]==['--capture']:
-        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n'); (P/'observations.txt').write_text(obs)
+        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8"); (P/'observations.txt').write_text(obs, encoding="utf-8")
         print('captured',sum(b-a for a,b in RANGES),'bytes')
     else:
         assert sys.argv[1:]==[]
-        for name,digest in json.loads((P/'source-hashes.json').read_text()).items():
+        for name,digest in json.loads((P/'source-hashes.json').read_text(encoding="utf-8")).items():
             assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,name
-        assert record==json.loads((P/'native.json').read_text())
-        assert obs==(P/'observations.txt').read_text()
+        assert record==json.loads((P/'native.json').read_text(encoding="utf-8"))
+        assert obs==(P/'observations.txt').read_text(encoding="utf-8")
         controls(d,record)
