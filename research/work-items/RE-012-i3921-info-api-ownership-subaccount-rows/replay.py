@@ -200,11 +200,11 @@ if __name__ == '__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('--record',action='store_true'); args=ap.parse_args()
     b,r,raw=extract()
     if args.record:
-        (HERE/'observations.json').write_text(json.dumps(r,indent=2)+'\n')
-        (HERE/'raw.txt').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(r,indent=2)+'\n', encoding="utf-8")
+        (HERE/'raw.txt').write_text(raw, encoding="utf-8")
     else:
-        assert json.loads((HERE/'observations.json').read_text()) == r, 'record mismatch'
-        assert (HERE/'raw.txt').read_text() == raw, 'raw mismatch'
+        assert json.loads((HERE/'observations.json').read_text(encoding="utf-8")) == r, 'record mismatch'
+        assert (HERE/'raw.txt').read_text(encoding="utf-8") == raw, 'raw mismatch'
     controls(b,r)
     print('PASS target',SHA)
     print('PASS 4 exact FDE extents,',len(ANCHORS),'instruction anchors,',r['normal_reader_path_count'],'normal reader CFG paths')
