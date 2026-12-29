@@ -30,6 +30,25 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1340,7 +1359,7 @@ NAME = {BODY: "send_data_json", ENTRY["chainf"]: "entry_chain_u32", ENTRY["gasf"
         HELPERS["escape"]: "format_escaped_str_contents", HELPERS["end"]: "end_object"}
 NAME.update({va: v[0] for va, v in ITOAS.items()})
 ITOA_GROUPS = {"itoa32": 0x243bf10, "itoa64": 0x25fba40, "itoa64b": 0x2caca90}
-GROUP_OF = {"body": BODY, **{g: ENTRY[g] for g in ENTRY}, **ITOA_GROUPS}
+GROUP_OF = _strict_merge_pinned({"body": BODY}, {g: ENTRY[g] for g in ENTRY}, ITOA_GROUPS)
 MEMCPY_GOT = 0x64df508
 ESCAPE_GOT = 0x64e13d8            # relocated pointer to serde_json's 256-byte ESCAPE table
 HEX_GOT = 0x64e13e0               # relocated pointer to the 16 lowercase hex digits used by \u00XX
