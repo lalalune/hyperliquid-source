@@ -40,6 +40,20 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -764,7 +778,7 @@ MUTANTS = {
 # Only meaningful where the table has an alias: the positional index ignores it.
 ALIAS_MUTANTS = {
     'no_alias_positional_index': lambda s, w: reconstructed_match(s, _positional([n for n, _ in w])),
-    'alias_rejected': lambda s, w: reconstructed_match(s, [e for k, e in enumerate(w) if k == 0 or e[1] != w[k - 1][1]]),
+    'alias_rejected': lambda s, w: reconstructed_match(s, [e for k, e in enumerate(w) if k == 0 or e[1] != _strict_prev(w, k, 1)[1]]),
 }
 # Mutants that only differ on invalid UTF-8 cannot be told apart through visit_str.
 BYTES_ONLY_MUTANTS = ('always_free', 'lossy_then_match', 'never_free', 'strict_utf8_text')
