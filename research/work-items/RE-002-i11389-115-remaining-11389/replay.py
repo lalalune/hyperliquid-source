@@ -32,7 +32,7 @@ def digest(data):
 def build_dependencies():
     # Equivalent to the versioned re-export in serde_core's build.rs.
     Path("private.rs").write_text(
-        "#[doc(hidden)] pub mod __private229 { #[doc(hidden)] pub use crate::private::*; }")
+        "#[doc(hidden)] pub mod __private229 { #[doc(hidden)] pub use crate::private::*; }", encoding="utf-8")
     for name, version, features in CRATES:
         crate = ROOT / "src/node-runtime/vendor" / f"{name}-{version}"
         args = RUST + ["--emit=metadata,obj", "--crate-name", name, str(crate / "src/lib.rs")]
@@ -46,7 +46,7 @@ def build_dependencies():
 
 
 def build(source):
-    Path("probe.rs").write_text(source)
+    Path("probe.rs").write_text(source, encoding="utf-8")
     subprocess.run(RUST + ["-Coverflow-checks=yes", "--extern", "serde_core=libserde_core.rmeta",
                            "--extern", "serde_json=libserde_json.rmeta", "--emit=obj", "probe.rs"],
                    check=True)
@@ -198,7 +198,7 @@ def main():
         assert hashlib.file_digest(f, "sha256").hexdigest() == SHA
         labels, escape = target(f)
     build_dependencies()
-    source = (HERE / "probe.rs").read_text()
+    source = (HERE / "probe.rs").read_text(encoding="utf-8")
     build(source.split("pub fn capacity")[0])
     with open("probe.o", "rb") as f:
         elf = ELFFile(f)
