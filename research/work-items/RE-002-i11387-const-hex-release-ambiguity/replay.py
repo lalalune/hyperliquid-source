@@ -250,7 +250,7 @@ def compare_sources(members: dict[str, dict[str, bytes]]) -> dict:
 
 
 def compare_retained_bodies(data: bytes) -> list[dict]:
-    comparison = json.loads((LINK_PACKET / "linked-comparison.json").read_text())
+    comparison = json.loads((LINK_PACKET / "linked-comparison.json").read_text(encoding="utf-8"))
     assert comparison["target_sha256"] == TARGET_SHA256
     archive = comparison["archives"]["const-hex-1.14.0"]
     assert archive == {
@@ -383,9 +383,9 @@ def main() -> None:
     args = parser.parse_args()
     output = HERE / "measurements.json"
     if args.write:
-        output.write_text(json.dumps(build_measurements(), indent=2) + "\n")
+        output.write_text(json.dumps(build_measurements(), indent=2) + "\n", encoding="utf-8")
     expected = build_measurements()
-    actual = json.loads(output.read_text())
+    actual = json.loads(output.read_text(encoding="utf-8"))
     assert actual == expected, "measurements.json is stale; run replay.py --write"
     validate_document(actual)
     print(f"TARGET VERIFIED: {TARGET_SHA256}")
