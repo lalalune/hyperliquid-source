@@ -18,7 +18,7 @@ if not __debug__:
 BASE = Path(__file__).resolve().parent
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 sha = lambda b: hashlib.sha256(b).hexdigest()
-obs = json.loads((BASE / 'observations.json').read_text())
+obs = json.loads((BASE / 'observations.json').read_text(encoding="utf-8"))
 blob = Path('artifacts/node/115/hl-node').read_bytes()
 assert sha(blob) == obs['target_sha256'] == SHA
 elf = ELFFile(io.BytesIO(blob))
@@ -46,7 +46,7 @@ for name, r in obs['records'].items():
     print(name, hex(r['va']), 'complete FDE length', r['length'], sha(body))
 rel = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_info_type'] == 8}
 assert rel[obs['got']['va']] == obs['got']['destination'] == obs['records']['slow']['va']
-caller = json.loads((BASE / 'caller-record.json').read_text())
+caller = json.loads((BASE / 'caller-record.json').read_text(encoding="utf-8"))
 assert caller['start'] == obs['records']['caller']['va']
 assert caller['target_body_sha256'] == obs['records']['caller']['sha256']
 edge = obs['caller_edge']
@@ -108,9 +108,9 @@ with tempfile.TemporaryDirectory(prefix='w27-release-', dir=Path.cwd()) as td:
     reject(lambda: compare(link(obs['got']['va'] + 8)), 'wrong GOT slot')
     print('PASS: every body byte corrupted in candidate and target; both extent controls; redirected GOT')
     for token, replacement in [('data, 3,', 'data, 4,'), ('byte_add(16)', 'byte_add(8)'), ('fetch_sub(1,', 'fetch_sub(2,')]:
-        text = (BASE/'candidate.rs').read_text()
+        text = (BASE/'candidate.rs').read_text(encoding="utf-8")
         assert text.count(token) == 1
-        mutant = temp/'mutant.rs'; mutant.write_text(text.replace(token, replacement))
+        mutant = temp/'mutant.rs'; mutant.write_text(text.replace(token, replacement), encoding="utf-8")
         subprocess.run(flags + ['--crate-type', 'lib', '--emit=obj', str(mutant), '-o', str(temp/'mutant.o')], check=True)
         me = ELFFile(io.BytesIO((temp/'mutant.o').read_bytes()))
         assert me.get_section_by_name('.text.release_guard').data() != raw
