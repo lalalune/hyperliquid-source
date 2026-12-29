@@ -76,7 +76,7 @@ assert rows[7]=='1,2,1' and rows[7]!='1,0,1'
 out['decision_rows']=rows;out['corruption_rejections']=controls
 if '--record' in sys.argv:
  print(json.dumps(out,indent=2));sys.exit()
-assert out==json.loads((P/'observations.json').read_text())
+assert out==json.loads((P/'observations.json').read_text(encoding="utf-8"))
 with tempfile.TemporaryDirectory(prefix='worker43-close-',dir=R/'work') as tmp:
  exe=Path(tmp)/'probe'
  for opt in ['0','2']:
