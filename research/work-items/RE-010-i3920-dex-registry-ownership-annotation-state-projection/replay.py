@@ -175,10 +175,10 @@ def main():
     result['negative_controls']=controls
     text=json.dumps(result,indent=2)+'\n'
     if args.write:
-        (HERE/'observations.json').write_text(text);(HERE/'contracts.tsv').write_text(raw)
+        (HERE/'observations.json').write_text(text, encoding="utf-8");(HERE/'contracts.tsv').write_text(raw, encoding="utf-8")
     else:
-        need((HERE/'observations.json').read_text()==text,'observation mismatch')
-        need((HERE/'contracts.tsv').read_text()==raw,'raw mismatch')
+        need((HERE/'observations.json').read_text(encoding="utf-8")==text,'observation mismatch')
+        need((HERE/'contracts.tsv').read_text(encoding="utf-8")==raw,'raw mismatch')
     print(f'PASS: 2 caller projections, {len(result["edges"])} resolved edges, 6 complete FDE extents, 10000-residue all-u64 division proof, {len(controls)} rejected controls')
     print(f'Python {sys.version.split()[0]}; Capstone {capstone.__version__}; static only')
 if __name__=='__main__':main()
