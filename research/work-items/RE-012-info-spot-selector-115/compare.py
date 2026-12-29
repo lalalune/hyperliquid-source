@@ -331,6 +331,6 @@ if __name__ == "__main__":
     data = compare(args.build)
     dest = HERE / "comparison.json"
     if args.write:
-        dest.write_text(data)
+        dest.write_text(data, encoding="utf-8")
     else:
-        require(dest.read_text() == data, "record drift")
+        require(dest.read_text(encoding="utf-8") == data, "record drift")
