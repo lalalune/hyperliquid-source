@@ -71,7 +71,7 @@ def main():
     base, off, size = h[".rela.dyn"]
     entries = {a: (base+24*j, v) for j, (a, kind, v) in
                enumerate(struct.iter_unpack("<QQq", node[off:off+size])) if kind == 8}
-    prior = json.loads((HERE.parent/"chrono-ordinal/records.json").read_text())
+    prior = json.loads((HERE.parent/"chrono-ordinal/records.json").read_text(encoding="utf-8"))
     assert prior["node115"] == SHA
     arrays, traces = [], []
     for w in prior["windows"]:
@@ -108,7 +108,7 @@ def main():
         traces[j]["windows"] = ranges
     wrong = link(lld, [(arrays[0][0], arrays[1][1])])[2]
     assert wrong[:2] == builds[2][:2] and wrong[2] != builds[2][2]
-    (HERE/"linked.hex").write_text(evidence.hex()+"\n")
+    (HERE/"linked.hex").write_text(evidence.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=SHA, source=sha(SOURCE), obj=builds[1], static_relocations=builds[0],
                           comparisons=traces, flips_rejected=36, wrong_names_rela=wrong[2].hex()), indent=2))
 
