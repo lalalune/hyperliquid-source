@@ -166,11 +166,11 @@ def main(out, write):
     if write:
         (ROOT / SOURCE).write_bytes(compiled)
         (ROOT / REPORT).write_bytes(report)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=2)+"\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=2)+"\n", encoding="utf-8")
         index["evidence_sha256"].update({SOURCE:digest(compiled), REPORT:digest(report)})
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2)+"\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2)+"\n", encoding="utf-8")
     require((ROOT / SOURCE).read_bytes() == compiled and (ROOT / REPORT).read_bytes() == report
             and bp.load_registry(ROOT, SHARD) == shard and SHARD in index["shards"], "replay")
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
