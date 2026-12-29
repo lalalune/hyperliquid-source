@@ -126,6 +126,12 @@ def encode_varint32(value):
     5 bytes out).
     """
     _pinned("MASK32", (1 << 32) - 1)
+    # Exact int only: True encoded as 1, an int subclass masked
+    # through its own __and__ (spelling 5 as 0), and a str value
+    # crashed with a raw TypeError. The u32 mask (wide/negative
+    # values wrap) is preserved. Mirrors the tracer_get115 guard.
+    if type(value) is not int:
+        raise ValueError("encode_varint32 requires exact int value")
     value &= MASK32
     out = bytearray()
     while True:
@@ -148,6 +154,14 @@ def decode_varint32(buf, pos, limit=None):
     dword (mov %edi,(%rdx) at 0x61bd52e), so bits above
     bit 31 from an over-wide fifth byte are dropped.
     """
+    # Exact offsets only: a negative pos wrapped to the buffer
+    # tail (buf[-1]) and decoded bytes before the start, and a
+    # bool/float/str pos or limit crashed or aliased an offset.
+    # Mirrors the hashlinklist_insert_115 decoder guard.
+    if type(pos) is not int or pos < 0:
+        raise ValueError("decode_varint32 requires exact non-negative int pos")
+    if limit is not None and (type(limit) is not int or limit < 0):
+        raise ValueError("decode_varint32 requires exact non-negative int limit")
     if limit is None:
         limit = pos + 5
     if pos >= limit or pos >= len(buf):
