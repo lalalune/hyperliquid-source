@@ -579,6 +579,25 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and not (opsize or rep or repne) \
+                and (window[pos] >> 3) & 7 in (4, 5, 6) \
+                and window[pos] >> 6 != 3:
+            # XSAVE/XRSTOR/XSAVEOPT (0F AE /4, /5, /6, memory
+            # forms; the mod=3 forms are the fences) save and
+            # restore extended state, which is not modeled.
+            kind = (window[pos] >> 3) & 7
+            _, rm = modrm()
+            return finish({4: "xsave", 5: "xrstor",
+                           6: "xsaveopt"}[kind], rm, w=8)
+        if two == 0xC7 and not (opsize or rep or repne) \
+                and (window[pos] >> 3) & 7 in (3, 4, 5) \
+                and window[pos] >> 6 != 3:
+            # XRSTORS/XSAVEC/XSAVES (0F C7 /3, /4, /5, memory
+            # forms) are the supervisor/compact XSAVE variants.
+            kind = (window[pos] >> 3) & 7
+            _, rm = modrm()
+            return finish({3: "xrstors", 4: "xsavec",
+                           5: "xsaves"}[kind], rm, w=8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1810,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("xsave", "xrstor", "xsaveopt", "xrstors", "xsavec", "xsaves"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
