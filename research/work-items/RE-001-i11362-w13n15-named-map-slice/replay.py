@@ -17,10 +17,10 @@ assert digest(blob)==SHA, 'wrong target'
 elf=ELFFile(io.BytesIO(blob)); sec=elf.get_section_by_name('.text'); text=sec.data(); base=sec['sh_addr']
 def body(a,b): return text[a-base:b-base]
 fdes={f['initial_location']:f['initial_location']+f['address_range'] for f in elf.get_dwarf_info().EH_CFI_entries() if isinstance(f,FDE)}
-for r in json.loads((P/'extents.json').read_text()):
+for r in json.loads((P/'extents.json').read_text(encoding="utf-8")):
     assert fdes[r['start']]==r['end']
     assert digest(body(r['start'],r['end']))==r['sha256']
-for r in json.loads((P/'registry-subset.json').read_text()):
+for r in json.loads((P/'registry-subset.json').read_text(encoding="utf-8")):
     assert fdes[r['start']]==r['end']
     assert digest(body(r['start'],r['end']))==r['target_body_sha256']
 a,b=0x2941740,0x29417b7
