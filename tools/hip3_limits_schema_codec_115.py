@@ -36,6 +36,17 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _lazy_get(mapping, key, factory):
+    """Return mapping[key], building the default only when key is absent.
+
+    dict.get(key, default) evaluates default eagerly, so a default that can
+    raise (or has side effects) fires even when key is present. Passing a
+    factory keeps the present-key path free of that evaluation; the
+    absent-key result is exactly the old default.
+    """
+    return mapping[key] if key in mapping else factory()
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -832,7 +843,7 @@ def recon_serialize(copy, flag, tags, cap, length, fail_at, variant=None):
         return bytes(w.data), log, w.len, result
 
     struct_name = copy['struct']
-    fields = v.get('fields', {}).get(struct_name, FIELDS[struct_name])
+    fields = _lazy_get(v.get('fields', {}), struct_name, lambda: FIELDS[struct_name])
     count = v.get('count', FIELD_COUNT)[struct_name]
     header = v.get('header', lambda f, n: (((f ^ 1) << 4) | 0x80 | n) & 0xff)
     w.put(bytes([header(flag, count)]))
