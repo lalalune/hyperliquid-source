@@ -161,7 +161,7 @@ def direct_calls(data, targets):
         raise ValueError('direct calls requires exact bytes data')
     if type(data) is not bytes or type(targets) is not set or any(type(t) is not int for t in targets):
         raise ValueError('direct calls requires exact bytes data and set of int targets')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = {t: [] for t in targets}, 0
     while True:
