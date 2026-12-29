@@ -132,11 +132,11 @@ def build():
   subprocess.run([str(d/'tests'),'--test-threads=1'],check=True)
   return {'compiler':version,'source_sha256':sha((HERE/'drain.rs').read_bytes()),'object_sha256':sha(objs[0]),'two_builds_equal':True,'target_start':'0x5bc0580','target_length':116,'candidate_length':len(b),'candidate_sha256':sha(b),'result':'extent-mismatch' if len(b)!=116 else 'equal-length-uncompared','normalization_masks':[]}
 def main():
- record,raw=collect();require(record==json.loads((HERE/'observations.json').read_text()),'stored record');require(raw==(HERE/'selected.tsv').read_text(),'selected evidence')
+ record,raw=collect();require(record==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'stored record');require(raw==(HERE/'selected.tsv').read_text(encoding="utf-8"),'selected evidence')
  # Require exact independently decoded extents/edges, including rejecting corrupted stored evidence.
  import copy
  for edit in [lambda r:r['functions'][0].update(end='0x5bc05f3'),lambda r:r['edges'].pop(),lambda r:r['slots']['0x64e0be0'].update(target='0x5bc2521')]:
   bad=copy.deepcopy(record);edit(bad);require(bad!=record,'record corruption escaped')
  print(f'PASS target digest, 3 complete FDEs, {len(FACTS)} facts, 5 RIP xrefs, 2 LSDA edges, {len(MUTATIONS)} instruction mutations, 3 record controls',flush=True)
- result=build();require(result==json.loads((HERE/'comparison.json').read_text()),'comparison snapshot');print(json.dumps(result,indent=2))
+ result=build();require(result==json.loads((HERE/'comparison.json').read_text(encoding="utf-8")),'comparison snapshot');print(json.dumps(result,indent=2))
 if __name__=='__main__':main()
