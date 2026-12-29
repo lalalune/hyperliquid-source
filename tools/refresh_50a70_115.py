@@ -195,6 +195,12 @@ def refresh(dest, source, hooks):
     # spelling feeds its own counter/flag/byte0 reads unchecked.
     if type(dest) is not Dest or type(source) is not Source:
         raise ValueError("dest/source must be exact modelled objects")
+    # dest.byte0 is read on every path at the dispatch test:
+    # a malformed spelling was refused only after enter/exit,
+    # the counter increment and virtual300 already ran, so a
+    # refused refresh still mutated the source. Refuse it up
+    # front, before any hook or counter store.
+    _exact(dest.byte0, "dest byte0", MASK8)
     counter = _exact(source.counter, "counter", MASK32)
     if counter == 0:
         # The slow path reads the flag byte; refuse a malformed
