@@ -1289,6 +1289,7 @@ class Machine:
                     value = pair >> count & MASK[width]
                     self.cf = bool(pair >> (count - 1) & 1) if count <= 2 * bits else False
                 self.put(row.a, width, value)
+                self.af = None  # AF is undefined after SHLD/SHRD (nonzero count)
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
