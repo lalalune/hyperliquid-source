@@ -19,6 +19,14 @@ RocksDB field names are NOT claimed (the packet records them
 as unknown).
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import struct
 
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -280,7 +288,7 @@ def temp_bytes(off, size):
         if isinstance(value, tuple):
             if value[0] != "bytes":
                 continue
-            raw = bytes.fromhex(value[1])
+            raw = strict_fromhex(value[1])
             for i in range(store_size):
                 pos = store_off + i
                 if off <= pos < off + size:
