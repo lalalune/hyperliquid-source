@@ -43,6 +43,11 @@ def _ptr(value, name):
     # Anything else is refused rather than read blind: an int
     # subclass or float spelling of zero would otherwise pass as a
     # non-null pointer and run a phase the null field skips.
+    # MASK64 is the pointer qword width: rebound to 0 every
+    # integer pointer read as null and its free was skipped.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("mask64 constant is not the qword mask")
     if value is None or type(value) is str:
         return value
     if type(value) is int:
