@@ -79,7 +79,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     assert c.read(".rodata", 0x46e992, 43).hex() == info["msg"]
     for e in info["links"]:
         body(c, rows, e["caller"], bytes.fromhex(e["placed"]))
@@ -95,7 +95,7 @@ def main():
     direct = bytes.fromhex(info["direct"])
     body(c, rows, 0x5c78380, direct)
     assert direct[-5] == 0xe8 and 0x5c78389+struct.unpack("<i", direct[-4:])[0] == 0x5c812d0
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info, fdes=c.traces,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
