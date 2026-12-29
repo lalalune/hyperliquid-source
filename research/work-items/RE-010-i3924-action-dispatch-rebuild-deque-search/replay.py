@@ -120,9 +120,9 @@ def main():
  rejected=[]
  for label,old,new in mutations:
   folder=WORK/label;folder.mkdir(exist_ok=True)
-  original=(HERE/'probe.rs').read_text();assert old in original
-  (folder/'probe.rs').write_text(original.replace(old,new))
-  (folder/'check.rs').write_text((HERE/'check.rs').read_text())
+  original=(HERE/'probe.rs').read_text(encoding="utf-8");assert old in original
+  (folder/'probe.rs').write_text(original.replace(old,new), encoding="utf-8")
+  (folder/'check.rs').write_text((HERE/'check.rs').read_text(encoding="utf-8"), encoding="utf-8")
   run(['rustc','--edition=2024','-C','opt-level=3',str(folder/'check.rs'),'-o',str(folder/'check')])
   result=subprocess.run([str(folder/'check')],capture_output=True,text=True)
   assert result.returncode==101 and 'assertion `left == right` failed' in result.stderr,(label,result.returncode,result.stderr)
@@ -131,7 +131,7 @@ def main():
  outputs={'comparison.json':json.dumps(result,indent=2)+'\n','original.tsv':'address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}\n' for i in ins),'compiler.txt':run(['objdump','-dr','-Mintel',str(WORK/'a.o')]).replace(str(WORK),'work/w18/deque-search')}
  for name,value in outputs.items():
   value='\n'.join(s.rstrip() for s in value.splitlines())+'\n'
-  if '--record' in sys.argv:(HERE/name).write_text(value)
-  else:assert (HERE/name).read_text()==value,('replay mismatch',name)
+  if '--record' in sys.argv:(HERE/name).write_text(value, encoding="utf-8")
+  else:assert (HERE/name).read_text(encoding="utf-8")==value,('replay mismatch',name)
  print(logs[0]);print(f'PASS debug/optimized; {len(FACTS)} instruction and 5 call-slot corruptions; 5 Rust mutations rejected; two objects identical; target {len(raw)} / candidate {len(candidate)} bytes; {result["comparison"]}; no masks')
 if __name__=='__main__':main()
