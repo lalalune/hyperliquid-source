@@ -177,9 +177,9 @@ candidate=dict(component='l1-shared',dependency=None,target='node115',target_sha
     source_sha256=sha(raw),compiler_hex=raw.hex(),raw_equal=False,raw_differences=diff,
     raw_matching=len(raw)-len(diff),relocations=rel,placed_sha256=sha(placed),
     placed_matching=len(raw))
-(out/'candidate.json').write_text(json.dumps(candidate,indent=2)+'\n')
+(out/'candidate.json').write_text(json.dumps(candidate,indent=2)+'\n', encoding="utf-8")
 for name,b in [('compiler',raw),('placed',placed)]:
-    (out/(name+'.hex')).write_text(b.hex()+'\n')
+    (out/(name+'.hex')).write_text(b.hex()+'\n', encoding="utf-8")
 
 values=[(0,0),(0,127),(0,255),(1,0),(1,1),(2,0),(3,0),(4,0),(5,0),(5,1)]
 cases=[]
