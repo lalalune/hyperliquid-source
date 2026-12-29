@@ -31,6 +31,7 @@ Addresses are ELF virtual addresses.
 import argparse
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -47,7 +48,9 @@ BLP_SLOT = 0x64e7180
 REGISTRY_SLOT = 0x64e4ea8
 OK_TAG = 0x1a2
 
-FIXED = {
+# Pinned read-only: a caller clearing an expectation table must
+# not change what bind() accepts.
+FIXED = MappingProxyType({
     # call site in the per-key action 0x5582180
     0x55821af: '4c89442458',                 # mov [rsp+0x58], r8           (r8 argument)
     0x55830e5: '48c78424b000000002000000',   # mov qword [rsp+0xb0], 2      (key tag)
@@ -78,7 +81,7 @@ FIXED = {
     0x5581aba: '41b803000000',               # mov r8d, 3                   (non-tag-2 path)
     0x5581b74: '41b803000000',               # mov r8d, 3                   (after map lookup)
     0x5581c21: '66817c2430a201',             # cmp word [rsp+0x30], 0x1a2
-}
+})
 CALLS = (
     # (instruction va, target)
     (0x5583117, SETTER),
@@ -98,14 +101,14 @@ REFERENCES = (
     (0x5581604, b'\x48\x8d\x35', 7, 0x64a9918),    # Location impl_ntl.rs:70:1
     (0x5581611, b'\xff\x15', 6, REGISTRY_SLOT),
 )
-STRINGS = {
+STRINGS = MappingProxyType({
     0x432bcb: b'\x14move_token to_spot: ',
     0x438c95: b'\x16move_token from_spot: ',
-}
-LOCATIONS = {
+})
+LOCATIONS = MappingProxyType({
     0x6487478: (b'l1/src/qtys/impl_wei.rs', 6, 1),
     0x64a9918: (b'l1/src/qtys/impl_ntl.rs', 70, 1),
-}
+})
 
 
 def location(data, rel, va):
