@@ -118,8 +118,8 @@ def comparison(path):
 def main():
     WORK.mkdir(parents=True,exist_ok=True)
     record,asm,body,dest=static()
-    assert record==json.loads((P/'records.json').read_text())
-    assert asm==(P/'observations.asm').read_text()
+    assert record==json.loads((P/'records.json').read_text(encoding="utf-8"))
+    assert asm==(P/'observations.asm').read_text(encoding="utf-8")
     # Integrity controls use the exact recorded full-body digest, not masked bytes.
     for n in range(len(body)):
         altered=bytearray(body);altered[n]^=1;assert sha(altered)!=record['body_sha256']
@@ -129,13 +129,13 @@ def main():
     compile_rs(P/'harness.rs',WORK/'a.o',True);compile_rs(P/'harness.rs',WORK/'b.o',True)
     assert (WORK/'a.o').read_bytes()==(WORK/'b.o').read_bytes()
     comp,code=comparison(WORK/'a.o')
-    assert comp==json.loads((P/'comparison.json').read_text())
-    assert code==bytes.fromhex((P/'fresh.hex').read_text())
+    assert comp==json.loads((P/'comparison.json').read_text(encoding="utf-8"))
+    assert code==bytes.fromhex((P/'fresh.hex').read_text(encoding="utf-8"))
     compile_rs(P/'driver.rs',WORK/'driver')
     inp,expected=fixtures(dest)
     actual=run([str(WORK/'driver')],input=inp).decode().splitlines()
     assert actual==expected
-    source=SOURCE.read_text();driver=(P/'driver.rs').read_text()
+    source=SOURCE.read_text(encoding="utf-8");driver=(P/'driver.rs').read_text(encoding="utf-8")
     mutants=[('address-offset','word[12..].copy_from_slice(address);','word[..20].copy_from_slice(address);'),
              ('limb-order','limbs.iter().rev()','limbs.iter()'),
              ('padding','word[..chunk.len()].copy_from_slice(chunk);','word[32-chunk.len()..].copy_from_slice(chunk);'),
@@ -144,9 +144,9 @@ def main():
     counts={}
     for name,old,new in mutants:
         assert source.count(old)==1,(name,old)
-        m=WORK/(name+'.rs');m.write_text(source.replace(old,new))
+        m=WORK/(name+'.rs');m.write_text(source.replace(old,new), encoding="utf-8")
         d=WORK/(name+'-driver.rs')
-        d.write_text(driver.replace('include!("harness.rs");',f'#[path = "{m}"]\nmod token_word_writer;'))
+        d.write_text(driver.replace('include!("harness.rs");',f'#[path = "{m}"]\nmod token_word_writer;'), encoding="utf-8")
         exe=WORK/name;compile_rs(d,exe)
         observed=run([str(exe)],input=inp).decode().splitlines()
         count=sum(a!=b for a,b in zip(observed,expected));assert len(observed)==len(expected) and count>0
