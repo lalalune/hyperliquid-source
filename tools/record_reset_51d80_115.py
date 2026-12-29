@@ -136,14 +136,19 @@ def record_reset(obj, record, build, emit, events):
     # binary completes. Fields on an untaken arm stay unread:
     # flag_0x333 is required only once the record gate passes,
     # and ptr_0x08 only on the proceed path.
-    if "byte_0x00" not in record:
+    # Only exact str keys are the documented fields: a
+    # str-subclass key hash-equals the name, so the plain `in`
+    # checks below spelled the gate/flag/saved pointer from a
+    # field nobody stored exactly (and the zeroing stores then
+    # landed beside the subclass spelling).
+    if not any(type(k) is str and k == "byte_0x00" for k in record):
         raise ValueError("record is missing field byte_0x00")
     if _byte(record["byte_0x00"], "record gate byte") == 0:
         events.append("early-return: record gate byte zero")
         return "returned"
     if null_obj:
         raise ValueError("null object pointer")
-    if "flag_0x333" not in obj:
+    if not any(type(k) is str and k == "flag_0x333" for k in obj):
         raise ValueError("obj is missing field flag_0x333")
     events.append("read object flag 0x333")
     if _byte(obj["flag_0x333"], "object flag byte") != 0:
@@ -152,7 +157,7 @@ def record_reset(obj, record, build, emit, events):
     # Build/emit are read only on the proceed path: a
     # non-callable must refuse before either runs, while the
     # early-return arms above leave both unread.
-    if "ptr_0x08" not in record:
+    if not any(type(k) is str and k == "ptr_0x08" for k in record):
         raise ValueError("record is missing field ptr_0x08")
     if not callable(build) or not callable(emit):
         raise ValueError("build and emit must be callable")
