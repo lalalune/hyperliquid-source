@@ -105,7 +105,7 @@ def record(target):
         blob.extend(code)
     doc=dict(target_sha256=SHA,source_pins={n:digest((P/n).read_bytes()) for n in SOURCES},records=records)
     (P/'compiled.bin').write_bytes(blob)
-    (P/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
+    (P/'records.json').write_text(json.dumps(doc,indent=2)+'\n', encoding="utf-8")
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--record',action='store_true');ap.add_argument('--rebuild',action='store_true');args=ap.parse_args()
@@ -113,7 +113,7 @@ def main():
     require(root is not None,'target artifact unavailable')
     target=Target((root/'artifacts/node/115/hl-node').read_bytes())
     if args.record:record(target)
-    doc=json.loads((P/'records.json').read_text());require(doc['target_sha256']==SHA,'record identity')
+    doc=json.loads((P/'records.json').read_text(encoding="utf-8"));require(doc['target_sha256']==SHA,'record identity')
     for n,h in doc['source_pins'].items():require(digest((P/n).read_bytes())==h,'source pin '+n)
     compiled=(P/'compiled.bin').read_bytes();total=0;results=[]
     if args.rebuild:
