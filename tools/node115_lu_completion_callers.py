@@ -54,6 +54,61 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 SLUG = "RE-001-node115-lu-completion-callers"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -686,7 +741,7 @@ def _strict_tuples(lines):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
-            nbytes = len(line.split("\t")[1].strip().split(" "))
+            nbytes = len(_strip_strict(line.split("\t")[1]).split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
@@ -1155,7 +1210,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
                 raise ValueError("continuation does not tile: %r" % line)
-            cont_bytes = line.split("\t")[1].strip().split(" ")
+            cont_bytes = _strip_strict(line.split("\t")[1]).split(" ")
             strict[-1] = (addr_text, " ".join(shown + cont_bytes),
                           mnemonic, operands)
             continue
@@ -1269,7 +1324,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             cont_bytes = bytes.fromhex(
-                line.split("\t")[1].strip().replace(" ", ""))
+                _strip_strict(line.split("\t")[1]).replace(" ", ""))
             if cont_addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             if claimed is not None and claimed[
@@ -1760,7 +1815,7 @@ def parse_objdump(path):
                              % (line,))
         addr_text, _bytes, mnemonic, operands = parsed
         field = mnemonic + (" " + operands if operands else "")
-        instrs.append((int(addr_text, 16), field, line.strip()))
+        instrs.append((int(addr_text, 16), field, _strip_strict(line)))
     if not instrs:
         raise ValueError("objdump exhibit has no instruction")
     return instrs
@@ -1889,7 +1944,7 @@ def _regen_rows(binary_path, start, stop):
                 raise ValueError("objdump continuation has no "
                                  "instruction: %r" % (ln,))
             addr, byte_text, mnemonic = lines[-1]
-            cont_bytes = ln.split("\t")[1].strip()
+            cont_bytes = _strip_strict(ln.split("\t")[1])
             if int(cont.group(1), 16) != addr + len(byte_text.split(" ")):
                 raise ValueError("objdump continuation does not tile: %r"
                                  % (ln,))
