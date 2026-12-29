@@ -177,6 +177,13 @@ class RecordVector:
         # Capacity is the vector-triple qword, re-read exactly so a
         # mutated bool/float spelling refuses before anything appends.
         self.capacity = _exact(self.capacity, "capacity")
+        # Capacity is bounded by MAX_SIZE (the growth path
+        # throws there): a capacity past it claimed spare
+        # room in a buffer larger than any the vector can
+        # hold, so push_back took the fast path into it.
+        # Refuse it before anything appends.
+        if self.capacity > MAX_SIZE:
+            raise ValueError("capacity past MAX_SIZE")
         value = Record(key, a, b)
         if len(self.items) < self.capacity:
             self.items.append(value)
