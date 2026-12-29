@@ -46,7 +46,7 @@ def require(ok, message):
 
 
 def encoded_json(record):
-    return (json.dumps(record, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    return (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 # Fixed register/ModRM forms: exact encodings, no ignored prefixes or operands.
@@ -536,7 +536,7 @@ def main():
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    print(json.dumps(generate(args.binary, args.out), sort_keys=True))
+    print(json.dumps(generate(args.binary, args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
