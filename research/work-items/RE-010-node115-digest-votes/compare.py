@@ -103,5 +103,5 @@ if __name__ == '__main__':
         for name, text in audit(image, roots, before).items():
             path = HERE / name
             if sys.argv[1:] == ['--write']:
-                path.write_text(text)
+                path.write_text(text, encoding="utf-8")
             require(path.read_bytes() == text.encode(), f'{name} drift')
