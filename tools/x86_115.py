@@ -1099,7 +1099,9 @@ class Machine:
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
             self.unsupported_flags.discard("cf")
-            self.unsupported_flags.update(("of", "sf", "pf", "af"))
+            # Only CF is defined; ZF/OF/SF/PF/AF are undefined,
+            # so consumers of those flags must refuse.
+            self.unsupported_flags.update(("of", "sf", "zf", "pf", "af"))
             if op == "btsr":
                 self.put(row.a, width, value | 1 << bit)
             elif op == "btr":
