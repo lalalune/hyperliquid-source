@@ -1694,7 +1694,7 @@ def make_case(s, fn, mode):
     if mode.get("empty_accounts"):
         amap = Table(ACCT_SIZE, aseed)
         accounts = []
-    tgt = next((a for a in accounts if a["addr"] == target), None)
+    tgt = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((a for a in accounts if a["addr"] == target)), object())
     # the key: an existing slot key or a fresh key
     existing = [bytes(p[:32]) for p in (tgt["storage"].slots.values() if tgt else [])]
     if existing and s.below(2):
@@ -1965,7 +1965,7 @@ def generate(out):
     classes = {}
     for fam, i, c, want, got, ok in rows:
         oc = outcome(c, got)
-        tgt = next((a for a in c["accounts"] if a["addr"] == c["target"]), None)
+        tgt = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((a for a in c["accounts"] if a["addr"] == c["target"])), object())
         inp = (f"accts={len(c['accounts'])},slots={tgt['storage'].items if tgt else '-'},"
                f"status={tgt['status'] if tgt else '-':}," if tgt else f"accts={len(c['accounts'])},target=missing,")
         inp += f"warm={c['warm'].items},jlen={len(c['journal'])},jcap={c['jcap']},skip={int(c['skip'])}"
