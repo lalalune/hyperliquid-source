@@ -114,11 +114,11 @@ def main():
     result=dict(target_sha256=SHA,coordinate_system='ELF VA',start=hex(START),end=hex(END),length=len(body),fde_va=hex(idx[START]),body_sha256=hashlib.sha256(body).hexdigest(),instruction_count=len(ins),following_padding=read(END,5).hex(),dispatch_tables=tables,direct_branch_count=len(direct_edges),call_sites=calls,comparison=comparison,controls=['output tag 4 -> 5 detected','HTTP resume state 3 -> 2 detected','internal dispatch target substitution differs'],rustc=subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),rust_flags=flags,capstone=cs.__version__,pyelftools=elftools.__version__,compiled_object_sha256=hashlib.sha256(objs[0]).hexdigest(),two_builds_identical=True,normalization_masks=[],whole_function_compared=False)
     rendered=json.dumps(result,indent=2)+'\n'
     expected=P/'measurements.json'
-    if expected.exists():require(expected.read_text()==rendered,'record replay differs')
-    else:expected.write_text(rendered)
+    if expected.exists():require(expected.read_text(encoding="utf-8")==rendered,'record replay differs')
+    else:expected.write_text(rendered, encoding="utf-8")
     evidence='\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
     rawpath=P/'native.txt'
-    if rawpath.exists():require(rawpath.read_text()==evidence,'raw replay differs')
-    else:rawpath.write_text(evidence)
+    if rawpath.exists():require(rawpath.read_text(encoding="utf-8")==evidence,'raw replay differs')
+    else:rawpath.write_text(evidence, encoding="utf-8")
     print(f'PASS #115 FDE {START:x}..{END:x}: {len(body)} bytes, {len(ins)} instructions; 3 dispatch tables; 2 store projections; 3 controls; two identical Rust objects. No captured execution.')
 if __name__=='__main__':main()
