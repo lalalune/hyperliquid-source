@@ -72,8 +72,8 @@ def build(args):
         ('ignore-scale-cap', 'while scale > 0 && coefficient % 10 == 0 {', 'while coefficient % 10 == 0 {'),
     ]
     for name, old, new in mutants_spec:
-        native.need(text.count(old) == 1, 'ambiguous production mutant site')
-    native.need(text.count('scale -= 1;') == 1, 'ambiguous production mutant site')
+        native.need((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(text, old) == 1, 'ambiguous production mutant site')
+    native.need((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(text, 'scale -= 1;') == 1, 'ambiguous production mutant site')
     out = args.output
     out.mkdir(parents=True)
     inputs = b''.join(b'\t'.join(line.split(b'\t')[:4])+b'\n' for line in expected.splitlines())
