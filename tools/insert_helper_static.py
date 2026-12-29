@@ -81,6 +81,25 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -269,7 +288,7 @@ def _relocations(data):
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
-        offset, info, addend = struct.unpack_from('<QQq', data, off)
+        offset, info, addend = _unpack_from_strict('<QQq', data, off)
         out[offset] = {'type': info & 0xffffffff,
                        'symbol': info >> 32, 'addend': addend}
     return out
@@ -283,7 +302,7 @@ def _dynsym_names(data):
     sym = secs[ds_idx]
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     strs = secs[sh_link]
@@ -291,7 +310,7 @@ def _dynsym_names(data):
     names = {}
     for i in range(sym['size'] // 24):
         off = sym['offset'] + i * 24
-        noff = struct.unpack_from('<I', data, off)[0]
+        noff = _unpack_from_strict('<I', data, off)[0]
         if noff >= strs['size']:
             raise ValueError(f'dynsym name offset {noff} outside string table')
         base = strs['offset'] + noff
@@ -332,7 +351,7 @@ def direct_call_census(data, targets):
     found = {t: [] for t in targets}
     for i in range(len(raw) - 5):
         if raw[i] == 0xe8:
-            disp = struct.unpack_from('<i', raw, i + 1)[0]
+            disp = _unpack_from_strict('<i', raw, i + 1)[0]
             tgt = base + i + 5 + disp
             if tgt in found:
                 found[tgt].append(base + i)
