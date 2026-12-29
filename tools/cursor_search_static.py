@@ -503,7 +503,7 @@ def call_site_census(data, starts, by_start):
     its containing FDE (decoded once per distinct caller).
     """
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     text_bytes = data[text['offset']:text['offset'] + text['size']]
     text_va = text['address']
     targets = set(EXPECTED_SITES) | set(VARIANT_TARGETS)
@@ -637,7 +637,7 @@ def rela_census(data):
 
 def walk_census(data, starts, by_start):
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     text_bytes = data[text['offset']:text['offset'] + text['size']]
     candidates = set()
     for va in raw_candidates(text_bytes, text['address']):
