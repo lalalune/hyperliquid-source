@@ -104,10 +104,10 @@ def main():
                     'src/node115-token-id/name-gate/Cargo.toml','--target-dir',str(out),'-j2'],env=env,check=True)
     record,dis=inspect(extract(out))
     if sys.argv[1:]==['--record']:
-        (P/'records.json').write_text(json.dumps(record,indent=2)+'\n');(P/'observations.asm').write_text(dis)
+        (P/'records.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(P/'observations.asm').write_text(dis, encoding="utf-8")
     else:
         need(not sys.argv[1:],'no arguments required')
-        need(record==json.loads((P/'records.json').read_text()),'record replay')
-        need(dis==(P/'observations.asm').read_text(),'disassembly replay')
+        need(record==json.loads((P/'records.json').read_text(encoding="utf-8")),'record replay')
+        need(dis==(P/'observations.asm').read_text(encoding="utf-8"),'disassembly replay')
     print(json.dumps(record['comparison'],sort_keys=True));print('Five negative controls rejected; complete FDEs and caller CFG checked.')
 if __name__=='__main__':main()
