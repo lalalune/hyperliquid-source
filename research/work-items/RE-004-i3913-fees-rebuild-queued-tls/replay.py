@@ -7,7 +7,7 @@ from elftools.elf.elffile import ELFFile
 from transfer import analyze,START,HELPER
 P=Path(__file__).resolve().parent;ROOT=P.parents[2]
 sha=lambda b:hashlib.sha256(b).hexdigest()
-d=json.loads((P/'focused.json').read_text())
+d=json.loads((P/'focused.json').read_text(encoding="utf-8"))
 b=Path(os.environ.get('NODE115_ELF',str(ROOT/'artifacts/node/115/hl-node'))).read_bytes()
 assert sha(b)==d['target_sha256']=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 e=ELFFile(io.BytesIO(b))
@@ -60,12 +60,12 @@ with tempfile.TemporaryDirectory(prefix='queued-tls-',dir=work) as td:
  assert linked==original and tls_segment['p_memsz']==0x498
  # Preserve and reproduce the original negative codegen result without cold hint.
  plain=(Path(td)/'unannotated.rs').resolve()
- plain.write_text((P/'access.rs').read_text().replace('    #[cold]\n',''))
+ plain.write_text((P/'access.rs').read_text(encoding="utf-8").replace('    #[cold]\n',''), encoding="utf-8")
  old,old_rr,old_linked,_=build(2,str(plain))
- archived=json.loads((P/'unannotated.json').read_text())
+ archived=json.loads((P/'unannotated.json').read_text(encoding="utf-8"))
  assert sha(plain.read_bytes())==archived['source_sha256'] and old.hex()==archived['compiler_hex'] and old_rr==archived['relocations']
  assert len(old)==48 and old_linked!=original
- wrong_fixture=(Path(td)/'wrong_tls.rs').resolve();wrong_fixture.write_text((P/'tls_fixture.rs').read_text().replace('0x498','0x49c'))
+ wrong_fixture=(Path(td)/'wrong_tls.rs').resolve();wrong_fixture.write_text((P/'tls_fixture.rs').read_text(encoding="utf-8").replace('0x498','0x49c'), encoding="utf-8")
  _,_,bad_tls,_=build(3,fixture=str(wrong_fixture));assert bad_tls!=original
  _,_,bad_call,_=build(4,helper=HELPER+1);assert bad_call!=original
  link_controls=[dict(name='wrong_tls_extent',result='linked bytes differ',sha256=sha(bad_tls)),dict(name='wrong_helper',result='linked bytes differ',sha256=sha(bad_call))]
@@ -114,10 +114,10 @@ md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
 def listing(code):return '\n'.join(f'{i.address:#x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in md.disasm(code,START))+'\n'
 result=dict(target_sha256=d['target_sha256'],source_sha256=sha((P/'access.rs').read_bytes()),rustc=subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),capstone=capstone.__version__,flags=flags,RUSTC_BOOTSTRAP='1',target_range=[hex(START),hex(START+60)],target_hex=original.hex(),compiler_hex=candidate.hex(),target_sha=sha(original),compiler_sha=sha(candidate),target_length=len(original),compiler_length=len(candidate),comparison='raw-equal-linked-wrapper',linked_hex=linked.hex(),linked_sha256=sha(linked),linked_raw_equal_bytes=len(original),tls_segment=tls_segment,linker=subprocess.check_output(['ld','--version'],text=True).splitlines()[0],link_controls=link_controls,unannotated_length=len(old),normalization_masks=[],relocations=rr,static_fixtures=len(fixtures),target_instructions=len(target_seen),compiler_instructions=len(compiler_seen),controls=controls)
 for name,value in [('comparison.json',json.dumps(result,indent=2)+'\n'),('observations.txt',listing(original)),('compiler.txt',listing(candidate)),('linked.txt',listing(linked))]:
- (work/('queued-tls-'+name)).write_text(value)
- assert (P/name).read_text()==value,('archive drift',name)
-assert (P/'MANIFEST.sha256').read_text().strip(), 'manifest required'
+ (work/('queued-tls-'+name)).write_text(value, encoding="utf-8")
+ assert (P/name).read_text(encoding="utf-8")==value,('archive drift',name)
+assert (P/'MANIFEST.sha256').read_text(encoding="utf-8").strip(), 'manifest required'
 if True:
- for line in (P/'MANIFEST.sha256').read_text().splitlines():
+ for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   h,n=line.split('  ',1);assert sha((P/n).read_bytes())==h,n
 print(f'PASS target digest, FDE/CIE, callback relocation and xrefs; two identical Rust builds; {len(fixtures)} static cases; complete {len(target_seen)}/{len(compiler_seen)} instruction coverage; {len(controls)+len(link_controls)} corruption controls; linked raw equality {len(original)}/{len(linked)} bytes; archive and manifest')
