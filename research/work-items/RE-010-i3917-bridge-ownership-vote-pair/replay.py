@@ -115,7 +115,7 @@ class Proof:
   need(len(found)==count and not rejected,'incoming census');return found
 
 def main():
- for name,digest in json.loads((P/'inputs.json').read_text()).items():
+ for name,digest in json.loads((P/'inputs.json').read_text(encoding="utf-8")).items():
   need(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,'input digest '+name)
  p=Proof((ROOT/'artifacts/node/115/hl-node').read_bytes());result,raw=p.inspect();result['incoming_key_calls']=p.incoming(KEYS,15);result['incoming_pair_calls']=p.incoming(BASES,3)
  controls=[]
@@ -135,8 +135,8 @@ def main():
  else:raise AssertionError('digest accepted')
  result['mutation_controls']=controls;result['nonentry_controls']=12;result['digest_controls']=1
  if '--record' in sys.argv:
-  (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(P/'selected.tsv').write_text(raw)
+  (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'selected.tsv').write_text(raw, encoding="utf-8")
  else:
-  need(result==json.loads((P/'observations.json').read_text()),'record replay');need(raw==(P/'selected.tsv').read_text(),'selected bytes replay')
+  need(result==json.loads((P/'observations.json').read_text(encoding="utf-8")),'record replay');need(raw==(P/'selected.tsv').read_text(encoding="utf-8"),'selected bytes replay')
  print(json.dumps(dict(result='PASS',functions=12,incoming_key_calls=15,incoming_pair_calls=3,selected_pairs=3,instruction_assertions=result['instruction_assertions'],mutation_controls=len(controls),nonentry_controls=12,digest_controls=1)))
 if __name__=='__main__':main()
