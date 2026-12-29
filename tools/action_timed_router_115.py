@@ -857,6 +857,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code >> 1 == 5 and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,

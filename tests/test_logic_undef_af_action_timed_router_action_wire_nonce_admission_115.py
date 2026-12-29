@@ -108,6 +108,8 @@ class LogicUndefAf(unittest.TestCase):
             self.assertEqual(m.regs[0], 6, mod.__name__)
             self.assertIsNone(m.af, mod.__name__)
             self.assertIsNone(m.pf, mod.__name__)
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                m.condition(0xA)  # jp must not read poisoned PF as 0
 
 
 if __name__ == "__main__":
