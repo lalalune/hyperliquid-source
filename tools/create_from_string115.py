@@ -1079,6 +1079,8 @@ def _va_to_off(va):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if tuple(argv) not in ((), ('gen-cases',)):
+        raise SystemExit('usage: create_from_string115.py [gen-cases]')
     if argv and argv[0] == "gen-cases":
         out = ROOT / "research" / "work-items" / \
             "re-002-node115-create-from-string-115" / "cases.tsv"
