@@ -9,6 +9,62 @@ import struct
 import subprocess
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-005-node115-rlp-flag-pair"
@@ -144,20 +200,19 @@ def collect(artifact, packet, objdump):
     import capstone
     for label,start,end,_ in FUNCTIONS:
         rows=decoded(data,secs,start,end)
-        (packet/(label+".capstone.json")).write_bytes(
-            (json.dumps(rows,indent=2)+"\n").encode())
+        _atomic_write_bytes(packet/(label+".capstone.json"), (json.dumps(rows,indent=2)+"\n").encode())
         command=[str(objdump),"-d","-Mintel","--insn-width=16",
                  "--start-address="+hex(start),"--stop-address="+hex(end),str(relative)]
         p=subprocess.run(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                          check=True,timeout=30)
-        (packet/(label+".objdump")).write_bytes(p.stdout)
+        _atomic_write_bytes(packet/(label+".objdump"), p.stdout)
         if p.stderr: raise ValueError("Unexpected GNU stderr")
     records={"targetSha256":TARGET,"coordinates":"linked ELF VA before load bias",
              "relocations":slots,"directCalls":[[hex(a),hex(t)] for a,t in CALLS],
              "gnuVersion":version.splitlines()[0],"capstoneBindingVersion":capstone.__version__,
              "sourceBase":"05bc2de303c05525b71e7e257426e741bc66a390",
              "normalizationMasks":[],"capturedCodeExecuted":False}
-    (packet/"records.json").write_bytes((json.dumps(records,indent=2)+"\n").encode())
+    _atomic_write_bytes(packet/"records.json", (json.dumps(records,indent=2)+"\n").encode())
     return verify(data,packet)
 
 def main():
