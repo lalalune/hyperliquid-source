@@ -28,7 +28,7 @@ node = root / "artifacts/node/115/hl-node"
 with node.open("rb") as f:
     digest = hashlib.file_digest(f, "sha256").hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-records = json.loads((pair / "records.json").read_text())["layouts"]
+records = json.loads((pair / "records.json").read_text(encoding="utf-8"))["layouts"]
 rust = ["rustc", "+1.95.0", "--target=x86_64-unknown-linux-gnu", "--crate-type=lib", "--emit=obj"]
 new_cases = [
     r.CASES[2],
@@ -132,7 +132,7 @@ with tempfile.TemporaryDirectory() as folder:
         rows = list(struct.iter_unpack("<5Q", ELFFile(f).get_section_by_name(".rodata.CASES").data()))
     assert len(rows) == 36
     shutil.copyfile(items / "RE-009-node115-abci-maintenance-thread/probe/alloc.rs", tmp / "alloc.rs")
-    src = (pair / "apply.rs").read_text()
+    src = (pair / "apply.rs").read_text(encoding="utf-8")
     line = "        let changed = frozen != self.state.freeze;\n"
     assert src.count(line) == 1
     for baseline in (True, False):
@@ -141,8 +141,8 @@ with tempfile.TemporaryDirectory() as folder:
             for case in r.CASES[:2]:
                 r.check(case, rows)
         else:
-            src = src.replace(line, (here / "changed.rs").read_text().split("\n", 1)[1])
-        (tmp / "apply.rs").write_text(src)
+            src = src.replace(line, (here / "changed.rs").read_text(encoding="utf-8").split("\n", 1)[1])
+        (tmp / "apply.rs").write_text(src, encoding="utf-8")
         subprocess.run(rust + ["--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes",
                                "-Ccodegen-units=1", "-Crelocation-model=pie", "-Awarnings",
                                "apply.rs", "-o", "body.o"], cwd=tmp, check=True)
