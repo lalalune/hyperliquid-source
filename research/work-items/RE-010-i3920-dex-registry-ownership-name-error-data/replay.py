@@ -159,8 +159,8 @@ def main():
     rec.update(target_sha256=SHA,compiler=compiler,source_sha256=digest((HERE/'name.rs').read_bytes()),comparison=comparison,negative_controls=rejected)
     outputs={'observations.json':json.dumps(rec,indent=2)+'\n','contracts.tsv':raw}
     for name,text in outputs.items():
-        if '--write' in sys.argv: (HERE/name).write_text(text)
-        else: need((HERE/name).read_text()==text,'record equality: '+name)
+        if '--write' in sys.argv: (HERE/name).write_text(text, encoding="utf-8")
+        else: need((HERE/name).read_text(encoding="utf-8")==text,'record equality: '+name)
     print(f'PASS: two fresh Rust builds; 162/162 data bytes (150 raw + 12 placed); {len(rejected)} rejected controls; 2 Rust tests')
     print('Static target only; no code identity or full component claim.')
 if __name__=='__main__':main()
