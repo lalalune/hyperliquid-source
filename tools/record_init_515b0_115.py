@@ -37,7 +37,7 @@ def _offset(value, name):
     if type(value) is not int or value < 0:
         raise ValueError("%s must be an exact non-negative offset" % name)
     return value
-SIZE_BYTES = 342
+SIZE_BYTES = 0x171
 MIN_SIZE = 0x171
 
 # (offset, width_in_bytes, value) for scalar writes; value 0 or
