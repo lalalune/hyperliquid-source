@@ -333,7 +333,7 @@ def relocations(data):
     """
     headers = raw_section_headers(data)
     secs = sections(data)
-    init = next(s for s in secs if s['name'] == '.init_array')
+    init = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.init_array'")))([s for s in secs if s['name'] == '.init_array'])
     init_range = (init['address'], init['address'] + init['size'])
     slots, window, init_cells, dispatcher_hits = {}, {}, {}, []
     counts = {'relative': 0, 'glob_dat': 0, 'jump_slot': 0, 'total': 0}
@@ -535,7 +535,7 @@ RIP_KINDS = {0x8d: 'lea', 0x8b: 'load', 0x89: 'store', 0x63: 'load',
 
 def text_census(data, fdes):
     import re
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     tb, tl = text['address'], text['size']
     raw = data[text['offset']:text['offset'] + tl]
     starts = sorted(fdes)
