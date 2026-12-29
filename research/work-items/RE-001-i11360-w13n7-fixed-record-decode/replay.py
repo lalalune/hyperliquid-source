@@ -63,7 +63,7 @@ def cases():
     return result
 
 def main():
-    for name,digest in json.loads((P/'inputs.json').read_text()).items():
+    for name,digest in json.loads((P/'inputs.json').read_text(encoding="utf-8")).items():
         assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,name
     blob=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     assert hashlib.sha256(blob).hexdigest()==X.SHA256
@@ -107,7 +107,7 @@ def main():
         edges.append({'site':hex(site),'target':hex(dest),'bytes':raw.hex()})
     result={'target':X.SHA256,'fdes':fdes,'edges':edges,'relocations':[list(r) for r in img.relocations() if r[0] in (0x64e7f80,0x64e7f78,0x64df508)],'tables':{hex(a):blob[img.offset(a):img.offset(a)+16].hex() for a in (0x935bec,0x935c34)},'cases':rows,'controls':controls}
     rendered=json.dumps(result,sort_keys=True,separators=(',',':'))+'\n'
-    if '--record' in sys.argv:(P/'results.json').write_text(rendered)
-    else:assert (P/'results.json').read_text()==rendered,'evidence drift'
+    if '--record' in sys.argv:(P/'results.json').write_text(rendered, encoding="utf-8")
+    else:assert (P/'results.json').read_text(encoding="utf-8")==rendered,'evidence drift'
     print(json.dumps({'status':'PASS','differential_cases':len(rows),'corruption_controls':len(controls),'profiles':['opt0','opt3']}))
 if __name__=='__main__':main()
