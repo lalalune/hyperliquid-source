@@ -88,13 +88,13 @@ def caller_chain(up, by_start, start, to):
 def registry():
     where = {}
     for p in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        for w in json.loads(p.read_text()).get("windows", []):
+        for w in json.loads(p.read_text(encoding="utf-8")).get("windows", []):
             where[w["id"]] = (p, w)
     return where
 
 
 def move_text(path, wid, old, new):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     i = text.index('"' + wid + '"')
     a = text.rindex("{", 0, i)
     nxt = text.find('"id"', i + len(wid) + 2)
@@ -107,14 +107,14 @@ def move_text(path, wid, old, new):
     else:
         raise ValueError("component field of " + wid)
     text = text[:a] + seg + text[nxt:]
-    before = json.loads(path.read_text())
+    before = json.loads(path.read_text(encoding="utf-8"))
     after = json.loads(text)
     for w in before["windows"]:
         if w["id"] == wid:
             w["component"] = new
     if before != after:
         raise ValueError("text edit changed more than one component field: " + wid)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
 
 
 def main():
