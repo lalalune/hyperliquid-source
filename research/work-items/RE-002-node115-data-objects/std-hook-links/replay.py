@@ -54,7 +54,7 @@ def build(tmp):
         script += f".got {base:#x} : {{ *(.got) }}\n"
         script += f".state {0x64fffc8+shift:#x} : {{ *{std.name}(.bss.{names[0x3c]}) }}\n"
         script += f".count 0x6500090 : {{ *{std.name}(.bss.*18GLOBAL_PANIC_COUNT) }} }}"
-        (tmp/"layout").write_text(script)
+        (tmp/"layout").write_text(script, encoding="utf-8")
         out = tmp/"probe"
         run(lld, "-flavor", "gnu", "-pie", "--unresolved-symbols=ignore-all", "--no-relax",
             "-e", "0", "-z", "norelro", "-T", tmp/"layout", *sorted(tmp.glob("glue*.rcgu.o")),
@@ -140,7 +140,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     body = bytes.fromhex(info["placed"])
     assert info["tls"] == -0x458 and info["alternate_tls"] == -0x468
     p["opt"]["body"](c, rows, hook, body)
@@ -176,7 +176,7 @@ def main():
         diff = [i for i in range(len(trial)) if trial[i] != target[i]]
         assert set(diff) <= mask
         e.update(fde=row, target=target.hex(), differences=diff, unmasked=len(trial)-len(mask))
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info, fdes=c.traces,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
