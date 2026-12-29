@@ -9,7 +9,7 @@ from elftools.elf.elffile import ELFFile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
 P=Path(__file__).resolve().parent
-R=json.loads((P/'records.json').read_text())
+R=json.loads((P/'records.json').read_text(encoding="utf-8"))
 def require(ok,message):
     if not ok: raise ValueError(message)
 def sha(b): return hashlib.sha256(b).hexdigest()
@@ -96,15 +96,15 @@ with tempfile.TemporaryDirectory(prefix='metadata-replay-') as t:
         'raw_equal':body==target,'normalization':'none','candidate_sha256':sha(body),'candidate_hex':body.hex(),
         'result':'raw equal' if body==target else 'unmatched','helper_ABI':'trait callbacks, not native Rust ABI'}
     saved=P/'comparison.json'
-    if saved.exists():require(json.loads(saved.read_text())==comparison,'comparison reproducibility')
+    if saved.exists():require(json.loads(saved.read_text(encoding="utf-8"))==comparison,'comparison reproducibility')
     print(json.dumps(comparison,sort_keys=True))
     # Compile and execute deliberately corrupted independent candidates. Native bytes never run.
-    source=(P/'candidate.rs').read_text()
+    source=(P/'candidate.rs').read_text(encoding="utf-8")
     for name,old,new in [('freeze-tag','m.freeze_present == 1','m.freeze_present != 0'),
                          ('height-offset','out.unsigned(m.height)?','out.unsigned(m.initial_height)?'),
                          ('field-count','out.start(mode, 6)?','out.start(mode, 5)?')]:
         require(source.count(old)==1,'mutation selection')
-        (t/'bad.rs').write_text(source.replace(old,new))
+        (t/'bad.rs').write_text(source.replace(old,new), encoding="utf-8")
         run(common+['--test',str(t/'bad.rs'),'-o',str(t/'bad')])
         result=subprocess.run([str(t/'bad')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         require(result.returncode!=0,'corrupt candidate accepted')
