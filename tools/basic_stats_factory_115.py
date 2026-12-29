@@ -84,7 +84,7 @@ def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
+        raise ValueError("%s must be an exact integer" % (name if type(name) is str else "value"))
     return value & mask
 
 
