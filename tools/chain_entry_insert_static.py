@@ -423,8 +423,8 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    sym = next(s for s in sections(data) if s['name'] == '.dynsym')
-    strs = next(s for s in sections(data) if s['name'] == '.dynstr')
+    sym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in sections(data) if s['name'] == '.dynsym'])
+    strs = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in sections(data) if s['name'] == '.dynstr'])
     st_name = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
     start = strs['offset'] + st_name
     return data[start:data.index(b'\0', start)].decode()
@@ -520,7 +520,7 @@ def body_lea_targets(body, base):
 
 
 def slot_census(data, slot, owner):
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     found = []
