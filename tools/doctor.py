@@ -177,7 +177,7 @@ def probe(name, command, env=None):
         return {'name': name, 'available': False}
     try:
         p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace',
-                           env={**os.environ, **env} if env else None)
+                           env={**os.environ, **env} if env else None, stdin=subprocess.DEVNULL)
         text = p.stdout + p.stderr
         return {'name': name,
                 'available': p.returncode == 0 and _identified(name, text),
