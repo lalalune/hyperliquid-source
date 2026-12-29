@@ -9,6 +9,25 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -578,7 +597,7 @@ def collect_exception_rows(data, secs, fdes):
         fde = by_start[start]
         if fde['lsda'] is not None:
             for row in lsda_rows(data, secs, fde):
-                rows.append({'function': label, **row})
+                rows.append(_strict_merge_pinned({'function': label}, row))
     return rows
 
 
