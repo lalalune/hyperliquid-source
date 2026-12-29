@@ -296,6 +296,7 @@ class Cpu:
         self.code, self.mem = code, mem
         self.regs = [0] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = 0
+        self.af = 0
         self.rip = 0
         self.steps = 0
         self.executed = set()
@@ -331,7 +332,11 @@ class Cpu:
         self.regs[r] = v & M64 if w == 64 else v & M32
 
     def flags_logic(self, r, w):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result); poison it instead of
+        # keeping the previous instruction's value.
         self.cf = self.of = 0
+        self.af = None
         self.zf = int(r == 0)
         self.sf = r >> (w - 1) & 1
         self.pf = 1 - bin(r & 0xFF).count("1") % 2  # PF: even parity of low byte
@@ -341,12 +346,14 @@ class Cpu:
         top = w - 1
         if name in ('add', 'adc'):
             cin = self.cf if name == 'adc' else 0
+            self.af = int((a & 0xF) + (b & 0xF) + cin > 0xF)  # add/adc define AF
             full = a + b + cin
             r = full & mask
             self.cf = full >> w
             self.of = ((a ^ r) & (b ^ r)) >> top & 1
         elif name in ('sub', 'sbb', 'cmp'):
             cin = self.cf if name == 'sbb' else 0
+            self.af = int((a & 0xF) < (b & 0xF) + cin)  # sub/sbb/cmp define AF
             full = a - b - cin
             r = full & mask
             self.cf = int(a < b + cin)
@@ -444,6 +451,7 @@ class Cpu:
             v = self.get(rm, w)
             n &= 63 if w == 64 else 31
             if n:
+                self.af = None  # AF undefined after shifts
                 if name == 'shl':
                     full = v << n
                     self.cf = full >> w & 1
@@ -480,10 +488,12 @@ class Cpu:
                 self.sf = r >> (w - 1) & 1
                 self.pf = 1 - bin(r & 0xFF).count("1") % 2
                 self.of = int(v == 1 << (w - 1))
+                self.af = int((v & 0xF) != 0)  # neg defines AF
                 self.put(rm, w, r)
             else:
                 r = (v + (1 if name == 'inc' else -1)) & mask
                 self.of = int(r == (1 << (w - 1))) if name == 'inc' else int(r == (1 << (w - 1)) - 1)
+                self.af = int((v & 0xF) == 0xF) if name == 'inc' else int((v & 0xF) == 0)  # inc/dec define AF
                 self.zf = int(r == 0)
                 self.sf = r >> (w - 1) & 1
                 self.pf = 1 - bin(r & 0xFF).count("1") % 2
@@ -519,6 +529,7 @@ class Cpu:
         for k, v in regs.items():
             self.regs[REGS.index(k)] = v & M64
         self.cf = self.zf = self.sf = self.of = self.pf = 0
+        self.af = 0
         top = self.regs[4]
         self.push(SENTINEL)
         self.rip = entry
