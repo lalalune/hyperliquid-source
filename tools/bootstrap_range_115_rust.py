@@ -54,8 +54,13 @@ def build(rustc, output):
     for file in ('native-context.json', 'native-controls.json', 'selected-instructions.json'):
         need((replay / file).read_bytes() == (PACKET / file).read_bytes(), 'native evidence differs: ' + file)
     freeze = json.loads((PACKET / 'FREEZE.json').read_text())
-    need(not freeze['node115_production_source_exists'], 'expected pre115source freeze')
     current = json.loads((replay / 'FREEZE.json').read_text())
+    # Compare the field sets, not only the frozen fields: an
+    # extra field in the replayed freeze (or a dropped one,
+    # which crashed raw with KeyError below) is drift the
+    # per-field loop never saw.
+    need(set(current) == set(freeze), 'freeze fields differ')
+    need(not freeze['node115_production_source_exists'], 'expected pre115source freeze')
     for field in freeze:
         if field != 'node115_production_source_exists':
             need(current[field] == freeze[field], 'freeze differs: ' + field)
