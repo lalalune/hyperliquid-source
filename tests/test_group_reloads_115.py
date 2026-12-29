@@ -32,9 +32,13 @@ class Comparison(unittest.TestCase):
             record = self.doc["records"][index]
             w, = [w for w in windows if w["start"] == record["start"]]
             self.assertEqual(w["end"], record["end"])
-            self.assertEqual(w["source"]["offset"], record["offset"])
-            self.assertEqual(w["source"]["body_sha256"], record["source_sha256"])
-            self.assertEqual(w["relocations"]["pointer"], ["records", index, "relocations"])
+            # Superseded in-place by RE-010-i3924-group-reloads-match (0 fixed diffs);
+            # prior_candidate preserves this original 4-diff comparison record verbatim.
+            prior = w["prior_candidate"]
+            self.assertEqual(prior["end"], record["end"])
+            self.assertEqual(prior["source"]["offset"], record["offset"])
+            self.assertEqual(prior["source"]["body_sha256"], record["source_sha256"])
+            self.assertEqual(prior["relocations"]["pointer"], ["records", index, "relocations"])
             mask = {field["offset"] + i for field in record["relocations"] for i in range(4)}
             self.assertEqual(len(mask), 64)
             self.assertTrue(mask.isdisjoint(v.DIFFERENCES))
