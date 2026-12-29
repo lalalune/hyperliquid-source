@@ -153,7 +153,7 @@ def generate(target, output):
         (Path(directory) / 'node115').write_bytes(data)
         raw = subprocess.run(['objdump', '-d', '-M', 'intel', f'--start-address={START}',
                               f'--stop-address={END}', 'node115'], cwd=directory, check=True,
-                             capture_output=True, text=True).stdout
+                             capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
         decode_export(raw, START, END, reader(data)[1](START, END - START)[1])
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
