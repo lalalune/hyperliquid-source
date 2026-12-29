@@ -1287,7 +1287,7 @@ def generate(out_dir, data=None, huge=True):
     }
     for name, lines in files.items():
         (out / name).write_text('\n'.join(lines) + '\n')
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return summary
 
 
@@ -1296,7 +1296,7 @@ def main():
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     s = generate(a.out)
-    print(json.dumps(s, sort_keys=True))
+    print(json.dumps(s, sort_keys=True, allow_nan=False))
     bad = s['mismatches'] or s['model_mutants'][0] != s['model_mutants'][1] or s['image_mutants'].get('survived')
     return 1 if bad else 0
 
