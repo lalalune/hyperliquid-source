@@ -28,6 +28,8 @@ def setUpModule():
 class TestFeesCreditLogicWave1115(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-i3913-fees-credit-logic-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/credit_stubs/Cargo.toml', 'harness/credit_stubs/src/lib.rs', 'harness/fees_credit/Cargo.toml', 'harness/fees_credit/src/lib.rs', 'records.json', 'verify.py'])
         rows = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 8)
         for want, rel in rows:
