@@ -100,11 +100,11 @@ def main():
             'build':builds[0],'probe_mismatches':probe,
             'comparison':m.bp.compare(source,native,rels),'wrapper_status':'extent-mismatch:344 vs 343'}
     if record:
-        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n')
-        (P/'observations.asm').write_text('\n'.join(assembly)+'\n')
+        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (P/'observations.asm').write_text('\n'.join(assembly)+'\n', encoding="utf-8")
     else:
-        assert result==json.loads((P/'records.json').read_text())
-        assert '\n'.join(assembly)+'\n'==(P/'observations.asm').read_text()
+        assert result==json.loads((P/'records.json').read_text(encoding="utf-8"))
+        assert '\n'.join(assembly)+'\n'==(P/'observations.asm').read_text(encoding="utf-8")
     cases=[(bytes([source[0]^1])+source[1:],native,rels,0x4558a10),
            (source,native,rels[1:],0x4558a10),
            (source+b'\0',native,rels,0x4558a10),
