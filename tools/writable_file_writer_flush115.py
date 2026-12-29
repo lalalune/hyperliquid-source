@@ -348,6 +348,19 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-writable-file-writer-flush-115")
@@ -1955,7 +1968,7 @@ def verify_cases(path=None):
         assert header.startswith("group\tcase_id\t")
         for line in fh:
             total += 1
-            group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
+            group, case_id, inputs_s, expected_s = _strict_rstrip(line, "\n").split("\t")
             case = json.loads(inputs_s)
             expected = json.loads(expected_s)
             got = case_outcome(case)
