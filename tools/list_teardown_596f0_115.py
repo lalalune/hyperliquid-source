@@ -58,7 +58,14 @@ def list_teardown(holder):
     # before materialising the per-node ops: a malformed count with
     # a huge chain length used to hang/OOM building the op list
     # instead of refusing.
-    size = (_qword("count", holder["count"]) * 8) & MASK64
+    # The buffer holds count qwords, so its byte size is
+    # count * 8: a count above 2**61 - 1 wrapped that size
+    # back to a small (or zero) memset/free length while
+    # the holder still claimed the full element count.
+    _count = _qword("count", holder["count"])
+    if _count > MASK64 // 8:
+        raise ValueError("buffer count byte size wraps the qword")
+    size = _count * 8
     ops = []
     for _ in range(nodes):
         ops.append(("free_node", NODE_SIZE))
