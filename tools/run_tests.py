@@ -316,6 +316,12 @@ def select_files(files, shard=None, only=None):
         raise ValueError('test inventory is not a list of uniquely named files')
     files = list(files)
     if only is not None:
+        # An explicit empty selection (--only with no files, e.g. an
+        # unset variable expanding away) is a typo, not a suite: it
+        # selected nothing and the run exited 0. Shard partitions
+        # that legitimately select nothing are unchanged below.
+        if isinstance(only, (list, tuple)) and not only:
+            raise ValueError('only selection names no files')
         if not isinstance(only, (list, tuple)) or not all(
                 isinstance(name, (str, os.PathLike))
                 and not isinstance(name, bytes) and Path(name).name
