@@ -157,6 +157,26 @@ def run(first_object, second_object, third_value, fourth_struct,
     trace = []
     lookup_result = lookup(third_value)
     trace.append(("lookup", third_value))
+    # lookup is a callee run between the validation walk and
+    # the teardown: it can swap the head or rewrite a string
+    # capacity, and the teardown then disposed a node whose
+    # malformed spelling the pre-lookup walk never saw.
+    # Revalidate the chain as it stands before tearing down.
+    seen = set()
+    try:
+        node = fourth_struct.head
+    except AttributeError:
+        raise ModelError("fourth struct head is missing")
+    while node is not None:
+        if id(node) in seen:
+            raise ModelError("cycle in chain")
+        _exact_shape(node, ChainNode, "chain node")
+        seen.add(id(node))
+        for string in (node.string40, node.string20):
+            _exact_shape(string, ChainString, "string")
+            if not _inline_flag(string.inline):
+                _exact(string.capacity, "string capacity", MASK64)
+        node = node.next_node
 
     node = _null_to_none(fourth_struct.head)
     torn_down = set()
