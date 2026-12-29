@@ -12,7 +12,7 @@ prior = Path(__file__).resolve().parent.parent / "string-cursor"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     cursor = runpy.run_path(str(prior / "replay.py"))
-assert log.getvalue() == (prior / "comparison.txt").read_text()
+assert log.getvalue() == (prior / "comparison.txt").read_text(encoding="utf-8")
 display = cursor["prev"]["old"]
 read, frames, sha, cs, crate = (display[k] for k in ("read", "frames", "sha", "cs", "crate"))
 source = crate / "examples/storage_frame.rs"
@@ -106,9 +106,9 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         (root/module).write_bytes((source.parent/module).read_bytes())
     for a, b in [("reason, input", "reason, cursor"), ("kind: 4", "kind: 3"),
                  ("pending == 2", "pending == 4"), ("1|{word", "2|{word")]:
-        text = source.read_text()
+        text = source.read_text(encoding="utf-8")
         assert text.count(a) == 1
-        (root/source.name).write_text(text.replace(a, b))
+        (root/source.name).write_text(text.replace(a, b), encoding="utf-8")
         exe = root/"mutant"
         subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--extern",
             "node115_storage_value_decode=work/i3918/libstorage.rlib",
