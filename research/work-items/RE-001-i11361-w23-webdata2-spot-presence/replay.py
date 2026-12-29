@@ -151,11 +151,11 @@ def expected_lines():
 def run():
     measurements, raw = static_measure()
     if '--record' in sys.argv:
-        (HERE/'measurements.json').write_text(json.dumps(measurements,indent=2)+'\n')
-        (HERE/'static.txt').write_text(raw)
+        (HERE/'measurements.json').write_text(json.dumps(measurements,indent=2)+'\n', encoding="utf-8")
+        (HERE/'static.txt').write_text(raw, encoding="utf-8")
     else:
-        require(measurements==json.loads((HERE/'measurements.json').read_text()),'static measurements drift')
-        require(raw==(HERE/'static.txt').read_text(),'raw disassembly drift')
+        require(measurements==json.loads((HERE/'measurements.json').read_text(encoding="utf-8")),'static measurements drift')
+        require(raw==(HERE/'static.txt').read_text(encoding="utf-8"),'raw disassembly drift')
     # Re-decode a deliberately changed condition and pass it to the same instruction check.
     decoder=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
     changed=bytearray.fromhex(measurements['anchors']['0x2f133b1']['bytes']); changed[0]=0x75
@@ -179,7 +179,7 @@ def run():
         mutations=[expected[0].replace(b'"agentAddress":null,',b''),expected[0].replace(b'"balances":[]',b'"balances":null'),expected[-1].replace(b'"portfolioMarginRatio":"0"',b'"portfolioMarginRatio":0')]
         require(mutations[0]!=expected[0] and mutations[1]!=expected[0] and mutations[2]!=expected[-1],'wire mutation controls')
         result={'target_sha256':SHA,'fixtures':len(actual),'wire_bytes':len(output),'wire_sha256':hashlib.sha256(output).hexdigest(),'static_fdes':len(measurements['fdes']),'instruction_anchors':len(CHECKS),'parent_fields':17,'spot_fields':7,'escrow_fields':3,'rust_tests':1,'wire_mutation_controls':3,'static_instruction_mutation_controls':1,'captured_binary_executed':False,'comparison':'authored Rust vs independent Python expectations grounded in static instructions; not target differential execution'}
-    if '--record' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-    else: require(result==json.loads((HERE/'results.json').read_text()),'results drift')
+    if '--record' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: require(result==json.loads((HERE/'results.json').read_text(encoding="utf-8")),'results drift')
     print(json.dumps(result,indent=2))
 if __name__=='__main__': run()
