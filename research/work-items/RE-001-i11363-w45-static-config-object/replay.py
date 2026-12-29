@@ -94,9 +94,9 @@ def main():
     evidence+='Target relocation: '+json.dumps(rels)+'\nObject relocation: '+json.dumps(records[0]['relocations'])+'\n'
     evidence+='Compiler diagnostics (unmodified existing source):\n'+result.stderr.rstrip()+'\n'
     if args.write:
-        (P/'measurements.json').write_text(json.dumps(metrics,indent=2)+'\n'); (P/'raw-evidence.txt').write_text(evidence)
+        (P/'measurements.json').write_text(json.dumps(metrics,indent=2)+'\n', encoding="utf-8"); (P/'raw-evidence.txt').write_text(evidence, encoding="utf-8")
     else:
-        assert metrics==json.loads((P/'measurements.json').read_text())
-        assert evidence==(P/'raw-evidence.txt').read_text()
+        assert metrics==json.loads((P/'measurements.json').read_text(encoding="utf-8"))
+        assert evidence==(P/'raw-evidence.txt').read_text(encoding="utf-8")
     print('PASS: 88/88 file bytes equal; 80 non-relocation bytes; 8 relocation bytes; 1 initializer target unresolved; 2 identical builds; 95 negative controls rejected')
 if __name__=='__main__': main()
