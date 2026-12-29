@@ -13,7 +13,7 @@ assert len(target)==1402
 src = Path('src/node115-listener-prefix/pool.rs')
 profile = p.parent/'compute-factory/profile.rs'
 # Use one allocator in the combined crate.
-source = (reg/'ring.rs').read_text()+'\n'+profile.read_text().split(';\n',1)[1]+'\n'+src.read_text().replace('//!','//')
+source = (reg/'ring.rs').read_text(encoding="utf-8")+'\n'+profile.read_text(encoding="utf-8").split(';\n',1)[1]+'\n'+src.read_text(encoding="utf-8").replace('//!','//')
 cases = []
 for site,expected in [(0x2afa20d,('consensus_rpc',32,4)),(0x5a5e38b,('gossip_rpc',16,2)),
                       (0x5a5e3af,('gossip_rpc_reserved_parent',2,2))]:
@@ -31,8 +31,8 @@ for site,expected in [(0x2afa20d,('consensus_rpc',32,4)),(0x5a5e38b,('gossip_rpc
 for directory in sys.argv[1:]:
     out = Path(directory)/'pool'
     out.mkdir(exist_ok=True)
-    (out/'projection.rs').write_text(source)
-    (out/'callers.rs').write_text('[\n'+''.join(f'("{s}",{a},{b}),\n' for s,a,b in cases)+']\n')
+    (out/'projection.rs').write_text(source, encoding="utf-8")
+    (out/'callers.rs').write_text('[\n'+''.join(f'("{s}",{a},{b}),\n' for s,a,b in cases)+']\n', encoding="utf-8")
     r.build(directory,out/'projection.rs',80,True)
     subprocess.run(['bash',p/'build.sh',directory],check=True)
 
@@ -57,7 +57,7 @@ local = {
 for dest in (0x47735c0,0x476f480,0x4770650):
     r.known(dest)
 for packet in [reg,p.parent/'compute-factory']:
-    for row in json.loads((packet/'results.json').read_text())['records']:
+    for row in json.loads((packet/'results.json').read_text(encoding="utf-8"))['records']:
         assert sha(r.body(row['start']))==row['target_body_sha256']
 assert rel[0x64e1078]==0x154c700 and rel[0x64e1088]==0x15516f0
 assert rel[0x64e1020]==0x1548bb0 and rel[0x64e21f8]==0x5ce88c0
@@ -148,5 +148,5 @@ def compare(out):
 a,b = sys.argv[1:]
 result,blob = compare(Path(a)/'pool')
 assert (result,blob)==compare(Path(b)/'pool')
-(p/'candidate.hex').write_text(blob.hex()+'\n')
-(p/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+(p/'candidate.hex').write_text(blob.hex()+'\n', encoding="utf-8")
+(p/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
