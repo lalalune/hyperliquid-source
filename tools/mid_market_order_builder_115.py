@@ -23,6 +23,25 @@ import math
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -145,12 +164,12 @@ class Image:
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
         rela = self.named[".rela.dyn"]
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
-            slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
+            slot, info, addend = _unpack_from_strict("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
-        size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
+        size, line, column = _unpack_from_strict("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
@@ -250,7 +269,7 @@ def decode(read, va):
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 base = None
-                disp = struct.unpack_from("<i", window, pos)[0]
+                disp = _unpack_from_strict("<i", window, pos)[0]
                 pos += 4
                 return reg, ("m", base, index, scale, disp, False)
         elif rm == 5 and mod == 0:
@@ -259,18 +278,18 @@ def decode(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            disp = _unpack_from_strict("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
             if rip:
                 rip_at = pos
-            disp = struct.unpack_from("<i", window, pos)[0]
+            disp = _unpack_from_strict("<i", window, pos)[0]
             pos += 4
         return reg, ("m", base, index, scale, disp, rip)
 
     def immediate(size):
         nonlocal pos, imm
-        value = struct.unpack_from({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
+        value = _unpack_from_strict({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
         imm = (pos, size)
         pos += size
         return value
@@ -2032,7 +2051,7 @@ def direct_sites(image, targets):
     for opcode in (b"\xe8", b"\xe9"):
         at = text.find(opcode)
         while 0 <= at <= len(text) - 5:
-            target = base + at + 5 + struct.unpack_from("<i", text, at + 1)[0]
+            target = base + at + 5 + _unpack_from_strict("<i", text, at + 1)[0]
             if target in found:
                 found[target].append((base + at, opcode[0]))
             at = text.find(opcode, at + 1)
@@ -2044,7 +2063,7 @@ def factor_loads(image):
     base, text = image.text_bytes()
     wanted = {}
     for value, at in FACTOR_AT.items():
-        if struct.unpack_from("<d", image.blob, image.offset(at))[0] != value:
+        if _unpack_from_strict("<d", image.blob, image.offset(at))[0] != value:
             raise EvidenceError("factor %r not at %#x" % (value, at))
         wanted[at] = value
     hits = collections.defaultdict(set)
@@ -2052,7 +2071,7 @@ def factor_loads(image):
         at = text.find(prefix)
         while 0 <= at <= len(text) - 8:
             if text[at + 3] & 0xC7 == 0x05:
-                target = base + at + 8 + struct.unpack_from("<i", text, at + 4)[0]
+                target = base + at + 8 + _unpack_from_strict("<i", text, at + 4)[0]
                 if target in wanted:
                     try:
                         hits[image.fde(base + at)[0]].add(wanted[target])
@@ -2116,7 +2135,7 @@ def builder_pins(image):
         begin, end = image.exact_fde(start)
         rows = decode_range(image, begin, end)
         loads = [row.b[4] for row in rows if row.op == "movsd" and row.a == ("x", 0) and row.b[0] == "m" and row.b[1] is None]
-        values = tuple(struct.unpack_from("<d", image.blob, image.offset(at))[0] for at in loads)
+        values = tuple(_unpack_from_strict("<d", image.blob, image.offset(at))[0] for at in loads)
         if values != factors:
             raise EvidenceError("price factors at %#x: %r" % (start, values))
         tail = next(index for index, row in enumerate(rows) if row.op == "ret")
