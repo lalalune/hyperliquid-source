@@ -74,6 +74,62 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SIZE = 105_896_032
@@ -829,13 +885,11 @@ def generate() -> dict:
     records = analyze(data)
     packet = PACKET
     packet.mkdir(parents=True, exist_ok=True)
-    (packet / "records.json").write_text(
-        json.dumps(records, indent=2, sort_keys=True) + "\n")
-    (packet / "frames.txt").write_text(frames(records))
+    _atomic_write_text(packet / "records.json", json.dumps(records, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(packet / "frames.txt", frames(records))
     for role, (start, size) in sorted(
             export_bodies(data, records).items()):
-        (packet / f"{role}.objdump.txt").write_bytes(
-            objdump(data, start, size))
+        _atomic_write_bytes(packet / f"{role}.objdump.txt", objdump(data, start, size))
     digests = []
     for path in sorted(packet.iterdir()):
         if path.name == "MANIFEST.sha256":
@@ -843,7 +897,7 @@ def generate() -> dict:
         digests.append(
             f"{hashlib.sha256(path.read_bytes()).hexdigest()}  "
             f"{path.name}")
-    (packet / "MANIFEST.sha256").write_text("\n".join(digests) + "\n")
+    _atomic_write_text(packet / "MANIFEST.sha256", "\n".join(digests) + "\n")
     return records
 
 
