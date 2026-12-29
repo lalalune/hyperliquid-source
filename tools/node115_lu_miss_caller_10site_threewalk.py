@@ -2407,7 +2407,7 @@ def main():
     ordered_all = sorted(by_addr)
 
     def next_addr(a):
-        j = ordered_all.index(a)
+        j = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(ordered_all, a)
         return ordered_all[j + 1] if j + 1 < len(ordered_all) else None
 
     def miss_call_after(entry):
