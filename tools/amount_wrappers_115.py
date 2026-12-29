@@ -290,6 +290,41 @@ def half_up(flags, lo, mid, hi, digits):
     return ('err',) if q > BOUND or flags >> 31 and q else ('ok', q)
 
 
+class Machine(cpu.Machine):
+    """Wrapper interpreter with AF tracking.
+
+    AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF cleared,
+    SF/ZF/PF from the result), so poison it instead of keeping the
+    previous instruction's value (or no value at all). add/adc/sub/
+    sbb/cmp define AF as the bit-3 carry/borrow, carry-in included;
+    unknown operands, and an unknown carry-in for adc/sbb, leave AF
+    unknown too (poisoned before the shared evaluator refuses the
+    unknown carry).
+    """
+
+    def __init__(self, image):
+        super().__init__(image)
+        self.af = False
+
+    def alu(self, kind, left, right, bits):
+        if kind in (2, 3) and self.flags[0] is None:
+            self.af = None
+        carry = int(self.flags[0]) if kind in (2, 3) and self.flags[0] is not None else 0
+        result = super().alu(kind, left, right, bits)
+        if kind in (1, 4, 6) or left is None or right is None:
+            self.af = None
+        elif kind in (0, 2):
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        else:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        return result
+
+    def logic_flags(self, res, bits):
+        # TEST likewise leaves AF undefined.
+        super().logic_flags(res, bits)
+        self.af = None
+
+
 # ---- execution ----------------------------------------------------------------------
 
 def make_machine(image, kind, case):
@@ -299,7 +334,7 @@ def make_machine(image, kind, case):
     _dec = case.get('dec')
     if type(_dec) not in (tuple, list) or len(_dec) != 4 or any(type(v) is not int or not 0 <= v < 1 << 32 for v in _dec):
         raise Error('make_machine requires four exact u32 decimal words')
-    m = cpu.Machine(image)
+    m = Machine(image)
     image.panic_targets = {image.slots[s] for s in PANIC_SLOTS}
     sp = cpu.STACK + 0x800
     zero(m, cpu.STACK, 0x1000)

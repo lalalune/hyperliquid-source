@@ -25,6 +25,98 @@ class SyntheticMemory:
 
 
 class PermitMachine(engine.Machine):
+    def reset(self):
+        super().reset()
+        self.af = False
+
+    def logic(self, ops, fn, store=True):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result). Poison it instead of
+        # keeping the previous instruction's value (or no value).
+        self.af = None
+        super().logic(ops, fn, store)
+
+    def i_xor(self, ops):
+        # The xor r,r shortcut in the base bypasses logic().
+        self.af = None
+        super().i_xor(ops)
+
+    def arith(self, ops, carry_in, subtract, store=True):
+        # add/adc/sub/sbb/cmp define AF as the bit-3 carry/borrow,
+        # carry-in included. Poison AF before delegating when the
+        # carry-in is unknown (adc/sbb), since the base evaluator
+        # fails on it and AF must not stay stale.
+        if carry_in and self.cf is None:
+            self.af = None
+            super().arith(ops, carry_in, subtract, store)
+            return
+        try:
+            mask = (1 << (self.size(ops[0]) * 8)) - 1
+            a, b = self.rd(ops[0]), self.rd(ops[1]) & mask
+            c = int(self.cf) if carry_in else 0
+        except Exception:
+            self.af = None
+            raise
+        super().arith(ops, carry_in, subtract, store)
+        if subtract:
+            self.af = (a & 0xF) < (b & 0xF) + c
+        else:
+            self.af = (a & 0xF) + (b & 0xF) + c > 0xF
+
+    def i_inc(self, ops):
+        # INC defines AF as the bit-3 carry of a+1 (CF preserved).
+        try:
+            a = self.rd(ops[0])
+        except Exception:
+            self.af = None
+            raise
+        super(PermitMachine, self).i_inc(ops)
+        self.af = (a & 0xF) == 0xF
+
+    def i_dec(self, ops):
+        # DEC defines AF as the bit-3 borrow of a-1 (CF preserved).
+        try:
+            a = self.rd(ops[0])
+        except Exception:
+            self.af = None
+            raise
+        super(PermitMachine, self).i_dec(ops)
+        self.af = (a & 0xF) == 0
+
+    def i_neg(self, ops):
+        # NEG is 0-a: AF is the bit-3 borrow, set iff low nibble != 0.
+        try:
+            a = self.rd(ops[0])
+        except Exception:
+            self.af = None
+            raise
+        super(PermitMachine, self).i_neg(ops)
+        self.af = (a & 0xF) != 0
+
+    def _af_shift(self, ops, count_idx):
+        # Shifts/double-shifts leave AF undefined for a nonzero masked
+        # count; a masked count of 0 preserves all flags, AF included.
+        try:
+            bits = self.size(ops[0]) * 8
+            count = self.rd(ops[count_idx]) & (63 if bits == 64 else 31)
+        except Exception:
+            self.af = None
+            raise
+        if count:
+            self.af = None
+
+    def shift(self, ops, kind):
+        self._af_shift(ops, 1)
+        super(PermitMachine, self).shift(ops, kind)
+
+    def i_shld(self, ops):
+        self._af_shift(ops, 2)
+        super(PermitMachine, self).i_shld(ops)
+
+    def i_shrd(self, ops):
+        self._af_shift(ops, 2)
+        super(PermitMachine, self).i_shrd(ops)
+
     def i_cmpxchg(self, operands):
         destination, source = operands
         if destination[0:2] != ('m', 8) or source[0] != 'r' or source[2] != 8:
