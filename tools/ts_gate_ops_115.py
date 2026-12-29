@@ -445,6 +445,11 @@ class WriteBatch:
         return self
 
     def _rep(self):
+        # The rep header dies with the batch: append and
+        # dispatch already refuse a destroyed batch, but
+        # sequence()/count() read the header of the dead
+        # batch as if it were live storage.
+        self._live()
         if type(self.rep) is not bytearray or len(self.rep) < 12:
             raise ValueError("batch rep must hold the 12-byte header")
         return self.rep
