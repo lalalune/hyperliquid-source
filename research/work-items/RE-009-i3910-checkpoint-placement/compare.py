@@ -65,7 +65,7 @@ def fixed_parts(ref):
 def prior(name, which, wrappers=False):
     """Select only compiler bytes and relocation offsets, ignoring linked operands."""
     folder = packet(name)
-    doc = json.loads((folder / 'census.json').read_text())
+    doc = json.loads((folder / 'census.json').read_text(encoding="utf-8"))
     check(doc['target_sha256'] == SHA, 'peer identity')
     r = one(z for z in doc['wrappers' if wrappers else 'records'] if which(z))
     if wrappers:
@@ -176,7 +176,7 @@ class Outside:
 
 
 def witnesses(img, registry):
-    data = json.loads((HERE / 'witnesses.json').read_text())
+    data = json.loads((HERE / 'witnesses.json').read_text(encoding="utf-8"))
     result = {}
     for name, info in data.items():
         a, b = int(info['start'], 16), int(info['end'], 16)
@@ -187,7 +187,7 @@ def witnesses(img, registry):
         result[name] = a
     if registry:
         for path in sorted(set(r['shard'] for r in data.values())):
-            records = {r['id']: r for r in json.loads(Path(path).read_text())['windows']}
+            records = {r['id']: r for r in json.loads(Path(path).read_text(encoding="utf-8"))['windows']}
             for r in data.values():
                 if r['shard'] == path:
                     x = records[r['id']]
@@ -248,7 +248,7 @@ def iterators(img, src, location):
     locations = [a for a, v in img.dyn.items() if v == text and img.at(a, 24, '.data.rel.ro') == loc]
     options = img.hits(src['options'])
     check(len(locations) == 3 and len(options) == 5, 'ambiguity controls')
-    data = json.loads((packet('vacant-scan') / 'records.json').read_text())
+    data = json.loads((packet('vacant-scan') / 'records.json').read_text(encoding="utf-8"))
     links = []
     for record in data['records'].values():
         va = int(record['start'],16)
@@ -685,7 +685,7 @@ def falsify(img, src, context, slots, location):
 
 
 def main(args):
-    captured = json.loads(args.source.read_text())
+    captured = json.loads(args.source.read_text(encoding="utf-8"))
     src = captured['functions']
     check(sha(TARGET.read_bytes()) == SHA, 'node identity')
     print('node115', SHA, 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
@@ -698,7 +698,7 @@ def main(args):
         predictions = predict_group(img,src,binds[0],binds[2])
         frames = predict_unwind(img,src,binds[3])
         variants = layouts(img,src,binds[0],binds[2])
-        control = compiler_controls(src,json.loads(args.control.read_text())['functions'])
+        control = compiler_controls(src,json.loads(args.control.read_text(encoding="utf-8"))['functions'])
         outputs, metrics = compare(elf,img,binds,src,predictions,frames,variants,control)
     print('All seven prior unlinked bodies and field ranges agree in one codegen unit.')
     print('Direct-drop control lengths', {k:v['control_size'] for k,v in control.items()})
