@@ -12,7 +12,7 @@ require, digest, record, word, delta, compare = (
     env[k] for k in ('require','digest','record','word','delta','compare'))
 elf, node, slots, frames, bias, sections, syms, refs, buf, rel = (
     env[k] for k in 'elf node slots frames bias sections syms refs buf rel'.split())
-require(log.getvalue() == (base/'offline.log').read_text())
+require(log.getvalue() == (base/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',digest(node),'baseline',digest(log.getvalue().encode()))
 print('libstd object',digest(env['data']))
 writers = {}
