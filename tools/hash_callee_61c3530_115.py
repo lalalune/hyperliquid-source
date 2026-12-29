@@ -169,6 +169,17 @@ def delegate_target(length):
     # 64-bit width, so 2**64 + 100 dispatches as the in-window
     # length 100 and -1 as the huge qword it spells.
     length = _exact(length, "length") & MASK64
+    # DELEGATE_MID/DELEGATE_LONG are the native tail-jump
+    # targets: rebound, delegate_target (and the DelegatedHash
+    # gate that compares against them) spelled a handoff to a
+    # body the window never jumps to. Only the delegating
+    # lengths read them, so in-window lengths stay unread.
+    if length >= 129 and (
+            type(globals().get("DELEGATE_MID")) is not int or
+            globals().get("DELEGATE_MID") != 0x61C3230 or
+            type(globals().get("DELEGATE_LONG")) is not int or
+            globals().get("DELEGATE_LONG") != 0x61C2CB0):
+        raise ValueError("delegate targets are not the native addresses")
     if 129 <= length <= 240:
         return DELEGATE_MID
     if length > 240:
