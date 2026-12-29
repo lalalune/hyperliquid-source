@@ -118,16 +118,16 @@ def register(stored):
                            'literal operands checked; direct calls land on FDE starts',
             evidence=REL + '/comparison.json',
             relocations=dict(path=REL + '/comparison.json', pointer=['records', i, 'relocations'])))
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':')) + '\n')
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':')) + '\n', encoding="utf-8")
     index_path = ROOT / 'research/byte-windows.json'
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     shard = SHARD.relative_to(ROOT).as_posix()
     if shard not in index['shards']:
         index['shards'] = sorted(index['shards'] + [shard])
     for name in ('bodies.bin', 'comparison.json'):
         index['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
     index['evidence_sha256'] = dict(sorted(index['evidence_sha256'].items()))
-    index_path.write_text(json.dumps(index, separators=(',', ':')) + '\n')
+    index_path.write_text(json.dumps(index, separators=(',', ':')) + '\n', encoding="utf-8")
     print('registered', len(rows), 'windows', sum(r['end'] - r['start'] for r in stored), 'bytes in', shard)
 
 
@@ -142,14 +142,14 @@ def main():
     if a.build:
         stored, data = store(select(IMAGE, a.build))
         if a.write:
-            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1) + '\n')
+            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1) + '\n', encoding="utf-8")
             bodies.write_bytes(data)
         else:
-            old = json.loads(document.read_text())['records']
+            old = json.loads(document.read_text(encoding="utf-8"))['records']
             require([(r['start'], r['source_body_sha256']) for r in old] == [(r['start'], r['source_body_sha256']) for r in stored],
                     'build differs from stored result')
             print('build reproduces the stored result')
-    stored = json.loads(document.read_text())['records']
+    stored = json.loads(document.read_text(encoding="utf-8"))['records']
     print(json.dumps(measure(IMAGE, stored, bodies.read_bytes())))
     if a.write:
         register(stored)
