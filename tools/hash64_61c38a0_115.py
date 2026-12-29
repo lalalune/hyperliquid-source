@@ -111,9 +111,15 @@ def _rd32(buf, off):
     return int.from_bytes(buf[off:off + 4], "little")
 
 
+# Private pinned copy: SECRET models the .rodata table at
+# 0x97df00, so rebinding the public name must not rewrite the
+# qwords _sq reads.
+_SECRET_PINNED = SECRET
+
+
 def _sq(off):
-    _require_fields('SECRET', '_rd64')
-    return _rd64(SECRET, off)
+    _require_fields('_SECRET_PINNED', '_rd64')
+    return _rd64(_SECRET_PINNED, off)
 
 
 def _fold(x, y):
