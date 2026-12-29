@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp:
     dep=json.dumps(str(Path("src/node115-price-list-retain").resolve()))
     (root/"Cargo.toml").write_text('[package]\nname="observe-retained-price"\nversion="0.1.0"\nedition="2024"\n'
                                  '[[bin]]\nname="observe"\npath="observe.rs"\n[dependencies]\n'
-                                 'node115-price-list-retain={path='+dep+'}\n')
+                                 'node115-price-list-retain={path='+dep+'}\n', encoding="utf-8")
     (root/"observe.rs").write_bytes(Path(__file__).with_name("observe.rs").read_bytes())
     got=subprocess.run(["cargo","run","--quiet","--offline","--manifest-path",str(root/"Cargo.toml")],
                        input="\n".join(raw),capture_output=True,check=True,text=True).stdout.splitlines()
