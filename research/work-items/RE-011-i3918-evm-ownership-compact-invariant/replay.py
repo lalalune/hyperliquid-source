@@ -103,8 +103,8 @@ obs={'target_sha256':DIGEST,'body_sha256':sha(read(START,END-START)),'fde':fde[0
 encoded=json.dumps(obs,sort_keys=True,indent=2)+'\n'
 record='--record' in sys.argv
 for name,content in [('observations.json',encoded),('selected-disassembly.txt',raw)]:
-    if record:(HERE/name).write_text(content)
-    else:assert (HERE/name).read_text()==content,name+' drift'
+    if record:(HERE/name).write_text(content, encoding="utf-8")
+    else:assert (HERE/name).read_text(encoding="utf-8")==content,name+' drift'
 print('PASS static: complete reserve FDE, 30 pinned facts, 256 control conversion/selector cases, memmove relocation')
 # Replay dependency proofs as static scripts, with output retained in the log.
 env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory(prefix='compact-invariant-',dir=ROOT/'work') as
     exe=Path(td)/'model'
     subprocess.run(['rustc','--edition=2024','-O',str(HERE/'model.rs'),'-o',str(exe)],check=True,cwd=ROOT)
     result=subprocess.check_output([str(exe)],text=True,cwd=ROOT)
-if record:(HERE/'model-results.txt').write_text(result)
-else:assert (HERE/'model-results.txt').read_text()==result,'model drift'
+if record:(HERE/'model-results.txt').write_text(result, encoding="utf-8")
+else:assert (HERE/'model-results.txt').read_text(encoding="utf-8")==result,'model drift'
 print(result,end='')
 print(version,'Capstone',cs.__version__)
