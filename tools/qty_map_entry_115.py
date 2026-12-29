@@ -2402,7 +2402,7 @@ def generate(out, search_cases=2500, entry_cases=4000, battery=220, debit_cases=
         if kind == "flip-immediate":
             start, end = ranges[name]
             rows = decode_range(image, start, end)
-            at = next(i for i, r in enumerate(rows) if r.va == int(site, 16))
+            at = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, r in enumerate(rows) if r.va == int(site, 16))), object())
             reason = classify_equivalent(rows[at], rows[at + 1] if at + 1 < len(rows) else None)
         if reason is None:
             still_missed.append(control)
