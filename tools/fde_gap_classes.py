@@ -287,7 +287,7 @@ def _reference_target(text):
             raise ValueError(f'Objdump prefix {prefix} cannot qualify {mnemonic}: {text!r}')
     rip = _RIP_COMMENT.search(text)
     if '(%rip)' in text:
-        if rip is None or text.count(' # ') != 1:
+        if rip is None or (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(text, ' # ') != 1:
             raise ValueError(f'RIP-relative operand without one canonical target comment: {text!r}')
         if mnemonic in _BRANCH_MNEMONICS and not operand.startswith('*'):
             raise ValueError(f'Direct branch with a RIP-relative comment: {text!r}')
