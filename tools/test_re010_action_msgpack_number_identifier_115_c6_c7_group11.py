@@ -7,6 +7,8 @@ class _BufImg:
         self.data = data.ljust(16, b"\x90")
 
     def read(self, va, n):
+        if type(n) is not int or n < 0 or n > len(self.data):
+            raise ValueError(f"bad read length: {n!r}")
         return self.data[:n]
 
 
