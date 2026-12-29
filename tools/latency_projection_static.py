@@ -173,13 +173,13 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         rows=[l for l in frames.splitlines() if f'pc={START:016x}..{END:016x}' in l]
         if len(rows)!=1:raise ValueError('native latency FDE disagreement')
-        asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True)
+        asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         ins=decode_export(asm,START,END,read(data,START,END-START)[1])
         if len(ins)!=143 or not set(RIP)|set(DIRECT)<=set(ins):raise ValueError('native latency instruction disagreement')
-        raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True)
+        raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         rels=[l for l in raw.splitlines() if any(l.startswith(f'{a:016x} ') for a in BINDINGS)]
         if len(rels)!=len(BINDINGS):raise ValueError('native latency relocations disagreement')
         for name,value in [('entry.objdump.txt',asm.replace(str(snapshot),'<authenticated-node115>')),('frames.txt','\n'.join(rows)+'\n'),('selected-relocations.txt','\n'.join(rels)+'\n')]:
