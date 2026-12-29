@@ -14,7 +14,7 @@ require, digest, compare, body, section, place, indirect, linked, location, delt
     ctx[k] for k in 'require digest compare body section place indirect linked location delta'.split())
 node, elf, sections, rel, data, writers = (
     ctx[k] for k in 'node elf sections rel data writers'.split())
-require(log.getvalue()==(base/'offline.log').read_text())
+require(log.getvalue()==(base/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',digest(node),'writer replay',digest(log.getvalue().encode()))
 census = root.parent/'RE-002-node115-std-census'
 fmt = 0x1680500
