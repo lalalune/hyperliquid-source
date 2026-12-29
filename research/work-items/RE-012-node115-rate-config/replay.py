@@ -194,12 +194,12 @@ def replay(directory):
 
 def expected(with_cache):
     """Keep the earlier probe and allow the verified post-reload cache call."""
-    result = json.loads((HERE/'records.json').read_text())
-    code = (HERE/'rebuilt.hex').read_text().splitlines(keepends=True)
+    result = json.loads((HERE/'records.json').read_text(encoding="utf-8"))
+    code = (HERE/'rebuilt.hex').read_text(encoding="utf-8").splitlines(keepends=True)
     if with_cache:
         rows = result['records']
         i, = (i for i, row in enumerate(rows) if row['start'] == 0x57d32a0)
-        code[i] = (HERE/'argument-cache.hex').read_text()
+        code[i] = (HERE/'argument-cache.hex').read_text(encoding="utf-8")
         body = bytes.fromhex(code[i])
         require(rows[i]['source_size'] == 344 and len(body) == 421, 'cache delta')
         delta = len(body) - rows[i]['source_size']
@@ -231,8 +231,8 @@ if __name__ == '__main__':
     data = json.dumps(report, indent=2)+'\n'
     if args.write:
         require(not current, 'keep the original comparison and the argument cache delta separate')
-        (HERE / 'records.json').write_text(data)
-        (HERE / 'rebuilt.hex').write_text(raw)
+        (HERE / 'records.json').write_text(data, encoding="utf-8")
+        (HERE / 'rebuilt.hex').write_text(raw, encoding="utf-8")
     elif size in (344, 421):
         require((data, raw) == expected(current), 'config probe changed')
     else:
