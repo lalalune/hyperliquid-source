@@ -82,8 +82,8 @@ def main():
         records["candidates"][name]=c
         print(name,"target",len(b),"candidate",c["length"],c["comparison"],"deterministic object",sha(obj))
     path=P/"observations.json"
-    if "--record" in sys.argv:path.write_text(json.dumps(records,indent=2)+"\n")
-    else:assert json.loads(path.read_text())==records
+    if "--record" in sys.argv:path.write_text(json.dumps(records,indent=2)+"\n", encoding="utf-8")
+    else:assert json.loads(path.read_text(encoding="utf-8"))==records
     for public in [False,True]:
         for release in [False,True]:
             exe=WORK/("checks-"+str(public)+"-"+str(release))
@@ -93,14 +93,14 @@ def main():
             run(args);log=run([str(exe)])
             assert "4 passed; 0 failed" in log
             print("Rust", "public-input" if public else "standard", "release" if release else "debug", "4 passed")
-    source=(P/"candidate.rs").read_text()
+    source=(P/"candidate.rs").read_text(encoding="utf-8")
     mutations=[("scale", "row.pdi * 10000 + i", "row.pdi * 10001 + i"),
                ("wrapping", "row.pdi * 10000 + i", "row.pdi.wrapping_mul(10000).wrapping_add(i)"),
                ("lower-bound", "(start..end).map", "(0..end).map"),
                ("inclusive-end", "(start..end).map", "(start..=end).map")]
     for label,before,after in mutations:
         assert source.count(before)>=1
-        mutant=WORK/(label+".rs");mutant.write_text(source.replace(before,after))
+        mutant=WORK/(label+".rs");mutant.write_text(source.replace(before,after), encoding="utf-8")
         exe=WORK/(label+"-test")
         run(["rustc","--crate-name","mutant","--edition=2021","--test","-C","overflow-checks=yes",str(mutant),"-o",str(exe)])
         result=subprocess.run([str(exe)],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
