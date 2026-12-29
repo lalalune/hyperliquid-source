@@ -107,7 +107,7 @@ path = "probe.rs"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(project_header)'] }
-""")
+""", encoding="utf-8")
     env = os.environ.copy()
     env.pop("RUSTFLAGS", None)
     if header:
@@ -165,10 +165,10 @@ def verify_fixture(repo, compile_sources):
         (scratch / "archive.jsonl").write_bytes(raw)
         manifest = load(root.read_bytes())
         manifest_path = scratch / "fixture.json"
-        manifest_path.write_text(json.dumps(manifest))
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         rejects(manifest_path, recorded, "wrong artifact SHA-256")
         manifest["archive"]["sha256"] = hashlib.sha256(raw).hexdigest()
-        manifest_path.write_text(json.dumps(manifest))
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         rejects(manifest_path, recorded, "differs from H+1")
     print(json.dumps(matched))
     print("verified six equal header fields, cutoff mismatch, artifact pins and distinct H+1 coordinate")
