@@ -960,6 +960,12 @@ class Machine:
 
     def run(self, entry, args, stack=()):
         self.df = False  # the ABI requires DF clear at entry
+        # Status flags are undefined at entry, like the poisoned
+        # registers: reset them and refuse consumers until the entry
+        # code writes them, so a reused Machine cannot leak the
+        # previous run's flags into this one.
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
+        self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
