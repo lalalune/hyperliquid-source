@@ -71,15 +71,20 @@ def _exact_dict(value, name, keys):
     # foreign type; the documented keys are exact strs.
     if any(type(key) is not str for key in value):
         raise ValueError("%s has non-exact keys" % name)
+    # The closed shapes are frozensets: a mutable set let a
+    # caller add a name and admit a field the modelled object
+    # does not have, past the undocumented-key refusal.
+    if type(keys) is not frozenset:
+        raise ValueError("%s shape is not a closed key set" % name)
     if set(value) - keys:
         raise ValueError("%s has undocumented keys" % name)
     return value
 
 
-_OUTER_KEYS = {"field788"}
-_MEMBER_KEYS = {"field30", "field8e8", "field928"}
-_SUB30_KEYS = {"fieldb30", "field1008"}
-_SUB8E8_KEYS = {"fieldcd0", "fielda70", "fielda78"}
+_OUTER_KEYS = frozenset({"field788"})
+_MEMBER_KEYS = frozenset({"field30", "field8e8", "field928"})
+_SUB30_KEYS = frozenset({"fieldb30", "field1008"})
+_SUB8E8_KEYS = frozenset({"fieldcd0", "fielda70", "fielda78"})
 
 
 def _store(out, value):
