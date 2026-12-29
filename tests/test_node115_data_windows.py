@@ -115,6 +115,14 @@ class DataWindowTests(unittest.TestCase):
                 (fields, {**dynamic, 0x1010: (8, 0x5010)}, 'record every dynamic relocation')):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 byte_progress.compare_data(target, target, bad_fields, bad_dynamic, 0x1000)
+        # A slot starting before the window but overlapping its first bytes
+        # is in the window's extent too: unrecorded, it must not pass with
+        # its bytes counted as comparable non-relocation bytes.
+        with self.assertRaisesRegex(ValueError, 'record every dynamic relocation'):
+            byte_progress.compare_data(target, target, [], {0xffc: (8, 0x5000)}, 0x1000)
+        # A slot ending exactly at the window start does not overlap it.
+        row = byte_progress.compare_data(target, target, [], {0xff8: (8, 0x5000)}, 0x1000)
+        self.assertEqual(row['relocation_bytes'], 0)
         changed_pointer = b'\1' + target[1:]
         with self.assertRaisesRegex(ValueError, 'zero-filled'):
             byte_progress.compare_data(changed_pointer, target, fields, dynamic, 0x1000)

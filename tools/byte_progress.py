@@ -239,7 +239,12 @@ def compare_data(source, target, relocations, dynamic_relocations, address):
         masks |= field
         recorded.add(offset)
     # Probe the window's own offsets: scanning every .rela.dyn slot per window dominated load_coverage.
-    expected = {offset for offset in range(len(target)) if address + offset in dynamic_relocations}
+    # An eight-byte slot starting up to seven bytes before the window still
+    # overlaps its first bytes; probing only slots starting inside the window
+    # let such a slot pass unrecorded, unmasked and unvalidated while its
+    # bytes counted as comparable non-relocation bytes. A slot ending exactly
+    # at the window start (offset -8) does not overlap and is not probed.
+    expected = {offset for offset in range(-7, len(target)) if address + offset in dynamic_relocations}
     require(recorded == expected, 'Data window must record every dynamic relocation in its extent')
     differences = {i for i, (a, b) in enumerate(zip(source, target)) if a != b}
     require(len(masks) < len(target) or has_named_symbol, 'No comparable non-relocation data bytes')
