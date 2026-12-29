@@ -459,6 +459,14 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte in (0x8C, 0x8E):
+        # MOV r/m, Sreg (8C) and MOV Sreg, r/m (8E): the reg
+        # field names a segment register (0-5); loading CS
+        # (1) with 8E is #UD. Segment state is not modeled.
+        reg, rm = modrm()
+        if reg & 7 > 5 or (byte == 0x8E and reg & 7 == 1):
+            raise EvidenceError("invalid segment register at %#x" % va)
+        return finish("movseg", rm, w=width, cc=reg & 7)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -579,6 +587,13 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0xA0, 0xA1, 0xA8, 0xA9) \
+                and not (rep or repne):
+            # PUSH FS/POP FS/PUSH GS/POP GS (0F A0/A1/A8/A9);
+            # segment state is not modeled.
+            return finish({0xA0: "pushfs", 0xA1: "popfs",
+                           0xA8: "pushgs", 0xA9: "popgs"}[two],
+                          w=stack)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1806,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("movseg", "pushfs", "popfs", "pushgs", "popgs"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
