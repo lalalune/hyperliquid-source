@@ -353,7 +353,7 @@ def generate(binary, output):
     (output/'jump-table.txt').write_bytes(('VA 0x799c8c .rodata, five int32 entries relative to the table base\n' +
                                            code(data, JUMP_TABLE, 20).hex() + '\n' +
                                            '\n'.join(report['certificate']['tier_loop']['state_targets']) + '\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report, indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report, indent=2, sort_keys=True)+'\n').encode('utf-8'))
     return report
 
 
@@ -363,4 +363,4 @@ if __name__ == '__main__':
     p.add_argument('--output', type=Path, default=gate.ROOT/'work/fee-schedule-sources115')
     args = p.parse_args()
     r = generate(args.binary, args.output)
-    print(json.dumps({'slices': len(r['slice_sources']), 'executed': False}))
+    print(json.dumps({'slices': len(r['slice_sources']), 'executed': False}, sort_keys=True))
