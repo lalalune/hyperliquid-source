@@ -50,7 +50,7 @@ def compare(module, body, cases):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         path = pathlib.Path(tmp)
         main = path / "main.rs"
-        main.write_text(f'#[path="{source.resolve()}"] mod candidate;\n' + body)
+        main.write_text(f'#[path="{source.resolve()}"] mod candidate;\n' + body, encoding="utf-8")
         stdin = "".join(" ".join(map(str, k)) + "\n" for k in cases)
         for opt in ["0", "3"]:
             exe = path / "check"
