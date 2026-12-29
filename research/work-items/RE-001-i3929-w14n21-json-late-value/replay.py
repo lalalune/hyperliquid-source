@@ -114,7 +114,7 @@ def main():
         return data[off:off + end - va]
     _, fdes, _ = fde_extents(data)
     fde_map = {(f['start'], f['end']): f for f in fdes}
-    findings = json.loads((HERE / 'findings.json').read_text())
+    findings = json.loads((HERE / 'findings.json').read_text(encoding="utf-8"))
     require(findings['target_sha256'] == TARGET, 'findings target drift')
     for f in findings['functions']:
         require((f['start'], f['end']) in fde_map, 'not a complete FDE')
@@ -152,14 +152,14 @@ def main():
     reject(lambda: switch_table(bytes(bad_table)), 'caller discriminant table')
     require(read(0x5f1383, 0x5f1383+200) == ''.join(f'{i:02d}' for i in range(100)).encode(),
             'decimal pair table drift')
-    reg = json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+    reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['windows']
     no_overlap(reg)
     # Independently inspect the same sibling interval schemas as the failed census.
     for pattern in ('*/records.json', '*/census.json'):
         for path in (ROOT / 'research/work-items').glob(pattern):
             if not (path.parent / 'MANIFEST.sha256').is_file():
                 continue
-            value = json.loads(path.read_text())
+            value = json.loads(path.read_text(encoding="utf-8"))
             rows = value if isinstance(value, list) else value.get('windows', value.get('records', []))
             if not isinstance(rows, list):
                 continue
@@ -180,9 +180,9 @@ def main():
                 if b is not None and b > a:
                     require(not any(a < e and s < b for s, e in RECOVERED), 'sibling helper overlap: ' + str(path.relative_to(ROOT)))
     # Bind the original blocker to focused current records, without registry-wide hashes or Git.
-    for entry in json.loads((HERE / 'blocker-records.json').read_text()):
+    for entry in json.loads((HERE / 'blocker-records.json').read_text(encoding="utf-8")):
         r = entry['record']
-        rows = json.loads((ROOT / entry['path']).read_text())['records']
+        rows = json.loads((ROOT / entry['path']).read_text(encoding="utf-8"))['records']
         require(r in rows, 'focused blocker record changed')
         n = r['end'] - r['start']
         bodies = (ROOT / entry['path']).with_name('bodies.bin').read_bytes()
