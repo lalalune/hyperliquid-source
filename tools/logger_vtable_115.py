@@ -321,9 +321,17 @@ def buffer_growth(capacity, needed):
     needed = _exact(needed, "needed")
     if capacity <= 0 or needed < 0:
         raise ValueError("outside the initialized positive-capacity model")
+    # Capacity is a native size_t: doubling past 2**64-1
+    # returned a capacity no allocation can spell (the native
+    # doubling wraps). Refuse a needed size, or a doubled
+    # capacity, outside the qword range instead.
+    if needed > MASK64:
+        raise ValueError("needed size exceeds the 64-bit capacity")
     cap = capacity
     while cap < needed:
         cap *= 2
+        if cap > MASK64:
+            raise ValueError("grown capacity exceeds 64 bits")
     return cap
 
 
