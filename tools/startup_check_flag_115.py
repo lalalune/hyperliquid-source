@@ -24,6 +24,14 @@ line-count caller 0x1563bc0 (base/src/u.rs:388, then a '{}.tolerance' path).
 
 The captured binary is not executed. Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -130,7 +138,7 @@ REFERENCES = (
 
 
 def fixed(data, va, expect):
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
