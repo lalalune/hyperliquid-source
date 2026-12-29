@@ -113,6 +113,14 @@ def guard_release(slot, mem):
             # a genuine large mem would be dumped whole.
             raise ValueError(
                 "device offset %#x names no byte of mem" % device)
+        # An owning slot holds the lock, so its byte is set:
+        # owns=1 over an already-clear byte is a guard that
+        # never held (or already released) this mutex, and
+        # clearing it again reported a release of a lock
+        # nobody held. Refuse before either store, leaving
+        # slot and mem untouched like the throw arm.
+        if mem[device] == 0:
+            raise ValueError("lock byte is already clear")
         mem[device] = 0
         slot[OWNS_OFFSET] = 0
     return None
