@@ -36,6 +36,20 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-gossip-rpc-request-115'
@@ -204,7 +218,7 @@ def disp_uses(data, lo, hi, disp):
         k = m.start()
         if k < 2:
             continue
-        modrm, op = raw[k - 1], raw[k - 2]
+        modrm, op = _strict_prev(raw, k, 1), _strict_prev(raw, k, 2)
         if modrm >> 6 != 2 or modrm & 7 == 4:
             continue
         kind = 'load' if op in (0x8b, 0xb6) else 'store' if op in (0x89, 0x88, 0xc7, 0xc6) else 'other'
