@@ -13,6 +13,25 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-014-node115-field-adapter-byte-arm'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -151,8 +170,7 @@ def truth_table():
         for indent_al in ([None] if not flag_set else [0,1]):
             for byte in [LF,0x61]:
                 row=byte_arm(flag_set,indent_al or 0,byte)
-                rows.append({'flag_set':flag_set,'indent_al':indent_al,
-                             'byte':hex(byte),**row})
+                rows.append(_strict_merge_pinned({'flag_set': flag_set, 'indent_al': indent_al, 'byte': hex(byte)}, row))
     return rows
 
 
