@@ -141,7 +141,7 @@ def _words(value):
     return tag & 0xFF, a & MASK64, b & MASK64, c & MASK64
 
 
-def drop(value, heap, emit=None):
+def drop(value, heap, emit=None, _seen=()):
     """Return the ordered effects of dropping ``value``.
 
     ``heap`` resolves a pointer to the Value stored there; it is
@@ -164,6 +164,13 @@ def drop(value, heap, emit=None):
     # landing-pad cleanup.
     if type(value) is not Value:
         raise ValueError("value must be the exact Value record")
+    # A box child that resolves back to a value already being
+    # dropped on this path is a cycle no live value spells:
+    # the recursion otherwise ran until RecursionError after
+    # emitting unbounded self effects. Refuse it cleanly.
+    if id(value) in _seen:
+        raise ValueError("box child cycle in tagged value")
+    _seen = _seen + (id(value),)
     if emit is not None and not callable(emit):
         raise ValueError("emit must be callable or None")
     # Snapshot the four words at entry: an emit callback that
@@ -242,7 +249,7 @@ def drop(value, heap, emit=None):
         # landing-pad cleanup deallocation does not run.
         _words(child)
         try:
-            effects.extend(drop(child, heap, emit))
+            effects.extend(drop(child, heap, emit, _seen))
         except CleanupPanic:
             raise
         except Exception:
