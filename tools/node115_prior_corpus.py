@@ -189,7 +189,12 @@ def is_documented(root, lo, hi):
     return False
 
 
-def _exact_json_equal(expected, actual):
+def _exact_json_equal(expected, actual, _depth=0):
+    # Depth is bounded: deeply nested acyclic records recursed
+    # into a raw RecursionError instead of simply not matching
+    # the pinned packet. Real packets nest a few levels.
+    if _depth > 100:
+        return False
     # Identity is exact: a dict/str subclass can lie through __eq__
     # (reflected comparison runs first for subclasses), and bool
     # aliases int 1, so neither may spell the pinned record.
@@ -199,11 +204,11 @@ def _exact_json_equal(expected, actual):
         return (len(actual) == len(expected)
                 and all(type(key) is str for key in actual)
                 and all(key in actual
-                        and _exact_json_equal(value, actual[key])
+                        and _exact_json_equal(value, actual[key], _depth + 1)
                         for key, value in expected.items()))
     if type(expected) is list:
         return (len(actual) == len(expected)
-                and all(_exact_json_equal(item, other)
+                and all(_exact_json_equal(item, other, _depth + 1)
                         for item, other in zip(expected, actual)))
     return expected == actual
 
