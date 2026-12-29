@@ -52,6 +52,23 @@ class LogicUndefAf(unittest.TestCase):
                 self.assertFalse(of, (mod.__name__, op))
                 self.assertIsNone(af, (mod.__name__, op))
 
+    def test_muldiv_poison_af_pf_both(self):
+        # AF and PF are both undefined after mul/imul/div (Intel SDM).
+        for mod in MODULES:
+            for op in ("mul", "imul1", "imul2", "imul3", "div"):
+                m = mod.Machine(None)
+                m.regs[0] = 42
+                m.regs[1] = 7
+                m.af = m.pf = True  # stale defined values
+                if op == "imul3":
+                    m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("r", 1), 8, target=3))
+                elif op == "imul2":
+                    m.step(mod.Insn(0x1000, 3, op, ("r", 0), ("r", 1), 8))
+                else:
+                    m.step(mod.Insn(0x1000, 3, op, ("r", 1), None, 8))
+                self.assertIsNone(m.af, (mod.__name__, op))
+                self.assertIsNone(m.pf, (mod.__name__, op))
+
     def test_defined_sf_zf_pf_both(self):
         for mod in MODULES:
             reg, cf, of, zf, sf, pf, af = run(mod, "xor", 5, 5)
