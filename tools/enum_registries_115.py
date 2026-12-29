@@ -84,15 +84,23 @@ HASH_SEED = 0xC70F6907
 FIELD_BYTES = {t: w for t, (_, _, w) in TYPES.items()}
 
 
+# Snapshot the as-built registries at import: TYPES/UNORDERED
+# are plain dicts, so a mutated entry injected enum names (or
+# dropped real ones) the static initializer never built.
+_TYPES_SNAPSHOT = {k: tuple(v) for k, v in TYPES.items()}
+_UNORDERED_SNAPSHOT = {k: dict(v) for k, v in UNORDERED.items()}
+_FIELD_BYTES_SNAPSHOT = dict(FIELD_BYTES)
+
+
 def _registry_for_type(option_type):
     # The OptionType is an exact integer key: True/13.0 must not
     # alias a registered type through hash/equality.
     if type(option_type) is not int:
         raise ValueError("option_type must be an exact integer")
-    if option_type not in TYPES:
+    if option_type not in _TYPES_SNAPSHOT:
         raise ValueError("unknown option_type %r" % (option_type,))
-    _, address, _ = TYPES[option_type]
-    return UNORDERED[address]
+    _, address, _ = _TYPES_SNAPSHOT[option_type]
+    return _UNORDERED_SNAPSHOT[address]
 
 
 def parse(option_type, name):
@@ -142,7 +150,7 @@ def serialize(option_type, value):
     # a bool/str/unknown spelling otherwise leaks a raw KeyError
     # instead of the ValueError parse raises for the same input.
     registry = _registry_for_type(option_type)
-    value &= (1 << (8 * FIELD_BYTES[option_type])) - 1
+    value &= (1 << (8 * _FIELD_BYTES_SNAPSHOT[option_type])) - 1
     for name in reversed(list(registry)):
         if registry[name] == value:
             return name
@@ -155,7 +163,7 @@ def usable_compressions():
     kNoCompression (0) and kDisableCompressionOption (255) are
     skipped by the binary's own filter.
     """
-    registry = UNORDERED["0x6507120"]
+    registry = _UNORDERED_SNAPSHOT["0x6507120"]
     return [name for name, value in registry.items()
             if 1 <= value <= 254]
 
