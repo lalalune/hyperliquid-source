@@ -37,6 +37,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -2016,14 +2072,14 @@ def generate(out, scale=1.0):
         for v, f in insns:
             if v not in reached:
                 cov.append(f"{va:#x}\t{v:#x}\t{f['len']}\t{UNREACHED_WHY.get(KIND_OF[va], 'unexplained')}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
-    (out / "unreached.tsv").write_text("\n".join(cov) + "\n")
+    _atomic_write_text(out / "bodies.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "unreached.tsv", "\n".join(cov) + "\n")
 
     crow = ["body\tsite\tkind\ttarget\trole"]
     for va in BODIES:
         for v, how, t, role in rows[va]["calls"]:
             crow.append(f"{va:#x}\t{v:#x}\t{how}\t{t:#x}\t{role}")
-    (out / "callees.tsv").write_text("\n".join(crow) + "\n")
+    _atomic_write_text(out / "callees.tsv", "\n".join(crow) + "\n")
 
     frow = ["index\tkey\tvalue_kind\trecord_offset\tvec_key_how\tvec_role\tser_role"]
     for i, (name, kind, off, how) in enumerate(FIELDS):
@@ -2032,13 +2088,13 @@ def generate(out, scale=1.0):
         else:
             vc, sc = kind + "_vec", kind + "_ser"
         frow.append(f"{i}\t{name}\t{kind}\t{off:#x}\t{how}\t{vc}\t{sc}")
-    (out / "fields.tsv").write_text("\n".join(frow) + "\n")
+    _atomic_write_text(out / "fields.tsv", "\n".join(frow) + "\n")
 
     srow = ["role\tkind\tfamily_a\tfamily_b"]
     for role, kind, va, vb in STUBS:
         srow.append(f"{role}\t{kind}\t{va:#x}\t{vb:#x}")
     srow.append(f"add_overflow_panic\tboundary\t{image.word(PANIC_GOT):#x}\t{image.word(PANIC_GOT):#x}")
-    (out / "stubs.tsv").write_text("\n".join(srow) + "\n")
+    _atomic_write_text(out / "stubs.tsv", "\n".join(srow) + "\n")
 
     rows_out = ["body\tcase\tflag\tfault\tprefix_len\tcap\textra\tvariant\tcount_in\titer_in\tfinal_len\tfinal_cap"
                 "\tresult\tappended\tcall_list"]
@@ -2053,12 +2109,12 @@ def generate(out, scale=1.0):
                         f"{c['extra']}\t{variant}\t{c.get('count', '-')}\t{itin}\t{got['len']}\t{u(got['vec'], 0, 8)}\t"
                         f"{res}\t{hexs(got['buf'][len(c['prefix']):])}\t"
                         + " | ".join(call_text(r) for r in got["calls"]))
-    (out / "cases-sample.tsv").write_text("\n".join(rows_out) + "\n")
+    _atomic_write_text(out / "cases-sample.tsv", "\n".join(rows_out) + "\n")
 
     crows = ["control\tdetected\twitness"]
     for r in ctl:
         crows.append(f"{r['control']}\t{'yes' if r['detected'] else 'no'}\t{r['witness']}")
-    (out / "controls.tsv").write_text("\n".join(crows) + "\n")
+    _atomic_write_text(out / "controls.tsv", "\n".join(crows) + "\n")
 
     by = {}
     for c, got, _ in results:
@@ -2089,7 +2145,7 @@ def generate(out, scale=1.0):
         "all_cases_sha256": digest.hexdigest(),
         "per_body": dict(sorted(by.items())),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
     return summary
 
 
