@@ -87,7 +87,7 @@ class Objects:
 
 def build(text,folder,flags=FLAGS):
     folder.mkdir(parents=True,exist_ok=True)
-    (folder/'probe.rs').write_text(text)
+    (folder/'probe.rs').write_text(text, encoding="utf-8")
     subprocess.run(['rustc',*flags,'probe.rs','-o','libp.rlib'],cwd=folder,check=True)
     subprocess.run(['ar','x','libp.rlib'],cwd=folder,check=True)
     return Objects(folder)
@@ -184,22 +184,22 @@ def compare(o,node):
 
 def tests(text,folder,expect):
     folder.mkdir(parents=True,exist_ok=True)
-    (folder/'probe.rs').write_text(text+'\n'+(HERE/'checks.rs').read_text())
+    (folder/'probe.rs').write_text(text+'\n'+(HERE/'checks.rs').read_text(encoding="utf-8"), encoding="utf-8")
     subprocess.run(['rustc','--edition=2024','--test','-Copt-level=3','-Coverflow-checks=yes','probe.rs','-o','checks'],cwd=folder,check=True)
     r=subprocess.run([str(folder/'checks'),'--nocapture'],capture_output=True,text=True)
-    (folder/'output.log').write_text(r.stdout+r.stderr)
+    (folder/'output.log').write_text(r.stdout+r.stderr, encoding="utf-8")
     assert (r.returncode==0) if expect else (r.returncode==101),r.stdout+r.stderr
     print(r.stdout if expect else 'compiled source mutation rejected: '+folder.name,flush=True)
 
 
 def main():
-    for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+    for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest,name=line.split('  ',1)
         assert sha((ROOT/name).read_bytes())==digest, name
     os.environ['RUSTUP_TOOLCHAIN']='1.95.0'
     version=subprocess.check_output(['rustc','--version'],text=True).strip();assert version.startswith('rustc 1.95.0 ')
     OUT.mkdir(parents=True,exist_ok=True)
-    node=Image(ROOT/'artifacts/node/115/hl-node');fdes=node.fdes();text=(HERE/'probe.rs').read_text()
+    node=Image(ROOT/'artifacts/node/115/hl-node');fdes=node.fdes();text=(HERE/'probe.rs').read_text(encoding="utf-8")
     a=build(text,OUT/'first');result=compare(a,node)
     b=build(text,OUT/'second');assert result==compare(b,node)
     tests(text,OUT/'tests',True)
@@ -212,13 +212,13 @@ def main():
     result['fdes']=list(fdes.values());result['flags']=FLAGS;result['tools']={'rustc':version,'capstone':capstone.__version__}
     result['input_sha256']={f:sha((HERE/f).read_bytes()) for f in ['probe.rs','checks.rs','focused-records.json']}
     result['two_builds_equal']=True
-    output=json.dumps(result,indent=2)+'\n';(OUT/'results.json').write_text(output)
+    output=json.dumps(result,indent=2)+'\n';(OUT/'results.json').write_text(output, encoding="utf-8")
     raw=[]
     for label,(start,size) in RANGES.items():
         for i in cfg(node.read(start,size),start)[0]:
             if i.mnemonic=='call' or 'rip' in i.op_str:raw.append(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}')
-    (OUT/'original.tsv').write_text('\n'.join(raw)+'\n')
-    assert json.loads((HERE/'results.json').read_text())==result
+    (OUT/'original.tsv').write_text('\n'.join(raw)+'\n', encoding="utf-8")
+    assert json.loads((HERE/'results.json').read_text(encoding="utf-8"))==result
     assert (HERE/'original.tsv').read_bytes()==(OUT/'original.tsv').read_bytes()
     print('PASS: same build direct caller/search/iterator; 1646/1646 nonrelocation bytes; all 7 relocation fields checked.')
     print('No complete path identity: diagnostic placeholder and panic implementation remain unresolved.')
