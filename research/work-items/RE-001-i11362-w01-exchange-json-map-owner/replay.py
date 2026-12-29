@@ -137,11 +137,11 @@ for a,z in windows:
             if a<=i.address<z:lines.append(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip())
 outputs['windows.txt']='\n'.join(lines)+'\n'
 if '--write' in sys.argv:
-    for name,data in outputs.items():(PACKET/name).write_text(data)
+    for name,data in outputs.items():(PACKET/name).write_text(data, encoding="utf-8")
 else:
-    for name,data in outputs.items():assert (PACKET/name).read_text()==data, f'drift: {name}'
+    for name,data in outputs.items():assert (PACKET/name).read_text(encoding="utf-8")==data, f'drift: {name}'
 if '--write' not in sys.argv and (PACKET/'MANIFEST.sha256').exists():
-    for line in (PACKET/'MANIFEST.sha256').read_text().splitlines():
+    for line in (PACKET/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest,name=line.split('  ',1)
         assert hashlib.sha256((PACKET/name).read_bytes()).hexdigest()==digest, f'manifest mismatch: {name}'
 print(json.dumps({'status':'PASS','functions':len(functions),'calls':len(calls),'incoming':len(incoming),'source_locations':len(locations),'fields':len(fields),'capstone':capstone.__version__}))
