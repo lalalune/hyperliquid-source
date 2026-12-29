@@ -700,7 +700,7 @@ def _read_binary():
 def _va_to_off(va):
     import subprocess
     out = subprocess.check_output(
-        ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")]).decode()
+        ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")], timeout=600).decode()
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
