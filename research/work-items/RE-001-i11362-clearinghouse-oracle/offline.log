@@ -1,0 +1,22 @@
+RE-001 #11362 clearinghouse oracle, node #115
+Source 9ce79e1913ed2c0feb551e00bd7d46c7a2782f30
+Linux x86-64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14), cargo 1.95.0
+Offline, synthetic checkpoint data. The native checks used no node input.
+p=research/work-items/RE-001-i11362-clearinghouse-oracle
+$ python3 -B "$p/layout_probe.py"
+old [0, 190, 18, d0, f0, b0, 150, 110, 130, 170]
+observed [0, 190, 18, b0, d0, f0, 110, 130, 150, 170]
+$ python3 -B -u "$p/trace_oracle.py" --native
+explicit 83959 2b38ffa6e5b9bcaa0113d754011bff92023269abcd39a6e97dd959499ae08d25
+canonical 83783 097e252102d3101a86a1fd39ebb10d1bd6c7ea8c442b36e3bb8a708202d8da90
+swapped 83783 82265cb1c3adb9575e1141465c0d62fa42f87ef46869158efe2f93a23566d968
+Rust named codec: canonical and swapped files agree, explicit epochs rejected at cls
+$ python3 -B -u "$p/trace_oracle.py"
+read-only evidence #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+explicit 83959 2b38ffa6e5b9bcaa0113d754011bff92023269abcd39a6e97dd959499ae08d25
+canonical 83783 097e252102d3101a86a1fd39ebb10d1bd6c7ea8c442b36e3bb8a708202d8da90
+swapped 83783 82265cb1c3adb9575e1141465c0d62fa42f87ef46869158efe2f93a23566d968
+four rows, eight price triples, 40 writer arguments, 24 map copies, 195 fresh blocks, 22 oracle owners
+equal-price sibling alias rejected, both 65-entry map headers swapped and restored
+wrong third nanosecond load rejected
