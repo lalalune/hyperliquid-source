@@ -270,7 +270,12 @@ class ListCopyInsert:
             # the payload qword, copied from the source.
             self._store_qword(node + PAYLOAD_OFFSET,
                               self._qword(cur + PAYLOAD_OFFSET))
-            _field(self, "hook")(node, ("temp", 0))
+            try:
+                _field(self, "hook")(node, ("temp", 0))
+            except Exception:
+                for built in temp + [node]:
+                    _field(self, "free")(built, NODE)
+                raise
             temp.append(node)
             copied += 1
             cur = self._qword(cur)
