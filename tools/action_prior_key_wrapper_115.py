@@ -69,7 +69,7 @@ def load_binary(path=BINARY):
     data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise Fail('input binary digest differs from node #115')
-    text = next(s for s in elf_index.sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in elf_index.sections(data) if s['name'] == '.text'])
     return data, text
 
 
