@@ -158,7 +158,15 @@ def verify_cases(text: str) -> int:
     ]:
         raise ValueError("wrong case columns")
     rows = 0
+    seen = set()
     for row in reader:
+        # Coverage is a set of distinct cases: counting raw rows
+        # let a duplicated row stand in for a missing case while
+        # the total still reached EXPECTED_CASES.
+        identity = tuple(row[name] for name in reader.fieldnames)
+        if identity in seen:
+            raise ValueError("duplicate case row")
+        seen.add(identity)
         if row["found"] not in ("0", "1") or row["flag"] not in ("0", "1"):
             raise ValueError("non-boolean case flag")
         observed = classify(
