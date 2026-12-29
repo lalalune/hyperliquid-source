@@ -277,7 +277,7 @@ def produce(path=IMAGE):
 
 def main():
     record = produce()
-    json.dump(record, sys.stdout, indent=2)
+    json.dump(record, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write("\n")
     return 0
 
