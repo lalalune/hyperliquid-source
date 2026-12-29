@@ -13,6 +13,12 @@ import random
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
 from fde_extents import eh_frame_records
@@ -870,7 +876,7 @@ def generate(out):
             samples.append('\t'.join([name, hexs(c), str(steps), 'match' if ok else 'MISMATCH']))
         for a in sorted(seen):
             listing.append('%s\t0x%x\t%d\t%s' % (name, a, cpu.cache[a][0], fmt_ins(cpu.cache[a])))
-    require(all(r.split('\t')[6] == '0' for r in rows), 'a function disagrees with its model')
+    require(_strict_all(r.split('\t')[6] == '0' for r in rows), 'a function disagrees with its model')
     ctl = controls(image)
     detected = sum(1 for c in ctl if c[2])
     head = 'function\tentry_va\tfde_end\tbytes\tmodel\tcases\tmismatches\tmin_steps\tmax_steps\tinstructions_executed\tbytes_executed\tbody_sha256\n'
