@@ -556,6 +556,18 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] in (0x60, 0x61, 0x62, 0x63):
+            # PCMPESTRM/PCMPESTRI/PCMPISTRM/PCMPISTRI (66 0F 3A
+            # 60-63 /r imm8): xmm1 (reg field) is the set/range/
+            # needle operand, xmm2/m128 the searched string; cc
+            # carries REX.W, which widens the index result to RCX.
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish({0x60: "pcmpestrm", 0x61: "pcmpestri",
+                           0x62: "pcmpistrm", 0x63: "pcmpistri"}[three],
+                          ("x", reg), rm, 16, cc=1 if wide else 0, target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1791,8 +1803,99 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pcmpestrm", "pcmpestri", "pcmpistrm", "pcmpistri"):
+            # SSE4.2 string compare. imm8[1:0] picks byte/word and
+            # signedness, imm8[3:2] the aggregation (equal any,
+            # ranges, equal each, equal ordered), imm8[5:4] the
+            # polarity and imm8[6] the mask/index output form.
+            # Explicit forms take the operand lengths from EAX/EDX
+            # (absolute value, capped at the element count);
+            # implicit forms end each string at its first null
+            # element. Mask results go to XMM0, index results to
+            # ECX (RCX with REX.W).
+            imm = row.target
+            size = 2 if imm & 1 else 1
+            count = 16 // size
+            def elements(value):
+                return [(value >> (8 * size * i)) & MASK[size] for i in range(count)]
+            first, second = elements(self.xmm[row.a[1]]), elements(self.vector(row.b))
+            if op.startswith("pcmpest"):
+                length1 = min(abs(self._signed32(self.regs[RAX])), count)
+                length2 = min(abs(self._signed32(self.regs[RDX])), count)
+                valid1 = [i < length1 for i in range(count)]
+                valid2 = [i < length2 for i in range(count)]
+                self.sf = length1 < count
+                self.zf = length2 < count
+            else:
+                def valid(data):
+                    out, ended = [], False
+                    for value in data:
+                        ended = ended or value == 0
+                        out.append(not ended)
+                    return out
+                valid1, valid2 = valid(first), valid(second)
+                self.sf = not all(valid1)
+                self.zf = not all(valid2)
+            def number(value):
+                if imm & 2 and value & SIGN[size]:
+                    return value - (1 << (8 * size))
+                return value
+            aggregation = imm >> 2 & 3
+            result1 = [0] * count
+            if aggregation == 0:
+                for j in range(count):
+                    result1[j] = int(valid2[j] and any(
+                        valid1[i] and first[i] == second[j] for i in range(count)))
+            elif aggregation == 1:
+                for j in range(count):
+                    result1[j] = int(valid2[j] and any(
+                        valid1[i] and valid1[i + 1]
+                        and number(first[i]) <= number(second[j]) <= number(first[i + 1])
+                        for i in range(0, count, 2)))
+            elif aggregation == 2:
+                for i in range(count):
+                    result1[i] = int((valid1[i] and valid2[i] and first[i] == second[i])
+                                     or (not valid1[i] and not valid2[i]))
+            else:
+                for j in range(count):
+                    result1[j] = int(all(
+                        j + i >= count or (valid2[j + i] and first[i] == second[j + i])
+                        for i in range(count) if valid1[i]))
+            polarity = imm >> 4 & 3
+            if polarity == 1:
+                result2 = [1 - bit for bit in result1]
+            elif polarity == 3:
+                result2 = [bit if not valid2[i] else 1 - bit
+                           for i, bit in enumerate(result1)]
+            else:
+                result2 = result1
+            bits = sum(bit << i for i, bit in enumerate(result2))
+            self.cf = bits != 0
+            self.of = bool(result2[0])
+            self.af = self.pf = False
+            self.unsupported_flags.difference_update(
+                ("cf", "of", "zf", "sf", "pf", "af"))
+            if op.endswith("m"):
+                if imm & 0x40:
+                    self.xmm[0] = sum(MASK[size] << (8 * size * i)
+                                      for i, bit in enumerate(result2) if bit)
+                else:
+                    self.xmm[0] = bits
+            else:
+                if bits == 0:
+                    index = count
+                elif imm & 0x40:
+                    index = bits.bit_length() - 1
+                else:
+                    index = (bits & -bits).bit_length() - 1
+                self.put(("r", RCX), 8 if row.cc else 4, index)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
+
+    @staticmethod
+    def _signed32(value):
+        value &= MASK[4]
+        return value - (1 << 32) if value & SIGN[4] else value
 
     def vector(self, operand):
         if operand[0] == "x":
