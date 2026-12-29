@@ -12,6 +12,17 @@ and compares every case with an independent pure-Python reconstruction.
 Negative controls show that wrong reconstructions and corrupted code bytes are
 detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -973,7 +984,7 @@ def run_admit(m, ctx, records, rev, floor_off, cap_on, cap, cost_words):
     try:
         steps = m.run(ADMIT, limit=20000)
     except Boundary as exc:
-        which = {v: k for k, v in PANIC_ARGS.items()}.get(exc.regs[7], f"unknown:{exc.regs[7]:#x}")
+        which = strict_dict_comp(((v), (k)) for k, v in (PANIC_ARGS.items())).get(exc.regs[7], f"unknown:{exc.regs[7]:#x}")
         return {"stop": "panic", "panic": which, "via": exc.kind, "args": calls[0] if calls else None}, m.steps
     _check_abi(m, sp)
     if len(calls) != 1:
