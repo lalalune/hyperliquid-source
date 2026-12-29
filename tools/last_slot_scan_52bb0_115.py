@@ -56,7 +56,11 @@ def _exact_entries(entries):
     # both). A subclass or other indexable could run __getitem__ side
     # effects or answer differently on each read, so it must not alias
     # the plain table.
-    if type(entries) not in (list, tuple, dict):
+    # Identity, not membership: tuple membership compares with
+    # ==, so a metaclass __eq__ that always answers True passed
+    # a foreign indexable spelling entries through __getitem__.
+    if (type(entries) is not list and type(entries) is not tuple
+            and type(entries) is not dict):
         raise ValueError("entries is not an exact list/tuple/dict")
     return entries
 
