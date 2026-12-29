@@ -163,7 +163,7 @@ def main():
                 controls=controls,round_algebra_boundaries=boundary,selected_instructions=len(selected))
     for name,data in [('observations.json',json.dumps(result,indent=2)+'\n'),('raw.tsv',raw)]:
         path=HERE/name
-        if '--record' in sys.argv and not path.exists():path.write_text(data)
-        require(path.read_text()==data,'snapshot '+name)
+        if '--record' in sys.argv and not path.exists():path.write_text(data, encoding="utf-8")
+        require(path.read_text(encoding="utf-8")==data,'snapshot '+name)
     print('PASS: 8 complete FDE decodes; 3 bound slot callers; 13 named fields; 2 normal call sequences; 9 corruption controls; 4 round algebra boundaries')
 if __name__=='__main__':main()
