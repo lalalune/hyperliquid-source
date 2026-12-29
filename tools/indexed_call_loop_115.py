@@ -54,6 +54,12 @@ def _exact_int(value, name):
 
 
 def _signed32(value):
+    # MASK32 is the +0x54 dword width: rebound to 0 every count
+    # read as non-positive and the loop made no calls at all;
+    # a narrow mask truncated the bound the driver compares.
+    if type(globals().get("MASK32")) is not int or \
+            globals().get("MASK32") != 0xFFFFFFFF:
+        raise ValueError("mask32 constant is not the dword mask")
     value = _exact_int(value, "count") & MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
