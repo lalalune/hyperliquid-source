@@ -138,9 +138,9 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
             raise AssertionError(offset)
     for old,new in [("",""),("0x46a8","0x46a0"),("written = 0","written = 1"),
                     ("fail(8, bytes)","fail(4, bytes)")]:
-        src = (here/"reader.rs").read_text()
+        src = (here/"reader.rs").read_text(encoding="utf-8")
         assert old in src
-        (d/"fixture.rs").write_text(src.replace(old,new,1))
+        (d/"fixture.rs").write_text(src.replace(old,new,1), encoding="utf-8")
         subprocess.run(["rustc","+1.95.0","-O","--test",str(d/"fixture.rs"),"-o",str(d/"test")],check=True)
         run = subprocess.run([str(d/"test"),"--test-threads=1"],capture_output=True,text=True)
         assert run.returncode==(101 if old else 0), run.stderr
