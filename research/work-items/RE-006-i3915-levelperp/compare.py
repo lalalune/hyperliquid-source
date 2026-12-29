@@ -228,7 +228,7 @@ def data_role(obj, syms, sym, expected):
         path = obj.get_section(links[0]['st_shndx']).data()
         i = links[0]['st_value']
         check(path[i:i+n] == b'probe.rs', 'object path')
-        src = (HERE/'probe.rs').read_text().splitlines()
+        src = (HERE/'probe.rs').read_text(encoding="utf-8").splitlines()
         check(src[line-1][col-1:].startswith('unwrap()'), 'object unwrap position')
         func = next(row for row in reversed(src[:line-1]) if 'fn ' in row)
         method = {0x64a3508:'remove', 0x648b990:'view(', 0x648b9a8:'view_mut('}[expected]
@@ -525,10 +525,10 @@ def build(variant=False):
             # A negative of the same length as the target. Reorder two
             # fields in the source and move the row match and ownership out.
             event, probe = Path(d)/'event.rs', Path(d)/'probe.rs'
-            event.write_text(event.read_text().replace(
+            event.write_text(event.read_text(encoding="utf-8").replace(
                 '    pub legs: Vec<[u64; 4]>,\n    pub w18: u64,',
-                '    pub w18: u64,\n    pub legs: Vec<[u64; 4]>,'))
-            text = probe.read_text().replace('let row = render(b, &v, *u, id, m);', '''let who = *u;
+                '    pub w18: u64,\n    pub legs: Vec<[u64; 4]>,'), encoding="utf-8")
+            text = probe.read_text(encoding="utf-8").replace('let row = render(b, &v, *u, id, m);', '''let who = *u;
         let row = match &v {
             Waiting::Trigger(x) => trigger(b, x, who, id, m),
             Waiting::Trailing(x) => trailing(b.asset, x, id, m),
@@ -537,7 +537,7 @@ def build(variant=False):
             text = text.replace('Some(order.terms)', 'Some(terms)')
             begin = text.index('#[inline(always)]\nfn render(')
             end = text.index('\n}\n', begin) + 3
-            probe.write_text(text[:begin]+text[end:])
+            probe.write_text(text[:begin]+text[end:], encoding="utf-8")
         for cmd in COMMANDS:
             subprocess.run(cmd,cwd=d,check=True)
         return load_objects(d)
