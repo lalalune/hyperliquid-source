@@ -941,6 +941,8 @@ def generate(records):
 
 
 def main(argv):
+    if tuple(argv) not in ((), ('--generate',)):
+        raise SystemExit('usage: loop_tail_callee_static.py [--generate]')
     data = TARGET.read_bytes()
     records = analyze(data)
     if '--generate' in argv:
