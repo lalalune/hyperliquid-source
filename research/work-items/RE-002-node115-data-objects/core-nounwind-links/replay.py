@@ -38,7 +38,7 @@ def build(tmp):
     """
 
     def link(base):
-        (tmp/"script").write_text(script + f".got {base:#x} : {{ *(.got) }} }}")
+        (tmp/"script").write_text(script + f".got {base:#x} : {{ *(.got) }} }}", encoding="utf-8")
         out = tmp/"core.so"
         run(lld, "-flavor", "gnu", "-shared", "-O0", "-Bsymbolic", "--no-relax",
             "-z", "norelro", "-T", tmp/"script", obj, "-o", out)
@@ -93,7 +93,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {int(l.split()[0], 16): l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for a, data, rec in info["locations"]:
         assert c.read(".data.rel.ro", a, 24).hex() == data
         c.compare(".rela.dyn", c.relative[a][0], bytes.fromhex(rec))
