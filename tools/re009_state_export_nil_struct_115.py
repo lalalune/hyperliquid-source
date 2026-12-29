@@ -30,6 +30,62 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import rmp_map_pairs_115 as rm  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = rm.BINARY
 SHA256 = rm.SHA256
@@ -981,7 +1037,7 @@ def generate(out):
         outcome[key] = outcome.get(key, 0) + 1
         if c["k"] % SAMPLE_EVERY == 0:
             lines.append(row)
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "cases-sample.tsv", "\n".join(lines) + "\n")
     crow = model_controls(image, cases)
     sites = byte_sites(image, rows) + immediate_sites(image, rows)
     crow += byte_controls(image, cases, sites, seen)
@@ -1010,8 +1066,8 @@ def generate(out):
                "counts": COUNTS, "controls_live": len(live), "controls_detected": detected,
                "controls_unreached": len(crow) - len(live), "equivalent_mutants": len(equiv),
                "coverage": {name: [hit, total] for name, _, total, hit in cov}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps({"cases": len(cases), "negative_controls": len(live),
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps({"cases": len(cases), "negative_controls": len(live),
                                                     "negative_detected": detected}, sort_keys=True) + "\n")
     return summary
 
