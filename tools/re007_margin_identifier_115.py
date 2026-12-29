@@ -946,13 +946,13 @@ def classify(text, flaws):
         return None
     if 'case_fold' in flaws:
         low = [n.lower() for n in NAMES]
-        t = low.index(text.lower()) if text.lower() in low else None
+        t = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(low, text.lower()) if text.lower() in low else None
     elif 'length_only' in flaws:
         t = next((k for k, n in enumerate(NAMES) if len(n) == len(text)), None)
     elif 'first4_only' in flaws:
         t = next((k for k, n in enumerate(NAMES) if len(n) == len(text) and n[:4] == text[:4]), None)
     else:
-        t = NAMES.index(text) if text in NAMES else None
+        t = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(NAMES, text) if text in NAMES else None
     if t is not None and 'swap_first_two' in flaws:
         t = {0: 1, 1: 0}.get(t, t)
     return t
@@ -1133,7 +1133,7 @@ def jump_table(image, rows):
     lea = next(q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5])
     table = lea.rm[4]
     bound = next(q for q in rows[:idx] if q.op == 'cmp' and q.ext == 'imm' and q.imm == 0xe)
-    ja = next(q for q in rows[rows.index(bound):idx] if q.op == 'ja')
+    ja = next(q for q in rows[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(rows, bound):idx] if q.op == 'ja')
     entries = []
     for k in range(15):
         off = sx(struct.unpack('<I', image.read(table + 4 * k, 4))[0], 32)
