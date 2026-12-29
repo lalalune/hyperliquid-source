@@ -212,6 +212,12 @@ def divisible_ten(x,inverse,bound):
     x=_exact(x,'divisibility input',0,U64)
     inverse=_exact(inverse,'inverse of five',0,U64)
     bound=_exact(bound,'divisibility bound',0,U64)
+    # The predicate is only the modular divisibility test for
+    # the certified pair (inverse of five mod 2^64, bound
+    # U64//10): any other pair answered a different question
+    # under this name. Refuse an uncertified pair.
+    _require((inverse*5)&U64==1 and bound==U64//10,
+             'divisibility certificate changed')
     product=(x*inverse)&U64
     rotated=(product>>1)|((product&1)<<63)
     return rotated<=bound
