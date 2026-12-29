@@ -27,6 +27,18 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
 from elf_index import sections
@@ -380,7 +392,7 @@ def analyze(data):
             pos_slot = f"{base + RECORD_LAYOUT['position']:#x}(%rsp)"
             if not (pos_text.startswith('mov') and pos_slot in pos_text):
                 raise AssertionError(f'site {site:#x} position load differs')
-            current = pos_text.split(',')[-1].strip().lstrip('%')
+            current = _strict_lstrip(pos_text.split(',')[-1].strip(), '%')
             stride = 1
             for scale_addr in cons['scale']:
                 factor, current = _scale_factor(rows[scale_addr][1], current)
