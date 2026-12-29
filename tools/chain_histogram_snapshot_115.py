@@ -196,9 +196,23 @@ def generate_boundaries():
 BOUNDARIES = generate_boundaries()
 
 
+def _qword(value, name="value"):
+    # A native qword field read exactly, as histogram_stats_115
+    # already does for the same HistogramImpl: bool/float
+    # spellings never alias, wide values wrap to 64 bits.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & _MASK64
+
+
 def bucket_index(value):
     """First index j with BOUNDARIES[j] >= value; values at or above
     the ceiling return count - 1 (std::lower_bound rule, #3371)."""
+    # The recorded value is a u64: bucket_index(-1) returned
+    # bucket 0 while record(-1) masked to 2**64-1 and landed
+    # in the last bucket, and True/1.5 spelled bucket 0/1.
+    # Read the value at qword width like record does.
+    value = _qword(value)
     lo, hi = 0, len(BOUNDARIES)
     while lo < hi:
         mid = (lo + hi) // 2
@@ -222,18 +236,37 @@ class Histogram:
         self.sum = 0
         self.sum_sq = 0
 
+    def _buckets(self):
+        # The bucket array is fixed storage, one qword per
+        # boundary: a truncated list crashed record with a raw
+        # IndexError and silently shortened the percentile /
+        # render walks. Snapshot every bucket qword before any
+        # field moves, like histogram_stats_115.
+        if type(self.buckets) is not list \
+                or len(self.buckets) != len(BOUNDARIES):
+            raise ValueError(
+                "buckets must hold %d entries" % len(BOUNDARIES))
+        return [_qword(b, "bucket") for b in self.buckets]
+
     def record(self, value):
-        value &= _MASK64
+        value = _qword(value)
+        buckets = self._buckets()
+        cur_min = _qword(self.min, "min")
+        cur_max = _qword(self.max, "max")
+        count = _qword(self.count, "count")
+        total = _qword(self.sum, "sum")
+        sum_sq = _qword(self.sum_sq, "sum of squares")
         idx = bucket_index(value)
-        self.buckets[idx] = (self.buckets[idx] + 1) & _MASK64
+        buckets[idx] = (buckets[idx] + 1) & _MASK64
+        self.buckets[:] = buckets
         # 0x606b15b..0x606b16b: unsigned comparisons against min (+0x00) and max (+0x08).
-        if value < self.min:
+        if value < cur_min:
             self.min = value
-        if value > self.max:
+        if value > cur_max:
             self.max = value
-        self.count = (self.count + 1) & _MASK64
-        self.sum = (self.sum + value) & _MASK64
-        self.sum_sq = (self.sum_sq + value * value) & _MASK64
+        self.count = (count + 1) & _MASK64
+        self.sum = (total + value) & _MASK64
+        self.sum_sq = (sum_sq + value * value) & _MASK64
 
     def average(self):
         # 0x606b540: sum (+0x18) and count (+0x10) convert to double
@@ -253,15 +286,21 @@ class Histogram:
         return self.percentile(50.0)
 
     def percentile(self, p):
-        if not self.count:
+        count = _qword(self.count, "count")
+        if not count:
             return 0.0
+        if type(p) not in (int, float):
+            raise ValueError("percentile must be an exact number")
+        buckets = self._buckets()
+        cur_min = _qword(self.min, "min")
+        cur_max = _qword(self.max, "max")
         # 0x606b260: walk all 109 buckets (empty included) wrapping
         # cumulative mod 2**64, stop when cumulative >= rank (jae
         # 0x606b2fd), interpolate (empty bucket -> float(lo)), and
         # clamp to [min, max].
-        rank = (float(p) / 100.0) * float(self.count)
+        rank = (float(p) / 100.0) * float(count)
         seen = 0
-        for i, c in enumerate(self.buckets):
+        for i, c in enumerate(buckets):
             prev = seen
             seen = (seen + c) & _MASK64
             # 0x606b2a4..0x606b2ad / 0x606b2ee..0x606b2fb: cvtsi2sd then
@@ -275,18 +314,22 @@ class Histogram:
                 else:
                     frac = (rank - float(prev)) / float(c)
                     value = float(lo) + frac * float(hi - lo)
-                return min(max(value, float(self.min)),
-                           float(self.max))
-        return float(self.max)
+                return min(max(value, float(cur_min)),
+                           float(cur_max))
+        return float(cur_max)
 
     def render(self):
         """The renderer's exact line shapes (see #3371)."""
+        buckets = self._buckets()
+        count = _qword(self.count, "count")
+        cur_min = _qword(self.min, "min")
+        cur_max = _qword(self.max, "max")
         lines = []
         lines.append("Count: %d Average: %.4f  StdDev: %.2f\n"
-                     % (self.count, self.average(), self.stddev()))
-        if self.count:
+                     % (count, self.average(), self.stddev()))
+        if count:
             lines.append("Min: %d  Median: %.4f  Max: %d\n"
-                         % (self.min, self.median(), self.max))
+                         % (cur_min, self.median(), cur_max))
         else:
             lines.append("Min: %d  Median: %.4f  Max: %d\n"
                          % (0, 0.0, 0))
@@ -298,9 +341,9 @@ class Histogram:
         lines.append("-" * 54 + "\n")
         # 0x606b93b computes the scale once. Moving the division past
         # either multiply changes the last bit at rounding boundaries.
-        scale = 100.0 / self.count if self.count else 0.0
+        scale = 100.0 / count if count else 0.0
         cum = 0
-        for i, c in enumerate(self.buckets):
+        for i, c in enumerate(buckets):
             if c == 0:
                 continue
             pct = c * scale
