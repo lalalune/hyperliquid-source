@@ -274,6 +274,64 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and not vex_l and vex_pp == 1 and opcode in (0x90, 0x91):
+            # VSIB addressing: the SIB index field names an xmm
+            # register of indices, not a general register, so the
+            # ModRM/SIB pair is parsed here instead of via modrm().
+            mod_rm = window[pos]
+            pos += 1
+            mod, reg, rm = mod_rm >> 6, ((mod_rm >> 3) & 7) | ((rex & 4) << 1), mod_rm & 7
+            if mod == 3 or rm != 4:
+                raise EvidenceError("gather without VSIB addressing at %#x" % va)
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            base = (sib & 7) | ((rex & 1) << 3)
+            disp = 0
+            if mod == 0 and sib & 7 == 5:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            elif mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0]
+                pos += 1
+            elif mod == 2:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            if len({reg, index, vex_v}) != 3:
+                raise EvidenceError("gather registers must differ at %#x" % va)
+            return finish("vgather", ("x", reg),
+                          ("m", base, None, scale, disp, False), 16,
+                          cc=index, target=vex_v | opcode << 4 | vex_w << 12)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1849,29 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vgather":
+            opcode, wide = row.target >> 4 & 0xFF, row.target >> 12 & 1
+            mask_reg = row.target & 15
+            index_size = 8 if opcode & 1 else 4
+            elem = 8 if wide else 4
+            count = 16 // max(index_size, elem)
+            indices = self.xmm[row.cc]
+            mask = self.xmm[mask_reg]
+            result = self.xmm[row.a[1]]
+            if count * elem < 16:
+                result &= (1 << (8 * count * elem)) - 1
+            base_addr = self.address(row.b)
+            for lane in range(count):
+                if not mask >> (8 * elem * lane + 8 * elem - 1) & 1:
+                    continue
+                raw = indices >> (8 * index_size * lane) & MASK[index_size]
+                signed = raw - (1 << (8 * index_size)) if raw & SIGN[index_size] else raw
+                addr = (base_addr + signed * row.b[3]) & MASK[8]
+                value = self.memory.read(addr, elem)
+                shift = 8 * elem * lane
+                result = result & ~(((1 << (8 * elem)) - 1) << shift) | value << shift
+            self.xmm[row.a[1]] = result
+            self.xmm[mask_reg] = 0
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
