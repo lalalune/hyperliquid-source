@@ -132,5 +132,10 @@ def decimal_index_group_count(bound, groups, text):
     if diff % 8 != 0:
         raise ValueError(
             "group span is not a whole number of 8-byte elements")
+    # The count is a number of elements in [begin, end): an
+    # end before the begin formatted a negative count ("-1")
+    # as a successful result, a group size no range can hold.
+    if diff < 0:
+        raise ValueError("group end is before its begin")
     count = diff >> 3  # arithmetic shift, as the binary's sar
     return True, str(to_i32(count))  # "%d" reads the value as 32-bit int
