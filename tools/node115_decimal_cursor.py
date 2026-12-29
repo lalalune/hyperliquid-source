@@ -16,6 +16,12 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET_REL = 'research/work-items/RE-001-node115-decimal-cursor'
@@ -283,7 +289,7 @@ def validate_body(body):
             if name in ('ja', 'jae'):
                 successors.append(row['operands'][0]['target'])
             successors.append(va + len(bytes.fromhex(row['bytes'])))
-        require(all(dst in boundaries and dst > va for dst in successors), 'invalid forward CFG')
+        require(_strict_all(dst in boundaries and dst > va for dst in successors), 'invalid forward CFG')
         edges.append({'va': va, 'successors': successors})
     graph = {r['va']: r['successors'] for r in edges}
     pending, reached = [START], set()
@@ -446,7 +452,7 @@ def inspect_static(data):
             'source Location relocation changed')
     vectors = [{'case': label, 'buffer_hex': data_hex, 'cursor': cur, 'end': end,
                 'rax': rax, 'cursor_after': after} for label, data_hex, cur, end, rax, after in VECTORS]
-    require(all(model(bytes.fromhex(r['buffer_hex']), r['cursor'], r['end']) == (r['rax'], r['cursor_after'])
+    require(_strict_all(model(bytes.fromhex(r['buffer_hex']), r['cursor'], r['end']) == (r['rax'], r['cursor_after'])
                 for r in vectors), 'frozen vector disagreement')
     counts = {'body_bytes': len(body), 'instructions': len(rows), 'padding_bytes': len(pad),
               'callees': sum(r['mnemonic'] == 'call' for r in rows),
