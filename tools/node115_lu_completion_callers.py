@@ -55,6 +55,18 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
 SLUG = "RE-001-node115-lu-completion-callers"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
@@ -1726,12 +1738,12 @@ def section_range(binary_path, name):
     _validate_tables()
     if type(name) is not str:
         raise ValueError("section name must be exact str")
-    wanted = "." + name.lstrip(".")
+    wanted = "." + _strict_lstrip(name, ".")
     _label(wanted, "section name")
     image = _image_at(binary_path)
     sections = _elf_sections(image)
     if wanted not in sections or sections[wanted][1] != 1:
-        fail(f"no .{name.lstrip('.')} section found")
+        fail(f"no .{_strict_lstrip(name, '.')} section found")
     _nm, _typ, addr, off, size, _e = sections[wanted]
     return addr, off, size
 
