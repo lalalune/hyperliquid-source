@@ -102,6 +102,14 @@ def lazy_init(holder):
     inner = holder["inner"]
     if _is_null_qword(inner):
         return
+    # Holder and inner are distinct objects ([holder] points at
+    # the inner): the holder spelling itself as its inner was
+    # walked as both, so the callback subtracted from the
+    # holder's own field18 and the flag store landed on the
+    # same dict -- a self-cycle no holder/inner pair spells.
+    # Refuse it before the flag read or any store.
+    if inner is holder:
+        raise ValueError("inner must not be the holder itself")
     _exact_dict(holder, "holder", ("flag10",))
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
