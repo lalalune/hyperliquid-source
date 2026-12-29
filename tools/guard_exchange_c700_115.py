@@ -80,7 +80,7 @@ def _field(record, name, owner):
     return record[name]
 
 
-def gated_object(state):
+def _gated_object_impl(state):
     """Gated TLS-object getter 0x6078650.
 
     Returns the object at thread-pointer - 0x38, or None when the
@@ -97,7 +97,14 @@ def gated_object(state):
     return obj
 
 
-def exchange(state, value):
+# The chain's internal calls resolve to these pinned impls, not to
+# the public names: rebinding a public callee (e.g. gated_object)
+# after import must not redirect exchange/guard_exchange/acquire/
+# release onto a caller-supplied substitute object or result.
+gated_object = _gated_object_impl
+
+
+def _exchange_impl(state, value):
     """Exchange 0x6078810.
 
     Asks the gated getter for the object; when there is none,
@@ -108,7 +115,7 @@ def exchange(state, value):
     (the gate qword) is accepted here only through ``state`` and is
     never dereferenced, exactly as in the binary.
     """
-    obj = gated_object(state)
+    obj = _gated_object_impl(state)
     if obj is None:
         # No object: the value dword is never read.
         return 0
@@ -118,7 +125,10 @@ def exchange(state, value):
     return old
 
 
-def guard_exchange(state, value):
+exchange = _exchange_impl
+
+
+def _guard_exchange_impl(state, value):
     """Exchange core 0x607c3b0.
 
     When the qword at thread-pointer - 0x30 is 0, returns 0 and
@@ -130,7 +140,10 @@ def guard_exchange(state, value):
     if not (_exact(_field(state, "gate", "state"), "gate") & MASK64):
         # Gate closed: the value dword is never read.
         return 0
-    return exchange(state, value)
+    return _exchange_impl(state, value)
+
+
+guard_exchange = _guard_exchange_impl
 
 
 def acquire(state, slot, value):
@@ -144,7 +157,7 @@ def acquire(state, slot, value):
     """
     # Refuse a lying slot before the exchange side effect.
     _exact_dict(slot, "slot", {"value"})
-    slot["value"] = guard_exchange(state, value)
+    slot["value"] = _guard_exchange_impl(state, value)
 
 
 def release(state, slot):
@@ -166,4 +179,4 @@ def release(state, slot):
     _exact_dict(state, "state", {"gate", "object"})
     if not (_exact(_field(state, "gate", "state"), "gate") & MASK64):
         return 0
-    return guard_exchange(state, _field(slot, "value", "slot"))
+    return _guard_exchange_impl(state, _field(slot, "value", "slot"))
