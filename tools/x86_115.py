@@ -459,6 +459,12 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if 0xD8 <= byte <= 0xDF:
+        # x87 escapes (D8-DF) all carry a ModRM byte: mod != 3
+        # is a memory operand, mod == 3 selects ST(i) and the
+        # x87 operation. The x87 register stack is not modeled.
+        _, rm = modrm()
+        return finish("x87", rm, w=8, cc=byte)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1791,6 +1797,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("x87"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
