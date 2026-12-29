@@ -459,6 +459,12 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0x0F and repne and not rep and not opsize
+            and window[pos] == 0xc2):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("cmpsd", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1528,18 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "cmpsd":
+            dst = self.xmm[row.a[1]]
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 8))
+            left = struct.unpack("<d", struct.pack("<Q", dst & MASK[8]))[0]
+            right = struct.unpack("<d", struct.pack("<Q", src & MASK[8]))[0]
+            unordered = left != left or right != right
+            hit = (left == right, left < right, left <= right, unordered,
+                   left != right, not left < right, not left <= right,
+                   not unordered)[row.target & 7]
+            lane = MASK[8] if hit else 0
+            self.xmm[row.a[1]] = (dst & ~MASK[8]) | lane
         else:
             self.step_vector(row, op)
         return row.next
