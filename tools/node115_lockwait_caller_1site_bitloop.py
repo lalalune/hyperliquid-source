@@ -63,6 +63,61 @@ import re
 import struct
 import subprocess
 import sys
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -478,7 +533,7 @@ def mnemonic_of(line):
 def operands_of(line):
     # This tool's recorded spelling strips the trailing
     # "# target <symbol>" annotation from operands; preserve it.
-    return _insn_line(line)[2].split(" #", 1)[0].strip()
+    return _strip_strict(_insn_line(line)[2].split(" #", 1)[0])
 
 
 def parse_int(v):
@@ -773,7 +828,7 @@ def dst_reg(line):
     # the destination operand (the old reader returned it glued to the
     # register in sibling tools; here operands_of already stripped it,
     # and dst_reg keeps stripping it as defence in depth).
-    operands = operands.split(" #", 1)[0].strip()
+    operands = _strip_strict(operands.split(" #", 1)[0])
     if not operands:
         return None
     parts = []
@@ -787,13 +842,13 @@ def dst_reg(line):
             if depth < 0:
                 raise ValueError("unbalanced operands: %r" % line)
         if ch == "," and depth == 0:
-            parts.append(current.strip())
+            parts.append(_strip_strict(current))
             current = ""
         else:
             current += ch
     if depth != 0:
         raise ValueError("unbalanced operands: %r" % line)
-    parts.append(current.strip())
+    parts.append(_strip_strict(current))
     if any(not part or " " in part for part in parts):
         raise ValueError("malformed operands: %r" % line)
     if mnemonic == "pop" and len(parts) != 1:
@@ -1212,7 +1267,7 @@ def main(argv=()):
         (0x63628FC, "call", "63f0d70"),
     ]
     for _a, _m, _op in EXPECT:
-        check(("expect %s %s %s" % (hex(_a), _m, _op)).rstrip(),
+        check(_strip_strict("expect %s %s %s" % (hex(_a), _m, _op), "right"),
               _a in by_addr and mnemonic_of(by_addr[_a]) == _m
               and _op in operands_of(by_addr[_a]),
               by_addr.get(_a, "MISSING"))
