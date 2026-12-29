@@ -37,7 +37,7 @@ def helper(pc,group,off,size):
 assert (rel[0x64e13a0],rel[0x64e0858]) == (0x5cf2150,0x5cf2d30)
 helper(0x5cf2150,'semaphore',4580,409)
 helper(0x5cf2d30,'driver',11946,703)
-old = bytes.fromhex((HERE.parents[1]/'RE-012-node115-listen-bind/rebuilt.hex').read_text())
+old = bytes.fromhex((HERE.parents[1]/'RE-012-node115-listen-bind/rebuilt.hex').read_text(encoding="utf-8"))
 for at in (3721,8104):
     assert place.sha(old[at:at+953])=='955adf10ec6994e89137988753511d8452e644d35b7f4c99bf774cee017337bf'
 for pc,(runtime,sleep,wait) in zip(layouts,[(2354,768,990),(2678,1104,1326),
@@ -51,7 +51,7 @@ def compare(directory):
     obj=build(directory,'loops','2024')
     _,symbol,sec,src=key.select([obj],'loops5delay28',0)
     assert len(src)==955
-    parent=json.loads((HERE.parent/"observer-delay/results.json").read_text())["records"][0]
+    parent=json.loads((HERE.parent/"observer-delay/results.json").read_text(encoding="utf-8"))["records"][0]
     _,_,caller,body=key.select([obj],"loops5erase28",0)
     assert body.hex()==parent["compiler"]
     assert any(at==77 and sym[1]==sec for at,k,a,sym in obj.rela(caller))
@@ -108,5 +108,5 @@ def compare(directory):
 
 a,b=[compare(d) for d in sys.argv[1:]]
 assert a==b
-(HERE/'placed.hex').write_text(a[1].hex()+'\n')
-(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=a[0]),indent=1)+'\n')
+(HERE/'placed.hex').write_text(a[1].hex()+'\n', encoding="utf-8")
+(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=a[0]),indent=1)+'\n', encoding="utf-8")
