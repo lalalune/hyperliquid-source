@@ -541,6 +541,28 @@ def decode(read, va):
         if two == 0x1F:
             modrm()
             return finish("nop")
+        if two == 0x1E and rep and not (opsize or repne) \
+                and window[pos] == 0xFB:
+            # ENDBR32 (F3 0F 1E FB) is the 32-bit indirect-branch
+            # landing pad; like ENDBR64 it changes no state here.
+            pos += 1
+            return finish("endbr32")
+        if two == 0x1E and rep and not (opsize or repne) \
+                and window[pos] >> 6 == 3 \
+                and (window[pos] >> 3) & 7 == 5:
+            # RDSSPD/RDSSPQ (F3 0F 1E /5, REX.W for the qword
+            # form) read the shadow-stack pointer into the
+            # register operand; with CET-SS disabled it reads 0.
+            reg, rm = modrm()
+            return finish("rdssp", rm, w=8 if wide else 4)
+        if two == 0xAE and rep and not (opsize or repne) \
+                and window[pos] >> 6 == 3 \
+                and (window[pos] >> 3) & 7 == 5:
+            # INCSSPD/INCSSPQ (F3 0F AE /5) advance the shadow
+            # stack pointer by the operand; with CET-SS disabled
+            # the instruction is a NOP.
+            reg, rm = modrm()
+            return finish("incssp", rm, w=8 if wide else 4)
         if two == 0x1E and rep and window[pos] == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
@@ -1791,6 +1813,10 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("endbr32", "incssp"):
+            pass
+        elif op == "rdssp":
+            self.put(row.a, row.width, 0)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
