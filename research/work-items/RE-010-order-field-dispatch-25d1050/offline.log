@@ -1,0 +1,44 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 8 tests
+test tests::all_accepted_fields_and_aliases ... ok
+test tests::case_sensitive_single_byte_aliases ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0x83be4 [0x25d1050, 0x25d131e), 718 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 dc1f52ace3bbaa67bdd086520a1ed4c40772ba54e1ef6fc9e340b736ba689aa4
+Before placement 8/718 differing bytes
+Placed 2 text, 48 jump table (13+35) and 1 unwind PC32 fields in memory
+Verified 48 destinations (13 at 0x5efc60 + 35 at 0x5efc94) with 0/192 differing jump table bytes
+Jump table SHA-256 33120676b7329278a216087c203dfa2bee1731beee5194feece2280fdc6ec490
+Length  1 -> t -> (9, 0)
+Length  1 -> S -> (9, 1)
+Length  1 -> r -> (9, 2)
+Length  1 -> R -> (9, 3)
+Length  1 -> d -> (9, 4)
+Length  1 -> c -> (9, 5)
+Length  1 -> b -> (9, 6)
+Length  1 -> i -> (9, 6)
+Length  1 -> s -> (9, 7)
+Length  1 -> l -> (9, 8)
+Length  2 -> sz -> (9, 1)
+Length  4 -> side -> (9, 7)
+Length  5 -> cloid -> (9, 5)
+Length  7 -> limitPx -> (9, 8)
+Length  9 -> timestamp -> (9, 0)
+Length 10 -> reduceOnly -> (9, 2)
+Length 11 -> description -> (9, 4)
+Length 13 -> relationships -> (9, 3)
+All 18 accepted field/alias names verified, default +0x286 -> (9, 9)
+Target SHA-256 15f624d97d8630001c266df8a30a20561cc0c553cd471eb1fa6f1921ba123c2c
+Placed SHA-256 15f624d97d8630001c266df8a30a20561cc0c553cd471eb1fa6f1921ba123c2c
+After placement 0/718 differing bytes
+Rejected one-byte side literal corruption at +0x4a
+Rejected one-byte PC32 displacement corruption at +0x13
