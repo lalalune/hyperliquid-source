@@ -459,6 +459,12 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 0x7B == 0x78 and window[pos + 1] == 0x2e):
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vucomiss", ("x", reg), rm, w=4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1528,24 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "vucomiss":
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 4))
+            left = struct.unpack("<f", struct.pack(
+                "<I", self.xmm[row.a[1]] & MASK[4]))[0]
+            right = struct.unpack("<f", struct.pack(
+                "<I", src & MASK[4]))[0]
+            if left != left or right != right:
+                self.zf = self.pf = self.cf = True
+            elif left > right:
+                self.zf = self.pf = self.cf = False
+            elif left < right:
+                self.zf = self.pf = False
+                self.cf = True
+            else:
+                self.zf = True
+                self.pf = self.cf = False
+            self.of = self.sf = self.af = False
         else:
             self.step_vector(row, op)
         return row.next
