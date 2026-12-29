@@ -64,7 +64,7 @@ def record(n,quota):
     moves(0x3c19b2b,0x3c19b60)
     return (stack[32:136]+stack[160:208]).hex()
 
-out = base['common']['run_probe']((here/'probe.rs').read_text())
+out = base['common']['run_probe']((here/'probe.rs').read_text(encoding="utf-8"))
 assert out.splitlines() == [record(n,q) for n in range(101)
                             for q in (0,1,2**64-1,0x0102030405060708)]
 print('paired records matched',len(out.splitlines()),sha256(out.encode()).hexdigest())
