@@ -93,8 +93,8 @@ class Image:
         return rows
 
     def symbol(self, index):
-        sym = next(s for s in self.sections if s['name'] == '.dynsym')
-        strings = next(s for s in self.sections if s['name'] == '.dynstr')
+        sym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in self.sections if s['name'] == '.dynsym'])
+        strings = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in self.sections if s['name'] == '.dynstr'])
         # index=-1 read the 24 bytes before .dynsym and still returned a
         # name; True/subclass indices aliased entry 1.
         need(type(index) is int and index >= 0,
@@ -159,7 +159,7 @@ def lsda(image, function, address):
         rows.append({'start': hex(function + a), 'end': hex(function + a + b),
                      'landing': hex(function + landing) if landing else None,
                      'action_offset': action})
-    section = next(s for s in image.sections if s['name'] == '.gcc_except_table')
+    section = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.gcc_except_table'")))([s for s in image.sections if s['name'] == '.gcc_except_table'])
     need(pos == end and end <= section['offset'] + section['size']
          and (type_base is None or end <= type_base <= section['offset'] + section['size']),
          'Invalid LSDA bounds')
