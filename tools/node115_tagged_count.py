@@ -60,7 +60,7 @@ def build(output):
     record = verify()
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
-    rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True).strip()
+    rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True, timeout=600).strip()
     original = (SOURCE / 'lib.rs').read_text()
     variants = [('original', original),
                 ('full-width-one', original.replace('tag as u32 == 1', 'tag == 1')),
@@ -92,7 +92,7 @@ def build(output):
     report = {'target_sha256': SHA, 'body_sha256': record['body_sha256'],
               'mapped_complete_fdes': len(record['windows']),
               'rust_source_sha256': hashlib.sha256((SOURCE / 'lib.rs').read_bytes()).hexdigest(),
-              'compiler': subprocess.check_output([rustc, '-vV'], text=True),
+              'compiler': subprocess.check_output([rustc, '-vV'], text=True, timeout=600),
               'runs': runs, 'compiled_controls': controls, 'captured_node_executed': False}
     (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
     return report
