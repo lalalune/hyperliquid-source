@@ -108,8 +108,8 @@ def fixtures():
 def main():
  os.chdir(ROOT);r,body=collect();obligations(r)
  if '--record' in sys.argv:
-  (HERE/'observations.json').write_text(json.dumps(r,indent=2)+'\n')
- saved=json.loads((HERE/'observations.json').read_text());need(r==saved,'saved original observations')
+  (HERE/'observations.json').write_text(json.dumps(r,indent=2)+'\n', encoding="utf-8")
+ saved=json.loads((HERE/'observations.json').read_text(encoding="utf-8"));need(r==saved,'saved original observations')
  # Reject every byte mutation with full decoded records; semantic checks run first.
  controls=0
  for k in range(len(body)):
@@ -153,7 +153,7 @@ def main():
   for pc,landing in [(0x25,0),(0x48,0),(0x7b,0x7f),(0x89,0x97)]:
    hits=[x for x in source_rows if x[0]<=pc<x[1]]
    need(len(hits)==1 and hits[0][2]==landing,'source exception ownership')
-  cases=tmp/'cases.txt';cases.write_text(fixtures());test=tmp/'tests'
+  cases=tmp/'cases.txt';cases.write_text(fixtures(), encoding="utf-8");test=tmp/'tests'
   run(['rustc','--edition=2024','--test','-C','opt-level=3','-C','panic=unwind',str(HERE/'temporary_drop.rs'),'-o',str(test)])
   env=dict(os.environ,TEMP_DROP_CASES=str(cases))
   out=run([str(test),'--exact','checks::target_derived_cases','--test-threads=1'],env=env)
@@ -168,10 +168,10 @@ def main():
    ('outer_tag','read() == 2','read() == 3'),
    ('missing_unwind_drop','let _io = IoGuard(p); DIAGNOSTIC','let io = IoGuard(p); std::mem::forget(io); DIAGNOSTIC'),
   ]
-  source=(HERE/'temporary_drop.rs').read_text();rejected=[]
+  source=(HERE/'temporary_drop.rs').read_text(encoding="utf-8");rejected=[]
   for name,old,new in mutations:
    need(source.count(old)==1,'unique source mutation')
-   altered=tmp/(name+'.rs');altered.write_text(source.replace(old,new))
+   altered=tmp/(name+'.rs');altered.write_text(source.replace(old,new), encoding="utf-8")
    exe=tmp/name
    run(['rustc','--edition=2024','--test','-C','opt-level=3',str(altered),'-o',str(exe)])
    bad=subprocess.run([str(exe),'--exact','checks::target_derived_cases','--test-threads=1'],env=env,capture_output=True,text=True)
@@ -185,13 +185,13 @@ def main():
    'commands':cmds,'independent_trace_test_passed':True}
   # Portable report omits absolute checkout and fresh directory coordinates.
   result['commands']=[[x.replace(str(HERE),str(HERE.relative_to(ROOT))) for x in c] for c in cmds]
-  (work/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+  (work/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
   raw='TARGET full FDE\n'+'\n'.join(f'{a:08x} {b:24} {s}'.rstrip() for a,b,s in r['instructions'])+'\n\nSOURCE complete symbol\n'+run(['objdump','-dr',str(objs[0])]).replace(str(objs[0]),'<fresh-dir>/model.o')
   if '--record' in sys.argv:
-   (HERE/'raw.txt').write_text(raw)
-   (HERE/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+   (HERE/'raw.txt').write_text(raw, encoding="utf-8")
+   (HERE/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
   else:
-   need(json.loads((HERE/'comparison.json').read_text())==result,'saved fresh-build comparison')
+   need(json.loads((HERE/'comparison.json').read_text(encoding="utf-8"))==result,'saved fresh-build comparison')
   print(json.dumps({k:result[k] for k in ['target_bytes','source_bytes','comparison','identity_credit','two_build_objects_equal','target_trace_cases','controls','double_unwind_returncode']},indent=2))
   print(out.strip())
 if __name__=='__main__':main()
