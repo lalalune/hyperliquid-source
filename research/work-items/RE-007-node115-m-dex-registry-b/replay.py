@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory(dir='work') as temp:
     obj = ELFFile(BytesIO((Path(temp)/'visitors.o').read_bytes()))
     lib = Image(Path(temp)/'libvisitors.so')
 
-windows = json.loads(Path('research/byte-windows/fp-dex-registry.json').read_text())['windows']
+windows = json.loads(Path('research/byte-windows/fp-dex-registry.json').read_text(encoding="utf-8"))['windows']
 seeds = {}
 for w in windows:
     m = re.fullmatch(r'dex-registry Visitor::expecting\((.+)\) \(0x[0-9a-f]+\)', w['label'])
@@ -124,7 +124,7 @@ if record:
             refs[dest] = [index[start],pc]
     save('anchors.json',dict(methods={hex(v):index[v] for v in seeds},
                              refs={hex(t):r for t,r in refs.items()}))
-anchors = json.loads((P/'anchors.json').read_text())
+anchors = json.loads((P/'anchors.json').read_text(encoding="utf-8"))
 
 def bounds(fde):
     length,cie,delta,size = struct.unpack('<IIiI',node.get('.eh_frame',fde,16))
@@ -144,10 +144,10 @@ def check(t,label):
     return v,addr,code
 
 rows,logs,controls = [],{},{}
-registry = json.loads(Path('research/data-windows.json').read_text())
+registry = json.loads(Path('research/data-windows.json').read_text(encoding="utf-8"))
 registered = registry['data_windows'][:]
 for path in registry['shards']:
-    registered.extend(json.loads(Path(path).read_text())['data_windows'])
+    registered.extend(json.loads(Path(path).read_text(encoding="utf-8"))['data_windows'])
 for t,v in sorted(tables.items()):
     label = seeds[v]
     assert not any(w['id']!=f'node115-dex-visitor-table-{t:x}' and w['address']<t+32 and t<w['address']+w['size'] for w in registered)
