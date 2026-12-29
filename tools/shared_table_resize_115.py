@@ -233,13 +233,22 @@ def release_table(table, single_threaded):
     # entry late in the walk would otherwise leave the entries
     # already visited released and the rest untouched. A list
     # subclass spells the entry range through __iter__.
+    seen_controls = set()
     for entry in table.entries:
         if type(entry) is not tuple or len(entry) != 2:
             raise ValueError("entry must be a (pointer, control) pair")
-        if not _is_null_qword(entry[1]):
+        if entry[1] is not None:
             _control(entry[1])
             _count(entry[1], "use")
             _count(entry[1], "weak")
+            # One control block is one shared allocation: filed
+            # in two entries it was decremented (and at use==1
+            # disposed) once per filing. Refuse the duplicate
+            # filing in the pre-validation pass, before any
+            # entry is released.
+            if id(entry[1]) in seen_controls:
+                raise ValueError("control filed in more than one entry")
+            seen_controls.add(id(entry[1]))
     for _ptr, control in reversed(table.entries):
         if _is_null_qword(control):
             continue
