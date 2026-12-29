@@ -35,7 +35,7 @@ def load(path):
             raise ValueError(f'unmapped/ambiguous bytes at {va:#x}+{size:#x}')
         return matches[0]
 
-    rela = next((s for s in secs if s['name'] == '.rela.dyn'), None)
+    rela = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     if rela is None or rela['size'] % 24:
         raise ValueError('unsupported .rela.dyn')
     relocs = {}
