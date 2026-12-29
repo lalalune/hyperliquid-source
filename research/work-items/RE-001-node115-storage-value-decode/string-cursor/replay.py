@@ -11,7 +11,7 @@ prior = here.parent/"string-visitor"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     prev = runpy.run_path(str(prior/"replay.py"))
-assert log.getvalue()==(prior/"comparison.txt").read_text()
+assert log.getvalue()==(prior/"comparison.txt").read_text(encoding="utf-8")
 read,frames,cs,sha,expected,crate = (prev[k] for k in
     ("read","frames","cs","sha","expected","crate"))
 print("node115",sha(prev["old"]["raw"]),"prior replay OK")
@@ -106,10 +106,10 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
                                 ("*input = suffix;","let _ = suffix;"),
                                 ("&rest[rest.len()..]","rest"),
                                 ("*input = body;","let _ = body; *input = rest;")]:
-        text = source.read_text()
+        text = source.read_text(encoding="utf-8")
         assert text.count(pattern)==1
         changed = root/source.name
-        changed.write_text(text.replace(pattern,replacement))
+        changed.write_text(text.replace(pattern,replacement), encoding="utf-8")
         exe = root/"mutant"
         subprocess.run(["rustc","+1.95.0","--edition=2021","--extern",
                         "node115_storage_value_decode=work/i3918/libstorage.rlib",
