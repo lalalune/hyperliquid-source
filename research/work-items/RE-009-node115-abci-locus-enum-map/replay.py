@@ -79,11 +79,11 @@ def build(*, tests=False, wrong_slot=False):
     """Compile our own tests only. The analysis build stops at relocatable objects."""
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         path = Path(tmp).resolve()
-        source = (HERE / "visitors.rs").read_text()
+        source = (HERE / "visitors.rs").read_text(encoding="utf-8")
         if wrong_slot:
             require(source.count("[(2, x)") == 1, "source control")
             source = source.replace("[(2, x)", "[(1, x)")
-        (path / "visitors.rs").write_text(source)
+        (path / "visitors.rs").write_text(source, encoding="utf-8")
         for f in ["root.rs", "tests.rs"]:
             (path / f).write_bytes((HERE / f).read_bytes())
         cmd = ["rustc", "+1.95.0", *COMMON, "-L", "dependency=."]
