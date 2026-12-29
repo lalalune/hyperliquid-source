@@ -1088,7 +1088,7 @@ def evaluate(img, insns, s):
 
     def inner_stub():
         row = arg('rsi') - 0xa0
-        u = next(x for x, a in w.rows.items() if a.base == row)
+        u = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((x for x, a in w.rows.items() if a.base == row)), object())
         key = arg('rdx')
         a = w.cell('L', u, key)
         m.store(arg('rdi'), 8, a.base)
@@ -1482,7 +1482,7 @@ def sites(insns):
     out = []
     for k, ins in enumerate(insns):
         if ins.op == 'call' and ins.ops[0][0] == 'm' and ins.ops[0][1] is None and ins.ops[0][4] == HOOK_SLOT:
-            lea = next((x for x in reversed(insns[max(0, k - 6):k]) if x.op == 'lea' and x.ops[0][1] == R['rsi']), None)
+            lea = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((x for x in reversed(insns[max(0, k - 6):k]) if x.op == 'lea' and x.ops[0][1] == R['rsi'])), object())
             if lea is None:
                 raise EvidenceError(f'{ins.va:#x}: hook without location')
             out.append((ins.va, lea.ops[1][4]))
