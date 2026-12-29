@@ -42,7 +42,7 @@ def replace_once(text, old, new):
 def sources(guard, checked):
     """Combine the existing arm 28, arm 63 and second-layout source forms."""
     base = guard['BASE']
-    roots = (base / 'roots.rs').read_text()
+    roots = (base / 'roots.rs').read_text(encoding="utf-8")
     roots = replace_once(roots, '28 spot_user(arg0: u32),', '28 spot_user(arg0: &u32),')
     roots = replace_once(roots, '0xb9a - 0x6c', '0xb9a + 0xb70 - 0x6c')
     dispatch = replace_once(guard['source'](),
@@ -51,8 +51,8 @@ def sources(guard, checked):
     if checked:
         start = roots.index('#[inline(never)]\nfn elapsed(')
         end = roots.index('impl<const T: bool> Timing', start)
-        roots = roots[:start] + ELAPSED.read_text() + roots[end:]
-    return {'roots.rs': roots, 'dispatch_aligned.rs': dispatch, 'slots.rs': (base / 'slots.rs').read_text()}
+        roots = roots[:start] + ELAPSED.read_text(encoding="utf-8") + roots[end:]
+    return {'roots.rs': roots, 'dispatch_aligned.rs': dispatch, 'slots.rs': (base / 'slots.rs').read_text(encoding="utf-8")}
 
 
 def build(guard, checked, no_redzone):
@@ -60,7 +60,7 @@ def build(guard, checked, no_redzone):
     rust = ['rustc', '+1.95.0', *guard['d'].FLAGS]
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as out:
         for name, text in src.items():
-            (Path(out) / name).write_text(text)
+            (Path(out) / name).write_text(text, encoding="utf-8")
         subprocess.run([*rust, '--crate-type=rlib', 'slots.rs', '-o', 'libslots.rlib'], cwd=out, check=True)
         flags = ['-Cno-redzone=yes'] if no_redzone else []
         subprocess.run([*rust, *flags, '--extern', 'slots=libslots.rlib', 'roots.rs',
@@ -69,8 +69,8 @@ def build(guard, checked, no_redzone):
 
 
 def references():
-    outer = json.loads((OUTER / 'records.json').read_text())
-    inner = json.loads((INNER / 'window.json').read_text())
+    outer = json.loads((OUTER / 'records.json').read_text(encoding="utf-8"))
+    inner = json.loads((INNER / 'window.json').read_text(encoding="utf-8"))
     require(outer['target_sha256'] == inner['target_sha256'] == unwind.SHA256, 'prior target')
     return {row['start']: row for row in [*outer['records'][:2], inner]}
 
@@ -239,6 +239,6 @@ if __name__ == '__main__':
     result = json.dumps(run(), indent=2, sort_keys=True) + '\n'
     path = HERE / 'frames.json'
     if args.write:
-        path.write_text(result)
+        path.write_text(result, encoding="utf-8")
     else:
-        require(path.read_text() == result, 'frames.json drift')
+        require(path.read_text(encoding="utf-8") == result, 'frames.json drift')
