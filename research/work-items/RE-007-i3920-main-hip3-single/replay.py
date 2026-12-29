@@ -221,7 +221,7 @@ class Image:
         for s in self.elf.get_section_by_name(".symtab").iter_symbols():
             if s.name and isinstance(s["st_shndx"], int):
                 self.symbols[s.name].append(s)
-        for line in (build / "link.map").read_text().splitlines():
+        for line in (build / "link.map").read_text(encoding="utf-8").splitlines():
             if ":(.text." in line:
                 pc, _, size, _, spec = line.split(None, 4)
                 member, sec = spec[:-1].split(":(")
@@ -515,7 +515,7 @@ def main():
         report, b = collect(node, *opts.build)
     else:
         require(not opts.write, "writing requires both source builds")
-        report, b = json.loads((HERE / "census.json").read_text()), (HERE / "bodies.bin").read_bytes()
+        report, b = json.loads((HERE / "census.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
     check_captured(node, report, b)
     encoded = (json.dumps(report, sort_keys=True, indent=2)+"\n").encode()
     if opts.write:
