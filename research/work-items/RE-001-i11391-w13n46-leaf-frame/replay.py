@@ -40,10 +40,10 @@ def body(path, name):
 def main():
     manifest = HERE / 'MANIFEST.sha256'
     if manifest.exists():
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding="utf-8").splitlines():
             digest, name = line.split('  ', 1)
             assert sha((HERE / name).read_bytes()) == digest, name
-    evidence = json.loads((HERE/'target.json').read_text())
+    evidence = json.loads((HERE/'target.json').read_text(encoding="utf-8"))
     root = next(p for p in HERE.parents if (p/'artifacts/node/115/hl-node').is_file())
     target = (root/'artifacts/node/115/hl-node').read_bytes()
     assert sha(target) == evidence['target_sha256'] == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -108,7 +108,7 @@ def main():
             result=run([test,'--test-threads=1']);assert '2 passed; 0 failed' in result
             report['builds'][mode]['tests']=result
         mutant=temp/'mutant.rs'
-        mutant.write_text((HERE/'probe.rs').read_text().split('#[cfg(test)]')[0].replace('[0, 0, 8, 0, 0]', '[0, 0, 9, 0, 0]'))
+        mutant.write_text((HERE/'probe.rs').read_text(encoding="utf-8").split('#[cfg(test)]')[0].replace('[0, 0, 8, 0, 0]', '[0, 0, 9, 0, 0]'), encoding="utf-8")
         mutated=temp/'mutant.o'
         run(['rustc','+1.95.0','--crate-type','lib','--edition','2024','-C','opt-level=3','-C','force-frame-pointers=no','--emit=obj',mutant,'-o',mutated])
         data=body(mutated,'empty_words')
@@ -116,7 +116,7 @@ def main():
         report['semantic_constant_mutation_rejected_hex']=data.hex()
         # Retain and replay the earlier borrowed-input ABI candidate, also unequal.
         ref=temp/'reference.rs'
-        ref.write_text((HERE/'probe.rs').read_text().split('#[cfg(test)]')[0].replace('payload: [u8; 32])','payload: &[u8; 32])').replace('0x8000000000000013, payload }','0x8000000000000013, payload: *payload }'))
+        ref.write_text((HERE/'probe.rs').read_text(encoding="utf-8").split('#[cfg(test)]')[0].replace('payload: [u8; 32])','payload: &[u8; 32])').replace('0x8000000000000013, payload }','0x8000000000000013, payload: *payload }'), encoding="utf-8")
         out=temp/'reference.o'
         run(['rustc','+1.95.0','--crate-type','lib','--edition','2024','-C','opt-level=3','-C','force-frame-pointers=no','--emit=obj',ref,'-o',out])
         data=body(out,'tagged_payload')
