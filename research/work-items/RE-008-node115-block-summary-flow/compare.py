@@ -70,8 +70,8 @@ def helper(obj, sym):
 
 
 def nested(parts, read, idx):
-    keys = json.loads((HERE.parent / "RE-008-node115-consensus-identity-batch-14/records.json").read_text())["records"][0]
-    build = json.loads((HERE.parent / "RE-008-node115-tc-projection/census.json").read_text())["records"][1]
+    keys = json.loads((HERE.parent / "RE-008-node115-consensus-identity-batch-14/records.json").read_text(encoding="utf-8"))["records"][0]
+    build = json.loads((HERE.parent / "RE-008-node115-tc-projection/census.json").read_text(encoding="utf-8"))["records"][1]
     rows = [(s["destination"], stem) for s, stem in zip(
         keys["sites"], ["10next_large", "handle_error", "_rjem_malloc", "10next_large",
                         "do_reserve_and_handle", "handle_error", "_rjem_sdallocx", "_Unwind_Resume"], strict=True)]
