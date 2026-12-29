@@ -88,7 +88,11 @@ class Machine(cpu.Machine):
                     raise cpu.ToolError("movq from an unset xmm register")
                 self.xmm[reg] = self.xmm[operand[1]][:8] + bytes(8)
             else:
-                self.xmm[reg] = self.read(operand, 64).to_bytes(8, "little") + bytes(8)
+                value = self.read(operand, 64)
+                # Unknown memory stays unknown, as andps/orps above do;
+                # .to_bytes on None crashed with an untyped AttributeError.
+                self.xmm[reg] = None if value is None else \
+                    value.to_bytes(8, "little") + bytes(8)
             return
         if len(key) == 2 and key[1] == 0x7e and insn.wide16 and bits == 64:  # movq r64, xmm
             if self.xmm[reg] is None:
@@ -101,7 +105,14 @@ class Machine(cpu.Machine):
                 raise cpu.ToolError("movdqu register form")
             at = self.address(operand)
             if key[1] == 0x6f:
-                self.xmm[reg] = self.load(at, 8).to_bytes(8, "little") + self.load(at + 8, 8).to_bytes(8, "little")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                self.xmm[reg] = None if lo is None or hi is None else \
+                    lo.to_bytes(8, "little") + hi.to_bytes(8, "little")
+            elif self.xmm[reg] is None:
+                # Storing an unknown register stores unknown halves,
+                # like the shared evaluator's movups handling.
+                self.store(at, 8, None)
+                self.store(at + 8, 8, None)
             else:
                 self.store(at, 8, int.from_bytes(self.xmm[reg][:8], "little"))
                 self.store(at + 8, 8, int.from_bytes(self.xmm[reg][8:], "little"))
