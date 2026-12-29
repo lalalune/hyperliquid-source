@@ -207,7 +207,7 @@ if __name__=='__main__':
     (ROOT/'work').mkdir(exist_ok=True)
     placed,record=measure()
     for name,content in [('comparison.json',json.dumps(record,indent=2)+'\n'),('placed.hex',placed.hex()+'\n')]:
-        if args.write:(HERE/name).write_text(content)
-        require((HERE/name).read_text()==content,name+' drift')
+        if args.write:(HERE/name).write_text(content, encoding="utf-8")
+        require((HERE/name).read_text(encoding="utf-8")==content,name+' drift')
     print('PASS: 1413/1429 independently placed bytes; 1429/1429 with four observed data bindings; 64/64 jump-table bytes')
     print('PASS: two builds, inverse relocation,',len(record['negative_controls']),'rejected corruption controls; static-only')
