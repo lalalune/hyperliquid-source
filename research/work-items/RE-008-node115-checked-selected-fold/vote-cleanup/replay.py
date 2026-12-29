@@ -18,12 +18,12 @@ FILES = [D/'top.rs', TYPE, V/'replay.py', V/'votes.rs', V/'root.rs',
 
 def prepare(t):
     old = '#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]\npub enum Never {}'
-    src = (V/'votes.rs').read_text()
+    src = (V/'votes.rs').read_text(encoding="utf-8")
     require(src.count(old) == 1, 'enum')
-    (t/'votes.rs').write_text(src.replace(old, 'use hard_quorum_policy::NoVoter as Never;'))
-    root = (V/'root.rs').read_text().replace('../../../../src/', '../../src/').replace(
+    (t/'votes.rs').write_text(src.replace(old, 'use hard_quorum_policy::NoVoter as Never;'), encoding="utf-8")
+    root = (V/'root.rs').read_text(encoding="utf-8").replace('../../../../src/', '../../src/').replace(
         '../../RE-001-', '../../research/work-items/RE-001-')
-    (t/'root.rs').write_text(root)
+    (t/'root.rs').write_text(root, encoding="utf-8")
     cmd('rustc', '--edition=2024', '--crate-type=rlib', '-O', TYPE,
         '-o', t/'libhard_quorum_policy.rlib')
 
