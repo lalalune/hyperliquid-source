@@ -20,7 +20,7 @@ fs = target.Fdes(img)
 assert img.read(0x929be6, 15) == b"FeeRateMapSerde"
 error = b"expected i8 and bytes"
 assert img.read(0x9205ed, len(error)) == error
-baseline = json.loads((OLD / "census.json").read_text())
+baseline = json.loads((OLD / "census.json").read_text(encoding="utf-8"))
 assert digest == baseline["target_sha256"]
 records, windows, bodies = [], [], b""
 log = [f"node #115 {digest}"]
