@@ -41,9 +41,13 @@ def list_teardown(holder):
     "count": int (buffer element count),
     "buffer_inline": bool (begin == holder+0x30)}.
     Returns the ordered op list."""
-    if type(holder) is not dict or set(holder) != {
-            "nodes", "count", "buffer_inline"} or any(
-            type(key) is not str for key in holder):
+    # Exact-str keys first: set equality compares keys with
+    # == before the type gate ran, so a str subclass whose
+    # __eq__ raises crashed raw instead of refusing, and one
+    # answering True spelled a field it is not.
+    if type(holder) is not dict or any(
+            type(key) is not str for key in holder) or set(holder) != {
+            "nodes", "count", "buffer_inline"}:
         raise ValueError("holder is not an exact map: %r" % (holder,))
     nodes = holder["nodes"]
     # The chain length is a count of walked nodes: it cannot be negative,
