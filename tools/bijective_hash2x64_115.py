@@ -48,6 +48,62 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from elf_index import sections, unwind_index  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -531,8 +587,7 @@ def generate(data, dest):
                   'mismatches_vs_structured_model': 0,
                   'aggregate_sha256': aggregate},
     }
-    (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
-                                      encoding='utf-8')
+    _atomic_write_text(dest / 'result.json', json.dumps(result, indent=2) + '\n', encoding='utf-8')
 
     records = {
         'target_digest': DIGEST,
@@ -569,8 +624,7 @@ def generate(data, dest):
             for name, site, caller, target, note in CALLERS
         ],
     }
-    (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
-                                       encoding='utf-8')
+    _atomic_write_text(dest / 'records.json', json.dumps(records, indent=2) + '\n', encoding='utf-8')
     return checked
 
 
@@ -584,7 +638,7 @@ def _objdump_text(data, secs, start, end):
     body = data[off:off + (end - start)]
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(tmp) / 'body.bin'
-        raw.write_bytes(body)
+        _atomic_write_bytes(raw, body)
         out = subprocess.run(
             ['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64',
              f'--adjust-vma={start:#x}', str(raw)],
@@ -628,7 +682,7 @@ def main(argv=None):
             fname = ('bijective_hash2x64_115.objdump.txt'
                      if name == 'bijective_hash2x64' else
                      'seed0_adapter_115.objdump.txt')
-            (args.out / fname).write_text(text, encoding='utf-8')
+            _atomic_write_text(args.out / fname, text, encoding='utf-8')
         print(f"packet written to {args.out}")
         return 0
     parser.print_help()
