@@ -41,7 +41,7 @@ def slot(address, dest):
 
 
 native = here.parents[1] / "RE-002-node115-jemalloc-source-link"
-report = json.loads((native / "linked-comparison.json").read_text())
+report = json.loads((native / "linked-comparison.json").read_text(encoding="utf-8"))
 linked = (native / "linked-code.bin").read_bytes()
 assert report["target_sha256"] == digest
 assert sha256(linked).hexdigest() == report["code_sha256"]
