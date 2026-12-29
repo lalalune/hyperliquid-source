@@ -19,13 +19,15 @@ MASK = (1 << 64) - 1
 def _exact(name, value, bits=64):
     # Exact int only: an int subclass masks through its own
     # __and__, so its face value is not the qword in the object.
-    if type(value) is not int:
+    if type(value) is not int or value < 0 or value > (1 << bits) - 1:
         raise ValueError("%s is not an exact integer" % name)
-    return value & ((1 << bits) - 1)
+    return value
 
 
 def _signed(value, bits):
-    value = _exact("field", value, bits)
+    if type(value) is not int or value < -(1 << (bits - 1)) or value > (1 << bits) - 1:
+        raise ValueError("field is not an exact integer")
+    value = value & ((1 << bits) - 1)
     return value - (1 << bits) if value >= (1 << (bits - 1)) else value
 
 
