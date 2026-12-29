@@ -60,10 +60,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert built==build(tmp)
     # Keep the same layout but change the ordering on either side of zero.
     mutant=Path(tmp)/"unsigned.rs"
-    source=(p/"probe.rs").read_text()
+    source=(p/"probe.rs").read_text(encoding="utf-8")
     source=source.replace("../../../../src/",str(Path("src").resolve())+"/")
     source=source.replace("row.date.cmp(&key)","(row.date as u32).cmp(&(key as u32))")
-    mutant.write_text(source)
+    mutant.write_text(source, encoding="utf-8")
     unsigned=Path(tmp)/"unsigned.o"
     sp.run(["rustc","--edition=2024","-O","-C","overflow-checks=yes",
             "--emit=obj","-o",unsigned,mutant],check=True)
