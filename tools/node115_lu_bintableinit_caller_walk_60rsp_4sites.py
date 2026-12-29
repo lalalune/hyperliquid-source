@@ -867,7 +867,7 @@ def main(argv):
         if jes:
             check("site-%x-je-source" % s["site"], jes[0] == s["je"],
                   "got %s" % hex(jes[0]))
-        i = order.index(s["block"]) if s["block"] in by_addr else -1
+        i = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(order, s["block"]) if s["block"] in by_addr else -1
         seq = strict[i:i + 4] if i >= 0 else []
         want = [("lea", "0x60(%%rsp),%%%s" % s["arg_reg"]),
                 ("mov", "%%%s,%%rdi" % s["arg_reg"])]
