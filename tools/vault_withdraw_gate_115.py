@@ -386,6 +386,8 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte in (0xF4, 0xF1) and not opsize and not rep and not repne and not rex:
+        return finish("hlt" if byte == 0xF4 else "int1")
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1163,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("hlt", "int1"):
+            raise Halt("%s at %#x" % (op, row.va))
         else:
             self.step_vector(row, op)
         return row.next
