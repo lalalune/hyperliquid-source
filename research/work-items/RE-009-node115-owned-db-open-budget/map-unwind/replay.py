@@ -67,9 +67,9 @@ with tempfile.TemporaryDirectory() as t:
     family = tmp/'family.rs'
     print('source',r['sha'](family.read_bytes()))
     point = 'tree.insert(descriptor.name.clone(), handle);'
-    body = family.read_text()
+    body = family.read_text(encoding="utf-8")
     assert body.count(point)==1
-    family.write_text(body.replace(point,'if handle == usize::MAX { panic!("insert"); } '+point))
+    family.write_text(body.replace(point,'if handle == usize::MAX { panic!("insert"); } '+point), encoding="utf-8")
     for opt in (0,3):
         lib,exe = tmp/'libdb.rlib',tmp/'probe'
         cmd = ['rustc','--edition=2021','-C',f'opt-level={opt}','-C','panic=unwind']
