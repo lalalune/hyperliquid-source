@@ -372,6 +372,9 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xE3 and not opsize and not rep and not repne and not rex:
+        rel = immediate(1)
+        return finish("jrcxz", target=va + pos + rel, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1100,6 +1103,8 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "jrcxz":
+            return row.target if not self.regs[1] & 18446744073709551615 else row.next
         else:
             self.step_vector(row, op)
         return row.next
