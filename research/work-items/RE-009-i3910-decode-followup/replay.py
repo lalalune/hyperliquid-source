@@ -17,7 +17,7 @@ EXPECTED = 171
 
 
 def read(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def key(field):
@@ -179,7 +179,7 @@ def main():
     require(prior.digest(json.dumps(first, sort_keys=True).encode())
             == "8773fb52a76174d6a5425f6f30fa5f66e831dbfaa90a4f2ab7dcc0e2dc59d83d",
             "archive reader baseline")
-    disputed = "\n".join(x for x in (BASELINE / "differences.tsv").read_text().splitlines()
+    disputed = "\n".join(x for x in (BASELINE / "differences.tsv").read_text(encoding="utf-8").splitlines()
                           if x.startswith("0x1968f20\t"))
     require(prior.digest(disputed.encode()) == "13d87adbe21a8d671e7ed7024cd87bc356542a24e2c327f4ce1397863d593836",
             "27-call inventory changed")
@@ -224,19 +224,19 @@ def main():
         print(f'{c["start"]} {c["bytes"]} B child {prior.score(c)}/{len(c["fields"])}')
     controls(target, main, meta, body, raw)
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(rows, indent=2)+"\n")
-        (HERE / "unwind.json").write_text(json.dumps(unwind, indent=2)+"\n")
-        (HERE / "link.json").write_text(json.dumps(meta, indent=2)+"\n")
+        (HERE / "records.json").write_text(json.dumps(rows, indent=2)+"\n", encoding="utf-8")
+        (HERE / "unwind.json").write_text(json.dumps(unwind, indent=2)+"\n", encoding="utf-8")
+        (HERE / "link.json").write_text(json.dumps(meta, indent=2)+"\n", encoding="utf-8")
         (HERE / "object.bin").write_bytes(body)
         (HERE / "linked.bin").write_bytes(raw)
         (HERE / "visitor.bin").write_bytes(vbody)
-        (HERE / "visitor.tsv").write_text(vtable)
-        (HERE / "delta.tsv").write_text(delta)
-        (HERE / "history.tsv").write_text(history)
-    require((HERE / "delta.tsv").read_text() == delta, "nine-call comparison")
-    require((HERE / "history.tsv").read_text() == history, "27-call comparison")
+        (HERE / "visitor.tsv").write_text(vtable, encoding="utf-8")
+        (HERE / "delta.tsv").write_text(delta, encoding="utf-8")
+        (HERE / "history.tsv").write_text(history, encoding="utf-8")
+    require((HERE / "delta.tsv").read_text(encoding="utf-8") == delta, "nine-call comparison")
+    require((HERE / "history.tsv").read_text(encoding="utf-8") == history, "27-call comparison")
     if not args.built:
-        require((HERE / "visitor.tsv").read_text() == vtable, "visitor call offsets")
+        require((HERE / "visitor.tsv").read_text(encoding="utf-8") == vtable, "visitor call offsets")
 
 
 if __name__ == "__main__":
