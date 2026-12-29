@@ -73,7 +73,7 @@ def check_fde(fdes):
     if [f for f in fdes if f['start'] < END and f['end'] > START] != [expected]:
         raise ValueError('Overlapping FDE extent')
     ordered = sorted(fdes, key=lambda f: f['start'])
-    i = next(i for i, f in enumerate(ordered) if f == expected)
+    i = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, f in enumerate(ordered) if f == expected)), object())
     if ordered[i-1]['end'] != START - 11 or ordered[i+1]['start'] != END + 13:
         raise ValueError('Neighboring FDE bounds changed')
     return expected
