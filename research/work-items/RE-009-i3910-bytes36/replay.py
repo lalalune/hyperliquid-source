@@ -107,7 +107,7 @@ def cfi(t, a, obj):
 
 def verify(t, model, targets, pools, bodies):
     t.unseal()
-    for line in (HERE/"INPUTS.sha256").read_text().splitlines():
+    for line in (HERE/"INPUTS.sha256").read_text(encoding="utf-8").splitlines():
         digest, path = line.split("  ")
         require(sha(Path(path).read_bytes()) == digest, "input " + path)
     require(model == models.project(), "compiler projection differs from frozen objects")
