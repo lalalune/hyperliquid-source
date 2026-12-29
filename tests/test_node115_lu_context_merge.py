@@ -121,6 +121,8 @@ class TestContextMerge(unittest.TestCase):
         self.assertEqual(REC["census"]["rela_dyn_addend_hits"], 0)
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-context-merge/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_context_merge.py', '../../../tests/test_node115_lu_context_merge_identity.py', '../../../tools/node115_lu_context_merge.py', 'EVIDENCE.md', 'README.md', 'mg_entry.hex', 'mg_entry.objdump.txt', 'mg_exit.hex', 'mg_exit.objdump.txt', 'mg_loop.hex', 'mg_loop.objdump.txt', 'mg_scalar.hex', 'mg_scalar.objdump.txt', 'records.json'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             man = _f.read().strip().splitlines()
         self.assertEqual(len(man), 14)
