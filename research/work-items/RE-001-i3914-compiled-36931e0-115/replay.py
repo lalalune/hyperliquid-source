@@ -74,7 +74,7 @@ def target():
 
 
 def build(root, src, level, baseline):
-    (root / 'probe.rs').write_text(src)
+    (root / 'probe.rs').write_text(src, encoding="utf-8")
     flags = [] if baseline else ['--edition=2021', '-Ccodegen-units=1']
     subprocess.run(['rustup', 'run', '1.95.0', 'rustc', '--crate-type=lib',
                     '--target=x86_64-unknown-linux-gnu', '--emit=obj',
@@ -141,9 +141,9 @@ def main():
         val = source(pair / 'probe.rs', '5b80f04d0cf6e7d735776627476a5a884b9a78043a2317c01528e43c8120b7d6')
         meta = Path('l1/src/spot_meta.rs')
         (root / meta).parent.mkdir(parents=True)
-        (root / meta).write_text(source(pair / meta, '42d567baca83f4fb1e60ab8af904ad4872b342fe6dc16557e1ebc1236c731bcf'))
-        (root / 'valuation.rs').write_text(val.replace('#[no_mangle]', '#[inline(never)]'))
-        src = (here / 'join.rs').read_text()
+        (root / meta).write_text(source(pair / meta, '42d567baca83f4fb1e60ab8af904ad4872b342fe6dc16557e1ebc1236c731bcf'), encoding="utf-8")
+        (root / 'valuation.rs').write_text(val.replace('#[no_mangle]', '#[inline(never)]'), encoding="utf-8")
+        src = (here / 'join.rs').read_text(encoding="utf-8")
         obj = build(root, src, 2, False)
         require(obj == build(root, src, 2, False), 'repeat')
         score = compare('integrated-O2', obj, body, fields)
