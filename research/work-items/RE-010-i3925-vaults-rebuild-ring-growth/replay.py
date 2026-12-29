@@ -158,10 +158,10 @@ def compile_and_test():
         functions.append({'symbol':sym.name,'bytes':len(body),'sha256':sha(body),'relocations':relocations})
     for release in [False,True]:
         command=['cargo','test','--offline','--locked','--manifest-path','src/node115-vault-redistribution/Cargo.toml']+(['--release'] if release else [])
-        p=run(command);(WORK/('release.log' if release else 'debug.log')).write_text(p.stdout)
+        p=run(command);(WORK/('release.log' if release else 'debug.log')).write_text(p.stdout, encoding="utf-8")
         require(p.returncode==0,p.stdout)
-    source=SOURCE.read_text()
-    test=TEST.read_text().replace('../ring_growth.rs','ring_growth.rs').replace('../ring.rs',str(ROOT/'src/node115-vault-redistribution/ring.rs'))
+    source=SOURCE.read_text(encoding="utf-8")
+    test=TEST.read_text(encoding="utf-8").replace('../ring_growth.rs','ring_growth.rs').replace('../ring.rs',str(ROOT/'src/node115-vault-redistribution/ring.rs'))
     mutations={
       'tie_high_to_low':('if high <= low ||','if high < low ||'),
       'minimum_capacity_two':('.max(4)','.max(2)'),
@@ -173,9 +173,9 @@ def compile_and_test():
     for name,(old,new) in mutations.items():
         require(source.count(old)==1,'mutation anchor '+name)
         path=WORK/name;path.mkdir(exist_ok=True)
-        (path/'ring_growth.rs').write_text(source.replace(old,new));(path/'test.rs').write_text(test)
+        (path/'ring_growth.rs').write_text(source.replace(old,new), encoding="utf-8");(path/'test.rs').write_text(test, encoding="utf-8")
         p=run(['rustc','--edition=2021','--test',str(path/'test.rs'),'-o',str(path/'tests')]);require(p.returncode==0,p.stdout)
-        p=run([str(path/'tests')]);(path/'result.log').write_text(p.stdout)
+        p=run([str(path/'tests')]);(path/'result.log').write_text(p.stdout, encoding="utf-8")
         require(p.returncode!=0 and 'FAILED' in p.stdout,'mutation survived '+name)
         controls[name]=p.returncode
     return objects[0], {'rustc':version.stdout,'flags':flags,'source_sha256':sha(SOURCE.read_bytes()),
@@ -187,9 +187,9 @@ def main():
     result=static();obj,compiled=compile_and_test();result['compiler']=compiled
     encoded=json.dumps(result,indent=2)+'\n'
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(encoded);(HERE/'compiler-object.bin').write_bytes(obj)
+        (HERE/'observations.json').write_text(encoded, encoding="utf-8");(HERE/'compiler-object.bin').write_bytes(obj)
     else:
-        require((HERE/'observations.json').read_text()==encoded,'retained evidence equality')
+        require((HERE/'observations.json').read_text(encoding="utf-8")==encoded,'retained evidence equality')
         require((HERE/'compiler-object.bin').read_bytes()==obj,'retained compiler object equality')
     print(json.dumps({'static_facts':result['facts'],'static_controls':len(result['rejected_controls']),
       'native_body_bytes':[b['bytes'] for b in result['bodies']],
