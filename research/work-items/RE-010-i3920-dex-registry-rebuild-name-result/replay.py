@@ -6,13 +6,13 @@ from elftools.elf.elffile import ELFFile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 P=Path(__file__).resolve().parent
 ROOT=Path.cwd()
-O=json.loads((P/'observations.json').read_text())
+O=json.loads((P/'observations.json').read_text(encoding="utf-8"))
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def run(args,**kw):
  return subprocess.run(args,check=True,text=True,capture_output=True,**kw).stdout
 
 def main():
- for line in (P/'MANIFEST.sha256').read_text().splitlines():
+ for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
  target=ROOT/'artifacts/node/115/hl-node';data=target.read_bytes()
  assert sha(data)==O['artifact_sha256']=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -81,10 +81,10 @@ def main():
     sec=e.get_section_by_name(row['symbol']);assert sec.data()==name.encode()
    assert e.get_section_by_name('.rodata.cst16').data() == b'ValidatorDisable'+b'd'+bytes(15)
   print(json.dumps(dict(target_bytes=len(body),target_sha256=sha(body),source_bytes=len(code),source_sha256=sha(code),source_hex=code.hex(),object_sha256=sha((d/'candidate1.o').read_bytes()),comparison='extent-mismatch' if len(code)!=len(body) else 'unequal',normalization_masks=[],target_calls=calls,source_relocations=rels),sort_keys=True))
-  original=(d/'candidate.rs').read_text()
+  original=(d/'candidate.rs').read_text(encoding="utf-8")
   mutants=[original.replace('"Na" =>','"na" =>'),original.replace('"UserDisabled" => Disabled::UserDisabled','"UserDisabled" => Disabled::ValidatorDisabled'),original.replace('unknown_variant(value, &NAMES)','unknown_variant("", &NAMES)'),original.replace('return Err(unsafe { unknown_variant(value, &NAMES) })','return Ok(Disabled::M)')]
   for m in mutants:
-   (d/'candidate.rs').write_text(m);run(['rustc',*flags,'-C','opt-level=3','harness.rs','-o','mutant'],cwd=d)
+   (d/'candidate.rs').write_text(m, encoding="utf-8");run(['rustc',*flags,'-C','opt-level=3','harness.rs','-o','mutant'],cwd=d)
    assert run([str(d.resolve()/'mutant')],input=stdin).splitlines()!=expect
   print(json.dumps(dict(cases_per_profile=len(cases),profiles=['debug','release'],semantic_mutants_rejected=4,static_byte_corruptions_rejected=len(body),repeat_objects_equal=True,captured_execution=False)))
 if __name__=='__main__':main()
