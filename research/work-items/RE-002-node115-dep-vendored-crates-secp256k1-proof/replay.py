@@ -228,7 +228,7 @@ for file in (OUT/"release/deps").glob("context_pair-*.secp256k1-*.rcgu.o"):
             key = rels(obj, obj.get_section(c["st_shndx"]))[0][3].name
             assert key not in objects
             objects[key] = obj, s
-rows = json.loads((PAIR/"records.json").read_text())["records"]
+rows = json.loads((PAIR/"records.json").read_text(encoding="utf-8"))["records"]
 for i, (prefix, user) in enumerate([("v0_11", new), ("v0_10_0", old)]):
     compare(*objects["rustsecp256k1_"+prefix+"_context_preallocated_size"],
             rows[i], rows[1-i], user)
