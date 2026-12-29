@@ -323,7 +323,7 @@ def cell_refs_in_body(data, secs, lo, hi):
     """Count RIP-relative references to the LazyLock cell inside
     one body (the inlined ensure blocks each take the cell address
     once, to build the closure environment on the stack)."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     start = text['offset'] + (lo - text['address'])
     blob = data[start:start + (hi - lo)]
     count, i, n = 0, 0, len(blob)
@@ -338,7 +338,7 @@ def cell_refs_in_body(data, secs, lo, hi):
 
 def census(data, secs, extents):
     """Whole-.text scan for references to the accessor slot."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     base, blob = text['address'], data[
         text['offset']:text['offset'] + text['size']]
     hits = []
