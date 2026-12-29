@@ -15,6 +15,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-guarded-word-equality'
@@ -129,7 +148,7 @@ def decode(data, base):
                 if data.startswith(encoding, pos):
                     pos += len(encoding)
                     require(pos < len(data), 'Truncated memory displacement')
-                    disp = struct.unpack_from('<b', data, pos)[0]
+                    disp = _unpack_from_strict('<b', data, pos)[0]
                     pos += 1
                     row.update(op=op, operands=f'{reg}, [{source}{disp:+#x}]',
                                width=width, displacement=disp, base=source,
@@ -149,14 +168,14 @@ def decode(data, base):
             found = True
         if not found and data.startswith(bytes.fromhex('0f85'), pos):
             require(pos + 6 <= len(data), 'Truncated near conditional transfer')
-            displacement = struct.unpack_from('<i', data, pos + 2)[0]
+            displacement = _unpack_from_strict('<i', data, pos + 2)[0]
             pos += 6
             row.update(op='jne', operands=hex(base + pos + displacement),
                        target=base + pos + displacement, relative_displacement=displacement)
             found = True
         if not found and data.startswith(bytes.fromhex('488d35'), pos):
             require(pos + 7 <= len(data), 'Truncated RIP-relative LEA')
-            displacement = struct.unpack_from('<i', data, pos + 3)[0]
+            displacement = _unpack_from_strict('<i', data, pos + 3)[0]
             pos += 7
             row.update(op='lea', operands=f'rsi, [rip{displacement:+#x}]',
                        rip_target=base + pos + displacement, displacement=displacement,
@@ -353,7 +372,7 @@ def scan_rel32(data, text, target):
             if pos < 0:
                 break
             va = text['address'] + pos - begin
-            rel = struct.unpack_from('<i', data, pos + 1)[0]
+            rel = _unpack_from_strict('<i', data, pos + 1)[0]
             if va + 5 + rel == target:
                 rows.append({'va': va, 'file_offset': pos, 'opcode': opcode.hex(),
                              'target': target, 'bytes': data[pos:pos + 5].hex()})
@@ -406,7 +425,7 @@ def analyze(data):
     require(len(rela) == 1 and rela[0]['size'] % 24 == 0, 'Unexpected RELA layout')
     relocations, leaf_relocations = [], []
     for pos in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
-        address, info, addend = struct.unpack_from('<QQq', data, pos)
+        address, info, addend = _unpack_from_strict('<QQq', data, pos)
         if START <= address < END:
             leaf_relocations.append({'offset_va': address, 'info': info, 'addend': addend})
         if address == LOCATION:
