@@ -100,6 +100,12 @@ def teardown_record(record):
     for token in (buffer_80, buffer_70):
         if not _is_null_qword(token) and type(token) is not str:
             raise TypeError("buffer token must be a string or None")
+    # The +0x80 and +0x70 slots own distinct heap buffers: the
+    # same live token in both is one allocation delete[]d
+    # twice, which the event list attested as two honest
+    # deletes. Refuse the alias before any event is emitted.
+    if not _is_null_qword(buffer_80) and buffer_80 == buffer_70:
+        raise ValueError("record buffer slots alias one allocation")
     events = []
     if flag != 0:
         events.append(("condition_variable", "destroy"))
