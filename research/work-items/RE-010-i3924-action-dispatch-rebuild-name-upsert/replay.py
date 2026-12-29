@@ -138,8 +138,8 @@ def main():
  result={'target_sha256':PIN,'target_fde':[hex(START),hex(END)],'target_body_sha256':sha(body),'original_bytes':len(body),'source_bytes':len(candidate),'source_body_sha256':sha(candidate),'mode':'extent-mismatch' if len(body)!=len(candidate) else 'unmatched','normalization_masks':[], 'two_objects_equal':True,'fact_controls':len(FACTS),'calls':calls,'target_bindings':bindings,'source_relocations':rels,'rustc':run(['rustc','+1.95.0','--version']).strip(),'capstone':capstone.__version__,'flags':flags,'remap_path_prefix':'REPOSITORY=/node115-reconstruction','source_sha256':{str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in [SOURCE,IMPLEMENTATION]},'opaque_data':{hex(a):sha(image.get(a,n)) for a,n in [(0x5ee15f,20),(0x642faf0,24)]},'tests':tests}
  outputs={'comparison.json':json.dumps(result,indent=2)+'\n','original.tsv':'address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{(i.mnemonic+" "+i.op_str).rstrip()}\n' for i in rows),'candidate.hex':candidate.hex()+'\n'}
  for name,text in outputs.items():
-  if record:(HERE/name).write_text(text)
-  else:require((HERE/name).read_text()==text,f'retained {name}')
+  if record:(HERE/name).write_text(text, encoding="utf-8")
+  else:require((HERE/name).read_text(encoding="utf-8")==text,f'retained {name}')
  print(tests)
  print(f'PASS: target FDE {len(body)} bytes; independent Rust {len(candidate)} bytes; 2 equal fresh objects; {len(FACTS)} fact corruptions rejected; {len(calls)} target call sites; {len(rels)} source relocations; no identity claim')
 if __name__=='__main__':main()
