@@ -9,9 +9,9 @@ ROOT=P.parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 from elf_index import sections
 from fde_extents import eh_frame_records
-for name,digest in json.loads((P/'inputs.json').read_text()).items():
+for name,digest in json.loads((P/'inputs.json').read_text(encoding="utf-8")).items():
     assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest, name
-r=json.loads((P/'records.json').read_text())
+r=json.loads((P/'records.json').read_text(encoding="utf-8"))
 data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
 assert hashlib.sha256(data).hexdigest()==r['target_sha256']
 secs=sections(data);_,fdes=eh_frame_records(data,secs)
@@ -26,7 +26,7 @@ for rec in r['ranges']:
     assert raw.hex()==rec['hex']
     ins=list(md.disasm(raw,a));assert sum(i.size for i in ins)==b-a
     all_ins+=ins
-assert '\n'.join(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in all_ins)+'\n'==(P/'observations.txt').read_text()
+assert '\n'.join(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in all_ins)+'\n'==(P/'observations.txt').read_text(encoding="utf-8")
 a,b=0x3d51d10,0x3d51e9d
 body={i.address:i for i in all_ins if a<=i.address<b}
 seen=set();todo=[a]
@@ -88,10 +88,10 @@ work=ROOT/'work/u16-fallible';work.mkdir(parents=True,exist_ok=True)
 with tempfile.TemporaryDirectory(dir=work) as temp:
     temp=Path(temp);(temp/'probe.rs').write_bytes((P/'probe.rs').read_bytes())
     def run(src,opt):
-        (temp/'candidate.rs').write_text(src)
+        (temp/'candidate.rs').write_text(src, encoding="utf-8")
         subprocess.run(['rustc','--edition=2024','-C',f'opt-level={opt}','-C','overflow-checks=yes',str(temp/'probe.rs'),'-o',str(temp/'probe')],check=True)
         return subprocess.check_output([str(temp/'probe')],text=True)
-    original=source.read_text()
+    original=source.read_text(encoding="utf-8")
     first=run(original,0);count,statuses=check(first)
     second=run(original,3);check(second);assert first==second
     subprocess.run(['rustc','--edition=2024','--test',str(source),'-o',str(temp/'unit')],check=True)
