@@ -335,10 +335,29 @@ class XXH32State:
         self.v3 = xxh32_round(self.v3, _u32(block, 8))
         self.v4 = xxh32_round(self.v4, _u32(block, 12))
 
+    def _validate(self):
+        # The streaming state is one fixed record: a memsize
+        # past the 16-byte buffer, a resized mem, a non-u32
+        # accumulator or a large_len flag disagreeing with
+        # total_len hashes a remainder/convergence nobody fed
+        # instead of refusing the malformed state.
+        if type(self.seed) is not int or not 0 <= self.seed <= MASK32 \
+                or type(self.total_len) is not int or self.total_len < 0 \
+                or type(self.large_len) is not bool \
+                or self.large_len != (self.total_len > 15) \
+                or any(type(v) is not int or not 0 <= v <= MASK32
+                       for v in (self.v1, self.v2, self.v3, self.v4)) \
+                or type(self.mem) is not bytearray or len(self.mem) != 16 \
+                or type(self.memsize) is not int \
+                or not 0 <= self.memsize <= 15 \
+                or self.memsize > self.total_len:
+            raise ValueError("XXH32State fields are not the modelled record")
+
     def update(self, data):
         # Refuse loose shapes before touching total_len/large_len,
         # so a rejected update leaves the state exactly as it was.
         data = _exact_bytes(data, 'data')
+        self._validate()
         if not data:
             return
         self.total_len += len(data)
@@ -365,6 +384,7 @@ class XXH32State:
     def digest(self):
         # Standard XXH32 convergence: the rotate-sum only, then the
         # remainder -- the mergeAccumulator rounds belong to XXH64.
+        self._validate()
         if self.large_len:
             h = (rol32(self.v1, 1) + rol32(self.v2, 7)
                  + rol32(self.v3, 12) + rol32(self.v4, 18)) & MASK32
