@@ -159,16 +159,37 @@ def import_ledgers(target, root=ROOT, exclude=()):
     exclude: repo-relative sweep results.tsv paths to leave out (a sweep computing its own prior)."""
     root = Path(root)
     # exclude names files, not spellings: a sweep excluding its
-    # own results.tsv by a ./, ../, absolute or symlinked spelling
+    # own results.tsv by a ./, ../, absolute, symlinked or hardlinked spelling
     # must still be left out, or it imports its own prior as
     # evidence. Judge every entry by where it resolves, relative
     # to root when it is not absolute.
     excluded = set()
+    excluded_files = set()
     for entry in exclude:
         candidate = Path(entry)
         if not candidate.is_absolute():
             candidate = root / candidate
         excluded.add(candidate.resolve())
+        try:
+            info = candidate.stat()
+        except OSError:
+            continue
+        excluded_files.add((info.st_dev, info.st_ino))
+
+    def is_excluded(path):
+        # A hardlink alias is the same ledger under a second name:
+        # resolve() spells a different path for it, so the resolved
+        # set alone imported the excluded file through its alias.
+        # Identity is the inode, as with the duplicate checks in
+        # byte_windows_io/verify_imports.
+        if path.resolve() in excluded:
+            return True
+        try:
+            info = path.stat()
+        except OSError:
+            return False
+        return (info.st_dev, info.st_ino) in excluded_files
+
     merged = {}
 
     def put(va, rec):
@@ -179,7 +200,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 1. Bulk ledger
     bulk_path = root / BULK_RESULTS
-    if bulk_path.is_file() and bulk_path.resolve() not in excluded:
+    if bulk_path.is_file() and not is_excluded(bulk_path):
         for line in bulk_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
@@ -189,7 +210,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 2. Build-variants supplement
     bv_path = root / BV_RESULTS
-    if bv_path.is_file() and bv_path.resolve() not in excluded:
+    if bv_path.is_file() and not is_excluded(bv_path):
         for line in bv_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
@@ -199,7 +220,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 3. Native-7 supplement
     n7_path = root / NATIVE7_RESULTS
-    if n7_path.is_file() and n7_path.resolve() not in excluded:
+    if n7_path.is_file() and not is_excluded(n7_path):
         for line in n7_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
@@ -208,7 +229,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 4. Settled call-site windows (records.json)
     cs_path = root / CALLSITE_RECORDS
-    if cs_path.is_file() and cs_path.resolve() not in excluded:
+    if cs_path.is_file() and not is_excluded(cs_path):
         doc = json.loads(cs_path.read_text())
         for w in doc.get("windows", []):
             status = w.get("status", "")
@@ -221,7 +242,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 5. Staking unwind ledger (explicit 16-hex compiled_record digest per this-packet row)
     st_path = root / STAKING_RESULTS
-    if st_path.is_file() and st_path.resolve() not in excluded:
+    if st_path.is_file() and not is_excluded(st_path):
         lines = st_path.read_text().splitlines()
         if len(lines) >= 2:
             hdr = lines[0].split("\t")
@@ -241,7 +262,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 6. Any sweep supplement packets (e.g. RE-002-i11364-unwind-sweep-w1/results.tsv)
     for sweep in sorted((root / "research/work-items").glob("RE-002-i11364-unwind-sweep-*/results.tsv")):
         rel = str(sweep.relative_to(root))
-        if sweep.resolve() in excluded:
+        if is_excluded(sweep):
             continue
         lines = sweep.read_text().splitlines()
         if len(lines) < 2:
@@ -261,7 +282,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 7. Call-site settlements wave 2 (0x18de720, 0x3f303b0, 0x5a4e770 -> equal)
     csw2_path = root / CALLSITE_W2_RESULTS
-    if csw2_path.is_file() and csw2_path.resolve() not in excluded:
+    if csw2_path.is_file() and not is_excluded(csw2_path):
         lines = csw2_path.read_text().splitlines()
         if len(lines) >= 2:
             hdr = lines[0].split("\t")
@@ -277,7 +298,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     # 8. Build-variants unix-millis-other-crate settled windows (0x1826cd0, 0x2fab5b0, 0x47fea80 -> equal)
     bv_log_path = root / BV_OFFLINE_LOG
-    if bv_log_path.is_file() and bv_log_path.resolve() not in excluded:
+    if bv_log_path.is_file() and not is_excluded(bv_log_path):
         for line in bv_log_path.read_text().splitlines():
             prefix = "windows whose verdict changes when unix_millis is in another crate: "
             if line.startswith(prefix):
@@ -295,7 +316,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 9. Verified component unwind TSV ledgers
     for rel, col_start, col_res, col_rec in COMPONENT_TSV_LEDGERS:
         p = root / rel
-        if not p.is_file() or p.resolve() in excluded:
+        if not p.is_file() or is_excluded(p):
             continue
         lines = p.read_text().splitlines()
         if len(lines) < 2:
@@ -331,7 +352,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     #     compare.digest(target.frame(start)) in its extract.py)
     for rel in UNWIND_DATA_WINDOW_LEDGERS:
         p = root / rel
-        if not p.is_file() or p.resolve() in excluded:
+        if not p.is_file() or is_excluded(p):
             continue
         lines = p.read_text().splitlines()
         if len(lines) < 2:
@@ -355,7 +376,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 11. Additional verified component unwind ledgers (risk, serialization replay, bridge, l1-shared)
     for rel, kind, col, want in EXTRA_COMPONENT_EQUAL_LEDGERS:
         p = root / rel
-        if not p.is_file() or p.resolve() in excluded:
+        if not p.is_file() or is_excluded(p):
             continue
         if kind == "json":
             doc = json.loads(p.read_text())
@@ -380,7 +401,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 12. Compiled records kept as bytes: the digest is computed here, so a row counts as equal only if its bytes are
     for rel in COMPILED_RECORD_LEDGERS:
         p = root / rel
-        if not p.is_file() or p.resolve() in excluded:
+        if not p.is_file() or is_excluded(p):
             continue
         for row in map(json.loads, p.read_text().splitlines()):
             fde_b, lsda_b = frame_sizes(target.frame(row["start"]))
