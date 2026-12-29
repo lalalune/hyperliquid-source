@@ -69,7 +69,7 @@ def build(work, system_alloc, cg):
         shutil.copy(HERE / 'model' / name, src / name)
     if system_alloc:
         b = src / 'src/bin/vote_ordering_probe.rs'
-        b.write_text('\n'.join(l for l in b.read_text().splitlines() if 'global_allocator' not in l and 'Jemalloc' not in l) + '\n')
+        b.write_text('\n'.join(l for l in b.read_text(encoding="utf-8").splitlines() if 'global_allocator' not in l and 'Jemalloc' not in l) + '\n', encoding="utf-8")
     env = {**os.environ, 'CARGO_TARGET_DIR': str(work / 'target'), 'CARGO_INCREMENTAL': '0'}
     if cg:
         env['CARGO_PROFILE_RELEASE_CODEGEN_UNITS'] = str(cg)
