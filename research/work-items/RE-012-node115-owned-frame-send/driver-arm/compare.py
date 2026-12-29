@@ -17,7 +17,7 @@ for i in [*(i for a,i in poll.items() if 0x5cf2e06<=a<=0x5cf2e94),
           *(i for a,i in lazy.items() if 0x5ceae19<=a<=0x5ceae3e),
           *code.values(),insert[0x5cf689f],*unpark.values()]:
     print(hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str or '-')
-rows=[list(map(int,l.split('armrow ')[1].split())) for l in (here/'tests.log').read_text().splitlines() if 'armrow ' in l]
+rows=[list(map(int,l.split('armrow ')[1].split())) for l in (here/'tests.log').read_text(encoding="utf-8").splitlines() if 'armrow ' in l]
 assert len(rows)==192 and len({tuple(r[:5]) for r in rows})==96
 def score(c):
     def word(p):
@@ -62,7 +62,7 @@ if len(sys.argv)>1:
         reloc=subprocess.check_output(['objdump','-r','-j',section,obj],text=True).splitlines()[3:]
         print(section,len(raw),sha(raw),("\n".join(reloc)).rstrip(),sep='\n')
     assert len(outputs)==2 and outputs[0]==outputs[1]
-    (here/'compiler.hex').write_text(raw.hex()+'\n')
+    (here/'compiler.hex').write_text(raw.hex()+'\n', encoding="utf-8")
     results=[]
     for name,code in [('arm_timer',code)]:
         target=b''.join(i.bytes for i in code.values())
@@ -71,4 +71,4 @@ if len(sys.argv)>1:
            elf_sha256=digest,dependency='Tokio',source_sha256=sha(Path('src/node115-owned-frame-send/lib.rs').read_bytes()),
            candidate=section,offset=0,compiler_size=len(raw),compiler_sha256=sha(raw),
            raw_equal=raw==target,status='detached entries, different extent and ABI',registration=False))
-    (here/'result.json').write_text(json.dumps(results,indent=2)+'\n')
+    (here/'result.json').write_text(json.dumps(results,indent=2)+'\n', encoding="utf-8")
