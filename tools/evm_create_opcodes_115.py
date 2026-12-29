@@ -25,6 +25,20 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1226,7 +1240,7 @@ def install(sh, mach, c):
     m.stubs.clear()
     host = m.add_region(HOST, 0x400)
     cell = m.add_region(CELL, 0x40)
-    m.add_region(MEMBUF, MEMSZ + 64, bytes(c["membuf"]) + b"\xaa" * (MEMSZ + 64 - len(c["membuf"])))
+    m.add_region(MEMBUF, MEMSZ + 64, bytes(c["membuf"]) + _strict_repeat(b"\xaa", MEMSZ + 64 - len(c["membuf"])))
     stk = m.add_region(STK, 32 * STKSLOTS)
     ctx = m.add_region(CTX, 0x300)
     par = m.add_region(PARAMS, 0x200)
@@ -1377,7 +1391,7 @@ def fresh_state(c, sh):
     s = dict(c)
     s["stack"] = list(c["stack"])
     mem = bytearray(MEMSZ + 64)
-    mem[:] = bytes(c["membuf"]) + b"\xaa" * (MEMSZ + 64 - len(c["membuf"]))
+    mem[:] = bytes(c["membuf"]) + _strict_repeat(b"\xaa", MEMSZ + 64 - len(c["membuf"]))
     s["membuf"] = mem
     s["alloc_mem"] = bytearray(ALLOCSZ)
     s["bump"], s["alloc_count"], s["events"], s["box_ptr"] = 0, 0, [], None
