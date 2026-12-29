@@ -1440,6 +1440,11 @@ class Machine:
                 raise Halt("unmodeled double-shift width")
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
+            if width == 2 and count > bits:
+                # SHLD/SHRD r16 with a count above 16: the result
+                # is architecturally undefined, so stepping
+                # refuses instead of modelling an extension.
+                raise Halt("undefined double-shift count at %#x" % row.va)
             high, low = self.get(row.a, width), self.get(row.b, width)
             if count:
                 if op == "shld":
