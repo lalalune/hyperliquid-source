@@ -28,6 +28,62 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as core  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -880,25 +936,25 @@ def main(argv=None):
             digest = hashlib.sha256(repr(expected).encode()).hexdigest()[:12]
             lines.append("%d\t%s\t%s:cap%d:len%d:body%s:%s" % (n, spec_text(spec), got[0], expected[2], expected[4],
                                                            expected[5][:8], digest))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "outcomes.tsv").write_text("function\ttermination\treturn_word\tcases\n" + "".join(
+    _atomic_write_text(out / "cases.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "outcomes.tsv", "function\ttermination\treturn_word\tcases\n" + "".join(
         "%s\t%s\t%d\t%d\n" % (f, how, ret, c) for (f, how, ret), c in sorted(outcomes.items())))
     cov_lines = ["function\tstart\tbytes\tinstructions\texecuted\tunexecuted_runs"]
     for name, start, size, total, live, runs in coverage_rows(image, executed):
         cov_lines.append("%s\t%#x\t%d\t%d\t%d\t%s" % (name, start, size, total, live,
                          ",".join("%x-%x:%s" % (a, b, kind) for a, b, kind in runs) or "-"))
-    (out / "coverage.tsv").write_text("\n".join(cov_lines) + "\n")
+    _atomic_write_text(out / "coverage.tsv", "\n".join(cov_lines) + "\n")
     controls = run_controls()
     detected = sum(1 for row in controls if row[2])
     equivalent = [row for row in controls if not row[2]]
-    (out / "controls.tsv").write_text("kind\tmutation\tdetected\n" + "".join(
+    _atomic_write_text(out / "controls.tsv", "kind\tmutation\tdetected\n" + "".join(
         "%s\t%s\t%d\n" % (kind, label, 1 if hit else 0) for kind, label, hit in controls if hit))
-    (out / "equivalent-mutants.tsv").write_text("mutation\treason\n" + "".join(
+    _atomic_write_text(out / "equivalent-mutants.tsv", "mutation\treason\n" + "".join(
         "%s\t%s\n" % (label, EQUIVALENT_REASON.get(label, "no executed path depends on it"))
         for kind, label, hit in equivalent))
     summary = {"cases": n, "mismatches": mismatches, "negative_controls": len(controls),
                "negative_detected": detected, "equivalent": len(equivalent), "per_function": counts}
-    (out / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
     print(json.dumps(summary, sort_keys=True))
     return 0 if mismatches == 0 else 1
 
