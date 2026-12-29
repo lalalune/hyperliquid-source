@@ -491,9 +491,9 @@ def bind(data, fdes):
     pairs = collections.Counter()
     for row in sites:
         if row['kind'] == 'static':
-            pairs[json.dumps(row['pair'])] += 1
+            pairs[json.dumps(row['pair'], allow_nan=False)] += 1
         for c in row.get('wrapper_callers', ()):
-            pairs[json.dumps(c['pair'])] += 1
+            pairs[json.dumps(c['pair'], allow_nan=False)] += 1
     return {
         'sha256': SHA256,
         'task': 'RE-008',
@@ -556,7 +556,7 @@ def render(result):
         raise ValueError('render requires exact evidence values')
 
     check(result)
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
