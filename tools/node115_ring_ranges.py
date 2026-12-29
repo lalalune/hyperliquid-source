@@ -13,6 +13,25 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 # Existing ELF/FDE modules use sibling imports when run as scripts.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -157,9 +176,7 @@ def decode(code, start):
                 extra['immediate'] = immediate
                 if 'rip_target' in extra:  # RIP is the end of the instruction, after the imm32
                     extra['rip_target'] = start + pos + displacement
-        rows.append({'address': start + begin, 'size': pos - begin,
-                     'bytes': code[begin:pos].hex(), 'mnemonic': mnemonic,
-                     'operands': operands, **extra})
+        rows.append(_strict_merge_pinned({'address': start + begin, 'size': pos - begin, 'bytes': code[begin:pos].hex(), 'mnemonic': mnemonic, 'operands': operands}, extra))
     return rows
 
 
