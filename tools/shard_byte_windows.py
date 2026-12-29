@@ -29,6 +29,61 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import byte_progress
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 MAX_SHARD_BYTES = 9 * 1024 * 1024  # 9 MiB target cap (<10% of GitHub's 100 MiB GH001 limit)
 SMALL_DEP_THRESHOLD = 100 * 1024   # Group tiny dependencies into dep-other.json
@@ -199,8 +254,8 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
 
     shard_dir.mkdir(parents=True, exist_ok=True)
     for filename, payload in planned:
-        (shard_dir / filename).write_text(payload, encoding='utf-8')
-    (root / registry_rel).write_text(index_payload, encoding='utf-8')
+        _atomic_write_text(shard_dir / filename, payload, encoding='utf-8')
+    _atomic_write_text(root / registry_rel, index_payload, encoding='utf-8')
     # Remove stale shard files no longer referenced, after the index no
     # longer points at them.
     for stale in stale_files:
