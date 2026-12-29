@@ -786,7 +786,7 @@ def generate(records, packet):
         asm = subprocess.run(
             ['objdump', '-d', f'--start-address={start:#x}',
              f'--stop-address={end:#x}', str(TARGET)],
-            capture_output=True, text=True, check=True).stdout
+            capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
         blob = read(data, start, end - start)
         decode_export(asm, start, end, blob)
         (packet / f'{role}.objdump.txt').write_text(asm)
