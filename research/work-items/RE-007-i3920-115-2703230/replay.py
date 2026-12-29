@@ -56,7 +56,7 @@ def target():
 
 
 def build(tmp, source):
-    (tmp / "probe.rs").write_text(source)
+    (tmp / "probe.rs").write_text(source, encoding="utf-8")
     subprocess.run(RUST + [
         "--edition=2021", "--crate-type=lib", "-Coverflow-checks=yes",
         "-Ccodegen-units=16", "-Csymbol-mangling-version=v0",
@@ -122,7 +122,7 @@ def main():
     ev = pinned(OLD / "ev/src/lib.rs", "ce79ce47d1e89a4460bc97f591cbc569dbf937e3ca4045bba3efbdeecaf96ac1")
     prefix = src[:src.index("#[global_allocator]")] + src[src.index("use std"):src.index("pub mod qtys")]
     original = src[src.index("pub mod qtys"):src.index("macro_rules!")]
-    changed = (HERE / "fold.rs").read_text()
+    changed = (HERE / "fold.rs").read_text(encoding="utf-8")
     for cell, borrow in [(False, False), (False, True), (True, False), (True, True)]:
         qty = changed if cell else original
         run = changed if borrow else original
