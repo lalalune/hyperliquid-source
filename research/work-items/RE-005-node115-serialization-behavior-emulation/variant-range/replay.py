@@ -74,7 +74,7 @@ for va, old, new in [(0x1608c36, 4, 0), (0x1608c7b, 9, 8),
 # Derive direct destinations from the placed Rust bodies, independently
 # of the interpreter's dispatch. All three bodies are compared above.
 packet = Path(__file__).resolve().parents[2] / "RE-005-node115-bincode-fork-cgu-reloc-placements"
-rows = json.loads((packet / "linked-comparison.json").read_text())["windows"]
+rows = json.loads((packet / "linked-comparison.json").read_text(encoding="utf-8"))["windows"]
 placed = (packet / "linked-code.bin").read_bytes()
 expected = {0x1609173: 0x1609640, 0x160929d: 0x1609640,
             0x16096a0: 0x1608170, 0x160970c: 0x1608170, 0x16097cf: 0x1608170}
