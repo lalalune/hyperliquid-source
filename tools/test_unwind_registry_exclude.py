@@ -24,5 +24,21 @@ class Exclude(unittest.TestCase):
             self.assertEqual(mod.import_ledgers(Target(), root, exclude=[mod.BULK_RESULTS]), {})
             self.assertEqual(mod.import_ledgers(Target(), root, exclude=["./" + mod.BULK_RESULTS]), {})
 
+    def test_hardlinked_alias_of_excluded_ledger_is_left_out(self):
+        # A hardlink is the same file under a second name, not a
+        # respelling resolve() can see: excluding the alias must
+        # still leave the ledger itself out, or a sweep imports
+        # its own prior through the alias.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bulk = root / mod.BULK_RESULTS
+            bulk.parent.mkdir(parents=True)
+            bulk.write_text("start\tresult\trecord\n1000\tpadding\t0123456789abcdef\n")
+            alias = root / "own-results.tsv"
+            os.link(bulk, alias)
+            self.assertIn(0x1000, mod.import_ledgers(Target(), root))
+            self.assertEqual(
+                mod.import_ledgers(Target(), root, exclude=[str(alias)]), {})
+
 if __name__ == "__main__":
     unittest.main()
