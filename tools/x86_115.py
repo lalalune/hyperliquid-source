@@ -189,14 +189,18 @@ def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    last_mand = None
     while True:
         byte = window[pos]
         if byte == 0x66:
             opsize = True
+            last_mand = byte
         elif byte == 0xF3:
             rep = True
+            last_mand = byte
         elif byte == 0xF2:
             repne = True
+            last_mand = byte
         elif byte == 0xF0:
             pass
         elif byte != 0x2E:
@@ -462,6 +466,17 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two in (0x10, 0x11, 0x12, 0x16, 0x28, 0x29, 0x2A, 0x2C, 0x2D,
+                   0x2E, 0x2F, 0x50, 0xC2, 0xC4, 0xC5, 0xC6, 0xD6, 0xD7) \
+                or 0x51 <= two <= 0x7F:
+            # SSE opcode extensions: of 66/F2/F3 only the last prefix
+            # before the opcode selects the encoding; earlier ones are
+            # ignored (F2 66 0F 10 is MOVUPD, 66 F2 0F 10 is MOVSD).
+            # GPR forms keep each prefix's own role.
+            opsize = last_mand == 0x66
+            rep = last_mand == 0xF3
+            repne = last_mand == 0xF2
+            width = 8 if wide else (2 if opsize else 4)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -601,6 +616,10 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two in (0x28, 0x29) and (rep or repne):
+            raise EvidenceError("movaps/movapd with F2/F3 at %#x" % va)
+        if two in (0x6F, 0x7F) and repne:
+            raise EvidenceError("movdqa/movdqu with F2 at %#x" % va)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
