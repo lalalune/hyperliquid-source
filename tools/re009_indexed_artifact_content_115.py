@@ -1235,7 +1235,7 @@ def r_ident(text, fam, names=NAMES):
     fam = _fam(fam)
     names = _names(names)
     if text in names:
-        return ('ok', names.index(text)), []
+        return ('ok', (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(names, text)), []
     return ('err', '0x%x' % ERR_UNKNOWN), [('unknown_variant', text.hex(), '0x%x' % FAMILIES[fam]['pool'], 5)]
 
 
