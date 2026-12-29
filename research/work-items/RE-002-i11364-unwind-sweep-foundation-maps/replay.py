@@ -130,15 +130,15 @@ def main():
         print(Counter(w for r in rows for _, w in r['relocations']))
         encoded = json.dumps(dict(target_sha256=uc.SHA256, records=rows), separators=(',', ':'))+'\n'
         if args.write:
-            doc.write_text(encoded)
-        require(doc.read_text() == encoded, 'compiler evidence drift')
+            doc.write_text(encoded, encoding="utf-8")
+        require(doc.read_text(encoding="utf-8") == encoded, 'compiler evidence drift')
     data = json.loads(doc.read_bytes())
     require(data['target_sha256'] == uc.SHA256, 'target digest')
     rows = data['records']
     tsv = check(rows, target, wanted)
     if args.write and args.objects:
-        results.write_text(tsv)
-    require(results.read_text() == tsv, 'ledger drift')
+        results.write_text(tsv, encoding="utf-8")
+    require(results.read_text(encoding="utf-8") == tsv, 'ledger drift')
     print('node #115', uc.SHA256)
     print(len(rows), 'functions', sum(len(r['body'])//2 for r in rows), 'bytes',
           Counter(r['result'] for r in rows))
