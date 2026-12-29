@@ -49,30 +49,8 @@ def run_wrapper(op, mutex, result, error_text):
         # ValueError with its own exception (and any repr side
         # effect ran on the refusal path itself).
         raise ValueError("unknown op")
-    # The error text is the strerror slice the fatal path prints:
-    # a non-string (or lying str subclass) must refuse before any
-    # event is built, not format into a report the binary's
-    # fprintf never produced.
-    if type(error_text) is not str:
-        raise ValueError("error_text must be an exact string")
-    # It spells a C strerror byte string printed with %s: an
-    # embedded NUL would end the native string before the tail
-    # the model reports, and a lone surrogate has no UTF-8 byte
-    # spelling at all, so neither can be the printed slice.
-    # A strerror message is also a single printable line: an
-    # embedded newline/CR would forge extra report lines (the
-    # format already supplies the one trailing newline), and
-    # other C0/DEL controls (ESC, tab, ...) are not strerror
-    # text either, so refuse them on both paths alike.
-    if "\x00" in error_text:
-        raise ValueError("error_text must not contain a NUL byte")
-    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in error_text):
-        raise ValueError("error_text must not contain control "
-                         "characters")
-    try:
-        error_text.encode()
-    except UnicodeEncodeError:
-        raise ValueError("error_text must be UTF-8 encodable")
+    # error_text is validated on the fatal arm below, the
+    # only arm that prints it; an accepted result never reads it.
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
     if isinstance(mutex, bool):
@@ -98,6 +76,30 @@ def run_wrapper(op, mutex, result, error_text):
         result -= 1 << 32
     if result in ACCEPTED_RESULTS:
         return "ok", []
+    # The error text is the strerror slice the fatal path prints:
+    # a non-string (or lying str subclass) must refuse before any
+    # event is built, not format into a report the binary's
+    # fprintf never produced.
+    if type(error_text) is not str:
+        raise ValueError("error_text must be an exact string")
+    # It spells a C strerror byte string printed with %s: an
+    # embedded NUL would end the native string before the tail
+    # the model reports, and a lone surrogate has no UTF-8 byte
+    # spelling at all, so neither can be the printed slice.
+    # A strerror message is also a single printable line: an
+    # embedded newline/CR would forge extra report lines (the
+    # format already supplies the one trailing newline), and
+    # other C0/DEL controls (ESC, tab, ...) are not strerror
+    # text either, so refuse them on this path.
+    if "\x00" in error_text:
+        raise ValueError("error_text must not contain a NUL byte")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in error_text):
+        raise ValueError("error_text must not contain control "
+                         "characters")
+    try:
+        error_text.encode()
+    except UnicodeEncodeError:
+        raise ValueError("error_text must be UTF-8 encodable")
     return "fatal", [
         "build_error_string:%d" % result,
         "fprintf:" + ERROR_FORMAT % (op, error_text),
