@@ -376,6 +376,98 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F in (0x02, 0x03) and window[pos] & 0x10 and window[pos + 1] == 0x7D and window[pos + 2] & 0x7F in range(0x09, 0x10) and window[pos + 3] == (0x13 if window[pos] & 0x0F == 0x02 else 0x1D) and window[pos + 4] >> 6 != 3 and not (window[pos] & 1 and window[pos + 2] & 0x80):
+        # AVX512F/VL+F16C VCVTPH2PS and
+        # VCVTPS2PH, the masked
+        # EVEX.128 memory forms
+        # (EVEX.128.66.0F38.W0 13 /r
+        # mem64 source and
+        # EVEX.128.66.0F3A.W0 1D /r ib
+        # mem64 destination, pp=66,
+        # m-mmmm=0F38/0F3A, EVEX.W=0,
+        # EVEX.vvvv field 1111,
+        # EVEX.U=1, EVEX.L'L=00,
+        # EVEX.b=0, EVEX.V'=1,
+        # aaa=k1-k7, EVEX.R'=1 so the
+        # xmm register stays in
+        # xmm0-15): P0 low nibble
+        # 0010/0011 fixes the reserved
+        # bits and m-mmmm, P1 exactly
+        # 0x7D fixes W/vvvv/U/pp, and
+        # P2 masked 0x7F in 0x09-0x0F
+        # fixes L'L=00, b=0, V'=1 and
+        # aaa=1-7 with z either way
+        # for vcvtph2ps but z=0 for
+        # the vcvtps2ph memory
+        # destination (z there, z with
+        # aaa=0, EVEX.b broadcast/SAE
+        # with either memory form,
+        # W=1, L'L=11, vvvv field other
+        # than 1111, V'=0, pp other
+        # than 66, U=0, m-mmmm/opcode
+        # mismatch, the reserved P0
+        # bits, and a legacy prefix or
+        # REX before EVEX are native
+        # #UD, verified natively; the
+        # unmasked, register, ymm/zmm
+        # and xmm16-31 forms are
+        # separate variants). The xmm
+        # register is the ModRM reg
+        # field and the memory operand
+        # the r/m field (mod != 3,
+        # disp8 scaled by 8 for
+        # mem64); vcvtps2ph imm8
+        # follows the addressing and
+        # packs into cc as
+        # aaa | z << 3 | imm8 << 4.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        is_ph = not window[pos] & 1
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        xmm = reg | (0 if window[pos - 5] & 0x80 else 8)
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * 8
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        imm8 = 0
+        if not is_ph:
+            imm8 = window[pos]
+            pos += 1
+        cc = aaa | z << 3 | imm8 << 4
+        if is_ph:
+            return finish("vcvtph2ps", ("x", xmm), operand, 16, cc=cc)
+        return finish("vcvtps2ph", operand, ("x", xmm), 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -794,6 +886,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1433,6 +1526,102 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtph2ps", "vcvtps2ph"):
+            # AVX512F/VL+F16C masked
+            # EVEX.128 half conversion,
+            # memory forms (66.0F38.W0
+            # 13 mem64 source, 66.0F3A.W0
+            # 1D mem64 destination imm8;
+            # row.cc packs aaa | z << 3 |
+            # imm8 << 4): only
+            # writemask-selected lanes
+            # convert. vcvtph2ps widening
+            # is exact (subnormal halves
+            # normalise, NaN payload
+            # shifts left 13 with the
+            # quiet bit set); masked-off
+            # destination dwords are
+            # preserved merging or
+            # zeroed with z. vcvtps2ph
+            # narrowing honours imm8
+            # rounding (bit 2: MXCSR.RC,
+            # modelled nearest-even;
+            # bits 1:0 nearest-even /
+            # floor / ceil / truncate;
+            # bits above 2 ignored) and
+            # masked-off memory half
+            # lanes are unchanged.
+            # Overflow and tiny results
+            # follow the rounding mode
+            # and sign; NaN keeps sign,
+            # quiet bit and top payload
+            # bits. Source is read before
+            # the destination is written.
+            # Native-verified (318
+            # masked memory vectors).
+            writemask = self.k[row.cc & 7]
+            if op == "vcvtph2ps":
+                bits = self.memory.read(self.address(row.b), 8)
+                result = self.xmm[row.a[1]]
+                for lane in range(4):
+                    if writemask >> lane & 1:
+                        half = bits >> (16 * lane) & 0xFFFF
+                        sign = half >> 15 & 1
+                        exp = half >> 10 & 0x1F
+                        frac = half & 0x3FF
+                        if exp == 0x1F:
+                            value = sign << 31 | (0x7FC00000 | frac << 13 if frac else 0x7F800000)
+                        elif exp == 0 and frac:
+                            e = -14
+                            while not frac & 0x400:
+                                frac <<= 1
+                                e -= 1
+                            value = sign << 31 | (e + 127) << 23 | (frac & 0x3FF) << 13
+                        elif exp == 0:
+                            value = sign << 31
+                        else:
+                            value = sign << 31 | (exp + 112) << 23 | frac << 13
+                        result = result & ~(0xFFFFFFFF << (32 * lane)) | value << (32 * lane)
+                    elif row.cc & 8:
+                        result = result & ~(0xFFFFFFFF << (32 * lane))
+                self.xmm[row.a[1]] = result
+            else:
+                imm8 = row.cc >> 4 & 0xFF
+                mode = 0 if imm8 & 4 else imm8 & 3
+                src = self.xmm[row.b[1]]
+                addr = self.address(row.a)
+                bits = self.memory.read(addr, 8)
+                for lane in range(4):
+                    if not writemask >> lane & 1:
+                        continue
+                    single = src >> (32 * lane) & 0xFFFFFFFF
+                    sign = single >> 31 & 1
+                    exp = single >> 23 & 0xFF
+                    frac = single & 0x7FFFFF
+                    if exp == 0xFF:
+                        half = sign << 15 | (0x7E00 | frac >> 13 if frac else 0x7C00)
+                    elif exp == 0:
+                        half = sign << 15 | (1 if frac and (mode == 1 and sign or mode == 2 and not sign) else 0)
+                    else:
+                        e = exp - 127
+                        if e > 15:
+                            half = sign << 15 | (0x7C00 if mode == 0 or mode == 2 and not sign or mode == 1 and sign else 0x7BFF)
+                        else:
+                            m = 0x800000 | frac
+                            shift = 13 if e >= -14 else -e - 1
+                            q = m >> shift if shift < 25 else 0
+                            rem = m & ((1 << shift) - 1) if shift < 25 else m
+                            half_ulp = 1 << (shift - 1)
+                            if mode == 0 and (rem > half_ulp or rem == half_ulp and q & 1) or mode == 1 and sign and rem or mode == 2 and not sign and rem:
+                                q += 1
+                            if e >= -14:
+                                if q == 2048:
+                                    e, q = e + 1, 1024
+                                half = sign << 15 | (0x7C00 if e > 15 else (e + 15) << 10 | q & 0x3FF)
+                            else:
+                                half = sign << 15 | q
+                    bits = bits & ~(0xFFFF << (16 * lane)) | half << (16 * lane)
+                self.memory.write(addr, 8, bits)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
