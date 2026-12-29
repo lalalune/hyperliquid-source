@@ -89,6 +89,14 @@ def element_visit_reset(obj, visit):
     # zeroed 0x00 would be gone, yet success was reported.
     # Re-check the exact offsets before the reset store.
     _check_exact_offsets(obj)
+    # The routine never writes obj+0x08 and stores 0 at
+    # obj+0x00 before the visits: a callback that rewrote
+    # either field left the final obj+0x10 = begin store
+    # spelling a range that is not empty (or a field 0 that
+    # was never zeroed) behind a reported reset.
+    if _exact_int(obj[0x08], "begin") & MASK64 != begin or \
+            type(obj[0x00]) is not int or obj[0x00] != 0:
+        raise ValueError("visit callback rewrote the begin/zero field")
     obj[0x10] = begin
     return visited
 
