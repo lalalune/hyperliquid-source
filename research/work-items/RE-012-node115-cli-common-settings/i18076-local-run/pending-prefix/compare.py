@@ -11,12 +11,12 @@ settings = parent/'scanner-settings'
 sys.path.insert(0,str(settings))
 with contextlib.redirect_stdout(io.StringIO()) as out:
     from settings import code, span, imm, digest
-assert out.getvalue() == (settings/'settings.log').read_text()
+assert out.getvalue() == (settings/'settings.log').read_text(encoding="utf-8")
 print(digest,'settings replay equal')
 span(0x162cdfe,0x162ce57)
 span(0x16311fb,0x1631226)
 
-source = Path('src/node-runtime/src/cli.rs').read_text()
+source = Path('src/node-runtime/src/cli.rs').read_text(encoding="utf-8")
 start = source.index('pub fn starts_option_token(')
 item = source[start:source.index('\n}',start)+2]
 print('item sha256',hashlib.sha256(item.encode()).hexdigest())
