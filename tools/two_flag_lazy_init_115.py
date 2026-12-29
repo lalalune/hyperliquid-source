@@ -147,6 +147,12 @@ def variant_init(holder, lazy_init, callback_fn):
     if not _is_null_ptr(_field(inner, "first"), "first") or _qword(_field(inner, "field20"), "field20") != 0:  # cmpq @0x605e8c8
         _callee(callback_fn, "callback_fn")
         callback_fn(inner, _qword(_field(holder, "cb_arg"), "cb_arg"))
+    if not any(type(key) is str and key == "flag11"
+               for key in holder):
+        # The callback ran after flag11 was read: a callback
+        # that deleted it left the store below resurrecting a
+        # field the holder no longer carries.
+        raise ValueError("holder flag11 deleted by callback")
     _check_store_key(holder, "flag11")
     holder["flag11"] = 1
 
