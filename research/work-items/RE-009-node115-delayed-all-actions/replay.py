@@ -128,7 +128,7 @@ def run():
     samples, source = {}, {}
     for name in PACKETS:
         path = HERE.parent / ("RE-009-node115-delayed-"+name) / "oracle.json"
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding="utf-8"))
         assert doc["sha256"] == SHA
         methods.update(int(k, 16) for k in doc["bodies"])
         for i, (data, fill) in enumerate(doc["samples"]):
@@ -184,6 +184,6 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
     doc = build()
-    assert (HERE / "oracle.json").read_text() == json.dumps(doc, indent=1, sort_keys=True) + "\n"
+    assert (HERE / "oracle.json").read_text(encoding="utf-8") == json.dumps(doc, indent=1, sort_keys=True) + "\n"
     print("SHA-256", SHA)
     print(len(doc["bodies"]), "FDEs,", len(doc["cases"]), "joint cases")
