@@ -419,6 +419,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xF1 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psllwby", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two == 0x50 and opsize:
@@ -1243,6 +1246,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "psllwby":
+            value = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            count = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            low = 0
+            for index in range(4):
+                lane = (value >> (16 * index)) & 0xffff
+                low |= (0 if count > 15 else (lane << count) & 0xffff) << (16 * index)
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | low
         else:
             self.step_vector(row, op)
         return row.next
