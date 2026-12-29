@@ -51,7 +51,7 @@ def replace(obj, items, value):
 def changes():
     # Two-entry collections with distinct keys, including the sublists where
     # the original fixture supplied fewer than two entries.
-    for line in CORPUS.read_text().splitlines()[1:]:
+    for line in CORPUS.read_text(encoding="utf-8").splitlines()[1:]:
         word, case, _, named, *_ = line.split('\t')
         sample = {'95': '3', '104': case, '114': case}.get(word, '2')
         if case != sample:
@@ -149,8 +149,8 @@ def main():
     out = HERE / 'vectors.tsv'
     data = '\n'.join(rows) + '\n'
     if '--write' in sys.argv:
-        out.write_text(data)
-    W.need(data == out.read_text(), 'vectors differ')
+        out.write_text(data, encoding="utf-8")
+    W.need(data == out.read_text(encoding="utf-8"), 'vectors differ')
     print(TARGET, len(rows) - 1, dict(counts))
 
 
