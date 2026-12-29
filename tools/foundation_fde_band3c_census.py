@@ -9,6 +9,25 @@ import shutil
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -130,7 +149,7 @@ def record_bytes(data, section, address):
             or offset + 4 > section['offset'] + section['size']
             or offset + 4 > len(data)):
         raise AssertionError('DWARF record header outside section: %x' % address)
-    length = struct.unpack_from('<I', data, offset)[0]
+    length = _unpack_from_strict('<I', data, offset)[0]
     if (length < 4 or length == 0xFFFFFFFF
             or offset + 4 + length > section['offset'] + section['size']
             or offset + 4 + length > len(data)):
