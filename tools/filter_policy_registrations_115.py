@@ -43,6 +43,18 @@ unknown; the invoker bodies are pinned, the intent is not.
 """
 
 
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -242,8 +254,8 @@ def parse_double(text):
     body = text[1:] if text[:1] in ("+", "-") else text
     mantissa, sep, exponent = body.lower().partition("e")
     if sep and (not exponent or exponent in ("+", "-")
-                or not exponent.lstrip("+-").isascii()
-                or not exponent.lstrip("+-").isdigit()):
+                or not _strict_lstrip(exponent, "+-").isascii()
+                or not _strict_lstrip(exponent, "+-").isdigit()):
         raise ValueError("bad double %r" % text)
     whole, dot, frac = mantissa.partition(".")
     if (not whole and not frac) or (whole and not whole.isascii()) \
