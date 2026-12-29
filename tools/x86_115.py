@@ -579,6 +579,28 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x20, 0x21, 0x22, 0x23) \
+                and not (opsize or rep or repne):
+            # MOV r64, CRn/DRn (0F 20/21) and MOV CRn/DRn, r64
+            # (0F 22/23) are register-form only; CR8 is reached
+            # via REX.R and CR1/5/6/7, DR8-15 do not exist.
+            # Control/debug state is not modeled.
+            reg, rm = modrm()
+            if rm[0] != "r":
+                raise EvidenceError(
+                    "mov control/debug memory operand at %#x" % va)
+            if two in (0x20, 0x22) and reg not in (0, 2, 3, 4, 8):
+                raise EvidenceError(
+                    "nonexistent control register at %#x" % va)
+            if two in (0x21, 0x23) and reg > 7:
+                raise EvidenceError(
+                    "nonexistent debug register at %#x" % va)
+            return finish("movcr" if two in (0x20, 0x22) else "movdr",
+                          ("r", reg), rm, 8, cc=two & 1)
+        if two == 0xAA and not (opsize or rep or repne):
+            # RSM (0F AA) returns from system-management mode;
+            # that state is not modeled.
+            return finish("rsm")
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1813,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("movcr", "movdr", "rsm"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
