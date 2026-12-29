@@ -349,6 +349,45 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos] & 0x50 != 0x50 and window[pos + 1] == 0x7C and window[pos + 2] & 0x18 == 0x08 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 in (1, 2) and window[pos + 3] in (0x78, 0x79) and window[pos + 4] >> 6 == 3:
+        # AVX512DQ/VL vcvtps2udq /
+        # vcvttps2udq (0F.W0 79/78),
+        # masked EVEX.256/512 register
+        # forms with a vector register
+        # above 15, writemask k1-k7
+        # merging or zeroing: P0 fixes
+        # m-mmmm=0F and requires
+        # EVEX.R'=0 (dest 16-31) or
+        # EVEX.X=0 (source 16-31),
+        # inverted R/B extend dest/
+        # source by 8 and inverted
+        # R'/X extend by 16, P1 0x7C
+        # fixes W=0, vvvv=1111, U=1,
+        # pp=none, P2 fixes b=0, V'=1,
+        # aaa=k1-k7 with z either way
+        # and L'L=01 (256) or 10 (512).
+        # Register source only
+        # (mod=3); both registers in
+        # 0-15, unmasked aaa=0, memory
+        # operands, EVEX.b=1, V'=0,
+        # L'L=00/11, W=1 (pd forms),
+        # pp/vvvv/U other values,
+        # m-mmmm other than 0F, and a
+        # legacy prefix or REX before
+        # EVEX are separate variants
+        # or #UD and fall through. cc
+        # packs aaa | z << 3 | L'L << 4
+        # | trunc << 6.
+        trunc = window[pos + 3] == 0x78
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        ll = window[pos + 2] >> 5 & 3
+        dest = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8) | (0 if window[pos] & 0x10 else 16)
+        src = (window[pos + 4] & 7) | (0 if window[pos] & 0x20 else 8) | (0 if window[pos] & 0x40 else 16)
+        pos += 5
+        cc = aaa | z << 3 | ll << 4 | trunc << 6
+        name = "vcvttps2udq" if trunc else "vcvtps2udq"
+        return finish(name, ("x", dest), ("x", src), 32 if ll == 1 else 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -751,7 +790,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -845,7 +886,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1484,6 +1525,73 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtps2udq", "vcvttps2udq"):
+            # AVX512DQ/VL packed single
+            # to unsigned dword converts,
+            # masked EVEX.256/512 register
+            # forms with a vector
+            # register above 15 (row.cc
+            # packs aaa | z << 3 | L'L <<
+            # 4 | trunc << 6, row.width
+            # 32 for L'L=01 or 64 for
+            # L'L=10, b=0): 8/16 float32
+            # lanes ymm/zmm to ymm/zmm,
+            # writemask-selected lanes
+            # convert, masked-off lanes
+            # merge the old destination
+            # or zero with z=1, bits above
+            # the destination width
+            # zeroed. Rounding form uses
+            # round-to-nearest-even,
+            # truncating form truncates.
+            # NaN, infinity, a result
+            # below zero or above 2^32-1
+            # gives the indefinite
+            # 0xFFFFFFFF. Source and old
+            # destination are snapshotted
+            # first, so a destination
+            # aliasing the source is
+            # exact. The vector files
+            # self.zmm/self.xmm hold 32
+            # registers so 16-31 are
+            # addressable, low 128 bits
+            # of self.zmm synced with
+            # self.xmm.
+            # Native-verified on
+            # AVX512DQ/VL hardware
+            # (vcvtps2udq zmm17{k2=0x35A5},
+            # zmm18 merging and
+            # vcvttps2udq ymm25{k3=5}{z},
+            # ymm26 zeroing full-zmm
+            # stores matched).
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            lanes = 8 if row.width == 32 else 16
+            writemask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            src = (self.zmm[row.b[1]] & ~((1 << 128) - 1)) | self.xmm[row.b[1]]
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            result = 0
+            for lane in range(lanes):
+                if writemask >> lane & 1:
+                    value = struct.unpack("<f", struct.pack("<I", src >> (32 * lane) & 0xFFFFFFFF))[0]
+                    if value != value or value in (float("inf"), float("-inf")):
+                        converted = 0xFFFFFFFF
+                    else:
+                        rounded = int(value) if row.cc & 64 else round(value)
+                        converted = rounded if 0 <= rounded <= 0xFFFFFFFF else 0xFFFFFFFF
+                elif row.cc & 8:
+                    converted = 0
+                else:
+                    converted = old >> (32 * lane) & 0xFFFFFFFF
+                result |= converted << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
