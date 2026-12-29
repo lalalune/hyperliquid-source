@@ -73,7 +73,14 @@ def entry_for(map_addr: int) -> dict | None:
     # spellings (which hash-equal the real address) refuse.
     map_addr = _exact(map_addr, 64, "map_addr")
     if map_addr not in MAP_ENTRIES:
-        return None
+        # Only the fifth map (EMPTY_MAP) is empty; any other
+        # address is not a map the initializer touched, and
+        # returning None for it attested an empty map at an
+        # address nobody zeroed. Refuse unknown addresses the
+        # way pack_source already does.
+        if map_addr == EMPTY_MAP:
+            return None
+        raise KeyError(f"unknown map {map_addr:#x}")
     key, literal, pack, flags, insert, atexit = MAP_ENTRIES[map_addr]
     return {
         "key": key,
