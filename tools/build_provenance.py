@@ -418,7 +418,7 @@ def interpret(items):
 def record(release):
     manifest = load_manifest(ROOT)
     rel = TARGETS[release]
-    item = next((x for x in manifest['files'] if x['path'] == rel), None)
+    item = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((x for x in manifest['files'] if x['path'] == rel)), object())
     if item is None:
         raise ValueError('Invalid artifact manifest')
     missing = [field for field in ('size', 'sha256') if field not in item]
