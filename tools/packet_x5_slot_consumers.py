@@ -87,7 +87,7 @@ def va_offset(segs, va):
 
 
 def relocations(data, secs):
-    sec = next(s for s in secs if s['name'] == '.rela.dyn')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     out = []
     for p in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_off, r_info, r_add = struct.unpack_from('<QQq', data, p)
@@ -172,7 +172,7 @@ def verify_candidates(data, secs_by_name, candidates, target, md):
 
 
 def absolute_disp_refs(data, secs, targets, md):
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     out = []
     for target in targets:
         needle = struct.pack('<I', target)
@@ -250,7 +250,7 @@ def pair_add_before(data, segs, body, limit_va):
 
 
 def direct_caller_counts(data, secs, wanted):
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     base, off, size = text['address'], text['offset'], text['size']
     counts = {w: 0 for w in wanted}
     for op in (0xE8, 0xE9):
@@ -459,7 +459,7 @@ def frames_lines(data, records):
     _, fdes = eh_frame_records(data, secs)
     wanted = {int(records['slot']['target_body']['start'], 16)}
     wanted |= {int(c['body']['start'], 16) for c in records['consumers']}
-    frame_sec = next(s for s in secs if s['name'] == '.eh_frame')
+    frame_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.eh_frame'")))([s for s in secs if s['name'] == '.eh_frame'])
     lines = []
     for f in fdes:
         if f['start'] not in wanted:
