@@ -160,7 +160,10 @@ class InternalIteratorBase:
 
     # --- tail slots (base defaults, 0x5df7650 etc.) ---
     def user_key(self):
-        return self.key()[:-8]
+        key = self.key()
+        if len(key) < 8:
+            raise ValueError('internal key shorter than 8-byte trailer')
+        return key[:-8]
 
     def prepare_value(self):
         return True
