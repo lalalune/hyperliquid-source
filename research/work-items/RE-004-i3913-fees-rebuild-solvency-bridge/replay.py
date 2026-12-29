@@ -231,10 +231,10 @@ record=dict(target_sha256=SHA,source_sha256=sha((P/'bridge.rs').read_bytes()),
         callee_saved_preserved=True),controls=controls+['truncated_body','extended_body'],
     captured_execution=False,candidate_execution=False,helper_semantics_proven=False)
 encoded=json.dumps(record,indent=2)+'\n'
-if (P/'comparison.json').exists(): assert json.loads((P/'comparison.json').read_text())==record
-(OUT/'comparison.json').write_text(encoded)
-(OUT/'call-state.json').write_text(json.dumps(target,indent=2)+'\n')
-(OUT/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n')
-(OUT/'compiler.txt').write_text('\n'.join(f'{i.address-start:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in compiled_instructions)+'\n')
+if (P/'comparison.json').exists(): assert json.loads((P/'comparison.json').read_text(encoding="utf-8"))==record
+(OUT/'comparison.json').write_text(encoded, encoding="utf-8")
+(OUT/'call-state.json').write_text(json.dumps(target,indent=2)+'\n', encoding="utf-8")
+(OUT/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n', encoding="utf-8")
+(OUT/'compiler.txt').write_text('\n'.join(f'{i.address-start:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in compiled_instructions)+'\n', encoding="utf-8")
 (OUT/'compiler.bin').write_bytes(raw)
 print(json.dumps(record['transfer']|dict(controls=len(record['controls']),lengths=[len(raw),len(original)])))
