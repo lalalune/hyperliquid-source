@@ -12,6 +12,8 @@ PACKET = ROOT / 'research/work-items/RE-006-node115-transport-4of4-dec24-data-wa
 
 class Data(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-transport-4of4-dec24-data-wave6/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'compiled.bin', 'harness/named-fields/Cargo.lock', 'harness/named-fields/Cargo.toml', 'harness/named-fields/jem_shim.rs', 'harness/named-fields/main.rs', 'harness/named-fields/save/Cargo.toml', 'harness/named-fields/save/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
