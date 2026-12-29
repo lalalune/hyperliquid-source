@@ -922,7 +922,7 @@ def structural_controls(image, harnesses, cases):
     relative = image.relative()
     rows.append(("table slot of the neighbour entry does not hold the body", "detected" if relative.get(TABLE_SLOT - 0x20) != ENTRY else "MISSED"))
     rows.append(("f64 utilization slot is not the word utilization", "detected" if relative.get(SLOT_UTIL_F64) != UTIL_WORD else "MISSED"))
-    probe = next(case for case, stubbed in cases if case.name == "record: half used")
+    probe = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case, stubbed in cases if case.name == "record: half used")), object())
     layout, before, after, events, divides, panicked = harnesses[False].run(probe)
     other = Case("other reserve", rec=probe.rec, reserve=probe.reserve + E14 // 2)
     out, writes, _, _, _ = spec(other, Layout(other))
