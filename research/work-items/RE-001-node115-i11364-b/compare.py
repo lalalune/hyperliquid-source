@@ -116,4 +116,4 @@ print('PASS all 20: literal code + range/CFA/CIE/personality + decoded and full 
 shared = [a for a,r in states.items() if r[0] == deques[r[1]][0]]
 assert shared == [0x24afea0,0x57dd370]
 print('state and deque first call share destination:', *map(hex,shared))
-Path(sys.argv[1], 'candidates.tsv').write_text('\n'.join(rows)+'\n')
+Path(sys.argv[1], 'candidates.tsv').write_text('\n'.join(rows)+'\n', encoding="utf-8")
