@@ -192,8 +192,8 @@ def call_census(data, targets):
             tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
             if tgt in by_va:
                 own = owner(site)
-                role = next((r for r, rng in list(OWNERS.items()) + list(REF_BODIES.items())
-                             if rng[0] == own), None)
+                role = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r, rng in list(OWNERS.items()) + list(REF_BODIES.items())
+                             if rng[0] == own)), object())
                 found[by_va[tgt]].append({'site': hex(site),
                                           'kind': 'call' if opcode == b'\xe8' else 'jump',
                                           'owner': role,
@@ -223,8 +223,8 @@ def slot_census(data, slot):
             site = base + idx
             if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == slot:
                 own = owner(site)
-                role = next((r for r, rng in list(OWNERS.items()) + list(REF_BODIES.items())
-                             if rng[0] == own), None)
+                role = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r, rng in list(OWNERS.items()) + list(REF_BODIES.items())
+                             if rng[0] == own)), object())
                 found.append({'site': hex(site), 'kind': kind, 'owner': role,
                               'owner_start': hex(own) if own else None})
             idx = blob.find(opcode, idx + 1)
