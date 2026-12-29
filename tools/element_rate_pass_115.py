@@ -204,6 +204,7 @@ def apply_element_rate_pass(obj):
     # pass. An element whose +0x78 is nonzero is skipped by the
     # native loop, so its other fields stay unread here too.
     pending = []
+    _seen_elements = set()
     for group in groups[:count]:
         if type(group) not in (list, tuple):
             raise ElementRatePassError(
@@ -211,6 +212,15 @@ def apply_element_rate_pass(obj):
         for element in group:
             if _element_value(element, "e78") != 0:
                 continue
+            # One element record is one +0x78 slot: the same
+            # dict twice (in one group or across groups) was
+            # queued twice from its pre-pass fields and written
+            # twice, the second write clobbering the first
+            # with a result computed before either landed.
+            if id(element) in _seen_elements:
+                raise ElementRatePassError(
+                    "element is duplicated in the pass")
+            _seen_elements.add(id(element))
             pending.append((element,
                             _element_value(element, "e10"),
                             _element_value(element, "e80"),
