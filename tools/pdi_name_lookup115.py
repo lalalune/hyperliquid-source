@@ -333,6 +333,10 @@ def decode_body(body, start=BODY_START, end=BODY_END):
                 _, _, pos = _modrm(body, pos, bits)
                 pos = done('nop', None, None, 'nop')
             elif 0x80 <= opcode2 <= 0x8F:
+                # 66h without REX.W makes this Jcc rel16, not the rel32
+                # form modelled here (66 0f 84 01 00 is a 5-byte je).
+                if opsize and not bits & 0x8:
+                    raise DecodeError(f'{va:#x}: opsize16 near branch')
                 disp = struct.unpack_from('<i', body, pos)[0]
                 pos += 4
                 name = {0x80: 'jo', 0x82: 'jb', 0x84: 'je', 0x85: 'jne'}[opcode2]
