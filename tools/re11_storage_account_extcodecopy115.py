@@ -2124,7 +2124,7 @@ AR_CHECKED = (
 def ar_hexs(b):
     if type(b) not in (bytes, bytearray):
         raise ValueError('ar_hexs requires exact bytes/bytearray b')
-    return " ".join(f"{x:02x}" for x in b)
+    return " ".join(f"{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(x)}" for x in b)
 
 
 def ar_static_evidence(image):
@@ -2290,10 +2290,10 @@ def ar_generate(out):
         classes[key] = classes.get(key, 0) + 1
         res = "-"
         if want["ret"] == AR_R_OK and c["op"] != AR_LOADER_OP:
-            res = f"{want['stack'][want['len'] - 1]:064x}"
+            res = f"{(lambda _v: format(_v, '064x') if type(_v) is int and 0 <= _v < 16**64 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 064x')))(want['stack'][want['len'] - 1])}"
         lines.append("\t".join([
             c["id"], f"{body:#x}", f"{c['spec']:#x}", f"{c['hspec']:#x}", str(n),
-            f"{c['stack'][n - 1]:064x}" if n else "-", f"{c['gas']:#x}", f"{c['cold']:#x}", c["db"],
+            f"{(lambda _v: format(_v, '064x') if type(_v) is int and 0 <= _v < 16**64 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 064x')))(c['stack'][n - 1])}" if n else "-", f"{c['gas']:#x}", f"{c['cold']:#x}", c["db"],
             f"{c['balance']:#x}", c["hash_kind"], f"{c['nonce']:#x}", f"{c['flags']:#04x}",
             "none" if c["code_len"] is None else f"{c['code_len']:#x}", str(c["load_code"]),
             f"panic@{sites[c['copy']]:#x}" if want["panic"] else ("-" if want["ret"] is None else f"{want['ret']:#04x}"),
@@ -3649,7 +3649,7 @@ EC_AFTER_NORETURN_FROM = 0x4b5            # body offset of the ud2 / landing pad
 def ec_hexs(b):
     if type(b) not in (bytes, bytearray):
         raise ValueError('ec_hexs requires exact bytes/bytearray b')
-    return " ".join(f"{x:02x}" for x in b)
+    return " ".join(f"{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(x)}" for x in b)
 
 
 def ec_sweep_padded(image, lo, hi):
