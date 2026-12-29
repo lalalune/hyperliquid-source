@@ -240,7 +240,7 @@ def generate(binary, out):
     with binary.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         result = analyze(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'records.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+    (out / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     (out / 'README.md').write_text(readme(result), encoding='utf-8')
     names = ('README.md', 'records.json', 'verify.py')
     manifest = ''.join(hashlib.sha256((out / name).read_bytes()).hexdigest() + '  ' + name + '\n' for name in names)
