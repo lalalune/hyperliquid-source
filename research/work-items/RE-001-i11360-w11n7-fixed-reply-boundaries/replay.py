@@ -152,8 +152,8 @@ def main():
     result={'bindings':{hex(k):v for k,v in relocations.items()},'target':X.SHA256,'fdes':fdes,'greeting_calls':calls,'cases':rows,
             'capacity_controls':capacities,'mutations':controls}
     rendered=json.dumps(result,sort_keys=True,separators=(',',':'))+'\n'
-    if '--record' in sys.argv: (P/'results.json').write_text(rendered)
-    else: assert (P/'results.json').read_text()==rendered,'saved evidence drift'
+    if '--record' in sys.argv: (P/'results.json').write_text(rendered, encoding="utf-8")
+    else: assert (P/'results.json').read_text(encoding="utf-8")==rendered,'saved evidence drift'
     print(json.dumps({'status':'PASS','rust_target_cases':len(rows),'capacity_controls':len(capacities),
                       'corruption_controls':len(controls),'profiles':['opt0','opt3']}))
 if __name__=='__main__': main()
