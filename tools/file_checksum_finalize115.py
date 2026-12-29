@@ -184,6 +184,8 @@ def guard_allows(length):
     if type(length) is not int:
         raise ValueError('length is not an exact integer: %r'
                          % (length,))
+    if length < 0:
+        raise ValueError('length is negative: %r' % (length,))
     return length <= MAX_SIZE - 4
 
 
