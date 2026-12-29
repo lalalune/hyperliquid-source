@@ -603,8 +603,8 @@ def generate_cases(seed=115):
     def add(cid, group, scenario, param):
         expected = _run_scenario(param)
         rows.append({"id": cid, "group": group, "scenario": scenario,
-                     "param": json.dumps(param, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(param, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 1: read_path (600) ---
     n = [0]
@@ -899,8 +899,8 @@ def _bindings_rows():
 
     def add(cid, scenario, param, expected):
         rows.append({"id": cid, "group": "bindings", "scenario": scenario,
-                     "param": json.dumps(param, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(param, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     funcs = [(0x5F02980, 0x5F02B32, "try_read_more"),
              (0x5F016A0, 0x5F01848, "unmark_eof_internal"),
