@@ -20,7 +20,25 @@ class Image:
   self.fdes=sorted(parsed.fde_ends.items());self.starts=[a for a,b in self.fdes];self.slots=parsed.relative();self.cache={}
 SECOND=cpu.INPUT+0x1000
 class Machine(cpu.Machine):
- def __init__(self,image,n1,n2):super().__init__(image);self.n1=n1;self.n2=n2
+ def __init__(self,image,n1,n2):super().__init__(image);self.n1=n1;self.n2=n2;self.af=False
+ def alu(self,kind,left,right,bits):
+  # AF is undefined after AND/OR/XOR (kinds 4/1/6) -- Intel SDM:
+  # OF/CF cleared, SF/ZF/PF from the result. Poison it instead of
+  # keeping the previous instruction's value (or no value at all).
+  # add/adc/sub/sbb/cmp define AF as the bit-3 carry/borrow,
+  # carry-in included; unknown operands, and an unknown carry-in
+  # for adc/sbb, leave AF unknown too (poisoned before the shared
+  # evaluator refuses the unknown carry).
+  if kind in (2,3) and self.flags[0] is None:self.af=None
+  carry=int(self.flags[0]) if kind in (2,3) and self.flags[0] is not None else 0
+  result=super().alu(kind,left,right,bits)
+  if kind in (1,4,6) or left is None or right is None:self.af=None
+  elif kind in (0,2):self.af=(left&0xF)+(right&0xF)+carry>0xF
+  else:self.af=(left&0xF)<(right&0xF)+carry
+  return result
+ def logic_flags(self,res,bits):
+  # TEST likewise leaves AF undefined.
+  super().logic_flags(res,bits);self.af=None
  def bounds(self,a,n,write=False):
   roles=[(cpu.STACK+8,32)]
   if not write:roles.extend([(cpu.INPUT,32*self.n1),(SECOND,32*self.n2)])
