@@ -90,12 +90,23 @@ def _map_addr(map_addr):
     return map_addr & ((1 << 64) - 1)
 
 
+def _entry(map_addr):
+    # Only the three pinned .bss maps exist: an unknown map
+    # address crashed raw with KeyError here while lookup()
+    # already answers None for it. Refuse with the ValueError
+    # every other malformed spelling in this model gets.
+    entry = MAPS.get(_map_addr(map_addr))
+    if entry is None:
+        raise ValueError("unknown CompositeEnvWrapper map address")
+    return entry
+
+
 def option_type(map_addr: int) -> int:
-    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[0]
+    return decode_pack(_entry(map_addr)["pack"])[0]
 
 
 def verification(map_addr: int) -> int:
-    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[1]
+    return decode_pack(_entry(map_addr)["pack"])[1]
 
 
 def lookup(map_addr: int, key: str):
