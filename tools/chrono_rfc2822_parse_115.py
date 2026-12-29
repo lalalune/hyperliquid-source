@@ -495,6 +495,11 @@ class Spec:
     def run(self, case):
         _require_fields(case, *Case.__slots__)
         kind, d = case.kind, case.data
+        if kind not in TARGETS:
+            # The else branch below treats every non-WEEK kind as MONTH,
+            # so an unknown kind silently spec'd as a month scan while
+            # the harness ran the machine at that address.
+            raise ValueError(f"kind {kind!r} is outside the modelled targets")
         st = initial_state(case)
         try:
             if kind == P2822:
