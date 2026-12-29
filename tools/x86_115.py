@@ -315,6 +315,12 @@ def decode(read, va):
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90 and not rex & 1:
+        if rep and not opsize:
+            return finish("pause", w=1)  # F3 90 PAUSE spin-loop hint
+        if wide and not rep:
+            return finish("xchg", ("r", RAX), ("r", RAX), 8)  # 48 90 XCHG RAX, RAX
+        if opsize and not rep:
+            return finish("xchg", ("r", RAX), ("r", RAX), 2)  # 66 90 XCHG AX, AX
         return finish("nop")
     if 0x90 <= byte <= 0x97:
         return finish("xchg", ("r", (byte & 7) | ((rex & 1) << 3)), ("r", RAX), width)
@@ -1392,7 +1398,7 @@ class Machine:
                         break
                     if row.target == 2 and self.zf:
                         break
-        elif op in ("nop", "lfence", "mfence", "sfence",
+        elif op in ("nop", "pause", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
         elif op == "crc32":
