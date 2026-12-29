@@ -43,7 +43,7 @@ def reject(fn):
     except (AssertionError,struct.error):return
     raise AssertionError('negative control accepted')
 def must_equal(a,b):check(a==b,'comparison')
-for name,digest in json.loads((P/'inputs.json').read_text()).items():
+for name,digest in json.loads((P/'inputs.json').read_text(encoding="utf-8")).items():
     check(sha(Path(name).read_bytes())==digest,'pinned input '+name)
 print('Target SHA-256',DIGEST)
 raw_target=TARGET.read_bytes();check(sha(raw_target)==DIGEST,'target digest');te=elf(TARGET)
@@ -57,7 +57,7 @@ check(any(r['start']==START and r['end']==START+SIZE for r in fdes),'target FDE'
 md=Cs(CS_ARCH_X86,CS_MODE_64)
 ins=list(md.disasm(target,START));check(sum(i.size for i in ins)==SIZE and ins[-1].mnemonic=='ret','complete straight-line body')
 check(not any(i.mnemonic.startswith('j') for i in ins),'no hidden branch range')
-(P/'target.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n')
+(P/'target.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n', encoding="utf-8")
 # Code bindings authenticated against existing independently rebuilt helper records.
 helpers=[]
 for a in [0x4892290,0x5c4f380,0x5941c90,0x57a6f70]:
@@ -139,6 +139,6 @@ for build in ['build-second','build-replay']:
     results.append({'build':build,'symbol':s.name,'source_sha256':sha(raw),'target_sha256':sha(target),'source_hex':raw.hex(),'raw_equal_bytes':sum(a==b for a,b in zip(raw,target)),'relocations':rels,'complete_placed_equal':placed==target,'controls':{'source_byte_mutations':SIZE,'relocation_metadata_mutations':12,'binding_swaps':5,'start_shifts':2,'length_changes':2,'data_byte_mutations':79,'dynamic_binding_swaps':2}})
 check(results[0]['source_sha256']==results[1]['source_sha256'],'two-build identity')
 report={'target_sha256':DIGEST,'start':hex(START),'end':hex(START+SIZE),'binding_targets':{str(k):hex(v[1]) for k,v in BIND.items()},'helpers':helpers,'builds':results,'scope':'complete visitor body and direct data bindings; recursive helper and application ownership not claimed'}
-(P/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
+(P/'comparison.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
 print(json.dumps(report,indent=2))
 print('PASS: two compiler builds, complete visitor, destination bindings, boolean boundaries and corruption controls')
