@@ -113,6 +113,18 @@ class Out:
             raise ValueError("out offset must be an exact non-negative int")
         if type(value) is not int:
             raise ValueError("%s value must be an exact integer" % kind)
+        # Writes are tracked per offset, so an overlapping
+        # store cannot be represented: a word at +2 after a
+        # dword at +0 was recorded beside it as if both landed
+        # whole, when the native store overwrites the dword's
+        # high half. Refuse any overlap with a recorded write;
+        # the cached arm's adjacent dword/word/qword stores
+        # are unaffected.
+        widths = {"dword": 4, "word": 2, "qword": 8}
+        for other, (other_kind, _other_value) in writes.items():
+            if offset < other + widths[other_kind] \
+                    and other < offset + bits // 8:
+                raise ValueError("out write overlaps a recorded write")
         writes[offset] = (kind, value & ((1 << bits) - 1))
 
     def write_dword(self, offset, value):
