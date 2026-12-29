@@ -76,13 +76,86 @@ bounded trim, exception table, types and landing pads agree. The check
 rejects a mutation at every code or placeholder byte, each offset, kind,
 symbol and addend, and one change each to the CIE, CFA and LSDA.
 
+## What happens when two senders need the next block?
+
+The earlier [link delivery](../RE-008-i3926-link-fanout/) cases had
+space at the tail. [blocks.py](blocks.py) follows the push across
+32-slot boundaries. It interprets #115 and this packet's unplaced object
+separately, using the repository instruction model. Each virtual sender
+has private registers and a stack. Only the queue heap is shared.
+The synthetic allocator is the only successful call boundary supplied
+to the model. The unplaced comparison uses its own zero-displacement
+slot for that hook. No linked operand is copied into the object.
+
+Offsets below are relative to 0x581aab0. The following counts apply
+per instruction model over the successful runs.
+
+| Compare-and-swap | Offset | Success | Lost |
+| --- | --- | ---: | ---: |
+| Link the new block | +0xbf | 45 | 28 |
+| Link after the winner | +0xe2 | 7 | 21 |
+| Retry farther down the chain | +0x106 | 21 | 35 |
+| Advance the shared tail | +0x139 | 213 | 28 |
+
+A lost link leaves the new allocation with the sender. The sender
+changes its start index and tries farther down the chain. It returns
+to the first winning successor to store the message. With four
+reservations from 32 through 35, publications are 35, 34, 33, 32.
+All four allocations remain reachable. The next 124 posts consume
+the rest of those four blocks without another allocation.
+
+A separate 672-state matrix covers distances 0 through 5 and every
+offset. At each distance the predecessors are either all full or one
+has slot 15 outstanding, at every possible position. Tail advancement
+requires distance greater than offset. It stops at the first incomplete
+block. These are synthetic starting states. They need not occur under
+every workload.
+
+The tail position read at +0x14a supplies the number stored at +0x14e
+before the release bit at +0x160. Reserving ticket 33 just before this
+read records 34. Reserving just after records 33. The model also checks
+the initialized links, live blocks, payload writes and publication mask.
+For a null allocator result it checks an 8-byte alignment and 800-byte
+size at +0x1be. The ticket is reserved but no slot is published.
+The replay stops before the allocation-error handler. No assertion
+about an abort, unwind or recovery follows.
+
+### Independent channel check
+
+[observe.py](observe.py) instruments disposable copies of Tokio 1.53.1.
+[The observer](observer.rs) runs nested senders at five selected
+boundaries on one thread. It logs a new link attempt (A followed by
+the origin block start), release (R followed by block start and observed
+tail position) and publication (P followed by ticket). Publication
+logging precedes the ready-bit update. No pause is inserted between
+the two. The observer does not inspect published payloads.
+
+[channels.rs](channels.rs) uses bounded channels, one through eight
+senders at growth, two senders around the watermark read and two through
+eight competing for the tail. For the latter, it delays ticket 31 until
+all later slots of the initial chain have been published. It drains
+2,631 messages per build, checking receive order, seconds and nanoseconds,
+Arc pointer identity and counts, and final capacity. All three builds
+and both instruction models produce [the same 17 traces](blocks.tsv).
+Columns are schedule, count and ordered events. The common file has
+12,488 bytes and SHA-256
+`73183345a65a718912108df62b40a9097c4840bba747ce984d83a3aee556377f`.
+
+[growth.log](growth.log) also records nine rejected changes to the
+compiler body in memory. These exercise the tail predicate, allocation
+size, three link indices, readiness test, release bit, write order and
+publication mask. The schedules do not test arbitrary interleavings,
+hardware memory ordering, concurrent receivers or a real waker. The
+matrix and allocation refusal are interpreter-only checks. No additional
+code window, slot placement or gate is claimed.
+
 ## Reproduce
 
 From the repository root on Linux with Rust 1.95.0, Python 3.12, a C
 toolchain and the read-only #115 image. Each invocation needs a new output
-directory with space for three separate locked Cargo builds. The only
-executed Rust test is built from [ownership.rs](ownership.rs). The node
-image is opened for data comparison only.
+directory with space for three separate locked Cargo builds. The Rust tests
+use [ownership.rs](ownership.rs) and the separate local channel
+observer. The node image is opened for data comparison only.
 
 ```sh
 p=research/work-items/RE-002-i11389-arc-slot-move
@@ -91,6 +164,9 @@ out=$(mktemp -d)
 export CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=3
 unshare -Urn python3 -B "$p/build.py" "$out"
 unshare -Urn python3 -B "$p/verify.py" "$out"
+unshare -Urn python3 -B "$p/observe.py"
+unshare -Urn python3 -B "$p/blocks.py"
+python3 -B -m unittest discover -s tests -p test_arc_slot_growth_115.py
 ```
 
 See [offline.log](offline.log) for two runs and [comparison.tsv](comparison.tsv)
