@@ -220,8 +220,8 @@ def main():
     text = json.dumps(result, sort_keys=True, indent=2) + "\n"
     output = HERE / "comparison.json"
     if args.write:
-        output.write_text(text)
-    require(output.read_text() == text, "record changed")
+        output.write_text(text, encoding="utf-8")
+    require(output.read_text(encoding="utf-8") == text, "record changed")
     print(q["SHA"], "verified", len(records), "placed plus separate assets control,", len(gaps), "extent mismatches")
 
 
