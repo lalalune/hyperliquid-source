@@ -22,7 +22,7 @@ def build(out,text):
     out.mkdir(parents=True,exist_ok=True)
     text=text.replace('../../../src/',str(ROOT/'src')+'/').replace(
         '../RE-009-node115-abci-history-split-off/',str(HERE.parent/'RE-009-node115-abci-history-split-off')+'/')
-    (out/'probe.rs').write_text(text)
+    (out/'probe.rs').write_text(text, encoding="utf-8")
     subprocess.run([*FLAGS,str(out/'probe.rs'),'--out-dir',str(out)],check=True,cwd=ROOT)
     return list(elf.functions(out,'_ZN'))+list(elf.functions(out,'publish'))
 
@@ -41,7 +41,7 @@ def bridge_is_backward(units):
             'btree..map..Iter' in fields[0][1] and '9next_back17h' in fields[0][1])
 
 def run(out):
-    original=(HERE/'probe.rs').read_text()
+    original=(HERE/'probe.rs').read_text(encoding="utf-8")
     target=elf.Target()
     assert sha(target.data)=="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
     units=build(out/'first',original)
@@ -152,7 +152,7 @@ def run(out):
     subprocess.run(['rustc','+1.95.0','--edition=2024','--test','-Copt-level=3',
         '-Coverflow-checks=yes','-Awarnings',str(HERE/'probe.rs'),'-o',str(out/'cases')],check=True)
     tests=subprocess.check_output([str(out/'cases'),'--nocapture'],text=True);print(tests)
-    (out/'tests.txt').write_text(tests)
+    (out/'tests.txt').write_text(tests, encoding="utf-8")
     report={'target_sha256':sha(target.data),'compiler':subprocess.check_output(['rustc','+1.95.0','-Vv'],text=True),
         'capstone':capstone.__version__,'pyelftools':elftools.__version__,'flags':FLAGS,
         'source_inputs':{str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in [HERE/'probe.rs',HERE/'cases.rs',
@@ -164,9 +164,9 @@ def run(out):
         'totals':{'source_bodies':1,'source_bytes':1868,'target_instances':2,'relocations_per_instance':len(fields),
                   'non_relocation_bytes_per_instance':len(body)-len(fields)*4,'placed_equal_bytes_per_instance':1868,
                   'new_helper_byte_credit':0,'full_link_identity':False}}
-    (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
     (out/'compiler.bin').write_bytes(body);(out/'wrapper-negative.bin').write_bytes(negative)
-    (out/'target.txt').write_text('\n'.join(line.rstrip() for line in transcript)+'\n')
+    (out/'target.txt').write_text('\n'.join(line.rstrip() for line in transcript)+'\n', encoding="utf-8")
     return report
 
 if __name__=='__main__':
