@@ -107,6 +107,12 @@ def parse(text):
         error, value, end = next_token(text, _byte_offset(text, sign + 1))
         if error:
             return INVALID_ARGUMENT, error, entries
+        # A repeated key silently overwrote the earlier entry,
+        # so the caller's map spelled only the last value with
+        # no signal the option was given twice. Refuse like the
+        # other malformed pairs, keeping entries assigned so far.
+        if key in entries:
+            return INVALID_ARGUMENT, "Duplicate key found", entries
         entries[key] = value
         at = None if end is None else _char_index(text, end) + 1
     return OK, "", entries
