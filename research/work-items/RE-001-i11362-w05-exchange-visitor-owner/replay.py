@@ -162,8 +162,8 @@ assert 0x1850601 not in by
 res['controls']=['unallocated VA zero rejected','one-byte digest corruption rejected','entry+1 is not an FDE entry','all 60 dispatch destinations are decoded instruction boundaries']
 out=json.dumps(res,indent=1)+'\n'
 if '--write' in sys.argv:
- (P/'measurements.json').write_text(out)
+ (P/'measurements.json').write_text(out, encoding="utf-8")
 else:
- assert (P/'measurements.json').read_text()==out, 'measurement drift'
+ assert (P/'measurements.json').read_text(encoding="utf-8")==out, 'measurement drift'
  print('PASS digest, FDE extents, complete focused decodes, calls, RIP data references and incoming E8/E9 edges')
  print('PASS Exchange diagnostic, 60 field-dispatch targets, RELATIVE slots, strict twin comparison and 4 controls')
