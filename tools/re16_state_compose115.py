@@ -690,6 +690,7 @@ class Machine:
                 if count:
                     self.cf = bool(res & 1)
                     self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+                    self.af = None  # AF undefined after rol
             elif kind == 7:
                 res = ((a - (1 << size) if a >> (size - 1) else a) >> count) & mask
                 if count:
@@ -731,6 +732,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
+                self.af = None  # AF undefined after mul
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -810,6 +812,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.af = None  # AF undefined after imul
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
@@ -958,6 +961,7 @@ class Machine:
             res = prod & ((1 << size) - 1)
             self.set_reg(f["reg"], size, res, f)
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.af = None  # AF undefined after imul
         elif op == 0x0f6c:  # punpcklqdq
             if not f["p66"] or f["rm"][0] != "r":
                 fail(f"unsupported 0f6c form at {va:#x}")

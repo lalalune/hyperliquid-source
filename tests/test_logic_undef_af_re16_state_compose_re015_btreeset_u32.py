@@ -72,5 +72,31 @@ class Re015BtreesetU32LogicUndefAf(LogicUndefAfMixin, unittest.TestCase):
     mod = btreeset
 
 
+
+class MulImulRolUndefAf(unittest.TestCase):
+    """AF is undefined after mul/imul/rol too (Intel SDM); those arms
+    must poison it instead of keeping the previous value."""
+
+    def drive(self, mod, op, reg, imm=0):
+        m = mod.Machine(None)
+        m.flags_add(0xF, 1, 32)
+        self.assertIs(m.af, True)
+        m.regs[0], m.regs[1], m.regs[2] = 100, 7, 0
+        m.cache[0x1000] = {"op": op, "size": 64, "len": 4, "reg": reg,
+                           "rm": ("r", 1), "imm": imm, "rex": 8, "r": 0,
+                           "rep": False, "f2": False, "p66": False,
+                           "target": 0, "fs": False}
+        m.step(0x1000)
+        return m.af
+
+    def test_mul_imul_rol_poison_af(self):
+        for mod in (compose, btreeset):
+            self.assertIsNone(self.drive(mod, 0xF7, 4))    # mul r/m
+            self.assertIsNone(self.drive(mod, 0x6B, 3, 7))  # imul r, r/m, imm8
+            self.assertIsNone(self.drive(mod, 0xC1, 0, 1))  # rol r/m, 1
+
+    def test_compose_imul_r_rm_poisons_af(self):
+        self.assertIsNone(self.drive(compose, 0x0FAF, 3))  # imul r, r/m
+
 if __name__ == "__main__":
     unittest.main()
