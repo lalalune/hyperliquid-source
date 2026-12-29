@@ -92,10 +92,10 @@ def capture():
     provenance=origins(data)
     record=dict(target_sha256=DIGEST,windows=windows,calls={hex(a):hex(b) for a,b in calls.items()},record_byte_origins=provenance)
     if '--capture' in sys.argv:
-        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n');(P/'observations.txt').write_text('\n'.join(lines)+'\n')
+        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(P/'observations.txt').write_text('\n'.join(lines)+'\n', encoding="utf-8")
     else:
-        assert record==json.loads((P/'native.json').read_text())
-        assert '\n'.join(lines)+'\n'==(P/'observations.txt').read_text()
+        assert record==json.loads((P/'native.json').read_text(encoding="utf-8"))
+        assert '\n'.join(lines)+'\n'==(P/'observations.txt').read_text(encoding="utf-8")
     assert provenance[:12]==[f'time:{i}' for i in range(12)]
     assert provenance[12:16]==[f'payload:{i}' for i in range(4)]
     assert provenance[16:]==[f'payload:{i}' for i in range(64)]
@@ -110,7 +110,7 @@ def capture():
     spec=importlib.util.spec_from_file_location('event_kind',dependency/'replay.py')
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
     result=m.extract(data)
-    assert result[0]==json.loads((dependency/'native.json').read_text())
+    assert result[0]==json.loads((dependency/'native.json').read_text(encoding="utf-8"))
     print('PASS existing event-kind/root consumer extraction (supporting evidence only)')
     return provenance
 def check(provenance):
@@ -145,7 +145,7 @@ def check(provenance):
         subprocess.run(['rustc','--edition=2024','-C',f'opt-level={opt}',str(P/'check.rs'),'-o',str(exe)],check=True)
         got=subprocess.run([str(exe)],input=inputs,text=True,capture_output=True,check=True).stdout.splitlines()
         assert got==wanted
-    source=(P/'project.rs').read_text()
+    source=(P/'project.rs').read_text(encoding="utf-8")
     mutants=[('payload-shift','record[16..80].copy_from_slice(payload);','record[15..79].copy_from_slice(payload);'),
              ('time-order','record[..12].copy_from_slice(time);','record[..12].copy_from_slice(time); record[..12].reverse();'),
              ('head-ignored','let sum = head + *count;','let sum = *count;'),
@@ -155,7 +155,7 @@ def check(provenance):
     for name,old,new in mutants:
         assert old in source,name
         d=w/name;d.mkdir(exist_ok=True)
-        (d/'project.rs').write_text(source.replace(old,new));(d/'check.rs').write_text((P/'check.rs').read_text())
+        (d/'project.rs').write_text(source.replace(old,new), encoding="utf-8");(d/'check.rs').write_text((P/'check.rs').read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(['rustc','--edition=2024','-C','opt-level=2',str(d/'check.rs'),'-o',str(d/'check')],check=True)
         result=subprocess.run([str(d/'check')],input=inputs,text=True,capture_output=True)
         assert result.returncode or result.stdout.splitlines()!=wanted,name
@@ -163,7 +163,7 @@ def check(provenance):
     print(f'PASS {len(cases)} comparisons at each of opt-level 0 and 2; six compiled mutants rejected')
     print('Static target inspection only; synthetic fixtures; no native-code identity or whole-reader claim.')
 if __name__=='__main__':
-    for path,digest in json.loads((P/'dependencies.json').read_text()).items():
+    for path,digest in json.loads((P/'dependencies.json').read_text(encoding="utf-8")).items():
         assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,path
     provenance=capture()
     check(provenance)
