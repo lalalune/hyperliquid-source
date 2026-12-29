@@ -77,7 +77,7 @@ def compare(objects, result, write):
         stored = Path(before["path"]).read_bytes()[before["offset"]:before["offset"]+16]
         compiler = bytes.fromhex(objects[tag]["functions"]["drop"]["raw"])
         hist = old["compiled_source"]
-        original = bytes.fromhex(Path(hist["path"]).read_text())[hist["offset"]:hist["offset"]+16]
+        original = bytes.fromhex(Path(hist["path"]).read_text(encoding="utf-8"))[hist["offset"]:hist["offset"]+16]
         equal(original, compiler)
         equal(sha(original), hist["body_sha256"])
         raw = target.read(pc, 16)
