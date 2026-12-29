@@ -1046,7 +1046,7 @@ def containing_fde(starts, by_start, va):
 
 def branch_census(data, secs, starts, by_start, opcode, targets):
     """All direct branch sites in .text whose target is in targets."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     blob = data[text['offset']:text['offset'] + text['size']]
     found = {target: {} for target in targets}
     pos = blob.find(bytes([opcode]))
@@ -1252,7 +1252,7 @@ def analyze(data, binary):
 
     # Family census: the epilogue scan must find exactly the thirteen
     # standalone members plus the one inlined instance.
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     blob = data[text['offset']:text['offset'] + text['size']]
     hit_fdes = set()
     pos = blob.find(EPILOGUE_SEQ)
