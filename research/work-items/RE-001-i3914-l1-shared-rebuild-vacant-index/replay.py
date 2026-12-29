@@ -113,11 +113,11 @@ record={'target_sha256':m.SHA256,'bounds':{hex(a):hex(b) for a,b in BOUNDS.items
         'compiler':subprocess.check_output(['rustc','+1.95.0','-vV'],text=True).strip(),
         'candidate':source,'controls':controls}
 if '--record' in sys.argv:
-    (P/'records.json').write_text(json.dumps(record,indent=2)+'\n')
-    (P/'observations.asm').write_text('\n'.join(lines)+'\n')
+    (P/'records.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+    (P/'observations.asm').write_text('\n'.join(lines)+'\n', encoding="utf-8")
 else:
-    assert record==json.loads((P/'records.json').read_text()), 'record changed'
-    assert '\n'.join(lines)+'\n'==(P/'observations.asm').read_text()
+    assert record==json.loads((P/'records.json').read_text(encoding="utf-8")), 'record changed'
+    assert '\n'.join(lines)+'\n'==(P/'observations.asm').read_text(encoding="utf-8")
 for release in [False,True]:
     cmd=['cargo','+1.95.0','test','--manifest-path','src/node115-token-id/Cargo.toml',
          '--offline','--locked','-j2','--target-dir',str(W/'cargo')]
