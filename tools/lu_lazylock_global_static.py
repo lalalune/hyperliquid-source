@@ -59,6 +59,12 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = (ROOT / 'research/work-items'
@@ -574,7 +580,7 @@ def text_census(data):
     require(len(bodies) == 421, 'ensure-site body count changed')
     full = {'lea_cell', 'lea_once', 'load_state', 'lea_vtable',
             'lea_loc', 'call_sys_slot'}
-    require(all(features[b] == full for b in bodies),
+    require(_strict_all(features[b] == full for b in bodies),
             'an ensure site lacks part of the identical feature set')
     hist = {}
     for s in features.values():
@@ -584,7 +590,7 @@ def text_census(data):
             'sys once slot call census changed')
     require(rel32[ACCESSOR] == [] and rel32[SYS_ONCE] == [],
             'the accessor or sys once body gained a direct caller')
-    require(all(containing(s) != OWNERS['wrapper_a'][0]
+    require(_strict_all(containing(s) != OWNERS['wrapper_a'][0]
                 for s in acc_slot_sites),
             'wrapper_a calls the accessor')
     wa_slot = [s for s in sys_slot_sites
