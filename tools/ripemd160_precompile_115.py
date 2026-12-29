@@ -429,6 +429,12 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and bool(rep) != bool(repne)
+            and window[pos] == 0x2D):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("cvtss2si" if rep else "cvtsd2si", ("r", reg), rm,
+                      w=8 if wide else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1265,23 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("cvtss2si", "cvtsd2si"):
+            if op == "cvtss2si":
+                bits = (self.xmm[row.b[1]] if row.b[0] == "x"
+                        else self.memory.read(self.address(row.b), 4)) & MASK[4]
+                value = struct.unpack("<f", struct.pack("<I", bits))[0]
+            else:
+                bits = (self.xmm[row.b[1]] if row.b[0] == "x"
+                        else self.memory.read(self.address(row.b), 8)) & MASK[8]
+                value = struct.unpack("<d", struct.pack("<Q", bits))[0]
+            if value != value or value in (float("inf"), float("-inf")):
+                converted = -(1 << (8 * width - 1))
+            else:
+                rounded = round(value)
+                converted = (rounded if -(1 << (8 * width - 1)) <= rounded
+                             < (1 << (8 * width - 1))
+                             else -(1 << (8 * width - 1)))
+            self.put(row.a, width, converted & MASK[width])
         else:
             self.step_vector(row, op)
         return row.next
