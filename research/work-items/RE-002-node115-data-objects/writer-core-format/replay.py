@@ -31,7 +31,7 @@ def build(tmp):
             script += f"{name} {a:#x} : {{ {pattern} }}\n"
         script += f".got {base:#x} : {{ *(.got) }}\n"
         script += "/DISCARD/ : { *(.text* .eh_frame .rodata* .data* .gcc_except_table*) } }"
-        (tmp/"script").write_text(script)
+        (tmp/"script").write_text(script, encoding="utf-8")
         out = tmp/"fmt.so"
         run(lld, "-flavor", "gnu", "-shared", "-Bsymbolic", "--no-relax", "-z", "norelro",
             "-T", tmp/"script", f"--defsym={reserve}={group[4]:#x}", obj, core, "-o", out)
@@ -51,7 +51,7 @@ def build(tmp):
                     caller=data(".write_fmt").hex(), table=table, start=group[3],
                     vtable=data(".vt").hex(), dynamic=data(".rela.dyn").hex())
 
-    inputs = json.loads((HERE.parent/"chrono-writer-relocations/records.json").read_text())
+    inputs = json.loads((HERE.parent/"chrono-writer-relocations/records.json").read_text(encoding="utf-8"))
     assert inputs["node115"] == shared["SHA"]
     pairs = [(g, int(t["table"], 16)) for g, t in zip(writer["GROUPS"], inputs["traces"], strict=True)]
     trial = link(*pairs[0], FMT, SLOT)
@@ -67,7 +67,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {int(l.split()[0], 16): l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for r in info["links"]:
         assert r["slot"] == SLOT
         for va, key in [(r["start"], "caller"), (FMT, "body")]:
