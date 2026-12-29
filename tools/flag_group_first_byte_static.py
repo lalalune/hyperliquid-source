@@ -56,6 +56,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-first-byte'
@@ -151,7 +170,7 @@ def _rip(body,base,va,insn_len,disp_at):
     # insn_len=True silently moves the computed target.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
         raise ValueError('_rip requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
-    return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
+    return va+insn_len+_unpack_from_strict('<i',body,disp_at-base)[0]
 
 
 def _rip8(body,base,va,insn_len,disp_at):
@@ -160,7 +179,7 @@ def _rip8(body,base,va,insn_len,disp_at):
     # insn_len=True silently moves the computed target.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
         raise ValueError('_rip8 requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
-    return va+insn_len+struct.unpack_from('<b',body,disp_at-base)[0]
+    return va+insn_len+_unpack_from_strict('<b',body,disp_at-base)[0]
 
 
 def direct_call_sites(data):
@@ -168,7 +187,7 @@ def direct_call_sites(data):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
-        if base+index+5+struct.unpack_from('<i',body,index+1)[0]==CALLEE:
+        if base+index+5+_unpack_from_strict('<i',body,index+1)[0]==CALLEE:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
     return sites
