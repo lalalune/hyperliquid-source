@@ -109,7 +109,7 @@ def register(s, name, key, expected, context):
 def build(source):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path / "probe.rs").write_text(source)
+        (path / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "bin", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=16", "-Csymbol-mangling-version=v0",
@@ -121,7 +121,7 @@ def build(source):
         return funcs
 
 
-source = (here / "probe.rs").read_text()
+source = (here / "probe.rs").read_text(encoding="utf-8")
 funcs = build(source)
 control = build(source.replace("Vec<u64>", "Vec<u32>").replace("size_of::<u64>", "size_of::<u32>"))
 name, = [k for k in funcs if k.startswith("_RINvXs") and "Iterator4fold" in k and "map_fold" in k and "write_iter" in k]
