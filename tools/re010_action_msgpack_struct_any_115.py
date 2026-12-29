@@ -400,9 +400,9 @@ def decode(img, va):
         elif op2 == 0x0b:
             ins.op = 'ud2'
         else:
-            raise Fault(f'unsupported 0f {op2:02x} at {va:#x}')
+            raise Fault(f'unsupported 0f {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(op2)} at {va:#x}')
     else:
-        raise Fault(f'unsupported opcode {op:02x} at {va:#x}')
+        raise Fault(f'unsupported opcode {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(op)} at {va:#x}')
     ins.size = p
     ins.raw = bytes(b[:p])
     return ins
