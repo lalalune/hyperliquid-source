@@ -14,6 +14,21 @@ import random
 import struct
 import sys
 
+
+def _strict_json_default(value):
+    """Serialise bytes as hex; refuse every other non-JSON value.
+
+    The previous default stringified any value json could not encode
+    (bytes as their repr, sets in hash order, arbitrary objects via
+    str()), so a type regression silently changed the emitted text
+    instead of failing. Bytes keep their exact hex form; anything else
+    now raises TypeError, matching the strict as_json helper already
+    used by node115_consensus_timeout_flow.
+    """
+    if isinstance(value, bytes):
+        return value.hex()
+    raise TypeError("not JSON serializable: %s" % type(value).__name__)
+
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
@@ -622,7 +637,7 @@ def case_text(case):
 
 
 def obs_text(obs):
-    return json.dumps(obs, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True)
+    return json.dumps(obs, default=_strict_json_default, sort_keys=True)
 
 
 # ---------------------------------------------------------------- derived tables
