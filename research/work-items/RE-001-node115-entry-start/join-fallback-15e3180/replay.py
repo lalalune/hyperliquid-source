@@ -15,7 +15,7 @@ prev = root.parent / "spawn-release-15e6260"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     ctx = runpy.run_path(str(prev/"replay.py"))
-assert log.getvalue() == (prev/"offline.txt").read_text()
+assert log.getvalue() == (prev/"offline.txt").read_text(encoding="utf-8")
 print(ctx["ctx"]["digest"], "spawn replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 record, sequence, edge, slot, ins = (ctx[k] for k in ("record","sequence","edge","slot","ins"))
 record(0x15d6ef0,0x15d6fc4,"fp-foundation-scheduled")
