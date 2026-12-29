@@ -271,14 +271,14 @@ def linked(base, lower, deps, node, frames, relative, prior, original):
         for name in ('base','l1'):
             e.shutil.copytree(lower/name,out/name)
         e.shutil.copyfile(lower/'l1_map.rs',out/'l1_map.rs')
-        src = (lower/'caps.rs').read_text()
+        src = (lower/'caps.rs').read_text(encoding="utf-8")
         if split==3:
             require(src.count('updates.iter().into_iter()')==1,'iterator')
             src = src.replace('updates.iter().into_iter()',MATCH)
         require(digest(src.encode())==prior['inputs'][-8 if split==2 else -4],'driver input')
         require(src.count('fn main() {')==1,'main')
         src = src.replace('fn main() {','fn main() {std::hint::black_box(std::env::var_os::<&str> as *const ());')
-        (out/'caps.rs').write_text(src)
+        (out/'caps.rs').write_text(src, encoding="utf-8")
         e.subprocess.run(flags,cwd=out,check=True)
         with contextlib.redirect_stdout(io.StringIO()):
             rebuilt = r.compare(out,node,frames,relative,split)
@@ -353,6 +353,6 @@ if __name__ == '__main__':
     result = run(Path(sys.argv[1]).resolve())
     path = HERE/'records.json'
     if sys.argv[2:] == ['--write']:
-        path.write_text(result)
-    require(path.read_text() == result, 'records')
+        path.write_text(result, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == result, 'records')
     print('PASS both links, caller comparison, placement and mutation controls')
