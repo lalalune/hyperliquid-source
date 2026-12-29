@@ -1,0 +1,14 @@
+build[A]: cargo +1.95.0 rustc -q --offline --locked --release --bin exchange_outcome_template -- -Csave-temps -Clinker=true -Csymbol-mangling-version=v0
+build[B]: cargo +1.95.0 rustc -q --offline --locked --release --bin exchange_outcome_template -- -Csave-temps -Clinker=true -Csymbol-mangling-version=v0
+determinism: pass A == pass B (bytes, relocations, unwind identical)
+match: question 0x448df70..0x448e3a5 (1077 B, 985 non-reloc, 23 relocs, diffs=0, unwind=padding:7669b12f87ad486a)
+match: register_template 0x448ec10..0x448ef7b (875 B, 807 non-reloc, 17 relocs, diffs=0, unwind=equal:cfd64f39fdfd7acc)
+rebuild-check: PASS (rebuilt artifacts match committed files identically)
+check: PASS (2 functions, 1952 B, 1792 non-reloc B, 0 diffs, unwind=question=padding,register_template=equal)
+self-test PASS (flip-non-reloc-byte): rejected with question: non-relocation byte diffs: [0]
+self-test PASS (truncate-body): rejected with body slice truncated
+self-test PASS (drop-relocation): rejected with register_template: relocation count mismatch
+self-test PASS (mutate-rodata-literal): rejected with expected_utf8 mismatch
+self-test PASS (nonzero-rela-slot): rejected with question: unlinked RELA slot non-zero at +74
+self-test PASS (corrupt-unwind-digest): rejected with 0x448ec10: result='equal' disagrees with node digest check (matches=False)
+self-test: PASS (6/6 negative corruption controls rejected)
