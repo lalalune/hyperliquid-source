@@ -30,7 +30,7 @@ RECORDS = dict(
     computed_ips_collect_5b95f50=dict(start=0x5B95F50, size=420, symbol="9from_iter", callers=[0x5B2AEA6]),
     computed_ips_next_5ab7c60=dict(start=0x5AB7C60, size=512, symbol="4next", callers=[0x5B95F6C, 0x5B96044]),
 )
-TABLE = json.loads((HERE / "operands.json").read_text()) if (HERE / "operands.json").exists() else {}
+TABLE = json.loads((HERE / "operands.json").read_text(encoding="utf-8")) if (HERE / "operands.json").exists() else {}
 
 
 def norm(symbol):
@@ -194,7 +194,7 @@ def main():
         if args.discover:
             rows = destinations(start, operands, linked, image)
             TABLE[name] = [dict(offset=o, kind=k, symbol=norm(s), address=d, value=v) for o, k, s, d, v in rows]
-            (HERE / "operands.json").write_text(json.dumps(TABLE, indent=2) + chr(10))
+            (HERE / "operands.json").write_text(json.dumps(TABLE, indent=2) + chr(10), encoding="utf-8")
             print("wrote operands.json:", name, len(rows), "rows")
             continue
         bindings, masks, metrics = bind(name, body, operands, linked, image, registry)
@@ -222,8 +222,8 @@ def main():
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": records}
     for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", code.hex())):
         if args.save:
-            (HERE / name).write_text(data + "\n")
-        require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
+            (HERE / name).write_text(data + "\n", encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == data + "\n", "archive differs: " + name)
 
 
 if __name__ == "__main__":
