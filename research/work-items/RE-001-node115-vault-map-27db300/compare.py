@@ -82,7 +82,7 @@ def run(args):
         assert t.read(addr, 60).startswith(b'always_close_on_withdrawsstruct Vault with 13 elements')
     assert t.read(0x642e2c0, 16) == struct.pack('<QII', 64, 1096, 17)
     assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
-    neg = json.loads((HERE / 'negative.json').read_text())
+    neg = json.loads((HERE / 'negative.json').read_text(encoding="utf-8"))
     failed = (HERE / 'negative.bin').read_bytes()
     assert neg['target_sha256'] == c.SHA and neg['start'] == 0x27cd4f0
     assert sha(failed) == neg['body_sha256'] and len(failed) == 720
