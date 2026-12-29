@@ -44,8 +44,8 @@ for name, va in imports.items():
     print(hex(va), stub.hex(), slots[slot])
 
 frames = {int(row.split()[0], 16): row for row in
-          Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]}
-records = json.loads((packet.parent / 'linked-comparison.json').read_text())['records']
+          Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]}
+records = json.loads((packet.parent / 'linked-comparison.json').read_text(encoding="utf-8"))['records']
 windows = {}
 for r in records:
     sym = r['builds'][0]['symbol']
