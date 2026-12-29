@@ -20,7 +20,7 @@ def decode(im,a,b):
  ins=list(cs.disasm(read(im,a,b-a),a));check(sum(i.size for i in ins)==b-a,'decode extent');return ins
 def line(i):return f'{i.address:#x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'
 def build(d,source):
- d.mkdir(); (d/'model.rs').write_text(source)
+ d.mkdir(); (d/'model.rs').write_text(source, encoding="utf-8")
  cmd=['rustc','--crate-name','arc_model','--edition=2021','--emit=obj','-C','opt-level=3','-C','overflow-checks=yes',str(d/'model.rs'),'-o',str(d/'model.o')]
  subprocess.run(cmd,check=True,capture_output=True)
  e=ELFFile(io.BytesIO((d/'model.o').read_bytes()));sy=e.get_section_by_name('.symtab')
@@ -44,7 +44,7 @@ def main():
  blob=(ROOT/'artifacts/node/115/hl-node').read_bytes();check(sha(blob)==SHA,'digest');im=Image(blob)
  check(im.exact_fde(A)==(A,END),'target FDE');target=read(im,A,END-A)
  version=subprocess.check_output(['rustc','--version'],text=True).strip();check(version=='rustc 1.95.0 (59807616e 2026-04-14)','rustc')
- src=(P/'model.rs').read_text()
+ src=(P/'model.rs').read_text(encoding="utf-8")
  with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
   d=Path(td);body,rel=build(d/'one',src);body2,rel2=build(d/'two',src)
   check((body,rel)==(body2,rel2),'two builds');check(agrees(body,target,rel),'full function match')
@@ -98,18 +98,18 @@ def main():
  selector_location=im.location(0x645a110,im.relative())
  check(selector_location==('z_forks/hyper-fork/src/client/connect/http.rs',494,21),'selector private Location')
  check(read(im,0x44be0e,27)==b'\x12two matching urls \xc0\x01 \xc0\x01 \xc0\x00','selector private diagnostic')
- seeds=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text());check(seeds['binary_sha256']==SHA,'seed digest')
+ seeds=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text(encoding="utf-8"));check(seeds['binary_sha256']==SHA,'seed digest')
  # Static arithmetic boundary controls, grounded in compared CMP/LOCK DEC branches.
  # Weak=0 and invalid Option tags are excluded, not advertised as supported inputs.
  boundaries=[dict(option_tag=tag,weak_before=str(w),drop_payload=bool(tag),deallocate=(w==1),on_unwind_deallocate=(w==1)) for tag in [0,1] for w in [1,2,(1<<64)-1]]
  # Confirm a fresh baseline has no registered window covering this FDE.
- reg=json.loads((ROOT/'research/byte-windows.json').read_text());rows=list(reg['windows'])
- for shard in reg['shards']: rows.extend(json.loads((ROOT/shard).read_text())['windows'])
+ reg=json.loads((ROOT/'research/byte-windows.json').read_text(encoding="utf-8"));rows=list(reg['windows'])
+ for shard in reg['shards']: rows.extend(json.loads((ROOT/shard).read_text(encoding="utf-8"))['windows'])
  overlaps=[r['id'] for r in rows if r.get('target')=='node115' and r['start']<END and r['end']>A]
  check(not overlaps,'selected gap now registered; review before repeating')
  report=dict(target_sha256=SHA,rustc=version,capstone=capstone_version,pyelftools=elftools.__version__,objdump=subprocess.check_output(['objdump','--version'],text=True).splitlines()[0],seed_items=len(seeds['items']),selector_location=list(selector_location),source_sha256=sha(src.encode()),fde=[hex(A),hex(END)],file_offset=hex(im.offset(A)),target_hex=target.hex(),target_disassembly=[line(i) for i in decode(im,A,END)],compiler_hex=body.hex(),relocations=rel,raw_difference_offsets=[i for i,(a,b) in enumerate(zip(body,target)) if a!=b],non_relocation_bytes=len(body)-len(mask),two_builds_equal=True,edges=edges,negative_compilers=negatives,caller=dict(fde=[hex(ca),hex(cb)],sha256=sha(read(im,ca,cb-ca)),flow=[line(by[a]) for a in sorted(set(anchors)|{0x1745f38,0x1746aea,0x1746b4d})],fork_locations=witnesses),selector_field_instruction=read(im,0x2e7c141,4).hex(),controls=dict(instruction_mutations=mutations,edge_mutations=4,extent_mutations=2,layout_compiler_negatives=2,boundary_cases=boundaries),registered_overlaps=overlaps)
- if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(report,indent=2)+'\n')
- else:check(json.loads((P/'observations.json').read_text())==report,'observations changed')
+ if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+ else:check(json.loads((P/'observations.json').read_text(encoding="utf-8"))==report,'observations changed')
  print('PASS target',SHA);print('Complete FDE 0x2e8a280..0x2e8a2eb: 107 bytes; 91 non-relocation bytes equal; masks 19,55,95,103 (four bytes each).')
  print('Two builds equal; two wrong-layout compilers rejected; 91 code, four edge, two extent mutations rejected.')
  print('Caller private-fork path and allocation-to-selector/cleanup flow verified. Payload drop, allocator, unwind helper implementations remain open. No captured or generated binary executed.')
