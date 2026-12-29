@@ -1470,6 +1470,19 @@ def read_packet(dest=PACKET):
     for name in _PACKET_FILES:
         if manifest.get(name) != hashlib.sha256(raw[name]).hexdigest():
             raise ValueError(f'MANIFEST.sha256 digest mismatch for {name}')
+    # Verify every remaining manifest entry too (the committed packet
+    # lists README.md): an entry nobody checks can be tampered with, or
+    # point outside the packet, while read_packet still attests it.
+    for name, digest in manifest.items():
+        if name in _PACKET_FILES:
+            continue
+        if not name or name in ('.', '..') or '/' in name or '\\' in name:
+            raise ValueError(f'MANIFEST.sha256 entry escapes the packet: {name!r}')
+        entry = dest / name
+        if not entry.is_file():
+            raise ValueError(f'packet is missing manifest entry {name}')
+        if hashlib.sha256(entry.read_bytes()).hexdigest() != digest:
+            raise ValueError(f'MANIFEST.sha256 digest mismatch for {name}')
 
     result = _strict_json(raw['result.json'], 'result.json')
     records_doc = _strict_json(raw['records.json'], 'records.json')
