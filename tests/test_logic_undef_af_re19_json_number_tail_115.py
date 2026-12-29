@@ -100,6 +100,55 @@ class LogicUndefAf(unittest.TestCase):
         for flag in ("cf", "of", "sf", "zf", "pf", "af"):
             self.assertIsNone(getattr(m, flag), flag)
 
+    def test_shld_shrd_poison_af(self):
+        for op in ("shld", "shrd"):
+            m = mod.Machine(None)
+            m.regs[0] = 0x8000000000000000
+            m.regs[1] = 1
+            m.af = True  # defined by a preceding add/cmp
+            m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("r", 1), 8, target=8))
+            self.assertIsNone(m.af, op)
+            # A zero count preserves flags architecturally.
+            m.af = True
+            m.step(mod.Insn(0x1004, 4, op, ("r", 0), ("r", 1), 8, target=0))
+            self.assertIs(m.af, True, op)
+
+    def test_pushf_popf_af_bit(self):
+        m = mod.Machine(None)
+        m.regs[4] = mod.STACK_TOP  # RSP
+        m.add_sub(0xF, 1, 0, 8, False)
+        self.assertIs(m.af, True)
+        m.step(mod.Insn(0x1000, 1, "pushf", None, None, 8))
+        image = m.memory.read(m.regs[4], 8)
+        self.assertTrue(image & 0x10, hex(image))
+        m.af = False
+        m.step(mod.Insn(0x1001, 1, "popf", None, None, 8))
+        self.assertIs(m.af, True)
+        # A poisoned AF has no defined image bit: pushf refuses.
+        m.af = None
+        with self.assertRaises(mod.Halt):
+            m.step(mod.Insn(0x1002, 1, "pushf", None, None, 8))
+
+    def test_condition_refuses_poisoned_flags(self):
+        m = mod.Machine(None)
+        m.regs[0] = 13
+        m.regs[2] = 0
+        m.regs[1] = 4
+        m.step(mod.Insn(0x1000, 2, "div", ("r", 1), None, 8))
+        for code in range(16):
+            with self.assertRaises(mod.Halt, msg=code):
+                m.condition(code)
+        # mul poisons SF/ZF/PF/AF but defines CF/OF.
+        m = mod.Machine(None)
+        m.regs[0] = 3
+        m.regs[1] = 4
+        m.step(mod.Insn(0x1000, 2, "mul", ("r", 1), None, 8))
+        self.assertIs(m.condition(2), False)  # jb: CF=0
+        self.assertIs(m.condition(0), False)  # jo: OF=0
+        for code in (4, 8, 10, 12, 14):
+            with self.assertRaises(mod.Halt, msg=code):
+                m.condition(code)
+
 
 if __name__ == "__main__":
     unittest.main()

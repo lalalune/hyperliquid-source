@@ -845,6 +845,15 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A poisoned (undefined) flag must not be read as False: refuse
+        # whenever a flag this condition actually reads is None.
+        reads = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                 4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                 7: ("zf", "sf", "of")}[code >> 1]
+        for flag in reads:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that leaves "
+                           "it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -964,11 +973,14 @@ class Machine:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
             # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.
+            # ordinary CPL3 image; DF is not modelled and reads as 0.
+            # A poisoned flag has no defined image bit: refuse rather
+            # than fabricate 0 for it.
+            if None in (self.cf, self.pf, self.af, self.zf, self.sf, self.of):
+                raise Halt("pushf with an undefined status flag at %#x" % row.va)
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
-                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
-                     | int(self.of) << 11)
+                     | int(self.af) << 4 | int(self.zf) << 6
+                     | int(self.sf) << 7 | 1 << 9 | int(self.of) << 11)
             if width == 2:
                 self.regs[RSP] -= 2
                 self.memory.write(self.regs[RSP], 2, value)
@@ -982,9 +994,10 @@ class Machine:
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
             self.regs[RSP] += width
             # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
+            # cannot load at CPL3 and DF is not modelled here.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
+            self.af = bool(value & 0x010)
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)
@@ -1246,6 +1259,7 @@ class Machine:
                     value = pair >> count & MASK[width]
                     self.cf = bool(pair >> (count - 1) & 1) if count <= 2 * bits else False
                 self.put(row.a, width, value)
+                self.af = None  # AF is undefined after SHLD/SHRD (nonzero count)
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
