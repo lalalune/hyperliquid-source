@@ -1932,7 +1932,7 @@ def triple_model(mem, case, out=None):
             if found == 0 and index < spec["length"]:
                 hit = spec["slots"][phys(spec["cap"], spec["head"], index)][1:]
         else:
-            hit = next(((v1, v2) for key, v1, v2 in spec["items"] if key == case["key"]), None)
+            hit = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter(((v1, v2) for key, v1, v2 in spec["items"] if key == case["key"])), object())
         mem.write(out + at, 4, 0 if hit is None else 1)
         if hit is not None:
             mem.put_bytes(out + at + 4, row_bytes(hit))
