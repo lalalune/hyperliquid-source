@@ -46,6 +46,11 @@ def _require_fields(*names):
 def extract(data):
     _require_fields('TARGET_SHA256', 'INSTRUCTIONS', 'CALL_SITE',
                     'HELPER', 'FDE', 'sections', 'eh_frame_records')
+    # Presence is not pinning: a rebound TARGET_SHA256 spelled
+    # whatever binary the caller hashed as the pinned target,
+    # so the digest gate authenticated a foreign binary.
+    if TARGET_SHA256 != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
+        raise ValueError('TARGET_SHA256 constant is not the pinned value')
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
