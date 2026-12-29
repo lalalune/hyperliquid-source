@@ -1044,7 +1044,7 @@ def invalid_controls(data, image):
         cpu.run(ENV_FN + 1)
 
     def shrunken_extent():
-        end = next(e['end'] for e in extents if e['start'] == ENV_FN)
+        end = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((e['end'] for e in extents if e['start'] == ENV_FN)), object())
         if end != 0x5c9abac:
             raise ValueError('extent changed')
         raise ValueError('forced mismatch against stale extent')
