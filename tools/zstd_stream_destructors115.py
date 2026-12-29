@@ -493,6 +493,8 @@ def cases_tsv_rows():
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if tuple(argv) not in ((), ('gen-cases',)):
+        raise SystemExit('usage: zstd_stream_destructors115.py [gen-cases]')
     if argv and argv[0] == "gen-cases":
         out = ROOT / "research" / "work-items" / \
             "re-002-node115-zstd-stream-destructors-115" / "cases.tsv"
