@@ -16,10 +16,10 @@ f.resolved.update({0x64df480:0x6355830,0x64df498:0x141e264,0x64e20a0:0x5d343c0})
 
 
 def build(tmp):
-    prefix = (here.parent/'iterator-release/release.rs').read_text().split('#[no_mangle]')[0]
+    prefix = (here.parent/'iterator-release/release.rs').read_text(encoding="utf-8").split('#[no_mangle]')[0]
     assert prefix.startswith('#![cfg_attr(not(probe), no_std)]\n')
-    source = prefix.split('\n',1)[1] + (here.parent/'family-fold/pairs.rs').read_text()
-    (tmp/'pairs.rs').write_text(source)
+    source = prefix.split('\n',1)[1] + (here.parent/'family-fold/pairs.rs').read_text(encoding="utf-8")
+    (tmp/'pairs.rs').write_text(source, encoding="utf-8")
     cmd = ['rustc','--edition=2021','-O','-Coverflow-checks=yes','--crate-type=staticlib',
            '-Ccodegen-units=16','-Clto=thin','pairs.rs']
     print('combined',f.sha(source.encode()),*cmd)
