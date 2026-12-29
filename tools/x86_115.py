@@ -579,6 +579,20 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xC7 and window[pos] >> 6 == 3 and not repne \
+                and (window[pos] >> 3) & 7 in (6, 7) \
+                and not (rep and ((window[pos] >> 3) & 7 == 6
+                                  or opsize)):
+            # RDRAND (0F C7 /6) and RDSEED (0F C7 /7) read
+            # hardware randomness and RDPID (F3 0F C7 /7) reads
+            # TSC_AUX, all register-form only; none of that
+            # state is modeled. (The memory forms of group 9
+            # are CMPXCHG8B/XSAVE/VMPTR forms.)
+            kind = (window[pos] >> 3) & 7
+            _, rm = modrm()
+            return finish("rdpid" if rep else
+                          "rdrand" if kind == 6 else "rdseed",
+                          rm, w=width)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1805,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("rdrand", "rdseed", "rdpid"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
