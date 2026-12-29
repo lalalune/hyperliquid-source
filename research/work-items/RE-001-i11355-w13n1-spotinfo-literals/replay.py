@@ -13,7 +13,7 @@ if not __debug__:
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-INPUT = json.loads((HERE / 'inputs.json').read_text())
+INPUT = json.loads((HERE / 'inputs.json').read_text(encoding="utf-8"))
 sha = lambda b: hashlib.sha256(b).hexdigest()
 for path, digest in INPUT['tools'].items():
     assert sha((ROOT / path).read_bytes()) == digest, path
@@ -154,8 +154,8 @@ result={'target_sha256':sha(raw),'roots':[{'start':hex(a),'end':hex(frames[a]),'
         'verdict':'exact copy rejected; literal objections corrected; no promotion',
         'controls':'PASS: all literal bytes, adjacent bytes, first/final body bytes, incomplete decode, invalid and cross-section reads'}
 if sys.argv[1:] == ['--record']:
-    (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
 else:
     assert not sys.argv[1:]
-    assert result == json.loads((HERE/'observations.json').read_text())
+    assert result == json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
 print(json.dumps(result,indent=2))
