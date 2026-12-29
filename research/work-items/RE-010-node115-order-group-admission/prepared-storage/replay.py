@@ -16,8 +16,8 @@ def digest(x):
 elf=Path('artifacts/node/115/hl-node').read_bytes()
 assert digest(elf)=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 print('RE-006 #115',digest(elf),cs.__version__,sys.version)
-fde={int(a,16):int(b,16) for a,b in re.findall(r'pc=(\w+)\.\.(\w+)',Path('work/ob-fde').read_text())}
-got={int(f[0],16):int(f[3],16) for line in Path('work/ob-got').read_text().splitlines()
+fde={int(a,16):int(b,16) for a,b in re.findall(r'pc=(\w+)\.\.(\w+)',Path('work/ob-fde').read_text(encoding="utf-8"))}
+got={int(f[0],16):int(f[3],16) for line in Path('work/ob-got').read_text(encoding="utf-8").splitlines()
      if (f:=line.split())[2]=='R_X86_64_RELATIVE'}
 md=cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 md.detail=True
@@ -78,7 +78,7 @@ record=dict(target_sha256=digest(elf),existing_windows=bodies,
             standalone_probe=dict(address='0x5962af0',target_size=100,source_size=len(probe),
             source_sha256=digest(probe),compiler_hex=probe.hex(),offset=0,raw_equal=False,
             dependency='rust-alloc',label='standalone Vec<[u64;9]>::push grow_one'))
-Path('work/ob-storage.json').write_text(json.dumps(record,indent=2)+'\n')
+Path('work/ob-storage.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
 print('existing dependencies',len(bodies),sum(w['size'] for w in bodies),'raw equal bytes, six byte mutations detected')
 print('standalone probe',len(probe),'vs 100, extent mismatch')
 
