@@ -21,6 +21,61 @@ from pathlib import Path
 import struct
 import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-sources'
 JUMP_TABLE = 0x799c8c
@@ -343,17 +398,17 @@ def generate(binary, output):
     import subprocess, tempfile
     with tempfile.TemporaryDirectory() as directory:
         snap = Path(directory)/'node115.elf'
-        snap.write_bytes(data)
+        _atomic_write_bytes(snap, data)
         for name, (a, b) in {'tier_loop': (0x36a1df7, 0x36a2040), 'second_list': (0x36a2040, 0x36a2438),
                              'maker_extend': (0x36a29a4, 0x36a2a0d), 'maker_extend_tail': (0x36a2c56, 0x36a2d59)}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
                                            f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True)
             gate.decode_export(asm, a, b, code(data, a, b-a))
-            (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
-    (output/'jump-table.txt').write_bytes(('VA 0x799c8c .rodata, five int32 entries relative to the table base\n' +
+            _atomic_write_bytes(output/f'{name}.objdump.txt', asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
+    _atomic_write_bytes(output/'jump-table.txt', ('VA 0x799c8c .rodata, five int32 entries relative to the table base\n' +
                                            code(data, JUMP_TABLE, 20).hex() + '\n' +
                                            '\n'.join(report['certificate']['tier_loop']['state_targets']) + '\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report, indent=2)+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'records.json', (json.dumps(report, indent=2)+'\n').encode('utf-8'))
     return report
 
 
