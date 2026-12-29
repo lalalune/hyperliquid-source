@@ -38,6 +38,62 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records, uleb  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -1169,7 +1225,7 @@ def generate(out_dir, data=None):
                                 hex(c.lsda or 0), ','.join(hex(p) for p in pads)]
                                + [hex(c.by_role[r]) for r in ROLES]
                                + [','.join(f'{s:#x}={SLOTS[s][0]}->{c.slot_targets[s]:#x}' for s in sorted(c.slots))]))
-    (out / 'copies.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out / 'copies.tsv', '\n'.join(lines) + '\n')
 
     # tables.tsv: marker tag -> arm (offset from function start), per copy ------
     lines = ['table\ttag\t' + '\t'.join(f'{c.label}_arm_off' for c in copies) + '\tsame']
@@ -1180,7 +1236,7 @@ def generate(out_dir, data=None):
         offs = [c.ext_arms[t] - c.start for c in copies]
         lines.append(f'ext\t{t + EXT_TABLE_LO:#04x}\t' + '\t'.join(hex(o) for o in offs)
                      + f'\t{int(len(set(offs)) == 1)}')
-    (out / 'tables.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out / 'tables.tsv', '\n'.join(lines) + '\n')
     ud2 = [i.va - base.start for i in base.insns if i.op == 'ud2']
     arm_groups = {}
     for t in range(MARKER_TABLE_LEN):
@@ -1191,7 +1247,7 @@ def generate(out_dir, data=None):
     lines = ['off\tsize\tbytes\top']
     for ins in base.insns:
         lines.append(f'{ins.va - base.start:#05x}\t{ins.size}\t{ins.raw.hex()}\t{ins.op}')
-    (out / 'insns.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out / 'insns.tsv', '\n'.join(lines) + '\n')
 
     # cases ---------------------------------------------------------------------
     cases = build_cases()
@@ -1209,7 +1265,7 @@ def generate(out_dir, data=None):
         lines.append('\t'.join([str(i), inp.hex() or '-', fmt(peek) if peek else '-', hex(depth), str(flag),
                                 fmt(knob), fmt(want[0]), fmt(want[1]) or '-', fmt(want[2])]
                                + ['ok' if g else 'MISMATCH' for g in got_all]))
-    (out / 'cases.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out / 'cases.tsv', '\n'.join(lines) + '\n')
 
     # coverage --------------------------------------------------------------------
     lines = ['copy\toff\top\treason']
@@ -1228,7 +1284,7 @@ def generate(out_dir, data=None):
                 why = 'unexplained'
             residue[why] = residue.get(why, 0) + (c.label == 'C1')
             lines.append(f'{c.label}\t{ins.va - c.start:#05x}\t{ins.op}\t{why}')
-    (out / 'coverage.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out / 'coverage.tsv', '\n'.join(lines) + '\n')
     covered = {c.label: len([i for i in c.insns if i.va in cover[c.label]]) for c in copies}
 
     # negative controls --------------------------------------------------------------
@@ -1245,7 +1301,7 @@ def generate(out_dir, data=None):
         first = run_mutant(data, img, base, site, cases, rows)
         img_killed += first is not None
         lines.append(f'image\t{what} ^0x01\t{int(first is not None)}\t{first if first is not None else "-"}')
-    (out / 'mutants.tsv').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out / 'mutants.tsv', '\n'.join(lines) + '\n')
 
     summary = {
         'binary_sha256': SHA256,
@@ -1271,7 +1327,7 @@ def generate(out_dir, data=None):
                        'visit_str/visit_bytes, drops) are not reconstructed here. Landing pads are not executed. '
                        'Role names are inferences from argument shapes and sibling packets.',
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    _atomic_write_text(out / 'summary.json', json.dumps(summary, indent=2, sort_keys=True) + '\n')
     return summary, bad
 
 
