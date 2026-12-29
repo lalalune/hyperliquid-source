@@ -16,15 +16,15 @@ DPAIR, VPAIR = 0x24AAAA0, 0x22FBDA0
 
 def build(folder, count):
     # Retain the previous collection users while varying the drop boundary.
-    text = (PROMOTE / "collect.rs").read_text()
+    text = (PROMOTE / "collect.rs").read_text(encoding="utf-8")
     text = text.replace("../RE-009-node115-abci-round-outcome-map", str(base["BASE"]))
     text = text.replace("../../../src/", str(r.ROOT / "src") + "/")
-    text = text.replace("fn main() {", (HERE / "row.rs").read_text() + """
+    text = text.replace("fn main() {", (HERE / "row.rs").read_text(encoding="utf-8") + """
 fn main() {
     std::hint::black_box(extra as fn(_) -> _);
     std::hint::black_box(drain as fn(_) -> _);""")
     src = folder.parent / "ring.rs"
-    src.write_text(text)
+    src.write_text(text, encoding="utf-8")
     flags = [f"-Ccodegen-units={count}" if x.startswith("-Ccodegen-units=") else x
              for x in v["COLLECT_FLAGS"]]
     r.build(src, folder, flags)
@@ -66,10 +66,10 @@ def check_placement(t, names, result, objects):
 def owned(root, t, plt, glob, earlier, with_ends):
     """Can compiler-generated pair copies explain both destinations at once?"""
     source = PROMOTE.parent / "RE-009-node115-abci-history-bulk/bulk.rs"
-    text = source.read_text().replace("Entry", "History").replace("History as View", "Entry as View")
+    text = source.read_text(encoding="utf-8").replace("Entry", "History").replace("History as View", "Entry as View")
     text = text.replace("../RE-009-node115-abci-round-outcome-map", str(base["BASE"]))
     text = text.replace("../../../src/", str(r.ROOT / "src") + "/")
-    consumers = (HERE / "row.rs").read_text().split("pub fn drain", 1)[1]
+    consumers = (HERE / "row.rs").read_text(encoding="utf-8").split("pub fn drain", 1)[1]
     text = text.replace("fn main() {", """
 #[repr(C)]
 pub struct Row(u64, Option<u64>, Rows, BTreeMap<Key, Payload>);
@@ -85,7 +85,7 @@ fn main() {
                          if ">::pop_" not in line and "drop_in_place::<History>" not in line)
     root.mkdir()
     src = root / "owned.rs"
-    src.write_text(text)
+    src.write_text(text, encoding="utf-8")
     first, second = root / "left", root / "right"
     flags = [f if not f.startswith("-Ccodegen-units=") else "-Ccodegen-units=5"
              for f in v["COLLECT_FLAGS"]]
