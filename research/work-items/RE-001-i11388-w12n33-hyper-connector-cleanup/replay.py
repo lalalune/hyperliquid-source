@@ -93,8 +93,8 @@ def interpret(body,words):
 def run(args,**kw):return subprocess.check_output(args,text=True,**kw)
 def build(directory,source):
     directory.mkdir(parents=True,exist_ok=True)
-    (directory/'helper.rs').write_text(source)
-    (directory/'runner.rs').write_text((P/'runner.rs').read_text())
+    (directory/'helper.rs').write_text(source, encoding="utf-8")
+    (directory/'runner.rs').write_text((P/'runner.rs').read_text(encoding="utf-8"), encoding="utf-8")
     flags=['-C','opt-level=3','-C','panic=abort']
     run(['rustc','+1.95.0','--crate-type=lib','--emit=obj',*flags,str(directory/'helper.rs'),'-o',str(directory/'helper.o')])
     with (directory/'helper.o').open('rb') as f:
@@ -106,7 +106,7 @@ def build(directory,source):
     return body
 
 def main():
-    x=json.loads((P/'target.json').read_text()); target=verify_record(x)
+    x=json.loads((P/'target.json').read_text(encoding="utf-8")); target=verify_record(x)
     # Optional full-artifact verification when run from the repository root.
     artifact=Path(x['artifact'])
     if artifact.exists():
@@ -137,7 +137,7 @@ def main():
         lines=run([str(exe)],input=data).splitlines()
         return [[tuple(map(int,a.split(','))) for a in line.split(';')] if line else [] for line in lines]
     with tempfile.TemporaryDirectory(prefix='cleanup-',dir=P) as tmp:
-        tmp=Path(tmp); source=(P/'helper.rs').read_text()
+        tmp=Path(tmp); source=(P/'helper.rs').read_text(encoding="utf-8")
         body=build(tmp/'one',source); body2=build(tmp/'different-path'/'two',source)
         check(body==body2,'two build bodies');compare(target,body)
         check(traces(tmp/'one'/'runner')==expected,'Rust/target call trace differential')
@@ -157,7 +157,7 @@ def main():
         # Independently perturb Rust semantics, compile and execute only new code.
         mutants=[source.replace('wrapping_mul(32)','wrapping_mul(16)'),source.replace('*state.add(9)','*state.add(8)'),source.replace('if bytes != 0','if bytes == 0')]
         for i,mutant in enumerate(mutants):
-            d=tmp/('mutant'+str(i));d.mkdir();(d/'helper.rs').write_text(mutant);(d/'runner.rs').write_text((P/'runner.rs').read_text())
+            d=tmp/('mutant'+str(i));d.mkdir();(d/'helper.rs').write_text(mutant, encoding="utf-8");(d/'runner.rs').write_text((P/'runner.rs').read_text(encoding="utf-8"), encoding="utf-8")
             run(['rustc','+1.95.0','-C','opt-level=3','-C','panic=abort',str(d/'runner.rs'),'-o',str(d/'runner')])
             check(traces(d/'runner')!=expected,'Rust semantic mutant')
         output={'artifact_check':artifact_check,'target_sha256':x['sha256'],'target_body_sha256':hashlib.sha256(target).hexdigest(),'candidate_body_sha256':hashlib.sha256(body).hexdigest(),'target_length':len(target),'candidate_length':len(body),'target_hex':target.hex(),'candidate_hex':body.hex(),'raw_equal':target==body,'normalized_equal':True,'normalization':[[25,4],[46,4]],'cases':len(cases),'byte_corruptions_rejected':corruptions,'instruction_mutants_rejected':semantic,'rust_mutants_rejected':len(mutants),'two_path_build_equal':True,'rustc':run(['rustc','+1.95.0','--version']).strip()}
