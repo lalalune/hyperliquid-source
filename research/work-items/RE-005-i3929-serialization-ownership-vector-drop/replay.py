@@ -169,7 +169,7 @@ def main():
  selected=ins+gi+[i for i in ci if 0x5824920<=i.address<0x5824958 or 0x58249ba<=i.address<0x58249df or 0x5824b20<=i.address<0x5824b5b]
  outputs={'observations.json':json.dumps(report,indent=2,sort_keys=True)+'\n','instructions.tsv':'\n'.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in selected)+'\n'}
  for name,value in outputs.items():
-  if args.write:(P/name).write_text(value)
-  else:assert (P/name).read_text()==value,name
+  if args.write:(P/name).write_text(value, encoding="utf-8")
+  else:assert (P/name).read_text(encoding="utf-8")==value,name
  print(f'PASS: full 256-byte destructor, {len(ins)} instructions, 3 LSDA rows, 2 exceptional edges; pending-element separation; {len(cases)} boundary cases; {len(controls)} rejected corruptions')
 if __name__=='__main__':main()
