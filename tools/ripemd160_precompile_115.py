@@ -429,6 +429,16 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and opsize and not rep and not repne and not rex
+            and window[pos] == 0x38
+            and window[pos + 1] in (0x01, 0x02, 0x03, 0x05, 0x06, 0x07,
+                                    0x08, 0x09, 0x0A)):
+        name = {0x01: "phaddw", 0x02: "phaddd", 0x03: "phaddsw",
+                0x05: "phsubw", 0x06: "phsubd", 0x07: "phsubsw",
+                0x08: "psignb", 0x09: "psignw", 0x0A: "psignd"}[window[pos + 1]]
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish(name, ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1269,40 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("phaddw", "phaddd", "phaddsw", "phsubw", "phsubd",
+                    "phsubsw", "psignb", "psignw", "psignd"):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            dst = self.xmm[row.a[1]]
+            size = {"b": 1, "w": 2, "d": 4}[op[-1]] if not op.endswith("sw") else 2
+            def signed_lanes(value):
+                out = []
+                for index in range(16 // size):
+                    lane = (value >> (8 * size * index)) & ((1 << (8 * size)) - 1)
+                    if lane >> (8 * size - 1):
+                        lane -= 1 << (8 * size)
+                    out.append(lane)
+                return out
+            left, right = signed_lanes(dst), signed_lanes(src)
+            if op.startswith("psign"):
+                values = [0 if b == 0 else a if b > 0 else -a
+                          for a, b in zip(left, right)]
+            else:
+                values = []
+                for lanes in (left, right):
+                    for index in range(0, len(lanes), 2):
+                        if op.startswith("phadd"):
+                            values.append(lanes[index] + lanes[index + 1])
+                        else:
+                            values.append(lanes[index] - lanes[index + 1])
+                if op.endswith("sw"):
+                    limit = 1 << (8 * size - 1)
+                    values = [min(max(value, -limit), limit - 1)
+                              for value in values]
+            mask = (1 << (8 * size)) - 1
+            self.xmm[row.a[1]] = sum(
+                (value & mask) << (8 * size * i)
+                for i, value in enumerate(values))
         else:
             self.step_vector(row, op)
         return row.next
