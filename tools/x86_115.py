@@ -817,11 +817,22 @@ class Memory:
             return bytes(buffer[at:at + count])
         if addr in self.statics:
             return self.statics[addr].to_bytes(count, "little")
-        try:
-            offset = self.image.offset(addr)
-        except EvidenceError:
-            raise Halt("read outside every mapping: %#x" % addr)
-        return bytes(self.image.blob[offset:offset + count])
+        # Resolve every byte through the section map: a read that crosses a
+        # section end must not leak the file bytes that happen to follow it
+        # (they sit at other addresses, or nowhere), nor return a short slice
+        # at end of file. VA-contiguous sections still read across.
+        out = bytearray()
+        while len(out) < count:
+            at = addr + len(out)
+            for section in self.image.mapped:
+                if section["address"] <= at < section["address"] + section["size"]:
+                    take = min(count - len(out), section["address"] + section["size"] - at)
+                    start = at - section["address"] + section["offset"]
+                    out += self.image.blob[start:start + take]
+                    break
+            else:
+                raise Halt("read outside every mapping: %#x" % at)
+        return bytes(out)
 
     def copy(self, dst, src, count):
         self.put_bytes(dst, self.bytes_at(src, count))
