@@ -100,7 +100,7 @@ def main():
     image = b"".join(bytes.fromhex(m["body"]) for m in proof["models"])
     if args.write:
         require(len({b.resolve() for b in args.builds}) == 2, "two builds required")
-        records.write_text(json.dumps(proof, indent=1) + "\n")
+        records.write_text(json.dumps(proof, indent=1) + "\n", encoding="utf-8")
         bodies.write_bytes(image)
     require(json.loads(records.read_bytes()) == proof and bodies.read_bytes() == image, "packet drift")
     print(HERE.name, SHA, "builds", len(args.builds))
