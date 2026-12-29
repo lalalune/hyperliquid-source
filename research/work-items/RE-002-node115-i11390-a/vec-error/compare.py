@@ -28,7 +28,7 @@ with redirect_stdout(StringIO()) as log:
     v = run_path(str(prior/'compare.py'))
 require, code, e, ctx, node, rel, digest, md = (
     v[k] for k in 'require code e ctx node rel digest md'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 require(digest(data)=='d231149d066fe4bba5905fd80bb8f48a5c1ff2a2eb0ea063c2e8346f9216c757')
 print('RE-002 #11390 Linux x86-64 #115',digest(node),'vec-retry',digest(log.getvalue().encode()))
 record, check, fde = (e[k] for k in ['record','check','fde'])
