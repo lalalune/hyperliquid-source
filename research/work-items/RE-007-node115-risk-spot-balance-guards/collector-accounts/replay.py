@@ -118,9 +118,9 @@ with tempfile.TemporaryDirectory() as tmp:
         ("word","storage.rs","r.value[1]","r.value[0]"),
         ("once","caller_inputs.rs","report(0);","if wei != u64::MAX { report(0); }")
     ]:
-        code=(src/file).read_text()
+        code=(src/file).read_text(encoding="utf-8")
         assert old in code
-        (root/file).write_text(code.replace(old,new))
+        (root/file).write_text(code.replace(old,new), encoding="utf-8")
         lib=root/"librisk.rlib"
         exe=root/"probe"
         sp.run(["rustc","--edition=2021","-O","--crate-type=lib","--crate-name=risk",root/"lib.rs","-o",lib],check=True)
@@ -129,4 +129,4 @@ with tempfile.TemporaryDirectory() as tmp:
         assert len(got)==len(expected)
         print(name,sum(a==b for a,b in zip(got,expected)),"/",len(expected))
         assert (got==expected)==(name in ("base","repeat"))
-        (root/file).write_text(code)
+        (root/file).write_text(code, encoding="utf-8")
