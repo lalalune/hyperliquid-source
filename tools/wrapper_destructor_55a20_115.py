@@ -131,6 +131,14 @@ def destroy(wrapper, dispatch_fn):
     field_38 = _field(sub, "field_38")
     release_48 = _non_null(field_48)
     release_38 = _non_null(field_38)
+    # DERIVED_TABLE/MIDDLE_TABLE are the vptr values the
+    # inline path stores in order: rebound, the subobject
+    # was left pointing at tables the routine never writes.
+    if type(globals().get("DERIVED_TABLE")) is not int or \
+            globals().get("DERIVED_TABLE") != 0x64D08A8 or \
+            type(globals().get("MIDDLE_TABLE")) is not int or \
+            globals().get("MIDDLE_TABLE") != 0x64CF200:
+        raise ValueError("vtable constants are not the pinned tables")
     sub.vptr = DERIVED_TABLE
     if release_48:
         # The released fields are qword pointers: a wide or
