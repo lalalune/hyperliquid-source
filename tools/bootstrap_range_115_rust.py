@@ -26,6 +26,12 @@ def need(ok, message):
 
 
 def sha(raw):
+    # The digest attests frozen evidence bytes: a bytearray or
+    # memoryview alias is mutable, so the bytes hashed need not
+    # be the bytes later compared, and a str crashed raw inside
+    # hashlib. Require exact bytes.
+    if type(raw) is not bytes:
+        raise TypeError('sha requires exact bytes')
     return hashlib.sha256(raw).hexdigest()
 
 
