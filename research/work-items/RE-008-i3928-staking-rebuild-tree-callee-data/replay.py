@@ -163,15 +163,15 @@ def main():
     assert mutant!=text
     changed, _=build(mutant,out/"backwards-mutant",FLAGS)
     assert rejected(lambda: m.find(changed,"Iterator$GT$4next17"))
-    m.run_tests(text+"\n"+(HERE/"checks.rs").read_text(),out/"tests",True)
-    m.run_tests(mutant+"\n"+(HERE/"checks.rs").read_text(),out/"mutant-tests",False)
+    m.run_tests(text+"\n"+(HERE/"checks.rs").read_text(encoding="utf-8"),out/"tests",True)
+    m.run_tests(mutant+"\n"+(HERE/"checks.rs").read_text(encoding="utf-8"),out/"mutant-tests",False)
     record["controls"].update(prior_cgu16_extent=521, backwards_mutation="compiled callee check and Rust tests rejected")
     record["tools"]={"rustc":version,"capstone":m.capstone.__version__,"python":sys.version.split()[0]}
     record["flags"]=FLAGS
     record["source_sha256"]=sha(text.encode())
     inputs=[PRIOR,m.PARENT,m.BASE,m.HERE/"search.rs",m.HERE/"checks.rs",HERE/"checks.rs",HERE/"replay.py",ROOT/"tools/elf_index.py",ROOT/"tools/byte_progress.py"]
     record["inputs"]={str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in inputs}
-    (out/"comparison.json").write_text(json.dumps(record,indent=2)+"\n")
+    (out/"comparison.json").write_text(json.dumps(record,indent=2)+"\n", encoding="utf-8")
     print("two builds agree; iterator 537/537 outside 16 actual relocation bytes; complete extent 553")
     print("two Location payloads and filename relocations agree; both GOT calls reach 0x1680c10")
     print("caller extent 822 != 838; extra 5-byte wrapper retained; no caller identity claim")
