@@ -579,6 +579,73 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x70 and not (opsize or rep or repne):
+            # PSHUFW mm, mm/m64, imm8 (plain 0F 70); mm state
+            # is not modeled.
+            reg, rm = modrm(True)
+            return finish("pshufwmm", ("x", reg), rm, 8,
+                          target=immediate(1) & 0xFF)
+        if two in (0x71, 0x72, 0x73) and not (opsize or rep or repne):
+            # MMX shift-by-imm groups (plain 0F 71/72/73);
+            # 0F 73 /3 and /7 (byte shifts) are 66-only.
+            reg, rm = modrm(True)
+            if reg & 7 not in ((2, 4, 6) if two in (0x71, 0x72)
+                               else (2, 6)):
+                raise EvidenceError(
+                    "unsupported mmx vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError(
+                    "mmx vector shift memory operand at %#x" % va)
+            return finish({(0x71, 2): "psrlwmm", (0x71, 4): "psrawmm",
+                           (0x71, 6): "psllwmm", (0x72, 2): "psrldmm",
+                           (0x72, 4): "psradmm", (0x72, 6): "pslldmm",
+                           (0x73, 2): "psrlqmm",
+                           (0x73, 6): "psllqmm"}[(two, reg & 7)],
+                          rm, ("i", immediate(1) & 0xFF), 8)
+        if two in (0xC4, 0xC5) and not (opsize or rep or repne):
+            # PINSRW mm, r32/m16, imm8 (plain 0F C4) and
+            # PEXTRW r32, mm, imm8 (plain 0F C5).
+            reg, rm = modrm(True)
+            if two == 0xC4:
+                if rm[0] == "x":
+                    rm = ("r", rm[1])
+                return finish("pinsrwmm", ("x", reg), rm, 8,
+                              target=immediate(1) & 7)
+            if rm[0] != "x":
+                raise EvidenceError(
+                    "pextrwmm memory operand at %#x" % va)
+            return finish("pextrwmm", ("r", reg), rm, 4,
+                          target=immediate(1) & 7)
+        if two in (0xD1, 0xD2, 0xD3, 0xE1, 0xE2, 0xF1, 0xF2, 0xF3) \
+                and not (opsize or rep or repne):
+            # MMX shift-by-count forms (plain 0F D1-D3/E1/E2/
+            # F1-F3); mm state is not modeled.
+            reg, rm = modrm(True)
+            return finish({0xD1: "psrlwmm", 0xD2: "psrldmm",
+                           0xD3: "psrlqmm", 0xE1: "psrawmm",
+                           0xE2: "psradmm", 0xF1: "psllwmm",
+                           0xF2: "pslldmm",
+                           0xF3: "psllqmm"}[two],
+                          ("x", reg), rm, 8)
+        if two == 0xD7 and not (opsize or rep or repne):
+            # PMOVMSKB r32, mm (plain 0F D7), register only.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError(
+                    "pmovmskbmm memory operand at %#x" % va)
+            return finish("pmovmskbmm", ("r", reg), rm, 4)
+        if two == 0x6E and not (opsize or rep or repne):
+            # MOVD mm, r/m32 (plain 0F 6E), MOVQ mm, r/m64
+            # with REX.W.
+            reg, rm = modrm()
+            return finish("movdmm", ("x", reg), rm,
+                          8 if wide else 4)
+        if two == 0x7E and not (opsize or rep or repne):
+            # MOVD r/m32, mm (plain 0F 7E), MOVQ r/m64, mm
+            # with REX.W.
+            reg, rm = modrm()
+            return finish("movdmmout", rm, ("x", reg),
+                          8 if wide else 4)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1858,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pshufwmm", "psrlwmm", "psrawmm", "psllwmm", "psrldmm", "psradmm", "pslldmm", "psrlqmm", "psllqmm", "pinsrwmm", "pextrwmm", "pmovmskbmm", "movdmm", "movdmmout"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
