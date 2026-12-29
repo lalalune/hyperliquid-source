@@ -155,7 +155,7 @@ def resolve(im, u, pc, fn, code, relocation, expected, group):
 
 def check_diagnostic(u, write, offsets):
     obj, _, sec, data = write
-    previous = json.loads((HERE.parent / 'RE-012-node115-client-diagnostics' / 'records.json').read_text())
+    previous = json.loads((HERE.parent / 'RE-012-node115-client-diagnostics' / 'records.json').read_text(encoding="utf-8"))
     old = previous['records'][0]['bindings']
     fields = {o: (k, a, sym) for o, k, a, sym in obj.rela(sec)}
     for off, record in zip(offsets, old, strict=True):
@@ -261,9 +261,9 @@ if __name__ == '__main__':
     report, raw = run(args.multi, args.single)
     for file, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', raw)]:
         if args.write:
-            (HERE / file).write_text(data)
+            (HERE / file).write_text(data, encoding="utf-8")
         else:
-            require((HERE / file).read_text() == data, file+' differs')
+            require((HERE / file).read_text(encoding="utf-8") == data, file+' differs')
     print(SHA256, report['summary'], report['controls'])
     print(len(report['native']['calls']), 'calls')
     for r in report['records'] + report['unmatched']:
