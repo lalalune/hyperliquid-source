@@ -17,6 +17,8 @@ SHARDS = ["research/data-windows/" + n + "-evm-rpc-relro.json" for n in (
 
 class EvmRpcRelro(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-evm-rpc-relro/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'offline.log', 'records.json', 'relro.bin', 'relro.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertEqual(len(lines), 5)
         for line in lines:
