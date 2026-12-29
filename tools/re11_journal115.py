@@ -520,7 +520,7 @@ def run_write(m, c, base, slots, mem, coff):
     clobber = (0, 1, 2, 6, 7, 8, 9, 10, 11)
 
     def grow(mc):
-        jsb = next(buf for lo, hi, buf in mc.regions if lo == JS_AT)
+        jsb = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in mc.regions if lo == JS_AT)), object())
         cap = int.from_bytes(jsb[J_JCAP:J_JCAP + 8], "little")
         ln = int.from_bytes(jsb[J_JLEN:J_JLEN + 8], "little")
         ev.append(("grow", mc.regs[7] - JS_AT + J_JCAP - 0x18, cap, ln))
