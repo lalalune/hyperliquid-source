@@ -108,6 +108,12 @@ def destroy_holder(nodes, begin, count):
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list")
+    # count is the holder element count the memset/free span
+    # is sized from: disagreeing with the nodes actually
+    # destroyed, it zeroed and freed a span for elements the
+    # holder does not hold (or left held elements unzeroed).
+    if count != len(nodes):
+        raise ValueError("count does not match the node list")
     ops = []
     for node in nodes:
         ops.extend(destroy_node(node))
