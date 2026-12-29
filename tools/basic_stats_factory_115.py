@@ -117,7 +117,11 @@ def shard_bits_for(hardware_concurrency):
       (1 << 31 is negative in signed int32 and %cl wraps mod 32);
       raises ValueError.
     """
-    if type(hardware_concurrency) is not int or hardware_concurrency < 0:
+    # The count is the unsigned dword in %eax: a value above
+    # 0xffffffff masked down to a small count (2**32 + 9 read
+    # as 9) and chose shard bits for a machine nobody named.
+    if type(hardware_concurrency) is not int or hardware_concurrency < 0 \
+            or hardware_concurrency > 0xFFFFFFFF:
         raise ValueError("hardware concurrency must be an exact count")
     hw32 = hardware_concurrency & 0xFFFFFFFF
     signed = hw32 - (1 << 32) if hw32 >= 0x80000000 else hw32
