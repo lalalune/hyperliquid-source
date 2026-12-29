@@ -32,7 +32,9 @@ def _key_write_prefix(data, text, call_site, fde):
     literal_site = call_site - 25
     offset = text['offset'] + marker_site - text['address']
     raw = data[offset:offset + 49]
-    if len(raw) != 49 or marker_site < fde['start'] or call_site > fde['end']:
+    # The serializer call at call_site is 5 bytes: an FDE ending at or
+    # inside it does not contain the key-write sequence.
+    if len(raw) != 49 or marker_site < fde['start'] or call_site + 5 > fde['end']:
         raise ValueError(f'{call_site:#x}: key-write sequence is outside its FDE')
     # The signed branch and RIP displacements are retained and validated below.
     expected = (b'\xc6\x04\x02\xb0\x48\xff\xc0\x49\x89\x46\x10'
