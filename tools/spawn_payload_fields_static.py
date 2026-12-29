@@ -933,12 +933,12 @@ def spawn_access_census(data):
         text = objdump_text(data, role)
         zero, exact = {}, {}
         for pattern in SPAWN_ZERO_PATTERNS[role]:
-            count = text.count(pattern)
+            count = (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(text, pattern)
             check(count == 0,
                   f'census pattern {pattern} hit in {role}: {count}')
             zero[pattern] = 0
         for pattern, want in SPAWN_EXACT_COUNTS.get(role, {}).items():
-            count = text.count(pattern)
+            count = (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(text, pattern)
             check(count == want,
                   f'census count {pattern} in {role}: {count} != {want}')
             exact[pattern] = count
@@ -1308,7 +1308,7 @@ def table_census(data):
             masked[section['offset']:
                    section['offset'] + section['size']] = \
                 b'\0' * section['size']
-    check(bytes(masked).count(struct.pack('<Q', TABLE_BASE)) == 0,
+    check((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(bytes(masked), struct.pack('<Q', TABLE_BASE)) == 0,
           'table base occurs as a qword')
     _, fdes, _ = fde_extents(data)
     ordered = sorted((f['start'], f['end']) for f in fdes)
