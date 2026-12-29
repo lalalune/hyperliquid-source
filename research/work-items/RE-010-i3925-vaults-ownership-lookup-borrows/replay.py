@@ -167,8 +167,8 @@ def main():
         else: raise ValueError('escaped corruption control: '+label)
     result.update(target_sha256=hashlib.sha256(im.blob).hexdigest(),controls=rejected,
         parser_sha256={n:hashlib.sha256((ROOT/'tools'/n).read_bytes()).hexdigest() for n in ['x86_115.py','elf_index.py','fde_extents.py']})
-    if '--record' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-    else: need(result==json.loads((HERE/'observations.json').read_text()),'recorded observations reproduce')
+    if '--record' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: need(result==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'recorded observations reproduce')
     print(f'PASS: complete 316-byte lookup FDE; {result["decoded_instructions"]} instructions; 6 creation borrow sites; zero explicit stores; balanced 24-byte private stack')
     print(f'PASS: {len(rejected)} corruption controls; four external calls explicitly excluded from memory-effect closure')
     print(f'Python {platform.python_version()}; Capstone {cs.__version__}; static/offline; no target execution')
