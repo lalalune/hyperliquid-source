@@ -272,8 +272,8 @@ def dynamic_symbol_name(data, index):
     if type(data) is not bytes or type(index) is not int:
         raise ValueError('dynamic symbol lookup requires exact bytes data and int index')
     secs = sections(data)
-    dynsym = next((s for s in secs if s['name'] == '.dynsym'), None)
-    dynstr = next((s for s in secs if s['name'] == '.dynstr'), None)
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
+    dynstr = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in secs if s['name'] == '.dynstr'])
     # A negative index read the bytes before .dynsym (returning b''
     # for the fixture) and a huge index raised struct.error; the
     # name must also terminate inside .dynstr, not later in the file.
@@ -311,7 +311,7 @@ def frame(fdes, va):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text lookup requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
