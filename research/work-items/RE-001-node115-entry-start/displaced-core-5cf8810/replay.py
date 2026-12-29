@@ -14,7 +14,7 @@ caller = root.parent / 'core-return-5cfc620'
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     ctx = runpy.run_path(str(caller / 'replay.py'))
-assert log.getvalue() == (caller / 'offline.txt').read_text()
+assert log.getvalue() == (caller / 'offline.txt').read_text(encoding="utf-8")
 print('caller replay passed', ctx['digest'])
 print('caller log SHA256', hashlib.sha256(log.getvalue().encode()).hexdigest())
 base = 0x5cf8810
@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert obj == build(source,out)
     print('two builds',hashlib.sha256(obj).hexdigest())
     alt = Path(tmp)/'alt.rs'
-    alt.write_text(source.read_text().replace('!= 3','!= 2'))
+    alt.write_text(source.read_text(encoding="utf-8").replace('!= 3','!= 2'), encoding="utf-8")
     bad = ELFFile(io.BytesIO(build(alt,out))).get_section_by_name('.text.discard').data()
 
 elf = ELFFile(io.BytesIO(obj))
