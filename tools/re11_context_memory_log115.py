@@ -29,6 +29,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -1675,9 +1731,8 @@ def rd_generate(out):
         classes[oc] = classes.get(oc, 0) + 1
         lines.append(f"{i}\t{c['op']:#x}\t{RD_BODIES[c['op']][1]}\t{c['mode']}\t{c['interp'][RD_I_SPEC]:#x}\t{c['n']}\t"
                      f"{rd_wtag(c['top'][-1] if c['top'] else None)}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
-    (out / "context-reads-cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "context-reads-outcome-classes.tsv").write_text(
-        "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    _atomic_write_text(out / "context-reads-cases.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "context-reads-outcome-classes.tsv", "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\taddress\tbytes\texecuted"]
     covered = {}
     for start, insns in sorted(decoded.items()):
@@ -1690,15 +1745,14 @@ def rd_generate(out):
             total += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "context-reads-instructions.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "context-reads-instructions.tsv", "\n".join(lines) + "\n")
     ctl = rd_controls(image, cases)
-    (out / "context-reads-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "context-reads-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "context-reads-negative-controls.tsv", "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "context-reads-constants.json", json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": len(classes),
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "context-reads-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "context-reads-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -2457,9 +2511,9 @@ def mr_generate(out):
             str(want["len"]), str(want["words"]), f"{want['cost']:#x}", f"{want['gas']:#x}", f"{want['mlen']:#x}",
             "-" if res is None else f"{res:064x}",
             hashlib.sha256(bytes(want["mem"])).hexdigest()[:16], "yes" if ok else "no"]))
-    (out / "memory-range-cases.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "memory-range-cases.tsv", "\n".join(lines) + "\n")
     oc_lines = ["opcode\toutcome\tcases"] + [f"{a}\t{b}\t{n}" for (a, b), n in sorted(classes.items())]
-    (out / "memory-range-outcome-classes.tsv").write_text("\n".join(oc_lines) + "\n")
+    _atomic_write_text(out / "memory-range-outcome-classes.tsv", "\n".join(oc_lines) + "\n")
     ins_lines = ["opcode\tva\tbytes\texecuted"]
     total = hit = 0
     for op in MR_OPS:
@@ -2467,7 +2521,7 @@ def mr_generate(out):
             total += 1
             hit += va in seen
             ins_lines.append(f"{mr_name(op)}\t{va:#x}\t{mr_hexs(f['bytes'])}\t{'yes' if va in seen else 'no'}")
-    (out / "memory-range-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
+    _atomic_write_text(out / "memory-range-decoded-instructions.tsv", "\n".join(ins_lines) + "\n")
     fn = ["role\tname\tstart\tend\tsize\tsha256\tstatus"]
     for op in MR_OPS:
         s, e = fdes[MR_BODIES[op]]
@@ -2479,7 +2533,7 @@ def mr_generate(out):
     perm_end = MR_PERMUTATION[1]
     fn.append(f"dependency\tpermutation core (no FDE)\t{MR_PERMUTATION[0]:#x}\t{perm_end:#x}\t{perm_end - MR_PERMUTATION[0]}\t"
               f"{hashlib.sha256(image.code(MR_PERMUTATION[0], perm_end - MR_PERMUTATION[0])).hexdigest()}\texecuted")
-    (out / "memory-range-functions.tsv").write_text("\n".join(fn) + "\n")
+    _atomic_write_text(out / "memory-range-functions.tsv", "\n".join(fn) + "\n")
     dep_hit = sorted(va for va in seen if not any(fdes[MR_BODIES[o]][0] <= va < fdes[MR_BODIES[o]][1] for o in MR_OPS))
     const = {
         "binary_sha256": SHA256,
@@ -2500,9 +2554,9 @@ def mr_generate(out):
                     "not_activated": MR_R_NOT_ACTIVE, "underflow": MR_R_UNDERFLOW},
         "mcopy_spec_gate": MR_MCOPY_GATE, "keccak_rate": MR_RATE,
     }
-    (out / "memory-range-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "memory-range-constants.json", json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
-    (out / "memory-range-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
+    _atomic_write_text(out / "memory-range-negative-controls.tsv", "\n".join(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
@@ -2513,7 +2567,7 @@ def mr_generate(out):
         "outcome_classes": len(classes),
         "panic_sites_reached": sorted(f"{p:#x}" for p in {r[1]["panic"] for r in rows if r[1]["panic"] is not None}),
     }
-    (out / "memory-range-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "memory-range-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -3272,9 +3326,8 @@ def lg_generate(out):
         lines.append(f"{i}\t{c['op']:#x}\t{LG_BODIES[c['op']][1]}\t{c['mode']}\t{n}\t{off}\t{ln}\t"
                      f"{lg_le(c['interp'], LG_I_GAS, 8):#x}\t{c['per_byte']:#x}\t{c['per_topic']:#x}\t{oc}\t{res}\t"
                      f"{'yes' if ok else 'NO'}")
-    (out / "log-emit-cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "log-emit-outcome-classes.tsv").write_text(
-        "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    _atomic_write_text(out / "log-emit-cases.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "log-emit-outcome-classes.tsv", "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\taddress\tbytes\trole\texecuted"]
     covered = {}
     for start, insns in sorted(decoded.items()):
@@ -3291,15 +3344,14 @@ def lg_generate(out):
             role = "landing-pad" if va >= pad else ("after-noreturn" if va in dead else "body")
             lines.append(f"{start:#x}\t{va:#x}\t{f['bytes'].hex()}\t{role}\t{run}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "log-emit-instructions.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "log-emit-instructions.tsv", "\n".join(lines) + "\n")
     ctl = lg_controls(image, cases)
-    (out / "log-emit-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "log-emit-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "log-emit-negative-controls.tsv", "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "log-emit-constants.json", json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad,
                "covered_instructions_before_landing_pads": covered, "outcome_classes": len(classes),
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "log-emit-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "log-emit-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -3326,7 +3378,7 @@ def sample_listing(path):
     rows = text.decode().split("\n")[:-1]
     pin = {"sha256": hashlib.sha256(text).hexdigest(), "rows": len(rows) - 1}
     kept = [rows[0]] + [r for i, r in enumerate(rows[1:]) if i % SAMPLE_EVERY == 0]
-    path.write_text("\n".join(kept) + "\n")
+    _atomic_write_text(path, "\n".join(kept) + "\n")
     return pin
 
 
@@ -3350,7 +3402,7 @@ def generate(out, full=False):
                 summary["full_listings"][path.name] = pin
     summary.update({"cases": totals[0], "mismatches": totals[1],
                     "negative_controls": {"total": totals[2], "detected": totals[3]}})
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
