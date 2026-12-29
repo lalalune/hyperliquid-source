@@ -23,6 +23,62 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -2278,7 +2334,7 @@ def analyse(image, generated=GENERATED, full=True):
 
 def write_tsv(path, header, rows):
     lines = ["\t".join(header)] + ["\t".join(str(item) for item in row) for row in rows]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    _atomic_write_text(path, "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def case_row(harness, case):
@@ -2322,7 +2378,7 @@ def main(argv=None):
     killed = sum(1 for row in mutants if row["result"] == "killed")
     controls_total = len(flaws) + len(controls) + killed
     evidence["negative_controls"] = {"flawed_specifications": len(flaws), "input_corruptions": len(controls), "killed_byte_mutants": killed, "total": controls_total}
-    (out / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    _atomic_write_text(out / "evidence.json", json.dumps(evidence, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     harness = Harness(image)
     rows = [case_row(harness, case) for case in hand_cases()]
     rows += [case_row(harness, case) for position, case in enumerate(generated_cases(GENERATED)) if position % 100 == 0]
@@ -2332,14 +2388,14 @@ def main(argv=None):
     lines = ["kind\tname\tdetected\tdetail"]
     lines += ["flawed specification\t%s\t%s\t%s" % (name, "yes" if caught else "no", by) for name, caught, by in flaws]
     lines += ["input corruption\t%s\t%s\t%s" % (name, "yes" if caught else "no", note) for _, name, caught, note in controls]
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    _atomic_write_text(out / "controls.tsv", "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     by_va = {row.va: row for row in decode_range(image, *image.exact_fde(ACCRUE))}
     lines = ["va\tkind\tresult\tkilled_by\treason"]
     lines += ["%#x\t%s\t%s\t%s\t%s" % (row["va"], row["kind"], row["result"], row["by"], "" if row["result"] == "killed" else reason_for(by_va, row)) for row in mutants]
-    (out / "mutations.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    _atomic_write_text(out / "mutations.tsv", "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     measure = {"cases": evidence["cases"]["total"], "negative_controls": controls_total, "negative_detected": controls_total,
                "survivors_not_counted": evidence["mutations"]["survived"], "unreached_not_counted": evidence["mutations"]["unreached"]}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    _atomic_write_text(out / "measure.json", json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print("cases %d, mismatches %d, controls %d, mutants %r" % (evidence["cases"]["total"], evidence["mismatches"], controls_total, evidence["mutations"]))
     return 0
 
