@@ -522,7 +522,13 @@ def cases_tsv_rows():
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    if argv and argv[0] == "gen-cases":
+    if argv and argv != ["gen-cases"]:
+        # A mistyped subcommand used to exit 0 without writing
+        # cases.tsv, so a caller reading the exit status saw success.
+        print("usage: bytewise_reverse_factories115.py [gen-cases]",
+              file=sys.stderr)
+        return 2
+    if argv == ["gen-cases"]:
         out = ROOT / "research" / "work-items" / \
             "re-002-node115-bytewise-reverse-factories-115" / "cases.tsv"
         rows = cases_tsv_rows()
