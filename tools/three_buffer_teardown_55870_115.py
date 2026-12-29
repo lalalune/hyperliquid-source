@@ -55,6 +55,13 @@ def teardown(buf_a, buf_b, buf_c, ref48):
             continue
         end = _pointer("buffer %s end" % name, end)
         buffers.append((name, begin, end))
+    # The three fields own distinct buffers: the same live
+    # begin in two fields is one allocation, yet it was
+    # sized-deleted once per field. Refuse a duplicated
+    # begin before any free is emitted.
+    begins = [begin for _name, begin, _end in buffers]
+    if len(set(begins)) != len(begins):
+        raise ValueError("buffer fields share the same begin")
     frees = [("sized_delete", name, begin, (end - begin) & MASK64)
              for name, begin, end in buffers]
     if ref48 is not None:
