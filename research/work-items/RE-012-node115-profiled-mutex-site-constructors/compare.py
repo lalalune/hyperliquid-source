@@ -152,11 +152,11 @@ def register(doc):
     reg.LINK.REL = HERE.relative_to(ROOT).as_posix()
     reg.LINK.ID = 'transport-profiled-mutex-site'
     reg.SHARD = ROOT / 'research/byte-windows/fp-transport.json'
-    pretty = reg.SHARD.read_text().startswith('{' + chr(10) + '  "schema_version"')
+    pretty = reg.SHARD.read_text(encoding="utf-8").startswith('{' + chr(10) + '  "schema_version"')
     reg.LINK.FUNCTIONS = {'new': (doc['records'][0]['start'], LABEL)}
     reg.register(doc)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2) + chr(10))
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text(encoding="utf-8")), indent=2) + chr(10), encoding="utf-8")
 
 
 def report(doc):
@@ -177,7 +177,7 @@ def main():
     args = parser.parse_args()
     native = cd.Image(elf.NODE, True)
     if args.first is None:
-        doc = json.loads((HERE / 'records.json').read_text())
+        doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
         body = b''
         for rec in doc['records']:
             require(native.read(rec['start'], rec['source_size']).hex() == rec['target_bytes'], 'node bytes')
