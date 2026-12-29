@@ -667,7 +667,7 @@ def edits_of(image, reached):
                 if operand and operand[0] == "m" and operand[1] is not None and 0x8 <= abs(operand[4]) < 0x200 and operand[4] % 8 == 0:
                     packed = struct.pack("<i", operand[4]) if abs(operand[4]) >= 128 else struct.pack("<b", operand[4])
                     spot = data.find(packed)
-                    if spot >= 0 and data.count(packed) == 1:
+                    if spot >= 0 and (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(data, packed) == 1:
                         out.append((row.va, "displacement", row.va + spot, data[spot], data[spot] ^ 8))
     return out
 
