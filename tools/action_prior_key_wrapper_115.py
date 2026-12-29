@@ -17,6 +17,17 @@ import random
 import struct
 import sys
 
+
+def _lazy_get(mapping, key, factory):
+    """Return mapping[key], building the default only when key is absent.
+
+    dict.get(key, default) evaluates default eagerly, so a default that can
+    raise (or has side effects) fires even when key is present. Passing a
+    factory keeps the present-key path free of that evaluation; the
+    absent-key result is exactly the old default.
+    """
+    return mapping[key] if key in mapping else factory()
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import elf_index  # noqa: E402
 
@@ -823,7 +834,7 @@ class PatchedCode(Code):
         self.patches = patches
 
     def byte_at(self, va):
-        return self.patches.get(va, super().byte_at(va))
+        return _lazy_get(self.patches, va, lambda: Code.byte_at(self, va))
 
 
 def kind_of(panicked, out, log):
