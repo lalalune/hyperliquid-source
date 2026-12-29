@@ -337,9 +337,26 @@ def main(argv=None):
     package = ROOT / 'node_modules/rea-agents'
     if not (package / 'package.json').is_file():
         raise ValueError('Pinned REA package is absent. Run make rea-install.')
-    metadata = json.loads((package / 'package.json').read_text(encoding='utf-8'))
+    # The installed package's identity is name and version together,
+    # read through the same strict reader as the config: plain
+    # json.loads let a duplicated "version" shadow the recorded one,
+    # a non-object document crashed raw on .get, and a different
+    # package that happens to carry the pinned version launched its
+    # scripts/rea.mjs as the pinned REA.
+    try:
+        metadata = json.loads(
+            (package / 'package.json').read_text(encoding='utf-8'),
+            object_pairs_hook=_unique_object,
+            parse_float=_finite_float,
+            parse_constant=_reject_constant)
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        raise ValueError(f'Invalid REA package.json: {error}') from error
+    if not isinstance(metadata, dict):
+        raise ValueError('Invalid REA package.json: expected an object')
     if 'version' not in CONFIG:
         raise ValueError('config/rea.json missing version')
+    if metadata.get('name') != CONFIG.get('package', 'rea-agents'):
+        raise ValueError('REA package name differs from config/rea.json; run make rea-install')
     if metadata.get('version') != CONFIG['version']:
         raise ValueError('REA package version differs from config/rea.json; run make rea-install')
     command = [str(node), str(package / 'scripts/rea.mjs'), *(args or ['--help'])]
