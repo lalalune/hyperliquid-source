@@ -331,7 +331,7 @@ def generate(out):
     report = analyze(TARGET.read_bytes())
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'evidence.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\n',
+    (out / 'evidence.json').write_text(json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + '\n',
                                         encoding='utf-8')
     (out / 'anchors.tsv').write_text(
         'va\tfile_offset\tbytes\n' + ''.join(
