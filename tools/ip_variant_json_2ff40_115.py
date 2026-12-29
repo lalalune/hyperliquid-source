@@ -47,6 +47,20 @@ takes the writer as a callable (value, ctx) -> status that
 appends through ctx[0], mirroring the real signature.
 """
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 KEY = b"Ip"
 MASK64 = (1 << 64) - 1
 
@@ -163,7 +177,7 @@ class Buffer:
         self.grow_calls.append(args)
         need = self.length + 1
         if self.capacity < need:
-            self.data.extend(b"\x00" * (need - self.capacity))
+            self.data.extend(_strict_repeat(b"\x00", need - self.capacity))
             self.capacity = need
 
     def append_bytes(self, chunk):
@@ -177,7 +191,7 @@ class Buffer:
         self._check_state()
         end = self.length + len(chunk)
         if end > self.capacity:
-            self.data.extend(b"\x00" * (end - self.capacity))
+            self.data.extend(_strict_repeat(b"\x00", end - self.capacity))
             self.capacity = end
         self.data[self.length : end] = chunk
         self.length = end
