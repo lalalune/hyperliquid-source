@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-001: node115 nonce-associated strict ring ordering, static only."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -46,7 +54,7 @@ def read(data,va,n):
 def parameters(data,a):
     first,second=BRANCHES[a]
     for site,raw in [(first-11,'4c8b4af84c3b0a488d5208'),(second-13,'488b12483b164889f2488d7608')]:
-        b=bytes.fromhex(raw)
+        b=strict_fromhex(raw)
         if read(data,site,len(b))[1]!=b:raise ValueError('nonce comparison/load/advance changed')
     return [read(data,first,1)[1][0],read(data,second,1)[1][0]]
 
@@ -112,7 +120,7 @@ def analyze(data):
             site=int(site);code=read(data,site,5)[1]
             if code[0]!=0xe8 or site+5+struct.unpack_from('<i',code,1)[0]!=target:raise ValueError('nonce direct call changed')
         for site,row in o['rip_bindings'].items():
-            site=int(site);prefix=bytes.fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
+            site=int(site);prefix=strict_fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=row['target']:raise ValueError('nonce RIP binding changed')
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={}
