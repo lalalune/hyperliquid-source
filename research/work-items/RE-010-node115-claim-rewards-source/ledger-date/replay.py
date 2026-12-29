@@ -113,7 +113,7 @@ assert rel[rip(ins[0x57a6f23])]==start
 trace(start)
 print('date slot',hex(rip(ins[0x57a6f23])))
 table=read(0x46bfcb,733)
-src=(source/'date.rs').read_text()+"""
+src=(source/'date.rs').read_text(encoding="utf-8")+"""
 fn main(){
     std::panic::set_hook(Box::new(|_|{}));
     for y in [-262144i32,-1,0,1,2024,9999,10000,262143] {
@@ -130,7 +130,7 @@ fn main(){
 with tempfile.TemporaryDirectory() as tmp:
     w=Path(tmp)
     for build in range(2):
-        (w/'probe.rs').write_text(src)
+        (w/'probe.rs').write_text(src, encoding="utf-8")
         run('rustc','--edition=2024','-C','lto=thin','-O','probe.rs',cwd=w)
         raw=compare(w/'probe','LedgerDate',start,{0x46bfcb:733,0x459860:8},
                     {0x64e02e0:'3implNtB9_7Display3fmt',0x64df6f0:'core3fmt5write',
