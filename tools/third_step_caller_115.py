@@ -140,6 +140,8 @@ def extent(fdes, va):
 def location(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
+    if any(key == va and type(key) is not int for key in rel):
+        raise ValueError('location requires an exact int relocation key')
     ptr = rel.get(va)
     if ptr is None:
         return None
