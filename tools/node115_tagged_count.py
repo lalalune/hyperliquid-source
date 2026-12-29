@@ -94,7 +94,7 @@ def build(output):
               'rust_source_sha256': hashlib.sha256((SOURCE / 'lib.rs').read_bytes()).hexdigest(),
               'compiler': subprocess.check_output([rustc, '-vV'], text=True),
               'runs': runs, 'compiled_controls': controls, 'captured_node_executed': False}
-    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'results.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
     return report
 
 
@@ -102,4 +102,4 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build-dir', type=Path)
     args = parser.parse_args()
-    print(json.dumps(build(args.build_dir) if args.build_dir else verify(), indent=2))
+    print(json.dumps(build(args.build_dir) if args.build_dir else verify(), indent=2, allow_nan=False))
