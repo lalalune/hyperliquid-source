@@ -134,7 +134,7 @@ def branch_target(data, va):
 
 def dispatch_census(data):
     """Every `add/sub r32, -0x44|0x44` followed within 12 bytes by `cmp r32, 0x31`."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     code = data[sec['offset']:sec['offset'] + sec['size']]
     found = []
     for m in re.finditer(rb'\x04\xbc|\x2c\x44|\x80[\xc0-\xc7]\xbc|\x80[\xe8-\xef]\x44'
