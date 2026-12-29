@@ -42,22 +42,84 @@ drop at +0xbd. The wide owner enters +0xb6 and calls at +0xc3.
 The vector cleanup and ordinary handle release load the same slow
 slot, 0x64e4cb8, whose loader destination is 0x5a8e7c0.
 
-The [records](records.json) give the forty field offsets and
-destinations, complete section hashes, exception regions and every
-remaining fixed difference. All six FDE ranges, CFA programs, CIEs,
-personalities, raw LSDA bytes, types, filters and decoded call sites
-agree. The [compiler records](compiler.json) retain unplaced code
-and relocations. The narrow owner still differs at exactly the
+The [records](records.json) include the forty field offsets and
+destinations of these six functions, complete section hashes,
+exception regions and the eleven fixed differences. All six FDE
+ranges, CFA programs, CIEs, personalities, raw LSDA bytes, types,
+filters and decoded call sites agree. The [compiler records](compiler.json)
+retain unplaced code and relocation labels for all 18 functions.
+The narrow owner still differs at exactly the
 eleven positions from the earlier comparison. Its cursor and saved
 exception use r14 and r15 in the opposite order. This verifier
 does not exchange the registers or mask the differences.
 
+## Following the parent through cleanup
+
+At 0x594e120 and 0x277ff30, the second call leaves the owner at
+offset +0x28. It reaches 0x5953e40 and 0x2780350 respectively. The
+first version of this experiment represented both by a single
+opaque drop. Its comparison accepted a changed suffix on that
+symbol in memory. The unchanged manifest would still have detected
+a file edit.
+
+[The new projection](parent.rs) keeps the transaction vector at
+byte zero and a parent at byte 24 of a 376-byte header. The
+[consensus message model](../RE-008-node115-consensus-identity-batch-18/source/messages.rs)
+and [ownership views](../RE-008-node115-consensus-writer-depth/cleanup.rs)
+suggest a quorum certificate or a timeout with an optional certificate.
+The 13 trailing words of the header stay opaque. The type parameter
+keeps the two families of compiler symbols distinct. The explicit
+drop on `Middle` preserves the call boundary when LLVM inlines the
+header. These are modeling choices. The names and field types are
+inferences.
+
+Starting with the two consuming iterator symbols, the build follows
+13 local edges per chain, including the relocation to the parent in
+another codegen unit. Each edge must refer to its own definition,
+including the full ThinLTO suffix when present. A section relocation
+must name the corresponding text section. The two compiled parent
+bodies are identical. Swapping their symbols is still an error.
+
+| Wide path | #115 entry | Raw equal | Equal outside compiler fields |
+| --- | --- | ---: | ---: |
+| Parent | 0x2780350 | 417/443 | 415/415 |
+| Timeout | 0x277faf0 | 244/272 | 244/244 |
+| Optional certificate | 0x27832d0 | 179/187 | 179/179 |
+| Timeout rows | 0x277a560 | 31/39 | 31/31 |
+
+The four functions agree in all 869 fixed bytes and 871 of 941 raw
+bytes. The frame descriptions, exception data and all 18 field
+destinations agree. The parent, timeout and optional certificate
+make four references to the same consuming step at 0x2448aa0.
+Both timeout paths release the tree through 0x247e180. Each edge in
+the four records gives the object field offset, the separate node
+field offset and the destination. These checks bind the call sites
+of the [registered twin](../../byte-windows/fde-twins-foundation.json)
+in this chain without placing any target operands in the object.
+
+### Open comparisons
+
+* The narrow parent is 443 bytes against 411 at 0x5953e40. The
+  timeout is 272 against 262 at 0x59532f0. The verifier follows the
+  two sets of offsets separately and leaves raw equality unset.
+  The optional certificate at 0x5957530 agrees in 40 of 187 raw
+  bytes and has a different call frame program. The rows at
+  0x594d010 agree in 9 of 39 raw bytes. The earlier consensus
+  packets use different build contexts.
+* The two map steps and two tree drops are the endpoints of the
+  comparison. Each 938-byte step differs at 766 positions outside
+  the object fields. Each 849-byte tree drop has 14 differences
+  there. No placement or identity is claimed for these helpers.
+* The [discovery tests](../../../tests/test_owner_iterator_links_115.py)
+  find the compiler edges independently of the verifier's list. They
+  reject changing just the symbol suffix and crossing the two
+  byte-identical parents without needing the node.
+
 ## Separating the lengths
 
-The [consensus message model](../RE-008-node115-consensus-identity-batch-18/source/messages.rs)
-suggests 400-byte and 432-byte records for loaded and committed
+The message layout above suggests 400-byte and 432-byte records for loaded and committed
 blocks. Here those names are only a layout hypothesis. The probe
-keeps the previous opaque 352-byte middle and adds four trailing
+keeps the 352-byte middle in each layout and adds four trailing
 words to the wide owner. Its inner rows also have four words
 before the handle. The two changes have distinct effects.
 
@@ -70,9 +132,9 @@ before the handle. The two changes have distinct effects.
   narrow bodies instead.
 
 Both controls compile the original drop logic. The checks also
-reject crossing any of the six local call edges, changing any
-relocation addend, damaging either unwind program in each record or
-exchanging iterator strides. All mutations use scratch copies.
+reject crossing any of the 26 local call edges, changing each of
+104 addends, damaging 16 unwind fields, flipping four opcodes and
+exchanging the two iterator strides. All mutations use scratch copies.
 
 ## Reproduce offline
 
@@ -83,25 +145,24 @@ Python 3.12 and the pinned input available, run
 p=research/work-items/RE-002-i11390-owner-iterator-links
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 mkdir -p work
+unshare -Urn python3 -B -m unittest discover -s tests -p test_owner_iterator_links_115.py -v
 unshare -Urn python3 -B "$p/verify.py"
 unshare -Urn python3 -B "$p/verify.py" --rebuild
 ```
 
-[Offline log](offline.log). The rebuild uses the original probe's
-edition 2021, optimization level 3, checked overflow, v0 mangling,
-ThinLTO, 16 codegen units and loop rotation header limit two. The
-inline threshold is 225. At 450 the narrow iterator's drop contained
-an inlined owner path and grew to 542 bytes in a preliminary probe.
-The linker is replaced with `true`. Neither compiler output nor
-the captured node is executed.
+[Offline log](offline.log). The build uses Rust 2021, optimization
+level 3, checked overflow, v0 symbols, ThinLTO and 16 codegen units.
+Removing the previous LLVM threshold overrides preserved the six
+original bodies. A loop rotation limit of two shortened the step to
+793 bytes and the tree drop to 833. The default restored both sizes.
+The linker is replaced with `true`. Neither compiler output nor the
+captured node runs.
 
 ## Limits
 
-This verifies the local edges in a structural model. The middle
-drop is opaque and has two distinct target destinations, 0x5953e40
-and 0x2780350. The allocator, handle release, panic and resume
-implementations remain external. The node addresses are comparison
-inputs. This does not establish the original Rust types, independent
+The node addresses are comparison inputs. The allocator, handle
+release, panic and resume implementations remain external. This
+experiment does not establish the original Rust types, independent
 linking or complete byte identity. No new window or gate is claimed.
 The remaining question at 0x594e120 is what source or code generation
 context gives the observed register assignment.
