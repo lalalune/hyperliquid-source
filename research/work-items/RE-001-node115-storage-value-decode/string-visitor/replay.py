@@ -13,7 +13,7 @@ prior = here.parent / "storage-error-display"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     old = runpy.run_path(str(prior / "replay.py"))
-assert log.getvalue() == (prior / "comparison.txt").read_text()
+assert log.getvalue() == (prior / "comparison.txt").read_text(encoding="utf-8")
 read, frames, slots, sha, cs, crate = (old[k] for k in
     ("read", "frames", "slots", "sha", "cs", "crate"))
 print("node115", sha(old["raw"]), "prior display PASS")
@@ -60,7 +60,7 @@ for pc,value in [(0x431ef4d,b'\x0einvalid type: \xc0\x0b, expected \xc0\0'),
     literals[pc] = read(rel(pc),len(value))
     assert literals[pc]==value
     print(hex(rel(pc)),value.hex(),value)
-rows = {r["start"]:r for r in json.loads(Path("research/byte-windows/dep-rust-core-01.json").read_text())["windows"]}
+rows = {r["start"]:r for r in json.loads(Path("research/byte-windows/dep-rust-core-01.json").read_text(encoding="utf-8"))["windows"]}
 def core(pc):
     slot = rel(pc)
     va = slots[slot]
