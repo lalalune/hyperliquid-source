@@ -61,7 +61,7 @@ def extract(folder, expected):
     return found[0]
 
 def main():
-    for name, digest in json.loads((HERE/'inputs.json').read_text()).items():
+    for name, digest in json.loads((HERE/'inputs.json').read_text(encoding="utf-8")).items():
         assert sha((ROOT/name).read_bytes()) == digest, name
     target = (ROOT/'artifacts/node/115/hl-node').read_bytes()
     assert sha(target) == SHA
@@ -73,7 +73,7 @@ def main():
         raise AssertionError(hex(addr))
     _, fdes=eh_frame_records(target); fdes={f['start']:f for f in fdes}
     assert fdes[START]['end']==END
-    record=json.loads((HERE/'binding-record.json').read_text())
+    record=json.loads((HERE/'binding-record.json').read_text(encoding="utf-8"))
     body=read(START,END-START)
     assert sha(body)==record['target_body_sha256']
     md=Cs(CS_ARCH_X86,CS_MODE_64); instructions=list(md.disasm(body,START))
@@ -118,10 +118,10 @@ def main():
     harness=out/'harness';harness.mkdir()
     original=ROOT/'research/work-items/RE-001-node115-foundation-map-helpers'
     for name in ['Cargo.toml','roots.rs','main.rs']:
-        text=(original/name).read_text()
+        text=(original/name).read_text(encoding="utf-8")
         if name=='Cargo.toml':text=text.replace('../../../src/',str(ROOT/'src')+'/')
         if name=='roots.rs':text=re.sub(r'#\[path = "([^"]+)"\]',lambda m:'#[path = "'+str((original/m[1]).resolve())+'"]',text)
-        (harness/name).write_text(text)
+        (harness/name).write_text(text, encoding="utf-8")
     shutil.copyfile(HERE/'build.lock',harness/'Cargo.lock')
     import os
     env=dict(os.environ,CARGO_TARGET_DIR=str(out/'dependencies'),CARGO_BUILD_JOBS='2')
@@ -173,7 +173,7 @@ def main():
     import capstone, elftools
     versions.update(capstone=capstone.__version__,pyelftools=elftools.__version__)
     report={'tools':versions,'target':SHA,'start':hex(START),'end':hex(END),'builds':results,'helper_validation':helpers,'byte_controls':1090,'relocation_controls':13,'boundary_controls':2,'masks':[]}
-    (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
     lines=['Target SHA256 '+SHA, 'Coordinates: unrebased ELF virtual addresses; PT_LOAD maps file offsets.', 'FDE '+json.dumps(fdes[START],sort_keys=True), 'body_sha256 '+sha(body)]
     offsets={b['offset'] for b in record['bindings']}
     for i in instructions:
@@ -183,7 +183,7 @@ def main():
     for i in md.disasm(read(0x296a390,0x296cf96-0x296a390),0x296a390):
         if 0x296c1c5 <= i.address <= 0x296c1f7:
             lines.append(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
-    (out/'observations.txt').write_text('\n'.join(lines)+'\n')
+    (out/'observations.txt').write_text('\n'.join(lines)+'\n', encoding="utf-8")
     print('PASS: two fresh source builds; 1090/1090 equal bytes after relocation placement; 13 ELF relocations; 1105 negative controls')
     print('Results:',out.relative_to(ROOT))
 
