@@ -64,14 +64,14 @@ for t in trees:
     for off in (0,1,31,32,255,256,2**31,2**32-1):
         prefix=rng.randrange(4);spare=rng.choice([0,1,2,16]);fixtures.append(f'{off} {prefix} {spare} '+wire(t));expected.append((bytes([0xa5])*32*prefix+encode(t,off)).hex())
 data='\n'.join(fixtures)+'\n'
-source=(P/'implementation.rs').read_text();harness=(P/'harness.rs').read_text()
+source=(P/'implementation.rs').read_text(encoding="utf-8");harness=(P/'harness.rs').read_text(encoding="utf-8")
 mutants={'endian':('offset.to_be_bytes()','offset.to_le_bytes()'),'recursive_offset':('write_head(child, out, 0)','write_head(child, out, offset)'),'missing_leaf':('raw_words(out, *raw)','{ let _ = (out, raw); }'),'offset_lane':('word[28..]','word[24..28]')}
 results={}
 for name,change in [('baseline',None),*mutants.items()]:
     d=W/name;d.mkdir(exist_ok=True)
     text=source
     if change:assert text.count(change[0])==1;text=text.replace(*change)
-    (d/'implementation.rs').write_text(text);(d/'harness.rs').write_text(harness)
+    (d/'implementation.rs').write_text(text, encoding="utf-8");(d/'harness.rs').write_text(harness, encoding="utf-8")
     run(['rustc','--edition=2021','-C','opt-level=2',str(d/'harness.rs'),'-o',str(d/'fixture')])
     actual=run([str(d/'fixture')],input=data).splitlines();assert len(actual)==len(expected)
     wrong=sum(a!=b for a,b in zip(actual,expected));results[name]=wrong
@@ -79,9 +79,9 @@ for name,change in [('baseline',None),*mutants.items()]:
 summary={'cases':len(fixtures),'mutant_mismatches':results,'integrity_controls':170,'two_builds_identical':True,'captured_execution':False}
 outputs={'records.json':json.dumps(records,indent=2)+'\n','comparison.json':json.dumps(comparison,indent=2)+'\n','results.json':json.dumps(summary,indent=2)+'\n','observations.asm':asm}
 for name,value in outputs.items():
-    if '--record' in sys.argv:(P/name).write_text(value)
-    else:assert (P/name).read_text()==value,name
+    if '--record' in sys.argv:(P/name).write_text(value, encoding="utf-8")
+    else:assert (P/name).read_text(encoding="utf-8")==value,name
 if '--record' not in sys.argv:
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest,path=line.split('  ',1);assert sha((R/path).read_bytes())==digest,path
 print(json.dumps(summary,sort_keys=True));print('comparison:',len(fresh),'source /',len(body),'target bytes;',comparison['raw_equal'],'raw equal')
