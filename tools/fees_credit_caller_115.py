@@ -416,6 +416,14 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 0 and window[pos] & 0x78 == 0x78
+            and window[pos + 1] == 0x2f):
+        vex_l = (window[pos] >> 2) & 1
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vcomiss", ("x", reg), rm, w=32 if vex_l else 16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1254,6 +1262,24 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vcomiss":
+            a = struct.unpack("<f", struct.pack("<I", self.xmm[row.a[1]] & 4294967295))[0]
+            if row.b[0] == "x":
+                b_bits = self.xmm[row.b[1]]
+            else:
+                b_bits = self.memory.read(self.address(row.b), 4)
+            b = struct.unpack("<f", struct.pack("<I", b_bits & 4294967295))[0]
+            if a != a or b != b:
+                self.zf = self.pf = self.cf = True
+            elif a > b:
+                self.zf = self.pf = self.cf = False
+            elif a < b:
+                self.zf = self.pf = False
+                self.cf = True
+            else:
+                self.zf = True
+                self.pf = self.cf = False
+            self.sf = self.of = self.af = False
         else:
             self.step_vector(row, op)
         return row.next
