@@ -14,10 +14,10 @@ assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b53
 if not __debug__:
     raise RuntimeError("assertions required")
 print(digest, 'source', sha256((here/'probe.cc').read_bytes()).hexdigest())
-rows = json.loads((here.parent/'linked-comparison.json').read_text())['records']
+rows = json.loads((here.parent/'linked-comparison.json').read_text(encoding="utf-8"))['records']
 records = {r['start']: r for r in rows}
 frames = {int(l.split()[0], 16): l.split() for l in
-          Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]}
+          Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]}
 
 
 def run(*args):
