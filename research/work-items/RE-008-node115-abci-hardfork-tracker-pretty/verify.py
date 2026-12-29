@@ -123,7 +123,7 @@ BSS = (0, 0)
 def labels():
     out = {}
     for shard in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        for w in json.loads(shard.read_text())["windows"]:
+        for w in json.loads(shard.read_text(encoding="utf-8"))["windows"]:
             if w.get("target") == "node115":
                 out[w["start"]] = w["label"]
     return out
@@ -322,11 +322,11 @@ def control():
         h = Path(tmp) / "harness"
         shutil.copytree(PACKET / "harness", h)
         main_rs = h / "src/main.rs"
-        src = main_rs.read_text()
+        src = main_rs.read_text(encoding="utf-8")
         old = "let mut v=Vec::new(); serde_json::to_writer_pretty(Buf(&mut v),m).unwrap();v"
         if old not in src:
             raise SystemExit("control: writer line not found")
-        main_rs.write_text(src.replace(old, "serde_json::to_vec_pretty(m).unwrap()"))
+        main_rs.write_text(src.replace(old, "serde_json::to_vec_pretty(m).unwrap()"), encoding="utf-8")
         build(Path(tmp) / "t", h)
         elf = ELFFile(io.BytesIO(LINKED))
         for x in elf.get_section_by_name(".symtab").iter_symbols():
@@ -366,11 +366,11 @@ def main():
            "target": {"path": "artifacts/node/115/hl-node", "sha256": TARGET_SHA}, "records": records}
     if args.write:
         (PACKET / "body.bin").write_bytes(body)
-        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     else:
         if (PACKET / "body.bin").read_bytes() != body:
             problems.append("body.bin differs from the build")
-        if json.loads((PACKET / "records.json").read_text()) != json.loads(json.dumps(doc)):
+        if json.loads((PACKET / "records.json").read_text(encoding="utf-8")) != json.loads(json.dumps(doc)):
             problems.append("records.json differs from the build")
     for p in problems:
         print("PROBLEM", p)
