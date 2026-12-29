@@ -82,7 +82,7 @@ for name,va,refs in [('nested_position',0x45541a0,[0x44d77b2,0x368b25c,0x368b3d5
         print('object',sha(raw),'differences',[i for i,(x,y) in enumerate(zip(raw,body)) if x!=y])
         for shift in [8,0]:
             script=root/'layout.ld'
-            script.write_text((here/'place.ld').read_text().replace('0x64dfb50',hex(0x64dfb50+shift)))
+            script.write_text((here/'place.ld').read_text(encoding="utf-8").replace('0x64dfb50',hex(0x64dfb50+shift)), encoding="utf-8")
             linked=root/'pair.so'
             subprocess.run(['ld','-shared','-T',script,obj,'-o',linked],check=True)
             sym,=[l for l in run('nm','-S',linked).splitlines() if name in l]
@@ -113,8 +113,8 @@ for name,va,refs in [('nested_position',0x45541a0,[0x44d77b2,0x368b25c,0x368b3d5
         calls_memcmp_got=offsets,callers=list(map(hex,refs))))
     blob+=candidate
 for filename,content in [('linked.hex',blob.hex()+'\n'),('records.json',json.dumps(records,indent=2)+'\n')]:
-    if '--write' in sys.argv: (here/filename).write_text(content)
-    assert (here/filename).read_text()==content
+    if '--write' in sys.argv: (here/filename).write_text(content, encoding="utf-8")
+    assert (here/filename).read_text(encoding="utf-8")==content
 assert ops[0x44d77c0].operands[1].imm==0x94
 assert ops[0x44d776e].operands[1].imm==0x1a2
 assert ops[0x44d7765].operands[0].imm==0x368acd0
