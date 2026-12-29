@@ -474,23 +474,23 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
-        if two == 0xC4 and opsize:
+        if two == 0xC4 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 7
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
-        if two == 0xC5 and opsize:
+        if two == 0xC5 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 7
             if rm[0] != "x":
                 raise EvidenceError("pextrw memory operand at %#x" % va)
             return finish("pextrw", ("r", reg), rm, 4, target=value)
-        if two == 0xC2 and opsize:
+        if two == 0xC2 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
-        if two == 0x50 and opsize:
+        if two == 0x50 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
@@ -500,7 +500,7 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskps memory operand at %#x" % va)
             return finish("movmskps", ("r", reg), rm, 4)
-        if two == 0x71 and opsize:
+        if two == 0x71 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
@@ -508,7 +508,7 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
-        if two == 0x72 and opsize:
+        if two == 0x72 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
@@ -516,7 +516,7 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
-        if two == 0x73 and opsize:
+        if two == 0x73 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             if reg & 7 not in (2, 3, 6, 7):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
@@ -616,7 +616,7 @@ def decode(read, va):
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
                   (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd",
                   (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq"}
-        if (two, opsize) in vector:
+        if not (rep or repne) and (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
@@ -633,24 +633,24 @@ def decode(read, va):
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8)
-        if two == 0x2A and rep and not (opsize or repne):
+        if two == 0x2A and rep:
             reg, rm = modrm()
             return finish("cvtsi2ss", ("x", reg), rm, 8)
-        if two == 0x2E and opsize:
+        if two == 0x2E and opsize and not (rep or repne):
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
-        if two == 0x6E and opsize and not wide:
+        if two == 0x6E and opsize and not wide and not (rep or repne):
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
-        if two == 0xC4 and opsize:
+        if two == 0xC4 and opsize and not (rep or repne):
             reg, rm = modrm()  # pinsrw xmm, r32/m16, imm8: rm is a general register or memory
             value = immediate(1) & 0xFF
             return finish("pinsrw", ("x", reg), rm, 2, target=value)
         if two == 0x70 and (opsize or rep or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshufd" if opsize else "pshufhw" if rep else "pshuflw", ("x", reg), rm, 16, target=value)
-        if two == 0xD7 and opsize:
+            return finish("pshufhw" if rep else "pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+        if two == 0xD7 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
@@ -664,7 +664,7 @@ def decode(read, va):
         if two in (0xC0, 0xC1):
             reg, rm = modrm()
             return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
-        if two == 0xD6 and opsize:
+        if two == 0xD6 and opsize and not (rep or repne):
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
         if two == 0x16 and not rep and not repne:
@@ -694,16 +694,16 @@ def decode(read, va):
             if rm[0] == "x":
                 raise EvidenceError("movhps register operand at %#x" % va)
             return finish("movhpsout", rm, ("x", reg), 8)
-        if two == 0x7E and opsize and not wide:
+        if two == 0x7E and opsize and not wide and not (rep or repne):
             reg, rm = modrm()
             return finish("movdout", rm, ("x", reg), 4)
         if two == 0x7E and rep:
             reg, rm = modrm(True)
             return finish("movq", ("x", reg), rm, 8)
-        if two == 0x6E and opsize and wide:
+        if two == 0x6E and opsize and wide and not (rep or repne):
             reg, rm = modrm()
             return finish("movq", ("x", reg), rm, 8)
-        if two == 0x7E and opsize and wide:
+        if two == 0x7E and opsize and wide and not (rep or repne):
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
         if 0x40 <= two <= 0x4F:
