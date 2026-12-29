@@ -14,13 +14,13 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, __version__
 im = c.model.load_image(expected=c.TARGET)
 tables = c.read_tables(im)
 cases = c.generate(im, tables)
-assert cases == (here.parent/'cases.tsv').read_text()
+assert cases == (here.parent/'cases.tsv').read_text(encoding="utf-8")
 for i in range(2):
     with tempfile.TemporaryDirectory(dir=c.ROOT/'work') as tmp:
         obj = c.build(Path(tmp), cases)
     data = c.extract(im, tables, obj)
     for file, value in data.items():
-        assert value == (here.parent/file).read_text()
+        assert value == (here.parent/file).read_text(encoding="utf-8")
     print('build', i, c.sha(obj), '537 Rust checks')
 print("target", c.TARGET, "collector.rs",c.sha((here.parent/"collector.rs").read_bytes()))
 print('capstone', __version__)
