@@ -173,6 +173,9 @@ def _zero_path(out, temp, assign, delete, events):
         events.append(("delete", qword))
 
 
+_PINNED_SENTINEL = SENTINEL
+
+
 def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     """Run the lookup. Returns (out, events).
 
@@ -185,6 +188,12 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     events: ("build", tag, field), ("assign",) and ("delete", pointer)
         in binary order.
     """
+    # SENTINEL/MASK64 are pinned: rebound, a foreign
+    # candidate resolved or null read live.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("map at constants are not pinned")
+    if globals().get('SENTINEL') is not _PINNED_SENTINEL:
+        raise ValueError('SENTINEL is not pinned')
     events = []
     out = Out()
     head_now = head
