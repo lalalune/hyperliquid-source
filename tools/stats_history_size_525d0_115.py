@@ -217,6 +217,12 @@ def trim_history(history, limit):
     # otherwise raises only after earlier slices are erased.
     limit = _exact(limit, "limit")
     _check_history(history, all_entries=True)
+    # _check_history accepts a tuple slices container (the size
+    # routine only reads it), but the trim loop pops from it:
+    # a tuple replaced after construction crashed with a raw
+    # AttributeError. Normalise it to the modelled list first.
+    if type(history.slices) is tuple:
+        history.slices = list(history.slices)
     lines = [pre_gc_log_line(history)]
     while history.slices and stats_history_size(history) > limit:
         history.slices.pop(0)
