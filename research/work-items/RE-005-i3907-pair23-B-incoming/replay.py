@@ -353,7 +353,7 @@ def materialize(snapshot, fdes, image, wanted):
                 source = fp.read(size)
         else:
             require(ref["encoding"] == "hex", "bad source encoding")
-            source = bytes.fromhex((ROOT / name).read_text())[offset:offset+size]
+            source = bytes.fromhex((ROOT / name).read_text(encoding="utf-8"))[offset:offset+size]
         require(len(source) == end-s and sha(source) == ref["body_sha256"], "source body")
         rel = []
         if "relocations" in w:
@@ -541,7 +541,7 @@ def main():
     callbacks = {int(r[4],16) for r in callsites}
     wanted = set(rows) | outside | LEADS | callbacks | {0x5a8e7c0,0x635de30}
     snap = HERE / "selection.json"
-    frozen = current(wanted, rows) if opts.record else json.loads(snap.read_text())
+    frozen = current(wanted, rows) if opts.record else json.loads(snap.read_text(encoding="utf-8"))
     if opts.live:
         require(frozen == current(wanted, rows), "registry snapshot drift")
     seen, data = materialize(frozen, fdes, image, wanted)
@@ -588,8 +588,8 @@ def main():
     for name, text in encodings.items():
         path = HERE/name
         if opts.record:
-            path.write_text(text)
-        require(path.read_text() == text, "different "+name)
+            path.write_text(text, encoding="utf-8")
+        require(path.read_text(encoding="utf-8") == text, "different "+name)
         print(sha(text.encode()), name)
     print("PASS, static only. No change to the identity gate.")
 
