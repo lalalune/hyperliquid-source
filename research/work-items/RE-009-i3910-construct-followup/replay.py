@@ -38,7 +38,7 @@ MODES = ['locals', 'stream', 'pending']
 
 
 def read(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def one(rows):
@@ -48,7 +48,7 @@ def one(rows):
 
 def compare_copy(path, new):
     if args.record:
-        path.write_text(json.dumps(new, indent=2) + '\n')
+        path.write_text(json.dumps(new, indent=2) + '\n', encoding="utf-8")
     require(read(path) == new, path.name + ' changed')
 
 
@@ -209,7 +209,7 @@ def main():
     require(digest(target.elf.data) == TARGET, 'wrong node')
     require(not args.record or OUT, '--record requires --objects')
     if args.sources:
-        for line in (HERE / 'inputs.sha256').read_text().splitlines():
+        for line in (HERE / 'inputs.sha256').read_text(encoding="utf-8").splitlines():
             h, path = line.split('  ', 1)
             require(digest((ROOT / path).read_bytes()) == h, path)
         print('PASS source list')
