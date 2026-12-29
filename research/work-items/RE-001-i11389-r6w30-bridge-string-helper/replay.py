@@ -37,9 +37,9 @@ def vtable(image,a,fdes):
     return method
 
 def main():
-    prior=json.loads((P/'prior-inputs.json').read_text())
+    prior=json.loads((P/'prior-inputs.json').read_text(encoding="utf-8"))
     for path,digest in prior['files'].items(): check(sha((ROOT/path).read_bytes())==digest,'prior pin drift '+path)
-    pins=json.loads((P/'pins.json').read_text())
+    pins=json.loads((P/'pins.json').read_text(encoding="utf-8"))
     for path,digest in pins.items(): check(sha((ROOT/path).read_bytes())==digest,'input drift '+path)
     raw=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     check(sha(raw)==prior['target_sha256'],'target digest')
@@ -47,7 +47,7 @@ def main():
     sys.path.insert(0,str(ROOT/'tools'))
     from fde_extents import eh_frame_records
     fdes={r['start']:r['end'] for r in eh_frame_records(raw)[1]}
-    previous=json.loads((P/'prior-results.json').read_text())
+    previous=json.loads((P/'prior-results.json').read_text(encoding="utf-8"))
     hashes={r['start']:r['target_body_sha256'] for r in previous['records']}
     version=subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip()
     check(version=='rustc 1.95.0 (59807616e 2026-04-14)','compiler pin')
@@ -105,8 +105,8 @@ def main():
             'readers':rows,'visit_u8_helpers':helpers,'formatters':methods,'controls':controls,
             'rust_tests_passed':2,'new_registered_windows':0}
     saved=P/'results.json'
-    if saved.exists():check(json.loads(saved.read_text())==result,'saved results drift')
-    else:saved.write_text(json.dumps(result,indent=2)+'\n')
+    if saved.exists():check(json.loads(saved.read_text(encoding="utf-8"))==result,'saved results drift')
+    else:saved.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     print(json.dumps({'reader_paths':len(rows),'visit_u8_helpers':len(helpers),'formatters':len(methods),
                       'controls_rejected':len(controls),'rust_tests_passed':2,'new_registered_windows':0},indent=2))
 if __name__=='__main__':main()
