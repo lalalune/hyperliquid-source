@@ -105,6 +105,15 @@ def arena_allocate(arena, size, slow):
         # cmp/jb): the slow tail-jump never reads it, so a
         # malformed end spelling stays unread there.
         end = _exact_qword(_field(arena, "end", "arena"), "end")
+        # remaining counts the bytes left in the block that
+        # ends at end, so the block start end-remaining cannot
+        # be negative: remaining past end spelled a block
+        # starting below address 0, and a carve larger than
+        # end wrapped the returned range to the top of the
+        # address space. Refuse before either store; the slow
+        # arm above still never reads end.
+        if remaining > end:
+            raise ValueError("remaining exceeds the block end")
         arena.remaining = (remaining - size) & MASK64
         arena.end = (end - size) & MASK64
         return arena.end
