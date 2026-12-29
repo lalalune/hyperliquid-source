@@ -522,7 +522,7 @@ def generate(binary, output):
     with tempfile.TemporaryDirectory() as directory:
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
-        frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
+        frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True, stdin=subprocess.DEVNULL)
         for a, b in [HELPER, CALLER]:
             matched = [l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             require(len(matched) == 1, 'native FDE disagreement')
@@ -530,7 +530,7 @@ def generate(binary, output):
 
         def dis(a, b):
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
-                                           f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True)
+                                           f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True, stdin=subprocess.DEVNULL)
             return asm, decode_export(asm, a, b, code(data, a, b-a))
         asm, ins = dis(*HELPER)
         (output/'helper.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
@@ -565,7 +565,7 @@ def generate(binary, output):
                 and dataflow['failure_entry_once_branch'] == ['jne', 'jmp 36a2ae4']
                 and not dataflow['indirect_jumps_reachable_from_rdi_copy_before_spill'],
                 'native dataflow disagreement')
-        relocs = subprocess.check_output(['readelf', '-rW', str(snap)], text=True)
+        relocs = subprocess.check_output(['readelf', '-rW', str(snap)], text=True, stdin=subprocess.DEVNULL)
         chosen = [l for l in relocs.splitlines() if re.match(r'^0000000006468b98\s|^00000000064df620\s', l)]
         require(len(chosen) == 2, 'native relocation disagreement')
         (output/'selected-relocations.txt').write_bytes(('\n'.join(chosen)+'\n').encode('utf-8'))
