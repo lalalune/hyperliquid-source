@@ -200,11 +200,11 @@ def place(img, objects, obj, sec, witnesses_by_site):
 def alternatives(out, target):
     prior = HERE.parent / 'RE-006-node115-level-check-518f240'
     original = (prior / 'bodies.bin').read_bytes()
-    saved = json.loads((prior / 'records.json').read_text())
+    saved = json.loads((prior / 'records.json').read_text(encoding="utf-8"))
     require(saved['target_sha256'] == digest(target) and digest(original) == saved['body_sha256']
             and len(original) == saved['size'] == 1499, 'prior mismatch')
     results = [dict(variant='prior packet', length=len(original), sha256=digest(original))]
-    source = (HERE / 'level.rs').read_text()
+    source = (HERE / 'level.rs').read_text(encoding="utf-8")
     for name, edits in [
         ('without iterator inline', [('#[inline]\n    fn iter(&self)', 'fn iter(&self)')]),
         ('without cold conversion', [('.inspect_err(negative)', '')]),
@@ -218,7 +218,7 @@ def alternatives(out, target):
             text = text.replace(old, new)
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             path = Path(tmp) / 'level.rs'
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
             subprocess.run(LIB + ['--emit=obj', '-Adead_code', '--out-dir', tmp, path], check=True)
             o, _, sec = symbol([uw.Object(f.read_bytes()) for f in Path(tmp).glob('*.o')], SIGNATURE)
             data = o.section(sec)
