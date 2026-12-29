@@ -78,6 +78,8 @@ class FillFeeScalingNode115Tests(unittest.TestCase):
             self.assertEqual(got, rec["sha256"])
 
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fill-fee-scaling/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'evidence.json'])
         lines = [
             ln.strip()
             for ln in manifest.read_text(encoding="utf-8").splitlines()
