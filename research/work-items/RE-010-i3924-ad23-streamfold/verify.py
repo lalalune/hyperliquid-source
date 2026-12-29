@@ -234,15 +234,15 @@ def placed(body, start, fields):
 
 
 def siblings(image, obj):
-    body = bytes.fromhex((SIBLING / "rebuilt.hex").read_text())
-    packet = json.loads((SIBLING / "records.json").read_text())
+    body = bytes.fromhex((SIBLING / "rebuilt.hex").read_text(encoding="utf-8"))
+    packet = json.loads((SIBLING / "records.json").read_text(encoding="utf-8"))
     check(packet["target_sha256"] == SHA and packet["source_body_sha256"] == sha(body), "sibling capture")
     check(body == obj["body"] and len(body) == 1455, "sibling compiler text")
     ref = packet["object"]["relocations"]
     check([(f["offset"], f["kind"], f["addend"]) for f in ref] ==
           [(f["offset"], f["kind"], f["addend"]) for f in obj["fields"]], "sibling RELA")
     twin_packet = HERE.parent / "RE-010-node115-callers-and-handler-twins-wave3/records.json"
-    twin = json.loads(twin_packet.read_text())
+    twin = json.loads(twin_packet.read_text(encoding="utf-8"))
     rec, = [r for r in twin["records"] if r["start"] == TIMED]
     check(twin["target_sha256"] == SHA and rec["source_body_sha256"] == sha(body), "timed capture")
     output = {}
@@ -318,8 +318,8 @@ def compile_one(deps, source, types, detail=False):
     """Build in a fresh directory. No object or code input is provided to rustc."""
     with tempfile.TemporaryDirectory(dir=WORK) as root:
         folder = Path(root)
-        (folder / "main.rs").write_text(source)
-        (folder / "types.rs").write_text(types)
+        (folder / "main.rs").write_text(source, encoding="utf-8")
+        (folder / "types.rs").write_text(types, encoding="utf-8")
         subprocess.run([*RUST, *FLAGS, *deps, "main.rs"], cwd=folder, check=True)
         found, sizes = {}, {}
         for path in sorted(folder.glob("probe.probe.*.rcgu.o")):
@@ -354,7 +354,7 @@ def exercise(deps, matrix):
         folder = Path(root)
         for file in ("main.rs", "types.rs", "fixtures.rs"):
             (folder / file).write_bytes((HERE / file).read_bytes())
-        (folder / "traces.tsv").write_text(matrix)
+        (folder / "traces.tsv").write_text(matrix, encoding="utf-8")
         options = ["--test", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=true",
                    "-Ccodegen-units=1", "--crate-name", "recording_tests"]
         print("$", *RUST, *options, "$DEPS main.rs -o tests")
@@ -600,11 +600,11 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     deps = build_deps()
     print("$", *RUST, *FLAGS, "$DEPS main.rs")
-    source, types = ((HERE / name).read_text() for name in ("main.rs", "types.rs"))
+    source, types = ((HERE / name).read_text(encoding="utf-8") for name in ("main.rs", "types.rs"))
     builds = compile_one(deps, source, types, True)
     check(builds == compile_one(deps, source, types, True), "fresh builds disagree")
     print("two independent recording builds agree on fold, helpers, RELA and unwind")
-    original = compile_one(deps, (SIBLING / "main.rs").read_text(), (SIBLING / "types.rs").read_text())
+    original = compile_one(deps, (SIBLING / "main.rs").read_text(encoding="utf-8"), (SIBLING / "types.rs").read_text(encoding="utf-8"))
     twin_log = siblings(image, original["fold"])
     print("sibling fold placed at", *twin_log, "1455/1455 each")
     obj = builds["fold"]
