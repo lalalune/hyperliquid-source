@@ -16,6 +16,30 @@ class Machine(cpu.Machine):
   # evaluator fetches, so its result need not be node #115's.
   if type(image) is not cpu.Image:raise ValueError('bootstrap115 image')
   super().__init__(image)
+  self.af=False
+ def alu(self,kind,left,right,bits):
+  # AF is undefined after OR/AND/XOR (kinds 1/4/6) and TEST
+  # (Intel SDM; OF/CF cleared, SF/ZF/PF from the result): poison
+  # it instead of keeping the previous instruction's value, and
+  # define it (bit-3 carry/borrow) for add/adc/sub/sbb/cmp.
+  carry=int(self.flags[0]) if kind in (2,3) and self.flags[0] is not None else 0
+  res=super().alu(kind,left,right,bits)
+  if left is None or right is None or kind in (1,4,6):self.af=None
+  elif kind in (0,2):self.af=(left&0xf)+(right&0xf)+carry>0xf
+  else:self.af=(left&0xf)<(right&0xf)+carry
+  return res
+ def logic_flags(self,res,bits):
+  super().logic_flags(res,bits)
+  self.af=None  # undefined after TEST
+ def step(self):
+  # The parent's xor r,r shortcut sets the flag list directly,
+  # bypassing alu(); poison AF there too.
+  insn=self.image.fetch(self.pc);data=self.image.data;key=insn.key
+  xor_self=(isinstance(key,int) and key<0x40 and key&7<4 and key>>3==6
+   and data[insn.modrm]>>6==3 and ((data[insn.modrm]>>3)&7)==(data[insn.modrm]&7)
+   and ((insn.rex>>2)&1)==(insn.rex&1))
+  super().step()
+  if xor_self:self.af=None
  def bounds(self,a,n,write=False):
   # Addresses/sizes are native integers and write is a plain flag:
   # bool/float spellings aliased a 1-byte access (or crashed raw in
