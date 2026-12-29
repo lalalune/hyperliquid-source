@@ -128,7 +128,7 @@ def main():
     for profile,flags in [('debug',[]),('release',['-O'])]:
         exe=W/f'cases-{profile}'
         run(['rustc','+1.95.0','--edition','2024','--test',*flags,P/'cases.rs','-o',exe])
-        (W/f'{profile}.log').write_text(run([exe,'--nocapture']))
+        (W/f'{profile}.log').write_text(run([exe,'--nocapture']), encoding="utf-8")
     changes=[
         ('excluded_equal','=> s >= e,','=> s > e,'),
         ('included_equal','(Bound::Included(s), Bound::Included(e)) => s > e,','(Bound::Included(s), Bound::Included(e)) => s >= e,'),
@@ -141,17 +141,17 @@ def main():
     ]
     rejected=[]
     for name,old,new in changes:
-        d=W/name;d.mkdir(exist_ok=True);source=(P/'range.rs').read_text();assert source.count(old)==1
-        (d/'range.rs').write_text(source.replace(old,new));shutil.copyfile(P/'cases.rs',d/'cases.rs')
+        d=W/name;d.mkdir(exist_ok=True);source=(P/'range.rs').read_text(encoding="utf-8");assert source.count(old)==1
+        (d/'range.rs').write_text(source.replace(old,new), encoding="utf-8");shutil.copyfile(P/'cases.rs',d/'cases.rs')
         run(['rustc','+1.95.0','--edition','2024','--test',d/'cases.rs','-o',d/'test'])
         p=subprocess.run([d/'test'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-        (d/'result.log').write_text(p.stdout);assert p.returncode==101,(name,p.returncode)
+        (d/'result.log').write_text(p.stdout, encoding="utf-8");assert p.returncode==101,(name,p.returncode)
         rejected.append(name)
     # Include the full small root transcripts; no surrounding node dump.
     transcript=lambda bb,aa:[[hex(i.address-aa),i.bytes.hex(),i.mnemonic,i.op_str] for i in decoded(bb,aa)]
     result={'target_sha256':PIN,'target_range':[hex(a),hex(z)],'target_body_sha256':sha(target),'target_size':len(target),'target_instructions':len(ins),'source_size':len(b),'source_linked_sha256':sha(b),'two_builds_equal':True,'raw_equal':False,'normalized_equal':None,'normalization_masks':[],'classification':'extent-mismatch','object':obj,'source_calls':calls,'target_calls':native_calls,'helper_raw_matches':helper_matches,'tree_helper_comparison':helper,'panic_relocation':relocation,'caller_fde':[hex(ca),hex(ends[ca])],'caller_edges':xrefs,'call_corruptions_rejected':controls,'source_mutants_rejected':rejected,'rust_cases_per_profile':116640,'rust_profiles':['debug','release'],'rustc':run(['rustc','+1.95.0','--version']).strip(),'capstone':capstone.__version__,'target_transcript':transcript(target,a),'source_transcript':transcript(b,base)}
-    out=json.dumps(result,indent=2)+'\n';(W/'results.json').write_text(out)
-    if (P/'results.json').exists():assert json.loads((P/'results.json').read_text())==result,'results changed'
+    out=json.dumps(result,indent=2)+'\n';(W/'results.json').write_text(out, encoding="utf-8")
+    if (P/'results.json').exists():assert json.loads((P/'results.json').read_text(encoding="utf-8"))==result,'results changed'
     if (P/'MANIFEST.sha256').exists():run(['sha256sum','-c',str(P/'MANIFEST.sha256')])
     print(json.dumps({k:result[k] for k in ['classification','target_size','source_size','two_builds_equal','call_corruptions_rejected','source_mutants_rejected','rust_cases_per_profile']}))
 if __name__=='__main__':main()
