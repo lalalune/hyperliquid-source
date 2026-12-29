@@ -15,6 +15,20 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'RE-001-node115-indirect-triplet-insertion'
 PACKET = ROOT / 'research/work-items' / SLUG
@@ -392,7 +406,7 @@ def _analyze(data):
     require(graph['unreachable'] == [0x26d42f6], 'Unexpected unreachable instruction')
     padding_offset = file_offset(secs, END, NEXT - END)
     padding = data[padding_offset:padding_offset + NEXT - END]
-    require(padding == b'\xcc' * (NEXT - END), 'Changed post-FDE padding')
+    require(padding == _strict_repeat(b'\xcc', NEXT - END), 'Changed post-FDE padding')
 
     cp = file_offset(secs, CONTEXT_START, CONTEXT_END - CONTEXT_START)
     context_bytes = data[cp:cp + CONTEXT_END - CONTEXT_START]
