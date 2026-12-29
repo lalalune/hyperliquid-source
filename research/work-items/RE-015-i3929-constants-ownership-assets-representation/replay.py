@@ -51,7 +51,7 @@ def main():
  assert landing(0x3cc5b53)=='0x3cc5b9b';assert landing(0x3cc5b1a) is None
  reused=[]
  for filename,ident in [('dep-rust-alloc-01.json','node115-coll-w12-3895120'),('dep-rust-alloc-02.json','node115-w20-unattributed-b-4566240')]:
-  j=json.loads((ROOT/'research/byte-windows'/filename).read_text()); rows=j if isinstance(j,list) else j['windows']
+  j=json.loads((ROOT/'research/byte-windows'/filename).read_text(encoding="utf-8")); rows=j if isinstance(j,list) else j['windows']
   r=next(r for r in rows if r['id']==ident);s=r['source'];blob=(ROOT/s['path']).read_bytes()[s['offset']:s['offset']+s['length']]
   assert sha(blob)==s['body_sha256'] and blob==raw(r['start'],r['end']);reused.append(dict(id=ident,sha256=sha(blob),bytes=len(blob)))
  with tempfile.TemporaryDirectory(prefix='representation-',dir=ROOT/'work') as tmp:
@@ -66,8 +66,8 @@ def main():
   tests=run([str(test),'--test-threads=1'])
   tests=re.sub(r'finished in [0-9.]+s', 'finished in <elapsed>s', tests)
   # Plausible threshold error must be detected by the tests.
-  (tmp/'helper.rs').write_text((P/'helper.rs').read_text().replace('h.length > 64','h.length >= 64'))
-  (tmp/'tests.rs').write_text((P/'tests.rs').read_text());wrong=tmp/'wrong'
+  (tmp/'helper.rs').write_text((P/'helper.rs').read_text(encoding="utf-8").replace('h.length > 64','h.length >= 64'), encoding="utf-8")
+  (tmp/'tests.rs').write_text((P/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8");wrong=tmp/'wrong'
   run(['rustc','--edition=2021','--test',str(tmp/'tests.rs'),'-o',str(wrong)])
   result=subprocess.run([str(wrong),'--test-threads=1'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True);assert result.returncode!=0 and 'FAILED' in result.stdout
  # Each byte is covered by a complete decoded-instruction snapshot, without masks.
@@ -79,7 +79,7 @@ def main():
  for bad in [target[:-1],target+b'\x90']:assert [row(i) for i in md.disasm(bad,A)]!=expected
  result=dict(target=SHA,analysis_tools={name:sha((ROOT/'tools'/name).read_bytes()) for name in ['fde_extents.py','x4_drain_reachability_static.py']},functions=bodies,instructions=expected,caller=[row(ins[a]) for a in selected],cfg=cfg,relocations=refs,lsda=lsda,reused_helpers=reused,
   compiler=run(['rustc','--version']).strip(),flags=FLAGS,source_sha256=sha((P/'helper.rs').read_bytes()),object_sha256=sha(objects[0]),candidate_body_sha256=sha(source),candidate_bytes=len(source),target_bytes=len(target),comparison='extent-mismatch' if len(source)!=len(target) else 'unmatched',candidate_relocations=relocations,candidate_disassembly=[row(i) for i in md.disasm(source,0)],controls=dict(byte_mutations=controls,extent=2,wrong_threshold=1),tests=tests)
- if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
- else:assert result==json.loads((P/'observations.json').read_text()),'observation drift'
+ if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+ else:assert result==json.loads((P/'observations.json').read_text(encoding="utf-8")),'observation drift'
  print(json.dumps({k:result[k] for k in ['compiler','candidate_bytes','target_bytes','comparison','controls','tests']},indent=2))
 if __name__=='__main__':main()
