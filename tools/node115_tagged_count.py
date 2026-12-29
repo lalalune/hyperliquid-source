@@ -8,6 +8,62 @@ import subprocess
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-tagged-count'
@@ -74,13 +130,13 @@ def build(output):
         source = source.replace('../../research/work-items/RE-001-node115-tagged-count/vectors.tsv',
                                 str(PACKET / 'vectors.tsv'))
         path = output / f'{name}.rs'
-        path.write_text(source)
+        _atomic_write_text(path, source)
         for opt in (('0', '3') if name == 'original' else ('3',)):
             executable = output / f'{name}-o{opt}'
             subprocess.run([rustc, '--edition=2021', '--test', '-D', 'warnings', '-C',
                             f'opt-level={opt}', str(path), '-o', str(executable)], check=True)
             result = subprocess.run([str(executable)], capture_output=True, text=True)
-            (output / f'{name}-o{opt}.log').write_text(result.stdout + result.stderr)
+            _atomic_write_text(output / f'{name}-o{opt}.log', result.stdout + result.stderr)
             if name == 'original':
                 if result.returncode:
                     raise ValueError('Compiled Rust differs from frozen instruction-derived vectors')
@@ -94,7 +150,7 @@ def build(output):
               'rust_source_sha256': hashlib.sha256((SOURCE / 'lib.rs').read_bytes()).hexdigest(),
               'compiler': subprocess.check_output([rustc, '-vV'], text=True),
               'runs': runs, 'compiled_controls': controls, 'captured_node_executed': False}
-    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    _atomic_write_text(output / 'results.json', json.dumps(report, indent=2) + '\n')
     return report
 
 
