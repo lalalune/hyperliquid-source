@@ -1,0 +1,38 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 8 tests
+test tests::all_12_accepted_fields_and_gas_alias ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::length_5_three_way_first_byte_split ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0x52db8 [0x22dcec0, 0x22dd348), 1160 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 a55be3b09cc734b2f6ba8a7fe55a608b648920fc6f3b926f520453a5702ca2f1
+Before placement 4/1160 differing bytes
+Placed 1 text, 19 jump table and 1 unwind PC32 fields in memory
+Verified 19 destinations at 0x5e97dc with 0/76 differing jump table bytes
+Jump table SHA-256 2b01f1e077fc7b26ac31b0ae0f15a8f66f3d8edb060c25a0236e83544e70a7cf
+Length  2 -> to -> (9, 5)
+Length  3 -> gas -> (9, 2)
+Length  5 -> nonce -> (9, 1)
+Length  5 -> value -> (9, 6)
+Length  5 -> input -> (9, 10)
+Length  7 -> chainId -> (9, 0)
+Length  8 -> gasLimit -> (9, 2)
+Length 10 -> accessList -> (9, 7)
+Length 12 -> maxFeePerGas -> (9, 3)
+Length 16 -> maxFeePerBlobGas -> (9, 9)
+Length 19 -> blobVersionedHashes -> (9, 8)
+Length 20 -> maxPriorityFeePerGas -> (9, 4)
+All 12 accepted field/alias names verified, default +0x47f -> (9, 11)
+Target SHA-256 8b7931aae10a01a96520d3c3acc31ae296c870df83d76c4e32275ab17275aa09
+Placed SHA-256 8b7931aae10a01a96520d3c3acc31ae296c870df83d76c4e32275ab17275aa09
+After placement 0/1160 differing bytes
+Rejected one-byte to literal corruption at +0x23
+Rejected one-byte PC32 displacement corruption at +0x14
