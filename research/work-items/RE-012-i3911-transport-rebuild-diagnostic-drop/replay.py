@@ -119,8 +119,8 @@ record={'target_sha256':DIGEST,'target_fde':[hex(BASE),hex(END)],'target_sha256_
  'chains':rows,'target_byte_controls':rejected,'redirected_relocations_rejected':len(source_rels),
  'compiler':run(['rustc','+1.95.0','--version']).strip()}
 path=HERE/'observations.json'
-if '--record' in sys.argv:path.write_text(json.dumps(record,indent=2)+'\n')
-else:assert record==json.loads(path.read_text())
+if '--record' in sys.argv:path.write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+else:assert record==json.loads(path.read_text(encoding="utf-8"))
 run(['rustc','+1.95.0','--edition=2024','--test',str(HERE/'recovery.rs'),'-o',str(WORK/'tests')])
 print(run([str(WORK/'tests')]).strip())
 print(f'PASS: {len(native)} target / {len(source)} source bytes, {len(expected)} role-normalized instructions; {rejected} target corruptions and {len(source_rels)} relocation redirects rejected')
