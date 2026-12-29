@@ -2187,7 +2187,7 @@ def edits_for(image, rows, seen):
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.op in ("cmov", "set"):
-            at = next(i for i in range(row.size) if data[i] == 0x0F) + 1
+            at = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in range(row.size) if data[i] == 0x0F)), object()) + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.imm_at is not None and row.op not in ("call", "jmp"):
@@ -2232,7 +2232,7 @@ def structural_controls(image, sample):
     rows.append(("panic slot does not hold the report target", "detected" if relative.get(SLOT_PANIC) != REPORT_TARGET else "MISSED"))
     rows.append(("an address outside the relative table has no target", "detected" if relative.get(SLOT_REPORT + 1) is None else "MISSED"))
     harness = Harness(image)
-    probe = next(case for case in sample if case.name == "reduce long, proportional share")
+    probe = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case in sample if case.name == "reduce long, proportional share")), object())
     changed_args = list(probe.args)
     changed_args[9] += 1
     moved = Case("moved", tuple(changed_args))
