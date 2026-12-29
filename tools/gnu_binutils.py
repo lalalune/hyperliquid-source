@@ -79,7 +79,7 @@ def gnu_tool(name):
     path = os.path.abspath(path)
     try:
         proc = subprocess.run([path, "--version"], capture_output=True, text=True, errors="replace",
-                              env={"LC_ALL": "C", "PATH": "/usr/bin:/bin"}, timeout=30)
+                              env={"LC_ALL": "C", "PATH": "/usr/bin:/bin"}, timeout=30, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError) as exc:
         return None, f"{name} --version failed: {exc}"
     text = (proc.stdout or "") + (proc.stderr or "")
