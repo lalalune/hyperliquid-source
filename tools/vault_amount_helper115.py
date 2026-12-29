@@ -373,6 +373,17 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and (window[pos] & 31) == 2 and not window[pos + 1] & 7
+            and window[pos + 2] == 0xF7):
+        vex_w = window[pos + 1] >> 7
+        control = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm()
+        return finish("bextr", ("r", reg), rm, w=8 if vex_w else 4, cc=control)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1120,6 +1131,16 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "bextr":
+            control = self.regs[row.cc]
+            start, length = control & 0xFF, (control >> 8) & 0xFF
+            src = self.get(row.b, width)
+            result = ((src >> start) & ((1 << length) - 1)
+                      if length < 8 * width else src >> start) & MASK[width]
+            self.put(row.a, width, result)
+            self.cf = self.of = False
+            self.zf = result == 0
+            self.sf = bool(result & SIGN[width])
         else:
             self.step_vector(row, op)
         return row.next
