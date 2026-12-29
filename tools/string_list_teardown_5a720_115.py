@@ -108,6 +108,15 @@ def destroy_holder(nodes, begin, count):
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list")
+    # Each list entry is a distinct 0x68-byte node: the same
+    # node dict twice spells one node, yet its strings and
+    # the node itself were freed once per entry. Refuse a
+    # duplicated node before any op lands.
+    seen = set()
+    for node in nodes:
+        if id(node) in seen:
+            raise ValueError("node appears more than once")
+        seen.add(id(node))
     ops = []
     for node in nodes:
         ops.extend(destroy_node(node))
