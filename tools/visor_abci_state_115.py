@@ -199,7 +199,12 @@ def _exact_json(value, active=()):
     Containers on the current path are tracked, so a cyclic exact
     dict/list is refused (render raises ValueError) instead of
     recursing until RecursionError; a shared acyclic sub-record
-    still renders in each place it appears."""
+    still renders in each place it appears. Nesting far deeper
+    than the evidence tree bind builds is refused the same way,
+    since a deep acyclic exact tree would otherwise reach the
+    same RecursionError through this walk (and json.dumps)."""
+    if type(value) in (dict, list) and len(active) >= 100:
+        return False
     if type(value) is dict:
         if id(value) in active:
             return False
