@@ -51,7 +51,7 @@ for mode,obj in zip(["unwind","abort","abort_repeat"],objects,strict=True):
         equal_bytes=length-len(diffs),differing_offsets=diffs,sha256=digest(body),
         caller=caller.splitlines()[0],relocation=edge,body_relocations=[]))
     print(mode,length,len(diffs),digest(body))
-    (out/(mode+".hex")).write_text(body.hex()+"\n")
+    (out/(mode+".hex")).write_text(body.hex()+"\n", encoding="utf-8")
     if mode!="unwind":
         assert body==target
         for i in range(length):
@@ -59,4 +59,4 @@ for mode,obj in zip(["unwind","abort","abort_repeat"],objects,strict=True):
             bad[i]^=1
             assert bad!=target
         print("rejected byte changes",length)
-(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n", encoding="utf-8")
