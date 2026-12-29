@@ -349,7 +349,7 @@ def mask(size):
 
 
 class Machine:
-    """Interpreter for the decoded subset with ZF CF SF OF.
+    """Interpreter for the decoded subset with ZF CF SF OF PF AF.
 
     `real` is the set of body entries that run as original code; `stubs`
     maps a call target (or allocator/panic slot) to a Python callable that
@@ -362,6 +362,7 @@ class Machine:
         self.xmm = [0] * 16
         self.mem = {}
         self.zf = self.cf = self.sf = self.of = self.pf = False
+        self.af = False
         self.log = []
         self.steps = 0
         self.heap = HEAP_BASE
@@ -474,15 +475,25 @@ class Machine:
         sign = 1 << (8 * size - 1)
         a &= m
         b &= m
+        # AF: add defines the bit-3 carry, sub/cmp/sbb the bit-3
+        # borrow (including carry-in); AND/OR/XOR/TEST leave AF
+        # undefined (Intel SDM: OF/CF cleared, SF/ZF/PF from the
+        # result), so poison it instead of keeping a stale value.
         if mn == 'add':
             r = a + b
+            self.af = (a & 0xF) + (b & 0xF) > 0xF
             self.flags(r, size, r > m, bool((a ^ r) & (b ^ r) & sign))
         elif mn in ('sub', 'cmp', 'sbb'):
+            if mn == 'sbb' and self.cf is None:
+                self.af = None
+                raise Reject('sbb with undefined carry flag')
             c = int(self.cf) if mn == 'sbb' else 0
             r = (a - b - c) & m
+            self.af = (a & 0xF) < (b & 0xF) + c
             self.flags(r, size, a < b + c, bool((a ^ b) & (a ^ r) & sign))
         else:
             r = {'and': a & b, 'or': a | b, 'xor': a ^ b, 'test': a & b}[mn]
+            self.af = None
             self.flags(r, size, False, False)
         return r & m
 
@@ -557,6 +568,7 @@ class Machine:
             elif mn == 'neg':
                 a = self.get(ins.a, size)
                 r = (-a) & mask(size)
+                self.af = (a & 0xF) != 0
                 self.flags(r, size, a != 0, a == 1 << (8 * size - 1))
                 self.put(ins.a, r, size)
             elif mn == 'mul':
@@ -568,16 +580,20 @@ class Machine:
                 self.put(('r', 2), r >> (8 * size), size)
                 self.cf = self.of = bool(r >> (8 * size))
                 self.zf = self.sf = self.pf = None
+                self.af = None
             elif mn in ('inc', 'dec'):
                 a = self.get(ins.a, size)
                 r = (a + (1 if mn == 'inc' else -1)) & mask(size)
                 sign = 1 << (8 * size - 1)
                 cf = self.cf
+                self.af = (a & 0xF) == (0xF if mn == 'inc' else 0)
                 self.flags(r, size, cf, (a == sign - 1) if mn == 'inc' else (a == sign))
                 self.put(ins.a, r, size)
             elif mn in ('shl', 'shr', 'rol'):
                 bits = 8 * size
                 cnt = self.get(ins.b, 1) & (63 if size == 8 else 31)
+                if cnt:
+                    self.af = None  # AF is undefined after shifts/rotates
                 a = self.get(ins.a, size)
                 if mn == 'rol':
                     rot = cnt % bits
@@ -605,6 +621,7 @@ class Machine:
                 r = (v & -v).bit_length() - 1 if v else 8 * size
                 self.flags(r, size, v == 0, None)
                 self.pf = None  # PF is undefined after tzcnt
+                self.af = None
                 self.put(ins.a, r, size)
             elif mn.startswith('set'):
                 self.put(ins.a, int(self.cond(CC.index(mn[3:]))), 1)
