@@ -51,6 +51,8 @@ class RiskI3916RelocationsTest(unittest.TestCase):
 
     def test_manifest_sha256_integrity(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3916-risk-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         rows = verify_packets.parse_manifest(manifest)
         self.assertEqual(len(rows), 6)
         for want, rel in rows:
