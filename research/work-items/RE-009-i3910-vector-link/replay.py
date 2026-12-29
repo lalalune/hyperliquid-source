@@ -318,7 +318,7 @@ def crosscheck(inputs, rows):
     for packet, keys in [("a-snapshot-vectors", ("vec200", "vec208", "record")),
                          ("a-root-release", ("root", "child"))]:
         old = items / (prefix+packet)
-        raw = bytes.fromhex((old / "rebuilt.hex").read_text())
+        raw = bytes.fromhex((old / "rebuilt.hex").read_text(encoding="utf-8"))
         require(raw == b"".join(bytes.fromhex(inputs[k]["code"]) for k in keys),
                 "independent build disagrees with archived compiler output")
     old = items / (prefix+"snapshot-placement")
