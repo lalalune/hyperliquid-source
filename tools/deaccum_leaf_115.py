@@ -70,6 +70,12 @@ def deaccumulate(base, element):
     fc0 = _u64(_field(base, "fc0", "base"), "fc0")
     e80 = _u64(_field(element, "80", "element"), "80")
     e88 = _u64(_field(element, "88", "element"), "88")
+    # fc0 counts the accumulated elements this leaf
+    # reverses one of: at zero there is no element to
+    # de-accumulate, and the unchecked decrement wrapped
+    # the count to 2**64 - 1 as the other counters moved.
+    if fc0 == 0:
+        raise ValueError("element count is zero for de-accumulation")
     base["fb0"] = _u64(fb0 + e88 - e80)
     base["fc0"] = _u64(fc0 - 1)
     base["fb8"] = _u64(fb8 - e88)
