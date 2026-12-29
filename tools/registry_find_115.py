@@ -223,6 +223,18 @@ def _is_null_qword(value):
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
+def _byte(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
+
+
+def _dword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
@@ -289,7 +301,7 @@ class Status:
 
     def is_ok(self):
         # The callers test the code byte (cmpb / test %al,%al).
-        return self.code & 0xFF == 0
+        return _byte(self.code, "status code") == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -557,15 +569,15 @@ class SharedControl:
         self.destroyed = False
 
     def acquire(self):
-        self.use_count = (self.use_count + 1) & 0xFFFFFFFF
+        self.use_count = (_dword(self.use_count, "use_count") + 1) & 0xFFFFFFFF
 
     def release(self):
         """0x609e96e..0x609e9a5: (1, 1) zeroes both dword counts, then
         disposes and destroys; otherwise the use count drops, and its
         last owner disposes, then drops the weak count and destroys
         the control block when that was the last one."""
-        use = self.use_count & 0xFFFFFFFF
-        weak = self.weak_count & 0xFFFFFFFF
+        use = _dword(self.use_count, "use_count")
+        weak = _dword(self.weak_count, "weak_count")
         if (weak << 32) | use == 0x100000001:
             self.use_count = self.weak_count = 0
             self.disposed = self.destroyed = True
@@ -575,7 +587,7 @@ class SharedControl:
         if use == 1:
             self.disposed = True
             self.obj = None
-            weak = self.weak_count & 0xFFFFFFFF
+            weak = _dword(self.weak_count, "weak_count")
             self.weak_count = (weak - 1) & 0xFFFFFFFF
             if weak == 1:
                 self.destroyed = True
