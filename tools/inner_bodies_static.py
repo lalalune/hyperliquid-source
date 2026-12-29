@@ -28,6 +28,18 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_lstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one leading char from chars.
+
+    str.lstrip(chars) strips a repeated character set, so a doubled
+    marker (%%rax, **file, ++offset) silently normalises onto the
+    canonical value. Exactly one marker is expected; a second one is
+    malformed input and must stay visible so downstream checks refuse
+    it. Identical to lstrip(chars) when at most one marker is present.
+    """
+    return value[1:] if value[:1] and value[:1] in chars else value
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -132,7 +144,7 @@ def _last_writer(rows, reg, before, window=16):
         if not match:
             continue
         parts = [p.strip() for p in match.group(2).split(',')]
-        dst = parts[-1].lstrip('%')
+        dst = _strict_lstrip(parts[-1], '%')
         if dst not in names:
             continue
         src = parts[0] if len(parts) > 1 else ''
