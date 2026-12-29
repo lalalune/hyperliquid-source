@@ -88,8 +88,14 @@ def _dispose_string(node_id, string, depth):
     if _idiom(depth) == "manual":
         if heap_cap is None:
             return ("dispose_string", node_id, "manual", "short")
+        capacity = _qword("capacity", heap_cap)
+        if capacity == MASK64:
+            # capacity + 1 is the sized-delete byte count: at
+            # the maximal qword it wrapped to a zero-size
+            # delete for a heap buffer that holds the string.
+            raise ValueError("string capacity wraps the sized delete")
         return ("dispose_string", node_id, "manual", "sized",
-                (_qword("capacity", heap_cap) + 1) & MASK64)
+                capacity + 1)
     return ("dispose_string", node_id, "m_dispose")
 
 
