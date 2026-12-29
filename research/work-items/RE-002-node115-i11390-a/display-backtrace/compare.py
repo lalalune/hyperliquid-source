@@ -10,7 +10,7 @@ with redirect_stdout(StringIO()) as log:
 require, digest, compare, ctx, sections, rel, body, delta, node, uleb = (
     e[k] for k in 'require digest compare ctx sections rel body delta node uleb'.split())
 old = e['env']['old']
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 #115',digest(node),'parent',digest(log.getvalue().encode()))
 
 
