@@ -579,6 +579,20 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if rep and two == 0x01 and window[pos] in (0xE8, 0xEA):
+            # SETSSBSY/SAVEPREVSSP (F3 0F 01 E8/EA); the plain
+            # 0F 01 E8 form is SERIALIZE, a different instruction.
+            name = "setssbsy" if window[pos] == 0xE8 else "saveprevssp"
+            pos += 1
+            return finish(name)
+        if rep and two == 0x01 and (window[pos] >> 3) & 7 == 5 \
+                and window[pos] >> 6 != 3:
+            _, rm = modrm()                  # RSTORSSP (F3 0F 01 /5)
+            return finish("rstorssp", rm, w=8)
+        if rep and two == 0xAE and (window[pos] >> 3) & 7 == 6 \
+                and window[pos] >> 6 != 3:
+            _, rm = modrm()                  # CLRSSBSY (F3 0F AE /6)
+            return finish("clrssbsy", rm, w=8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1805,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("setssbsy", "saveprevssp", "rstorssp", "clrssbsy"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch (privilege, descriptors, VMCS/SGX, shadow stack)
+            # is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
