@@ -622,6 +622,12 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two == 0xC2 and not opsize and not repne:
+            # 0F C2 CMPPS / F3 0F C2 CMPSS, imm8 predicate in bits 2:0
+            # (the 66 form is CMPPD, the F2 form CMPxxSD).
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            return finish("cmpss" if rep else "cmpps", ("x", reg), rm, 16, target=value)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1788,6 +1794,21 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("cmpps", "cmpss"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for index in range(1 if op == "cmpss" else 4):
+                one = struct.unpack("<f", struct.pack("<I", (left >> (32 * index)) & MASK[4]))[0]
+                two = struct.unpack("<f", struct.pack("<I", (right >> (32 * index)) & MASK[4]))[0]
+                unordered = one != one or two != two
+                hit = (one == two, one < two, one <= two, unordered,
+                       one != two, not one < two, not one <= two,
+                       not unordered)[row.target]
+                lanes.append(MASK[4] if hit else 0)
+            if op == "cmpss":
+                self.xmm[row.a[1]] = (left & ~MASK[4]) | lanes[0]
+            else:
+                self.xmm[row.a[1]] = sum(lane << (32 * index) for index, lane in enumerate(lanes))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
