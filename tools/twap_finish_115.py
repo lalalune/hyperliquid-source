@@ -420,6 +420,8 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0x9D and not opsize and not rep and not repne and not rex:
+        return finish("popfq", ("r", 0), ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1302,6 +1304,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "popfq":
+            flags = self.pop()
+            self.cf, self.pf, self.af = bool(flags & 1), bool(flags & 4), bool(flags & 16)
+            self.zf, self.sf = bool(flags & 64), bool(flags & 128)
+            self.interrupt_flag, self.df, self.of = bool(flags & 512), bool(flags & 1024), bool(flags & 2048)
         else:
             self.step_vector(row, op)
         return row.next
