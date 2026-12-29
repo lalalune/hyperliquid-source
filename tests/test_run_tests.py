@@ -184,6 +184,16 @@ class ProcessIsolationTests(unittest.TestCase):
              ['-m', 'pytest', '-q']),
             ('test_boolean.py', "def check(): pass\n"
              "test_bool = None or check\n", ['-m', 'pytest', '-q']),
+            ('test_disabled.py', "def check(): pass\n"
+             "test_cond = check if False else None\n",
+             ['-m', 'unittest', 'discover']),
+            ('test_none_bool.py', "test_bool = None or None\n",
+             ['-m', 'unittest', 'discover']),
+            ('test_data.py', "import unittest\n"
+             "test_data = 1 if True else 2\n"
+             "class Tests(unittest.TestCase):\n"
+             "    def test_case(self): pass\n",
+             ['-m', 'unittest', 'discover']),
         ]
         for name, source, expected in cases:
             self.write(name, source)
