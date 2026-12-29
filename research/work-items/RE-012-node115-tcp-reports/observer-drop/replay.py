@@ -74,10 +74,10 @@ im = key.image()
 timer = HERE.parents[1]/'RE-002-node115-tokio-runtime-drops-link/linked-code.bin'
 assert fdes[0x15df190][0] == 136
 assert timer.read_bytes()[2354:2490] == im.read(0x15df190,136)
-caller = bytes.fromhex((HERE.parent/'observer-box/placed.hex').read_text())
+caller = bytes.fromhex((HERE.parent/'observer-box/placed.hex').read_text(encoding="utf-8"))
 assert caller == im.read(0x15d2fb0,535)
 assert caller[497:502] == struct.pack('<Bi',0xe8,0x15d9ca0-0x15d31a6)
 a,b = [compare(d) for d in sys.argv[1:]]
 assert a == b
-(HERE/'placed.hex').write_text(a[1].hex()+'\n')
-(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=a[0]),indent=1)+'\n')
+(HERE/'placed.hex').write_text(a[1].hex()+'\n', encoding="utf-8")
+(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=a[0]),indent=1)+'\n', encoding="utf-8")
