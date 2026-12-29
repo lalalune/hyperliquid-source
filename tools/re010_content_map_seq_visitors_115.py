@@ -1470,7 +1470,7 @@ def generate(out_dir, data=None):
                         ('coverage.tsv', lines_v), ('cases.tsv', lines_k), ('mutants.tsv', lines_m)):
         (out_dir / name).write_text('\n'.join(lines) + '\n')
     summary['mutants'] = {'total': total, 'killed': killed}
-    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return summary
 
 
@@ -1481,7 +1481,7 @@ def main():
     a = ap.parse_args()
     s = generate(a.out, Path(a.binary).read_bytes())
     print(json.dumps({k: {'cases': v['cases'], 'copies': v['copies'], 'mutants': v['mutants']}
-                      for k, v in s['kinds'].items()}, sort_keys=True))
+                      for k, v in s['kinds'].items()}, sort_keys=True, allow_nan=False))
     return 0 if s['mutants']['killed'] == s['mutants']['total'] else 1
 
 
