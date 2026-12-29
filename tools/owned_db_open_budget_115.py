@@ -7,6 +7,14 @@ fixed immediates to relocated RocksDB option setters. A clear flag bit selects
 tool authenticates the capture and checks those bytes. It does not execute the
 capture or open a database.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import hashlib
 import json
 import struct
@@ -243,7 +251,7 @@ def inspect(data, *, authenticated=True):
     if callers != [0x37BF00C]:
         raise ValueError("direct call changed")
     home_raw = next(raw for va, raw, _message in ANCHORS if va == 0x452470C)
-    home = 0x452470C + 5 + struct.unpack_from("<i", bytes.fromhex(home_raw), 1)[0]
+    home = 0x452470C + 5 + struct.unpack_from("<i", strict_fromhex(home_raw), 1)[0]
     opened = 0x4524882 + 5 + struct.unpack_from("<i", bytes.fromhex("e889a483ff"), 1)[0]
     if home != 0x44699C0 or opened != 0x3D5ED10:
         raise ValueError("open call changed")
