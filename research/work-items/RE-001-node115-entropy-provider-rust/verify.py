@@ -146,18 +146,18 @@ def mutants():
     if SCRATCH.exists():
         shutil.rmtree(SCRATCH)
     shutil.copytree(CRATE, SCRATCH, ignore=shutil.ignore_patterns('target'))
-    manifest = (SCRATCH / 'Cargo.toml').read_text()
+    manifest = (SCRATCH / 'Cargo.toml').read_text(encoding="utf-8")
     # Path dependencies are relative to src/; the scratch copy lives in work/.
-    (SCRATCH / 'Cargo.toml').write_text(manifest.replace('path = "../', 'path = "%s/src/' % ROOT))
+    (SCRATCH / 'Cargo.toml').write_text(manifest.replace('path = "../', 'path = "%s/src/' % ROOT), encoding="utf-8")
     composition = SCRATCH / 'tests/reseed_composition.rs'
-    text = composition.read_text()
+    text = composition.read_text(encoding="utf-8")
     need(text.count('"../../node115-rng-buffer-selection/') == 1, 'composition include path')
-    composition.write_text(text.replace('"../../node115-rng-buffer-selection/', '"%s/src/node115-rng-buffer-selection/' % ROOT))
-    original = (CRATE / 'src/lib.rs').read_text()
+    composition.write_text(text.replace('"../../node115-rng-buffer-selection/', '"%s/src/node115-rng-buffer-selection/' % ROOT), encoding="utf-8")
+    original = (CRATE / 'src/lib.rs').read_text(encoding="utf-8")
     results = {}
     for name, (old, new, meaning) in MUTANTS.items():
         need(original.count(old) == 1, 'mutant anchor %s occurs %d times' % (name, original.count(old)))
-        (SCRATCH / 'src/lib.rs').write_text(original.replace(old, new))
+        (SCRATCH / 'src/lib.rs').write_text(original.replace(old, new), encoding="utf-8")
         # One test thread: with parallel tests, libtest's `test X ... FAILED`
         # and another test's println! can share a line, which dropped rows.
         out = run(['cargo', TOOLCHAIN, 'test', '--offline', '--locked', '--no-fail-fast',
@@ -182,9 +182,9 @@ def main():
     emulation = run([sys.executable, '-B', str(EMULATION / 'verify.py')], ROOT)
     emulated = json.loads(emulation.stdout.strip().splitlines()[-1])
     run([sys.executable, '-B', str(RESEED / 'verify.py')], ROOT)
-    reseed_rows = [line for line in RESEED_ROWS.read_text().splitlines() if not line.startswith('#')]
+    reseed_rows = [line for line in RESEED_ROWS.read_text(encoding="utf-8").splitlines() if not line.startswith('#')]
     need(len(reseed_rows) == 127, 'reseed row count')
-    rows = VECTORS.read_text().splitlines()[1:]
+    rows = VECTORS.read_text(encoding="utf-8").splitlines()[1:]
     need(len(rows) == emulated['cases'] == 61, 'row count')
     rustc = run(['rustc', TOOLCHAIN, '-vV'], ROOT).stdout
     result = {
@@ -210,9 +210,9 @@ def main():
         need(set(REPLAYS) <= set(result[profile]['tests_ok']), profile + ' replay tests')
     text = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
-        (P / 'verification.json').write_text(text)
+        (P / 'verification.json').write_text(text, encoding="utf-8")
     else:
-        need((P / 'verification.json').read_text() == text, 'verification.json drift')
+        need((P / 'verification.json').read_text(encoding="utf-8") == text, 'verification.json drift')
     print(json.dumps({'rows': len(rows), 'debug': result['debug']['test_results'],
                       'release': result['release']['test_results'],
                       'mutants': {k: len(v['failing_rows']) for k, v in result['compiled_mutants'].items()}}))
