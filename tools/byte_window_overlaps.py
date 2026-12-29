@@ -190,7 +190,7 @@ def main(argv):
     def read(path):
         if rev:
             r = subprocess.run(['git', 'show', f'{rev}:{path}'],
-                               capture_output=True)
+                               capture_output=True, stdin=subprocess.DEVNULL)
             return r.stdout if r.returncode == 0 else None
         try:
             return open(path, 'rb').read()
@@ -218,7 +218,7 @@ def main(argv):
     if rev is not None:
         r = subprocess.run(
             ['git', 'rev-parse', '--verify', '--quiet', rev + '^{tree}'],
-            capture_output=True, text=True)
+            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if r.returncode != 0:
             print(f'byte_window_overlaps: unknown revision {rev}',
                   file=sys.stderr)
