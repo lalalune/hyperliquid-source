@@ -187,7 +187,7 @@ class Spec:
             return self.err(INVALID)
         if len(data) != 3 and not self.boundary(data, 3):
             return ("panic", "slice", 3, len(data))
-        return self.ok(3, len(data) - 3, MONTHS.index(word), 1)
+        return self.ok(3, len(data) - 3, (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(MONTHS, word), 1)
 
     def weekday(self, case):
         _require_fields('INVALID', 'TOO_SHORT', 'WEEKDAYS')
@@ -200,7 +200,7 @@ class Spec:
             return self.pack((0, 1, INVALID), (0x10, 1, 7))
         if len(data) != 3 and not self.boundary(data, 3):
             return ("panic", "slice", 3, len(data))
-        return self.ok(3, len(data) - 3, WEEKDAYS.index(word), 1)
+        return self.ok(3, len(data) - 3, (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(WEEKDAYS, word), 1)
 
     def long_month(self, case):
         _require_fields('LONG_MONTHS')
@@ -326,7 +326,7 @@ class Wrong(Spec):
             return self.err(INVALID)
         if "month-no-boundary-panic" in m:
             if len(case.data) > 3 and case.data[3] & 0xC0 == 0x80 and Spec.month(self, case)[0] == "panic":
-                return self.ok(3, len(case.data) - 3, MONTHS.index(self.lower3(case.data).decode("latin-1")), 1)
+                return self.ok(3, len(case.data) - 3, (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(MONTHS, self.lower3(case.data).decode("latin-1")), 1)
         return Spec.month(self, case)
 
     def weekday(self, case):
