@@ -118,8 +118,8 @@ HOLDERS = {
 
 
 def read_va(data, va, size):
-    if type(data) is not bytes or type(va) is not int or type(size) is not int:
-        raise ValueError('read requires exact bytes data and int va/size')
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or size <= 0:
+        raise ValueError('read requires exact bytes data, int va and positive int size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -129,8 +129,8 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
-    if type(data) is not bytes or type(va) is not int or type(length) is not int:
-        raise ValueError('rel target requires exact bytes data and int va/length')
+    if type(data) is not bytes or type(va) is not int or type(length) is not int or length < 4:
+        raise ValueError('rel target requires exact bytes data, int va and length >= 4')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
