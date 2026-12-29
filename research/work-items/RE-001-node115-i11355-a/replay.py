@@ -99,6 +99,6 @@ for name, obj in [("candidates.json", dict(schema_version=1, windows=out)),
                   ("evidence.json", dict(target_sha256=s.SHA, twin=twin["id"], relocations=rows,
                                          starts=SITES, depth=s.DEPTH))]:
     data = json.dumps(obj, indent=2) + "\n"
-    (WORK/name).write_text(data)
+    (WORK/name).write_text(data, encoding="utf-8")
     if (HERE/name).exists():
-        assert (HERE/name).read_text() == data
+        assert (HERE/name).read_text(encoding="utf-8") == data
