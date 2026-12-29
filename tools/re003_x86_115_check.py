@@ -629,7 +629,7 @@ EQUIVALENT = {
 
 
 def build_mutant(source, old, new):
-    if source.count(old) != 1:
+    if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, old) != 1:
         raise CheckError("mutation target is not unique: %r" % old[:50])
     module = types.ModuleType("x86_115_mutant")
     module.__file__ = X.__file__
