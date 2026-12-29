@@ -123,6 +123,6 @@ support={
  'json_key_punctuation':disassembly(0x1db93d0,0x1db9404),
 }
 out={'target_sha256':SHA,'type_chain':chain,'controls_rejected':controls,'supporting_disassembly':support,'start':hex(a),'end':hex(end),'size':end-a,'body_sha256':hashlib.sha256(read(a,end-a)).hexdigest(),'fde':frame,'instruction_count':len(ins),'calls':calls,'rip_references':refs,'direct_callers':callers,'rejected_byte_candidates':rejected,'relative_relocations_to_entry':[hex(k) for k,v in relocs.items() if v==a]}
-if '--write' in sys.argv:(P/'measurements.json').write_text(json.dumps(out,indent=2)+'\n')
-else:assert out==json.loads((P/'measurements.json').read_text())
+if '--write' in sys.argv:(P/'measurements.json').write_text(json.dumps(out,indent=2)+'\n', encoding="utf-8")
+else:assert out==json.loads((P/'measurements.json').read_text(encoding="utf-8"))
 print(json.dumps({'fde':frame,'calls':len(calls),'rip_refs':len(refs),'callers':callers,'type_chain':chain,'controls':controls},indent=2))
