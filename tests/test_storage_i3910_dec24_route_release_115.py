@@ -12,6 +12,8 @@ PACKET = ROOT / 'research/work-items/RE-009-i3910-storage-dec24-route-release'
 
 class RouteRelease(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-route-release/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/db/Cargo.toml', 'harness/db/jem_shim.rs', 'harness/db/lib.rs', 'harness/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'placed.bin', 'proposed-window.json', 'records.json', 'verify.py'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
