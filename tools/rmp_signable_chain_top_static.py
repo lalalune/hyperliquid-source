@@ -362,8 +362,8 @@ def analyze(data):
     _pin(tbody, TOP[0], TOP_LOOP_BACK, '0f85cdfeffff', 'element loop back branch')
     if _branch_target(tbody, TOP[0], TOP_LOOP_BACK, 6, 2) != 0x3713360:
         raise ValueError('top loop back branch does not reach the loop head')
-    if tbody.count(bytes.fromhex('4889442418')) != 1 or \
-            tbody.count(bytes.fromhex('488b442418')) != 1:
+    if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(tbody, bytes.fromhex('4889442418')) != 1 or \
+            (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(tbody, bytes.fromhex('488b442418')) != 1:
         raise ValueError('top tag pointer frame slot is written or read more than once')
     # Grand_b_caller FDE: the tag-argument provenance at the indirect
     # call, and the convergence of both entry paths above the call.
@@ -381,7 +381,7 @@ def analyze(data):
     if _branch_target(gbody, GRAND_B_CALLER[0], GBC_CALL_SITE, 6, 2) != GRAND_B_SLOT:
         raise ValueError('grand_b_caller indirect call does not target the grand_b slot')
     for pat in ('0fb6ae1d010000', '40886c240f', '0fb654240f'):
-        if gbody.count(bytes.fromhex(pat)) != 1:
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(gbody, bytes.fromhex(pat)) != 1:
             raise ValueError(f'grand_b_caller tag byte pattern {pat} is not unique')
     # Top_caller FDE (boundary): the container it passes to the top FDE
     # is assembled on its own stack immediately before the call. Its
