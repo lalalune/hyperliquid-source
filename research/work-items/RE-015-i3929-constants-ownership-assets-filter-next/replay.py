@@ -121,12 +121,12 @@ def check():
    caller_corrupt.append(hex(x))
   contexts.append(dict(start=hex(a),end=hex(f['end']),fde=hex(f['fde']),lsda=hex(f['lsda']) if f['lsda'] else None,sha256=sha(body)))
  # Revalidate the existing source-backed complete fallback, without new credit.
- reg=json.loads((ROOT/'research/byte-windows/dep-rust-core-01.json').read_text())
+ reg=json.loads((ROOT/'research/byte-windows/dep-rust-core-01.json').read_text(encoding="utf-8"))
  rows=reg if isinstance(reg,list) else reg.get('windows',[])
  # Registry allocation may be a different dependency shard; resolve by id.
  fallback=None
  for path in sorted((ROOT/'research/byte-windows').glob('*.json')):
-  d=json.loads(path.read_text());rs=d if isinstance(d,list) else d.get('windows',[])
+  d=json.loads(path.read_text(encoding="utf-8"));rs=d if isinstance(d,list) else d.get('windows',[])
   for r in rs:
    if r.get('start')==0x37c5ba0:fallback=r
  assert fallback is not None
@@ -166,7 +166,7 @@ def compare(result):
 if __name__=='__main__':
  if not __debug__: raise SystemExit('run with Python assertions enabled')
  assert not sys.argv[1:];result=check()
- (ROOT/'work/assets-filter-next-fresh.json').write_text(json.dumps(result,indent=2)+'\n')
+ (ROOT/'work/assets-filter-next-fresh.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
  compare(result)
  print(f'PASS: target digest/FDE/CFG; {len(result["semantic_corruption_rejections"])} operand corruption rejections; direct caller chain; existing 548-byte fallback source equality; two fresh identical Rust objects; 9 tests, including 6144 sequence/split cases.')
  print('UNMATCHED candidate:',json.dumps(result['comparison'],sort_keys=True))
