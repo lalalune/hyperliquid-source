@@ -186,9 +186,9 @@ def main():
                        ("fdes.tsv", "".join(records))):
         path = HERE / name
         if args.write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         else:
-            require(path.read_text() == text, f"drift in {name}")
+            require(path.read_text(encoding="utf-8") == text, f"drift in {name}")
     writes = sum(not row.endswith("\t-\n") for row in vectors)
     print(f"{DIGEST} readers={len(vectors)} writers={writes} FDE_entries={len(records)-1}")
 
