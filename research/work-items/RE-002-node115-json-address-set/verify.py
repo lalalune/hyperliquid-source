@@ -43,10 +43,10 @@ def build(control=""):
         scratch = Path(tmp)
         app = PAIR / "harness/app"
         main = app / "src/main.rs"
-        template = main.read_text()
+        template = main.read_text(encoding="utf-8")
         fp.check(template.count("BTreeSet<(u8, u64)>") == 2, "pair harness changed")
         source = template.replace("BTreeSet<(u8, u64)>", "BTreeSet<Address>")
-        (scratch / "main.rs").write_text(source + "\n" + (HERE / "address.rs").read_text())
+        (scratch / "main.rs").write_text(source + "\n" + (HERE / "address.rs").read_text(encoding="utf-8"), encoding="utf-8")
         flags = ["-Clinker=/usr/bin/true", "-Csave-temps", "-Csymbol-mangling-version=v0",
                  "-Awarnings", f"--remap-path-prefix={ROOT}=/w", f"--remap-path-prefix={scratch}=/probe"]
         env = dict(os.environ, CARGO_HOME=str(scratch / "home"), CARGO_TARGET_DIR=str(scratch / "target"),
@@ -121,9 +121,9 @@ def recompile(t, write):
         function = build()
         recs, blob = fp.records(t, [WINDOW], lambda _: function)
         if write and i == 0:
-            (HERE / "records.json").write_text(json.dumps(v.document(recs, blob), indent=1) + "\n")
+            (HERE / "records.json").write_text(json.dumps(v.document(recs, blob), indent=1) + "\n", encoding="utf-8")
             (HERE / "bodies.bin").write_bytes(blob)
-        old = json.loads((HERE / "records.json").read_text())
+        old = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         fp.check(same_record(v.document(recs, blob), old), "record changed")
         fp.check(blob == (HERE / "bodies.bin").read_bytes(), "compiled bytes changed")
         print("Offline build", i + 1, "matches the saved record")
