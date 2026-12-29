@@ -53,6 +53,12 @@ def _check_record(name, value):
     # Identity, not membership: `type(value) in (...)` compares
     # with ==, so a non-buffer class whose metaclass __eq__ always
     # answers True passed and spelled the record via __bytes__.
+    # RECORD_BYTES is the native 16-byte copy size: rebound,
+    # an 8-byte record was copied as the shared record and
+    # its second qword read as the control pointer.
+    if type(globals().get("RECORD_BYTES")) is not int or \
+            globals().get("RECORD_BYTES") != 16:
+        raise ValueError("record bytes constant is not 16")
     if (type(value) is not bytes and type(value) is not bytearray
             and type(value) is not memoryview) or (
             type(value) is memoryview and (value.ndim != 1
