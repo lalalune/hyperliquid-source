@@ -264,7 +264,7 @@ def gpg_path(path):
     if converter is None or not converter.is_file():
         return str(path)
     return subprocess.check_output(
-        [str(converter), '-u', '-a', str(path)], text=True, encoding='utf-8').strip()
+        [str(converter), '-u', '-a', str(path)], text=True, encoding='utf-8', timeout=600).strip()
 
 
 def verify_signatures(root, manifest):
