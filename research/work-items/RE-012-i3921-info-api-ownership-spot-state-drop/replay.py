@@ -177,10 +177,10 @@ def controls(b,r):
 if __name__=='__main__':
     b,r,raw=extract();semantics(b,r);controls(b,r)
     if '--record' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(r,indent=2)+'\n')
-        (HERE/'raw.txt').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(r,indent=2)+'\n', encoding="utf-8")
+        (HERE/'raw.txt').write_text(raw, encoding="utf-8")
     else:
-        assert json.loads((HERE/'observations.json').read_text())==r
-        assert (HERE/'raw.txt').read_text()==raw
+        assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==r
+        assert (HERE/'raw.txt').read_text(encoding="utf-8")==raw
     print('PASS target SHA256; two complete FDEs; CFG edges; two caller xrefs;',len(ANCHORS),'semantic anchors; five landing-pad assignments')
     print('Tools Python',sys.version.split()[0],'Capstone',capstone.__version__)
