@@ -28,7 +28,7 @@ def rows_at(meta, key="pointer"):
 def inputs(data):
     # Only called after all predicted bodies have been compared. The historic
     # comparison reports include target destinations and are not placement inputs.
-    for line in (HERE / "INPUTS.sha256").read_text().splitlines():
+    for line in (HERE / "INPUTS.sha256").read_text(encoding="utf-8").splitlines():
         digest, path = line.split("  ")
         require(sha(Path(path).read_bytes()) == digest, "changed input " + path)
     for x in data.values():
@@ -147,7 +147,7 @@ def controls(t, a, x, predictions, pool, proof):
 
 
 def verify(t, data, predictions, fields, pool, proof, fresh):
-    previous = json.loads((HERE / "prior.json").read_text())
+    previous = json.loads((HERE / "prior.json").read_text(encoding="utf-8"))
     originals = {x["start"]: x for x in previous["windows"]}
     require(set(originals) == set(HIDDEN), "prior selection")
     placed, entries, changes = bytearray(), [], []
@@ -203,7 +203,7 @@ def run():
     parser.add_argument("--proposals", type=Path, help="write replacement rows outside the packet")
     args = parser.parse_args()
     t = disjoint.Four()
-    data = {int(k, 16): x for k, x in json.loads((HERE / "compiler.json").read_text()).items()}
+    data = {int(k, 16): x for k, x in json.loads((HERE / "compiler.json").read_text(encoding="utf-8")).items()}
     plan, writers = disjoint.derive(t, data)
     choice, pool, private = barriers.private(t)
     plan[COMMIT] = {off: choice for off in private["object"]["references"]}
