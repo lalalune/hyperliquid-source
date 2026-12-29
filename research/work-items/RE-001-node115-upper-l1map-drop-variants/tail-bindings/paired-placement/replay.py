@@ -55,7 +55,7 @@ check(sha(fde) == "bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566
 ends = {int(r["start_va"], 16): int(r["end_va"], 16)
         for r in csv.DictReader(fde.decode().splitlines(), delimiter="\t") if r["section"] == ".text"}
 symbols = {int(k, 16): v for k, v in csv.reader(
-    (here / "symbols.tsv").read_text().splitlines(), delimiter="\t")}
+    (here / "symbols.tsv").read_text(encoding="utf-8").splitlines(), delimiter="\t")}
 check(len(symbols) == 16 and len(set(symbols.values())) == 11, "cohort")
 lo, hi = min(symbols), ends[max(symbols)]
 outside = [s for s, end in ends.items() if end <= lo or s >= hi]
