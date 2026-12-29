@@ -11,6 +11,7 @@ PACKET = ROOT / "research/work-items/RE-010-i11358-vault-address"
 
 class VaultAddressTest(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if line.strip()), ['research/work-items/RE-010-i11358-vault-address/README.md', 'research/work-items/RE-010-i11358-vault-address/check.py', 'research/work-items/RE-010-i11358-vault-address/offline.log'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
