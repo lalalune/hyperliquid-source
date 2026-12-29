@@ -10,6 +10,25 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-five-significant-digits'
@@ -316,7 +335,7 @@ def checked_records(data):
     entsize, count, names_index = struct.unpack_from('<HHH', data, 58)
     if entsize != 64 or names_index >= count or shoff + count * entsize > len(data):
         raise ValueError('invalid section table')
-    headers = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * entsize) for i in range(count)]
+    headers = [_unpack_from_strict('<IIQQQQIIQQ', data, shoff + i * entsize) for i in range(count)]
     names = headers[names_index]
     strings = bytes(data[names[4]:names[4] + names[5]])
     found = {}
