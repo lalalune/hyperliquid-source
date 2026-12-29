@@ -9,7 +9,7 @@ with redirect_stdout(StringIO()) as log:
     e = run_path(str(prior/'compare.py'))
 require, digest, compare, ctx, sections, rel, body, delta, node, old = (
     e[k] for k in 'require digest compare ctx sections rel body delta node old'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 #115',digest(node),'display',digest(log.getvalue().encode()))
 pc = 0x5c806c0
 e['edge'](0x5c817e0,156,0x64c2f50)
