@@ -250,7 +250,7 @@ def _analyze(data):
                 'element predicate is not the non-finite test')
     gate_report = gate._analyze(data)
     _, fs, _ = gate.fde_extents(data)
-    fde = next((f for f in fs if (f['start'], f['end']) == CALLEE), None)
+    fde = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((f for f in fs if (f['start'], f['end']) == CALLEE)), object())
     require(fde is not None, 'callee FDE changed')
     raw = code(data, CALLEE[0], CALLEE[1]-CALLEE[0])
     require(hashlib.sha256(raw).hexdigest() == CALLEE_SHA, 'callee body changed')
