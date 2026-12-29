@@ -330,6 +330,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.zf = self.sf = self.cf = self.pf = False
+        self.af = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -419,12 +420,18 @@ class Machine:
             self.regs[r] = (self.regs[r] & ~mask & M64) | (value & mask)
 
     def flags_logic(self, res, size):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result). Poison it instead of
+        # keeping the previous instruction's value (or no value).
+        self.af = None
         res &= (1 << size) - 1
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_add(self, a, b, size):
+        # add defines AF as the bit-3 carry.
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -435,6 +442,10 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        # adc defines AF as the bit-3 carry including carry-in;
+        # an unknown carry-in leaves AF unknown too, so poison it
+        # before evaluating instead of leaving it stale.
+        self.af = None if self.cf is None else (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -445,6 +456,9 @@ class Machine:
         return res
 
     def flags_sbb(self, a, b, size):
+        # sbb defines AF as the bit-3 borrow including carry-in;
+        # an unknown carry-in leaves AF unknown too.
+        self.af = None if self.cf is None else (a & 0xF) < (b & 0xF) + (1 if self.cf else 0)
         cin = 1 if self.cf else 0
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
@@ -455,6 +469,8 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        # sub/cmp define AF as the bit-3 borrow.
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
@@ -652,6 +668,7 @@ class Machine:
                 res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
                 if count:
                     self.cf = bool(res & 1)
+                    self.af = None  # AF undefined after ROL
                     self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
             elif kind in (4, 5, 7):
                 signed = a - (1 << size) if a >> (size - 1) else a
@@ -687,6 +704,7 @@ class Machine:
                 prod = self.regs[0] * a
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
+                self.af = None  # AF undefined after MUL
                 self.of = self.cf  # unsigned mul: OF == CF; only mul defines OF in this evaluator
             else:
                 fail(f"unsupported f7 form at {va:#x}")
@@ -759,6 +777,7 @@ class Machine:
             prod = a * f["imm"]
             self.set_reg(f["reg"], size, prod & mask, f)
             self.cf = self.of = not -(1 << (size - 1)) <= prod < 1 << (size - 1)  # set iff the signed product overflows
+            self.af = None  # AF undefined after IMUL
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
