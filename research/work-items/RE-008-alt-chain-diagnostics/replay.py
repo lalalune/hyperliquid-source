@@ -231,7 +231,7 @@ def replay(write):
         else:
             check((ROOT / path).read_bytes() == data and registry["evidence_sha256"][path] == sha(data), path)
     if write:
-        REGISTRY.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n")
+        REGISTRY.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print(HERE.name, DIGEST, version)
     print(json.dumps(stats, sort_keys=True))
     print("Raw matches, +8 shifts rejected and opcode mutations rejected:", len(records))
