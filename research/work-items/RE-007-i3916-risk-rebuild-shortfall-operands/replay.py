@@ -149,7 +149,7 @@ def place(body,bindings):
     return bytes(out)
 
 def main():
-    inputs=json.loads((P/'inputs.json').read_text())
+    inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
     for name,h in inputs['source_sha256'].items(): require(digest((ROOT/name).read_bytes())==h,'source digest '+name)
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes(); require(digest(data)==SHA,'target digest')
     e=elf(data)
@@ -192,13 +192,13 @@ def main():
         require(bytes(undone)==body,'relocation reversibility')
         result={'target_sha256':SHA,'target_fde':[START,END],'source_sha256':digest(body),'placed_sha256':digest(placed),'raw_equal_before':sum(a==b for a,b in zip(body,target)),'raw_equal_after':len(body),'instructions':len(instructions),'branches':len(edges),'relocations':bindings,'rejected_controls':rejected}
         expected=P/'comparison.json'
-        if expected.exists(): require(json.loads(expected.read_text())==result,'record drift')
+        if expected.exists(): require(json.loads(expected.read_text(encoding="utf-8"))==result,'record drift')
         else:
-            expected.write_text(json.dumps(result,indent=2)+'\n')
-            (P/'compiler.hex').write_text(body.hex()+'\n')
-            (P/'placed.hex').write_text(placed.hex()+'\n')
-        require(bytes.fromhex((P/'compiler.hex').read_text())==body,'retained compiler output')
-        require(bytes.fromhex((P/'placed.hex').read_text())==placed,'retained placed output')
+            expected.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+            (P/'compiler.hex').write_text(body.hex()+'\n', encoding="utf-8")
+            (P/'placed.hex').write_text(placed.hex()+'\n', encoding="utf-8")
+        require(bytes.fromhex((P/'compiler.hex').read_text(encoding="utf-8"))==body,'retained compiler output')
+        require(bytes.fromhex((P/'placed.hex').read_text(encoding="utf-8"))==placed,'retained placed output')
         tests=run(['cargo','+1.95.0','test','--offline','--locked','--manifest-path',str(P/'Cargo.toml')],env=dict(os.environ,CARGO_BUILD_JOBS='2',CARGO_TARGET_DIR=str(d/'tests')),cwd=ROOT)
         require('5 passed; 0 failed' in tests,'boundary test count')
         print('PASS five Rust boundary tests, including 5040 matrix cases')
