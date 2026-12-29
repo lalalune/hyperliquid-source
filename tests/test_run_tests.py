@@ -179,6 +179,11 @@ class ProcessIsolationTests(unittest.TestCase):
              "    def test_case(self): pass\n", ['-m', 'unittest', 'discover']),
             ('test_function.py', "def check(ok): assert ok\ncheck(True)\n"
              "def test_function(): pass\n", ['-m', 'pytest', '-q']),
+            ('test_conditional.py', "def check(): pass\n"
+             "test_cond = check if True else None\n",
+             ['-m', 'pytest', '-q']),
+            ('test_boolean.py', "def check(): pass\n"
+             "test_bool = None or check\n", ['-m', 'pytest', '-q']),
         ]
         for name, source, expected in cases:
             self.write(name, source)

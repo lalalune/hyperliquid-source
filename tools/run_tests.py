@@ -259,9 +259,16 @@ def test_command(python, start, path):
                 and any((alias.asname or alias.name).startswith('test_')
                         for alias in node.names))
             or (isinstance(node, (ast.Assign, ast.AnnAssign))
+                # A conditional/boolean expression wrapping the
+                # callable (test_x = check if cond else None,
+                # test_x = None or check) binds the same test
+                # function as the direct assignment; without
+                # these arms it routed to unittest discovery,
+                # which ran 0 tests and failed the file unrun.
                 and isinstance(node.value, (ast.Lambda, ast.Name,
                                             ast.Attribute, ast.Call,
-                                            ast.Subscript))
+                                            ast.Subscript, ast.IfExp,
+                                            ast.BoolOp))
                 and any(name.startswith('test_') or name.startswith('Test')
                         for name in _assigned_names(node)))
             for node in nodes)
