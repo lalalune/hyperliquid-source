@@ -111,8 +111,8 @@ else: raise AssertionError('interior FDE accepted')
 assert digest(t.read(0x447ebf0,500))!=digest(t.read(0x447ebf0,499))
 result['controls']={'canonical_setup_positive':True,'saved_general_rbp_negative':True,'no_rbp_negative':True,'truncated_decodes_rejected':2,'interior_fde_rejected':True,'extent_hash_rejected':True,'repeated_build_pairs':2,'arithmetic_boundary_tests':3}
 text=json.dumps(result,indent=2,sort_keys=True)+'\n'
-if '--write' in sys.argv: (P/'measurements.json').write_text(text)
-else: assert json.loads((P/'measurements.json').read_text())==result,'recorded result differs'
+if '--write' in sys.argv: (P/'measurements.json').write_text(text, encoding="utf-8")
+else: assert json.loads((P/'measurements.json').read_text(encoding="utf-8"))==result,'recorded result differs'
 lines=[]
 for name,b in bodies.items():
     lines.append(name)
@@ -123,8 +123,8 @@ for r in result['builds']:
         lines.append(r['mode']+' '+name)
         lines.extend(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}' for i in decode(bytes.fromhex(x['hex'])))
 assembly='\n'.join(line.rstrip() for line in lines)+'\n'
-if '--write' in sys.argv: (P/'disassembly.tsv').write_text(assembly)
-else: assert (P/'disassembly.tsv').read_text()==assembly
+if '--write' in sys.argv: (P/'disassembly.tsv').write_text(assembly, encoding="utf-8")
+else: assert (P/'disassembly.tsv').read_text(encoding="utf-8")==assembly
 print('PASS: arithmetic boundary tests (3); target digest, four complete FDEs, four caller builds, six structural comparisons, repeated builds and seven control cases; holdout predicts no forced frame')
 for r in result['builds'][::2]:
     print(r['mode'],{n:(x['length'],x['target_raw_equal']) for n,x in r['functions'].items()})
