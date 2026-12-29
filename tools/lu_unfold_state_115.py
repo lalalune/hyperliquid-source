@@ -35,6 +35,25 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -219,7 +238,7 @@ def bind(data):
             raise ValueError(f'instruction at {va:#x} changed')
     for va, prefix, length, target in RIP_REFS:
         raw = read_va(data, va, length)
-        if raw[:len(prefix)] != prefix or va + length + struct.unpack_from('<i', raw, len(prefix))[0] != target:
+        if raw[:len(prefix)] != prefix or va + length + _unpack_from_strict('<i', raw, len(prefix))[0] != target:
             raise ValueError(f'reference at {va:#x} changed')
     for va, target in DIRECT_CALLS:
         raw = read_va(data, va, 5)
@@ -229,7 +248,7 @@ def bind(data):
     if rel.get(SEED_SLOT) != SEED_FN or rel.get(RNG_SLOT) != RNG_FN:
         raise ValueError('slot relocation changed')
     table = read_va(data, JUMP_TABLE, 4 * len(JUMP_TARGETS))
-    targets = tuple(JUMP_TABLE + struct.unpack_from('<i', table, 4 * i)[0] for i in range(len(JUMP_TARGETS)))
+    targets = tuple(JUMP_TABLE + _unpack_from_strict('<i', table, 4 * i)[0] for i in range(len(JUMP_TARGETS)))
     if targets != JUMP_TARGETS:
         raise ValueError('unfold resume table changed')
     if read_va(data, NAME[0], len(NAME[1])) != NAME[1]:
