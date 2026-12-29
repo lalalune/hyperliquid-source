@@ -28,20 +28,20 @@ m.base.COPIES = {START: 'halt'}
 def build(tmp, name, anchor=True, mutant=False):
     model = tmp / name
     m.prepare(model)
-    manifest = (model / 'Cargo.toml').read_text()
+    manifest = (model / 'Cargo.toml').read_text(encoding="utf-8")
     # Resolve tracked path dependencies relative to their original manifest,
     # rather than depending on the scratch directory's depth or checkout path.
     manifest = re.sub(r'path = "(../../../[^"]+)"',
         lambda x: 'path = "' + str((PRIOR / x[1]).resolve()) + '"', manifest)
-    (model / 'Cargo.toml').write_text(manifest)
+    (model / 'Cargo.toml').write_text(manifest, encoding="utf-8")
     if anchor:
         with (model / 'src/lib.rs').open('a') as out:
-            out.write('\n' + (HERE / 'io_anchor.rs').read_text())
+            out.write('\n' + (HERE / 'io_anchor.rs').read_text(encoding="utf-8"))
     if mutant:
         p = model / 'src/tags.rs'
-        text = p.read_text()
+        text = p.read_text(encoding="utf-8")
         assert text.count('E62(String)') == 1
-        p.write_text(text.replace('E62(String)', 'E62([u64; 3])'))
+        p.write_text(text.replace('E62(String)', 'E62([u64; 3])'), encoding="utf-8")
     env = dict(os.environ, CARGO_BUILD_JOBS='2', CARGO_INCREMENTAL='0',
                CARGO_TARGET_DIR=str(tmp / 'target'))
     subprocess.run(m.FLAGS + ['--cfg', name], cwd=model, env=env, check=True)
@@ -215,7 +215,7 @@ def main(record=False):
     require(set(old_names) == set(live_names), 'function inventory')
     symbol_controls(live)
     receipt = Path(tempfile.mkdtemp(prefix='dex-halt-proof-', dir=work))
-    (receipt / 'comparison.json').write_text(encoded)
+    (receipt / 'comparison.json').write_text(encoded, encoding="utf-8")
     print('Archive and live object graphs verified, 22 symbol controls each')
     print('Fresh report:', receipt.relative_to(ROOT))
     print('node115',m.d.SHA)
