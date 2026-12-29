@@ -2824,7 +2824,7 @@ def method_of(data):
     if not data or any(b not in TOKEN for b in data):
         return None
     if data in STD_METHODS:
-        return ("method", STD_METHODS.index(data))
+        return ("method", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(STD_METHODS, data))
     if len(data) <= 15:
         return ("method", 9, int.from_bytes(data[:7].ljust(7, b"\0"), "little"),
                 int.from_bytes(data[7:15].ljust(8, b"\0"), "little"), len(data))
