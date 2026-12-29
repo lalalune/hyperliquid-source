@@ -225,7 +225,7 @@ def text_section_from(stdout):
 def _readelf(args):
     proc = subprocess.run(
         ["readelf"] + args + [TARGET], capture_output=True
-    )
+    , stdin=subprocess.DEVNULL)
     if proc.returncode != 0:
         return None
     try:
