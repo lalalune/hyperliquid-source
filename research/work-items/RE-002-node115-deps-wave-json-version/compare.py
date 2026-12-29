@@ -88,7 +88,7 @@ def normalized(rows):
 if __name__ == "__main__":
     path = HERE / "records.json"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(json.dumps(report(capture()), separators=(",", ":"), sort_keys=True) + "\n")
+        path.write_text(json.dumps(report(capture()), separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     saved = json.loads(path.read_bytes())
     outcome = report(saved["probes"])
     if json.loads(json.dumps(outcome)) != saved:
