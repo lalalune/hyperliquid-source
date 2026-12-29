@@ -50,7 +50,7 @@ def build(rustc, output):
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
-    subprocess.run([sys.executable, str(ROOT / 'tools/bootstrap_range_115_freeze.py'), str(replay)], check=True)
+    subprocess.run([sys.executable, str(ROOT / 'tools/bootstrap_range_115_freeze.py'), str(replay)], check=True, timeout=600)
     for file in ('native-context.json', 'native-controls.json', 'selected-instructions.json'):
         need((replay / file).read_bytes() == (PACKET / file).read_bytes(), 'native evidence differs: ' + file)
     freeze = json.loads((PACKET / 'FREEZE.json').read_text())
