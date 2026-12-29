@@ -388,6 +388,13 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01
+            and window[pos + 1] in (0xC0, 0xC5, 0xCF, 0xD4, 0xD7)):
+        name = {0xC0: "enclv", 0xC5: "pconfig", 0xCF: "encls",
+                0xD4: "vmfunc", 0xD7: "enclu"}[window[pos + 1]]
+        pos += 2
+        return finish(name)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1202,6 +1209,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("encls", "enclu", "enclv", "vmfunc", "pconfig"):
+            calls = getattr(self, "sgx_calls", None)
+            if calls is None:
+                calls = self.sgx_calls = []
+            calls.append((op, self.regs[0] & 0xFFFFFFFF,
+                          self.regs[1] & 0xFFFFFFFF,
+                          self.regs[2] & 0xFFFFFFFF))
         else:
             self.step_vector(row, op)
         return row.next
