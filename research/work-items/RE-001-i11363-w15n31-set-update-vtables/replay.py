@@ -45,7 +45,7 @@ def main():
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     check(sha(data)==DIGEST,'target digest')
     target=elf(data); fs=fdes(target); rr=rels(target)
-    seeds=json.loads((P/'focused-records.json').read_text())
+    seeds=json.loads((P/'focused-records.json').read_text(encoding="utf-8"))
     check([r['start'] for r in seeds]==METHODS,'focused address identity')
     md=Cs(CS_ARCH_X86,CS_MODE_64)
     methods=[]
@@ -134,7 +134,7 @@ def main():
         flags=FLAGS,methods=methods,tables=tables,built=built_record,rust_tests=testlog,
         results=dict(tables=3,complete_resolved_equal=True,linked_raw_equal=True,formatter_normalized_equal=True,formatter_raw_equal=False,controls_rejected=controls,two_build_equal=True))
     rendered=json.dumps(report,indent=2,sort_keys=True)+'\n';out=P/'observations.json'
-    if out.exists():check(out.read_text()==rendered,'stored observations/path drift')
-    else:out.write_text(rendered)
+    if out.exists():check(out.read_text(encoding="utf-8")==rendered,'stored observations/path drift')
+    else:out.write_text(rendered, encoding="utf-8")
     print(json.dumps(report['results'],indent=2)); print(testlog)
 if __name__=='__main__':main()
