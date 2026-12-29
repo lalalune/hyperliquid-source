@@ -347,6 +347,10 @@ def decode_one(code, i, va):
         return done('mov', (rm, g) if not b & 2 else (g, rm), bits)
     if b == 0x8d:
         reg, rm = modrm(width)
+        if rm[0] == 'r':
+            # LEA r, r/m with mod=3 is #UD natively; the source must
+            # be a memory operand, and ea() cannot resolve a register.
+            raise EvidenceError(f'{va:#x}: lea with a register operand')
         return done('lea', (gpr(reg | rr << 3, width), rm))
     if b == 0x90:
         if rb:
