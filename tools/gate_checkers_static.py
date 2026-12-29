@@ -393,7 +393,7 @@ def frame_lines(data):
     try:
         text = subprocess.run(['readelf', '-wf', name],
                               check=True, capture_output=True,
-                              text=True).stdout
+                              text=True, stdin=subprocess.DEVNULL).stdout
     finally:
         Path(name).unlink()
     wanted = []
@@ -410,7 +410,7 @@ def exports(data, role):
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
          '--start-address', start, '--stop-address', end,
          str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
 
@@ -546,7 +546,7 @@ def gate_census(data):
     text = subprocess.run(
         ['objdump', '-d', '--start-address', start,
          '--stop-address', end, str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     stores, loads, leas = {}, {}, {}
 
     def put(table, off, va):
@@ -593,7 +593,7 @@ def norm_stream(data, role):
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
          '--start-address', start, '--stop-address', end,
          str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     lines = []
     for ln in text.splitlines():
         m = re.match(r'^\s*[0-9a-f]+:\t(.*)$', ln)
