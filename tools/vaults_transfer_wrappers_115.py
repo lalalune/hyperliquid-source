@@ -409,6 +409,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x38:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pminsb", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1219,6 +1223,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pminsb":
+            left = self.xmm[row.a[1]]
+            right = self.vector(row.b)
+            result = 0
+            for index in range(16):
+                a_lane = (left >> (8 * index)) & 0xff
+                b_lane = (right >> (8 * index)) & 0xff
+                result |= (min((a_lane - 0x100 if a_lane & 0x80 else a_lane), (b_lane - 0x100 if b_lane & 0x80 else b_lane)) & 0xff) << (8 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
