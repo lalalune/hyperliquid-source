@@ -298,7 +298,7 @@ def run(out):
                   source_sha256=sha((ROOT/SOURCE).read_bytes()), flags=FLAGS, libraries=provenance, tls=tls,
                   incoming_supplied=caller_edges(image, frames, links), comparison_import=original["comparison_import"],
                   windows=rows, extent_mismatches=negatives)
-    (out/"comparison.json").write_text(json.dumps(report, indent=2)+"\n")
+    (out/"comparison.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
     (out/"bodies.bin").write_bytes(archive)
     for row in rows:
         r = row["comparison"]
