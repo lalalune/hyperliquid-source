@@ -85,7 +85,7 @@ def main():
  # Manifest check is independent of the target and compiler comparison.
  manifest=P/'MANIFEST.sha256'
  if manifest.exists():
-  for line in manifest.read_text().splitlines():
+  for line in manifest.read_text(encoding="utf-8").splitlines():
    digest,name=line.split('  ',1);assert H((P/name).read_bytes())==digest,name
  data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert H(data)==PIN
  elf=ELFFile(io.BytesIO(data))
@@ -138,7 +138,7 @@ def main():
  persist('facts.json',facts)
  def check_facts(blob):
   c=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
-  for f in json.loads((P/'facts.json').read_text()):
+  for f in json.loads((P/'facts.json').read_text(encoding="utf-8")):
    a=int(f['address'],16);r=list(c.disasm(blob[a-START:a-START+15],a,count=1))
    assert r and (r[0].mnemonic,r[0].op_str)==(f['mnemonic'],f['operands']),f['address']
  check_facts(body)
@@ -174,7 +174,7 @@ def main():
      if a!=b:raise AssertionError((opt,n,cases[n],a,b))
     raise AssertionError('output length')
   # Execute source mutants, not merely changes to reference expectations.
-  source=(P/'recovery.rs').read_text()
+  source=(P/'recovery.rs').read_text(encoding="utf-8")
   mutants={
    'short-circuit':('let second = premium_impact', 'if first == 0 { write(out.add(1),0); return out; }\n        let second = premium_impact'),
    'clear-absence':('write(out.add(1), 0);','write(out,0); write(out.add(2),0); write(out.add(1), 0);'),
@@ -185,7 +185,7 @@ def main():
   for label,(old,new) in mutants.items():
    assert old in source
    mdir=w/label;mdir.mkdir()
-   (mdir/'recovery.rs').write_text(source.replace(old,new))
+   (mdir/'recovery.rs').write_text(source.replace(old,new), encoding="utf-8")
    shutil.copyfile(P/'check.rs',mdir/'check.rs')
    binary=mdir/'check'
    run(['rustc','+1.95.0','--edition=2024','-C','opt-level=3',str(mdir/'check.rs'),'-o',str(binary)])
