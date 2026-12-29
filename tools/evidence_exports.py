@@ -19,7 +19,17 @@ def comparable_export(path):
             text = raw.decode()
         except UnicodeDecodeError:
             raise ValueError('export manifest is not valid UTF-8') from None
-        lines = text.splitlines()
+        # Split on LF only: splitlines() also breaks at form feeds,
+        # vertical tabs and Unicode line separators, so a second entry
+        # spelled after one inside a physical line was authenticated
+        # as its own row -- a manifest sha256sum reads as one row
+        # naming a control-character file (which canonical_manifest_path
+        # refuses) compared as valid evidence. A CR is only a CRLF ending.
+        lines = text.split('\n')
+        if lines and lines[-1] == '':
+            lines.pop()
+        lines = [line[:-1] if line.endswith('\r') else line
+                 for line in lines]
         # An empty manifest authenticates nothing: two empty exports
         # would compare as the same evidence.
         if not lines:
