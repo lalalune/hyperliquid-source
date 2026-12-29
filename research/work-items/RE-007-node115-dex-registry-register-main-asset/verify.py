@@ -108,17 +108,17 @@ def stage(probe, td, patches, controls):
     '''Copy the probe, fill in repository paths and apply the disclosed inline controls to vendored copies.'''
     dest = Path(td) / 'probe'
     shutil.copytree(HERE / probe, dest)
-    toml = (dest / 'Cargo.toml.in').read_text().replace('@ROOT@', str(ROOT))
+    toml = (dest / 'Cargo.toml.in').read_text(encoding="utf-8").replace('@ROOT@', str(ROOT))
     for name, crate, file, anchor in patches:
         if not (Path(td) / name).exists():
             shutil.copytree(ROOT / crate, Path(td) / name)
         path = Path(td) / name / file
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         k = text.index(anchor)
         if controls:
-            path.write_text(text[:k] + chr(35) + '[inline(never)]' + chr(10) + text[k:])
+            path.write_text(text[:k] + chr(35) + '[inline(never)]' + chr(10) + text[k:], encoding="utf-8")
         toml = toml.replace('@' + name + '@', str(Path(td) / name))
-    (dest / 'Cargo.toml').write_text(toml)
+    (dest / 'Cargo.toml').write_text(toml, encoding="utf-8")
     return dest
 
 
@@ -170,7 +170,7 @@ def main():
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
     t = Target()
-    specs = json.loads((HERE / 'specs.json').read_text())
+    specs = json.loads((HERE / 'specs.json').read_text(encoding="utf-8"))
     for s in specs['windows']:
         s['start'], s['end'] = int(s['start'], 16), int(s['end'], 16)
     if args.write or args.rebuild:
@@ -191,9 +191,9 @@ def main():
             (HERE / 'records.json').write_text(json.dumps({
                 'target_sha256': SHA,
                 'compiler': subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip(),
-                'records': rows}, indent=1) + chr(10))
+                'records': rows}, indent=1) + chr(10), encoding="utf-8")
         else:
-            old = json.loads((HERE / 'records.json').read_text())['records']
+            old = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']
             strip = lambda rs: [{k: v for k, v in r.items() if k not in ('symbol', 'operands')} for r in rs]
             assert blob == (HERE / 'bodies.bin').read_bytes() and strip(old) == strip(rows), 'rebuild differs'
             print('rebuild reproduces bodies.bin and the relocation lists')
@@ -215,7 +215,7 @@ def main():
                 assert same and not any(q for _l, q in same), f'{flags} still qualifies'
                 print(f'control {flags}: {s["start"]:#x} lengths {sorted({l for l, _q in same})}'
                       f' against {len(target)}, not qualified')
-    doc = json.loads((HERE / 'records.json').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     blob = (HERE / 'bodies.bin').read_bytes()
     total = raw = fields = 0
     assert [r['id'] for r in doc['records']] == [s['id'] for s in specs['windows']]
