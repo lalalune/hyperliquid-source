@@ -10,7 +10,7 @@ for site,target in [(0x3cd2689,0x3db0ea0),(0x3cd26d6,0x390eca0),
                     (0x42061db,0x3ce5cf0)]:
     assert decode(site,site+5)[site][2]==[target]
 base=Path(__file__).resolve().parent.parent
-prior=(base/'tree-source-4206408/compare.py').read_text()
+prior=(base/'tree-source-4206408/compare.py').read_text(encoding="utf-8")
 exec(prior[:prior.index('cases=hits=')])
 events=[]
 def frees(owner,img):
