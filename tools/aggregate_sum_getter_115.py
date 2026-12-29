@@ -81,6 +81,11 @@ def aggregate_sum(obj):
     groups = _exact_shape(obj["groups"], list, "groups")
     if len(groups) < count:
         raise ValueError("fewer groups than count")
+    # Each counted group is one [begin, end) range: the
+    # same list object twice in the counted range summed
+    # its elements' +0x10 values twice into the total.
+    if len({id(group) for group in groups[:count]}) != count:
+        raise ValueError("group is duplicated in the counted range")
     total = 0
     for group in groups[:count]:
         _exact_shape(group, list, "group")
