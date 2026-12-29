@@ -121,7 +121,7 @@ def observations(image):
         pos = image._offset(".rodata", address)
         require(image.data[pos:pos+len(expected)] == expected, f"data {address:#x}")
 
-    for line in (HERE/"instructions.txt").read_text().splitlines():
+    for line in (HERE/"instructions.txt").read_text(encoding="utf-8").splitlines():
         pc, op, arg = line.split(" ", 2)
         check(int(pc, 16), op, arg)
     rip(0x1509D7D, "call", 0x64E0008, 0x154CE40)
@@ -216,7 +216,7 @@ def main():
     observed = compare(doc, uc.load_target(), trace)
     if args.write:
         for path, data in ((records, doc), (log, observed)):
-            path.write_text(json.dumps(data, indent=2)+"\n")
+            path.write_text(json.dumps(data, indent=2)+"\n", encoding="utf-8")
         saved.write_bytes(lzma.compress(trace))
     else:
         require(doc == json.loads(records.read_bytes()), "object records")
