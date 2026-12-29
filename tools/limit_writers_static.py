@@ -509,7 +509,7 @@ def record_helper_b_semantics(data):
 
 
 def census(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, off, size = sec['address'], sec['offset'], sec['size']
     body = data[off:off + size]
     _, fs, _ = fde_extents(data)
