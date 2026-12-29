@@ -78,6 +78,42 @@ class LogicUndefAf(unittest.TestCase):
             step(mod, m, "4883f801")     # cmp rax, 1: no borrow
             self.assertIs(m.af, False, mod.__name__)
 
+    def test_pushf_popf_round_trip_af(self):
+        for mod in MODULES:
+            # AF set by add must stack as bit 4 and POPF must load
+            # it back over the poison left by xor.
+            m = machine(mod, value=1)
+            step(mod, m, "4883c00f")     # add rax, 15: AF=True
+            self.assertIs(m.af, True, mod.__name__)
+            step(mod, m, "9c")           # pushfq
+            stacked = m.memory.read(m.regs[mod.RSP], 8)
+            self.assertTrue(stacked & 0x10, (mod.__name__, hex(stacked)))
+            step(mod, m, "31c0")         # xor eax, eax: AF poisoned
+            self.assertIsNone(m.af, mod.__name__)
+            step(mod, m, "9d")           # popfq restores AF=True
+            self.assertIs(m.af, True, mod.__name__)
+            # AF clear stacks as bit 4 = 0 and POPF loads the clear
+            # value over a previously set AF.
+            m = machine(mod, value=0)
+            step(mod, m, "4883c001")     # add rax, 1: AF=False
+            self.assertIs(m.af, False, mod.__name__)
+            step(mod, m, "9c")           # pushfq
+            stacked = m.memory.read(m.regs[mod.RSP], 8)
+            self.assertFalse(stacked & 0x10, (mod.__name__, hex(stacked)))
+            m.af = True
+            step(mod, m, "9d")           # popfq loads AF=False
+            self.assertIs(m.af, False, mod.__name__)
+
+    def test_pushf_halts_on_poisoned_af(self):
+        for mod in MODULES:
+            m = machine(mod, value=1)
+            step(mod, m, "31c0")         # xor eax, eax: AF poisoned
+            self.assertIsNone(m.af, mod.__name__)
+            rsp = m.regs[mod.RSP]
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                step(mod, m, "9c")       # pushfq reads undefined AF
+            self.assertEqual(m.regs[mod.RSP], rsp, mod.__name__)
+
     def test_condition_halts_on_poisoned_flag(self):
         for mod in MODULES:
             m = machine(mod)
