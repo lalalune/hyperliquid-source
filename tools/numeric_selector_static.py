@@ -223,10 +223,10 @@ def generate(binary,output):
     data=binary.read_bytes();require(len(data)==SIZE and hashlib.sha256(data).hexdigest()==SHA,'expected pinned node115')
     report,exports=analyze(data);output.mkdir(parents=True,exist_ok=True)
     for name,text in exports.items():(output/name).write_bytes(text.encode())
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode())
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, sort_keys=True)+'\n').encode())
     return report
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'work/numeric-selector')
-    a=p.parse_args();r=generate(TARGET,a.output);print(json.dumps({'bytes':sum(f['end']-f['start'] for f in r['functions']),'instructions':sum(f['instructions'] for f in r['functions']),'captured_execution':False}))
+    a=p.parse_args();r=generate(TARGET,a.output);print(json.dumps({'bytes':sum(f['end']-f['start'] for f in r['functions']),'instructions':sum(f['instructions'] for f in r['functions']),'captured_execution':False}, sort_keys=True))
