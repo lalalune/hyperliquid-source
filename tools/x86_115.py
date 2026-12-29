@@ -190,6 +190,8 @@ def decode(read, va):
     window = read(va, 16)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
     while True:
+        if pos > 15:
+            raise EvidenceError("instruction over 15 bytes at %#x" % va)
         byte = window[pos]
         if byte == 0x66:
             opsize = True
@@ -217,6 +219,8 @@ def decode(read, va):
 
     def modrm(vector=False):
         nonlocal pos, rip_at
+        if pos > 14:
+            raise EvidenceError("instruction over 15 bytes at %#x" % va)
         mod_rm = window[pos]
         pos += 1
         mod, reg, rm = mod_rm >> 6, ((mod_rm >> 3) & 7) | ((rex & 4) << 1), mod_rm & 7
@@ -224,6 +228,8 @@ def decode(read, va):
             return reg, ("x" if vector else "r", rm | ((rex & 1) << 3))
         base, index, scale, rip = None, None, 1, False
         if rm == 4:
+            if pos > 14:
+                raise EvidenceError("instruction over 15 bytes at %#x" % va)
             sib = window[pos]
             pos += 1
             scale = 1 << (sib >> 6)
@@ -233,6 +239,8 @@ def decode(read, va):
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 base = None
+                if pos + 4 > 15:
+                    raise EvidenceError("instruction over 15 bytes at %#x" % va)
                 disp = struct.unpack_from("<i", window, pos)[0]
                 pos += 4
                 return reg, ("m", base, index, scale, disp, False)
@@ -242,17 +250,23 @@ def decode(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
+            if pos > 14:
+                raise EvidenceError("instruction over 15 bytes at %#x" % va)
             disp = struct.unpack_from("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
             if rip:
                 rip_at = pos
+            if pos + 4 > 15:
+                raise EvidenceError("instruction over 15 bytes at %#x" % va)
             disp = struct.unpack_from("<i", window, pos)[0]
             pos += 4
         return reg, ("m", base, index, scale, disp, rip)
 
     def immediate(size):
         nonlocal pos, imm
+        if pos + size > 15:
+            raise EvidenceError("instruction over 15 bytes at %#x" % va)
         value = struct.unpack_from({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
         imm = (pos, size)
         pos += size
@@ -260,6 +274,8 @@ def decode(read, va):
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
+        if size > 15:
+            raise EvidenceError("instruction over 15 bytes at %#x" % va)
         if (width if w is None else w) == 1 and not rex:
             if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
                 raise EvidenceError("high byte register at %#x" % va)
