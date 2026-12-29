@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 10 tests
+test tests::deep_tree_and_last_byte_distinctions ... ok
+test tests::deque_and_tree_agree_with_independent_model ... ok
+test tests::empty_maps ... ok
+test tests::first_miss_before_between_and_after ... ok
+test tests::full_width_unsigned_keys ... ok
+test tests::second_miss_returns_first_address ... ok
+test tests::self_link ... ok
+test tests::stops_after_two_lookups ... ok
+test tests::two_entry_cycle ... ok
+test tests::wrapped_deque_crosses_both_directions ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x2a8ab70, 0x2a8ae55), 741 bytes, no LSDA
+rustc CIE and FDE call-frame instructions match
+Deque search FDE [0x24cd450, 0x24cd62d) verified
+memcmp GOT slot 0x64dfb50 verified
+Raw rustc SHA-256 94a1adc9a810ad85b67c1b10280f6032c27a13117559173c216909e2d920f12d
+Before placement 12/741 differing bytes
+3 RELA fields placed
+Target SHA-256 e52ae1c214bfab7f000a6156f14eca08bcc9f26e5021dd5f78e716dce0a6b519
+Placed SHA-256 e52ae1c214bfab7f000a6156f14eca08bcc9f26e5021dd5f78e716dce0a6b519
+After placement 0/741 differing bytes
+Rejected one-byte call opcode corruption at +0x116
+Rejected one-byte GOT displacement corruption at +0x5b
