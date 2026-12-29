@@ -107,7 +107,14 @@ def build_footer(format_version, checksum_type, table_magic,
     # (qword), format version in edx (dword), checksum type in r8b
     # (byte). Bits above those widths never reach the routine.
     format_version = _exact(format_version, "format_version") & MASK32
-    checksum_type = _exact(checksum_type, "checksum_type") & 0xFF
+    # The checksum-type byte exists only in the versioned
+    # footer: the legacy (format_version == 0) arm writes
+    # handles, padding and magic, and never reads it, so a
+    # malformed checksum_type refused a legacy build over a
+    # byte that is not in the output. Validate it on the
+    # versioned arm below, the only arm that writes it.
+    if format_version:
+        checksum_type = _exact(checksum_type, "checksum_type") & 0xFF
     table_magic = _exact(table_magic, "table_magic") & MASK64
     handles = (_encode_handle_pair(metaindex_handle, "metaindex_handle")
                + _encode_handle_pair(index_handle, "index_handle"))
