@@ -15,7 +15,7 @@ with redirect_stdout(StringIO()) as log:
     old = run_path(str(prior/'compare.py'))
 require, code, node, digest, ctx, rel, check, fde, md, bss = (
     old[k] for k in 'require code node digest ctx rel check fde md bss'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',digest(node),'vec-error',digest(log.getvalue().encode()))
 base = root.parent/'RE-002-node115-thinlto-std-vendor-census'
 rows = json.loads((base/'census.json').read_bytes())['records']
