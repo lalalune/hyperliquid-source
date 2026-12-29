@@ -12,6 +12,25 @@ import re
 import subprocess
 from byte_progress import fraction, load_coverage, summarize
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTANCE_GATES = frozenset({'mapped', 'built', 'behavior', 'identity'})
 PROGRESS_START = '<!-- BEGIN GENERATED PROGRESS -->'
@@ -713,14 +732,7 @@ def generate(root=ROOT):
     # One file with both kinds of window passed GitHub's 100 MiB per-file limit, so data rows have their own.
     published = published_coverage(coverage)
     data_rows = published.pop('data_windows', [])
-    result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
-              'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n',
-              **published_data_shards(data_rows),
-              'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
-              'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
-              'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),
-              'research/catalogue/questions.json': questions_json,
-              'docs/QUESTIONS.md': questions_md}
+    result = _strict_merge_pinned({'research/catalogue/components.json': json.dumps(output, indent=2)+'\n', 'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n'}, published_data_shards(data_rows), {'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n', 'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])), 'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage), 'research/catalogue/questions.json': questions_json, 'docs/QUESTIONS.md': questions_md})
     stats = coverage['totals']['node115']; target = coverage['targets']['node115']
     data_stats = coverage.get('data_totals', {}).get('node115', {})
     data_bytes = data_stats.get('bytes', 0)
