@@ -14,6 +14,20 @@ import random
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
@@ -275,7 +289,7 @@ class Emu(Machine):
                 at = self.address(operand)
                 low, high = self.load(at, 8), self.load(at + 8, 8)
                 src = None if low is None or high is None else struct.pack("<QQ", low, high)
-            imm = self.image.data[insn.off + insn.size - 1]
+            imm = _strict_prev(self.image.data, insn.off + insn.size, 1)
             if src is None:
                 result = None
             elif mand == 0x66:
