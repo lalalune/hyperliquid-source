@@ -50,7 +50,7 @@ def link(obj, table, group):
     for va, name in sorted(layout):
         script += f".{name} {va:#x} : {{ *(.text.*{name}*) }}\n"
     script += f".table {table:#x} : {{ *(.data.rel.ro.*) }} }}"
-    (tmp/"layout").write_text(script)
+    (tmp/"layout").write_text(script, encoding="utf-8")
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     out = tmp/"linked.so"
     run(lld, "-flavor", "gnu", "-shared", "-Bsymbolic", "-T", tmp/"layout",
@@ -88,11 +88,11 @@ def link(obj, table, group):
 def main():
     c = shared["Comparison"]()
     rows = {int(l.split()[0], 16): l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     assert [c.relative[GOT[k]][1] for k in ("_rjem_sdallocx", "fmt5write")] == [0x635de30, 0x1680500]
     assert "00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14" in run(
         "readelf", "-Wr", "artifacts/node/115/hl-node")
-    frac = json.loads((HERE.parent/"chrono-fraction-output/records.json").read_text())
+    frac = json.loads((HERE.parent/"chrono-fraction-output/records.json").read_text(encoding="utf-8"))
     assert frac["node115"] == shared["SHA"]
     with tempfile.TemporaryDirectory(dir="work") as a, tempfile.TemporaryDirectory(dir="work") as b:
         obj, info = compile_object(Path(a), Path(sys.argv[1]))
