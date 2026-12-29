@@ -196,5 +196,5 @@ if __name__ == '__main__':
     print('null', sum(not r[7] for r in rows), 'data', sum(0 < r[7] < 0x64ffe40 for r in rows))
     path = HERE / 'sites.tsv'
     if sys.argv[1:] == ['--write']:
-        path.write_text(render(rows))
-    require(path.read_text() == render(rows), 'site ledger')
+        path.write_text(render(rows), encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == render(rows), 'site ledger')
