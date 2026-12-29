@@ -17,6 +17,20 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -207,8 +221,8 @@ def byte_walk_model(records):
     rows[first], rows[first + 1] = rows[first + 1], rows[first]
     write = first + 1
     for read in range(first + 2, n):
-        if rows[read][:20] == rows[write - 1][:20]:
-            rows[read], rows[write - 1] = rows[write - 1], rows[read]
+        if rows[read][:20] == _strict_prev(rows, write, 1)[:20]:
+            rows[read], rows[write - 1] = _strict_prev(rows, write, 1), rows[read]
         else:
             rows[write] = rows[read]
             write += 1
