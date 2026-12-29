@@ -103,6 +103,62 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -775,8 +831,7 @@ def generate(records, packet):
     data = TARGET.read_bytes()
     require(hashlib.sha256(data).hexdigest() == SHA,
             'artifact digest mismatch')
-    (packet / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(packet / 'records.json', json.dumps(records, indent=1, sort_keys=True) + '\n')
     fdes = body_map(data)
     frames = []
     for role in sorted(BODIES):
@@ -789,9 +844,9 @@ def generate(records, packet):
             capture_output=True, text=True, check=True).stdout
         blob = read(data, start, end - start)
         decode_export(asm, start, end, blob)
-        (packet / f'{role}.objdump.txt').write_text(asm)
-    (packet / 'frames.txt').write_text('\n'.join(frames) + '\n')
-    (packet / 'README.md').write_text(README)
+        _atomic_write_text(packet / f'{role}.objdump.txt', asm)
+    _atomic_write_text(packet / 'frames.txt', '\n'.join(frames) + '\n')
+    _atomic_write_text(packet / 'README.md', README)
     names = sorted(p.name for p in packet.iterdir()
                    if p.name != 'MANIFEST.sha256')
     lines = []
@@ -799,8 +854,7 @@ def generate(records, packet):
         digest = hashlib.sha256(
             (packet / name).read_bytes()).hexdigest()
         lines.append(f'{digest}  {name}')
-    (packet / 'MANIFEST.sha256').write_text(
-        '\n'.join(lines) + '\n')
+    _atomic_write_text(packet / 'MANIFEST.sha256', '\n'.join(lines) + '\n')
     return records
 
 
