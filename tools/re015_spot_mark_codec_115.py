@@ -536,7 +536,7 @@ def recon_classify(text):
     if type(text) is not bytes:
         raise ValueError('recon_classify requires exact bytes text')
     """Exact byte-for-byte match against the three names; declaration order is the tag."""
-    return NAMES.index(text) if text in NAMES else None
+    return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(NAMES, text) if text in NAMES else None
 
 
 def recon_visitor_tagged(text):
@@ -562,7 +562,7 @@ def wrong_casefold(text):
     if type(text) is not bytes:
         raise ValueError('wrong_casefold requires exact bytes text')
     low = [n.lower() for n in NAMES]
-    return low.index(text.lower()) if text.lower() in low else None
+    return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(low, text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text):
@@ -581,7 +581,7 @@ def wrong_first8(text):
 def wrong_length_free(text):
     """Accepts a four-byte name prefix of any length >= 4 (drops the length gate)."""
     if len(text) >= 4 and text[:4] in NAMES[:2]:
-        return NAMES.index(text[:4])
+        return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(NAMES, text[:4])
     return recon_classify(text)
 
 
