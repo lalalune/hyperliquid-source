@@ -42,7 +42,7 @@ def main() -> int:
     proof = base.replay(compiled)
     if args.write:
         base.require(len({b.resolve() for b in args.builds}) == 2, "two builds required")
-        records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+        records.write_text(json.dumps(proof, separators=(",", ":")) + "\n", encoding="utf-8")
         bodies.write_bytes(base.image_of(proof["models"]))
     base.require(
         json.loads(records.read_bytes()) == proof and bodies.read_bytes() == base.image_of(proof["models"]),
