@@ -122,12 +122,13 @@ def distinct_sum(head):
         # skipped node's groups stay unread, as do the groups
         # past the count slice below.
         groups = _exact_list(_field(node, "groups"), "groups")
-        if count > len(groups):
-            # The native loop reads the first count groups; a model
-            # that supplies fewer is missing required values, so it
-            # must not silently return the prefix sum (the sibling
-            # aggregate-sum model guards the same way).
-            raise ValueError("fewer groups than count")
+        if count != len(groups):
+            # The documented shape is len(groups) == count when
+            # count > 0: fewer groups is a missing-values prefix
+            # sum, and extra groups beyond the count were silently
+            # dropped as if those elements did not exist. Refuse
+            # either direction of mismatch.
+            raise ValueError("groups length must equal count")
         for group in groups[:count]:
             _exact_list(group, "group")
             for pair in group:
