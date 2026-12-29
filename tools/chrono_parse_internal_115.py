@@ -23,6 +23,17 @@ import re
 import struct
 import sys
 
+
+def _lazy_get(mapping, key, factory):
+    """Return mapping[key], building the default only when key is absent.
+
+    dict.get(key, default) evaluates default eagerly, so a default that can
+    raise (or has side effects) fires even when key is present. Passing a
+    factory keeps the present-key path free of that evaluation; the
+    absent-key result is exactly the old default.
+    """
+    return mapping[key] if key in mapping else factory()
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -545,7 +556,7 @@ class Harness:
             statics[slot] = relative[slot]
         for table, count in ((LONG_WEEKDAY_TABLE, 7), (LONG_MONTH_TABLE, 12)):  # (pointer, length) pairs whose pointers are relocated
             for index in range(count):
-                statics[table + 16 * index] = relative.get(table + 16 * index, struct.unpack_from("<Q", image.blob, image.offset(table + 16 * index))[0])
+                statics[table + 16 * index] = _lazy_get(relative, table + 16 * index, lambda: struct.unpack_from("<Q", image.blob, image.offset(table + 16 * index))[0])
         machine.real = frozenset(ALL_BODIES) | {INTERNAL}
         machine.step_limit = 60000
 
