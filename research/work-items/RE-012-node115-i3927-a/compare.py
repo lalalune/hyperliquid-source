@@ -13,7 +13,7 @@ digest = hashlib.sha256(binary.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("node115", digest)
 fde = {}
-for row in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for row in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     a, b, *_ = row.split()
     fde[int(a, 16)] = int(b, 16)
 md = Cs(CS_ARCH_X86, CS_MODE_64)
