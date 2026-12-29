@@ -17,6 +17,19 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -1026,7 +1039,7 @@ def wrong_models():
         return ('err', 'ip')
 
     def ip_trailing_ok(s):
-        return ('ok',) if len(s) <= 15 and parse_ipv4(s.rstrip(b'.')) else ('err', 'ip')
+        return ('ok',) if len(s) <= 15 and parse_ipv4(_strict_rstrip(s, b'.')) else ('err', 'ip')
 
     def ip_three(s):
         parts = s.split(b'.')
