@@ -35,11 +35,11 @@ def build(variant):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         folder = Path(tmp)
         for name in ("model.rs", "main.rs", "cases.rs"):
-            src = (HERE / name).read_text()
+            src = (HERE / name).read_text(encoding="utf-8")
             if variant == "signed" and name == "model.rs":
                 require(src.count("(u64, bool)") == 1, "optional field")
                 src = src.replace("(u64, bool)", "(i64, bool)")
-            (folder / name).write_text(src)
+            (folder / name).write_text(src, encoding="utf-8")
         units = "4" if variant == "four" else "6"
         subprocess.run(["bash", HERE / "build.sh", *sys.argv[1:3], variant, units],
                        cwd=folder, check=True)
