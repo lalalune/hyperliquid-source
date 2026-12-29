@@ -490,6 +490,12 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two in (0x52, 0x53) and not opsize and not repne:
+            # RSQRTPS/RCPPS (0F 52/53) and the F3 scalar forms
+            # RSQRTSS/RCPSS; the 66 and F2 forms are not these opcodes.
+            reg, rm = modrm(True)
+            name = ("rsqrt" if two == 0x52 else "rcp") + ("ss" if rep else "ps")
+            return finish(name, ("x", reg), rm, 4 if rep else 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1791,6 +1797,36 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("rcpps", "rcpss", "rsqrtps", "rsqrtss"):
+            # Approximate reciprocal / reciprocal square root. Hardware
+            # results are implementation-defined within a relative error
+            # of 1.5 * 2**-12; the correctly rounded value computed
+            # here is inside that bound. Zero, infinity and NaN inputs
+            # follow the IEEE rules the instructions specify.
+            def approx(bits):
+                value = struct.unpack("<f", struct.pack("<I", bits))[0]
+                if value != value:
+                    result = value
+                elif op.startswith("rcp"):
+                    result = math.copysign(math.inf, value) if not value \
+                        else 1.0 / value
+                elif value < 0:
+                    result = math.nan
+                elif not value:
+                    result = math.copysign(math.inf, value)
+                else:
+                    result = 1.0 / math.sqrt(value)
+                return struct.unpack("<I", struct.pack("<f", result))[0]
+            if op.endswith("ss"):
+                source = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" \
+                    else self.get(row.b, 4)
+                self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 32 << 32 \
+                    | approx(source)
+            else:
+                source = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    approx(source >> shift & MASK[4]) << shift
+                    for shift in (0, 32, 64, 96))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
