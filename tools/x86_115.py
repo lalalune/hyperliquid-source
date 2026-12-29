@@ -464,6 +464,13 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x01 and repne and not (opsize or rep) and window[pos] in (0xE8, 0xE9):
+            # XSUSLDTRK/XRESLDTRK (F2 0F 01 E8/E9) suspend/resume
+            # load tracking for TSX; ordering only here, like the
+            # fences, with no interpreter state or flags touched.
+            trk = "xsusldtrk" if window[pos] == 0xE8 else "xresldtrk"
+            pos += 1
+            return finish(trk)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -1393,6 +1400,7 @@ class Machine:
                     if row.target == 2 and self.zf:
                         break
         elif op in ("nop", "lfence", "mfence", "sfence",
+                    "xsusldtrk", "xresldtrk",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
         elif op == "crc32":
