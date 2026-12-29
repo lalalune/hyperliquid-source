@@ -88,8 +88,8 @@ def rust():
  assert reads==[0,8,16,24]
  objects[0]['deque_spans']['input_header_read_offsets']=reads
  probe_asm='\n'.join(f'{i.address:x}: {i.bytes.hex():22s} {i.mnemonic} {i.op_str}'.rstrip() for i in probe)+'\n'
- (W/'probe.asm').write_text(probe_asm)
- source=(P/'model.rs').read_text()
+ (W/'probe.asm').write_text(probe_asm, encoding="utf-8")
+ source=(P/'model.rs').read_text(encoding="utf-8")
  mutants={
   'raw-quad-width':('for v in r.first.into_iter().chain(r.second) { trace.push(v); integer(n,v)?; }','for v in r.first.into_iter().chain(r.second) { trace.push(v); add(n,8)?; }'),
   'reversed-quad-order':('r.first.into_iter().chain(r.second) { trace.push(v);','r.second.into_iter().chain(r.first) { trace.push(v);'),
@@ -105,7 +105,7 @@ def rust():
   assert source.count(old)==1,(name,source.count(old))
   s=source.replace(old,new)
   if name=='whole-varint-atomic':s=s.replace('add(n,tail)','add(n,tail+1)')
-  path=W/'mutant.rs';path.write_text(s)
+  path=W/'mutant.rs';path.write_text(s, encoding="utf-8")
   run(base+['-Copt-level=3','--test',path,'-o',W/'mutant'])
   p=subprocess.run([str(W/'mutant'),'--test-threads=1'],capture_output=True,text=True)
   assert p.returncode!=0 and 'test result: FAILED' in p.stdout,name
@@ -116,8 +116,8 @@ def rust():
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--write',action='store_true');a=ap.parse_args();W.mkdir(parents=True,exist_ok=True)
  observations,assembly=static();compilation,log=rust()
- for name,data in [('measurements.json',json.dumps(dict(static=observations,rust=compilation),indent=2)+'\n'),('target.asm',assembly),('probe.asm',(W/'probe.asm').read_text())]:
-  if a.write:(P/name).write_text(data)
-  else:assert (P/name).read_text()==data,name
+ for name,data in [('measurements.json',json.dumps(dict(static=observations,rust=compilation),indent=2)+'\n'),('target.asm',assembly),('probe.asm',(W/'probe.asm').read_text(encoding="utf-8"))]:
+  if a.write:(P/name).write_text(data, encoding="utf-8")
+  else:assert (P/name).read_text(encoding="utf-8")==data,name
  print(log,end='');print('PASS static FDE/CFG/xrefs, 14 byte controls, two ABI builds, 6 compiled counterexamples')
 if __name__=='__main__':main()
