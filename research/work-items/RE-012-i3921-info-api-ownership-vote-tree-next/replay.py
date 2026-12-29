@@ -100,8 +100,8 @@ def main():
       'mutations':[hex(a) for a in mutations]}
     raw='\n'.join(f'{i.address:08x} {i.bytes.hex():28s} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
     def record(name,value):
-        if '--record' in sys.argv:(HERE/name).write_text(value)
-        else:assert (HERE/name).read_text()==value,name
+        if '--record' in sys.argv:(HERE/name).write_text(value, encoding="utf-8")
+        else:assert (HERE/name).read_text(encoding="utf-8")==value,name
     record('observations.json',json.dumps(records,indent=2)+'\n');record('raw.txt',raw)
     print(f'Target {SHA}; complete FDE {START:#x}..{END:#x}: {len(body)} bytes, {len(ins)} instructions')
     print(f'{len(A)} semantic anchors, 3 direct xrefs, 5 caller return anchors; 10 instruction mutations rejected')
@@ -133,7 +133,7 @@ def main():
         print(f'Two fresh builds equal; complete source {len(sb)} bytes / target {len(body)}; raw_equal={sb==body}; no masks')
         exe=tmp/'tests';subprocess.run(rust+['--edition=2024','--test',str(HERE/'model.rs'),'-o',str(exe)],check=True)
         subprocess.run([str(exe),'--test-threads=1'],check=True)
-        source=(HERE/'model.rs').read_text()
+        source=(HERE/'model.rs').read_text(encoding="utf-8")
         mutants=[('cursor.0[8] -= 1;','cursor.0[8] -= 0;'),
           ('index = (*node).parent_index as usize;','index = 0;'),
           ('(*node).children[index + 1]','(*node).children[index]'),
@@ -141,7 +141,7 @@ def main():
           ('for _ in 0..index','for _ in 1..index'),
           ('cursor.0[2] = 0;','cursor.0[2] = 1;')]
         for n,(old,new) in enumerate(mutants):
-            assert old in source;path=tmp/f'mutant{n}.rs';path.write_text(source.replace(old,new));ex=tmp/f'mutant{n}'
+            assert old in source;path=tmp/f'mutant{n}.rs';path.write_text(source.replace(old,new), encoding="utf-8");ex=tmp/f'mutant{n}'
             subprocess.run(rust+['--edition=2024','--test',str(path),'-o',str(ex)],check=True,capture_output=True)
             r=subprocess.run([str(ex),'--test-threads=1'],capture_output=True,timeout=30)
             # A crash is never accepted as a useful semantic negative control.
