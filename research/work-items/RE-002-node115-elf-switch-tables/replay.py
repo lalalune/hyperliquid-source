@@ -155,7 +155,7 @@ def main():
     sources = extract(args.objects) if args.objects else json.loads(data.read_bytes())['sources']
     result, bodies = replay(sources)
     if args.write:
-        data.write_text(json.dumps(result, indent=2) + '\n')
+        data.write_text(json.dumps(result, indent=2) + '\n', encoding="utf-8")
         linked.write_bytes(bodies)
     require(result == json.loads(data.read_bytes()) and bodies == linked.read_bytes(), 'replay')
     rows = result['records']
