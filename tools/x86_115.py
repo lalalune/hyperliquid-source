@@ -188,7 +188,7 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, segment = 0, 0, False, False, False, None
     while True:
         byte = window[pos]
         if byte == 0x66:
@@ -199,7 +199,9 @@ def decode(read, va):
             repne = True
         elif byte == 0xF0:
             pass
-        elif byte != 0x2E:
+        elif byte in (0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65):
+            segment = byte
+        else:
             break
         pos += 1
     if 0x40 <= window[pos] <= 0x4F:
@@ -260,6 +262,14 @@ def decode(read, va):
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
+        if segment in (0x64, 0x65) and (
+                any(operand and operand[0] == "m" for operand in (a, b))
+                or op in ("movs", "cmps", "lods", "xlat")):
+            # FS/GS bases are real in 64-bit mode (TLS) and are not
+            # modeled; dropping the prefix would address wrongly.
+            # ES/CS/SS/DS overrides are ignored, as is any segment
+            # prefix on a register-only form.
+            raise EvidenceError("unmodeled FS/GS segment base at %#x" % va)
         if (width if w is None else w) == 1 and not rex:
             if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
                 raise EvidenceError("high byte register at %#x" % va)
@@ -907,7 +917,7 @@ class Machine:
     def encoding_rex(self, row):
         raw = self.read_code(row.va, row.size)
         pos = 0
-        while pos < len(raw) and raw[pos] in (0x66, 0xF2, 0xF3, 0xF0, 0x2E):
+        while pos < len(raw) and raw[pos] in (0x66, 0xF2, 0xF3, 0xF0, 0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65):
             pos += 1
         return raw[pos] if pos < len(raw) and 0x40 <= raw[pos] <= 0x4F else 0
 
