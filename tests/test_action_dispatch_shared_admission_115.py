@@ -131,5 +131,38 @@ class ExactTypeControls(unittest.TestCase):
                 T.verify_marker(data, bad, 0x1005, b"\xc6\x00\x0f",
                                 "0x0f tag")
 
+
+class TextContainmentTest(unittest.TestCase):
+    def test_call_and_marker_must_fit_inside_text(self):
+        import struct
+        direct = b"\xe8" + struct.pack("<i", 0x2000 - 0x1005)
+        got = b"\xff\x15" + struct.pack("<i", 0x2000 - 0x1006)
+        marker = b"\xc6\x00\x0f"
+        data = direct + marker
+        full = {"address": 0x1000, "offset": 0, "size": 0x100}
+        # Controls: wholly inside .text verifies in both versions.
+        T.verify_call(data, full, 0x1000, "direct", 0x2000)
+        T.verify_call(got, full, 0x1000, "got", 0x2000)
+        T.verify_marker(data, full, 0x1005, marker, "0x0f tag")
+        # Exactly filling .text to its end is still inside.
+        T.verify_call(direct, {"address": 0x1000, "offset": 0, "size": 5},
+                      0x1000, "direct", 0x2000)
+        T.verify_marker(marker, {"address": 0x1000, "offset": 0, "size": 3},
+                        0x1000, marker, "0x0f tag")
+        # Straddling the end of .text: the site is inside, but the
+        # instruction/marker bytes run past the section, so the
+        # evidence would be read from whatever follows .text.
+        with self.assertRaisesRegex(T.EvidenceError, "call outside"):
+            T.verify_call(data, {"address": 0x1000, "offset": 0, "size": 3},
+                          0x1000, "direct", 0x2000)
+        with self.assertRaisesRegex(T.EvidenceError, "call outside"):
+            T.verify_call(got, {"address": 0x1000, "offset": 0, "size": 4},
+                          0x1000, "got", 0x2000)
+        with self.assertRaisesRegex(T.EvidenceError, "marker outside"):
+            T.verify_marker(b"\x90" * 7 + marker,
+                            {"address": 0x1000, "offset": 0, "size": 8},
+                            0x1007, marker, "0x0f tag")
+
+
 if __name__ == '__main__':
     unittest.main()
