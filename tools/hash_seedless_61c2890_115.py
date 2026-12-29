@@ -71,7 +71,13 @@ def _require_fields(*names):
 MASK = (1 << 64) - 1
 
 def _bytes_like(value, name):
-    if type(value) not in (bytes, bytearray, memoryview):
+    # Identity, not membership: tuple membership compares with
+    # ==, so a metaclass __eq__ that always answers True passed
+    # a non-buffer class whose __bytes__ then spelled the input
+    # (the sibling hash-delegate model checks identity for
+    # exactly this reason).
+    if type(value) is not bytes and type(value) is not bytearray \
+            and type(value) is not memoryview:
         # Exact types only (as in the sibling hash64 model): a
         # bytes/bytearray subclass can override __bytes__ and make
         # bytes(value) return a different buffer and length than
