@@ -18,7 +18,7 @@ print('target slots', [(hex(k), hex(slots[k])) for k in (0x64ec168, 0x64ec148, 0
 
 
 def compare(d):
-    versions = {p['name']: p['version'] for p in tomllib.loads((d/'workspace/Cargo.lock').read_text())['package']}
+    versions = {p['name']: p['version'] for p in tomllib.loads((d/'workspace/Cargo.lock').read_text(encoding="utf-8"))['package']}
     assert versions['parking_lot'] == '0.12.3' and versions['parking_lot_core'] == '0.9.'+d.name
     print(versions)
     folder = d/'jem'
