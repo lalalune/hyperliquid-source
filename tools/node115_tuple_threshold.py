@@ -262,6 +262,16 @@ def model(left, right, current, reference, base, *, rule=None):
     if rule is None:
         first_signed, delta, gate, threshold_condition = True, 5000, 2, 'setae'
     else:
+        # The rule's arithmetic operands are native words: a bool
+        # gate_value was returned as-is for the gate arm, an
+        # oversized one returned a value no AL result can hold,
+        # and float add/sub immediates moved the threshold off
+        # the integer lattice the saturation rule is stated on.
+        demand(type(rule) is dict and type(rule.get('gate_value')) is int
+               and 0 <= rule['gate_value'] <= 255
+               and type(rule.get('add_immediate')) is int
+               and type(rule.get('sub_immediate')) is int,
+               'Unsupported model rule operands')
         demand(rule['first_less_condition'] in ('setl', 'setb'), 'Unsupported model comparison')
         demand(rule['threshold_condition'] in ('setae', 'setb'), 'Unsupported model threshold')
         demand(rule['sub_immediate'] == -rule['add_immediate'], 'Unpaired arithmetic operands')
