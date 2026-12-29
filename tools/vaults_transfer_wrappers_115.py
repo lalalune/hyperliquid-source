@@ -409,6 +409,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x1E and rep and not opsize and not repne and window[pos] == 0xFB:
+            pos += 1
+            return finish("endbr32")
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1219,6 +1222,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "endbr32":
+            pass
         else:
             self.step_vector(row, op)
         return row.next
