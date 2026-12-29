@@ -260,7 +260,7 @@ def predict(elf, selectors, fdes, cies, addr):
 
 def ownership(elf, addr, fdes):
     """Validate the direct Info API path independently of placement and registry labels."""
-    registry = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
+    registry = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["windows"]
     owners = {w["start"]: w for w in registry if w["target"] == "node115" and w["component"] == "info-api"}
     ends = {r["start"]: r["end"] for r in fdes}
     relative = {p: a for p, info, a in struct.iter_unpack("<QQq", elf.get(".rela.dyn")) if info == 8}
@@ -428,8 +428,8 @@ def main():
         check(sha(f.read_bytes()) == h, f.name)
     print("Linux x86-64 node #115 SHA-256", SHA)
     print(subprocess.check_output([DUMP, "--version"], text=True).splitlines()[0])
-    old = json.loads((PAIR / "records.json").read_text())["builds"]
-    linked = bytes.fromhex((PAIR / "rebuilt.hex").read_text())
+    old = json.loads((PAIR / "records.json").read_text(encoding="utf-8"))["builds"]
+    linked = bytes.fromhex((PAIR / "rebuilt.hex").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as tmp:
         objs = compile_pair(Path(tmp))
         selectors = {pc: Selector(pc, objs, old, linked) for pc in SELECTORS}
