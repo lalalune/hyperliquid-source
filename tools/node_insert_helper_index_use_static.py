@@ -97,6 +97,61 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -480,7 +535,7 @@ _REG64 = {
 
 
 def base_reg(token):
-    token = token.strip().lower()
+    token = _strip_strict(token).lower()
     if token in _REG64:
         return token
     if re.fullmatch(r'r\d{1,2}[dwb]', token):
@@ -514,12 +569,12 @@ def split_ops(ops):
         if ch == ']':
             depth -= 1
         if ch == ',' and depth == 0:
-            out.append(cur.strip())
+            out.append(_strip_strict(cur))
             cur = ''
         else:
             cur += ch
-    if cur.strip():
-        out.append(cur.strip())
+    if _strip_strict(cur):
+        out.append(_strip_strict(cur))
     return out
 
 
@@ -527,15 +582,15 @@ def parse_asm(asm):
     insns = []
     for line in asm.splitlines():
         parts = line.split('\t')
-        if len(parts) < 3 or not parts[0].strip().endswith(':'):
+        if len(parts) < 3 or not _strip_strict(parts[0]).endswith(':'):
             continue
         try:
-            va = int(parts[0].strip()[:-1], 16)
+            va = int(_strip_strict(parts[0])[:-1], 16)
         except ValueError:
             continue
-        text = parts[2].strip()
+        text = _strip_strict(parts[2])
         mnemonic = text.split(' ')[0]
-        ops = text[len(mnemonic):].strip()
+        ops = _strip_strict(text[len(mnemonic):])
         insns.append((va, mnemonic, ops))
     return insns
 
@@ -569,7 +624,7 @@ def writes_reg(mnemonic, ops, reg):
 
 
 def branch_target(ops):
-    token = ops.split(',')[0].strip().split(' ')[0]
+    token = _strip_strict(ops.split(',')[0]).split(' ')[0]
     try:
         return int(token, 16)
     except ValueError:
