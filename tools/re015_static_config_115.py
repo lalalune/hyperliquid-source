@@ -770,11 +770,11 @@ def compare_94(data, names):
         'historical_table_va':hex(0x5668288),'historical_marker_va':hex(marker_va),
         'historical_count':len(old),'target_count':len(new),
         'shared_names':len(set(old)&set(new)),
-        'shifted_shared_names':sum(old.index(name)!=i for i,name in enumerate(new) if name in old),
+        'shifted_shared_names':sum((lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(old, name)!=i for i,name in enumerate(new) if name in old),
         'added':[{'index':i,'name':name} for i,name in enumerate(new) if name not in old],
         'removed':[{'index':i,'name':name} for i,name in enumerate(old) if name not in new],
         'historical_default':{'site_va':hex(0x164fc56),'bytes':default_raw.hex(),'index':default,'name':old[default]},
-        'target_default':{'index':new.index(old[default]),'name':old[default]},
+        'target_default':{'index':(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(new, old[default]),'name':old[default]},
         'historical_templates':historical_templates,
     }
 
