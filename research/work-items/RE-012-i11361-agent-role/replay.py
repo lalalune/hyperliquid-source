@@ -50,7 +50,7 @@ def dispatch(table, index, expected):
 
 def tracker_facts(kind):
     base = HERE.parent / ("RE-010-node115-agent-tracker-" + kind)
-    facts = json.loads((base / "facts.json").read_text())
+    facts = json.loads((base / "facts.json").read_text(encoding="utf-8"))
     require(facts["target"] == SHA, "tracker artifact")
     return facts
 
