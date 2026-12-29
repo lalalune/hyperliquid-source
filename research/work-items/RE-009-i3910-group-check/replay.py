@@ -75,7 +75,7 @@ def inspect(target, row, record):
 
 
 def check(label, run, target, base):
-    log = (logs / (label + ".log")).read_text()
+    log = (logs / (label + ".log")).read_text(encoding="utf-8")
     normal = run["ordinary"]
     live = run["proof"]
     assert len(run["rows"]) == len(live) == 29
