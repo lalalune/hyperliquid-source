@@ -17,6 +17,8 @@ SHARD = REPO_ROOT / "research/byte-windows/vendored-crates-i11389-sendraw-stream
 
 class TestI11389SendrawStream115(unittest.TestCase):
     def test_manifest_digests(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-sendraw-stream-p09/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'bodies.json', 'build.py', 'census.json', 'config.json', 'harness/Cargo.lock', 'harness/Cargo.toml.in', 'harness/src/main.rs', 'offline.log', 'verify.py'])
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
