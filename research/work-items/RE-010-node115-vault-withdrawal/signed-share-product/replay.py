@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as tmp:
         println!("cases={} mismatches={failures}", cases.len());
         if failures != 0 { std::process::exit(1); }
     }"""
-    (path/"check.rs").write_text(code.replace("ROWS", ",".join(rows)))
+    (path/"check.rs").write_text(code.replace("ROWS", ",".join(rows)), encoding="utf-8")
     subprocess.run(["rustc","--edition=2021",str(path/"check.rs"),"-L","dependency=work/vault/debug/deps",
                     "--extern","vaults=work/vault/debug/libvaults.rlib","-o",str(path/"check")],check=True)
     raise SystemExit(subprocess.run([path/"check"]).returncode)
