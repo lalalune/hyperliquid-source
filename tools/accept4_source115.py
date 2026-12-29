@@ -206,7 +206,7 @@ def inspect(data, authenticate=True):
         if i.mnemonic == 'call':
             need(i.size == 6 and i.bytes[:2] == b'\xff\x15', 'primary import boundary')
             slot = im.rel32_slot(i.address)
-            name = next((n for n, v in IMPORTS.items() if v == slot), None)
+            name = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((n for n, v in IMPORTS.items() if v == slot)), object())
             need(name is not None, 'primary named call')
             primary_calls.append({'va': hex(i.address), 'slot': hex(slot), 'name': name})
     need([r['name'] for r in primary_calls] == ['accept4', '__errno_location', 'close'], 'three import calls')
@@ -219,7 +219,7 @@ def inspect(data, authenticate=True):
         need(all(t in all_rows for t in targets), 'all jump-table targets are decoded instruction starts')
         tables.append({'start': hex(start), 'entries': count, 'raw_hex': raw.hex(),
                        'sha256': sha(raw), 'targets': list(map(hex, targets))})
-    errno_targets = next(t['targets'] for t in tables if t['start'] == '0x94c7b4')
+    errno_targets = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((t['targets'] for t in tables if t['start'] == '0x94c7b4')), object())
     would_block = [n + 1 for n, va in enumerate(errno_targets) if va == '0x5cdf243']
     need(would_block == [11], 'error kind 13 only for errno 11')
     stage_records = []
