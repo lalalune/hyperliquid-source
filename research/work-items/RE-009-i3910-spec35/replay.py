@@ -208,7 +208,7 @@ def logs(folder, profile, data):
     for name, digest in data['logs'].items():
         path = directory/(profile+'.'+name)
         if name == 'link.map':
-            lines = path.read_text().splitlines()
+            lines = path.read_text(encoding="utf-8").splitlines()
             require({int(line.split()[0], 16) for line in lines} == addresses(data), 'map addresses')
             for link in data['links']:
                 names = link['et_rel']['names']
