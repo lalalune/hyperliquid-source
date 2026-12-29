@@ -579,8 +579,8 @@ def main():
     for name, text in files.items():
         path = HERE / name
         if args.write:
-            path.write_text(text)
-        elif not path.exists() or path.read_text() != text:
+            path.write_text(text, encoding="utf-8")
+        elif not path.exists() or path.read_text(encoding="utf-8") != text:
             print("differs: %s" % name)
             status = 1
     print(json.dumps({k: summary[k] for k in ("full_runs", "full_mismatches", "full_halts", "negative_controls_caught_runs",
