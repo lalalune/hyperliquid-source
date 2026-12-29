@@ -1976,7 +1976,7 @@ def constant_rows(image):
             if k == 0:
                 rows.append((side, rnd, k, 0))
                 continue
-            rows.append((side, rnd, k, code.count(struct.pack("<I", k))))
+            rows.append((side, rnd, k, (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(code, struct.pack("<I", k))))
     return rows
 
 
@@ -2544,7 +2544,7 @@ def sha_function_rows(image):
 def sha_constant_rows(image):
     start, end = image.exact_fde(SHA_COMPRESS)
     code = image.blob[image.offset(start):image.offset(start) + end - start]
-    return [(i, "%08x" % k, code.count(struct.pack("<I", k))) for i, k in enumerate(SHA_K)]
+    return [(i, "%08x" % k, (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(code, struct.pack("<I", k))) for i, k in enumerate(SHA_K)]
 
 
 def run_sha_compress_cases(image, count, sample, seed=0x5EED0003):
