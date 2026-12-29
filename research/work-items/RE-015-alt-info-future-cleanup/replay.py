@@ -181,7 +181,7 @@ def register(result, files):
     for filename, data in files.items():
         (ROOT / filename).write_bytes(data)
         registry["evidence_sha256"][filename] = sha(data)
-    path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+    path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
