@@ -105,7 +105,7 @@ def compare(unit, name, base, end, expected):
                           placed_equal=len(code), rejected_shifts=len(offsets),
                           rejected_bit_flips=len(code), sha256=elf.sha(placed))))
     if unit == "perp":
-        registry = json.loads(Path("research/byte-windows/fp-risk.json").read_text())
+        registry = json.loads(Path("research/byte-windows/fp-risk.json").read_text(encoding="utf-8"))
         row, = [r for r in registry["windows"] if r["start"] == base]
         source = row["source"]
         prior = Path(source["path"]).read_bytes()[source["offset"]:source["offset"]+len(code)]
