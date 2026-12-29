@@ -226,10 +226,10 @@ def main():
               'target_calls': calls, 'target_literal_xrefs': literal_xrefs, 'target_windows': windows, 'controls': controls}
     serialized = json.dumps(result, indent=2) + '\n'
     if '--write' in sys.argv:
-        (HERE / 'comparison.json').write_text(serialized)
+        (HERE / 'comparison.json').write_text(serialized, encoding="utf-8")
         (HERE / 'compiler-object.bin').write_bytes(objects[0])
     else:
-        require((HERE / 'comparison.json').read_text() == serialized, 'retained comparison reproduction')
+        require((HERE / 'comparison.json').read_text(encoding="utf-8") == serialized, 'retained comparison reproduction')
         require((HERE / 'compiler-object.bin').read_bytes() == objects[0], 'retained compiler object reproduction')
     print(json.dumps({'compiler_bytes': len(body), 'target_fde_bytes': len(native),
                       'raw_equal': body == native, 'constant_relocations': len(relocs),
