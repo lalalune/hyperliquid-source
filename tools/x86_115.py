@@ -162,6 +162,19 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+def sse_arith32(op, left_bits, right_bits):
+    """Float32 add/sub on raw bits, mirroring sse_arith's NaN rules."""
+    for bits in (left_bits, right_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+            return bits | (1 << 22)
+    left = struct.unpack("<f", struct.pack("<I", left_bits & MASK[4]))[0]
+    right = struct.unpack("<f", struct.pack("<I", right_bits & MASK[4]))[0]
+    result = left + right if op == "add" else left - right
+    if result != result:
+        return 0xFFC00000
+    return struct.unpack("<I", struct.pack("<f", result))[0]
+
+
 def to_float(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
@@ -579,6 +592,14 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x7C, 0x7D, 0xD0) and not rep and opsize != repne:
+            # SSE3 horizontal/add-sub: F2 = packed single, 66 = packed
+            # double; no prefix or F3 forms do not exist.
+            reg, rm = modrm(True)
+            name = {(0x7C, False): "haddps", (0x7C, True): "haddpd",
+                    (0x7D, False): "hsubps", (0x7D, True): "hsubpd",
+                    (0xD0, False): "addsubps", (0xD0, True): "addsubpd"}[(two, opsize)]
+            return finish(name, ("x", reg), rm, 16)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1812,33 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("haddps", "hsubps", "addsubps",
+                    "haddpd", "hsubpd", "addsubpd"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op.endswith("ps"):
+                lanes = [(left >> (32 * i)) & MASK[4] for i in range(4)]
+                src = [(right >> (32 * i)) & MASK[4] for i in range(4)]
+                if op == "addsubps":
+                    pairs = [(lanes[i], src[i],
+                              "sub" if i % 2 == 0 else "add") for i in range(4)]
+                else:
+                    kind = "add" if op == "haddps" else "sub"
+                    pairs = [(lanes[0], lanes[1], kind), (lanes[2], lanes[3], kind),
+                             (src[0], src[1], kind), (src[2], src[3], kind)]
+                self.xmm[row.a[1]] = sum(
+                    sse_arith32(kind, one, two) << (32 * i)
+                    for i, (one, two, kind) in enumerate(pairs))
+            else:
+                lanes = [(left >> (64 * i)) & MASK[8] for i in range(2)]
+                src = [(right >> (64 * i)) & MASK[8] for i in range(2)]
+                if op == "addsubpd":
+                    pairs = [(lanes[0], src[0], "sub"), (lanes[1], src[1], "add")]
+                else:
+                    kind = "add" if op == "haddpd" else "sub"
+                    pairs = [(lanes[0], lanes[1], kind), (src[0], src[1], kind)]
+                self.xmm[row.a[1]] = sum(
+                    sse_arith(kind, one, two) << (64 * i)
+                    for i, (one, two, kind) in enumerate(pairs))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
