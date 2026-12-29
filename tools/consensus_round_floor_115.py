@@ -417,6 +417,9 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0x63 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("packsswb", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1210,6 +1213,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "packsswb":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def sat8(value):
+                value = value - 65536 if value & 0x8000 else value
+                return max(-128, min(127, value)) & 0xFF
+            lanes = [sat8((left >> (16 * i)) & 0xFFFF) for i in range(8)]
+            lanes += [sat8((right >> (16 * i)) & 0xFFFF) for i in range(8)]
+            self.xmm[row.a[1]] = sum(value << (8 * i) for i, value in enumerate(lanes))
         else:
             self.step_vector(row, op)
         return row.next
