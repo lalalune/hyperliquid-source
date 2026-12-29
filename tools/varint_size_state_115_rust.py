@@ -31,7 +31,7 @@ def sha(raw):
 
 
 def build(rustc, output):
-    version = subprocess.check_output([str(rustc), '-Vv'], text=True)
+    version = subprocess.check_output([str(rustc), '-Vv'], text=True, timeout=600)
     need(version.startswith('rustc 1.94.1 ('), 'pinned compiler required')
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
