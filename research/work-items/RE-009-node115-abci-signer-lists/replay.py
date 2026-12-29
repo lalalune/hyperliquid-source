@@ -8,7 +8,7 @@ import argparse, glob, importlib.util, json, os, struct, subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PLAN = json.loads((HERE / 'plan.json').read_text())
+PLAN = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
 
 
 def census():
@@ -33,7 +33,7 @@ def build(root):
 
 def callees(m, root):
     """Compare every direct callee our build defines with the function #115 calls at the same place."""
-    t, doc = m.Target(), json.loads((HERE / 'census.json').read_text())
+    t, doc = m.Target(), json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     every = {}
     for p in m.objects(root, PLAN['crate']):
         o = m.Obj(p)
