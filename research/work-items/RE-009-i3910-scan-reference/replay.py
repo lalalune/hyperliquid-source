@@ -51,7 +51,7 @@ def baseline(target):
     failures = {(a, f['offset']): f['class'] for a, r in prior.items() for f in r['fields']
                 if f['class'] not in refs.SAME + ('cell',)}
     table = {}
-    for line in verify.TABLE.read_text().splitlines()[1:]:
+    for line in verify.TABLE.read_text(encoding="utf-8").splitlines()[1:]:
         address, off, kind, *_ = line.split('\t')
         if int(address, 16) in prior:
             table[int(address, 16), int(off, 16)] = kind
@@ -282,15 +282,15 @@ def main():
     if args.write:
         require(len(results) == 2 and portable(results[0][0]) == portable(results[1][0]), 'two builds must agree')
         for name, data in zip(('records.json', 'links.json'), results[0][:2], strict=True):
-            (HERE / name).write_text(json.dumps(data, indent=2)+'\n')
-        (HERE / 'fields.tsv').write_text(results[0][2])
+            (HERE / name).write_text(json.dumps(data, indent=2)+'\n', encoding="utf-8")
+        (HERE / 'fields.tsv').write_text(results[0][2], encoding="utf-8")
     rows = json.loads((HERE / 'records.json').read_bytes())
     links = json.loads((HERE / 'links.json').read_bytes())
     for r, _, _ in results:
         require(portable(rows) == portable(r), 'actual compiler referents changed')
     print('Replay')
     table = validate(t, before, predicted, rows, links)
-    require(table == (HERE / 'fields.tsv').read_text(), 'field ledger')
+    require(table == (HERE / 'fields.tsv').read_text(encoding="utf-8"), 'field ledger')
     controls(t, before, predicted, rows, links)
 
 
