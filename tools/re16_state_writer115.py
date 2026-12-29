@@ -32,6 +32,62 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re16_state_materialize115 as mat  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY, SHA256, M64 = mat.BINARY, mat.SHA256, mat.M64
 ToolError, Boundary, fail = mat.ToolError, mat.Boundary, mat.fail
@@ -918,22 +974,20 @@ def generate(out):
                 instr.append(f"{NAMEOF[fn]}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
                 hit[0] += run
                 hit[1] += 1
-    (out / "outcome-classes.tsv").write_text("\n".join(class_lines) + "\n")
-    (out / "flow.tsv").write_text("\n".join(flow) + "\n")
-    (out / "instructions.tsv").write_text("\n".join(instr) + "\n")
-    (out / "calls.tsv").write_text(
-        "fn\tsite\tkind\tslot\ttarget\trole\tslot_users\n"
+    _atomic_write_text(out / "outcome-classes.tsv", "\n".join(class_lines) + "\n")
+    _atomic_write_text(out / "flow.tsv", "\n".join(flow) + "\n")
+    _atomic_write_text(out / "instructions.tsv", "\n".join(instr) + "\n")
+    _atomic_write_text(out / "calls.tsv", "fn\tsite\tkind\tslot\ttarget\trole\tslot_users\n"
         + "".join("\t".join(str(r[k]) for k in ("fn", "site", "kind", "slot", "target", "role", "slot_users")) + "\n"
                   for r in call_rows))
-    (out / "constants.json").write_text(json.dumps(ev, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "constants.json", json.dumps(ev, indent=2, sort_keys=True) + "\n")
     ctl = controls(image)
-    (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "negative-controls.tsv", "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad_total, "instructions_executed": hit[0],
                "instructions_total": hit[1],
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps(
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(
         {"cases": total, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}, sort_keys=True) + "\n")
     return summary
 
