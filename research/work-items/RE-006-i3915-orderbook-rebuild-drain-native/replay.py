@@ -150,20 +150,20 @@ def main():
   mutations=[('inclusive','if entry.0 > *now','if entry.0 >= *now'),('membership','if !orders.contains(&entry.2)','if orders.contains(&entry.2)'),('time-direction','if entry.0 > *now','if entry.0 < *now'),('wrong-id','keys.push((entry.1,entry.2));','keys.push((entry.1,entry.2.wrapping_add(1)));'),('reverse','keys:keys.into_iter()','keys:{keys.reverse();keys.into_iter()}'),('retained-tail','unsafe {collector(','tracker.heap.clear(); unsafe {collector(')]
   mutation_results=[]
   for name,old,new in mutations:
-   src=(P/'candidate.rs').read_text();assert src.count(old)==1
-   d=td/name;d.mkdir();(d/'candidate.rs').write_text(src.replace(old,new));shutil.copyfile(P/'tests.rs',d/'tests.rs')
+   src=(P/'candidate.rs').read_text(encoding="utf-8");assert src.count(old)==1
+   d=td/name;d.mkdir();(d/'candidate.rs').write_text(src.replace(old,new), encoding="utf-8");shutil.copyfile(P/'tests.rs',d/'tests.rs')
    exe=d/'test';run(['rustc','+1.95.0','--edition','2021','--test','-C','opt-level=2',d/'candidate.rs','-o',exe]);p=run([exe,'--test-threads=1'],ok=False)
    assert p.returncode!=0 and 'test result: FAILED' in p.stdout,(name,p.stdout)
    mutation_results.append(name)
   record={'artifact':PIN,'fde':fdes[BASE],'target_hex':target.hex(),'target_calls':calls,'related_fdes':list(fdes.values()),'ownership_edges':[{'va':edge.address,'bytes':edge.bytes.hex(),'target':0x5a15720},{'va':sibedge.address,'bytes':sibedge.bytes.hex(),'target':0x5b2fd20}], 'source':source,'root_comparison':{'mode':'extent-mismatch','source_length':source['size'],'target_length':len(target),'masks':[],'identity':False},'helpers':{k:v for k,v in first.items() if 'search' in k or k==popname},'lookup_comparisons':lookup_comparisons,'pop_comparison':{'outside_relocations_equal':1052,'length':1060,'bindings':bindings,'new_credit':False},'controls':{'target_contract':controls,'pop_byte':1060,'pop_relocation':1,'source_mutants':mutation_results,'tests':tests},'tools':{'rustc':run(['rustc','+1.95.0','--version']).stdout.strip(),'capstone':capstone.__version__,'python':sys.version.split()[0],'ar':run(['ar','--version']).stdout.splitlines()[0]}}
   text=json.dumps(record,indent=2)+'\n'
-  if '--capture' in sys.argv:(P/'records.json').write_text(text)
-  else:assert json.loads((P/'records.json').read_text())==record,'retained comparison drift'
+  if '--capture' in sys.argv:(P/'records.json').write_text(text, encoding="utf-8")
+  else:assert json.loads((P/'records.json').read_text(encoding="utf-8"))==record,'retained comparison drift'
   print(f"complete drain: source={source['size']} target={len(target)}; extent mismatch retained; two builds equal")
   print(f"pop dependency: 1052/1052 non-relocation bytes; 2 checked memcmp bindings (prior recovery, no new credit)")
   print(f"controls: {controls} native, 1060 pop bytes, 1 relocation, {len(mutation_results)} compiled mutants rejected")
  if '--capture' not in sys.argv:
-  for line in (P/'MANIFEST.sha256').read_text().splitlines():
+  for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
    digest,path=line.split(None,1);assert sha((P/path.lstrip('*')).read_bytes())==digest,path
   print('MANIFEST.sha256 verified')
 if __name__=='__main__':main()
