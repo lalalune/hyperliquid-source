@@ -418,6 +418,9 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0xE4 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmulhuw", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two == 0x1F:
@@ -1177,6 +1180,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pmulhuw":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum((((left >> (16 * i)) & 0xFFFF) * ((right >> (16 * i)) & 0xFFFF) >> 16) << (16 * i) for i in range(8))
         else:
             self.step_vector(row, op)
         return row.next
