@@ -97,6 +97,55 @@ class LogicUndefAf(unittest.TestCase):
                              run.__name__)
             self.assertIn(run("neg", 0x10, 0)[6], (False, 0), run.__name__)
 
+    def test_mul_div_poison_af_pf_both(self):
+        # Compress copy: mul/imul1/imul2/imul3/div.
+        for op in ("mul", "imul1", "imul2"):
+            m = compress.Machine(None)
+            m.regs[0], m.regs[1] = 6, 7
+            m.af = m.pf = True
+            a = ("r", 1) if op != "imul2" else ("r", 0)
+            m.step(compress.Insn(0x1000, 3, op, a, ("r", 1), 8))
+            self.assertEqual(m.regs[0], 42, op)
+            self.assertIsNone(m.af, op)
+            self.assertIsNone(m.pf, op)
+        m = compress.Machine(None)
+        m.regs[1] = 6
+        m.af = m.pf = True
+        m.step(compress.Insn(0x1000, 4, "imul3", ("r", 0), ("r", 1), 8, target=7))
+        self.assertEqual((m.regs[0], m.af, m.pf), (42, None, None))
+        m = compress.Machine(None)
+        m.regs[0], m.regs[1], m.regs[2] = 42, 7, 0
+        m.af = m.pf = True
+        m.step(compress.Insn(0x1000, 3, "div", ("r", 1), None, 8))
+        self.assertEqual((m.regs[0], m.af, m.pf), (6, None, None))
+        # Stream copy: mul/imul1/div/idiv via step_muldiv, imul2/imul3.
+        for op in ("mul", "imul1"):
+            m = stream.Machine(None, 0, 0)
+            m.regs[0], m.regs[1] = 6, 7
+            m.flags["af"] = m.flags["pf"] = 1
+            m.step(stream.Insn(0x1000, 3, op, bits=64, dst=("r", 1)))
+            self.assertEqual(m.regs[0], 42, op)
+            self.assertIsNone(m.flags["af"], op)
+            self.assertIsNone(m.flags["pf"], op)
+        for op in ("div", "idiv"):
+            m = stream.Machine(None, 0, 0)
+            m.regs[0], m.regs[1], m.regs[2] = 42, 7, 0
+            m.flags["af"] = m.flags["pf"] = 1
+            m.step(stream.Insn(0x1000, 3, op, bits=64, dst=("r", 1)))
+            self.assertEqual(m.regs[0], 6, op)
+            self.assertIsNone(m.flags["af"], op)
+            self.assertIsNone(m.flags["pf"], op)
+        m = stream.Machine(None, 0, 0)
+        m.regs[0], m.regs[1] = 6, 7
+        m.flags["af"] = m.flags["pf"] = 1
+        m.step(stream.Insn(0x1000, 3, "imul2", bits=64, dst=("r", 0), src=("r", 1)))
+        self.assertEqual((m.regs[0], m.flags["af"], m.flags["pf"]), (42, None, None))
+        m = stream.Machine(None, 0, 0)
+        m.regs[1] = 6
+        m.flags["af"] = m.flags["pf"] = 1
+        m.step(stream.Insn(0x1000, 4, "imul3", bits=64, dst=("r", 0), src=("r", 1), imm=7))
+        self.assertEqual((m.regs[0], m.flags["af"], m.flags["pf"]), (42, None, None))
+
 
 if __name__ == "__main__":
     unittest.main()

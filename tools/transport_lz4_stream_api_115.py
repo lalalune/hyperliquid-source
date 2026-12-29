@@ -676,6 +676,8 @@ class Machine:
 
     # execution -------------------------------------------------------
     def step_muldiv(self, ins, nxt):
+        # AF/PF are undefined after mul/imul/div (Intel SDM).
+        self.flags['af'] = self.flags['pf'] = None
         op, bits, r = ins.op, ins.bits, self.regs
         mask = (1 << bits) - 1
         src = self.read(ins.dst, bits)
@@ -850,7 +852,7 @@ class Machine:
             res = full & mask
             sres = res - (1 << bits) if res >> (bits - 1) else res
             ovf = int(sres != full)
-            self.flags.update(cf=ovf, of=ovf)
+            self.flags.update(cf=ovf, of=ovf, af=None, pf=None)
             self.write(ins.dst, bits, res)
             return nxt
         if op in ('shl', 'shr', 'sar'):
