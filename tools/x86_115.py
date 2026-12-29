@@ -579,6 +579,24 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne):
+            three = window[pos]
+            pos += 1
+            if three in (0x14, 0x16, 0x17, 0x20, 0x21, 0x22):
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                if three == 0x21:
+                    return finish("insertps", ("x", reg), rm, 4, target=value)
+                if rm[0] == "x":
+                    rm = ("r", rm[1])
+                if three in (0x20, 0x22):
+                    return finish("pinsrb" if three == 0x20 else "pinsrd",
+                                  ("x", reg), rm, 1 if three == 0x20 else 8 if wide else 4,
+                                  target=value)
+                return finish({0x14: "pextrb", 0x16: "pextrd", 0x17: "extractps"}[three],
+                              rm, ("x", reg), 1 if three == 0x14 else 8 if three == 0x16 and wide else 4,
+                              target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1788,6 +1806,27 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("pinsrb", "pinsrd"):
+            lane = row.target & (15 if row.width == 1 else 3 if row.width == 4 else 1)
+            shift = 8 * row.width * lane
+            mask = MASK[row.width] << shift
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~mask | self.get(row.b, row.width) << shift
+        elif op == "insertps":
+            source = (self.xmm[row.b[1]] >> (32 * (row.target >> 6)) & MASK[4]
+                      if row.b[0] == "x" else self.get(row.b, 4))
+            value = self.xmm[row.a[1]]
+            shift = 32 * (row.target >> 4 & 3)
+            value = value & ~(MASK[4] << shift) | source << shift
+            for lane in range(4):
+                if row.target >> lane & 1:
+                    value &= ~(MASK[4] << (32 * lane))
+            self.xmm[row.a[1]] = value
+        elif op in ("pextrb", "pextrd", "extractps"):
+            lane = row.target & (15 if row.width == 1 else 3 if row.width == 4 else 1)
+            value = self.xmm[row.b[1]] >> (8 * row.width * lane) & MASK[row.width]
+            # A register destination zero-extends; memory takes only
+            # the element width (pextrb m8).
+            self.put(row.a, 4 if row.a[0] == "r" and row.width == 1 else row.width, value)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
