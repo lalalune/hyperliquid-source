@@ -58,8 +58,8 @@ def compare(node, frames, up, down):
 
 def bounds(up, down):
     with tempfile.TemporaryDirectory(dir="work") as temp:
-        source = up + down[down.index("use std::collections::BTreeSet;"):] + (HERE/"bounds.rs").read_text()
-        (Path(temp)/"cases.rs").write_text(source)
+        source = up + down[down.index("use std::collections::BTreeSet;"):] + (HERE/"bounds.rs").read_text(encoding="utf-8")
+        (Path(temp)/"cases.rs").write_text(source, encoding="utf-8")
         subprocess.run(lib.RUST+["cases.rs"], cwd=temp, check=True)
         return subprocess.check_output(["./cases"], text=True, cwd=temp).strip()
 
@@ -82,7 +82,7 @@ def main():
         data = node.read(site, 5)
         check(data == b"\xe8"+struct.pack("<i", dest-site-5), "call")
         edges.append([hex(site), hex(dest), data.hex()])
-    up, down = [(HERE/f).read_text() for f in ("bridge.rs", "probe.rs")]
+    up, down = [(HERE/f).read_text(encoding="utf-8") for f in ("bridge.rs", "probe.rs")]
     tests = bounds(up, down)
     print(tests, flush=True)
     check(tests == "120 profile and restore cases", "tests")
