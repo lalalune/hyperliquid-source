@@ -271,9 +271,9 @@ for va, old, new in mutants:
     require(killed, f"mutant {va:#x} survived")
     lines.append(f"mutant {va:#x} {old:#04x}->{new:#04x} rejected")
 
-(HERE / "replies.tsv").write_text("case\tfloats\ttime\tpositions\treply\n" + "\n".join(replies) + "\n")
+(HERE / "replies.tsv").write_text("case\tfloats\ttime\tpositions\treply\n" + "\n".join(replies) + "\n", encoding="utf-8")
 (HERE / "positions.tsv").write_text(
     "case\tindex\tcoin_hex\tszi\tleverage\tvalue\traw_usd\tentry_px\tposition_value\tunrealized_pnl"
     "\treturn_on_equity\tliquidation_px\tmargin_used\tmax_leverage\tall_time\tsince_open\tsince_change\n"
-    + "\n".join(rows) + "\n")
+    + "\n".join(rows) + "\n", encoding="utf-8")
 print("\n".join(lines))
