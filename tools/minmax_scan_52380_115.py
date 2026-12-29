@@ -38,7 +38,10 @@ def _token(value, name="node id"):
         # Bool/float/int-subclass already refused here; complex,
         # Decimal and Fraction spellings hash/compare equal to the
         # integer id they alias yet passed as opaque node ids.
-        raise ValueError("%s is not a node id: %r" % (name, value))
+        # Static refusal: formatting the refused token with %r
+        # invoked its __repr__, so a raising repr replaced this
+        # ValueError with its own exception.
+        raise ValueError("%s is not a node id" % name)
     if type(value) is int:
         return value & MASK64
     return value
@@ -78,10 +81,12 @@ def _node(nodes, node_id):
     for key, value in nodes.items():
         if _canon(key) == _canon(token):
             if found is not _MISSING:
-                raise ValueError("node ids collide at %r" % (token,))
+                # Static refusal, as in _token: an opaque token's
+                # __repr__ must not replace the ValueError.
+                raise ValueError("node ids collide")
             found = value
     if found is _MISSING:
-        raise ValueError("missing node %r" % (token,))
+        raise ValueError("missing node")
     return _exact_dict(found, "node")
 
 
