@@ -108,7 +108,11 @@ def predicate_getter(outer, out):
     # Exact str only: a str subclass compares through its own
     # __eq__, so a callable override slot could alias the
     # default address and never be called.
-    if type(slot) is str and slot == DEFAULT_SLOT:
+    # Compare against the pinned sentinel spelling itself:
+    # rebound, DEFAULT_SLOT made the real default slot fall
+    # into the override arm (and an impostor string take the
+    # default arm without any call).
+    if type(slot) is str and slot == "default-0x5d89610":
         _check_out(out)
         out[0] = 0
         return 1
