@@ -1,5 +1,18 @@
+import sys
 import unittest
-import risk_outcome_set_115 as m
+from pathlib import Path
+
+# Import the sibling model from this file's own directory, not
+# whatever same-named module happens to sit earlier on sys.path:
+# a shadow risk_outcome_set_115 would otherwise be tested in
+# place of the real model and the exchange checks would judge
+# the wrong Machine. The inserted path is removed afterwards.
+_here = str(Path(__file__).resolve().parent)
+sys.path.insert(0, _here)
+try:
+    import risk_outcome_set_115 as m
+finally:
+    sys.path.remove(_here)
 
 
 def _run_one(insn_bytes, rax, r8):
