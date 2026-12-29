@@ -855,6 +855,8 @@ def generate():
 
 
 def main():
+    if tuple(sys.argv[1:]) not in ((), ('--generate',)):
+        raise SystemExit('usage: time_context_writers_static.py [--generate]')
     if '--generate' in sys.argv:
         generate()
         print('generated', OUT)
