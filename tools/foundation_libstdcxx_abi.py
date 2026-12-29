@@ -571,7 +571,7 @@ def main(argv=None):
     if args.format == "text":
         print_summary(result)
     else:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     if args.packet:
         compare_packet(args.packet, result)
         print("packet matches the pinned bytes")
