@@ -517,7 +517,7 @@ class Cpu:
     def call(self, entry, **regs):
         self.regs = [0] * 16
         for k, v in regs.items():
-            self.regs[REGS.index(k)] = v & M64
+            self.regs[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(REGS, k)] = v & M64
         self.cf = self.zf = self.sf = self.of = self.pf = 0
         top = self.regs[4]
         self.push(SENTINEL)
