@@ -22,7 +22,7 @@ def main():
                 o=s['p_offset']+a-s['p_vaddr'];return target[o:o+n]
         raise ValueError('unmapped VA')
     body=raw(START,END-START)
-    expected=json.loads((P/'raw.json').read_text())
+    expected=json.loads((P/'raw.json').read_text(encoding="utf-8"))
     def validate(b):check(b.hex()==expected['body_hex'],'full helper bytes')
     validate(body)
     negative=0
@@ -114,7 +114,7 @@ def main():
           'unmasked_mismatch_offsets':[i for i,(a,b) in enumerate(zip(tb,sb)) if a!=b],
           'candidate_hex':cb.hex(),'two_objects_equal':True,
           'candidate_sha256':hashlib.sha256(cb).hexdigest()}
-        check(comparison==json.loads((P/'comparison.json').read_text()),'retained comparison')
+        check(comparison==json.loads((P/'comparison.json').read_text(encoding="utf-8")),'retained comparison')
         exe=td/'driver'
         run(['rustc','+1.95.0','--edition=2021','-C','opt-level=3',str(P/'driver.rs'),'-o',str(exe)])
         output=run([str(exe)],input=''.join(' '.join(map(str,x))+'\n' for x in cases))
@@ -124,11 +124,11 @@ def main():
         mutations=[('state.phase == 1','state.phase == 2'),
                    ('if nanos >= 1_000_000_000','if nanos > 1_000_000_000'),
                    ('state.phase = 1;','state.phase = 0;')]
-        original=(P/'helper.rs').read_text()
+        original=(P/'helper.rs').read_text(encoding="utf-8")
         for number,(old,new) in enumerate(mutations):
             check(old in original,'mutation anchor')
-            (td/'mutant.rs').write_text(original.replace(old,new))
-            (td/'mutdriver.rs').write_text((P/'driver.rs').read_text().replace('mod helper;','#[path="mutant.rs"] mod helper;'))
+            (td/'mutant.rs').write_text(original.replace(old,new), encoding="utf-8")
+            (td/'mutdriver.rs').write_text((P/'driver.rs').read_text(encoding="utf-8").replace('mod helper;','#[path="mutant.rs"] mod helper;'), encoding="utf-8")
             mexe=td/f'mutant{number}'
             run(['rustc','+1.95.0','--edition=2021','-C','opt-level=3',str(td/'mutdriver.rs'),'-o',str(mexe)])
             mutated=run([str(mexe)],input=''.join(' '.join(map(str,x))+'\n' for x in cases))
