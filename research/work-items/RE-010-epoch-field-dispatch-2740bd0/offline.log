@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 8 tests
+test tests::all_accepted_fields_and_aliases ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::length_12_two_way_first_byte_split ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xaa768 [0x2740bd0, 0x2740f37), 871 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 7d1413e41370fda0e8bd3bc582e146664b44565c1815b7b8eda522441a575833
+Before placement 4/871 differing bytes
+Placed 1 text, 14 jump table and 1 unwind PC32 fields in memory
+Verified 14 destinations at 0x5f4830 with 0/56 differing jump table bytes
+Jump table SHA-256 8bdc961cba18346e17e739275b7be82294aca4075e61ac7df2f64ca13f4818c9
+Length  9 -> cur_epoch -> (9, 3)
+Length 12 -> epoch_states -> (9, 0)
+Length 12 -> active_epoch -> (9, 1)
+Length 15 -> cur_epoch_state -> (9, 2)
+Length 18 -> allowed_validators -> (9, 5)
+Length 22 -> epoch_duration_seconds -> (9, 4)
+All 6 accepted field/alias names verified, default +0x35e -> (9, 6)
+Target SHA-256 746f935b2342e5e923f61bd46451a17896329d5f702c7f9f67128b5376c5316f
+Placed SHA-256 746f935b2342e5e923f61bd46451a17896329d5f702c7f9f67128b5376c5316f
+After placement 0/871 differing bytes
+Rejected one-byte cur_epoch literal corruption at +0x23
+Rejected one-byte PC32 displacement corruption at +0x14
