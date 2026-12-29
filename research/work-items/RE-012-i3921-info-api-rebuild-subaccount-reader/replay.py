@@ -51,7 +51,7 @@ def static():
     prior = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(prior)
     bodies, record, raw = prior.extract()
-    assert record == json.loads((PRIOR / 'observations.json').read_text())
+    assert record == json.loads((PRIOR / 'observations.json').read_text(encoding="utf-8"))
     prior.controls(bodies, record)
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     elf = ELFFile(io.BytesIO(data))
@@ -85,7 +85,7 @@ def static():
         i = ins[address]
         lines.append(f'{address:#x} {bytes(i.bytes).hex():24s} {i.mnemonic} {i.op_str}'.rstrip())
     observed = '\n'.join(lines) + '\n'
-    assert observed == (HERE / 'observations.txt').read_text()
+    assert observed == (HERE / 'observations.txt').read_text(encoding="utf-8")
     # Wrong bound, context mode, account selection, and cleanup stride rejected
     # by semantic assertions, without relying on a body hash.
     for address in [0x2cfa698, 0x2cfa6c5, 0x232906a, 0x23290c0]:
@@ -99,7 +99,7 @@ def static():
 
 def command(args, log):
     result = subprocess.run(args, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    log.write_text(result.stdout)
+    log.write_text(result.stdout, encoding="utf-8")
     if result.returncode:
         print(result.stdout)
         raise AssertionError(f'failed ({result.returncode}): {args}')
@@ -107,8 +107,8 @@ def command(args, log):
 
 def builds(work):
     print(command(['rustc', '--version', '--verbose'], work / 'rustc.txt').strip())
-    src = SOURCE.read_text()
-    driver = (HERE / 'driver.rs').read_text()
+    src = SOURCE.read_text(encoding="utf-8")
+    driver = (HERE / 'driver.rs').read_text(encoding="utf-8")
     flags = ['--edition=2021', '--test', '-C', 'opt-level=2', '-C', 'overflow-checks=yes', '-C', 'debuginfo=0']
     paths = []
     for index in range(2):
@@ -132,26 +132,26 @@ def builds(work):
     for label, before, after in mutants:
         assert before in src
         mutant = work / f'{label}.rs'
-        mutant.write_text(src.replace(before, after))
+        mutant.write_text(src.replace(before, after), encoding="utf-8")
         harness = work / 'mutant_driver.rs'
-        harness.write_text(driver.replace('../../../src/info-api/src/subaccounts.rs', str(mutant)))
+        harness.write_text(driver.replace('../../../src/info-api/src/subaccounts.rs', str(mutant)), encoding="utf-8")
         exe = work / 'mutant'
         command(['rustc', *flags, str(harness), '-o', str(exe)], work / f'{label}-build.txt')
         result = subprocess.run([str(exe)], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        (work / f'{label}-test.txt').write_text(result.stdout)
+        (work / f'{label}-test.txt').write_text(result.stdout, encoding="utf-8")
         assert result.returncode != 0 and 'test result: FAILED' in result.stdout, label
         print('REJECT compiled source mutation', label)
     env = dict(os.environ, CARGO_BUILD_JOBS='2')
     args = ['cargo', 'test', '--offline', '--locked', '--manifest-path', 'src/info-api/Cargo.toml', '--target-dir', str(work / 'cargo'), '-j2']
     result = subprocess.run(args, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    (work / 'cargo.txt').write_text(result.stdout)
+    (work / 'cargo.txt').write_text(result.stdout, encoding="utf-8")
     assert result.returncode == 0, result.stdout
     for line in result.stdout.splitlines():
         if line.startswith('test result:'): print('cargo', line)
 
 if __name__ == '__main__':
     os.chdir(ROOT)
-    for name, digest in json.loads((HERE / "inputs.json").read_text()).items():
+    for name, digest in json.loads((HERE / "inputs.json").read_text(encoding="utf-8")).items():
         assert sha((ROOT / name).read_bytes()) == digest, name
     static()
     base = ROOT / 'work/worker42-round7'
