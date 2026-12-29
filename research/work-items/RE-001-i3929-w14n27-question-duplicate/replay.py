@@ -97,15 +97,15 @@ def semantic_checks(records):
         require(raw[:2]==b'\xff\x15' and site+6+int.from_bytes(raw[2:],'little',signed=True)==0x64e7e38,'caller slot')
 
 def windows():
-    doc=json.loads((ROOT/'research/byte-windows.json').read_text())
+    doc=json.loads((ROOT/'research/byte-windows.json').read_text(encoding="utf-8"))
     yield from doc['windows']
     for shard in doc['shards']:
         path=shard if isinstance(shard,str) else shard['path']
-        d=json.loads((ROOT/path).read_text())
+        d=json.loads((ROOT/path).read_text(encoding="utf-8"))
         yield from d['windows'] if isinstance(d,dict) else d
 
 def main():
-    lines=(HERE/'MANIFEST.sha256').read_text().splitlines()
+    lines=(HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
     require({line.split('  ',1)[1] for line in lines} == {p.name for p in HERE.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'}, 'incomplete manifest')
     for line in lines:
         h,name=line.split('  ',1)
@@ -115,12 +115,12 @@ def main():
     elf=ELFFile(io.BytesIO(data))
     require(elf['e_machine']=='EM_X86_64','architecture')
     got=extract(elf)
-    want=json.loads((HERE/'records.json').read_text())
+    want=json.loads((HERE/'records.json').read_text(encoding="utf-8"))
     require(got==want,'focused record drift')
     semantic_checks(got)
     overlaps=[w['id'] for w in windows() if w['start']<0x3c09aed and 0x3c098e0<w['end']]
     require(not overlaps,'primary function now registered: '+str(overlaps))
-    comps=json.loads((ROOT/'research/components.json').read_text())['components']
+    comps=json.loads((ROOT/'research/components.json').read_text(encoding="utf-8"))['components']
     owners=[c['id'] for c in comps if 'src/node115-risk-question-entry' in c.get('implementation_paths',[])]
     require(owners==['risk'],'question component ownership changed')
     # Controls mutate the in-memory observations only, never the target or registry.
