@@ -158,7 +158,7 @@ def license_sources(decoded):
 
 def main(args):
     manifest = {}
-    for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (PACKET / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         m = re.fullmatch(r'([0-9a-f]{64})  (.+)',line)
         need(m and m[2] not in manifest and not Path(m[2]).is_absolute() and '..' not in Path(m[2]).parts,'manifest row')
         manifest[m[2]] = m[1]
@@ -166,7 +166,7 @@ def main(args):
     for name,expected in manifest.items():
         need(sha((ROOT/name).read_bytes())==expected,'manifest '+name)
     raw = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-    authority = json.loads((PACKET / 'static/records.json').read_text())
+    authority = json.loads((PACKET / 'static/records.json').read_text(encoding="utf-8"))
     need(static.inspect(raw) == authority, 'static record regeneration')
     im = static.Image(raw)
     decoder_checks = []
@@ -175,7 +175,7 @@ def main(args):
         for decoder in ['gnu', 'llvm']:
             path = PACKET / 'static' / (f'{start:x}.{decoder}.stdout')
             rows = []
-            for line in path.read_text().splitlines():
+            for line in path.read_text(encoding="utf-8").splitlines():
                 m = re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}(?:\s+|$))+)', line)
                 if m:
                     rows.append((int(m[1], 16), bytes.fromhex(m[2])))
@@ -197,7 +197,7 @@ def main(args):
         decoded[name]=data
     need(len(entries)==provenance['licensed_archive']['entries'],'archive inventory')
     source_files = license_sources(decoded)
-    expected = json.loads((PACKET / 'comparison/comparison.json').read_text())
+    expected = json.loads((PACKET / 'comparison/comparison.json').read_text(encoding="utf-8"))
     source_controls = {}; actual_comparisons = []
     for source in expected['sources']:
         version = source['version_candidate']
@@ -226,7 +226,7 @@ def main(args):
               'captured_execution': False, 'instruction_emulation': False,
               'new_native_source_rebuild_in_this_replay': False, 'comparison_controls': controls}
     if args.out:
-        args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+        args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding="utf-8")
     print(json.dumps(result, sort_keys=True))
 
 
