@@ -9,6 +9,7 @@ a bool/float that Python equality conflates with the recorded size.
 """
 import json
 import math
+import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import subprocess
 import sys
@@ -149,11 +150,39 @@ def _run(command):
         raise SystemExit(detail or str(error)) from error
 
 
+def _evidence_output_dir(root):
+    """The work/rea-smoke directory, refusing write-through aliases.
+
+    A committed or pre-planted symlink at work/, work/rea-smoke or
+    the evidence file itself would make the write below truncate
+    whatever it points at, outside the scratch directory this check
+    owns; a hardlinked evidence file rewrites its other name the
+    same way. Refuse those spellings before REA is launched.
+    """
+    root = Path(root)
+    out = root / 'work/rea-smoke'
+    expected = root.resolve() / 'work/rea-smoke'
+    if out.is_symlink() or (os.path.lexists(out)
+                            and out.resolve() != expected):
+        raise SystemExit(f'Invalid REA evidence output directory: {out}')
+    if not os.path.lexists(out) and os.path.lexists(out.parent) \
+            and out.parent.resolve() != expected.parent:
+        raise SystemExit(f'Invalid REA evidence output directory: {out}')
+    for release in RELEASES:
+        target = out / f'node-{release}-rust.json'
+        if target.is_symlink() or (os.path.lexists(target)
+                                   and (not target.is_file()
+                                        or target.stat().st_nlink != 1)):
+            raise SystemExit(f'Invalid REA evidence output file: {target}')
+    return out
+
+
 def main(root=ROOT):
     try:
         config = load_config(root / 'config/rea.json')
     except ValueError as error:
         raise SystemExit(str(error)) from error
+    out = _evidence_output_dir(root)
     version = _run([sys.executable, str(root / 'tools/rea.py'),
                     '--version']).strip()
     if version != config['version']:
@@ -162,7 +191,6 @@ def main(root=ROOT):
         manifest = load_manifest(root)
     except ValueError as error:
         raise SystemExit(str(error)) from error
-    out = root / 'work/rea-smoke'
     out.mkdir(parents=True, exist_ok=True)
     for release in RELEASES:
         relative = config['targets'][release]
