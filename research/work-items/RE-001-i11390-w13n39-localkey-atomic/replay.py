@@ -7,7 +7,7 @@ from elftools.elf.elffile import ELFFile
 P=Path(__file__).resolve().parent
 ROOT=P.parents[2]
 sys.dont_write_bytecode=True
-J=json.loads((P/'observations.json').read_text())
+J=json.loads((P/'observations.json').read_text(encoding="utf-8"))
 A=0x4f0d500
 N=424
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -92,7 +92,7 @@ for r in J['local_licensed_references']:
     require(sha(r['excerpt'].encode())==r['excerpt_sha256'],'licensed excerpt identity')
     source=ROOT/r['path']
     if source.exists():
-        excerpt=''.join(source.read_text().splitlines(keepends=True)[r['first_line']-1:r['last_line']])
+        excerpt=''.join(source.read_text(encoding="utf-8").splitlines(keepends=True)[r['first_line']-1:r['last_line']])
         require(excerpt==r['excerpt'],'local licensed source excerpt drift')
 for r in J['focused_catalogue_records']:
     if r.get('target_body_sha256'):
@@ -121,9 +121,9 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as t:
     run(['rustc','+1.95.0',*flags,'--test','model.rs','-o','tests'],d1)
     print(run([str(d1/'tests'),'--test-threads=1'],d1))
     mutations=[('wake-threshold','difference < 2','difference < 1'),('wrong-publication-bit','1 << 32','1 << 31'),('lost-payload','    job.result\n','    [0;5]\n'),('missing-cleanup','unsafe { boundary::cleanup(self.0) }','{}')]
-    original=(P/'model.rs').read_text()
+    original=(P/'model.rs').read_text(encoding="utf-8")
     for name,before,after in mutations:
-        require(before in original,'mutation applies');(d2/'model.rs').write_text(original.replace(before,after))
+        require(before in original,'mutation applies');(d2/'model.rs').write_text(original.replace(before,after), encoding="utf-8")
         run(['rustc','+1.95.0',*flags,'--test','model.rs','-o','mutant'],d2)
         r=subprocess.run([str(d2/'mutant'),'--test-threads=1'],cwd=d2,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         require(r.returncode!=0,'Rust mutant passed: '+name)
