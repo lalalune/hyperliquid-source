@@ -327,7 +327,7 @@ def export(args):
             argv = [str(exe), '-d', '--start-address=' + hex(start), '--stop-address=' + hex(end)]
             argv += ['-M', 'intel', '--insn-width=16'] if name == 'gnu' else ['--x86-asm-syntax=intel']
             argv.append(str(args.target))
-            p = subprocess.run(argv, capture_output=True)
+            p = subprocess.run(argv, capture_output=True, stdin=subprocess.DEVNULL)
             p.stdout = p.stdout.replace(str(args.target).encode(), b'<authenticated-node115>')
             p.stderr = p.stderr.replace(str(args.target).encode(), b'<authenticated-node115>')
             need(p.returncode == 0, name + ' disassembler failed')
