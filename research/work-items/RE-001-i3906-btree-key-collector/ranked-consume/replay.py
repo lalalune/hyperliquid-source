@@ -23,7 +23,7 @@ def build(code, test=False):
         root.mkdir()
         for src,dest in [("profile.toml","Cargo.toml"),("deps.lock","Cargo.lock")]:
             (root/dest).write_bytes((base["here"]/src).read_bytes())
-        (root/"row.rs").write_text(code)
+        (root/"row.rs").write_text(code, encoding="utf-8")
         sp.run(base["command"].split(),cwd=root,check=True)
         symbols={}
         tables=[]
@@ -40,7 +40,7 @@ def build(code, test=False):
         name,=[k for k in symbols if "12consume_iter" in k]
         bridge,=[k for k in symbols if "6helper17" in k]
         assert symbols[bridge][1][0]["symbol"]==name
-        assert symbols[bridge][0].hex()==(base["here"]/"bridge.hex").read_text().strip()
+        assert symbols[bridge][0].hex()==(base["here"]/"bridge.hex").read_text(encoding="utf-8").strip()
         return name,*symbols[name],table
 
 before=build(base["source"])
@@ -143,6 +143,6 @@ result=dict(target_sha256=m["digest"],source_sha256=sha(source.encode()),command
 files={"records.json":json.dumps(result,indent=2)+"\n","consumer.hex":b.hex()+"\n"}
 for f,data in files.items():
     if sys.argv[1:]==["--emit"]:
-        (here/f).write_text(data)
+        (here/f).write_text(data, encoding="utf-8")
     else:
-        assert (here/f).read_text()==data
+        assert (here/f).read_text(encoding="utf-8")==data
