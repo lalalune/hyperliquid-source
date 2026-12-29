@@ -105,7 +105,7 @@ if __name__ == "__main__":
     doc, raw = rebuild(load_image(), args.object.read_bytes())
     for file, text in [("records.json", json.dumps(doc, indent=2)+"\n"), ("rebuilt.hex", raw.hex()+"\n")]:
         if args.save:
-            (HERE/file).write_text(text)
+            (HERE/file).write_text(text, encoding="utf-8")
         else:
-            require((HERE/file).read_text() == text, "replay differs: " + file)
+            require((HERE/file).read_text(encoding="utf-8") == text, "replay differs: " + file)
     print(doc["sha256"], hex(START), doc["records"][0]["comparison"])
