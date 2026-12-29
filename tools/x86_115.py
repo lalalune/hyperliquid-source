@@ -274,6 +274,42 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and not vex_l and vex_pp == 0 and opcode in (0xF2, 0xF7):
+            reg, rm = modrm()
+            return finish("andn" if opcode == 0xF2 else "bextr",
+                          ("r", reg), rm, 8 if vex_w else 4, cc=vex_v)
+        if vex_map == 2 and not vex_l and vex_pp == 0 and opcode == 0xF3:
+            reg, rm = modrm()
+            if reg & 7 not in (1, 2, 3):
+                raise EvidenceError("unsupported BMI1 group at %#x" % va)
+            return finish({1: "blsr", 2: "blsmsk", 3: "blsi"}[reg & 7],
+                          ("r", vex_v), rm, 8 if vex_w else 4)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1827,37 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("andn", "bextr", "blsi", "blsmsk", "blsr"):
+            bits = 8 * row.width
+            source = self.get(row.b, row.width)
+            if op == "andn":
+                result = ~self.regs[row.cc] & source & MASK[row.width]
+                self.cf = self.of = False
+                self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
+                self.unsupported_flags.update(("pf", "af"))
+            elif op == "bextr":
+                control = self.regs[row.cc]
+                start, length = control & 0xFF, control >> 8 & 0xFF
+                result = (source >> start & ((1 << length) - 1 if length else 0)
+                          if start < bits else 0) & MASK[row.width]
+                self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
+            else:
+                if op == "blsi":
+                    result = source & -source & MASK[row.width]
+                    self.cf = source != 0
+                elif op == "blsmsk":
+                    result = (source - 1 ^ source) & MASK[row.width] if source else MASK[row.width]
+                    self.cf = source == 0
+                else:
+                    result = source & (source - 1) & MASK[row.width]
+                    self.cf = source == 0
+                self.of = False
+                self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
+                self.unsupported_flags.update(("pf", "af"))
+            if op != "bextr":
+                self.zf = result == 0
+                self.sf = bool(result & SIGN[row.width])
+            self.put(row.a, row.width, result)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
