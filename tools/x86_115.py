@@ -622,6 +622,11 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if (two == 0x12 and (rep or repne) and not opsize and not (rep and repne)) or (two == 0x16 and rep and not (opsize or repne)):
+            # F2 0F 12 MOVDDUP, F3 0F 12 MOVSLDUP, F3 0F 16 MOVSHDUP.
+            reg, rm = modrm(True)
+            return finish("movshdup" if two == 0x16 else "movsldup" if rep else "movddup",
+                          ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1788,6 +1793,15 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("movddup", "movsldup", "movshdup"):
+            if op == "movddup":
+                low = self.low(row.b)
+                self.xmm[row.a[1]] = low | low << 64
+            else:
+                source = self.vector(row.b)
+                pick = (0, 0, 2, 2) if op == "movsldup" else (1, 1, 3, 3)
+                self.xmm[row.a[1]] = sum(((source >> (32 * lane)) & MASK[4]) << (32 * index)
+                                         for index, lane in enumerate(pick))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
