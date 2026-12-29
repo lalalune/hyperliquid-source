@@ -23,7 +23,7 @@ def build(d,cfg=None):
          str(P/"model.rs"),"-o",str(d/"probe")]
     if cfg:cmd+=["--cfg",cfg]
     run=subprocess.run(cmd,cwd=ROOT,capture_output=True,text=True)
-    (d/"compiler.log").write_text(run.stdout+run.stderr)
+    (d/"compiler.log").write_text(run.stdout+run.stderr, encoding="utf-8")
     require(run.returncode==0,run.stderr)
     objects=[ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(d.glob("*.o"))]
     defs={}
@@ -150,7 +150,7 @@ def main():
     version=subprocess.check_output(["rustc","--version"],text=True).strip()
     require(version=="rustc 1.95.0 (59807616e 2026-04-14)","compiler pin")
     blob=(ROOT/"artifacts/node/115/hl-node").read_bytes();require(sha(blob)==base.SHA,"target digest")
-    im=base.Image(blob);require(json.loads((ROOT/"research/catalogue/seed-candidates.json").read_text())["binary_sha256"]==base.SHA,"seed digest")
+    im=base.Image(blob);require(json.loads((ROOT/"research/catalogue/seed-candidates.json").read_text(encoding="utf-8"))["binary_sha256"]==base.SHA,"seed digest")
     work=ROOT/"work/worker47-writing";work.mkdir(exist_ok=True)
     tmp=Path(tempfile.mkdtemp(prefix="replay-",dir=work))
     pos=build(tmp/"positive");require(pos==build(tmp/"repeat"),"two compiler builds")
@@ -242,7 +242,7 @@ def main():
         expected={"STATE_INIT":0,"STATE_KEEP":2,"STATE_CLOSED":3}.get(name,1)
         require(index==expected,"compiler static state to target CFG case")
         report["valid_state_tags"].append(dict(symbol=name,tag=tag,jump_table_index=index))
-    out=json.dumps(report,sort_keys=True,indent=2)+"\n";(tmp/"observations.json").write_text(out)
-    if (P/"observations.json").exists():require(out==(P/"observations.json").read_text(),"recorded replay")
+    out=json.dumps(report,sort_keys=True,indent=2)+"\n";(tmp/"observations.json").write_text(out, encoding="utf-8")
+    if (P/"observations.json").exists():require(out==(P/"observations.json").read_text(encoding="utf-8"),"recorded replay")
     print(out,end="")
 if __name__=="__main__":main()
