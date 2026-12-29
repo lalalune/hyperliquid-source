@@ -227,6 +227,14 @@ def to_external(w0, w1, w2, flag):
     Transforms the 24-byte id in place; returns (w0', w1', w2').
     flag False leaves the third word untouched.
     """
+    # The salts are the pinned mixing constants of the
+    # external form: rebound, every id encoded under the
+    # wrong salt and no longer decoded by the peer. Refuse.
+    if type(globals().get("SALT_W0")) is not int or \
+            globals().get("SALT_W0") != 0x590EB907C873E891 or \
+            type(globals().get("SALT_W1")) is not int or \
+            globals().get("SALT_W1") != 0xF1598607FB45CBD8:
+        raise ValueError("unique_id salt constants are not pinned")
     flag = _flag(flag)
     w0 = _exact(w0, "w0")
     w1 = _exact(w1, "w1")
