@@ -1,0 +1,92 @@
+import struct, sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import consensus_round_floor_115  # noqa: E402
+import consensus_signer_front_115  # noqa: E402
+import evm_keccak_ripemd_115  # noqa: E402
+import hl_storage_owned_home_path_115  # noqa: E402
+MODULES = [consensus_round_floor_115, consensus_signer_front_115, evm_keccak_ripemd_115, hl_storage_owned_home_path_115]
+
+class FakeMemory:
+    def __init__(self): self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count): self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0) for i in range(count)), "little")
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, bytes([0x90]))
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+def machine(mod, zmm=None, k=None, mem=None, regs=None):
+    m = mod.Machine.__new__(mod.Machine)
+    m.regs = [0] * 16; m.xmm = [0] * 32; m.k = [0] * 8; m.zmm = [0] * 32
+    m.memory = FakeMemory(); m.intercepts = {}
+    m.cf = m.zf = m.sf = m.of = m.pf = m.af = False
+    for i, v in (regs or {}).items(): m.regs[i] = v
+    for i, v in (zmm or {}).items(): m.zmm[i] = v; m.xmm[i] = v & ((1 << 128) - 1)
+    for i, v in (k or {}).items(): m.k[i] = v
+    for addr, (count, value) in (mem or {}).items(): m.memory.write(addr, count, value)
+    return m
+
+def packb(vals): return sum((v & 0xFF) << (8 * i) for i, v in enumerate(vals))
+def packw(vals): return sum((v & 0xFFFF) << (16 * i) for i, v in enumerate(vals))
+def packd(vals): return sum((v & 0xFFFFFFFF) << (32 * i) for i, v in enumerate(vals))
+def packq(vals): return sum((v & 0xFFFFFFFFFFFFFFFF) << (64 * i) for i, v in enumerate(vals))
+
+class MaskedMemDestAbove15Vpmovsx(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                cases = [
+                    ([0x62, 0xE2, 0x7D, 0x4A, 0x23, 0x48, 0x01], "vpmovsxwd", 17, ("m", 0, None, 1, 32, False), 64, 34, 7),
+                    ([0x62, 0x22, 0x7D, 0xAB, 0x24, 0x4C, 0x81, 0x01], "vpmovsxwq", 25, ("m", 1, 8, 4, 8, False), 32, 91, 8),
+                    ([0x62, 0xE2, 0x7D, 0x0A, 0x25, 0x48, 0x01], "vpmovsxdq", 17, ("m", 0, None, 1, 8, False), 16, 130, 7),
+                    ([0x62, 0x62, 0x7D, 0x8F, 0x23, 0x38], "vpmovsxwd", 31, ("m", 0, None, 1, 0, False), 16, 15, 6),
+                    ([0x62, 0xE2, 0x7D, 0x0A, 0x24, 0x48, 0x01], "vpmovsxwq", 17, ("m", 0, None, 1, 4, False), 16, 66, 7),
+                    ([0x62, 0xE2, 0x7D, 0x4A, 0x25, 0x48, 0x01], "vpmovsxdq", 17, ("m", 0, None, 1, 32, False), 64, 162, 7),
+                ]
+                for raw, op, a, b, width, cc, size in cases:
+                    r = dec(mod, raw)
+                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size),
+                        (op, ("x", a), b, width, cc, size))
+                base = [0x62, 0xE2, 0x7D, 0x4A, 0x23, 0x48, 0x01]
+                bad = []
+                for idx, val in [(1, 0xF2), (1, 0xE1), (1, 0xE3), (1, 0xE0), (2, 0x7C),
+                                 (2, 0x7E), (2, 0x79), (2, 0xFD), (2, 0x6D), (3, 0x48),
+                                 (3, 0x5A), (3, 0x42), (3, 0x6A), (4, 0x33), (4, 0x20), (5, 0xC8)]:
+                    b = list(base); b[idx] = val; bad.append(b)
+                bad.append([0x66] + base); bad.append([0x48] + base)
+                for raw in bad:
+                    with self.assertRaises(Exception):
+                        dec(mod, raw)
+
+    def test_execute(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                # vpmovsxwd zmm17{k2}, [rax+32] merging, mask per dword, 32 memory bytes
+                dest = [1000 + i for i in range(16)]; memw = [-5 - 1000 * i for i in range(16)]; k = 0xA5A5
+                m = machine(mod, zmm={17: packd(dest)}, k={2: k}, mem={32: (32, packw(memw))})
+                m.step(dec(mod, [0x62, 0xE2, 0x7D, 0x4A, 0x23, 0x48, 0x01]))
+                want = [memw[i] if (k >> i) & 1 else dest[i] for i in range(16)]
+                self.assertEqual(m.zmm[17], packd(want))
+                self.assertEqual(m.xmm[17], packd(want) & ((1 << 128) - 1))
+                # vpmovsxwq ymm25{k3=5}{z}, [rcx+r8*4+8] zeroing, mask per qword, 8 memory bytes
+                m = machine(mod, zmm={25: packq(list(range(4)))}, k={3: 5}, regs={1: 0, 8: 0}, mem={8: (8, packw([-2, 20, -30, 40]))})
+                m.step(dec(mod, [0x62, 0x22, 0x7D, 0xAB, 0x24, 0x4C, 0x81, 0x01]))
+                self.assertEqual(m.zmm[25], packq([-2, 0, -30, 0]))
+                # vpmovsxdq xmm17{k2=1}, [rax+8] merging, mask per qword, 8 memory bytes, upper zeroed
+                m = machine(mod, zmm={17: packq([111, 222]) | (0xFF << 200)}, k={2: 1}, mem={8: (8, packd([-5, 70000]))})
+                m.step(dec(mod, [0x62, 0xE2, 0x7D, 0x0A, 0x25, 0x48, 0x01]))
+                self.assertEqual(m.zmm[17], packq([-5, 222]))
+                # vpmovsxwd xmm31{k7=3}{z}, [rax] zeroing, mask per dword, 8 memory bytes
+                m = machine(mod, zmm={31: packd([1] * 4)}, k={7: 3}, mem={0: (8, packw([-5, 6, 7, 8]))})
+                m.step(dec(mod, [0x62, 0x62, 0x7D, 0x8F, 0x23, 0x38]))
+                self.assertEqual(m.zmm[31], packd([-5, 6, 0, 0]))
+                # vpmovsxdq zmm17{k2=0x81}, [rax+32] merging, mask per qword, 32 memory bytes
+                destq = [100 + i for i in range(8)]; memd = [-100 - i for i in range(8)]
+                m = machine(mod, zmm={17: packq(destq)}, k={2: 0x81}, mem={32: (32, packd(memd))})
+                m.step(dec(mod, [0x62, 0xE2, 0x7D, 0x4A, 0x25, 0x48, 0x01]))
+                self.assertEqual(m.zmm[17], packq([memd[0]] + destq[1:7] + [memd[7]]))
+if __name__ == "__main__":
+    unittest.main()
