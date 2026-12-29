@@ -138,9 +138,9 @@ def main():
     require(sha(blob) == SHA, 'target digest')
     im = Image(blob)
     # Empty seed catalogue is a lead check, never a function-boundary source.
-    seeds = json.loads((ROOT / 'research/catalogue/seed-candidates.json').read_text())
+    seeds = json.loads((ROOT / 'research/catalogue/seed-candidates.json').read_text(encoding="utf-8"))
     require(seeds['binary_sha256'] == SHA, 'seed digest')
-    prior = json.loads((ROOT / 'research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json').read_text())
+    prior = json.loads((ROOT / 'research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json').read_text(encoding="utf-8"))
     for address in LEAVES:
         row, = [r for r in prior['records'] if r['start'] == address]
         require(row['match_tier'] == 'high_entropy_multi_copy' and row['node115_hit_count'] == 2,
@@ -247,9 +247,9 @@ def main():
         swapped_owners_rejected=4, sentinel_compilers_rejected=2, same_code_wrong_literals_rejected=2)
     encoded = json.dumps(report, indent=2) + '\n'
     if '--record' in sys.argv:
-        (PACKET / 'observations.json').write_text(encoded)
+        (PACKET / 'observations.json').write_text(encoded, encoding="utf-8")
     else:
-        require(json.loads((PACKET/'observations.json').read_text()) == report, 'recorded observations differ')
+        require(json.loads((PACKET/'observations.json').read_text(encoding="utf-8")) == report, 'recorded observations differ')
     print('node115', SHA)
     print('two fresh ThinLTO compiler bodies equal:', sha(pos))
     print('positive: 2/2 complete 153-byte FDEs; 129/129 non-relocation bytes per FDE')
