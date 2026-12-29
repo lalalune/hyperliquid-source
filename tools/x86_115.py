@@ -459,6 +459,20 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0xC4 and not (opsize or rep or repne) and not rex:
+        # PDEP/PEXT (VEX3, m-mmmm=2, L=0, opcode F5; pp=11 is PDEP,
+        # pp=10 is PEXT): dest is the ModRM reg field, the first
+        # source is VEX.vvvv (inverted) and the mask is the r/m
+        # operand. The VEX R/X/B bits (inverted) play the REX role
+        # for the ModRM/SIB extensions.
+        vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
+        if vex2 & 31 != 2 or vex3 & 4 or opcode != 0xF5 or vex3 & 3 not in (2, 3):
+            raise EvidenceError("undecodable vex3 opcode at %#x" % va)
+        pos += 3
+        rex = ((~vex2 & 0x80) >> 5) | ((~vex2 & 0x40) >> 5) | ((~vex2 & 0x20) >> 5)
+        reg, rm = modrm()
+        return finish("pdep" if vex3 & 3 == 3 else "pext", ("r", reg), rm,
+                      8 if vex3 & 0x80 else 4, target=(~vex3 >> 3) & 15)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1536,24 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("pdep", "pext"):
+            # Deposit the low bits of the vvvv source into the mask
+            # positions (PDEP) or extract the source bits at the
+            # mask positions and compact them (PEXT). Flags are
+            # unaffected. The source is read before the destination
+            # write, so an aliased destination keeps the result.
+            source = self.regs[row.target] & MASK[width]
+            mask = self.get(row.b, width)
+            result = 0
+            bit = 0
+            for position in range(8 * width):
+                if mask >> position & 1:
+                    if op == "pdep":
+                        result |= (source >> bit & 1) << position
+                    else:
+                        result |= (source >> position & 1) << bit
+                    bit += 1
+            self.put(row.a, width, result)
         else:
             self.step_vector(row, op)
         return row.next
