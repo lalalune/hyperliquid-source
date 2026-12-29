@@ -578,7 +578,25 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if 0xDB <= three <= 0xDF and opsize and not (rep or repne):
+                # AESENC/AESENCLAST/AESDEC/AESDECLAST/AESIMC
+                # (66 0F 38 DB-DF) are the AES round instructions;
+                # the second operand is the round key (or, for
+                # AESIMC, the value to inverse-mix).
+                reg, rm = modrm(True)
+                return finish({0xDB: "aesimc", 0xDC: "aesenc",
+                               0xDD: "aesenclast", 0xDE: "aesdec",
+                               0xDF: "aesdeclast"}[three],
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] == 0xDF:
+            # AESKEYGENASSIST (66 0F 3A DF) assists round-key
+            # generation with the imm8 round constant.
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("aeskeygenassist", ("x", reg), rm, 16,
+                          target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1809,82 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("aesenc", "aesenclast", "aesdec", "aesdeclast",
+                    "aesimc", "aeskeygenassist"):
+            def gf_mul(one, two):
+                result = 0
+                while two:
+                    if two & 1:
+                        result ^= one
+                    one = ((one << 1) ^ 0x1B) & 0xFF if one & 0x80 else one << 1
+                    two >>= 1
+                return result
+            def gf_inverse(value):
+                # Multiplicative inverse in GF(2^8) is value**254.
+                result, base, exponent = 1, value, 254
+                while exponent:
+                    if exponent & 1:
+                        result = gf_mul(result, base)
+                    base = gf_mul(base, base)
+                    exponent >>= 1
+                return result
+            sbox = []
+            for value in range(256):
+                inverse = 0 if value == 0 else gf_inverse(value)
+                mixed = inverse
+                for shift in range(1, 5):
+                    mixed ^= (inverse << shift | inverse >> (8 - shift)) & 0xFF
+                sbox.append(mixed ^ 0x63)
+            inv_sbox = [0] * 256
+            for value, substituted in enumerate(sbox):
+                inv_sbox[substituted] = value
+            def mix(state, matrix):
+                out = [0] * 16
+                for column in range(4):
+                    lanes = state[4 * column:4 * column + 4]
+                    for row_index in range(4):
+                        out[4 * column + row_index] = 0
+                        for lane in range(4):
+                            out[4 * column + row_index] ^= gf_mul(
+                                matrix[row_index][lane], lanes[lane])
+                return out
+            def shift_rows(state, inverse):
+                out = [0] * 16
+                for row_index in range(4):
+                    for column in range(4):
+                        source = (column - row_index) % 4 if inverse else (column + row_index) % 4
+                        out[row_index + 4 * column] = state[row_index + 4 * source]
+                return out
+            source = list(self.vector(row.b).to_bytes(16, "little"))
+            if op == "aeskeygenassist":
+                def sub_word(at):
+                    return [sbox[byte] for byte in source[at:at + 4]]
+                def rot_word(word):
+                    return word[1:] + word[:1]
+                low = sub_word(4)
+                high = sub_word(12)
+                low_rot = rot_word(low)
+                high_rot = rot_word(high)
+                low_rot[0] ^= row.target
+                high_rot[0] ^= row.target
+                result = low + low_rot + high + high_rot
+            elif op == "aesimc":
+                result = mix(source, ((14, 11, 13, 9), (9, 14, 11, 13),
+                                      (13, 9, 14, 11), (11, 13, 9, 14)))
+            else:
+                state = list(self.xmm[row.a[1]].to_bytes(16, "little"))
+                if op in ("aesenc", "aesenclast"):
+                    state = shift_rows([sbox[byte] for byte in state], False)
+                    if op == "aesenc":
+                        state = mix(state, ((2, 3, 1, 1), (1, 2, 3, 1),
+                                            (1, 1, 2, 3), (3, 1, 1, 2)))
+                else:
+                    state = shift_rows([inv_sbox[byte] for byte in state], True)
+                    if op == "aesdec":
+                        state = mix(state, ((14, 11, 13, 9), (9, 14, 11, 13),
+                                            (13, 9, 14, 11), (11, 13, 9, 14)))
+                result = [one ^ two for one, two in zip(state, source)]
+            self.xmm[row.a[1]] = int.from_bytes(bytes(result), "little")
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
