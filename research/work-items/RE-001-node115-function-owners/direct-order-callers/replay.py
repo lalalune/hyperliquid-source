@@ -32,7 +32,7 @@ for slot, va in slots.items():
 
 def load(folder, file, va):
     d = root / folder
-    info = a.json.loads((d/file).read_text())
+    info = a.json.loads((d/file).read_text(encoding="utf-8"))
     r, = [r for r in info['records'] if r['start']==va]
     blob = (d/'bodies.bin').read_bytes()
     pos = r['source_offset']
