@@ -132,7 +132,7 @@ def relative(data, slot):
 
 
 def slot_calls(data, slot):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     code, base = data[sec['offset']:sec['offset'] + sec['size']], sec['address']
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
             if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
