@@ -19,6 +19,60 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-entry-start'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -312,7 +366,7 @@ def generate(binary, output):
     frame_lines = []
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / 'node115.elf'
-        snapshot.write_bytes(data)
+        _atomic_write_bytes(snapshot, data)
         frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True)
         for a, b in (START, MAIN):
             rows = [l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
@@ -320,16 +374,15 @@ def generate(binary, output):
             asm = subprocess.check_output(
                 ['objdump', '-d', '-M', 'intel', '--insn-width=16',
                  f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snapshot)], text=True)
-            (output / f'{a:x}.objdump.txt').write_bytes(
-                asm.replace(str(snapshot), '<authenticated-node115>').encode('utf-8'))
+            _atomic_write_bytes(output / f'{a:x}.objdump.txt', asm.replace(str(snapshot), '<authenticated-node115>').encode('utf-8'))
         raw = subprocess.check_output(['readelf', '-rW', str(snapshot)], text=True)
         rows = [l for l in raw.splitlines()
                 if l.startswith(f'{LIBC_SLOT:016x} ') or l.startswith(f'{LANG_SLOT:016x} ')]
         if len(rows) != 2:
             raise ValueError('native entry relocation disagreement')
-        (output / 'selected-relocations.txt').write_bytes(('\n'.join(rows) + '\n').encode('utf-8'))
-    (output / 'frames.txt').write_bytes(('\n'.join(frame_lines) + '\n').encode('utf-8'))
-    (output / 'records.json').write_bytes((json.dumps(report, indent=2) + '\n').encode('utf-8'))
+        _atomic_write_bytes(output / 'selected-relocations.txt', ('\n'.join(rows) + '\n').encode('utf-8'))
+    _atomic_write_bytes(output / 'frames.txt', ('\n'.join(frame_lines) + '\n').encode('utf-8'))
+    _atomic_write_bytes(output / 'records.json', (json.dumps(report, indent=2) + '\n').encode('utf-8'))
     return report
 
 
