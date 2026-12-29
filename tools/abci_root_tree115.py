@@ -1524,7 +1524,7 @@ def _validate_evidence(evidence):
 def _json_bytes(value):
     _require_fields('_exact_json_value', 'json')
     _exact_json_value(value)
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True)
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False)
             + '\n').encode('utf-8')
 
 
