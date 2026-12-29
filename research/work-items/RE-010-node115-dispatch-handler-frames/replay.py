@@ -210,10 +210,10 @@ if __name__ == '__main__':
     args = parser.parse_args()
     target = u.load_target()
     print('RE-010 node #115', u.SHA256)
-    data = measure(target) if args.objects or args.write else json.loads(REPORT.read_text())
+    data = measure(target) if args.objects or args.write else json.loads(REPORT.read_text(encoding="utf-8"))
     text = json.dumps(data, indent=1, sort_keys=True) + '\n'
     verify(target, json.loads(text))
     if args.write:
-        REPORT.write_text(text)
+        REPORT.write_text(text, encoding="utf-8")
     else:
-        require(text == REPORT.read_text(), 'frames.json drift')
+        require(text == REPORT.read_text(encoding="utf-8"), 'frames.json drift')
