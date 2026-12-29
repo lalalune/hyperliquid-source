@@ -838,7 +838,7 @@ def generate(out, case_count=24000):
     write_rows(out / "bodies.tsv", ("body", "start", "end", "bytes", "instructions", "reached", "slot_calls"),
                [(NAMES[t], "%#x" % sizes[t][0], "%#x" % sizes[t][1], sizes[t][1] - sizes[t][0], len(tables[t]), reached[t],
                  " ".join("%#x:%#x" % pair for pair in sites(image, t, *sizes[t]))) for t in TARGETS])
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -854,7 +854,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
-    print(json.dumps(generate(args.out), sort_keys=True))
+    print(json.dumps(generate(args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
