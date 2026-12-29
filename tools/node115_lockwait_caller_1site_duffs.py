@@ -8,6 +8,20 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 SLUG = "RE-001-node115-lockwait-caller-1site-duffs"
 START = 0x635f780
 END = 0x635fb47
@@ -412,7 +426,7 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 967", END - START == 967)
-    prev = fdes[i - 1]
+    prev = _strict_prev(fdes, i, 1)
     check("prev FDE 0x635f6a0..0x635f77c",
           prev == (0x635F6A0, 0x635F77C), str(prev))
     check("prev gap 4 (0xcc padding)", START - prev[1] == 4)
