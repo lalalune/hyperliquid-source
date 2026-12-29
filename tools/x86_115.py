@@ -579,6 +579,25 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x2A and not (rep or repne):
+            # CVTPI2PS xmm, mm/m64 (0F 2A) and CVTPI2PD xmm,
+            # mm/m64 (66 0F 2A) convert packed MMX integers;
+            # MMX state is not modeled. (F3/F2 are the scalar
+            # CVTSI2SS/CVTSI2SD forms.)
+            reg, rm = modrm(True)
+            return finish("cvtpi2pd" if opsize else "cvtpi2ps",
+                          ("x", reg), rm, 8)
+        if two in (0x2C, 0x2D) and not (rep or repne):
+            # CVTTPS2PI/CVTPS2PI mm, xmm/m64 (0F 2C/2D) and
+            # CVTTPD2PI/CVTPD2PI mm, xmm/m128 (66 0F 2C/2D)
+            # convert packed floats to MMX integers. (F3/F2
+            # are the scalar CVTTSS2SI/CVTTSD2SI forms.)
+            reg, rm = modrm(True)
+            name = {(0x2C, False): "cvttps2pi",
+                    (0x2D, False): "cvtps2pi",
+                    (0x2C, True): "cvttpd2pi",
+                    (0x2D, True): "cvtpd2pi"}[(two, opsize)]
+            return finish(name, ("x", reg), rm, 8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1810,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("cvtpi2ps", "cvtpi2pd", "cvttps2pi", "cvtps2pi", "cvttpd2pi", "cvtpd2pi"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
