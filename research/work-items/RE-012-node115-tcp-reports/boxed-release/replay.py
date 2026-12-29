@@ -79,6 +79,6 @@ if __name__ == '__main__':
                         (0x15dacd0+86, 0x15e7650)]:
         assert im.read(site, 5) != b"\xe8"+struct.pack("<i", wrong-site-5)
     print("three duplicate-body substitutions rejected")
-    (HERE/'placed.hex').write_text(a[1].hex()+'\n')
+    (HERE/'placed.hex').write_text(a[1].hex()+'\n', encoding="utf-8")
     report = dict(target=place.SHA, callers=edges, bodies=a[0])
-    (HERE/'results.json').write_text(json.dumps(report, indent=1)+'\n')
+    (HERE/'results.json').write_text(json.dumps(report, indent=1)+'\n', encoding="utf-8")
