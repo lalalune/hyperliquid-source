@@ -201,7 +201,7 @@ def byte_walk_model(records):
     """
     require(all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
     rows, n = list(records), len(records)
-    first = next((i for i in range(n - 1) if rows[i][:20] == rows[i + 1][:20]), None)
+    first = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((i for i in range(n - 1) if rows[i][:20] == rows[i + 1][:20])), object())
     if first is None:
         return rows, n
     rows[first], rows[first + 1] = rows[first + 1], rows[first]
