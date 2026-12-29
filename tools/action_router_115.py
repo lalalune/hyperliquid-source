@@ -124,6 +124,7 @@ class Emu:
         self.mem = {}
         self.r = [0] * 16
         self.cf = self.zf = self.pf = self.sf = self.of = False
+        self.af = False
         self.trace = []
         self.visited = set()
         self.flag = flag
@@ -220,6 +221,8 @@ class Emu:
             self.wn(op[1], val, size)
 
     def addflags(self, a, b, size):
+        # add defines AF as the bit-3 carry.
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         mask = (1 << (8 * size)) - 1
         total = (a & mask) + (b & mask)
         self.cf = total > mask
@@ -230,6 +233,8 @@ class Emu:
         self.pf = bin(total & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
 
     def cmpflags(self, a, b, size):
+        # cmp defines AF as the bit-3 borrow.
+        self.af = (a & 0xF) < (b & 0xF)
         mask = (1 << (8 * size)) - 1
         a &= mask
         b &= mask
@@ -249,26 +254,38 @@ class Emu:
         mask = (1 << (8 * size)) - 1
         a &= mask
         b &= mask
+        # AF: add/adc define the bit-3 carry and sub/cmp/sbb the
+        # bit-3 borrow (carry-in included; an unknown carry-in
+        # poisons AF). AND/OR/XOR/TEST leave AF undefined (Intel
+        # SDM: OF/CF cleared, SF/ZF/PF from the result), so poison
+        # it instead of keeping the previous instruction's value.
         if op == 'add':
+            self.af = (a & 0xF) + (b & 0xF) > 0xF
             total = a + b
             self.cf = total > mask
         elif op == 'adc':
+            self.af = None if self.cf is None else (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
             total = a + b + (1 if self.cf else 0)
             self.cf = total > mask
         elif op in ('sub', 'cmp'):
+            self.af = (a & 0xF) < (b & 0xF)
             total = a - b
             self.cf = a < b
         elif op == 'sbb':
+            self.af = None if self.cf is None else (a & 0xF) < (b & 0xF) + (1 if self.cf else 0)
             borrow = b + (1 if self.cf else 0)
             total = a - borrow
             self.cf = a < borrow
         elif op == 'or':
+            self.af = None
             total = a | b
             self.cf = False
         elif op == 'and':
+            self.af = None
             total = a & b
             self.cf = False
         elif op == 'xor':
+            self.af = None
             total = a ^ b
             self.cf = False
         else:
@@ -394,6 +411,7 @@ class Emu:
                                 (op[0] == 'r' and op[1] in (4, 5, 6, 7))):
                     raise EmuError('high-byte register not modelled')
                 res8 = self.get(op, 1) & self.get(('r', reg), 1)
+                self.af = None  # AF is undefined after TEST
                 self.zf = res8 == 0
                 self.cf = False
                 self.sf = bool(res8 >> 7)
@@ -462,6 +480,7 @@ class Emu:
                     self.cf = bool((self.rn(op[1] + off // 8, 1) >> (off % 8)) & 1)
                 else:
                     self.cf = bool((self.get(op, W) >> (off % (8 * W))) & 1)
+                self.af = None  # AF is undefined after BT
             elif b2 in (0x28, 0x29):
                 p, reg, op = self.modrm(p, rex)
                 if op[0] != 'm':
