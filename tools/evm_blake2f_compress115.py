@@ -416,6 +416,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if (two == 0x01 and not rep and not repne
+                and (window[pos] >> 3) & 7 == 4):
+            reg, rm = modrm()
+            return finish("smsw", rm, ("r", 0), w=2)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1220,6 +1224,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "smsw":
+            # The machine status word (low bits of CR0) is stored; the emulator models no CR0 to store, so no modeled state changes.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
