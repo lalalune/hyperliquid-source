@@ -579,6 +579,13 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x7C, 0x7D) and repne and not (opsize or rep):
+            # HADDPS (F2 0F 7C) and HSUBPS (F2 0F 7D) combine
+            # adjacent single lanes horizontally: the low half from
+            # the first operand, the high half from the second.
+            reg, rm = modrm(True)
+            return finish("haddps" if two == 0x7C else "hsubps",
+                          ("x", reg), rm, 16)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1798,30 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("haddps", "hsubps"):
+            def combine(one, two):
+                nan = [bits for bits in (one, two)
+                       if (bits >> 23) & 0xFF == 0xFF and bits & 0x7FFFFF]
+                if nan:
+                    return nan[0] | (1 << 22)
+                a = struct.unpack("<f", struct.pack("<I", one))[0]
+                b = struct.unpack("<f", struct.pack("<I", two))[0]
+                result = a + b if op == "haddps" else a - b
+                if result != result:
+                    return 0xFFC00000
+                try:
+                    return struct.unpack("<I", struct.pack("<f", result))[0]
+                except OverflowError:
+                    return 0xFF800000 if result < 0 else 0x7F800000
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for value in (left, right):
+                words = [(value >> (32 * index)) & MASK[4]
+                         for index in range(4)]
+                lanes.append(combine(words[0], words[1]))
+                lanes.append(combine(words[2], words[3]))
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
