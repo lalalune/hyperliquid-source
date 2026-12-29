@@ -24,13 +24,13 @@ import varint_size_state_115 as varint  # noqa: E402
 MODULES = (boot, varint)
 
 
-def machine(mod):
+def machine(mod, code="4831c0"):
     # A bare Image shell: alu/logic_flags need no bytes, and the
     # xor r,r step test only needs fetch over a tiny .text.
     cpu = mod.cpu
     image = object.__new__(cpu.Image)
-    image.data = bytes.fromhex("4831c0")  # xor rax, rax
-    image.text_va, image.text_off, image.text_size = 0x1000, 0, 3
+    image.data = bytes.fromhex(code)
+    image.text_va, image.text_off, image.text_size = 0x1000, 0, len(image.data)
     image.cache = {}
     image.sections = {}
     image.rodata = (0, 0, 0)
@@ -67,6 +67,19 @@ class LogicUndefAf(unittest.TestCase):
             m.step()  # xor rax, rax shortcut in the parent
             self.assertIsNone(m.af, mod.__name__)
             self.assertEqual(m.get(mod.cpu.RAX, 64), 0, mod.__name__)
+
+    def test_unknown_test_operand_step_poisons_af(self):
+        # Parent bypasses logic_flags() when a TEST operand is
+        # unknown (flags=[None]*5 for 84/85 and A8/A9); AF must
+        # still be poisoned, not keep its previous value.
+        for mod in MODULES:
+            for code in ("4885c0", "a901000000"):  # test rax,rax / test eax,1
+                m = machine(mod, code)  # rax unknown (known mask 0)
+                m.af = True
+                m.pc = 0x1000
+                m.step()
+                self.assertIsNone(m.af, (mod.__name__, code))
+                self.assertEqual(m.flags, [None] * 5, (mod.__name__, code))
 
     def test_add_cmp_define_af_after_logic(self):
         for mod in MODULES:

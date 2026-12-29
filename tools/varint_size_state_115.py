@@ -28,14 +28,15 @@ class Machine(cpu.Machine):
   super().logic_flags(res,bits)
   self.af=None  # undefined after TEST
  def step(self):
-  # The parent's xor r,r shortcut sets the flag list directly,
-  # bypassing alu(); poison AF there too.
+  # The parent's xor r,r shortcut and its unknown-operand TEST
+  # paths (84/85, A8/A9 set flags=[None]*5 directly) bypass
+  # alu()/logic_flags(); poison AF there too.
   insn=self.image.fetch(self.pc);data=self.image.data;key=insn.key
   xor_self=(isinstance(key,int) and key<0x40 and key&7<4 and key>>3==6
    and data[insn.modrm]>>6==3 and ((data[insn.modrm]>>3)&7)==(data[insn.modrm]&7)
    and ((insn.rex>>2)&1)==(insn.rex&1))
   super().step()
-  if xor_self:self.af=None
+  if xor_self or key in (0x84,0x85,0xa8,0xa9):self.af=None
  def bounds(self,a,n,write=False):
   # Addresses/sizes are native integers and write is a plain flag:
   # a negative size qualified an address outside every role
