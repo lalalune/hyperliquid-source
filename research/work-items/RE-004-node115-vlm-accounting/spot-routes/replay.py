@@ -11,7 +11,7 @@ assert __debug__
 prev = Path(__file__).resolve().parent.parent/'spot-valuation'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     data = runpy.run_path(str(prev/'replay.py'))
-assert log.getvalue() == (prev/'offline.log').read_text()
+assert log.getvalue() == (prev/'offline.log').read_text(encoding="utf-8")
 m, dec, image = (data[k] for k in ('m','dec','image'))
 cpu = dec.cpu
 print('spot-valuation matched',m['digest'],m['cs'].__version__)
