@@ -190,7 +190,7 @@ def inspect(data):
                 break
             va = s['address'] + pos - s['offset']
             if va + 5 + struct.unpack_from('<i', data, pos + 1)[0] == START:
-                callers.append({'address': va, 'opcode': f'{opcode:02x}', 'bytes': data[pos:pos+5].hex()})
+                callers.append({'address': va, 'opcode': f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(opcode)}', 'bytes': data[pos:pos+5].hex()})
             pos += 1
     callers.sort(key=lambda x: x['address'])
     if [(x['address'], x['opcode']) for x in callers] != [(0x1451621, 'e8'), (0x1451ed5, 'e8')]:
