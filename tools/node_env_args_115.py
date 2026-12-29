@@ -691,7 +691,7 @@ def structural_controls(image, detect):
     rows.append(("validator slot does not resolve to the collector", image.relative().get(SLOT_VALIDATOR) != COLLECT))
     rows.append(("unwrap message length is 43", len(UNWRAP_MESSAGE) == 43))
     harness = Harness(image)
-    case, expected = next((c, e) for c, e in detect if c.kind == COLLECT and e[0] == "ok" and e[2])
+    case, expected = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter(((c, e) for c, e in detect if c.kind == COLLECT and e[0] == "ok" and e[2])), object())
     wrong = Case(NEXT, elements=[(7, STRINGS_AT, 3, b"abc")], cursor=0)
     rows.append(("next result compared with the collect rule", spec_run(wrong) != expected))
     rows.append(("a corrupted argv string changes the collected row", corrupted_changes(harness, case, expected)))
