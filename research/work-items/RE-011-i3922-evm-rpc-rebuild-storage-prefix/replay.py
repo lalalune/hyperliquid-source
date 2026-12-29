@@ -156,8 +156,8 @@ def main():
     path=HERE/'observations.json'
     # JSON converts integer mapping keys to strings.
     result=json.loads(json.dumps(result))
-    if '--write' in sys.argv: path.write_text(json.dumps(result,indent=2)+'\n')
-    else: assert result==json.loads(path.read_text()),'static observations changed'
+    if '--write' in sys.argv: path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: assert result==json.loads(path.read_text(encoding="utf-8")),'static observations changed'
     out=ROOT/'work/worker44/storage-prefix'; out.mkdir(parents=True,exist_ok=True)
     logs=[]
     def run(argv):
