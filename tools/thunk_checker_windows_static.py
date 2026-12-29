@@ -863,6 +863,8 @@ def generate(records):
 
 
 def main(argv):
+    if tuple(argv) not in ((), ('--generate',)):
+        raise SystemExit('usage: thunk_checker_windows_static.py [--generate]')
     data = TARGET.read_bytes()
     records = analyze(data)
     if '--generate' in argv:
