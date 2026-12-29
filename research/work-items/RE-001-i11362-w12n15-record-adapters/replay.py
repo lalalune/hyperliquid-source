@@ -9,7 +9,7 @@ from elftools.elf.elffile import ELFFile
 from elftools.dwarf.callframe import FDE
 P = Path(__file__).resolve().parent
 ROOT = P.parents[2]
-R = json.loads((P/'records.json').read_text())
+R = json.loads((P/'records.json').read_text(encoding="utf-8"))
 raw = (ROOT/'artifacts/node/115/hl-node').read_bytes()
 assert hashlib.sha256(raw).hexdigest() == R['target_sha256']
 elf = ELFFile(io.BytesIO(raw))
@@ -91,7 +91,7 @@ with tempfile.TemporaryDirectory(prefix='adapter-replay-',dir=ROOT/'work' if (RO
     print(result.stdout.strip())
     mutation_count=0
     for old,new in [('return 37','return 36'),('record.tag as u32 == 4','record.tag == 4'),('$handler(second, first, &mut copied)','$handler(first, second, &mut copied)')]:
-        mutant=t/'mutant.rs';mutant.write_text((P/'model.rs').read_text().replace(old,new));exe=t/'mutant'
+        mutant=t/'mutant.rs';mutant.write_text((P/'model.rs').read_text(encoding="utf-8").replace(old,new), encoding="utf-8");exe=t/'mutant'
         subprocess.run(testflags+[str(mutant),'-o',str(exe)],check=True,capture_output=True)
         # No core files; all executions are these new test programs.
         def no_core():
