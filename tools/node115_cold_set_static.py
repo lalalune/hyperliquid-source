@@ -38,7 +38,7 @@ def trace_cold_path(target):
         _, blob = read(target, address, len(bytes.fromhex(encoded)))
         if blob.hex() != encoded:
             raise ValueError(f'Unexpected bytes at {address:#x}')
-        instruction, = decoder.disasm(blob, address)
+        instruction, = (lambda _strict_disasm_fn, _strict_disasm_code, _strict_disasm_addr: (lambda _strict_disasm_rows: _strict_disasm_rows if sum(_strict_disasm_i.size for _strict_disasm_i in _strict_disasm_rows) == len(_strict_disasm_code) and (not _strict_disasm_rows or _strict_disasm_rows[0].address == _strict_disasm_addr) else (_ for _ in ()).throw(ValueError('strict-disasm-trailing: incomplete decode, trailing bytes unattested')))(list(_strict_disasm_fn(_strict_disasm_code, _strict_disasm_addr))))(decoder.disasm, blob, address)
         row = dict(bytes=encoded, mnemonic=instruction.mnemonic, operands=instruction.op_str)
         if instruction.mnemonic == 'call':
             operand, = instruction.operands
