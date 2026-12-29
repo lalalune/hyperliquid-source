@@ -386,6 +386,13 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xD9 and not opsize and not rep and not repne and not rex
+            and window[pos] in (0xF0, 0xF1, 0xF2, 0xF3, 0xF9, 0xFB, 0xFE, 0xFF)):
+        x87_name = {0xF0: "f2xm1", 0xF1: "fyl2x", 0xF2: "fptan",
+                    0xF3: "fpatan", 0xF9: "fyl2xp1", 0xFB: "fsincos",
+                    0xFE: "fsin", 0xFF: "fcos"}[window[pos]]
+        pos += 1
+        return finish(x87_name)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1168,32 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("fsin", "fcos", "fsincos", "fptan", "fpatan",
+                    "fyl2x", "fyl2xp1", "f2xm1"):
+            stack = getattr(self, "st", [])
+            need = 2 if op in ("fpatan", "fyl2x", "fyl2xp1") else 1
+            if len(stack) < need:
+                raise Halt("%s with short x87 stack at %#x" % (op, row.va))
+            try:
+                if op == "fsin":
+                    stack[0] = math.sin(stack[0])
+                elif op == "fcos":
+                    stack[0] = math.cos(stack[0])
+                elif op == "fsincos":
+                    stack = [math.cos(stack[0]), math.sin(stack[0])] + stack[1:]
+                elif op == "fptan":
+                    stack = [1.0, math.tan(stack[0])] + stack[1:]
+                elif op == "fpatan":
+                    stack = [math.atan2(stack[1], stack[0])] + stack[2:]
+                elif op == "fyl2x":
+                    stack = [stack[1] * math.log2(stack[0])] + stack[2:]
+                elif op == "fyl2xp1":
+                    stack = [stack[1] * math.log2(stack[0] + 1.0)] + stack[2:]
+                else:
+                    stack[0] = 2.0 ** stack[0] - 1.0
+            except (ValueError, OverflowError):
+                stack = [float("nan")] + stack[need:]
+            self.st = stack
         else:
             self.step_vector(row, op)
         return row.next
