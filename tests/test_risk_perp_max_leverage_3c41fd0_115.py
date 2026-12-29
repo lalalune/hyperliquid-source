@@ -60,6 +60,8 @@ class RiskPerpMaxLeverage3c41fd0Test(unittest.TestCase):
                     )
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-perp-max-leverage-3c41fd0/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'body.bin', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'offline.log', 'verify.py'])
         lines = [
             ln for ln in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
