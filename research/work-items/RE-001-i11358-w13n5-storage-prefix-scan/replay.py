@@ -6,7 +6,7 @@ from pathlib import Path
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 P=Path(__file__).resolve().parent
-R=json.loads((P/'records.json').read_text())
+R=json.loads((P/'records.json').read_text(encoding="utf-8"))
 def sha(b): return hashlib.sha256(b).hexdigest()
 def run(args,**kw): return subprocess.check_output(args,text=True,**kw)
 def target_path():
@@ -87,7 +87,7 @@ def main():
             if s['sh_type']!='SHT_NOBITS' and s['sh_addr']<=a and a+n<=s['sh_addr']+s['sh_size']:
                 o=s['sh_offset']+a-s['sh_addr'];return data[o:o+n]
         raise AssertionError(hex(a))
-    body=read(R['start'],R['end']-R['start']);assert sha(body)==R['body_sha256'];assert body==bytes.fromhex((P/'target.hex').read_text())
+    body=read(R['start'],R['end']-R['start']);assert sha(body)==R['body_sha256'];assert body==bytes.fromhex((P/'target.hex').read_text(encoding="utf-8"))
     f=R['fde'];assert read(int(f['fde_va'],16),len(bytes.fromhex(f['raw'])))==bytes.fromhex(f['raw'])
     # Parse the actual selected FDE header independently: CIE augmentation is zR/zPLR;
     # the target PC encoding is signed pcrel32, and address_range is uint32.
@@ -118,7 +118,7 @@ def main():
         actual=run([str(t/'candidate')],input=feed).splitlines();assert actual==expected_lines
         run(args+['--test',str(P/'candidate.rs'),'-o',str(t/'tests')]);print(run([str(t/'tests')]).strip())
         # Real Rust mutant builds demonstrate discriminating byte fixtures.
-        source=(P/'candidate.rs').read_text();controls={
+        source=(P/'candidate.rs').read_text(encoding="utf-8");controls={
             'tail-size':('wrapping_add(52)','wrapping_add(51)'),
             'endianness':('u64::from_be_bytes','u64::from_le_bytes'),
             'limb-order':('(3-i)*8','i*8'),
@@ -126,7 +126,7 @@ def main():
             'skip-as-stop':('return Admission::Skip;','return Admission::Stop;'),
         };counts={}
         for name,(a,b) in controls.items():
-            assert a in source;(t/'mutant.rs').write_text(source.replace(a,b))
+            assert a in source;(t/'mutant.rs').write_text(source.replace(a,b), encoding="utf-8")
             run(args+['--crate-name','mutant',str(t/'mutant.rs'),'-o',str(t/'mutant')],stderr=subprocess.DEVNULL)
             result=subprocess.run([str(t/'mutant')],input=feed,text=True,capture_output=True)
             got=result.stdout.splitlines();differences=sum(a!=b for a,b in zip(got,expected_lines))
