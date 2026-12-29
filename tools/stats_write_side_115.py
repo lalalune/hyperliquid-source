@@ -432,6 +432,57 @@ class StatisticsImpl:
                 "delegate must be a StatisticsImpl or None")
         return self.delegate
 
+    def _validate_store(self, pick=False):
+        # The shard store is 1 << shard_bits shards of TICKER_CAPACITY
+        # tickers and HISTOGRAM_CAPACITY records each. A store whose
+        # arrays no longer cover the indices the slots compute (shards
+        # or tickers/histograms truncated after construction, or
+        # shard_bits widened past the allocated shard count) crashed
+        # raw with IndexError mid-slot: the fallback seed had already
+        # advanced, earlier shards were already zeroed/set, and the
+        # delegate never saw the call. Refuse before any of that.
+        # The literal mutated-bits arms stay: bits that still pick
+        # inside the store (including the & 31 shift mask) and the
+        # _set_core early exit are read exactly as before.
+        if type(self.shards) is not list or not self.shards:
+            raise ValueError("shard store must be a non-empty exact list")
+        for shard in self.shards:
+            if not isinstance(shard, Shard) \
+                    or type(shard.tickers) is not list \
+                    or len(shard.tickers) != TICKER_CAPACITY \
+                    or type(shard.histograms) is not list \
+                    or len(shard.histograms) != HISTOGRAM_CAPACITY \
+                    or any(not isinstance(rec, HistogramRecord)
+                           for rec in shard.histograms):
+                raise ValueError("malformed shard in store")
+        if pick:
+            shift = _exact_int(self.shard_bits, "shard_bits",
+                               0xFFFFFFFF) & 31
+            if (1 << shift) > len(self.shards):
+                raise ValueError(
+                    "shard_bits picks past the allocated shard store")
+
+    def _validate_chain(self, pick=False, hist=False, gated=False):
+        # A malformed delegate store would otherwise refuse only
+        # after the local write landed; validate the whole chain
+        # (cycle-safe) before the local slot mutates anything. On
+        # the gated record slots a delegate whose enable byte
+        # blocks the record returns without forwarding, so the
+        # chain walk stops there exactly as the call would.
+        seen = {id(self)}
+        node = self._delegate()
+        while node is not None:
+            if id(node) in seen:
+                raise ValueError("delegate chain cycles")
+            seen.add(id(node))
+            if gated:
+                if type(node.enabled) is not int:
+                    raise ValueError("enabled must be an exact integer")
+                if (node.enabled & 0xFF) <= (1 if hist else 0):
+                    return
+            node._validate_store(pick=pick)
+            node = node._delegate()
+
     def record_tick(self, ticker_id, value, cpu=None, seed=None):
         """Slot 0xb0 (0x606fba0): gate, pick, lock-add, forward."""
         tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
@@ -441,6 +492,8 @@ class StatisticsImpl:
         delegate = self._delegate()
         if (self.enabled & 0xFF) == 0 or tid > 0xB1:
             return
+        self._validate_store(pick=True)
+        self._validate_chain(pick=True, gated=True)
         shard = self._pick_shard(cpu, seed)
         self.shards[shard].tickers[tid] = (
             self.shards[shard].tickers[tid] + value
@@ -471,6 +524,14 @@ class StatisticsImpl:
         tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
         value = _exact_int(value, "ticker value")
         delegate = self._delegate()
+        # The capacity slot (178) is physical and stays writable;
+        # past it the set crashed raw inside _set_core, after the
+        # lock was taken. Refuse before the lock, store intact.
+        if tid >= TICKER_CAPACITY:
+            raise IndexError("ticker id past the ticker store")
+        self._validate_store()
+        if tid <= 0xB1:
+            self._validate_chain()
         self._lock()
         try:
             self._set_core(tid, value)
@@ -485,6 +546,11 @@ class StatisticsImpl:
         tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
         bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
         delegate = self._delegate()
+        if tid >= TICKER_CAPACITY:
+            raise IndexError("ticker id past the ticker store")
+        self._validate_store()
+        if tid <= 0xB1:
+            self._validate_chain()
         total = 0
         # 0x6070c9c..0x6070cb5: mov 0x68(%r12),%ecx; shl %cl,%rax; cmp %rax,%rdx; jb
         limit = min(len(self.shards), 1 << (bits & 63))
@@ -511,6 +577,14 @@ class StatisticsImpl:
         delegate = self._delegate()
         if (self.enabled & 0xFF) <= 1:
             return
+        # The capacity record (52) is physical and stays writable;
+        # past it the record crashed raw after the fallback seed
+        # had already advanced. Refuse before the pick.
+        if hid >= HISTOGRAM_CAPACITY:
+            raise IndexError("histogram id past the record store")
+        self._validate_store(pick=True)
+        if hid <= 0x33:
+            self._validate_chain(pick=True, hist=True, gated=True)
         shard = self._pick_shard(cpu, seed)
         self.shards[shard].histograms[hid].record(value)
         if hid <= 0x33 and delegate is not None:
@@ -520,6 +594,7 @@ class StatisticsImpl:
     def reset(self):
         """Slot 0xe0 (0x6070b30): locked zero + re-init; Status OK."""
         bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
+        self._validate_store()
         # 0x6070bb7..0x6070bd0: mov 0x68(%r12),%ecx; shl %cl,%rax; cmp %rax,%rbx; jb
         limit = min(len(self.shards), 1 << (bits & 63))
         out = Status(0)
