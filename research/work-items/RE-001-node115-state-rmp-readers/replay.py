@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOOL = HERE.parent / 'RE-008-alt-state-decoders/census.py'
-PLAN = json.loads((HERE / 'plan.json').read_text())
+PLAN = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
 
 
 def census():
