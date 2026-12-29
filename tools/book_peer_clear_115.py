@@ -379,6 +379,88 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x03 == 0x01 and window[pos + 1] == 0x7C and window[pos + 2] & 0x8F == 0x08 and window[pos + 2] & 0x60 != 0x60 and window[pos + 3] == 0x2E:
+        # AVX512F/VL VUCOMISS, EVEX form
+        # (EVEX.LIG.128.00.0F.W0 2E /r):
+        # pp=00, m-mmmm=0F, EVEX.W=0,
+        # EVEX.U=1 and EVEX.vvvv=1111
+        # reserved (P1 == 0x7C exactly);
+        # P2 masked 0x8F == 0x08 fixes
+        # EVEX.z=0, EVEX.V'=1 and
+        # aaa=0: there is no writemask
+        # form (aaa=k1-k7 and z set are
+        # native #UD, and the assembler
+        # rejects masking), so no mask
+        # gating or fault suppression
+        # exists. EVEX.L'L is ignored
+        # natively (00/01/10 execute,
+        # 11 is #UD) and EVEX.b executes
+        # with a register operand but is
+        # #UD with a memory operand.
+        # The first source is the ModRM
+        # reg field and the second the
+        # r/m field, an xmm register or
+        # mem32 (disp8 scaled by 4);
+        # sources above xmm15 (EVEX.R'
+        # clear, or EVEX.B/X extension
+        # on the r/m register) are
+        # rejected, as only xmm0-15 are
+        # modelled. EVEX.W=1, pp other
+        # than 00, EVEX.U=0, vvvv other
+        # than 1111, m-mmmm other than
+        # 0F, another opcode, and a
+        # legacy prefix or REX before
+        # the EVEX prefix are native
+        # #UD. The VEX and legacy forms
+        # are separate encodings.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rp = 0 if window[pos] & 0x10 else 16
+        evex_br = window[pos + 2] & 0x10
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rp
+        if dest > 15:
+            raise EvidenceError("vucomiss register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vucomiss register at %#x" % va)
+        else:
+            if evex_br:
+                raise EvidenceError("vucomiss broadcast at %#x" % va)
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 4
+                    pos += 1
+                elif mod == 2 or rip:
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vucomiss", ("x", dest), operand, 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1545,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vucomiss":
+            # AVX512F/VL VUCOMISS EVEX form
+            # (EVEX.LIG.128.00.0F.W0 2E /r,
+            # aaa=0 only; no writemask or
+            # zeroing form exists): the low
+            # float32 lane of the first
+            # source (ModRM reg) is compared
+            # unordered with the low lane of
+            # the second source (row.b, the
+            # r/m operand). EFLAGS: greater
+            # ZF=PF=CF=0, less CF=1, equal
+            # ZF=1, unordered (any NaN)
+            # ZF=PF=CF=1; OF, SF and AF are
+            # cleared in every case. No xmm
+            # register is written. Signed
+            # zeros compare equal, subnormals
+            # compare exactly and infinities
+            # order normally. Native-verified.
+            def f32(bits):
+                return struct.unpack("<f", struct.pack(
+                    "<I", bits & 0xFFFFFFFF))[0]
+
+            left = f32(self.xmm[row.a[1]])
+            right = f32(self.vector(row.b))
+            unordered = left != left or right != right
+            self.of = self.sf = self.af = False
+            self.pf = unordered
+            self.zf = unordered or left == right
+            self.cf = unordered or left < right
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
