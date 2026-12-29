@@ -41,7 +41,7 @@ def proposal(im, fdes, rows):
     packet = {}
     for path, starts in [('', [0x36a5440]), ('tif', [0x51ad190]), ('pair', [0x25eacf0]),
                          ('nested', [0x30673b0, 0x31d8560])]:
-        data = json.loads((ROOT/path/'comparison.json').read_text())
+        data = json.loads((ROOT/path/'comparison.json').read_text(encoding="utf-8"))
         check(data.get('sha256', data.get('target_sha256')) == own.SHA, path)
         for a in starts:
             o = im.offset(a)
@@ -98,6 +98,6 @@ if __name__ == '__main__':
     print(own.SHA, REV)
     for filename, content in proposal(*own.graph(1)).items():
         if '--write' in sys.argv:
-            (HERE/filename).write_text(content)
-        check((HERE/filename).read_text() == content, filename)
+            (HERE/filename).write_text(content, encoding="utf-8")
+        check((HERE/filename).read_text(encoding="utf-8") == content, filename)
         print(filename, sha(content.encode()))
