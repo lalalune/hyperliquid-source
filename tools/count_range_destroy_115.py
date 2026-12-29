@@ -237,6 +237,16 @@ def destroy_counted_and_range(obj):
     was non-empty, matching the store at 0x5d5ef39; no storage
     delete and no object delete ever appear.
     """
+    # The offset tables are the element layout itself:
+    # validation reads STRING_OFFSETS/TREE_OFFSETS while
+    # destruction walks STRINGS_BEFORE/AFTER_TREES, so a
+    # rebound table validated a layout the destroy then
+    # crashed on raw (KeyError) or silently skipped.
+    if globals().get("STRINGS_BEFORE_TREES") != (952, 920, 872) or \
+            globals().get("TREE_OFFSETS") != (792, 744) or \
+            globals().get("STRINGS_AFTER_TREES") != (696, 664, 632, 600, 568, 536, 504, 472, 440, 408, 376, 344, 64, 32, 0) or \
+            globals().get("STRING_OFFSETS") != (952, 920, 872, 696, 664, 632, 600, 568, 536, 504, 472, 440, 408, 376, 344, 64, 32, 0):
+        raise ValueError("element offset tables are not the pinned layout")
     if type(obj) is not dict or set(obj) != {
             "count", "counted_base_present", "counted_elements",
             "range_begin_present", "range_elements"} \
