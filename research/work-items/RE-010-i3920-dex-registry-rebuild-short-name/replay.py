@@ -48,8 +48,8 @@ def source_record(path,target):
 def main():
  global O
  assert run(['rustc','--version']).strip()=='rustc 1.95.0 (59807616e 2026-04-14)'
- O=json.loads((P/'observations.json').read_text())
- for line in (P/'MANIFEST.sha256').read_text().splitlines():
+ O=json.loads((P/'observations.json').read_text(encoding="utf-8"))
+ for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
  data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==SHA==O['artifact_sha256']
  e=ELFFile(io.BytesIO(data))
@@ -95,11 +95,11 @@ def main():
   for n in [1,2]:run(['rustc',*flags,'--crate-type=lib','-C','opt-level=3','--emit=obj','candidate.rs','-o',f'candidate{n}.o'],cwd=d)
   assert (d/'candidate1.o').read_bytes()==(d/'candidate2.o').read_bytes()
   result=source_record(d/'candidate1.o',body)
-  assert result==json.loads((P/'comparison.json').read_text())
-  original=(d/'candidate.rs').read_text()
+  assert result==json.loads((P/'comparison.json').read_text(encoding="utf-8"))
+  original=(d/'candidate.rs').read_text(encoding="utf-8")
   mutants=[original.replace('name.len() < 2','name.len() < 3'),original.replace('name.len() > 4','name.len() > 3'),original.replace('return 1;','return 2;'),original.replace('"sol"','"SOL"'),original.replace('!c.is_ascii_lowercase()','!c.is_lowercase()')]
   for m in mutants:
-   assert m!=original;(d/'candidate.rs').write_text(m)
+   assert m!=original;(d/'candidate.rs').write_text(m, encoding="utf-8")
    run(['rustc',*flags,'-C','opt-level=3','harness.rs','-o','mutant'],cwd=d)
    assert run([str(d.resolve()/'mutant')],input=stdin).splitlines()!=expect
   print(json.dumps(dict(cases_per_profile=len(cases),profiles=['debug','release'],semantic_mutants_rejected=len(mutants),byte_corruptions_rejected=583,repeat_objects_equal=True,target_bytes=583,raw_equal=result['raw_equal'],relocation_bytes=112,nonrelocation_differences=0,comparison='relocation-qualified',captured_execution=False),sort_keys=True))
