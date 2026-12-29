@@ -363,8 +363,8 @@ def main():
     raw = BIN.read_bytes()
     assert sha(raw) == DIGEST
     print("node 115", DIGEST, "Capstone", cs.__version__, "pyelftools", elftools.__version__)
-    obj = json.loads((D/"compiler.json").read_text())
-    witnesses = json.loads((D/"witnesses.json").read_text())["witnesses"]
+    obj = json.loads((D/"compiler.json").read_text(encoding="utf-8"))
+    witnesses = json.loads((D/"witnesses.json").read_text(encoding="utf-8"))["witnesses"]
     trials = []
     for fill in (0xcc, 0):
         image, hidden = masked(raw, obj, fill)
