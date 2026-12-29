@@ -118,9 +118,9 @@ def main():
     result=collect()
     encoded=json.dumps(result,indent=2,sort_keys=True)+'\n'
     if sys.argv[1:]==['--write']:
-        (P/'measurements.json').write_text(encoded)
+        (P/'measurements.json').write_text(encoded, encoding="utf-8")
     else:
-        assert json.loads((P/'measurements.json').read_text())==result, 'evidence differs'
+        assert json.loads((P/'measurements.json').read_text(encoding="utf-8"))==result, 'evidence differs'
         def compare(saved):
             if saved != result: raise ValueError('evidence differs')
         trials=[]
