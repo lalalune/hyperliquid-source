@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parent.parent
 for packet in ('lazy-volume-fold', 'segmented-fold'):
     with contextlib.redirect_stdout(io.StringIO()) as out:
         result = runpy.run_path(str(root/packet/'replay.py'))
-    assert out.getvalue() == (root/packet/'offline.log').read_text()
+    assert out.getvalue() == (root/packet/'offline.log').read_text(encoding="utf-8")
     print(packet, 'replayed')
     if packet == 'lazy-volume-fold':
         assert result['perp'] == result['spot'] == (0, 0)
