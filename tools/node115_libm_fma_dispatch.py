@@ -40,13 +40,19 @@ def _require(ok: bool, message: str) -> None:
 
 
 def _read_va(data: bytes, address: int, size: int) -> bytes:
+    _require(type(address) is int and type(size) is int
+             and address >= 0 and size >= 0,
+             f"VA read span is not exact: {address!r}+{size!r}")
     matches = [s for s in sections(data)
                if s["type"] != 8 and s["address"] <= address
                and address + size <= s["address"] + s["size"]]
     _require(len(matches) == 1, f"VA {address:#x}+{size:#x} has no unique file mapping")
     s = matches[0]
     offset = s["offset"] + address - s["address"]
-    return data[offset:offset + size]
+    result = data[offset:offset + size]
+    _require(len(result) == size,
+             f"VA {address:#x}+{size:#x} is truncated in the image")
+    return result
 
 
 def _rel32_target(data: bytes, address: int, opcode: bytes, length: int) -> int:
