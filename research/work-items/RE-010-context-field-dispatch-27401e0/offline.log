@@ -1,0 +1,42 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 9 tests
+test tests::all_15_accepted_names_and_aliases ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::length_12_and_15_first_byte_splits ... ok
+test tests::length_8_first_and_sixth_byte_splits ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xaa72c [0x27401e0, 0x2740770), 1424 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 8a04838f18590997992c7c54ddcfd5d387dd946a157ad26c121a5dce482ecb14
+Before placement 4/1424 differing bytes
+Placed 1 text, 14 jump table and 1 unwind PC32 fields in memory
+Verified 14 destinations at 0x5f4788 with 0/56 differing jump table bytes
+Jump table SHA-256 931d181ce35c2c53ef6972c30b2be6175b70959281ed31f4857ec7a007004238
+Length  3 -> mac -> (9, 12)
+Length  4 -> time -> (9, 5)
+Length  5 -> round -> (9, 4)
+Length  6 -> height -> (9, 2)
+Length  8 -> hardfork -> (9, 1)
+Length  8 -> tx_index -> (9, 3)
+Length  8 -> next_oid -> (9, 7)
+Length  8 -> next_lid -> (9, 8)
+Length  9 -> prev_time -> (9, 6)
+Length 12 -> next_twap_id -> (9, 9)
+Length 12 -> system_nonce -> (9, 10)
+Length 14 -> initial_height -> (9, 0)
+Length 15 -> hardfork_height -> (9, 0)
+Length 15 -> consensus_round -> (9, 4)
+Length 16 -> use_system_nonce -> (9, 11)
+All 15 accepted field/alias names verified, default +0x587 -> (9, 13)
+Target SHA-256 9537c1144d32f46511a8cd05bf198c9a27e978d62418ed71277c90b579629be9
+Placed SHA-256 9537c1144d32f46511a8cd05bf198c9a27e978d62418ed71277c90b579629be9
+After placement 0/1424 differing bytes
+Rejected one-byte mac literal corruption at +0x23
+Rejected one-byte PC32 displacement corruption at +0x14
