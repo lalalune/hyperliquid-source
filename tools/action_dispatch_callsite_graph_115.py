@@ -162,7 +162,7 @@ def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     return summary
 
 
@@ -171,7 +171,7 @@ def main() -> None:
     parser.add_argument("--binary", type=Path, default=TARGET)
     parser.add_argument("--out", type=Path, default=TASK)
     args = parser.parse_args()
-    print(json.dumps(write_outputs(args.binary.read_bytes(), args.out), indent=2))
+    print(json.dumps(write_outputs(args.binary.read_bytes(), args.out), indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
