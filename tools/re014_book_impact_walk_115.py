@@ -100,6 +100,12 @@ SPECIAL = (0, 1, 2, 3, 99, 100, 0xFF, 0xFFFF, 0xFFFFFFFF, 0x100000000, 0x7FFFFFF
 
 def magnitude(rng, profile, small, mid, big):
     """One value whose size depends on the profile (0 tiny .. 3 extreme, specials mixed in)."""
+    # Profiles are 0..3: a negative profile indexed the size
+    # tuple from the end, silently aliasing the extreme
+    # profile, True aliased profile 1, and 4 crashed raw with
+    # IndexError. Refuse anything but the exact documented set.
+    if type(profile) is not int or not 0 <= profile <= 3:
+        raise ValueError('magnitude profile must be exact int in 0..3')
     if profile == 3 and rng.below(3) == 0:
         return rng.pick(SPECIAL)
     top = (small, mid, big, M64)[profile]
