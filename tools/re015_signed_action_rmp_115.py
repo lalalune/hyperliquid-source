@@ -29,6 +29,20 @@ import struct
 
 import sys
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2884,7 +2898,7 @@ def fl_helper_bytes(c, target, mapping, mut):
         return b""
     args = sa_stub_args(target, c["st"])
     fc = {"helper": target, "flag": 1 if mapping else 0, "fault": None, "prefix": b"",
-          "args": args + (0,) * (3 - len(args)), "value": b"", "key": c.get("key", FL_KEY)}
+          "args": args + _strict_repeat((0,), 3 - len(args)), "value": b"", "key": c.get("key", FL_KEY)}
     kind = fh_HELPERS[target][3]
     if kind == "str":
         ptr, n = args
