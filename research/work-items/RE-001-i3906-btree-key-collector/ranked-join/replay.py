@@ -50,9 +50,9 @@ def repeat():
     output = json.dumps(record, indent=2) + "\n"
     path = here/"cold-mismatch.json"
     if sys.argv[1:] == ["--emit"]:
-        path.write_text(output)
+        path.write_text(output, encoding="utf-8")
     else:
-        assert path.read_text() == output
+        assert path.read_text(encoding="utf-8") == output
     print("Cold callback excluded: 729 source bytes vs 421 target bytes")
     return built
 
