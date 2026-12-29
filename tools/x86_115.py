@@ -579,6 +579,14 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] in (0xD0, 0xD1):
+            # XGETBV (0F 01 D0) reads XCR0 (selected by ECX,
+            # only 0 exists) into EDX:EAX; XSETBV (0F 01 D1)
+            # writes it from EDX:EAX.
+            name = "xgetbv" if window[pos] == 0xD0 else "xsetbv"
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -847,6 +855,7 @@ class Machine:
         self.keep_rdx = False
         self.step_limit = STEP_LIMIT
         self.xmm_result = None
+        self.xcr0 = 1
 
     def read_code(self, va, count):
         offset = self.image.offset(va)
@@ -1791,6 +1800,19 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("xgetbv", "xsetbv"):
+            if self.regs[RCX] & MASK[4]:
+                raise Halt("unmodeled XCR selector at %#x" % row.va)
+            if op == "xgetbv":
+                self.put(("r", RAX), 4, self.xcr0 & MASK[4])
+                self.put(("r", RDX), 4, self.xcr0 >> 32)
+            else:
+                value = (self.regs[RAX] & MASK[4]) | \
+                    (self.regs[RDX] & MASK[4]) << 32
+                if not value & 1:
+                    raise Halt("xsetbv clears XCR0 x87 bit at %#x"
+                               % row.va)
+                self.xcr0 = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
