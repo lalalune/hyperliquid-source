@@ -391,8 +391,8 @@ def generate_cases(seed=115):
         expected = _run_scenario(p)
         rows.append({"id": f"type-{i:04d}", "group": "type_install",
                      "scenario": "type_and_install",
-                     "param": json.dumps(p, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(p, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 2: create + buffer (600) ---
     for i in range(600):
@@ -409,8 +409,8 @@ def generate_cases(seed=115):
         expected = _run_scenario(p)
         rows.append({"id": f"create-{i:04d}", "group": "create_buffer",
                      "scenario": "create_and_buffer",
-                     "param": json.dumps(p, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(p, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 3: re-entry, two sequential calls (600) ---
     for i in range(600):
@@ -422,8 +422,8 @@ def generate_cases(seed=115):
         expected = _run_scenario(p)
         rows.append({"id": f"reentry-{i:04d}", "group": "reentry",
                      "scenario": "reentry_two_calls",
-                     "param": json.dumps(p, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(p, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 4: bindings (600) ---
     rows.extend(_bindings_rows())
@@ -481,8 +481,8 @@ def _bindings_rows():
 
     def add(cid, scenario, param, expected):
         rows.append({"id": cid, "group": "bindings", "scenario": scenario,
-                     "param": json.dumps(param, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(param, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     start, end = 0x5F01E80, 0x5F01ED2
     body = data[_va_to_off(start):_va_to_off(end)]
