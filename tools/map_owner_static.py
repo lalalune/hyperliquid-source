@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 map owner of the flag-group chain."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import hashlib
@@ -261,7 +269,7 @@ def _pin(data,site,expected,label):
     # could match the wrong bytes or record a bad label.
     if type(data) is not bytes or type(site) is not int or type(expected) is not str or type(label) is not str:
         raise ValueError('_pin requires exact bytes data, int site and str expected/label')
-    raw=read(data,site,len(bytes.fromhex(expected)))[1]
+    raw=read(data,site,len(strict_fromhex(expected)))[1]
     if raw.hex()!=expected:
         raise ValueError(f'{label} changed')
     return hex(site)
@@ -348,14 +356,14 @@ def handle_census(data):
     body=read(data,CONSUMER,CONSUMER_END-CONSUMER)[1]
     census={}
     for name,(hexpat,expected) in HANDLE_CENSUS.items():
-        pat=bytes.fromhex(hexpat);sites=[];index=body.find(pat)
+        pat=strict_fromhex(hexpat);sites=[];index=body.find(pat)
         while index!=-1:
             sites.append(CONSUMER+index);index=body.find(pat,index+1)
         if sites!=expected:
             raise ValueError(f'handle census {name} changed')
         census[name]=[hex(s) for s in sites]
     for hexpat in HEIGHT_STORE_PATTERNS:
-        if body.find(bytes.fromhex(hexpat))!=-1:
+        if body.find(strict_fromhex(hexpat))!=-1:
             raise ValueError('consumer height store census changed')
     census['height_stores']=[]
     census['total_accesses']=sum(len(v) for v in census.values() if isinstance(v,list))
@@ -428,13 +436,13 @@ def collect_layout_census(data):
     body=read(data,COLLECT,COLLECT_END-COLLECT)[1]
     out={}
     for name,hexpat in COLLECT_COUNT_PATTERNS.items():
-        pat=bytes.fromhex(hexpat);sites=[];index=body.find(pat)
+        pat=strict_fromhex(hexpat);sites=[];index=body.find(pat)
         while index!=-1:
             sites.append(COLLECT+index);index=body.find(pat,index+1)
         out[name]=[hex(s) for s in sites]
     children=[]
     for hexpat in COLLECT_CHILD_PATTERNS:
-        pat=bytes.fromhex(hexpat);index=body.find(pat)
+        pat=strict_fromhex(hexpat);index=body.find(pat)
         while index!=-1:
             children.append(COLLECT+index);index=body.find(pat,index+1)
     out['child_accesses']=[hex(s) for s in sorted(set(children))]
