@@ -54,10 +54,10 @@ def object_body(path):
 
 def main():
     # Manifest is mandatory: failure is never bypassed in standalone copies.
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest,name=line.split('  ',1)
         assert '/' not in name and sha((P/name).read_bytes())==digest, name
-    data=json.loads((P/'target.json').read_text()); assert data['target_sha256']==DIGEST
+    data=json.loads((P/'target.json').read_text(encoding="utf-8")); assert data['target_sha256']==DIGEST
     target=pathlib.Path.cwd()/'artifacts/node/115/hl-node'
     assert target.is_file(), 'Run at repository root with authenticated artifact available as data'
     assert sha(target.read_bytes())==DIGEST
@@ -100,7 +100,7 @@ def main():
         assert built[0]==built[1], 'absolute source-path drift'
         test=run(flags+['--test',str(P/'tests.rs'),'-o',str(scratch/'tests')],check=True)
         tested=run([str(scratch/'tests'),'--test-threads=1'],check=True);print(tested.stdout.strip())
-        source=(P/'wrapper.rs').read_text()
+        source=(P/'wrapper.rs').read_text(encoding="utf-8")
         mutants={
           'level-boundary':('load(Ordering::Relaxed) < 2','load(Ordering::Relaxed) < 1'),
           'zero-interest':('else if interest != 0 {','else if interest == 0 {'),
@@ -114,7 +114,7 @@ def main():
         controls=[]
         for name,(old,new) in mutants.items():
             assert source.count(old)==1,(name,old)
-            d=scratch/name;d.mkdir();(d/'wrapper.rs').write_text(source.replace(old,new));shutil.copyfile(P/'tests.rs',d/'tests.rs')
+            d=scratch/name;d.mkdir();(d/'wrapper.rs').write_text(source.replace(old,new), encoding="utf-8");shutil.copyfile(P/'tests.rs',d/'tests.rs')
             run(flags+['--test',str(d/'tests.rs'),'-o',str(d/'tests')],check=True)
             result=run([str(d/'tests'),'--test-threads=1']);assert result.returncode!=0,name
             controls.append(name)
