@@ -193,7 +193,7 @@ def main():
     args = parser.parse_args()
     output = derive(Image(args.target.read_bytes()), json.loads(args.spec.read_text()))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(output, indent=2) + '\n', encoding='utf8')
+    args.output.write_text(json.dumps(output, indent=2, sort_keys=True) + '\n', encoding='utf8')
 
 if __name__ == '__main__':
     main()
