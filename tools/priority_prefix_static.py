@@ -161,7 +161,7 @@ def generate(binary, output):
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
         for start, end, slot in OWNERS:
-            matched = [l for l in frames.splitlines() if f'pc={start:016x}..{end:016x}' in l]
+            matched = [l for l in frames.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(start)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(end)}' in l]
             if len(matched) != 1:
                 raise ValueError('native priority FDE disagreement')
             lines.extend(matched)
