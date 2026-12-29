@@ -459,6 +459,13 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0x0F and not opsize and rep and not repne and not rex
+            and window[pos] == 0x38 and window[pos + 1] in (0xFA, 0xFB)
+            and window[pos + 2] >> 6 == 3):
+        name = "encodekey128" if window[pos + 1] == 0xFA else "encodekey256"
+        pos += 2
+        reg, rm = modrm()
+        return finish(name, ("r", reg), rm, w=4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1529,13 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("encodekey128", "encodekey256"):
+            ops = getattr(self, "encodekey_ops", None)
+            if ops is None:
+                ops = self.encodekey_ops = []
+            ops.append((op, row.a[1], row.b[1],
+                        self.regs[row.a[1]] & 0xFFFFFFFF,
+                        self.regs[row.b[1]] & 0xFFFFFFFF))
         else:
             self.step_vector(row, op)
         return row.next
