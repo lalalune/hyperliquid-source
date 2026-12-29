@@ -642,7 +642,7 @@ def analyze(data):
     relrows = [[hex(k), hex(v['offset']), 'R_X86_64_RELATIVE', hex(v['addend']), 'context']
                for k, v in sorted(relocations.items())]
     roundrows = [[i, hex(rounds_va + 8 * i), hex(map_range(secs, rounds_va + 8 * i, 8)),
-                  f'{value:016x}'] for i, value in enumerate(rounds)]
+                  f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(value)}'] for i, value in enumerate(rounds)]
     report = {
         'target_release': '115', 'binary_sha256': DIGEST,
         'selected_fde_count': len(functions), 'fixed_window_count': len(windows),
