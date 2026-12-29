@@ -1,0 +1,175 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "curated_source_files": 136,
+  "total_records": 3293,
+  "total_windows": 2913,
+  "total_added_bytes": 132516,
+  "l4_copy_breakdown": {
+    "fde_named": 36,
+    "orphan": 46
+  },
+  "sections": {
+    ".eh_frame": {
+      "section_bytes": 7803772,
+      "before_bytes": 7664652,
+      "added_bytes": 40840,
+      "after_bytes": 7705492,
+      "remaining_open_bytes": 98280,
+      "before_pct": 98.2173,
+      "after_pct": 98.7406,
+      "records": 1421,
+      "windows": 1379
+    },
+    ".eh_frame_hdr": {
+      "section_bytes": 1082516,
+      "before_bytes": 1071940,
+      "added_bytes": 3184,
+      "after_bytes": 1075124,
+      "remaining_open_bytes": 7392,
+      "before_pct": 99.023,
+      "after_pct": 99.3171,
+      "records": 398,
+      "windows": 363
+    },
+    ".gcc_except_table": {
+      "section_bytes": 2900276,
+      "before_bytes": 2480200,
+      "added_bytes": 88492,
+      "after_bytes": 2568692,
+      "remaining_open_bytes": 331584,
+      "before_pct": 85.516,
+      "after_pct": 88.5672,
+      "records": 1474,
+      "windows": 1171
+    }
+  },
+  "layers": {
+    "L1-compiled-fde": {
+      "records": 129,
+      "bytes": 16396,
+      "by_section": {
+        ".eh_frame": 16396
+      }
+    },
+    "L1-compiled-lsda": {
+      "records": 1188,
+      "bytes": 85052,
+      "by_section": {
+        ".gcc_except_table": 85052
+      }
+    },
+    "L1-compiled-lsda-ptr": {
+      "records": 512,
+      "bytes": 2048,
+      "by_section": {
+        ".eh_frame": 2048
+      }
+    },
+    "L2-cfi-synth": {
+      "records": 345,
+      "bytes": 20656,
+      "by_section": {
+        ".eh_frame": 20656
+      }
+    },
+    "L2-layout-lsda-ptr": {
+      "records": 435,
+      "bytes": 1740,
+      "by_section": {
+        ".eh_frame": 1740
+      }
+    },
+    "L3-hdr-catchup": {
+      "records": 398,
+      "bytes": 3184,
+      "by_section": {
+        ".eh_frame_hdr": 3184
+      }
+    },
+    "L3-lsda-fill": {
+      "records": 204,
+      "bytes": 572,
+      "by_section": {
+        ".gcc_except_table": 572
+      }
+    },
+    "L4-lsda-copy": {
+      "records": 82,
+      "bytes": 2868,
+      "by_section": {
+        ".gcc_except_table": 2868
+      }
+    }
+  },
+  "owners": {
+    "foundation/-": 496,
+    "action-wire/-": 339,
+    "consensus/-": 192,
+    "foundation/vendored-crates": 188,
+    "info-api/-": 177,
+    "action-dispatch/-": 176,
+    "foundation/rust-alloc": 168,
+    "dex-registry/-": 116,
+    "assets/-": 113,
+    "serialization/-": 110,
+    "node-runtime/-": 103,
+    "abci/-": 101,
+    "exchange/-": 92,
+    "risk/-": 81,
+    "foundation/rust-core": 79,
+    "evm/-": 78,
+    "orderbook/-": 70,
+    "transport/-": 56,
+    "storage/-": 42,
+    "evm/vendored-crates": 39,
+    "evm-rpc/vendored-crates": 27,
+    "exchange/rust-alloc": 27,
+    "consensus/rust-alloc": 27,
+    "staking/-": 25,
+    "l1-shared/-": 22,
+    "fees/-": 20,
+    "dex-registry/rust-alloc": 19,
+    "info-api/vendored-crates": 19,
+    "storage/rust-core": 19,
+    "storage/rust-alloc": 18,
+    "action-wire/vendored-crates": 17,
+    "evm-rpc/-": 15,
+    "bridge/-": 15,
+    "evm-rpc/rust-core": 15,
+    "node-runtime/rust-core": 14,
+    "consensus/rust-core": 13,
+    "info-api/rust-alloc": 10,
+    "storage/vendored-crates": 10,
+    "exchange/rust-core": 9,
+    "abci/rust-alloc": 9,
+    "assets/rust-alloc": 9,
+    "foundation/rust-std": 8,
+    "risk/vendored-crates": 8,
+    "orderbook/rust-core": 8,
+    "abci/rust-core": 8,
+    "evm-rpc/rust-alloc": 7,
+    "node-runtime/vendored-crates": 7,
+    "fees/vendored-crates": 7,
+    "info-api/rust-core": 6,
+    "evm/rust-core": 5,
+    "abci/rust-std": 5,
+    "evm/rust-alloc": 5,
+    "node-runtime/rust-alloc": 5,
+    "assets/vendored-crates": 5,
+    "orderbook/rust-alloc": 4,
+    "assets/rust-core": 4,
+    "fees/rust-core": 4,
+    "risk/rust-core": 3,
+    "exchange/vendored-crates": 3,
+    "consensus/vendored-crates": 3,
+    "l1-shared/rust-alloc": 2,
+    "abci/vendored-crates": 2,
+    "dex-registry/vendored-crates": 2,
+    "storage/rust-std": 2,
+    "staking/rust-alloc": 1,
+    "risk/rust-alloc": 1,
+    "bridge/rust-alloc": 1,
+    "action-wire/rust-core": 1,
+    "dex-registry/rust-core": 1
+  }
+}

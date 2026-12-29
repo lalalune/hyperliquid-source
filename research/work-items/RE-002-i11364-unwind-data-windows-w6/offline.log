@@ -1,0 +1,30 @@
+# RE-002-i11364-unwind-data-windows-w6 offline verification log
+# Target: artifacts/node/115/hl-node (SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+
+$ python3 -O -B research/work-items/RE-002-i11364-unwind-data-windows-w6/register.py --check
+CHECK PASS: 3293 records, 2913 windows, +132,516 B verified against node #115; all blobs, shard and pins match bit-for-bit.
+
+$ python3 -O -B research/work-items/RE-002-i11364-unwind-data-windows-w6/register.py --self-test
+  rejected: L1 FDE: pc_begin shifted +1 byte
+  rejected: L1 FDE: wrong CIE selected
+  rejected: L1 FDE: LSDA address shifted +4 bytes
+  rejected: L1 FDE: last compiled CFA byte flipped
+  rejected: L1 LSDA: compiled table byte flipped
+  rejected: L2 CFI-synth: first push r64 mutated to pop r64
+  rejected: L2 layout-chain: LSDA pointer shifted +4 bytes
+  rejected: L3 .eh_frame_hdr: initial_location shifted +1 byte
+  rejected: L3 LSDA fill: non-zero pad byte
+  rejected: L4 LSDA copy: origin table byte mutated
+SELF-TEST PASS: 10/10 corruption controls rejected, uncorrupted baseline accepted.
+
+$ python3 -O -B research/work-items/RE-002-i11364-unwind-data-windows-w6/register.py --rebuild
+REBUILD DETERMINISM PASS: two independent from-scratch builds produced identical SHA-256 digests:
+  295c4ebb9b060c95b98c2fa25d8f0bd3f99150f34927a3a0d26be070c996584d  fde.bin
+  0ac3a27574ea50e19cd04a9d57c087a70c7b14628d94f4e011eb23aface7ca2b  hdr.bin
+  353ca573ce10be55302d3121516fe92bc21781b571cbd2741d549498a32a3854  lsda.bin
+  19b10b634677fa68bd190ea098b3b1f4d6c327ab95a98e9996f4e853ad994c02  records.tsv
+  3946a114e8d3600d7dec515b1d462a27fb345867fe9cbd184337eb0353cd6cd1  shard.json
+  f626086c983d02a33332534c40adc5429bd65880872191df7b26327bed1ae05c  summary.json
+
+$ python3 -O -B -c 'byte_progress.compare_data on all 2,913 windows'
+byte_progress.compare_data PASS: 2913/2913 windows raw_equal (132,516 B)
