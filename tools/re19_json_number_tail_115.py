@@ -373,6 +373,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 3 and ((window[pos + 3] == 0x26 and window[pos + 1] & 0x87 == 0x85) or (window[pos + 3] == 0x56 and window[pos + 1] & 0x87 in (5, 0x85))) and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] & 0x18 == 8 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 != 3 and window[pos + 4] >> 6 != 3:
+        # AVX512F/VL vgetmantpd
+        # (66.0F3A.W1 26 /r ib,
+        # imm8[1:0] interval/sign)
+        # and AVX512DQ/VL
+        # vreduceps/vreducepd
+        # (66.0F3A.W0/W1 56 /r ib,
+        # imm8[7:4]=n quantum
+        # 2^-n, imm8[1:0] rounding
+        # nearest-even/down/up/
+        # truncate, imm8[3:2]
+        # ignored), pp=01, masked
+        # memory-source forms with
+        # destination above 15,
+        # writemask k1-k7 merging or
+        # zeroing, EVEX.128/256/512
+        # (VL forms exist for all
+        # three), b=0 (no broadcast).
+        # P0 low bits fix EVEX.R'=0
+        # (dest 16-31 from ModRM.reg
+        # plus inverted R) and
+        # m-mmmm=0F3A, inverted X/B
+        # extend SIB index/base, P1
+        # fixes W per kind, U=1,
+        # pp=01 and unused vvvv=1111,
+        # P2 fixes b=0, unused V'=1
+        # (inverted), aaa=k1-k7, z
+        # either, L'L=00/01/10.
+        # Source is r/m memory
+        # (mod != 3, SIB/RIP-rel),
+        # disp8 scaled by vector
+        # width 16/32/64; imm8
+        # follows. Writemask per
+        # dword (vreduceps) or per
+        # qword (pd forms). Dest
+        # 0-15 (R'=1), unmasked,
+        # register source, b=1,
+        # L'L=11, W/pp/U/m-mmmm/
+        # vvvv/V' mismatch, other
+        # opcode, legacy/REX before
+        # EVEX fall through. cc
+        # packs aaa | z << 3 |
+        # L'L << 4 | kind << 6 |
+        # imm8 << 8 (kind 0=
+        # vgetmantpd, 1=vreduceps,
+        # 2=vreducepd); row.width
+        # is vector width 16/32/64.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        ll = window[pos + 2] >> 5 & 3
+        kind = 0 if window[pos + 3] == 0x26 else 2 if window[pos + 1] & 0x80 else 1
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (16 << ll)
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        imm8v = window[pos]
+        pos += 1
+        cc = aaa | z << 3 | ll << 4 | kind << 6 | imm8v << 8
+        name = ("vgetmantpd", "vreduceps", "vreducepd")[kind]
+        return finish(name, ("x", dest), operand, 16 << ll, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -795,7 +886,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -889,7 +982,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1458,6 +1551,149 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vgetmantpd", "vreduceps", "vreducepd"):
+            # AVX512F/VL get mantissa
+            # pd and AVX512DQ/VL
+            # reduce ps/pd (imm8),
+            # masked memory-source
+            # forms with destination
+            # above 15 (row.cc packs
+            # aaa | z << 3 | L'L << 4 |
+            # kind << 6 | imm8 << 8,
+            # row.width vector bytes
+            # 16/32/64, b=0). Exact
+            # semantics, native-
+            # verified: getmantpd
+            # returns the normalized
+            # mantissa in [1,2)
+            # (imm8[0]=0) or [0.5,1)
+            # (imm8[0]=1), sign from
+            # source (imm8[1]=0) or
+            # zero (imm8[1]=1); zero/
+            # inf give 1.0 with that
+            # sign, NaN quieted and
+            # preserved, denormals
+            # normalized. vreduce
+            # returns src minus the
+            # multiple of 2^-n
+            # (n=imm8[7:4]) obtained
+            # by rounding src/2^-n
+            # per imm8[1:0] (0 nearest
+            # even, 1 down, 2 up, 3
+            # truncate; imm8[3:2]
+            # ignored), computed in
+            # exact integer arithmetic
+            # and truncated toward
+            # zero to the element
+            # format (matching native
+            # hardware, e.g. a tiny
+            # denormal reduced against
+            # a much larger quantum);
+            # a zero result is -0 only
+            # for rounding down, inf
+            # gives +0, NaN is quieted
+            # and preserved. Writemask
+            # per dword (vreduceps) or
+            # qword (pd forms);
+            # masked-off merge old or
+            # zero with z=1, bits above
+            # vector width zeroed. 32
+            # vector regs, low 128 of
+            # self.zmm synced with
+            # self.xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            kind = (row.cc >> 6) & 3
+            elem = 4 if kind == 1 else 8
+            imm = row.cc >> 8 & 255
+            lanes = row.width // elem
+            writemask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            mem_vec = self.memory.read(self.address(row.b), row.width)
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            result = 0
+            for lane in range(lanes):
+                if writemask >> lane & 1:
+                    bits = mem_vec >> (elem * 8 * lane) & ((1 << (elem * 8)) - 1)
+                    if kind == 0:
+                        sign = 0 if imm & 2 else bits & 0x8000000000000000
+                        exp = bits >> 52 & 2047
+                        frac = bits & ((1 << 52) - 1)
+                        if exp == 2047 and frac:
+                            value = bits | (1 << 51)
+                        elif exp == 2047 or not (exp or frac):
+                            value = sign | 0x3FF0000000000000
+                        else:
+                            if exp:
+                                nfrac = frac
+                            else:
+                                nfrac = frac << (53 - frac.bit_length()) & ((1 << 52) - 1)
+                            value = sign | (0x3FE0000000000000 if imm & 1 else 0x3FF0000000000000) | nfrac
+                    else:
+                        if elem == 4:
+                            prec, bias, fbits = 24, 127, 23
+                        else:
+                            prec, bias, fbits = 53, 1023, 52
+                        sign = bits >> (elem * 8 - 1) & 1
+                        exp = bits >> fbits & (2 * bias + 1)
+                        frac = bits & ((1 << fbits) - 1)
+                        if exp == 2 * bias + 1:
+                            value = bits | (1 << (fbits - 1)) if frac else 0
+                        else:
+                            if exp:
+                                mant = frac | (1 << fbits)
+                                ebase = exp - bias - fbits
+                            else:
+                                mant = frac
+                                ebase = 1 - bias - fbits
+                            nn = imm >> 4 & 15
+                            rnd = imm & 3
+                            shift = ebase + nn
+                            if shift >= 0:
+                                kmag, rem, half = mant << shift, 0, 0
+                            else:
+                                kmag = mant >> -shift
+                                rem = mant & ((1 << -shift) - 1)
+                                half = 1 << (-shift - 1)
+                            inc = False
+                            if rnd == 0:
+                                inc = bool(rem) and (rem > half or (rem == half and kmag & 1))
+                            elif rnd == 1:
+                                inc = bool(sign and rem)
+                            elif rnd == 2:
+                                inc = bool(not sign and rem)
+                            if inc:
+                                kmag += 1
+                            ksigned = -kmag if sign else kmag
+                            scale_exp = ebase if ebase < -nn else -nn
+                            resid = ((-mant if sign else mant) << (ebase - scale_exp)) - (ksigned << (-nn - scale_exp))
+                            if resid == 0:
+                                value = (1 << (elem * 8 - 1)) if rnd == 1 else 0
+                            else:
+                                rsign = 1 if resid < 0 else 0
+                                mag = -resid if resid < 0 else resid
+                                emin = 1 - bias
+                                eout = mag.bit_length() - 1 + scale_exp
+                                if eout >= emin:
+                                    drop = mag.bit_length() - prec
+                                    omant = mag >> drop if drop > 0 else mag << -drop
+                                    value = rsign << (elem * 8 - 1) | (eout + bias) << fbits | (omant - (1 << fbits))
+                                else:
+                                    drop = (emin - fbits) - scale_exp
+                                    omant = mag >> drop if drop > 0 else mag << -drop
+                                    value = rsign << (elem * 8 - 1) | omant
+                elif row.cc & 8:
+                    value = 0
+                else:
+                    value = old >> (elem * 8 * lane) & ((1 << (elem * 8)) - 1)
+                result |= value << (elem * 8 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
