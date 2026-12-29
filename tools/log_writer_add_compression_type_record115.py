@@ -649,7 +649,7 @@ def _read_census():
 
 def _va_to_off(va):
     out = subprocess.check_output(
-        ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")]).decode()
+        ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")], stdin=subprocess.DEVNULL).decode()
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
