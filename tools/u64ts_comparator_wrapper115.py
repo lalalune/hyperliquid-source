@@ -258,6 +258,8 @@ def compare_timestamp(a, b):
 
 def compare_timestamp_model(a, b):
     """Independent model: ascending u64 comparison."""
+    a = _checked_ts_key(a, "a")
+    b = _checked_ts_key(b, "b")
     return (int.from_bytes(a[:8], "little")
             > int.from_bytes(b[:8], "little")) - (
         int.from_bytes(a[:8], "little")
@@ -296,6 +298,8 @@ def compare(a, b):
 def compare_model(a, b):
     """Independent model: bytewise user-key order, then timestamps
     descending."""
+    a = _checked_ts_key(a, "a")
+    b = _checked_ts_key(b, "b")
     ua, ub = a[:-TS_SIZE], b[:-TS_SIZE]
     if ua != ub:
         n = min(len(ua), len(ub))
@@ -332,6 +336,10 @@ def compare_without_timestamp(a, a_has_ts, b, b_has_ts):
 
 def compare_without_timestamp_model(a, a_has_ts, b, b_has_ts):
     """Independent model: strip flagged timestamps, plain compare."""
+    a_has_ts = _checked_flag(a_has_ts, "a_has_ts")
+    b_has_ts = _checked_flag(b_has_ts, "b_has_ts")
+    a = _checked_ts_key(a, "a") if a_has_ts else _checked_bytes(a, "a")
+    b = _checked_ts_key(b, "b") if b_has_ts else _checked_bytes(b, "b")
     ua = a[:-TS_SIZE] if a_has_ts else a
     ub = b[:-TS_SIZE] if b_has_ts else b
     if ua != ub:
