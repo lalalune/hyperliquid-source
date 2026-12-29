@@ -7,7 +7,7 @@ from capstone.x86 import X86_OP_REG, X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elftools.elf.elffile import ELFFile
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
-inputs=json.loads((HERE/'inputs.json').read_text())
+inputs=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
 for path,digest in inputs['helpers'].items():assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest
 sys.path.insert(0,str(ROOT/'tools'))
 from fde_extents import eh_frame_records
@@ -188,7 +188,7 @@ run(['rustc','+1.95.0','--edition=2024','--test','-O',str(HERE/'recovery.rs'),'-
 testlog=run([str(WORK/'tests'),'--test-threads=1']);assert '1 passed; 0 failed' in testlog
 result={'target_sha256':DIGEST,'target_fde':nf,'target_hex':native.hex(),'source_hex':source.hex(),'target_sha256_body':sha(native),'source_sha256_body':sha(source),'source_object_sha256':builds[0], 'source_relocations':srels,'target_slots':{hex(k):rels[k] for k in [*roles,TABLE]},'target_lsda':nls,'source_lsda':sls,'caller_edges':chain,'writer_guard':fingerprint(read(0x5ab5f8d,14),0x5ab5f8d),'target_instructions':fingerprint(native,BASE),'source_instructions':fingerprint(source,0),'raw_equal_complete_functions':0,'target_length':len(native),'source_length':len(source),'static_cases':cases,'corruption_controls':controls,'rust_cases':108,'tools':{'rustc':run(['rustc','+1.95.0','--version']).strip(),'capstone':capstone.__version__}}
 encoded=json.dumps(result,indent=2)+'\n'
-if '--record' in sys.argv:(HERE/'observations.json').write_text(encoded)
-else:assert json.loads((HERE/'observations.json').read_text())==json.loads(encoded)
+if '--record' in sys.argv:(HERE/'observations.json').write_text(encoded, encoding="utf-8")
+else:assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==json.loads(encoded)
 print(json.dumps({k:result[k] for k in ['target_length','source_length','raw_equal_complete_functions','static_cases','corruption_controls','rust_cases']}))
 print(testlog.strip())
