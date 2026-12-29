@@ -14,7 +14,7 @@ root = Path(__file__).resolve().parent.parent
 prev = root/'mapped-tag-four'
 with contextlib.redirect_stdout(io.StringIO()) as out:
     prior = runpy.run_path(str(prev/'replay.py'))
-assert out.getvalue() == (prev/'offline.log').read_text()
+assert out.getvalue() == (prev/'offline.log').read_text(encoding="utf-8")
 m = prior['middle']
 b = m['b']
 print('mapped-tag-four replay matched', m['digest'], m['cs'].__version__)
