@@ -415,6 +415,11 @@ def serialize(options, name):
         # 0x60ba648 without writing a value.
         return enum_registries.serialize(type_, value)
     if type_ == 18:
+        # The stored enum field is an exact int; True/1.0 hash-
+        # and compare-equal to enum value 1, so names.get(value)
+        # rendered a bool/float spelling as that enum name.
+        if type(value) is not int:
+            raise ValueError(f"bad type 18 value: {value!r}")
         names = {v: k for k, v in ENUM_MAPS[enum_map].items()}
         return names.get(value, str(value))
     return str(value)
