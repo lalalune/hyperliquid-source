@@ -402,6 +402,9 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0x03 and not rep and not repne:
+            reg, rm = modrm()
+            return finish("lsl", ("r", reg), rm, width)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1198,6 +1201,8 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "lsl":
+            raise EvidenceError("lsl reads a segment descriptor, not modeled")
         else:
             self.step_vector(row, op)
         return row.next
