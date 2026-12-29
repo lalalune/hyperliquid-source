@@ -15,7 +15,7 @@ SLOTS = dict(_rjem_malloc=0x64df480, handle_error=0x64df498, _rjem_sdallocx=0x64
 
 
 def placements(c, slots):
-    windows = json.loads(Path("research/catalogue/byte-coverage.json").read_text())["windows"]
+    windows = json.loads(Path("research/catalogue/byte-coverage.json").read_text(encoding="utf-8"))["windows"]
     found = {}
     for key in slots:
         [w] = [w for w in windows if w["label"].split()[-1].endswith(key)
@@ -32,7 +32,7 @@ def link(obj, symbols, base):
         script += f".dest{i} {addr:#x} : {{ {name} = .; }}\n"
     script += f".got {base:#x} : {{ *(.got) }} }}"
     tmp = obj.parent
-    (tmp/"layout").write_text(script)
+    (tmp/"layout").write_text(script, encoding="utf-8")
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     out = tmp/"got.so"
     run(lld, "-flavor", "gnu", "-shared", "-Bsymbolic", "-z", "norelro", "--no-relax",
@@ -116,7 +116,7 @@ def main():
         assert info == build(Path(b), found)
     compare(c, info["links"])
     rows = {int(l.split()[0], 16): l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     groups = peer["candidates"](c, rows)
     for reserve in sorted({g[2] for g in groups.values()}):
         tables = [hex(t) for t, g in groups.items() if g[2] == reserve]
