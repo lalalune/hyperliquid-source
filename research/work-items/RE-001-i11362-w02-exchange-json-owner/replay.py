@@ -156,13 +156,13 @@ def main():
     rendered=json.dumps(facts,indent=2,sort_keys=True)+'\n'
     raw='\n'.join(excerpts)+'\n'
     if '--write' in sys.argv:
-        (HERE/'measurements.json').write_text(rendered)
-        (HERE/'instructions.txt').write_text(raw)
+        (HERE/'measurements.json').write_text(rendered, encoding="utf-8")
+        (HERE/'instructions.txt').write_text(raw, encoding="utf-8")
     else:
-        require((HERE/'measurements.json').read_text()==rendered,'measurements replay equality')
-        require((HERE/'instructions.txt').read_text()==raw,'instruction replay equality')
+        require((HERE/'measurements.json').read_text(encoding="utf-8")==rendered,'measurements replay equality')
+        require((HERE/'instructions.txt').read_text(encoding="utf-8")==raw,'instruction replay equality')
         subprocess.run([sys.executable,'-B',str(HERE/'audit.py')],check=True,cwd=ROOT)
-        for entry in (HERE/'MANIFEST.sha256').read_text().splitlines():
+        for entry in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,name=entry.split('  ',1)
             require(hashlib.sha256((HERE/name).read_bytes()).hexdigest()==digest,'packet manifest '+name)
     print(json.dumps({'status':'PASS','target_sha256':DIGEST,'functions':{k:{q:v[q] for q in ['size','instruction_count','call_count']} for k,v in facts['functions'].items()},'callers':accepted,'controls':len(facts['controls']),'python':sys.version.split()[0],'capstone':capstone.__version__},indent=2))
