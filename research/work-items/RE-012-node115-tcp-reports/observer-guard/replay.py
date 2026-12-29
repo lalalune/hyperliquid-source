@@ -108,5 +108,5 @@ print('closure extents', len(body), fdes[callback][0])
 report = dict(target=place.SHA, shim=result, blocks=blocks, trace=trace,
               table=obj.data[table].hex(), bindings=bindings, methods=[pc,callback],
               compiler_closure=body.hex(), target_closure=im.read(callback,535).hex())
-(HERE/'results.json').write_text(json.dumps(report,indent=1)+'\n')
-(HERE/'placed.hex').write_text(linked.hex()+'\n')
+(HERE/'results.json').write_text(json.dumps(report,indent=1)+'\n', encoding="utf-8")
+(HERE/'placed.hex').write_text(linked.hex()+'\n', encoding="utf-8")
