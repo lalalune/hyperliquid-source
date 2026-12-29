@@ -12,6 +12,61 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-numeric-selector'
@@ -173,7 +228,7 @@ def extract(data):
     dyn=next(s for s in ss if s['name']=='.dynsym');strings_sec=next(s for s in ss if s['name']=='.dynstr');strings=data[strings_sec['offset']:strings_sec['offset']+strings_sec['size']]
     facts=[];bindings={};exports={};native_frames=[]
     with tempfile.TemporaryDirectory() as tmp:
-        path=Path(tmp)/'node115.elf';path.write_bytes(data)
+        path=Path(tmp)/'node115.elf';_atomic_write_bytes(path, data)
         frames=subprocess.check_output(['readelf','-wf',str(path)],text=True)
         for owner in spec['functions']:
             a,b=owner['start'],owner['end'];found=[f for f in fs if (f['start'],f['end'])==(a,b)];require(len(found)==1,'numeric owner FDE changed');f=found[0]
@@ -222,8 +277,8 @@ def analyze(data):
 def generate(binary,output):
     data=binary.read_bytes();require(len(data)==SIZE and hashlib.sha256(data).hexdigest()==SHA,'expected pinned node115')
     report,exports=analyze(data);output.mkdir(parents=True,exist_ok=True)
-    for name,text in exports.items():(output/name).write_bytes(text.encode())
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode())
+    for name,text in exports.items():_atomic_write_bytes(output/name, text.encode())
+    _atomic_write_bytes(output/'records.json', (json.dumps(report,indent=2)+'\n').encode())
     return report
 
 
