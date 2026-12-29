@@ -185,7 +185,7 @@ def relative_relocations(data):
 def direct_calls(data, target):
     if type(data) is not bytes or type(target) is not int or not 0 <= target < (1 << 64):
         raise ValueError('call census requires exact bytes data and a qword int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     code = data[sec['offset']:sec['offset'] + sec['size']]
     out = []
     for m in re.finditer(rb'\xe8', code):
