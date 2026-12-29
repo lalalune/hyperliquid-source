@@ -12,6 +12,12 @@ import sys
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -815,7 +821,7 @@ def build_joins(operand_rows):
                                        v['engine_copy_' + label + '_src'],
                                        v['engine_copy_' + label + '_dst'], 16, width) ==
                           v['engine_end_output_offset'] + position)
-    if not all(conditions):
+    if not _strict_all(conditions):
         raise ValueError('selected operand projections do not join')
     return {
         'task_capture': {'saved_task_stack_offset': hex(v['callback_task_save_slot']),
