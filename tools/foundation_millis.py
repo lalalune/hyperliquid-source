@@ -35,6 +35,12 @@ import sys
 from elf_index import sections
 
 
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 def require(condition, message):
     # The guard every attestation below goes through: a truthy
     # spelling (1, "false") passed as the checked fact, and a
@@ -89,7 +95,7 @@ def decode_export(output, start, end, body):
     for line in output.split('\n'):
         if line.endswith('\r'):
             line = line[:-1]
-        require(all(char in '\t' or char == ' ' or char.isprintable()
+        require(_strict_all(char in '\t' or char == ' ' or char.isprintable()
                     for char in line),
                 'Disassembly output contains a control character')
         if not line.strip():
