@@ -42,7 +42,7 @@ def no_overlap(rows, start, end, owner=None):
     assert [w['id'] for w in hits] == ([] if owner is None else [owner])
 
 def main():
-    for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (HERE / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest, name = line.split('  ', 1)
         assert sha((HERE / name).read_bytes()) == digest, name
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
@@ -56,7 +56,7 @@ def main():
     def body(start, end):
         assert base <= start < end <= base + len(text)
         return text[start-base:end-base]
-    record = json.loads((HERE / 'function.json').read_text())
+    record = json.loads((HERE / 'function.json').read_text(encoding="utf-8"))
     start, end = record['start'], record['end']
     assert record['file_offset'] == start-base+section['sh_offset']
     code = body(start, end)
@@ -85,7 +85,7 @@ def main():
     rejected(lambda: no_overlap(rows + [intrusion], start, end))
     # A focused retained ownership lead is open, not an established source name.
     owner_path = ROOT / 'research/work-items/RE-001-node115-foundation-owner-evidence/functions.tsv'
-    owner = [line.split('\t') for line in owner_path.read_text().splitlines()
+    owner = [line.split('\t') for line in owner_path.read_text(encoding="utf-8").splitlines()
              if line.startswith('0x452bb30\t')]
     assert len(owner) == 1 and owner[0][1:5] == ['0x452bb46', 'open', '?', '-']
 
@@ -95,9 +95,9 @@ def main():
     assert calls == []
 
     # Explain the regression using only two focused records and current bytes.
-    drift = json.loads((HERE / 'drift.json').read_text())
+    drift = json.loads((HERE / 'drift.json').read_text(encoding="utf-8"))
     packet = ROOT / 'research/work-items/RE-002-node115-demangle-layout-link'
-    report = json.loads((packet / 'linked-comparison.json').read_text())
+    report = json.loads((packet / 'linked-comparison.json').read_text(encoding="utf-8"))
     linked = (packet / 'linked-code.bin').read_bytes()
     assert report['target_sha256'] == TARGET and sha(linked) == report['linked_sha256']
     live = {w['id']: w for w in rows}
