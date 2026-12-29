@@ -91,4 +91,4 @@ if __name__ == '__main__':
     for name in ('direct','timed'):
         require(obj.function(name)==repeat.function(name), 'build drift')
         out[name] = compare(node,obj,name)
-    (HERE/'spans.json').write_text(json.dumps(out,indent=1)+'\n')
+    (HERE/'spans.json').write_text(json.dumps(out,indent=1)+'\n', encoding="utf-8")
