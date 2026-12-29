@@ -82,7 +82,7 @@ def reverse(stage):
     for (path, expected), section in zip(OLD.items(), sections, strict=True):
         name, dest, changes = section.split('\n', 2)
         require(name == str(path) and dest == '+++ b/'+name, 'patch path')
-        current = (stage / path).read_text().splitlines(True)
+        current = (stage / path).read_text(encoding="utf-8").splitlines(True)
         lines = current.copy()
         hunks = re.split(r'(?m)^@@ -[0-9,]+ \+(\d+)(?:,\d+)? @@\n', changes)
         for start, text in reversed(list(zip(hunks[1::2], hunks[2::2], strict=True))):
@@ -142,7 +142,7 @@ def compare(stage, command, first, last):
 
 def differences(stage):
     def read(folder):
-        lines = (stage / folder / 'differences.tsv').read_text().splitlines()
+        lines = (stage / folder / 'differences.tsv').read_text(encoding="utf-8").splitlines()
         return [tuple(line.split('\t')[:3]) for line in lines[1:]]
 
     old, now = read(BASE), read(REF)
@@ -158,7 +158,7 @@ def differences(stage):
 def run(stage, blocked):
     previous = reverse(stage)
     old = functions(previous[VERIFIER].decode())
-    now = functions((stage / VERIFIER).read_text())
+    now = functions((stage / VERIFIER).read_text(encoding="utf-8"))
     same = {name for name in old if old[name] == now.get(name)}
     require(same == {'check', 'table', 'labels', 'storage', 'summary', 'controls'}, 'classifier source')
     print('node #115', TARGET)
