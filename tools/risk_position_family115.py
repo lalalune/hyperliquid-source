@@ -379,6 +379,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x6B and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("packssdwmm", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1176,6 +1179,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "packssdwmm":
+            left = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            right = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            low = sum((max(-32768, min(32767, ((v >> (32 * i)) & 0xFFFFFFFF) - (4294967296 if (v >> (32 * i)) & 0x80000000 else 0))) & 0xFFFF) << (16 * (i + (2 * k))) for k, v in enumerate((left, right)) for i in range(2))
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | low
         else:
             self.step_vector(row, op)
         return row.next
