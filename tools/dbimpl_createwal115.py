@@ -180,6 +180,19 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 PACKET = Path(__file__).resolve().parents[1] / "research" / "work-items" / \
@@ -646,9 +659,9 @@ def write_cases():
 def verify_cases():
     rows = []
     with open(CASES) as fh:
-        header = fh.readline().rstrip("\n").split("\t")
+        header = _strict_rstrip(fh.readline(), "\n").split("\t")
         for line in fh:
-            rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
+            rows.append(dict(zip(header, _strict_rstrip(line, "\n").split("\t"))))
     mismatches = 0
     for row in rows:
         inputs = json.loads(row["inputs_json"])
