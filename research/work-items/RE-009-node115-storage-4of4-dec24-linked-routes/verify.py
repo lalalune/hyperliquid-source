@@ -154,12 +154,12 @@ def main(args):
             rows = rebuild(target, Path(scratch), '--controls' in args)
         print('harness built twice, registry-free, empty CARGO_HOME: records identical')
         if '--write' in args:
-            RECORDS.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n')
+            RECORDS.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n', encoding="utf-8")
         # Symbol hashes depend on the checkout path.
-        plain = [[{k: v for k, v in r.items() if k != 'symbol'} for r in x] for x in (rows, json.loads(RECORDS.read_text()))]
+        plain = [[{k: v for k, v in r.items() if k != 'symbol'} for r in x] for x in (rows, json.loads(RECORDS.read_text(encoding="utf-8")))]
         require(plain[0] == plain[1], 'rebuilt records differ from records.json')
         print('rebuilt records equal records.json')
-    records = json.loads(RECORDS.read_text())
+    records = json.loads(RECORDS.read_text(encoding="utf-8"))
     require([int(r['start'], 16) for r in records] == WINDOWS, 'windows')
     for record in records:
         check(target, record)
