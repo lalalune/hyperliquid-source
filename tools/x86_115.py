@@ -578,6 +578,14 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF8 and (rep or repne) and not opsize:
+                # ENQCMD (F2) / ENQCMDS (F3): the register operand holds
+                # the destination address, the source is a 64-byte memory
+                # operand. The 66 form is MOVDIR64B, plain is invalid.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("enqcmd register source at %#x" % va)
+                return finish("enqcmd", ("r", reg), rm, 8)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1395,6 +1403,14 @@ class Machine:
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
+        elif op == "enqcmd":
+            # The enqueue store succeeds in this model: copy exactly the
+            # 64 source bytes to the register address and clear ZF (the
+            # retry indication); the other status flags are undefined.
+            self.memory.copy(self.regs[row.a[1]], self.address(row.b), 64)
+            self.zf = False
+            self.unsupported_flags.discard("zf")
+            self.unsupported_flags.update(("cf", "of", "sf", "pf", "af"))
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
             # first. Flags are not affected. The 32-bit result zero-
