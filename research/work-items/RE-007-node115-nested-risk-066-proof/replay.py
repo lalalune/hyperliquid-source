@@ -23,7 +23,7 @@ print(version.splitlines()[0], 'capstone', cs.__version__)
 if not __debug__:
     raise RuntimeError('run without -O')
 code, rela = rank.build("work/066build")['rank']
-assert code == bytes.fromhex((here.parent / 'RE-007-node115-position-rank/source.hex').read_text())
+assert code == bytes.fromhex((here.parent / 'RE-007-node115-position-rank/source.hex').read_text(encoding="utf-8"))
 print('rank.o text', code.hex())
 image = Path(rank.NODE).read_bytes()
 assert hashlib.sha256(image).hexdigest() == SHA
