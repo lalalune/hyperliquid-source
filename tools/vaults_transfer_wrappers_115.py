@@ -406,6 +406,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and rep and not repne and not opsize
+            and window[pos] == 0x16):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("movshdup", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1219,6 +1224,12 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movshdup":
+            src = self.vector(row.b)
+            self.xmm[row.a[1]] = ((src >> 32 & MASK[4])
+                                  | (src >> 32 & MASK[4]) << 32
+                                  | (src >> 96 & MASK[4]) << 64
+                                  | (src >> 96 & MASK[4]) << 96)
         else:
             self.step_vector(row, op)
         return row.next
