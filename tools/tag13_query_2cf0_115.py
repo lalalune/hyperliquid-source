@@ -251,8 +251,18 @@ def build_message_tag13(records, elements):
     has bits 8, 9 and 10 (0x700); count is the number of records
     (equal to the number of elements on this path); the two
     lengths are encoded from their low 32 bits."""
+    if type(records) is not list or type(elements) is not list:
+        raise ValueError("records and elements must be exact lists")
     if len(records) != len(elements):
         raise ValueError("record and element counts differ")
+    # Snapshot both ranges before any element slot is called:
+    # a slot callable appending to the caller's lists during
+    # build_s2 changed the record count written in the header
+    # and the records build_s3 then encoded, so the message
+    # carried more records than the element string it was
+    # counted against. The native ranges are fixed spans.
+    records = list(records)
+    elements = list(elements)
     mask = 0
     for bit in (8, 9, 10):
         mask, _ = set_bit(mask, bit)
