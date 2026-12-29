@@ -105,6 +105,13 @@ def arena_allocate(arena, size, slow):
         # cmp/jb): the slow tail-jump never reads it, so a
         # malformed end spelling stays unread there.
         end = _exact_qword(_field(arena, "end", "arena"), "end")
+        # The carve is [end - size, end): remaining covering
+        # the size does not make an end below it spellable --
+        # the subtraction wrapped the new end (and the range
+        # returned) to nearly 2**64. Refuse before either
+        # field store, so the arena is left untouched.
+        if end < size:
+            raise ValueError("arena end is below the carve size")
         arena.remaining = (remaining - size) & MASK64
         arena.end = (end - size) & MASK64
         return arena.end
