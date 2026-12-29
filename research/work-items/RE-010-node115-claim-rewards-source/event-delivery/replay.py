@@ -56,8 +56,8 @@ import struct
 root = Path("research/work-items")
 ledger = root/"RE-004-i3908-p02b-event-writers"
 drain = root/"RE-010-i3917-block-event-drain"
-first = json.loads((ledger/"windows.json").read_text())
-second = json.loads((drain/"census.json").read_text())
+first = json.loads((ledger/"windows.json").read_text(encoding="utf-8"))
+second = json.loads((drain/"census.json").read_text(encoding="utf-8"))
 assert first["target_sha256"] == second["target_sha256"] == SHA256
 caller = body(0x54e3030,0x54e3736,[(0x54e3579,0x54e35a3)])
 relative = image.relative()
