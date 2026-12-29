@@ -30,6 +30,8 @@ class PrioDequeEntryTests(unittest.TestCase):
 
     def test_records_and_manifest(self):
         self.census.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-prio-deque-entry-rmp/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'licenses.json', 'offline.log'])
         for digest, rel in verify_packets.parse_manifest(PACKET / "MANIFEST.sha256"):
             self.assertEqual(self.census.sha((PACKET / rel).read_bytes()), digest, rel)
 
