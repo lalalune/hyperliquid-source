@@ -104,7 +104,7 @@ def image(build):
     for s in linked.get_section_by_name(".symtab").iter_symbols():
         if s.name and isinstance(s["st_shndx"], int):
             symbols.setdefault(s.name, []).append(s)
-    rows = [r for r in (build / "map").read_text().splitlines() if ":(.text." in r]
+    rows = [r for r in (build / "map").read_text(encoding="utf-8").splitlines() if ":(.text." in r]
     results = {}
     for va in (START, ERROR, OOM, OVERFLOW, ALLOC):
         row, = [r for r in rows if r.endswith(NAMES[va]+")")]
