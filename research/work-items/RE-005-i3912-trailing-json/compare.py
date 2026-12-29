@@ -140,10 +140,10 @@ def resolve(image, start, raw, rows, destinations):
 
 
 def previous(target, rows):
-    candidate = json.loads((OLD / "candidate.json").read_text())
+    candidate = json.loads((OLD / "candidate.json").read_text(encoding="utf-8"))
     candidate["label"] += "; unmatched same-extent candidate"
     raw = (OLD / "body.bin").read_bytes()
-    report = json.loads((OLD / "comparison.json").read_text())
+    report = json.loads((OLD / "comparison.json").read_text(encoding="utf-8"))
     assert candidate["target_body_sha256"] == c.digest(target)
     assert candidate["source"]["body_sha256"] == c.digest(raw)
     assert report["target_sha256"] == SHA
@@ -296,10 +296,10 @@ def main():
         assert result == rebuild(b, *predictions)
         print("Two rebuilt body sets and full reports identical")
         if args.write:
-            files[0].write_text(json.dumps(result[0], indent=1) + "\n")
+            files[0].write_text(json.dumps(result[0], indent=1) + "\n", encoding="utf-8")
             for f, blob in zip(files[1:], result[1:], strict=True):
                 f.write_bytes(blob)
-    doc = json.loads(files[0].read_text())
+    doc = json.loads(files[0].read_text(encoding="utf-8"))
     blobs = tuple(f.read_bytes() for f in files[1:])
     if args.builds:
         assert stable_symbols(doc) == stable_symbols(result[0]) and blobs == result[1:]
