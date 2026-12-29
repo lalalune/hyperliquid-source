@@ -119,6 +119,12 @@ def dispose_record_strings(record):
     # all ten buffers) and a falsy [] freed an inline SSO
     # buffer. Validate all ten before recording any free, so a
     # malformed later field cannot leave a partial disposal.
+    # FIELD_OFFSETS is the disposal order: rebound (e.g.
+    # reversed or truncated) it freed the ten strings in an
+    # order, or a subset, the routine never spells.
+    if globals().get("FIELD_OFFSETS") != (0x190, 0x170, 0x150,
+            0x130, 0xD0, 0xB0, 0x80, 0x60, 0x20, 0x00):
+        raise ValueError("field offsets constant is not pinned")
     if type(record) is not Record:
         raise ValueError("record must be an exact Record")
     fields = _field(record, "fields", "Record")
