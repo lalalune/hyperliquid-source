@@ -168,10 +168,19 @@ class ThreadSeed:
         if self._cached is None:
             v = _hash_bytes(self._tid_bytes, self.SEED_CONSTANT) & 0x7FFFFFFF
             self._cached = v if v != 0 else 1
-        return _exact(self._cached, "cached seed", 0xFFFFFFFF)
+        if type(self._cached) is not int or not 1 <= self._cached <= 0x7FFFFFFF:
+            raise ValueError("cached seed must stay in 1..2**31-1")
+        return self._cached
 
     def store(self, value):
-        self._cached = _exact(value, "seed", 0xFFFFFFFF)
+        # The cached seed is a 31-bit nonzero value (first use
+        # maps 0 to 1, mersenne_step represents a true 0 as
+        # 0x7fffffff): storing 0 sticks every later step at 0
+        # and pins all records to shard 0, and a wider value
+        # is not a seed this cache can hold.
+        if type(value) is not int or not 1 <= value <= 0x7FFFFFFF:
+            raise ValueError("seed must stay in 1..2**31-1")
+        self._cached = value
 
 
 def mersenne_step(seed):
