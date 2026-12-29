@@ -274,6 +274,56 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 1 and not vex_l and opcode == 0x50 and vex_pp in (0, 1) and vex_v == 0:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("vmovmsk memory operand at %#x" % va)
+            return finish("vmovmsk", ("r", reg), rm, 4, target=vex_pp)
+        if vex_map == 1 and not vex_l and vex_pp == 1 and opcode == 0xD7 and vex_v == 0:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("vpmovmskb memory operand at %#x" % va)
+            return finish("vpmovmskb", ("r", reg), rm, 4)
+        if vex_map == 1 and not vex_l and vex_pp == 1 and opcode in (0x6E, 0x7E) and vex_v == 0:
+            reg, rm = modrm()
+            if opcode == 0x6E:
+                return finish("vmovd", ("x", reg), rm, 8 if vex_w else 4)
+            return finish("vmovdout", rm, ("x", reg), 8 if vex_w else 4)
+        if vex_map == 1 and not vex_l and vex_pp == 1 and opcode == 0xC4:
+            reg, rm = modrm()
+            return finish("vpinsrw", ("x", reg), rm, 16, cc=vex_v,
+                          target=immediate(1) & 7)
+        if vex_map == 1 and not vex_l and vex_pp == 1 and opcode == 0xC5 and vex_v == 0:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("vpextrw memory operand at %#x" % va)
+            return finish("vpextrw", ("r", reg), rm, 4, target=immediate(1) & 7)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1841,29 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vmovmsk":
+            value = self.xmm[row.b[1]]
+            if row.target == 0:
+                self.put(row.a, 4, sum(((value >> (32 * i + 31)) & 1) << i for i in range(4)))
+            else:
+                self.put(row.a, 4, (value >> 63 & 1) | (value >> 127 & 1) << 1)
+        elif op == "vpmovmskb":
+            data = self.xmm[row.b[1]].to_bytes(16, "little")
+            self.put(row.a, 4, sum((byte >> 7) << i for i, byte in enumerate(data)))
+        elif op == "vmovd":
+            source = self.xmm[row.b[1]] & MASK[row.width] if row.b[0] == "x" \
+                else self.get(row.b, row.width)
+            self.xmm[row.a[1]] = source
+        elif op == "vmovdout":
+            value = self.xmm[row.b[1]] & MASK[row.width]
+            self.put(row.a, row.width, value)
+        elif op == "vpinsrw":
+            shift = 16 * row.target
+            value = self.get(row.b, 2)
+            self.xmm[row.a[1]] = (self.xmm[row.cc] & ~(0xFFFF << shift)
+                                  | value << shift) & ((1 << 128) - 1)
+        elif op == "vpextrw":
+            self.put(row.a, 4, (self.xmm[row.b[1]] >> (16 * row.target)) & 0xFFFF)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
