@@ -1237,9 +1237,9 @@ def render(image, result):
         wake_requests=result["wakes"], sample_every=SAMPLE_EVERY, mutant_cases=MUTANT_CASES,
         never_decided_conditions=list(NEVER_DECIDED), landing_pad_start=LANDING_PAD,
         negative_controls=len(result["controls"]), negative_detected=detected)
-    files["summary.json"] = json.dumps(summary, indent=2, sort_keys=True) + "\n"
+    files["summary.json"] = json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n"
     files["measure.json"] = json.dumps(dict(cases=result["cases"], negative_controls=len(result["controls"]),
-                                            negative_detected=detected), indent=2, sort_keys=True) + "\n"
+                                            negative_detected=detected), indent=2, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
@@ -1260,7 +1260,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="ascii", newline="\n")
-    print(json.dumps({"files": sorted(files)}))
+    print(json.dumps({"files": sorted(files)}, allow_nan=False))
     return 0
 
 
