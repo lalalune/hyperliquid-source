@@ -586,7 +586,8 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
-        if two == 0x13:
+        if two == 0x13 and not (rep or repne):
+            # MOVLPS/MOVLPD store: plain or 66 only, F2/F3 is #UD.
             reg, rm = modrm(True)
             if rm[0] == "x":
                 raise EvidenceError("movlps register operand at %#x" % va)
@@ -602,6 +603,14 @@ def decode(read, va):
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+            # Mandatory prefixes: MOVAPS/MOVAPD (0F28/29) take plain
+            # or 66 only; MOVDQA/MOVDQU (0F6F/7F) take 66 or F3 only
+            # (unprefixed is MMX MOVQ, F2 has no form). F2/F3 on
+            # 0F28/29 and F2 on 0F6F/7F are #UD, not XMM moves.
+            if two in (0x28, 0x29) and (rep or repne):
+                raise EvidenceError("packed move prefix at %#x" % va)
+            if two in (0x6F, 0x7F) and (repne or not (opsize or rep)):
+                raise EvidenceError("packed move prefix at %#x" % va)
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
