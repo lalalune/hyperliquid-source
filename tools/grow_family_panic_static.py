@@ -74,6 +74,60 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
 
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_DISPLAY = 'artifacts/node/115/hl-node'
@@ -1101,12 +1155,9 @@ def generate(out_dir=None):
     out = Path(out_dir) if out_dir else \
         ROOT / 'research/work-items/RE-015-node115-grow-family-panic-closure'
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (out / 'classification.json').write_text(
-        json.dumps(classification, indent=1, sort_keys=True) + '\n')
-    (out / 'behavior.json').write_text(
-        json.dumps(behavior, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out / 'records.json', json.dumps(records, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out / 'classification.json', json.dumps(classification, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out / 'behavior.json', json.dumps(behavior, indent=1, sort_keys=True) + '\n')
     frames_raw = subprocess.run(
         ['readelf', '--debug-dump=frames-interp', str(TARGET)],
         check=True, capture_output=True, text=True).stdout
@@ -1121,7 +1172,7 @@ def generate(out_dir=None):
             frame_lines.append(line)
     require(len(frame_lines) == len(extents),
             'a pinned body is missing from the frame dump')
-    (out / 'frames.txt').write_text('\n'.join(frame_lines) + '\n')
+    _atomic_write_text(out / 'frames.txt', '\n'.join(frame_lines) + '\n')
     read = _reader(_sections(data), data)
     for name, start, end, sites in WINDOWS:
         output = _objdump(start, end)
@@ -1132,7 +1183,7 @@ def generate(out_dir=None):
         # objdump's header names the file it was given; committed evidence
         # must carry the repository-relative path, not this checkout's
         # absolute one.
-        (out / name).write_text(output.replace(str(TARGET), TARGET_DISPLAY))
+        _atomic_write_text(out / name, output.replace(str(TARGET), TARGET_DISPLAY))
     return records
 
 
