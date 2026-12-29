@@ -765,7 +765,7 @@ def generate(binary, output):
         for role in sorted(BODIES):
             start = BODIES[role]
             end = fdes[start]['end']
-            needle = f'pc={start:016x}..{end:016x}'
+            needle = f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(start)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(end)}'
             wanted += [ln for ln in native.splitlines() if needle in ln]
         require(len(wanted) == len(BODIES), 'body frame lines missing')
         (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
