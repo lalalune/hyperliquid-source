@@ -192,4 +192,4 @@ for a, (name, raw, rows) in sorted(bodies.items()):
 assert len(placed) == 4202 and sum(len(x['fields']) for x in records) == 131
 print('total', sum(x['before'] for x in records), '->', len(placed), 'mask=none', digest(placed))
 Path('work/lzproof/placed.bin').write_bytes(placed)
-Path('work/lzproof/records.json').write_text(json.dumps(records, indent=2)+'\n')
+Path('work/lzproof/records.json').write_text(json.dumps(records, indent=2)+'\n', encoding="utf-8")
