@@ -224,6 +224,12 @@ def trailer_word(num_restarts, flag):
     # crashed in the mask instead of refusing.
     num_restarts = _exact_int(num_restarts, "num_restarts")
     flag = _exact_int(flag, "flag")
+    # The top bit of the trailer word is the hash flag alone:
+    # a restart count carrying it (0x80000001) spelled a
+    # hashed trailer even when the flag byte said otherwise,
+    # and no block has 2**31 restarts to count.
+    if (num_restarts & MASK32) >= 0x80000000:
+        raise ValueError("restart count collides with the trailer flag bit")
     word = num_restarts & MASK32
     if (flag & 0xFF) == 1:
         word |= 0x80000000
