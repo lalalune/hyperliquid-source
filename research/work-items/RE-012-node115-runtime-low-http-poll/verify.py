@@ -116,8 +116,8 @@ def main():
     # Rust test durations vary; retain the outcome without elapsed time.
     result['projection']['tests']=result['projection']['tests'].split('finished in')[0].strip()
     raw=json.dumps(result,indent=2)+'\n'
-    if args.record: (HERE/'records.json').write_text(raw)
-    require(json.loads((HERE/'records.json').read_text())==json.loads(raw),'record drift')
+    if args.record: (HERE/'records.json').write_text(raw, encoding="utf-8")
+    require(json.loads((HERE/'records.json').read_text(encoding="utf-8"))==json.loads(raw),'record drift')
     print(SHA256,hex(START),END-START,'bytes; static control-flow projection only')
     print('state targets', [hex(x) for x in STATES], 'rejected mutations',result['rejected_mutations'])
     print('two identical scalar test ELFs',result['projection']['elf_sha256'])
