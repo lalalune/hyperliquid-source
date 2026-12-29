@@ -578,6 +578,13 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF9 and not (opsize or rep or repne):
+                # MOVDIRI m32/m64, r32/r64: a direct store, memory
+                # destination only, no 16-bit form.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movdiri register operand at %#x" % va)
+                return finish("movdiri", rm, ("r", reg), 8 if wide else 4)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1406,6 +1413,10 @@ class Machine:
                 for _ in range(8):
                     crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
             self.put(row.a, width, crc)
+        elif op == "movdiri":
+            # The direct-store hint changes no interpreter state
+            # beyond the stored value, exactly as MOVNTI.
+            self.put(row.a, width, self.get(row.b, width))
         elif op == "movbe":
             self.put(row.a, width,
                      int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
