@@ -84,9 +84,12 @@ def _check_holder_out(holder, out):
         raise ValueError("holder is not an exact modelled holder")
     if type(out) is not Triple:
         raise ValueError("out is not an exact modelled triple")
-    if type(holder.ops) is not list or type(holder.freed) is not list:
+    # A deleted ops/freed/locked slot crashed with a raw
+    # AttributeError here instead of the shape refusal.
+    if type(getattr(holder, "ops", None)) is not list or \
+            type(getattr(holder, "freed", None)) is not list:
         raise ValueError("holder ops/freed must be exact lists")
-    if holder.locked is not False:
+    if getattr(holder, "locked", None) is not False:
         raise ValueError("holder mutex is not in the unlocked state")
 
 
