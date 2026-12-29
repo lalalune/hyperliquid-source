@@ -578,7 +578,21 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF6 and rep and not (opsize or repne):
+                # SENDUIPI (F3 0F 38 F6) sends a user interrupt
+                # to the handle in the register operand.
+                reg, rm = modrm()
+                return finish("senduipi", rm, w=8)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if rep and two == 0x01 \
+                and window[pos] in (0xEC, 0xED, 0xEE, 0xEF):
+            # UINTR forms UIRET/TESTUI/STUI/CLUI
+            # (F3 0F 01 EC-EF); user-interrupt state is not
+            # modeled.
+            name = {0xEC: "uiret", 0xED: "testui",
+                    0xEE: "stui", 0xEF: "clui"}[window[pos]]
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1805,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("uiret", "testui", "stui", "clui", "senduipi"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
