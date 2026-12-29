@@ -10,6 +10,9 @@ spec = importlib.util.spec_from_file_location(
     "queues", HERE.parent / "RE-011-i3918-l1-to-evm-queues/emulate.py")
 queues = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(queues)
+controls = importlib.util.spec_from_file_location("fee_effects", HERE / "fee_effects.py")
+effects = importlib.util.module_from_spec(controls)
+controls.loader.exec_module(effects)
 paid = queues.F
 B, X = paid.B, paid.X
 DEX = X.HEAP_BASE + 0x300000
@@ -117,14 +120,18 @@ def main():
             raise ValueError("different #115 queue observations")
         print(len(extra.splitlines()) - 1, "queue requests matched")
         va = 0x2BFF858  # direction in R8D at the second class-transfer call
-        if image.blob[image.offset(va)] != 1 or queue_cases(image, {va: 0}) == extra:
-            raise ValueError("failed queue direction control")
-        print(f"{va:#x} changed the observations")
+        if image.blob[image.offset(va)] != 1:
+            raise ValueError("unexpected queue direction input")
+        changed = queue_cases(image, {va: 0})
+        count = effects.check(va, extra, changed, queues.V.hex(), B.ABC_NAME)
+        print(f"{va:#x} matched {count} changed queue requests")
         for va, old, new in [(0x2BFCBF6, 0x72, 0x76), (0x2BFCBC7, 0x75, 0x74),
                              (0x2BFDF3C, 0x01, 0x00), (0x2BFC282, 0x00, 0x01)]:
-            if image.blob[image.offset(va)] != old or generate(image, {va: new}) == rows:
-                raise ValueError(f"failed control at {va:#x}")
-            print(f"{va:#x} changed the observations")
+            if image.blob[image.offset(va)] != old:
+                raise ValueError(f"unexpected control input at {va:#x}")
+            changed = generate(image, {va: new})
+            count = effects.check(va, rows, changed, queues.V.hex(), B.ABC_NAME)
+            print(f"{va:#x} matched {count} changed spot requests")
     finally:
         B.put_state = original
 

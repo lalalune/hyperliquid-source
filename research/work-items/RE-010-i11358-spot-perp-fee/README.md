@@ -102,6 +102,36 @@ No capture is executed. Five separate in-memory edits change the observed
 rows, covering collateral, equality, direction at both calls and clearing
 the unpaid mark.
 
+## Why the negative controls fail
+
+[fee_effects.py](fee_effects.py) predicts the changes from the request
+inputs and the verified baseline. The verifier checks every column,
+including rows that should remain identical. A different tag alone
+is insufficient. All edits are private to the interpreter.
+
+| Changed site | Requests affected | Required effect in this fixture |
+| --- | ---: | --- |
+| 0x2bfcbf6 | 24 of 80 | Reject equality after reserve. USDC sends lose this source of payment and PURR falls through to token 2. |
+| 0x2bfcbc7 | 40 of 80 | Inverting the collateral comparison also changes the 16 ABC requests. The disallowed vault gets 0x15. Eligible ABC transfers debit one perpetual unit. |
+| 0x2bfdf3c | 18 of 80 | Reversing the spot caller yields twelve 0x105 and six 0x106 outcomes. The USDC cases increase the perpetual balance and net by 1,000,000. |
+| 0x2bff858 | 9 of 12 | Reversing the queue caller changes six successes to 0x106. The three affected separate-payer rows return 0x105, two retaining that status with changed balances. |
+| 0x2bfc282 | 42 of 80 | Every paid row retains its tag and changes only the sender's mark from 0 to 1. |
+
+The [discovery test](../../../tests/test_spot_perp_fee_effects_115.py) also
+introduces a spurious balance, a wrong tag on an untouched request and
+a changed cumulative value. Each must be rejected at the implicated
+request. The previous inequality test would have accepted all three.
+
+The [signed-block test](../../../src/hl-node/tests/class_transfer.rs)
+checks a second boundary with 199,999,999 spot units. Charging just
+the one-unit shortfall wrongly applies the case with 999,999 perpetual
+units. Rejecting exact equality wrongly returns 0x105 at 1,000,000.
+[The log](offline.log) includes both failures and the restored run.
+
+```sh
+unshare -Urn python3 -B -m unittest discover -s tests -p test_spot_perp_fee_effects_115.py -v
+```
+
 ## Limits
 
 Only the projected balances and fields in these fixtures are compared.

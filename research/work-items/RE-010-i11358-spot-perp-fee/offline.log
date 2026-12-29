@@ -25,3 +25,45 @@ Restored fee implementation on f7ff93846
 test l1_to_evm::tests::queue_fee_keeps_the_transfer_even_if_the_other_payer_cannot_pay ... ok
 test spot_send::tests::spot_send_uses_the_main_dex_before_a_later_quote ... ok
 test result: ok. 586 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.39s
+
+Review follow-up on the same Linux #115 capture.
+Original cases.tsv and queue.tsv remained byte-identical.
+The control sites are checked one at a time in scratch memory.
+80 spot sends matched
+12 queue requests matched
+0x2bff858 matched 9 changed queue requests
+0x2bfcbf6 matched 24 changed spot requests
+0x2bfcbc7 matched 40 changed spot requests
+0x2bfdf3c matched 18 changed spot requests
+0x2bfc282 matched 42 changed spot requests
+
+test_all_five_control_sites (test_spot_perp_fee_effects_115.FeeEffects.test_all_five_control_sites) ... ok
+test_mark_edit_rejects_incidental_differences (test_spot_perp_fee_effects_115.FeeEffects.test_mark_edit_rejects_incidental_differences) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.963s
+
+OK
+
+Signed fixture on bdf0209e0 before the implementation
+test a_signed_spot_send_uses_the_full_perpetual_fee_or_nothing ... FAILED
+called `Result::unwrap()` on an `Err` value: BlockActions("action 0: a fee paid from a perpetual DEX is not implemented")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+Charge only the missing unit
+test a_signed_spot_send_uses_the_full_perpetual_fee_or_nothing ... FAILED
+assertion `left == right` failed: fee-short
+  left: Applied
+ right: Rejected(261)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s
+
+Refuse equality
+test a_signed_spot_send_uses_the_full_perpetual_fee_or_nothing ... FAILED
+assertion `left == right` failed: fee-exact
+  left: Rejected(261)
+ right: Applied
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.08s
+
+Restored implementation with the signed fee test on bdf0209e0
+test a_signed_spot_send_uses_the_full_perpetual_fee_or_nothing ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
