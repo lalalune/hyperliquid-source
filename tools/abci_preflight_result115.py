@@ -16,6 +16,25 @@ import sys
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -754,8 +773,8 @@ def historical_crosscheck(data, historical):
         raise ValueError('historical Location differs')
     if (current['path_length'], current['line'], current['column']) != (20, 123, 37):
         raise ValueError('node-115 navigation Location differs')
-    return {'node_94': {'sha256': HISTORICAL_SHA256, **old},
-            'node_115': {'sha256': SHA256, **current},
+    return {'node_94': _strict_merge_pinned({'sha256': HISTORICAL_SHA256}, old),
+            'node_115': _strict_merge_pinned({'sha256': SHA256}, current),
             'limit': 'matching path suffixes are navigation evidence, not function or layout equivalence'}
 
 
