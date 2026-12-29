@@ -202,8 +202,8 @@ def main():
     os.chdir(ROOT)
     raw=(ROOT/'artifacts/node/115/hl-node').read_bytes();need(hashlib.sha256(raw).hexdigest()==DIGEST,'node115 digest')
     im=Image(raw);obs=original(im)
-    if '--record' in sys.argv:(PACKET/'observations.json').write_text(json.dumps(obs,indent=2)+'\n')
-    else:need(obs==json.loads((PACKET/'observations.json').read_text()),'retained observations')
+    if '--record' in sys.argv:(PACKET/'observations.json').write_text(json.dumps(obs,indent=2)+'\n', encoding="utf-8")
+    else:need(obs==json.loads((PACKET/'observations.json').read_text(encoding="utf-8")),'retained observations')
     env=os.environ.copy();env['CARGO_BUILD_JOBS']='2'
     vendor=ROOT/'src/global-constants/vendor/serde_json-1.0.152'
     env['RUSTFLAGS']='-C save-temps -C symbol-mangling-version=v0 --remap-path-prefix='+str(vendor)+'=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json'
