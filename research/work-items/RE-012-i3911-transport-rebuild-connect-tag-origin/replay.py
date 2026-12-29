@@ -125,8 +125,8 @@ def main():
          'handle_return_domain':domains,'handle_cfg_states':states,'composition_controls':cases,
          'rejected_corruptions':rejected}
  text=json.dumps(record,indent=2)+'\n'
- if '--record' in sys.argv:(HERE/'observations.json').write_text(text)
- else:assert (HERE/'observations.json').read_text()==text
+ if '--record' in sys.argv:(HERE/'observations.json').write_text(text, encoding="utf-8")
+ else:assert (HERE/'observations.json').read_text(encoding="utf-8")==text
  print(f'PASS: {len(chains)} provenance chains; handle return domain {domains}; {rejected} rejected mutations; {len(cases)} scalar controls')
  print('Assumptions: SysV call preservation, valid persistent future state, no aliasing mutation of saved socket tag. No runtime or full identity claim.')
 if __name__=='__main__':main()
