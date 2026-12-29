@@ -139,7 +139,7 @@ def test(folder):
     run(['rustc','+1.95.0',*FLAGS,'--test',HERE/'tests.rs','-o',folder/'tests'])
     p=run([folder/'tests','--nocapture']); output=p.stdout.decode();assert '3 passed; 0 failed' in output
     print(output)
-    source=(HERE/'candidate.rs').read_text();original='map.conditions.get(fork.name()).copied()'
+    source=(HERE/'candidate.rs').read_text(encoding="utf-8");original='map.conditions.get(fork.name()).copied()'
     variants={
         'ignore-name':'map.conditions.get("").copied()',
         'always-absent':'{ let _ = fork.name(); None }',
@@ -147,7 +147,7 @@ def test(folder):
         'skip-name-on-empty':'{ if map.conditions.is_empty() { None } else { map.conditions.get(fork.name()).copied() } }',
     }
     for name,replacement in variants.items():
-        d=folder/name;d.mkdir();(d/'candidate.rs').write_text(source.replace(original,replacement));shutil.copy2(HERE/'tests.rs',d/'tests.rs')
+        d=folder/name;d.mkdir();(d/'candidate.rs').write_text(source.replace(original,replacement), encoding="utf-8");shutil.copy2(HERE/'tests.rs',d/'tests.rs')
         run(['rustc','+1.95.0',*FLAGS,'--test',d/'tests.rs','-o',d/'tests'])
         p=run([d/'tests'],ok=False);assert p.returncode!=0,name
     return 4
@@ -155,7 +155,7 @@ def test(folder):
 def main():
     write=sys.argv[1:]==['--write']; assert not sys.argv[1:] or write
     if not write:
-        for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+        for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,name=line.split('  ',1); assert sha((HERE/name).read_bytes())==digest,name
     work=ROOT/'work';work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='fork-lookup-',dir=work) as tmp:
@@ -165,9 +165,9 @@ def main():
             tools=dict(rustc=run(['rustc','+1.95.0','--version','--verbose']).stdout.decode(),python=sys.version.split()[0],capstone=capstone.__version__,pyelftools=elftools.__version__),flags=FLAGS,
             dependencies='Rust 1.95.0 sysroot; independent local allocator call-shape shim; no Cargo registry dependencies')
         if write:
-            (HERE/'comparison.json').write_text(json.dumps(record,indent=2)+'\n')
-            (HERE/'target.asm').write_text(asm(bytes.fromhex(t['hex']),START))
-            (HERE/'source.asm').write_text(asm(bytes.fromhex(a['hex']),0))
-        else:assert record==json.loads((HERE/'comparison.json').read_text())
+            (HERE/'comparison.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+            (HERE/'target.asm').write_text(asm(bytes.fromhex(t['hex']),START), encoding="utf-8")
+            (HERE/'source.asm').write_text(asm(bytes.fromhex(a['hex']),0), encoding="utf-8")
+        else:assert record==json.loads((HERE/'comparison.json').read_text(encoding="utf-8"))
         print(json.dumps(dict(target_length=t['length'],source_length=a['length'],target_instructions=t['instructions'],source_instructions=a['instructions'],controls=c,comparison=record['comparison']),sort_keys=True))
 if __name__=='__main__':main()
