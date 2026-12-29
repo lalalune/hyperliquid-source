@@ -65,9 +65,9 @@ for iteration in range(2):
         for name in ("Cargo.lock", "lib.rs", "remove.rs"):
             shutil.copyfile(source/name, r.S/name)
         (r.S/"vendor").symlink_to((source/"vendor").resolve())
-        manifest = (source/"Cargo.toml").read_text()
+        manifest = (source/"Cargo.toml").read_text(encoding="utf-8")
         assert manifest.count('"inline-more", ') == 1
-        (r.S/"Cargo.toml").write_text(manifest.replace('"inline-more", ', ''))
+        (r.S/"Cargo.toml").write_text(manifest.replace('"inline-more", ', ''), encoding="utf-8")
         entry, edges, obj = r.build(folder, "address_entry")
         reserve, = [x.split()[2].split("-")[0] for x in edges if "reserve_rehash" in x]
         symbols = r.run("objdump", "-t", obj).splitlines()
