@@ -1431,7 +1431,7 @@ def generate(out_dir, data=None):
         killed += hit is not None
         mut_lines.append(f'model\t*\t{variant}\t{"killed " + hit if hit else "SURVIVED"}')
     for label, name, old, new in SPEC_EDITS:
-        if SPEC.count(old) != 1:
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(SPEC, old) != 1:
             raise Fault(f'spec edit {name} does not apply exactly once')
         mspec = parse_spec(SPEC.replace(old, new))
         fn = [f for f in fns if f.label == label][0]
