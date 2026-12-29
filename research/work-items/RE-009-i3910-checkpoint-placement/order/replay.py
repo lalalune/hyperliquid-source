@@ -100,7 +100,7 @@ def verify(root, out, registry):
     labels = {}
     for key, name in [('joined','object.json'),('direct','control.json')]:
         folder = root / key
-        prev = json.loads((PACKET/name).read_text())
+        prev = json.loads((PACKET/name).read_text(encoding="utf-8"))
         actual = (folder/'object.json').read_bytes()
         check((json.dumps(capture(folder/'keep'),sort_keys=True,indent=2)+'\n').encode()==actual,
               'capture differs from fresh Rust objects')
@@ -139,8 +139,8 @@ def verify(root, out, registry):
         check(got==(PACKET/name).read_bytes(),'changed '+name)
         print('byte-identical',name,sha(got))
     for name in ('comparison.json','anchored.json'):
-        expected = relabel(json.loads((PACKET/name).read_text()),labels)
-        check(expected==json.loads((out/name).read_text()),'changed record '+name)
+        expected = relabel(json.loads((PACKET/name).read_text(encoding="utf-8")),labels)
+        check(expected==json.loads((out/name).read_text(encoding="utf-8")),'changed record '+name)
         print('identical after compiler label substitution',name)
     print('PASS')
 
