@@ -79,6 +79,12 @@ def parse_decimal_u64(text):
     text = bytes(text)
     if not text:
         return False, 0, text
+    # OVERFLOW_THRESHOLD is (2**64-1)//10, the parser's overflow
+    # compare: rebound larger, a 20-digit key above u64 parsed
+    # as a value no qword key can hold instead of overflowing.
+    if type(globals().get("OVERFLOW_THRESHOLD")) is not int or \
+            globals().get("OVERFLOW_THRESHOLD") != 0x1999999999999999:
+        raise ValueError("overflow threshold constant is not pinned")
     value = 0
     consumed = 0
     for byte in text:
