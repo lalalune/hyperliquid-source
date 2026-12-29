@@ -1,0 +1,11 @@
+$ python3 verify.py --write   (compiler output omitted)
+control --cfg no_company: 0x4d72ee0 lengths [281, 675, 985, 1584, 1678] against 1590, not qualified
+0x4d72ee0..0x4d73516 1590 B: 1502 raw equal, 112 relocation, 1478 single-byte changes rejected
+PASS 1 windows, 1590 B, 1502 raw equal, 112 relocation
+exit 0
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg no_company: 0x4d72ee0 lengths [281, 675, 985, 1584, 1678] against 1590, not qualified
+0x4d72ee0..0x4d73516 1590 B: 1502 raw equal, 112 relocation, 1478 single-byte changes rejected
+PASS 1 windows, 1590 B, 1502 raw equal, 112 relocation
+exit 0
