@@ -52,7 +52,7 @@ def main():
                          for i in cs.disasm(readva(a,b),a)):
             xrefs.append({'site':hex(site),'caller_start':hex(a),'caller_end':hex(b)})
     assert xrefs
-    census=json.loads((ROOT/'research/work-items/RE-002-node115-vendor-census/census.json').read_text())
+    census=json.loads((ROOT/'research/work-items/RE-002-node115-vendor-census/census.json').read_text(encoding="utf-8"))
     rec=next(r for r in census['records'] if r['start']==START)
     assert rec['symbol']=='_ZN7rocksdb20PlainTableFileReader19ReadVarint32NonMmapEjPjS1_'
     pinned_sources = {
@@ -71,10 +71,10 @@ def main():
         masked_source[off:off+width]=bytes(width)
         masked_target[off:off+width]=bytes(width)
     assert masked_source==masked_target
-    coding=(VENDOR/'util/coding.cc').read_text()
-    header=(VENDOR/'util/coding.h').read_text()
-    plain=(VENDOR/'table/plain/plain_table_key_coding.cc').read_text()
-    reference=(P/'reference-prefix.cc').read_text()+extract(coding,'const char* GetVarint32PtrFallback(')+extract(header,'inline const char* GetVarint32Ptr(')+extract(plain,'bool PlainTableFileReader::ReadVarint32NonMmap(')+(P/'reference-suffix.cc').read_text()
+    coding=(VENDOR/'util/coding.cc').read_text(encoding="utf-8")
+    header=(VENDOR/'util/coding.h').read_text(encoding="utf-8")
+    plain=(VENDOR/'table/plain/plain_table_key_coding.cc').read_text(encoding="utf-8")
+    reference=(P/'reference-prefix.cc').read_text(encoding="utf-8")+extract(coding,'const char* GetVarint32PtrFallback(')+extract(header,'inline const char* GetVarint32Ptr(')+extract(plain,'bool PlainTableFileReader::ReadVarint32NonMmap(')+(P/'reference-suffix.cc').read_text(encoding="utf-8")
     cases=[]
     # Named golden controls explicitly assert the caller output contract.
     named=[('empty',b'',True,0xdeadbeef,0),('zero',b'\0',True,0,1),
@@ -100,7 +100,7 @@ def main():
         cases.append(f'{offset} {end} {n%2} {int(n%11==0)} {rng.getrandbits(32)} 77 {buf.hex()}')
     payload=('\n'.join(cases)+'\n').encode()
     with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
-        tmp=Path(td); (tmp/'reference.cc').write_text(reference)
+        tmp=Path(td); (tmp/'reference.cc').write_text(reference, encoding="utf-8")
         run(['g++','-std=c++17','-O2',tmp/'reference.cc','-o',tmp/'reference'])
         flags=['--edition=2021','-C','opt-level=2','-C','panic=abort']
         run(['rustc',*flags,P/'candidate.rs','-o',tmp/'candidate'])
@@ -115,8 +115,8 @@ def main():
                  ('terminal-high-bits','if byte < 128 {','if byte < 128 && (i < 4 || byte < 16) {')]
         mutations=[]
         for name,old,new in mutants:
-            source=(P/'candidate.rs').read_text(); assert old in source
-            (tmp/'mutant.rs').write_text(source.replace(old,new))
+            source=(P/'candidate.rs').read_text(encoding="utf-8"); assert old in source
+            (tmp/'mutant.rs').write_text(source.replace(old,new), encoding="utf-8")
             run(['rustc',*flags,tmp/'mutant.rs','-o',tmp/'mutant'])
             result=run([tmp/'mutant'],input=payload)
             differences=sum(a!=b for a,b in zip(expected.splitlines(),result.splitlines()))
