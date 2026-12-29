@@ -335,6 +335,57 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 7 == 5 and window[pos + 2] in (0x28, 0x48) and window[pos + 3] in (0x65, 0x88, 0x8A) and window[pos + 4] >> 6 == 3 and (window[pos + 3] == 0x65 or window[pos + 1] & 0x78 == 0x78):
+        # AVX512F/VL unmasked EVEX.256/512
+        # vexpandps/pd (66.0F38.W0/W1 88,
+        # register source), vcompressps/pd
+        # (66.0F38.W0/W1 8A, register
+        # destination) and vblendmps/pd
+        # (66.0F38.W0/W1 65, src1 in
+        # EVEX.vvvv, src2 register),
+        # aaa=0 and z=0: P0 low bits
+        # 10010 fix R'=1 (registers in
+        # 0-15), the reserved bits and
+        # m-mmmm=0F38, P1 fixes pp=66 and
+        # U=1 with W selecting ps/pd (and
+        # the vvvv field 1111 for
+        # expand/compress), P2 is exactly
+        # 0x28/0x48 fixing L'L=01/10
+        # (ymm/zmm), b=0, V'=1, aaa=0,
+        # z=0. Expand and blendm take the
+        # destination from the ModRM reg
+        # field and the source (blendm
+        # src2) from the r/m register;
+        # compress reverses them (source
+        # in reg, destination in r/m),
+        # mod=3 only. Masked forms
+        # (aaa=1-7, z either way),
+        # L'L=00/11, EVEX.b, V'=0, R'=0,
+        # pp/U other values, expand or
+        # compress vvvv field other than
+        # 1111, m-mmmm other than 0F38, a
+        # memory operand, and a legacy
+        # prefix or REX before EVEX are
+        # separate variants or #UD and
+        # fall through. cc packs src1 |
+        # W << 4 | L'L << 5 | kind << 7
+        # (kind 0 expand, 1 compress,
+        # 2 blendm; src1 is 0 except for
+        # blendm).
+        evex_b = 0 if window[pos] & 0x20 else 8
+        wbit = window[pos + 1] >> 7
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        ll = window[pos + 2] >> 5 & 3
+        opcode = window[pos + 3]
+        kind = 0 if opcode == 0x88 else 1 if opcode == 0x8A else 2
+        reg = (window[pos + 4] >> 3 & 7) | (0 if window[pos] & 0x80 else 8)
+        rm = (window[pos + 4] & 7) | evex_b
+        pos += 5
+        cc = src1 | wbit << 4 | ll << 5 | kind << 7
+        name = ("vexpand" if kind == 0 else "vcompress" if kind == 1 else "vblendm") + ("pd" if wbit else "ps")
+        if kind == 1:
+            return finish(name, ("x", rm), ("x", reg), 32 if ll == 1 else 64, cc=cc)
+        return finish(name, ("x", reg), ("x", rm), 32 if ll == 1 else 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -720,6 +771,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.zmm = [0] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -809,6 +861,7 @@ class Machine:
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
+        self.zmm = [0] * 16
 
     def run(self, entry, args):
         self.regs = [POISON] * 16
@@ -1461,6 +1514,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vexpandps", "vexpandpd", "vcompressps", "vcompresspd", "vblendmps", "vblendmpd"):
+            # AVX512F/VL unmasked EVEX.256/512
+            # expand/compress/blendm register
+            # forms (row.cc packs src1 |
+            # W << 4 | L'L << 5 | kind << 7;
+            # row.width 32/64): with aaa=0
+            # the implied writemask is all
+            # ones, so expand and compress
+            # copy every source lane to the
+            # destination unchanged, and
+            # blendm selects src2 (the r/m
+            # register, row.b) for every
+            # lane, ignoring src1. The ymm
+            # form zeroes bits above 255.
+            # The source is snapshotted
+            # first, so a destination
+            # aliasing the source is exact.
+            # The 512-bit vector file
+            # self.zmm holds ymm/zmm state
+            # with its low 128 bits kept in
+            # sync with self.xmm.
+            # Native-verified (unmasked
+            # 256/512 register checks for
+            # all three instructions, ps and
+            # pd, ymm upper zeroing).
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 16
+            src = (self.zmm[row.b[1]] & ~((1 << 128) - 1)) | self.xmm[row.b[1]]
+            result = src & ((1 << (row.width * 8)) - 1)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
