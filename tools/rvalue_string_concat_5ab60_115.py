@@ -89,17 +89,20 @@ def _sso(string):
 
 
 def capacity(string):
+    # Pin SSO capacity 15 / max_size as literals below: rebound
+    # SSO_CAPACITY/MAX_SIZE globals must not move the SSO limit
+    # or the append length ceiling.
     # Capacity is the qword at +0x10 (heap form).
     _exact_string(string, "string")
     if _sso(string):
-        return SSO_CAPACITY
+        return 15
     return _exact(_field(string, "capacity"), "capacity") & ((1 << 64) - 1)
 
 
 def make_string(data, capacity=None, sso=None):
     data = _bytes_like(data, "string data")
     if sso is None:
-        sso = len(data) <= SSO_CAPACITY
+        sso = len(data) <= 15
     elif type(sso) is not bool:
         raise ValueError("sso must be an exact bool")
     if capacity is not None:
@@ -116,7 +119,7 @@ def _grown_capacity(old, needed):
     """
     if needed <= old:
         return old
-    return max(needed, min(2 * old, MAX_SIZE))
+    return max(needed, min(2 * old, 0x3FFFFFFFFFFFFFFF))
 
 
 def empty_sso():
@@ -143,12 +146,12 @@ def concat(lhs, rhs):
                                  0 if _sso(rhs) else rhs_capacity,
                                  _sso(rhs))
             return result, "insert", dict(lhs), "moved_from"
-    if total > MAX_SIZE:
+    if total > 0x3FFFFFFFFFFFFFFF:
         raise LengthError("basic_string::append")
 
     # 0x5d5abd5 tests the pointer returned by _M_append. A short heap
     # string keeps its allocation. Both copy paths join at 0x5d5abe9.
-    if _sso(lhs) and total <= SSO_CAPACITY:
+    if _sso(lhs) and total <= 15:
         result = make_string(lhs_bytes + rhs_bytes)
     else:
         cap = _grown_capacity(lhs_capacity, total)
