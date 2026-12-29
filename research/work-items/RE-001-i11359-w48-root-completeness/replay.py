@@ -4,7 +4,7 @@ from pathlib import Path
 assert __debug__, 'Python optimization disables evidence assertions'
 P = Path(__file__).resolve().parent
 ROOT = Path.cwd()
-pins = json.loads((P/'inputs.json').read_text())
+pins = json.loads((P/'inputs.json').read_text(encoding="utf-8"))
 for name, digest in pins['sha256'].items():
     assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, name
 W = ROOT / 'work/w48/replay'
@@ -22,7 +22,7 @@ subprocess.run(['cargo', 'build', '--locked', '--offline', '-j', '2', '--manifes
 subprocess.run(['rustc', '--edition=2024', '-Dwarnings', str(P/'probe.rs'), '-L',
     f'dependency={W}/debug/deps', '--extern', f'node115_abci={W}/debug/libnode115_abci.rlib',
     '-o', str(W/'probe')], check=True)
-records = json.loads((P.parent/'RE-009-node115-checkpoint-to-root-slots/records.json').read_text())
+records = json.loads((P.parent/'RE-009-node115-checkpoint-to-root-slots/records.json').read_text(encoding="utf-8"))
 fields = ['locus'] + [r['key'] for r in records if r['scope']=='exchange' and r['index']>0]
 assert len(fields)==59
 known = [12,13,15,17,23,24,25,26,27,38,46,50,55]
@@ -68,8 +68,8 @@ result={'target_sha256':TARGET,'platform':platform.system()+' '+platform.machine
  'missing_slots':[{'index':i,'field':fields[i]} for i in missing],
  'single_missing_controls':59,'all_missing_count':59,'cases':cases,
  'root_claim':'synthetic completion only; real incomplete capture returns no root'}
-saved = json.loads((P/'measurements.json').read_text())
+saved = json.loads((P/'measurements.json').read_text(encoding="utf-8"))
 for key in ['target_sha256','known_slots','missing_slots','single_missing_controls','all_missing_count','cases','root_claim']:
     assert result[key] == saved[key], key
-(W/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
+(W/'measurements.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
 print(json.dumps(result,indent=2))
