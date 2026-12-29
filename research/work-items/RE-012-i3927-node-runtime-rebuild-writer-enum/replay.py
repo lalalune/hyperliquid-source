@@ -14,7 +14,7 @@ env=dict(os.environ,CARGO_BUILD_JOBS='2',CARGO_TARGET_DIR=str(WORK/'cargo'),RUST
 def run(args):return subprocess.check_output(args,cwd=ROOT,env=env,stderr=subprocess.STDOUT)
 def sha(b):return hashlib.sha256(b).hexdigest()
 if sys.argv[1:] != ['--record']:
-    for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+    for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest, relative = line.split('  ', 1)
         assert sha((ROOT/relative).read_bytes()) == digest, relative
 node=m.Image(m.TARGET.read_bytes());assert sha(node.data)==m.SHA
@@ -167,9 +167,9 @@ result=dict(non_relocation_byte_controls=byte_controls,call_displacement_control
 for row in result['source_relocations']:row.pop('symbol')
 serialized=json.dumps(result,indent=2)+'\n'
 if sys.argv[1:]==['--record']:
-    (HERE/'results.json').write_text(serialized)
-    (HERE/'instructions.txt').write_text('\n'.join(f'{name} {i.address:#x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for name,b,s in [('target',target,base),('source',body,va)] for i in cs.disasm(b,s))+'\n')
+    (HERE/'results.json').write_text(serialized, encoding="utf-8")
+    (HERE/'instructions.txt').write_text('\n'.join(f'{name} {i.address:#x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for name,b,s in [('target',target,base),('source',body,va)] for i in cs.disasm(b,s))+'\n', encoding="utf-8")
 else:
     assert not sys.argv[1:]
-    assert json.loads((HERE/'results.json').read_text())==json.loads(serialized)
+    assert json.loads((HERE/'results.json').read_text(encoding="utf-8"))==json.loads(serialized)
 print(f'PASS: {len(all_cases)} source/target static cases; full local instruction/branch coverage; two deterministic builds; native layout tests; negative controls. Native enum body: 254 bytes; all 226 non-relocation bytes agree.')
