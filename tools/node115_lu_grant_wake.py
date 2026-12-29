@@ -276,7 +276,7 @@ def verify(data=None):
 def main(argv):
     path = Path(argv[1]) if len(argv) > 1 else DEFAULT_BINARY
     record = verify(path.read_bytes())
-    print(json.dumps(record, indent=2))
+    print(json.dumps(record, indent=2, sort_keys=True))
     return 0
 
 
