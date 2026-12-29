@@ -1,0 +1,47 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 8 tests
+test tests::all_accepted_fields_and_aliases ... ok
+test tests::empty_through_one_past_the_table ... ok
+test tests::every_single_ascii_byte_substitution ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::multibyte_utf8_same_byte_lengths_ignored ... ok
+test tests::no_case_folding_whitespace_or_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xaab74 [0x2747610, 0x27478aa), 666 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 fd0a1026fc620d88a430c4be983d0a5ccffd47cc27944e802759014c7d9f0fde
+Before placement 4/666 differing bytes
+Placed 1 text, 4 jump table and 1 unwind PC32 fields in memory
+Verified 4 destinations at 0x5f5464 with 0/16 differing jump table bytes
+Jump table SHA-256 49feb3ee4f45c6bf584de8b8c35e8dbc0594f95b3463a3fb126181bfcbdd2fbc
+Length  1 -> l -> (9, 3)
+Length  2 -> fs -> (9, 2)
+Length  3 -> nou -> (9, 0)
+Length  3 -> nqu -> (9, 1)
+Length  3 -> ndo -> (9, 4)
+Length  3 -> mut -> (9, 5)
+Length  3 -> uoa -> (9, 6)
+Length  3 -> mdo -> (9, 7)
+Length  3 -> mnd -> (9, 9)
+Length  3 -> mao -> (9, 10)
+Length  3 -> den -> (9, 13)
+Length  3 -> tem -> (9, 14)
+Length  3 -> dts -> (9, 15)
+Length  3 -> utd -> (9, 16)
+Length  3 -> tto -> (9, 17)
+Length  3 -> otq -> (9, 18)
+Length  3 -> ots -> (9, 19)
+Length  3 -> qts -> (9, 20)
+Length  4 -> mdod -> (9, 8)
+Length  4 -> mnao -> (9, 11)
+Length  4 -> mnaq -> (9, 12)
+All 21 accepted field/alias names verified, default +0x1ef -> (9, 21)
+Target SHA-256 81dd092bc389661ad9dd4edbfe8958e24de3c75461c5b93f5417f954e8c5cc9f
+Placed SHA-256 81dd092bc389661ad9dd4edbfe8958e24de3c75461c5b93f5417f954e8c5cc9f
+After placement 0/666 differing bytes
+Rejected one-byte l literal corruption at +0x24
+Rejected one-byte PC32 displacement corruption at +0x13
