@@ -31,6 +31,60 @@ import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER
 from fee_schedule_sources_static import match, disp
 
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-finite'
 CALLEE = (0x3d3b6c0, 0x3d3bb55)
 CALLEE_SHA = 'e002601a62bf37864307fa8445d7778864f7b5b7cd0228be43bc529b5b66ad94'
@@ -316,7 +370,7 @@ def generate(binary, output):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         snap = Path(directory)/'node115.elf'
-        snap.write_bytes(data)
+        _atomic_write_bytes(snap, data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
         rows = [l for l in frames.splitlines() if f'pc={CALLEE[0]:016x}..{CALLEE[1]:016x}' in l]
         require(len(rows) == 1, 'native FDE disagreement')
@@ -328,11 +382,11 @@ def generate(binary, output):
                 bases = store_bases(asm)
                 calls = sorted(set(re.findall(r'\tcall\s+([0-9a-f]+)', asm)))
                 require(bases == ['r14', 'rbx'] and calls == ['37c7260'], 'callee writes outside its state or calls elsewhere')
-            (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
-    (output/'frames.txt').write_bytes((rows[0]+'\n').encode('utf-8'))
-    (output/'callee-effects.json').write_bytes((json.dumps({'store_base_registers': bases, 'r14': 'rbx+0x8 (lea at 0x3d3ba2f)',
+            _atomic_write_bytes(output/f'{name}.objdump.txt', asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
+    _atomic_write_bytes(output/'frames.txt', (rows[0]+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'callee-effects.json', (json.dumps({'store_base_registers': bases, 'r14': 'rbx+0x8 (lea at 0x3d3ba2f)',
                                                            'direct_calls': ['0x' + c for c in calls], 'indirect_calls': 0}, indent=2)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report, indent=2)+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'records.json', (json.dumps(report, indent=2)+'\n').encode('utf-8'))
     return report
 
 
