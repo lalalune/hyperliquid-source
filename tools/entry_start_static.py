@@ -146,7 +146,7 @@ def anchors_ok(data, anchors):
 
 
 def relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     return {o: (i, v) for o, i, v in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']])}
 
 
@@ -157,7 +157,7 @@ def dynsym_name(data, index):
     if type(index) is not int or not 0 <= index < 1 << 32:
         raise ValueError('dynsym index must be an exact dword')
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     syms = secs[ds_idx]
