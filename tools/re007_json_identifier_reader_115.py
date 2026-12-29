@@ -26,6 +26,25 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import fde_extents  # noqa: E402
@@ -803,7 +822,7 @@ def build(data, step=4):
             for scope, name, kw in mutations:
                 if scope in (kind, 'both'):
                     mut_total[name] += 1
-                    mut_counts[name] += got != recon(kind, buf, pos, pool, Spec(**{'expected': expecteds.get(va, 0), **kw}))
+                    mut_counts[name] += got != recon(kind, buf, pos, pool, Spec(**_strict_merge_pinned({'expected': expecteds.get(va, 0)}, kw)))
             line = '\t'.join(('0x%x' % va, esc(buf), str(pos), str(tag), '0x%016x' % word, str(rpos), '0x%x' % scratch,
                               ';'.join('%s' % (e[0] + ('=' + esc(e[1]) if e[0] == 'unknown' else '=%d' % e[1] if e[0] in ('code', 'parse') else ''),) for e in ev) or '-',
                               'match' if same else 'MISMATCH')) + '\n'
