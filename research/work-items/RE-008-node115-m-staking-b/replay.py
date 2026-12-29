@@ -91,11 +91,11 @@ for loc, (kind, addr) in ours.rel.items():
 check(len(built) == 31, len(built))
 
 fde = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     a, end = line.split()[:2]
     fde[int(a, 16)] = int(end, 16)
 starts = sorted(fde)
-windows = json.loads(Path("research/byte-windows/fp-staking.json").read_text())["windows"]
+windows = json.loads(Path("research/byte-windows/fp-staking.json").read_text(encoding="utf-8"))["windows"]
 slots = {w["start"]: w for w in windows if w["component"] == "staking"
          and w["evidence"].endswith("/RE-008-alt-chain-diagnostics/records.json")
          and w["end"]-w["start"] == 25}
@@ -120,7 +120,7 @@ check(len(refs) == len(tables), "missing LEA")
 if sys.argv[1:] == ["--record"]:
     ordered = sorted(tables)
     for path in [Path("research/data-windows.json"), *Path("research/data-windows").glob("*.json")]:
-        for row in json.loads(path.read_text()).get("data_windows", []):
+        for row in json.loads(path.read_text(encoding="utf-8")).get("data_windows", []):
             i = bisect.bisect_left(ordered, row["address"] + row["size"])
             if i:
                 check(ordered[i-1]+32 <= row["address"], row["id"])
