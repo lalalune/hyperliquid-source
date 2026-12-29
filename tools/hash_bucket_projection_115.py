@@ -117,7 +117,13 @@ def bucket_index(hash_value, span_bytes):
 def entry_address(base, hash_value, span_bytes):
     """Entry address for a table base, hash value and span."""
     base = _exact(base, "base") & MASK64
-    return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
+    offset = ENTRY_BYTES * bucket_index(hash_value, span_bytes)
+    # The result is an entry inside the table at base: a base
+    # within one entry of 2**64 wrapped base + offset to a
+    # small address no table ending at the qword top holds.
+    if base > MASK64 - offset:
+        raise ValueError("entry address wraps the qword")
+    return base + offset
 
 
 def project(host_base, host_end, key, hash_fn):
