@@ -186,6 +186,20 @@ def error_wrap(mem, out, value, env):
     cleanup = getattr(env, "cleanup", None)
     if not callable(wrap) or not callable(cleanup):
         raise ValueError("env must supply callable wrap/cleanup")
+    # The tag already in memory selects the drop arm: a missing
+    # drop_b/drop_tagged was only refused after wrap had run
+    # (and its result produced), leaving the dispatch half-done.
+    # Validate the selected drop callee before the wrap call;
+    # the post-wrap tag read below still decides the arm taken.
+    value_qword = _exact_qword(value, "value")
+    if value_qword + 8 <= len(mem):
+        tag0 = _rd64(mem, value_qword)
+        disc0 = discriminant(tag0)
+        if disc0 == 0 and not callable(getattr(env, "drop_b", None)):
+            raise ValueError("env must supply a callable drop_b")
+        if (disc0 - 1) & MASK64 >= 3 and disc0 != 0 and tag0 != 0 \
+                and not callable(getattr(env, "drop_tagged", None)):
+            raise ValueError("env must supply a callable drop_tagged")
     # Build the 32-byte stack descriptor before entering the try block:
     # the LSDA landing pad at 0x50df49d covers only the wrap call at
     # 0x50df438 (0x5101070), not stack setup at 0x50df40a..0x50df433.
