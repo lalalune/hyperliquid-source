@@ -261,8 +261,9 @@ def decode(read, va):
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
         if (width if w is None else w) == 1 and not rex:
-            if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
-                raise EvidenceError("high byte register at %#x" % va)
+            # Without REX, byte registers 4-7 are AH/CH/DH/BH for
+            # every byte form (ALU, test, xchg, setcc, shifts, ...),
+            # not only MOV; get/put already model the "h" operand.
             if a and a[0] == "r" and 4 <= a[1] <= 7:
                 a = ("h", a[1] - 4)
             if b and b[0] == "r" and 4 <= b[1] <= 7:
