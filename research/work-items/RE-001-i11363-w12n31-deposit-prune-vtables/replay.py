@@ -50,7 +50,7 @@ method_records=[]
 for a,lit,b in methods:
  f=fdes[a];assert f['address_range']==len(b)==25
  method_records.append(dict(va=hex(a),file_offset=hex(fileoff(e,a)),fde_offset=hex(f.offset),length=25,bytes=b.hex(),sha256=digest(b),literal_va=hex(lit),literal=LABEL.decode(),instructions=[f'{i.address:#x}: {i.mnemonic} {i.op_str}' for i in cs.disasm(b,a)]))
-for seed in json.loads((P/'focused-seeds.json').read_text()):
+for seed in json.loads((P/'focused-seeds.json').read_text(encoding="utf-8")):
  w=seed['record'];a=w['start'];b=readva(e,a,w['end']-a)
  assert a in [x[0] for x in methods] and digest(b)==w['target_body_sha256']
 rr=list(e.get_section_by_name('.rela.dyn').iter_relocations()); tables=[]
@@ -73,8 +73,8 @@ for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]',tb):
  if ins and ins.size==7 and ins.mnemonic=='lea':xref[hex(dest)].append(dict(va=hex(a),fde=hex(start),instruction=ins.mnemonic+' '+ins.op_str))
 for row in tables:row['xrefs']=xref[row['va']];assert row['xrefs']
 observations=dict(target_sha256=DIGEST,methods=method_records,tables=tables)
-if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(observations,indent=2)+'\n')
-else:assert json.loads((P/'observations.json').read_text())==observations
+if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(observations,indent=2)+'\n', encoding="utf-8")
+else:assert json.loads((P/'observations.json').read_text(encoding="utf-8"))==observations
 with tempfile.TemporaryDirectory(dir=P,prefix='.build-') as d:
  d=pathlib.Path(d)
  flags=['rustc','--edition=2021','--crate-type=lib','-C','opt-level=3','-C','codegen-units=1','--emit=obj',str(P/'visitor.rs')]
