@@ -108,6 +108,12 @@ def guard_release(slot, mem):
         # before the lock byte is cleared. Exact bytearray only:
         # a subclass dropping the lock-byte store through
         # __setitem__ would clear owns while the lock stays set.
+        if mem is slot:
+            # slot and mem are distinct modelled spaces (the
+            # 16-byte stack slot vs the address space the device
+            # pointer indexes): aliasing them let the lock-byte
+            # clear rewrite the slot's own device/owns bytes.
+            raise ValueError("slot and mem must not alias")
         if type(mem) is not bytearray or device >= len(mem):
             # No repr of mem: same exploding-__repr__ escape, and
             # a genuine large mem would be dumped whole.
