@@ -143,6 +143,6 @@ if __name__ == '__main__':
     data = json.dumps(run(Path(sys.argv[1])),indent=2,sort_keys=True)+'\n'
     path = HERE/'records.json'
     if sys.argv[2:]==['--write']:
-        path.write_text(data)
+        path.write_text(data, encoding="utf-8")
     else:
-        assert data == path.read_text()
+        assert data == path.read_text(encoding="utf-8")
