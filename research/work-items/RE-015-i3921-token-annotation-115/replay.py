@@ -399,7 +399,7 @@ def main():
         require(result == model(st, tok), f"{st} {tok}: {result}")
         lines.append(f"{st:42} token {tok:<20} -> {result}; reply {status} {body}")
     rows = ["state\ttoken\tresult\tstatus\tbody"] + [f"{s}\t{t}\t{r}\t{c}\t{b}" for s, t, r, c, b in vec]
-    (HERE / "vectors.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     pv = [(kind, poll(img, kind)) for kind in RESULTS]
     for kind, got in pv:
