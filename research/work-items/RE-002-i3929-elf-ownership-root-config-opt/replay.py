@@ -23,7 +23,7 @@ for o in range(s['offset'],s['offset']+s['size'],24):
  if t==8:rels[a]=(v,o)
 def rr(a):
  v,o=rels[a];return [hex(a),hex(v),hex(o),raw[o:o+24].hex()]
-layout=json.loads((HERE/'layout.json').read_text())
+layout=json.loads((HERE/'layout.json').read_text(encoding="utf-8"))
 objects={};places={};externs={};node_set=set();bindings=[]
 for g in layout['arrays']:
  a=g['va'];objects[f'n_{a:x}']=(a,40*len(g['rows']))
@@ -134,8 +134,8 @@ name=next(n for n in objects if n.startswith('s_'))
 change('NUL name content',name,off=0)
 change('handler FDE plus one','n_64ded20',links=lambda rs:[(o,v+1,s,ad+1) if s.startswith('h_') else (o,v,s,ad) for o,v,s,ad in rs])
 for old,new,label in [('count: children.len(),','count: children.len() + 1,','compiled named constructor count'),('count: 1, children: child.cast(),','count: 0, children: child.cast(),','compiled indexed constructor count')]:
- text=(HERE/'tree.rs').read_text();bad=text.replace(old,new);assert text!=bad
- (work/'bad.rs').write_text(bad);build(work/'bad.rs',work/'bad.o');reject(label,extract((work/'bad.o').read_bytes()))
+ text=(HERE/'tree.rs').read_text(encoding="utf-8");bad=text.replace(old,new);assert text!=bad
+ (work/'bad.rs').write_text(bad, encoding="utf-8");build(work/'bad.rs',work/'bad.o');reject(label,extract((work/'bad.o').read_bytes()))
 from collections import Counter
 kinds=dict(sorted(Counter(s.split('_')[0] for _,_,_,rs in records for _,_,s,_ in rs).items()))
 original=[dict(symbol=n,va=hex(a),file_offset=hex(offset(a)),size=len(b),bytes=read(a,len(b)).hex(),source_relocations=[[o,hex(v),s,ad] for o,v,s,ad in rs],target_relocations=[rr(a+o) for o,_,_,_ in rs]) for n,a,b,rs in records]
@@ -147,7 +147,7 @@ for name,a in sorted(externs.items()):
  else:r.update(value=read(a,1).hex())
  external.append(r)
 result=dict(target_sha256=SHA,compiler=version,capstone=capstone.__version__,flags=flags,object_sha256=hashlib.sha256(obj).hexdigest(),nodes=len(node_set),unique_compared_bytes=len(covered),record_bytes=3640,string_bytes=sum(len(b) for n,_,b,_ in records if n.startswith('s_')),relocations=sum(len(rs) for _,_,_,rs in records),relocation_kinds=kinds,controls=controls,bindings=bindings,code=code,externals=external,objects=original)
-if '--record' in sys.argv:(HERE/'observations.json').write_text(json.dumps(result,indent=1)+'\n')
-else:assert result==json.loads((HERE/'observations.json').read_text()),'frozen evidence differs'
+if '--record' in sys.argv:(HERE/'observations.json').write_text(json.dumps(result,indent=1)+'\n', encoding="utf-8")
+else:assert result==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'frozen evidence differs'
 print(json.dumps({k:v for k,v in result.items() if k not in ('bindings','code','externals','objects')},indent=2))
 print('PASS: 91 distinct nodes, two fresh identical Rust objects, relocation plans at two bases; target never executed')
