@@ -308,7 +308,7 @@ def analyze(data):
     for a,text in [(0x7c66fd,b'called `Result::unwrap()` on an `Err` value'),(0x7c66c0,b'a Display implementation returned an error unexpectedly')]:
         if _read(secs,data,a,len(text))[1]!=text:
             raise ValueError('WireQty diagnostic changed')
-    proofs=list({json.dumps(row,sort_keys=True):row for row in proofs}.values())
+    proofs=list({json.dumps(row,sort_keys=True, allow_nan=False):row for row in proofs}.values())
     off,body=_read(secs,data,START,END-START)
     if hashlib.sha256(body).hexdigest()!=BODY_SHA:
         raise ValueError('WireQty preparation instruction dataflow changed')
@@ -355,7 +355,7 @@ def generate(binary,output):
             raise ValueError('native WireQty instruction count/boundary disagreement')
         (output/'body.objdump.txt').write_bytes(asm.replace(str(snapshot),'<authenticated-node115>').encode('utf-8'))
         (output/'frames.txt').write_bytes(('\n'.join(rows)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, allow_nan=False)+'\n').encode('utf-8'))
     return report
 
 
@@ -364,4 +364,4 @@ if __name__=='__main__':
     ap.add_argument('--binary',type=Path,default=TARGET)
     ap.add_argument('--output',type=Path,default=ROOT/'work/wire-qty-normal-form115')
     args=ap.parse_args();r=generate(args.binary,args.output)
-    print(json.dumps({'bytes':r['bytes'],'instructions':237,'captured_code_executed':False}))
+    print(json.dumps({'bytes':r['bytes'],'instructions':237,'captured_code_executed':False}, allow_nan=False))
