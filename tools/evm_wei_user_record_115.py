@@ -1947,7 +1947,7 @@ def controls(image, cases, sites):
     for s in sites:
         override = {s["at"]: s["old"] ^ s["xor"]}
         _, bad, _ = evaluate(image, by_body[s["body"]], override=override, stop_on_first=True)
-        rows.append({"control": f"byte:{s['body']:#x}:{s['insn']:#x}:{s['at']:#x}:{s['old']:02x}^{s['xor']:02x}",
+        rows.append({"control": f"byte:{s['body']:#x}:{s['insn']:#x}:{s['at']:#x}:{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(s['old'])}^{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(s['xor'])}",
                      "detected": bool(bad),
                      "witness": f"{bad[0][0]['body']:#x}/{bad[0][0]['k']}/{bad[0][1]}" if bad else "-"})
     return rows
