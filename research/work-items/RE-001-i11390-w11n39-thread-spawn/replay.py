@@ -36,7 +36,7 @@ def at(a, n):
 fdes = {r['start']:r for r in eh_frame_records(raw)[1]}
 rr = {r['r_offset']:r['r_addend'] for r in e.get_section_by_name('.rela.dyn').iter_relocations() if r['r_info_type']==8}
 md = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64); md.detail = True
-catalogue = json.loads((ROOT/'research/catalogue/byte-coverage.json').read_text())
+catalogue = json.loads((ROOT/'research/catalogue/byte-coverage.json').read_text(encoding="utf-8"))
 labels = {r['start']:r for r in catalogue['windows']}
 records = []
 for a,(n,h) in EXPECTED.items():
@@ -100,9 +100,9 @@ for x in md.disasm(at(0x5613a70,1918),0x5613a70):
         builder_calls[x.address]=rr.get(x.address+x.size+x.disp)
 require(builder_calls[0x5613bba]==0x5ca5760 and builder_calls[0x5613c45]==0x5c9ee90 and builder_calls[0x5613e33]==0x5c87b50,'thread builder family')
 # Absence from all registered byte-window shards, not merely the main file.
-registry=json.loads((ROOT/'research/byte-windows.json').read_text()); windows=list(registry['windows'])
+registry=json.loads((ROOT/'research/byte-windows.json').read_text(encoding="utf-8")); windows=list(registry['windows'])
 for p in registry['shards']:
-    j=json.loads((ROOT/p).read_text());windows.extend(j['windows'] if isinstance(j,dict) else j)
+    j=json.loads((ROOT/p).read_text(encoding="utf-8"));windows.extend(j['windows'] if isinstance(j,dict) else j)
 require(not any(w['start']<A+N and A<w['end'] for w in windows),'already registered')
 version=run(['rustc','+1.95.0','-Vv'])
 require('59807616e1fa2540724bfbac14d7976d7e4a3860' in version,'compiler commit')
@@ -127,7 +127,7 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as temp:
     test=tmp/'tests';run(['rustc','+1.95.0','-O','--test',str(P/'model.rs'),'-o',str(test)])
     tests=run([str(test),'--test-threads=1']);require('5 passed; 0 failed' in tests,'Rust tests')
     print(tests.strip())
-    source=(P/'model.rs').read_text()
+    source=(P/'model.rs').read_text(encoding="utf-8")
     mutations={
         'wrong_default_hooks': ('builder_boundary(None, None, false,', 'builder_boundary(None, None, true,'),
         'wrong_success_word': ('Handle { owner, word1, word2 }', 'Handle { owner, word1: word2, word2: word1 }'),
@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as temp:
     semantic_controls={}
     for name,(old,new) in mutations.items():
         require(source.count(old)==1,'unambiguous mutation')
-        mutant=tmp/'mutant.rs';mutant.write_text(source.replace(old,new))
+        mutant=tmp/'mutant.rs';mutant.write_text(source.replace(old,new), encoding="utf-8")
         exe=tmp/'mutant';run(['rustc','+1.95.0','-O','--test',str(mutant),'-o',str(exe)])
         result=subprocess.run([str(exe),'--test-threads=1'],cwd=ROOT,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         require(result.returncode==101 and 'FAILED' in result.stdout,'semantic mutation accepted')
