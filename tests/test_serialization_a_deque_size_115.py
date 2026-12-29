@@ -54,6 +54,8 @@ class DequeSize115(unittest.TestCase):
         self.assertEqual(row["source"]["body_sha256"], hashlib.sha256(rebuilt).hexdigest())
 
     def test_packet_and_registry(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-ser-a-deque-size/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/probe.rs', 'harness/z_forks/bincode-fork/src/enc/write.rs', 'offline.log', 'records.json', 'verify.py'])
         subprocess.run(["sha256sum", "--check", "--quiet", "MANIFEST.sha256"], cwd=ITEM, check=True)
         for path in (V["BODIES"], V["RECORDS"]):
             self.assertEqual(self.pins[str(path.relative_to(ROOT))], hashlib.sha256(path.read_bytes()).hexdigest())
