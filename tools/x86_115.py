@@ -1130,6 +1130,9 @@ class Machine:
                 result = ring & MASK[width]
                 self.put(row.a, width, result)
                 if count:
+                    # Rotates define only CF (OF for count 1); SF/ZF/AF/PF
+                    # are undefined, so stale values must not be read.
+                    self.unsupported_flags.update(("sf", "zf", "pf", "af"))
                     self.cf = bool(ring >> bits & 1)
                     self.unsupported_flags.discard("cf")
                     if count == 1:
@@ -1150,7 +1153,9 @@ class Machine:
             self.put(row.a, width, result)
             if count:
                 # CF is the last bit rotated; OF is defined for count 1.
-                # SF/ZF/PF are not affected by rotates.
+                # SF/ZF/AF/PF are undefined after a rotate, so stale
+                # values must not be read as if the rotate set them.
+                self.unsupported_flags.update(("sf", "zf", "pf", "af"))
                 self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
                 self.unsupported_flags.discard("cf")
                 if count == 1:
