@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-002: node115 runtime mask tag and two source-associated initializers, static only."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -44,7 +52,7 @@ def read(data,va,n):
 def parameters(data):
     for site,raw in [(0x160bef0,'a9'),(0x160bf01,'f7c1'),(0x160bf13,'6685c9'),
                      (0x160bf20,'c1e8'),(0x160bf23,'83e0'),(0x160bf26,'fec0')]:
-        b=bytes.fromhex(raw)
+        b=strict_fromhex(raw)
         if read(data,site,len(b))[1]!=b:raise ValueError('runtime tag opcode changed')
     return {'first_mask':struct.unpack('<I',read(data,0x160bef1,4)[1])[0],
             'second_mask':struct.unpack('<I',read(data,0x160bf03,4)[1])[0],
@@ -97,12 +105,12 @@ def analyze(data):
     # Repeated cold-arm predicates/tags and ordinary return sites.
     for site,raw in [(0x160bf30,'a900000800'),(0x160bf42,'b003'),(0x160bf54,'b004'),
                      (0x160bf56,'f7c100000002'),(0x160bf28,'5bc3'),(0x160bf5e,'5bc3')]:
-        b=bytes.fromhex(raw)
+        b=strict_fromhex(raw)
         if read(data,site,len(b))[1]!=b:raise ValueError('runtime cold/return control changed')
     for a in CALLERS:
         # AL is not overwritten between the selector call and its byte store.
         for off,raw in [(0xe6,'888424cb000000'),(0xf8,'488d7c2460'),(0x109,'488d742460')]:
-            b=bytes.fromhex(raw)
+            b=strict_fromhex(raw)
             if read(data,a+off,len(b))[1]!=b:raise ValueError('caller tag/context binding changed')
     spec=specification()
     for o in spec['owners']:
@@ -110,7 +118,7 @@ def analyze(data):
             site=int(site);code=read(data,site,5)[1]
             if code[0]!=0xe8 or site+5+struct.unpack_from('<i',code,1)[0]!=target:raise ValueError('runtime direct call changed')
         for site,row in o['rip_bindings'].items():
-            site=int(site);prefix=bytes.fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
+            site=int(site);prefix=strict_fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=row['target']:raise ValueError('runtime RIP binding changed')
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
