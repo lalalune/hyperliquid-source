@@ -83,6 +83,35 @@ class LogicUndefAf(unittest.TestCase):
             m.alu(2, 0, 15, 64)  # adc with carry-in: nibble carry
             self.assertIs(m.af, True, mod.__name__)
 
+    def test_adc_sbb_unknown_carry_boundary_poisons_af(self):
+        # CF poisoned (flags[0] is None): parent alu() raises on the
+        # unknown carry, but AF must not keep a concrete stale value
+        # when the nibble boundary makes AF depend on that carry.
+        for mod in MODULES:
+            m = machine(mod)
+            m.af = False
+            m.flags[0] = None
+            with self.assertRaises(Exception, msg=mod.__name__):
+                m.alu(2, 0, 15, 64)  # adc: nibble sum 0xf, AF = carry-in
+            self.assertIsNone(m.af, mod.__name__)
+            m = machine(mod)
+            m.af = False
+            m.flags[0] = None
+            with self.assertRaises(Exception, msg=mod.__name__):
+                m.alu(3, 0x10, 0x10, 64)  # sbb: equal nibbles, AF = carry-in
+            self.assertIsNone(m.af, mod.__name__)
+            # Away from the boundary AF is the same for either carry.
+            m = machine(mod)
+            m.flags[0] = None
+            with self.assertRaises(Exception, msg=mod.__name__):
+                m.alu(2, 0, 14, 64)
+            self.assertIs(m.af, False, mod.__name__)
+            m = machine(mod)
+            m.flags[0] = None
+            with self.assertRaises(Exception, msg=mod.__name__):
+                m.alu(3, 0x11, 0x10, 64)
+            self.assertIs(m.af, False, mod.__name__)
+
 
 if __name__ == "__main__":
     unittest.main()

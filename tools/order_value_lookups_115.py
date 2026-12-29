@@ -119,15 +119,27 @@ class Machine(cpu.Machine):
         # (Intel SDM; OF/CF cleared, SF/ZF/PF from the result): poison
         # it instead of keeping the previous instruction's value, and
         # define it (bit-3 carry/borrow) for add/adc/sub/sbb/cmp.
-        carry = int(self.flags[0]) if kind in (2, 3) and self.flags[0] is not None else 0
-        res = super().alu(kind, left, right, bits)
+        # Set AF before super().alu(): with a poisoned CF it raises on
+        # adc/sbb, and AF must not keep a concrete stale value then.
+        # Unknown carry-in poisons AF only at the nibble boundary,
+        # where AF genuinely depends on the carry (adc nibble sum
+        # 0xf, sbb equal nibbles); elsewhere both carries agree.
         if left is None or right is None or kind in (1, 4, 6):
             self.af = None
         elif kind in (0, 2):
-            self.af = (left & 0xf) + (right & 0xf) + carry > 0xf
+            nibble = (left & 0xf) + (right & 0xf)
+            if kind == 2 and self.flags[0] is None:
+                self.af = None if nibble == 0xf else nibble > 0xf
+            else:
+                carry = int(self.flags[0]) if kind == 2 else 0
+                self.af = nibble + carry > 0xf
+        elif kind == 3 and self.flags[0] is None:
+            self.af = (None if (left & 0xf) == (right & 0xf)
+                       else (left & 0xf) < (right & 0xf))
         else:
+            carry = int(self.flags[0]) if kind == 3 else 0
             self.af = (left & 0xf) < (right & 0xf) + carry
-        return res
+        return super().alu(kind, left, right, bits)
 
     def logic_flags(self, res, bits):
         super().logic_flags(res, bits)
