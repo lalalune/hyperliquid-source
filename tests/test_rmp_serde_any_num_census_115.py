@@ -100,6 +100,8 @@ class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
 
     def test_manifest_and_licenses(self):
         manifest = PACKET / 'MANIFEST.sha256'
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-rmp-serde-any-num-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_rmp/Cargo.toml', 'harness/bin_rmp/src/main.rs', 'harness/lib_rmp/Cargo.toml', 'harness/lib_rmp/src/lib.rs', 'licenses.json'])
         self.assertTrue(manifest.is_file())
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 9)
