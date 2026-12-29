@@ -28,7 +28,7 @@ def digest(blob):
 
 
 def read_json(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def validate_annotation(annotation, rec, owner, evidence, target_body, source_body):
