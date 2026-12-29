@@ -28,6 +28,62 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re11_transient_storage115 as base  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY, SHA256, M64, M256 = base.BINARY, base.SHA256, base.M64, base.M256
 ToolError, Boundary, fail = base.ToolError, base.Boundary, base.fail
@@ -792,8 +848,8 @@ def generate(out):
             lines.append(f"{case_id}\t{fam}\t{op:#x}\t{NAMES[op]}\t{c['spec']}\t{c['n']}\t{c['gas']}\t{c['per_byte']}\t{top}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
             case_id += 1
     total = case_id
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    _atomic_write_text(out / "cases.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "outcome-classes.tsv", "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     hl = ["family\topcode\tname\ttable_slots\thandler\tfde_end\tbytes\tarity\tspec_gate\tresult_codes\tdepth_compare\tcalls\tsha256"]
     for (fam, op), h in sorted(handlers.items()):
         i = info[h]
@@ -803,7 +859,7 @@ def generate(out):
                              ",".join(f"{x:#x}" for x in i["codes"]) or "-",
                              "-" if i["arity_cmp"] is None else str(i["arity_cmp"]),
                              ",".join(f"{x:#x}" for x in i["calls"]) or "-", i["sha"]]))
-    (out / "handlers.tsv").write_text("\n".join(hl) + "\n")
+    _atomic_write_text(out / "handlers.tsv", "\n".join(hl) + "\n")
     cov, missing = coverage(image, machine, decoded)
     runs = []  # merge adjacent unexecuted instructions into [first, end) runs per function
     for lo, va, f in missing:
@@ -813,21 +869,19 @@ def generate(out):
             runs.append([lo, va, va + f["len"], 1])
     mt = ["function\tfirst\tend\tinstructions"]
     mt += [f"{lo:#x}\t{first:#x}\t{end:#x}\t{k}" for lo, first, end, k in runs]
-    (out / "unexecuted-ranges.tsv").write_text("\n".join(mt) + "\n")
+    _atomic_write_text(out / "unexecuted-ranges.tsv", "\n".join(mt) + "\n")
     ctl, equiv = controls(image, handlers, decoded)
-    (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "negative-controls.tsv", "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
     detected = sum(r[2] for r in ctl)
     equiv_n = len(equiv)
     if equiv:
-        (out / "equivalent-mutants.tsv").write_text(
-            "mutant\taddress\treason\n" + "".join("\t".join(r) + "\n" for r in equiv))
+        _atomic_write_text(out / "equivalent-mutants.tsv", "mutant\taddress\treason\n" + "".join("\t".join(r) + "\n" for r in equiv))
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad,
                "covered_instructions": {k: f"{v[0]}/{v[1]}" for k, v in cov.items()},
                "outcome_classes": len(classes), "handlers": len(set(handlers.values())),
                "negative_controls": {"total": len(ctl), "detected": detected, "equivalent": equiv_n}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps({"cases": total, "negative_controls": len(ctl),
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps({"cases": total, "negative_controls": len(ctl),
                                                   "negative_detected": detected, "equivalent": equiv_n},
                                                  indent=2, sort_keys=True) + "\n")
     return summary
