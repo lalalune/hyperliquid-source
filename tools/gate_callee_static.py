@@ -164,7 +164,7 @@ def _rela_entries(data, secs):
 def _dynsym_name(data, secs, index):
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
+    dynsym_idx = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, s in enumerate(secs) if s['type'] == 11)), object())
     link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     dynsym = secs[dynsym_idx]
     dynstr = secs[link]
