@@ -67,8 +67,8 @@ def dynsym_name(data, slot):
         raise ValueError('dynsym name requires exact bytes data and int slot')
     secs = sections(data)
     rela = [s for s in secs if s['type'] == 4]
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
+    dynstr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in secs if s['name'] == '.dynstr'])
     for sec in rela:
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
