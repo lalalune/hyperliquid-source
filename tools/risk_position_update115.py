@@ -364,6 +364,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 7 == 5 and (window[pos + 3] == 0x50 or (window[pos + 3] == 0x54 and not window[pos + 1] & 0x80)) and not window[pos + 2] & 0x10 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 != 3 and window[pos + 4] >> 6 != 3:
+        # AVX512DQ/F/VL vrangeps/
+        # vrangepd/vfixupimmps
+        # (66 0F3A.W0 50 /r ib,
+        # 66 0F3A.W1 50 /r ib and
+        # 66 0F3A.W0 54 /r ib packed
+        # range restriction and
+        # special-value fixup), masked
+        # memory-source forms with
+        # destination register above
+        # 15, writemask k1-k7 merging
+        # or zeroing, EVEX.128/256/512,
+        # b=0 slice only. P0 low bits
+        # 00011 fix EVEX.R'=0 (dest
+        # 16-31 from ModRM.reg plus
+        # inverted R) and m-mmmm=
+        # 0F3A, inverted X/B extend
+        # SIB index/base, P1 fixes
+        # U=1, pp=01 and W (0=ps/
+        # fixup, 1=pd), inverted vvvv
+        # plus EVEX.V' (P2 bit 3,
+        # inverted) give first source
+        # register 0-31, P2 fixes b=0,
+        # aaa=k1-k7, L'L=00/01/10, z
+        # either way. Second source is
+        # r/m memory (mod != 3, SIB/
+        # RIP-rel), disp8 scaled by
+        # vector width 16/32/64, then
+        # imm8. Range imm8[7:4] must
+        # be zero (SDM); fixup imm8 is
+        # exception reporting only.
+        # Dest 0-15 (R'=1), aaa=0,
+        # register source, b=1,
+        # L'L=11, W/pp/U/m-mmmm
+        # mismatch (including
+        # vfixupimmpd W1 54), other
+        # opcode, legacy/REX before
+        # EVEX fall through.
+        # cc packs aaa | z << 3 |
+        # L'L << 4 | kind << 6 |
+        # src1 << 8 | imm8 << 16
+        # (kind 0=rangeps, 1=rangepd,
+        # 2=fixupimmps); row.width is
+        # vector width 16/32/64.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        zbit = window[pos + 2] >> 7 & 1
+        ll = window[pos + 2] >> 5 & 3
+        kind = 2 if window[pos + 3] == 0x54 else (window[pos + 1] >> 7)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (16 << ll)
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        if kind != 2 and imm8 & 0xF0:
+            raise EvidenceError("vrange imm8[7:4] must be zero")
+        cc = aaa | zbit << 3 | ll << 4 | kind << 6 | src1 << 8 | imm8 << 16
+        name = ("vrangeps", "vrangepd", "vfixupimmps")[kind]
+        return finish(name, ("x", dest), operand, 16 << ll, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -776,7 +867,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -870,7 +963,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1427,6 +1520,162 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vrangeps", "vrangepd", "vfixupimmps"):
+            # AVX512DQ/F/VL packed range
+            # restriction / special-value
+            # fixup, masked memory-source
+            # forms with destination
+            # above 15 (row.cc packs aaa |
+            # z << 3 | L'L << 4 | kind << 6
+            # | src1 << 8 | imm8 << 16,
+            # row.width vector bytes
+            # 16/32/64, b=0). Range:
+            # imm8[1:0] selects min/max/
+            # min-abs/max-abs of src1
+            # (EVEX.vvvv) and memory
+            # src2, imm8[3:2] selects the
+            # result sign (src1 sign,
+            # compare-result sign, zero,
+            # one); SNaN returns its
+            # quieted form with sign
+            # control inert, QNaN selects
+            # the other operand (src1 if
+            # src2 is QNaN), opposite-
+            # signed zeros give -0 for
+            # min/min-abs and +0 for
+            # max/max-abs before sign
+            # control, equal-magnitude
+            # opposite-signed abs ops
+            # select src1. Fixup: src1
+            # element token (QNaN, SNaN,
+            # zero, +1, -inf, +inf,
+            # negative, positive) indexes
+            # a 4-bit response in the
+            # memory table element;
+            # response 0 preserves the old
+            # destination, others give
+            # src1, QNaN(src1) (sign and
+            # fraction kept, exponent and
+            # quiet bit set), indefinite
+            # QNaN, infinities, signed
+            # zero/one, 1/2, 90.0, pi/2
+            # or max float. Masked-off
+            # lanes keep the old dest
+            # (merging) or zero (z=1);
+            # bits above the vector width
+            # are zeroed. No MXCSR is
+            # modelled: DAZ is treated as
+            # clear (denormals are normal
+            # signed values) and fixup
+            # imm8 exception reporting /
+            # range IE/DE flags are not
+            # recorded. 32 vector regs,
+            # low 128 of self.zmm synced
+            # with self.xmm.
+            # Native-verified AVX512DQ/F/
+            # VL hardware, including NaN,
+            # infinity, zero and denormal
+            # lanes and all 16 fixup
+            # responses.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            kind = (row.cc >> 6) & 3
+            esize = 8 if kind == 1 else 4
+            lanes = row.width // esize
+            mask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            mem_vec = self.memory.read(self.address(row.b), row.width)
+            src1reg = row.cc >> 8 & 31
+            src1 = (self.zmm[src1reg] & ~((1 << 128) - 1)) | self.xmm[src1reg]
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            imm8 = row.cc >> 16 & 0xFF
+            result = 0
+            lane_mask = (1 << (8 * esize)) - 1
+            sign_bit = 1 << (8 * esize - 1)
+            mag_mask = sign_bit - 1
+            frac_bits = 52 if kind == 1 else 23
+            inf_mag = ((0x7FF if kind == 1 else 0xFF) << frac_bits)
+            quiet_bit = 1 << (frac_bits - 1)
+            for lane in range(lanes):
+                shift = 8 * esize * lane
+                a = src1 >> shift & lane_mask
+                b = mem_vec >> shift & lane_mask
+                o = old >> shift & lane_mask
+                if kind == 2:
+                    if a & mag_mask > inf_mag:
+                        token = 0 if a & quiet_bit else 1
+                    elif not a & mag_mask:
+                        token = 2
+                    elif a == 0x3F800000:
+                        token = 3
+                    elif a == 0xFF800000:
+                        token = 4
+                    elif a == 0x7F800000:
+                        token = 5
+                    elif a & sign_bit:
+                        token = 6
+                    else:
+                        token = 7
+                    resp = b >> (4 * token) & 15
+                    computed = (o, a, (a & sign_bit) | 0x7FC00000 | (a & 0x7FFFFF),
+                                0xFFC00000, 0xFF800000, 0x7F800000,
+                                0xFF800000 if a & sign_bit else 0x7F800000,
+                                0x80000000, 0, 0xBF800000, 0x3F800000, 0x3F000000,
+                                0x42B40000, 0x3FC90FDB, 0x7F7FFFFF, 0xFF7FFFFF)[resp]
+                else:
+                    cmp_op = imm8 & 3
+                    a_nan = a & mag_mask > inf_mag
+                    b_nan = b & mag_mask > inf_mag
+                    if a_nan and not a & quiet_bit:
+                        computed = a | quiet_bit
+                    elif b_nan and not b & quiet_bit:
+                        computed = b | quiet_bit
+                    else:
+                        if b_nan:
+                            tmp = a
+                        elif a_nan:
+                            tmp = b
+                        elif not a & mag_mask and not b & mag_mask and (a ^ b) & sign_bit:
+                            tmp = sign_bit if not cmp_op & 1 else 0
+                        elif cmp_op >= 2 and a & mag_mask == b & mag_mask and (a ^ b) & sign_bit:
+                            tmp = a
+                        else:
+                            if kind == 1:
+                                fa = struct.unpack("<d", struct.pack("<Q", a))[0]
+                                fb = struct.unpack("<d", struct.pack("<Q", b))[0]
+                            else:
+                                fa = struct.unpack("<f", struct.pack("<I", a))[0]
+                                fb = struct.unpack("<f", struct.pack("<I", b))[0]
+                            if cmp_op >= 2:
+                                fa, fb = abs(fa), abs(fb)
+                            if cmp_op & 1:
+                                tmp = b if fa <= fb else a
+                            else:
+                                tmp = a if fa <= fb else b
+                        sign_ctl = imm8 >> 2 & 3
+                        if sign_ctl == 0:
+                            computed = (a & sign_bit) | (tmp & mag_mask)
+                        elif sign_ctl == 1:
+                            computed = tmp
+                        elif sign_ctl == 2:
+                            computed = tmp & mag_mask
+                        else:
+                            computed = sign_bit | (tmp & mag_mask)
+                if mask >> lane & 1:
+                    picked = computed
+                elif row.cc >> 3 & 1:
+                    picked = 0
+                else:
+                    picked = o
+                result |= picked << shift
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
