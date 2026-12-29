@@ -579,6 +579,15 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x2B and rep and not (opsize or repne):
+            # MOVNTSS (F3 0F 2B) stores the low dword; the
+            # non-temporal hint does not change the value or
+            # flags. Memory destination only (plain/66 are
+            # MOVNTPS/MOVNTPD, F2 is MOVNTSD).
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntss register operand at %#x" % va)
+            return finish("movntss", rm, ("x", reg), 4)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1800,9 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movntss":
+            self.memory.write(self.address(row.a), 4,
+                              self.xmm[row.b[1]] & MASK[4])
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
