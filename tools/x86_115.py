@@ -459,6 +459,11 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x76):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("pcmpeqd", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1527,15 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "pcmpeqd":
+            dst = self.xmm[row.a[1]]
+            src = self.vector(row.b)
+            result = 0
+            for index in range(4):
+                shift = 32 * index
+                if (dst >> shift) & MASK[4] == (src >> shift) & MASK[4]:
+                    result |= MASK[4] << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
