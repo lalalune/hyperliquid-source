@@ -120,7 +120,7 @@ def aliases(image):
     """Join the other three residual callers by full extent and test their distinct tail targets."""
     work = Path("research/work-items")
     source = work / "RE-002-node115-deps-wave-codec"
-    census = json.loads((source / "census.json").read_text())
+    census = json.loads((source / "census.json").read_text(encoding="utf-8"))
     bodies = (source / "bodies.bin").read_bytes()
     check(census["target_sha256"] == SHA and
           hashlib.sha256(bodies).hexdigest() == census["bodies_sha256"], "codec identity")
@@ -175,7 +175,7 @@ def evidence(root):
 
     for label in ("local", "control", "last"):
         obj = u.Object((root / label / "arc.o").read_bytes())
-        ir = (root / label / "arc.ll").read_text()
+        ir = (root / label / "arc.ll").read_text(encoding="utf-8")
         functions = {v: compiled(obj, tag) for v, tag in SYMBOLS.items()}
         name = functions[ARC]["symbol"]
         definition, = [s for s in ir.splitlines() if s.startswith("define ") and name in s]
@@ -229,7 +229,7 @@ def evidence(root):
             verdict = dict(status="extent-mismatch", extent=len(data["code"]))
         out["variants"][label] = dict(function=data, comparison=verdict)
     prior_path = Path("research/work-items/RE-002-i11364-callsite-windows/records.json")
-    prior = json.loads(prior_path.read_text())
+    prior = json.loads(prior_path.read_text(encoding="utf-8"))
     check(prior["target"]["sha256"] == SHA, "wrong historical target")
     for va, wave in ((A, 6), (B, 7), (MAP, None)):
         old, = [w for w in prior["windows"] if int(w["start"], 16) == va]
