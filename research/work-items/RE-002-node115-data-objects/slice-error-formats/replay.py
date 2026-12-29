@@ -45,7 +45,7 @@ def build(tmp):
         for k, (a, _) in CODE.items():
             script += f".f{a:x} {a:#x} : {{ *(.text.*{k}) }}\n"
         script += ".text : { *(.text*) }\n" + f".got {base:#x} : {{ *(.got) }} }}"
-        (tmp/"script").write_text(script)
+        (tmp/"script").write_text(script, encoding="utf-8")
         out = tmp/"slice.so"
         run(lld, "-flavor", "gnu", "-shared", "-O0", "-Bsymbolic", "--no-relax",
             "-z", "norelro", "-T", tmp/"script", obj, "-o", out)
@@ -119,7 +119,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {int(l.split()[0], 16): l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for va, _ in list(CODE.values())[:2]:
         body = bytes.fromhex(info[f"placed_{va:x}"])
         assert rows[va][2:4] == [str(len(body)), ".text"]
