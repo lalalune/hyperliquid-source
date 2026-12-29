@@ -166,7 +166,7 @@ def main(root=ROOT):
     out.mkdir(parents=True, exist_ok=True)
     for release in RELEASES:
         relative = config['targets'][release]
-        expected = next((i for i in manifest['files'] if i['path'] == relative), None)
+        expected = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((i for i in manifest['files'] if i['path'] == relative)), object())
         if expected is None:
             raise SystemExit(f'No provenance/artifacts.json entry for {relative}')
         missing = [field for field in ('size', 'sha256') if field not in expected]
