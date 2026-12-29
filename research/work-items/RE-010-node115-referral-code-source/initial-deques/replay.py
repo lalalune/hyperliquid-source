@@ -63,7 +63,7 @@ def expected():
             hb,rb = right.send((code,b))
             yield (ha+hb+ra+rb+code*2).hex()
 
-out = common['run_probe']((here/'probe.rs').read_text())
+out = common['run_probe']((here/'probe.rs').read_text(encoding="utf-8"))
 for i,(actual,want) in enumerate(zip(out.splitlines(),expected(),strict=True)):
     assert actual==want,i
 print('paired snapshots',i+1,'unsupported conversions 3 invalid IDs 5 volume rejection 1')
