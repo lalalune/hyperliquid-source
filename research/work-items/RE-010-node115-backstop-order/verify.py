@@ -222,9 +222,9 @@ def main():
     result = json.dumps({"target_sha256": x.SHA256, "bodies": bodies, "controls": controls, "rows": {
         str(ROWS.relative_to(ROOT)): {"count": len(lines), "sha256": hashlib.sha256(table.encode()).hexdigest()}}}, indent=1) + "\n"
     if write:
-        ROWS.write_text(table)
-        RESULT.write_text(result)
-    elif RESULT.read_text() != result or ROWS.read_text() != table:
+        ROWS.write_text(table, encoding="utf-8")
+        RESULT.write_text(result, encoding="utf-8")
+    elif RESULT.read_text(encoding="utf-8") != result or ROWS.read_text(encoding="utf-8") != table:
         raise x.EvidenceError("stored rows or result differ")
     print("%s: %d rows" % (ROWS.relative_to(ROOT), len(lines)))
     for start, body in bodies.items():
