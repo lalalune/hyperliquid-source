@@ -34,6 +34,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -2239,31 +2295,31 @@ def generate(out, scale=1.0, with_controls=True):
         for v, f in insns:
             if v not in reached:
                 cov.append(f"{va:#x}\t{v:#x}\t{f['len']}\t{unreached_why(va, v)}")
-    (out / "functions.tsv").write_text("\n".join(lines) + "\n")
-    (out / "unreached.tsv").write_text("\n".join(cov) + "\n")
+    _atomic_write_text(out / "functions.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "unreached.tsv", "\n".join(cov) + "\n")
 
     crow = ["function\tsite\tkind\ttarget\trole"]
     for va in CODE:
         for v, how, t, role in rows[va]["calls"]:
             crow.append(f"{va:#x}\t{v:#x}\t{how}\t{t:#x}\t{role}")
-    (out / "callees.tsv").write_text("\n".join(crow) + "\n")
+    _atomic_write_text(out / "callees.tsv", "\n".join(crow) + "\n")
 
     frow = ["index\tkey\tvalue_kind\trecord_offset\twritten_by"]
     for i, (name, kind, off, how) in enumerate(FIELDS):
         frow.append(f"{i}\t{name}\t{kind}\t{off:#x}\t{NAME[ENTRY[how]] if how in ENTRY else 'send_data_json'}")
-    (out / "fields.tsv").write_text("\n".join(frow) + "\n")
+    _atomic_write_text(out / "fields.tsv", "\n".join(frow) + "\n")
 
     rows_out = ["group\tcase\trecord_or_value\tfault\tstate/first\tcurrent_indent\tprefix_len\tcap\tfinal_len"
                 "\tfinal_cap\tresult\tappended\tcall_list"]
     for c, got, _ in results:
         if c["k"] % SAMPLE_STEP == 0:
             rows_out.append(case_line(c, got))
-    (out / "cases-sample.tsv").write_text("\n".join(rows_out) + "\n")
+    _atomic_write_text(out / "cases-sample.tsv", "\n".join(rows_out) + "\n")
 
     crows = ["control\tdetected\twitness"]
     for r in ctl:
         crows.append(f"{r['control']}\t{'yes' if r['detected'] else 'no'}\t{r['witness']}")
-    (out / "controls.tsv").write_text("\n".join(crows) + "\n")
+    _atomic_write_text(out / "controls.tsv", "\n".join(crows) + "\n")
 
     by = {}
     digest = hashlib.sha256()
@@ -2292,7 +2348,7 @@ def generate(out, scale=1.0, with_controls=True):
         "all_cases_sha256": digest.hexdigest(),
         "per_group": dict(sorted(by.items())),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
     return summary
 
 
