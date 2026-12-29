@@ -860,7 +860,7 @@ def tsv(header, rows):
 
 def encoded_json(value):
     _exact_json_value(value)
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def extract(data):
