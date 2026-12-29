@@ -255,7 +255,7 @@ def build(binary,rustc,output):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--binary',type=Path,default=TARGET)
     parser.add_argument('--rustc',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
