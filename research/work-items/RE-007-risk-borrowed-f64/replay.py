@@ -30,7 +30,7 @@ def role(name):
 
 
 def predict(t):
-    report = json.loads((PACKETS / "RE-002-node115-rmp-encode-link/linked-comparison.json").read_text())
+    report = json.loads((PACKETS / "RE-002-node115-rmp-encode-link/linked-comparison.json").read_text(encoding="utf-8"))
     require(report["target_sha256"] == elf.TARGET_SHA256, "witness digest")
     rec, = [r for r in report["records"] if r["id"] == "node115-w20-rmp-serde-a-3d51d10"]
     require("write_u16" in rec["symbol"] and t.fde_extent(WITNESS) == rec["length"] == 397, "witness")
