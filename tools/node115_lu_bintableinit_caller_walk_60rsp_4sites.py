@@ -17,6 +17,20 @@ import struct
 import sys
 from collections import Counter
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-60rsp"
 WINDOW_START = 0x6365660
 WINDOW_END = 0x63673D9
@@ -805,7 +819,7 @@ def main(argv):
     j = bisect.bisect_right(starts, WINDOW_START) - 1
     check("eh-frame-window", j >= 0 and fdes[j] == (WINDOW_START, WINDOW_END),
           "got %s" % (fdes[j] if j >= 0 else None,))
-    prev_end = fdes[j - 1][1] if j > 0 else None
+    prev_end = _strict_prev(fdes, j, 1)[1] if j > 0 else None
     next_start = fdes[j + 1][0] if j + 1 < len(fdes) else None
     check("gap-before-0", prev_end == WINDOW_START, "prev end %s" % prev_end)
     check("next-fde", next_start == 0x63673E0, "next start %s" % next_start)
