@@ -234,7 +234,7 @@ def main() -> None:
     args = parser.parse_args()
     data = args.target.read_bytes()
     print(json.dumps(self_test(data) if args.self_test else verify(data),
-                     indent=2, sort_keys=True))
+                     indent=2, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
