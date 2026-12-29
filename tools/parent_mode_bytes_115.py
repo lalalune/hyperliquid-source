@@ -27,6 +27,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
 from elf_index import sections  # noqa: E402
@@ -95,16 +109,16 @@ def writes_248(data, lo, hi):
             p = m.start()
             if p < 2:
                 continue
-            modrm = blob[p - 1]
+            modrm = _strict_prev(blob, p, 1)
             if modrm >> 6 != 2 or modrm & 7 == 4:
                 continue
-            if blob[p - 2] in (0xc6, 0x88, 0x89):
+            if _strict_prev(blob, p, 2) in (0xc6, 0x88, 0x89):
                 start = p - 2
             elif p >= 3 and blob[p - 3:p - 1] == b'\x0f\x11':
                 start = p - 3
             else:
                 continue
-            if start > 0 and (0x40 <= blob[start - 1] <= 0x4f or blob[start - 1] == 0x66):
+            if start > 0 and (0x40 <= _strict_prev(blob, start, 1) <= 0x4f or _strict_prev(blob, start, 1) == 0x66):
                 start -= 1
             out.append((lo + start, disp))
     return sorted(set(out))
