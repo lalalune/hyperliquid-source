@@ -13,7 +13,7 @@ here = Path(__file__).resolve().parent
 prev = here.parent/'spot-index'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     indexed = runpy.run_path(str(prev/'replay.py'))
-assert log.getvalue() == (prev/'offline.log').read_text()
+assert log.getvalue() == (prev/'offline.log').read_text(encoding="utf-8")
 m = indexed['m']
 print('spot-index replay matched', m['digest'], m['cs'].__version__)
 sha = lambda b: hashlib.sha256(b).hexdigest()
