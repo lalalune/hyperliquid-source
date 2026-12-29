@@ -63,6 +63,55 @@ class LogicUndefAfMixin:
         m.flags_adc(0xF, 0, 32)
         self.assertIs(m.af, True)
 
+    def step_form(self, m, **form):
+        base = {"op": 0x90, "rex": 0, "size": 32, "rep": False, "fs": False,
+                "f2": False, "p66": False, "len": 2, "rm": ("r", 0),
+                "reg": 0, "imm": 0}
+        base.update(form)
+        m.cache[0x1000] = base
+        m.step(0x1000)
+
+    def test_inc_dec_neg_define_af(self):
+        # INC/DEC (FF /0,/1) route through flags_add/flags_sub(a, 1)
+        # with CF restored; NEG (F7 /3) through flags_sub(0, a).
+        m = self.make()
+        m.regs[0] = 0xF
+        m.cf = True
+        self.step_form(m, op=0xFF, reg=0)  # inc eax: nibble carry
+        self.assertIs(m.af, True)
+        self.assertIs(m.cf, True)  # INC preserves CF
+        m.regs[0] = 0x10
+        self.step_form(m, op=0xFF, reg=1)  # dec eax: nibble borrow
+        self.assertIs(m.af, True)
+        m.regs[0] = 0x11
+        self.step_form(m, op=0xFF, reg=1)
+        self.assertIs(m.af, False)
+        m.regs[0] = 1
+        self.step_form(m, op=0xF7, reg=3)  # neg eax
+        self.assertIs(m.af, True)
+        self.assertIs(m.cf, True)
+        m.regs[0] = 0
+        self.step_form(m, op=0xF7, reg=3)
+        self.assertIs(m.af, False)
+        self.assertIs(m.cf, False)
+
+    def test_mul_imul_rol_poison_af(self):
+        # AF is undefined after MUL/IMUL/ROL (Intel SDM).
+        m = self.make()
+        m.flags_add(0xF, 1, 32)
+        self.assertIs(m.af, True)
+        m.regs[0], m.regs[1] = 3, 5
+        self.step_form(m, op=0xF7, reg=4, size=64, rm=("r", 1))  # mul r/m64
+        self.assertIsNone(m.af)
+        m.flags_add(0xF, 1, 32)
+        m.regs[1] = 5
+        self.step_form(m, op=0x6B, reg=0, rm=("r", 1), imm=3)  # imul eax, ecx, 3
+        self.assertIsNone(m.af)
+        m.flags_add(0xF, 1, 32)
+        m.regs[0] = 0x80000000
+        self.step_form(m, op=0xC1, reg=0, imm=1)  # rol eax, 1
+        self.assertIsNone(m.af)
+
 
 class RmpNewtypeForwardLogicUndefAf(LogicUndefAfMixin, unittest.TestCase):
     mod = newtype

@@ -686,6 +686,7 @@ class Machine:
                 res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
                 if count:
                     self.cf = bool(res & 1)
+                    self.af = None  # AF undefined after ROL
                     self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
             elif kind in (4, 5, 7):  # shl/shr/sar: CF is the last bit shifted out
                 if kind == 7:
@@ -727,6 +728,7 @@ class Machine:
                 prod = self.regs[0] * a
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
+                self.af = None  # AF undefined after MUL
                 self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
             elif kind == 6:  # unsigned div of rdx:rax (or edx:eax) by r/m
                 if a == 0:
@@ -819,6 +821,7 @@ class Machine:
             prod = a * f["imm"]
             self.set_reg(f["reg"], size, prod & mask, f)
             self.cf = self.of = not -(1 << (size - 1)) <= prod < 1 << (size - 1)  # set iff the signed product overflows
+            self.af = None  # AF undefined after IMUL
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
