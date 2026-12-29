@@ -29,20 +29,20 @@ def rejects(fn, label):
 
 def main():
     if (HERE/'inputs.sha256').exists():
-        for line in (HERE/'inputs.sha256').read_text().splitlines():
+        for line in (HERE/'inputs.sha256').read_text(encoding="utf-8").splitlines():
             h,p = line.split('  ',1); need(sha((ROOT/p).read_bytes()) == h, 'input '+p)
     m=load(); m.configure()
     out=HERE/'.build'; out.mkdir(exist_ok=True)
     m.dependencies(out/'deps')
     data=(ROOT/u.TARGET).read_bytes(); need(sha(data)==u.SHA256,'target digest')
     target=u.Image(data,u.TARGET_NAMES)
-    for raw in json.loads((HERE/'raw-target.json').read_text()):
+    for raw in json.loads((HERE/'raw-target.json').read_text(encoding="utf-8")):
         start=int(raw['start'],16); f=target.frame(start)
         need(target.body(start,f['range']).hex()==raw['body'],'raw code')
         need(target._record_bytes(f['fde']).hex()==raw['fde'],'raw FDE')
         need(target._record_bytes(f['cie_va']).hex()==raw['cie'],'raw CIE')
         need(f['lsda_va']==raw['lsda_va'],'LSDA address')
-    selected=json.loads((HERE/'selected.json').read_text())
+    selected=json.loads((HERE/'selected.json').read_text(encoding="utf-8"))
     results=[]
     for variant, roles in m.VARIANTS.items():
         m.rustc(out/variant,variant,out/'deps/release/deps')
@@ -122,7 +122,7 @@ def main():
     rejects(lambda:u.action_chain(b'\0\x7f',0,2,1),'cyclic LSDA action')
     rejects(lambda:u.strip_lsda(b'\x03\0\0\0',u.PCREL_SDATA4),'FDE augmentation width')
     result=serial(results)
-    if (HERE/'results.json').exists(): need(result==json.loads((HERE/'results.json').read_text()),'saved results')
-    (out/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    if (HERE/'results.json').exists(): need(result==json.loads((HERE/'results.json').read_text(encoding="utf-8")),'saved results')
+    (out/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     print('PASS complete body/FDE/LSDA comparisons; exact operands; opcode, record, CFA and LSDA controls')
 if __name__=='__main__': main()
