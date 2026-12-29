@@ -54,7 +54,7 @@ def compare(va, raw, rels, bindings):
 
 def specimen(folder, filename, va):
     d = root / ('RE-002-node115-' + folder)
-    r, = [x for x in a.json.loads((d/filename).read_text())['records'] if x['start']==va]
+    r, = [x for x in a.json.loads((d/filename).read_text(encoding="utf-8"))['records'] if x['start']==va]
     offset = r['source_offset']
     buf = (d/('linked-code.bin' if filename.startswith('linked') else 'bodies.bin')).read_bytes()
     raw = buf[offset:offset+r['end']-va]
