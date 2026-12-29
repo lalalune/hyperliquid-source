@@ -1,0 +1,169 @@
+import pathlib
+import struct
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import order_price_shape_115  # noqa: E402
+import qty_map_entry_115  # noqa: E402
+import quantities_dispatch115  # noqa: E402
+import quantities_price_map_115  # noqa: E402
+import quantity_pass_x86_115  # noqa: E402
+
+MODS = (order_price_shape_115, qty_map_entry_115, quantities_dispatch115, quantities_price_map_115, quantity_pass_x86_115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None, mem=None, k=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.k = [0xFFFF] * 8
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (k or {}).items():
+        machine.k[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    for addr, value in (mem or {}).items():
+        machine.memory.write(addr, 16, value)
+    machine.step(dec(mod, raw))
+    return machine
+
+
+# vmovss xmm1{k2}, xmm2, xmm3 (merging / zeroing)
+def base(z=0):
+    return [0x62, 0xF1, 0x6E, 0x8A if z else 0x0A, 0x10, 0xCB]
+
+
+HIGH = [0x62, 0x51, 0x2E, 0x0F, 0x10, 0xCB]  # xmm9{k7}, xmm10, xmm11
+HIGH_Z = [0x62, 0x51, 0x2E, 0x8F, 0x10, 0xCB]
+ALIAS1 = [0x62, 0xF1, 0x76, 0x0A, 0x10, 0xCB]  # xmm1{k2}, xmm1, xmm3
+ALIAS2 = [0x62, 0xF1, 0x6E, 0x0A, 0x10, 0xC9]  # xmm1{k2}, xmm2, xmm1
+W1 = [0x62, 0xF1, 0xEE, 0x0A, 0x10, 0xCB]  # EVEX.W=1 with pp=F3, native #UD
+MEM = [0x62, 0xF1, 0x6E, 0x0A, 0x10, 0x08]  # memory r/m, native #UD
+LOAD = [0x62, 0xF1, 0x7E, 0x0A, 0x10, 0x08]  # load form, separate variant
+STORE = [0x62, 0xF1, 0x6E, 0x0A, 0x11, 0xCB]  # store form, separate variant
+
+
+def pack_floats(values):
+    result = 0
+    for lane, value in enumerate(values):
+        bits = struct.unpack("<I", struct.pack("<f", value))[0]
+        result |= bits << (32 * lane)
+    return result
+
+
+class DecodeTests(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                row = dec(mod, base())
+                self.assertEqual((row.op, row.a, row.b, row.cc, row.size, row.width),
+                                 ("vmovss", ("x", 1), ("x", 3), 2 | 2 << 12, 6, 4))
+                row = dec(mod, base(z=1))
+                self.assertEqual(row.cc, 2 | 2 << 12 | 1 << 15)
+                row = dec(mod, HIGH)
+                self.assertEqual((row.a, row.b, row.cc),
+                                 (("x", 9), ("x", 11), 10 | 7 << 12))
+                for raw in (W1, MEM, LOAD, STORE,
+                            [0x62, 0xF1, 0x6E, 0x08, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6E, 0x88, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6E, 0x2A, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6E, 0x4A, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6E, 0x6A, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6E, 0x1A, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6E, 0x02, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6D, 0x0A, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6F, 0x0A, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6C, 0x0A, 0x10, 0xCB],
+                            [0x62, 0xF0, 0x6E, 0x0A, 0x10, 0xCB],
+                            [0x62, 0xF2, 0x6E, 0x0A, 0x10, 0xCB],
+                            [0x62, 0xF3, 0x6E, 0x0A, 0x10, 0xCB],
+                            [0x62, 0xF5, 0x6E, 0x0A, 0x10, 0xCB],
+                            [0x62, 0xF1, 0x6E, 0x0A, 0x11, 0x08],
+                            [0x62, 0xE1, 0x6E, 0x0A, 0x10, 0xCB],
+                            [0x62, 0xB1, 0x6E, 0x0A, 0x10, 0xCB],
+                            [0x66, 0x62, 0xF1, 0x6E, 0x0A, 0x10, 0xCB],
+                            [0x48, 0x62, 0xF1, 0x6E, 0x0A, 0x10, 0xCB]):
+                    with self.assertRaises(mod.EvidenceError):
+                        dec(mod, raw)
+
+    def test_execute(self):
+        # Native vectors: old dest low 1.0,
+        # first source [2, 100, 101, 102],
+        # second source low a quiet NaN
+        # with payload 0x1234 and upper
+        # [200, 201, 202], so mask bit 0
+        # set copies the NaN bits verbatim
+        # and bits 127:32 from the first
+        # source; bit 0 clear keeps old
+        # dest low 1.0 merging or 0
+        # zeroing, bits 127:32 either way.
+        nan_low = 0x7FC01234
+        old = pack_floats([1.0, -4.0, 5.0, -6.0])
+        s1 = pack_floats([2.0, 100.0, 101.0, 102.0])
+        s2 = nan_low | pack_floats([0.0, 200.0, 201.0, 202.0])
+        moved = nan_low | pack_floats([0.0, 100.0, 101.0, 102.0])
+        merged = pack_floats([1.0, 100.0, 101.0, 102.0])
+        zeroed = pack_floats([0.0, 100.0, 101.0, 102.0])
+        a = [10.0, -7.0, 8.0, -9.0]
+        f1 = [1.0, 100.0, 101.0, 102.0]
+        f2 = [3.0, 200.0, 201.0, 202.0]
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                for mask in (0, 1, 2, 3):
+                    for z in (0, 1):
+                        m = run(mod, base(z=z),
+                                {1: old, 2: s1, 3: s2}, k={2: mask})
+                        expect = moved if mask & 1 else (zeroed if z else merged)
+                        self.assertEqual(m.xmm[1], expect, (mask, z))
+                m = run(mod, base(), {1: old, 2: s1, 3: s2}, k={2: 0xFF})
+                self.assertEqual(m.xmm[1], moved)
+                m = run(mod, base(), {1: pack_floats(a),
+                                      2: pack_floats(f1),
+                                      3: pack_floats(f2)}, k={2: 1})
+                self.assertEqual(m.xmm[1], pack_floats([3.0, 100.0, 101.0, 102.0]))
+                m = run(mod, base(z=1), {1: pack_floats(a),
+                                         2: pack_floats(f1),
+                                         3: pack_floats(f2)}, k={2: 0})
+                self.assertEqual(m.xmm[1], pack_floats([0.0, 100.0, 101.0, 102.0]))
+                m = run(mod, HIGH, {9: old, 10: s1, 11: s2}, k={7: 1})
+                self.assertEqual(m.xmm[9], moved)
+                m = run(mod, HIGH_Z, {9: old, 10: s1, 11: s2}, k={7: 0})
+                self.assertEqual(m.xmm[9], zeroed)
+                m = run(mod, ALIAS1, {1: pack_floats([2.0, -7.0, 8.0, -9.0]),
+                                      3: pack_floats(f2)}, k={2: 1})
+                self.assertEqual(m.xmm[1], pack_floats([3.0, -7.0, 8.0, -9.0]))
+                m = run(mod, ALIAS1, {1: pack_floats([2.0, -7.0, 8.0, -9.0]),
+                                      3: pack_floats(f2)}, k={2: 0})
+                self.assertEqual(m.xmm[1], pack_floats([2.0, -7.0, 8.0, -9.0]))
+                m = run(mod, ALIAS2, {1: pack_floats([2.0, -7.0, 8.0, -9.0]),
+                                      2: pack_floats(f1)}, k={2: 1})
+                self.assertEqual(m.xmm[1], pack_floats([2.0, 100.0, 101.0, 102.0]))
+
+
+if __name__ == "__main__":
+    unittest.main()
