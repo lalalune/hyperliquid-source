@@ -15,6 +15,12 @@ from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-008-proposer-selection-115'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -223,7 +229,7 @@ def capture(data):
         raw = elf.read(address, 16)
         targets = [address + x for x in struct.unpack('<4i', raw)]
         boundaries = {i[0] for i in target_body['instructions']}
-        if not all(t in boundaries for t in targets):
+        if not _strict_all(t in boundaries for t in targets):
             raise ValueError('history jump table target outside instruction boundaries')
         tables.append(dict(address=address, hex=raw.hex(), targets=targets))
     return dict(schema=1, target_sha256=digest(data), target_size=len(data),
