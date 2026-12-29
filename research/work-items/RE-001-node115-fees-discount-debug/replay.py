@@ -103,7 +103,7 @@ for addr in hits:
     check([struct.unpack_from("<d", elf, x)[0] for x in dests[1:3]] == [1e16, 1e-4], "cutoffs")
 
 # Two independent &tuple callers have an extra three-byte dereference.
-row = json.loads((WAVE / "windows.json").read_text())["windows"][294]
+row = json.loads((WAVE / "windows.json").read_text(encoding="utf-8"))["windows"][294]
 pos = row["body_offset"]
 source = (WAVE / "bodies.bin").read_bytes()[pos:pos+293]
 check(digest(source) == "491aaa617bd3b91e0e36fb05a7a5c95fc2d497e94de551c671b4dd4d6fa665d0", "archived body")
