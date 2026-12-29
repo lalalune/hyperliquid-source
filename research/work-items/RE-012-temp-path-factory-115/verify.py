@@ -16,7 +16,7 @@ def binding_check(im):
 
 def verify():
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,_=c.collect(raw)
- c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
+ c.require(record==json.loads((c.PACKET/'records.json').read_text(encoding="utf-8")),'retained record differs')
  scope=c.obligations(im);rejected=[]
  for pin in scope['pins']+scope['data_pins']:
   a=int(pin['va'],16);n=len(bytes.fromhex(pin['bytes']));b=bytearray(raw);b[im.offset(a,n)+n-1]^=1
@@ -41,4 +41,4 @@ def verify():
  c.require(accepted==[7,8,9],'component tag set')
  return {'target_sha256':c.SHA,'retained_records_equal':True,'instruction_data_corruptions_rejected':rejected,'relocation_addend_corruptions_rejected':binding_rejected,'identity_controls_rejected':2,'classification_algebra_values':256,'eligible_component_tags':accepted,'full_fdes':len(record['owners']),'exported_bytes':sum(o['length'] for o in record['owners']),'exported_instructions':sum(o['instructions'] for o in record['owners']),'captured_code_executed_or_emulated':False,'rust_implementation_or_native_runtime_equivalence_claimed':False}
 if __name__=='__main__':
- a=argparse.ArgumentParser();a.add_argument('--out',type=Path,required=True);o=a.parse_args().out;c.require(not o.exists(),'output must be fresh');r=verify();o.write_text(c.dump(r));print(c.dump(r))
+ a=argparse.ArgumentParser();a.add_argument('--out',type=Path,required=True);o=a.parse_args().out;c.require(not o.exists(),'output must be fresh');r=verify();o.write_text(c.dump(r), encoding="utf-8");print(c.dump(r))
