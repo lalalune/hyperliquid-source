@@ -243,6 +243,12 @@ class Writer:
     def push(self, byte):
         """One byte at the end, doubling (minimum 8) when full."""
         cap, length = self.cap(), self.length()
+        # A length past capacity is a corrupt vec: cap == length
+        # never fires, so the byte landed beyond the allocation
+        # and length grew further past cap. Refuse like an
+        # allocator failure instead of writing out of bounds.
+        if length > cap:
+            return False
         if cap == length:
             if not self.grow(max((K["dbl"] * cap) & M64, K["min_cap"])):
                 return False
@@ -253,6 +259,10 @@ class Writer:
     def room_for(self, count, extra=0):
         """Make `count` more bytes fit; False on overflow or allocator refusal."""
         cap, length = self.cap(), self.length()
+        if length > cap:
+            # (cap - length) wraps to a huge spare room, so a
+            # corrupt length > cap claimed room it does not have.
+            return False
         if ((cap - length) & M64) >= count:
             return True
         total = length + count
