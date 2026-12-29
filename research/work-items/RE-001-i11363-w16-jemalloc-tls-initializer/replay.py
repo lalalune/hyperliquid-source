@@ -62,7 +62,7 @@ def measure():
     refs=[]; witnesses=[]
     ends = {r['start']:r['end'] for r in eh_frame_records(raw)[1]}
     text = target.get_section_by_name('.text')
-    census = json.loads((OLD/'census.json').read_text())
+    census = json.loads((OLD/'census.json').read_text(encoding="utf-8"))
     records = [r for r in census['records'] if r['member']=='tsd.pic.o']
     need(len(records)==4,'four witnesses')
     for r in records:
@@ -129,7 +129,7 @@ def measure():
 def rebuild(directory):
     b=Path(directory).resolve()
     need(b.is_relative_to(ROOT),'source directory must be inside assigned repository')
-    spec=json.loads((HERE/'build.json').read_text())
+    spec=json.loads((HERE/'build.json').read_text(encoding="utf-8"))
     for path,sha in spec['source_inputs'].items():
         need(digest((b/path).read_bytes())==sha,'source input '+path)
     with tempfile.TemporaryDirectory(prefix='rebuild-',dir=HERE) as temp:
@@ -146,6 +146,6 @@ if __name__=='__main__':
     args=ap.parse_args()
     if args.rebuild_dir: rebuild(args.rebuild_dir)
     result=measure(); path=HERE/'measurements.json'
-    if args.write: path.write_text(json.dumps(result,indent=2)+'\n')
-    else: need(result==json.loads(path.read_text()),'saved measurements')
+    if args.write: path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: need(result==json.loads(path.read_text(encoding="utf-8")),'saved measurements')
     print('PASS: 2632 raw-equal initializer bytes; 27/34 nonzero qwords named; four FDE witnesses; six corruption controls')
