@@ -104,7 +104,7 @@ def measure():
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--record',action='store_true');args=parser.parse_args()
     result=measure();dest=P/'measurements.json'
-    if args.record:dest.write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
-    else:assert json.loads(json.dumps(result))==json.loads(dest.read_text()), 'replay differs from recorded measurements'
+    if args.record:dest.write_text(json.dumps(result,indent=2,sort_keys=True)+'\n', encoding="utf-8")
+    else:assert json.loads(json.dumps(result))==json.loads(dest.read_text(encoding="utf-8")), 'replay differs from recorded measurements'
     print(json.dumps({'cluster_members':len(result['cluster']),'fde_length':2677,'object_helpers':[(x['symbol'],x['length']) for x in result['object_helpers']],'controls':result['controls'],'replay':'PASS'},indent=2))
 if __name__=='__main__':main()
