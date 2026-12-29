@@ -274,6 +274,36 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC4 and pos == 1:
+        # VEX3 (C4) BMI2: m-mmmm=2 (0F38) SARX/SHLX/SHRX (F7, pp
+        # F3/66/F2) and MULX (F6, pp F2), m-mmmm=3 (0F3A) RORX (F0,
+        # pp F2, imm8); L=0 throughout. The VEX.R/X/B bits are inverted
+        # REX bits; VEX.vvvv (also inverted) is the count register for
+        # the shifts and the low destination for MULX, carried in cc,
+        # and must be 1111b for RORX. Other VEX forms stay undecodable.
+        # Width is 64 with VEX.W, else 32.
+        vex2, vex3, opcode = window[1], window[2], window[3]
+        pp = vex3 & 0x03
+        name = None
+        if (vex2 & 0x1F) == 2 and opcode == 0xF7 and pp:
+            name = {1: "shlx", 2: "sarx", 3: "shrx"}[pp]
+        elif (vex2 & 0x1F) == 2 and opcode == 0xF6 and pp == 3:
+            name = "mulx"
+        elif (vex2 & 0x1F) == 3 and opcode == 0xF0 and pp == 3 \
+                and vex3 & 0x78 == 0x78:
+            name = "rorx"
+        if name and not vex3 & 0x04:
+            rex = 0x40 | (vex3 & 0x80) >> 4 | (~vex2 & 0x80) >> 5 \
+                | (~vex2 & 0x40) >> 5 | (~vex2 & 0x20) >> 5
+            wide = bool(vex3 & 0x80)
+            width = 8 if wide else 4
+            pos = 4
+            reg, rm = modrm()
+            if name == "rorx":
+                return finish(name, ("r", reg), rm, width,
+                              target=immediate(1) & 0xFF)
+            return finish(name, ("r", reg), rm, width,
+                          cc=(~vex3 >> 3) & 0x0F)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1821,34 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("sarx", "shlx", "shrx", "rorx"):
+            # BMI2 shifts/rotate: the count is masked to 5/6 bits and
+            # no flags are affected, unlike the legacy shift forms.
+            bits = 8 * row.width
+            count = (row.target if op == "rorx" else self.regs[row.cc]) \
+                & (bits - 1)
+            source = self.get(row.b, row.width)
+            if op == "shlx":
+                result = source << count
+            elif op == "shrx":
+                result = source >> count
+            elif op == "sarx":
+                signed = source - (1 << bits) if source & SIGN[row.width] \
+                    else source
+                result = signed >> count
+            else:
+                result = source >> count | source << (bits - count) \
+                    if count else source
+            self.put(row.a, row.width, result)
+        elif op == "mulx":
+            # BMI2 MULX: unsigned RDX * source; the register field is
+            # the high destination, cc the low one, no flags affected.
+            # The low half is written first so a shared destination
+            # keeps the high half, as on hardware.
+            product = (self.regs[RDX] & MASK[row.width]) \
+                * self.get(row.b, row.width)
+            self.put(("r", row.cc), row.width, product)
+            self.put(row.a, row.width, product >> (8 * row.width))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
