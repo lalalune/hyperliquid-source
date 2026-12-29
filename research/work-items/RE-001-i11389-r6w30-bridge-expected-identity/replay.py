@@ -84,7 +84,7 @@ def expected_data(t, descriptor, vtable, expected_helper):
 
 
 def main():
-    inputs = json.loads((PACKET/'inputs.json').read_text())
+    inputs = json.loads((PACKET/'inputs.json').read_text(encoding="utf-8"))
     for path, digest in inputs['files'].items():
         require(sha((ROOT/path).read_bytes()) == digest, 'input drift: '+path)
     raw = (ROOT/'artifacts/node/115/hl-node').read_bytes()
@@ -102,7 +102,7 @@ def main():
     require(struct.unpack('<QQQQ', source_vtable) == (0,16,8,0), 'source vtable layout')
     require(inputs['source_vtable_relocation'] == {'offset':24,'type':1,
             'symbol':inputs['helper_symbol'],'addend':0}, 'source vtable method relocation')
-    baseline = json.loads((ROOT/'research/work-items/RE-002-node115-harness-rematch-01/census.json').read_text())
+    baseline = json.loads((ROOT/'research/work-items/RE-002-node115-harness-rematch-01/census.json').read_text(encoding="utf-8"))
     baseline_by_start = {r['start']:r for r in baseline['records']}
     rows = []
     for candidate in inputs['candidates']:
@@ -167,9 +167,9 @@ def main():
         'resolved_vtable_reference_occurrences':36, 'unique_vtables_resolved':3, 'new_registered_windows':0},'controls':controls,'records':rows}
     encoded=json.dumps(result,indent=2)+'\n'
     if (PACKET/'results.json').exists():
-        require(json.loads((PACKET/'results.json').read_text())==result,'saved result drift')
+        require(json.loads((PACKET/'results.json').read_text(encoding="utf-8"))==result,'saved result drift')
     else:
-        (PACKET/'results.json').write_text(encoded)
+        (PACKET/'results.json').write_text(encoded, encoding="utf-8")
     print(json.dumps(result['summary'],indent=2))
 
 
