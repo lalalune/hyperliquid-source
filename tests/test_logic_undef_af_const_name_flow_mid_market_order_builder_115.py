@@ -110,6 +110,35 @@ class LogicUndefAf(unittest.TestCase):
             for flag in ("cf", "of", "sf", "zf", "pf", "af"):
                 self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
 
+    def test_condition_refuses_poisoned_flags_both(self):
+        for mod in MODULES:
+            # mul poisons SF/ZF/PF/AF: JE/JNE/JS/JP must refuse, while
+            # JB/JAE read the defined CF and still resolve.
+            m = mod.Machine(None)
+            m.regs[0] = 3
+            m.regs[1] = 4
+            m.step(mod.Insn(0x1000, 2, "mul", ("r", 1), None, 8))
+            for code in (4, 5, 8, 9, 10, 11):  # je jne js jns jp jnp
+                with self.assertRaises(mod.Halt, msg=(mod.__name__, code)):
+                    m.condition(code)
+            self.assertFalse(m.condition(2), mod.__name__)  # jb: CF=0
+            self.assertTrue(m.condition(3), mod.__name__)  # jae: CF=0
+            # div poisons every status flag: even JO refuses.
+            m = mod.Machine(None)
+            m.regs[0] = 13
+            m.regs[2] = 0
+            m.regs[1] = 4
+            m.step(mod.Insn(0x1000, 2, "div", ("r", 1), None, 8))
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                m.condition(0)  # jo
+            # A defined flag that already decides a compound condition
+            # still resolves despite a poisoned sibling flag.
+            m = mod.Machine(None)
+            m.cf, m.zf = True, None
+            self.assertTrue(m.condition(6), mod.__name__)  # jbe via CF
+            m.zf, m.sf, m.of = True, None, False
+            self.assertTrue(m.condition(14), mod.__name__)  # jle via ZF
+
 
 if __name__ == "__main__":
     unittest.main()

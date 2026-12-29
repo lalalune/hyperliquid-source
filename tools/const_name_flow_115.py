@@ -797,11 +797,38 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        result = {
-            0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
-            5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
-        }[code >> 1]
-        return bool(result) != bool(code & 1)
+        # A poisoned (None, undefined) flag must not be silently read as
+        # clear: refuse when the outcome actually depends on it. Compound
+        # conditions still resolve when a defined flag already decides
+        # them (e.g. CF=1 decides JBE whatever ZF is).
+        def need(flag, name):
+            if flag is None:
+                raise Halt("condition reads undefined %s flag" % name)
+            return bool(flag)
+
+        kind = code >> 1
+        if kind == 0:
+            result = need(self.of, "OF")
+        elif kind == 1:
+            result = need(self.cf, "CF")
+        elif kind == 2:
+            result = need(self.zf, "ZF")
+        elif kind == 3:
+            result = self.cf is True or self.zf is True or (
+                need(self.cf, "CF") or need(self.zf, "ZF"))
+        elif kind == 4:
+            result = need(self.sf, "SF")
+        elif kind == 5:
+            result = need(self.pf, "PF")
+        elif kind == 6:
+            result = need(self.sf, "SF") != need(self.of, "OF")
+        else:
+            result = self.zf is True or (
+                (self.sf is not None and self.of is not None
+                 and bool(self.sf) != bool(self.of))
+                or (need(self.zf, "ZF")
+                    or need(self.sf, "SF") != need(self.of, "OF")))
+        return result != bool(code & 1)
 
     def set_logic(self, result, width):
         # AND/OR/XOR/TEST (and shifts sharing this helper) leave AF
