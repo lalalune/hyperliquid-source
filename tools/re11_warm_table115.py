@@ -1680,8 +1680,8 @@ def generate(out):
                "cases_by_kind": {k: sum(1 for c in cases if c["kind"] == k) for k in ("map", "set", "drop")},
                "coverage": covered, "negative_controls": len(ctl),
                "negative_controls_detected": sum(1 for r in ctl if r[3] == "detected")}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    (out / "constants.json").write_text(json.dumps(static, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    (out / "constants.json").write_text(json.dumps(static, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -1704,7 +1704,7 @@ def main(argv=None):
     except ToolError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    print(json.dumps(s, sort_keys=True))
+    print(json.dumps(s, sort_keys=True, allow_nan=False))
     return 0 if s["mismatches"] == 0 and s["negative_controls"] == s["negative_controls_detected"] else 1
 
 
