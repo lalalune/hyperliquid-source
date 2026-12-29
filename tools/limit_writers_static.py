@@ -578,7 +578,7 @@ def exports(data):
             asm = subprocess.check_output(
              ['objdump', '-d', '-M', 'intel', '--insn-width=16',
               f'--start-address={a:#x}', f'--stop-address={b:#x}',
-              str(snapshot)], text=True)
+              str(snapshot)], text=True, stdin=subprocess.DEVNULL)
             ins = decode_export(asm, a, b, read(data, a, b - a)[1])
             for va in PIN_STARTS[role]:
                 require(va in ins,
@@ -701,7 +701,7 @@ def generate(binary, output):
         snapshot = Path(td) / 'hl-node'
         snapshot.write_bytes(data)
         native = subprocess.check_output(
-         ['readelf', '-wf', str(snapshot)], text=True)
+         ['readelf', '-wf', str(snapshot)], text=True, stdin=subprocess.DEVNULL)
         wanted = []
         for a, b, _ in OWNERS.values():
             needle = f'pc={a:016x}..{b:016x}'
