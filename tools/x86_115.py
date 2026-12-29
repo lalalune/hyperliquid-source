@@ -162,6 +162,19 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+def sse_minmax(op, left_bits, right_bits):
+    """MIN/MAX double on raw bits: the second operand wins when either
+    operand is a NaN or both are zero, and a NaN result is quieted."""
+    left, right = to_float(left_bits), to_float(right_bits)
+    if op == "min":
+        result = left_bits if left < right else right_bits
+    else:
+        result = left_bits if left > right else right_bits
+    if (result >> 52) & 0x7FF == 0x7FF and result & ((1 << 52) - 1):
+        result |= QUIET_BIT
+    return result
+
+
 def to_float(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
@@ -1563,12 +1576,8 @@ class Machine:
             if op in ("addsd", "divsd", "subsd", "mulsd"):
                 self.set_low(row.a[1], sse_arith(op[:3], self.low(row.a), self.low(row.b)))
                 return
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
-            if op == "minsd":
-                result = left if left < right else right
-            else:
-                result = left if left > right else right
-            self.set_low(row.a[1], to_bits(result))
+            self.set_low(row.a[1], sse_minmax(op[:3], self.low(row.a),
+                                              self.low(row.b)))
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
@@ -1606,9 +1615,9 @@ class Machine:
         elif op == "subpd":
             right = self.vector(row.b)
             left = self.xmm[row.a[1]]
-            low = to_float(left & MASK[8]) - to_float(right & MASK[8])
-            high = to_float(left >> 64) - to_float(right >> 64)
-            self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+            self.xmm[row.a[1]] = (sse_arith("sub", left & MASK[8], right & MASK[8])
+                                  | sse_arith("sub", left >> 64,
+                                              right >> 64) << 64)
         elif op == "unpckhpd":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 | (self.vector(row.b) >> 64) << 64
         elif op == "punpckldq":
@@ -1726,7 +1735,8 @@ class Machine:
             for shift in (0, 64):
                 one, two = to_float((left >> shift) & MASK[8]), to_float((right >> shift) & MASK[8])
                 if op == "maxpd":
-                    lanes.append(to_bits(one if one > two else two))
+                    lanes.append(sse_minmax("max", (left >> shift) & MASK[8],
+                                            (right >> shift) & MASK[8]))
                 else:
                     lanes.append(sse_arith({"addpd": "add", "divpd": "div", "mulpd": "mul"}[op], to_bits(one), to_bits(two)))
             self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
