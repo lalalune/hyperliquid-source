@@ -579,6 +579,21 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and (window[pos] >> 3) & 7 == 6 \
+                and bool(opsize) + bool(rep) + bool(repne) == 1:
+            # WAITPKG: TPAUSE (66 0F AE /6, register) and UMWAIT
+            # (F2 0F AE /6, register) wait until the TSC deadline
+            # in EDX:EAX (UMWAIT also until a store to the range
+            # armed by UMONITOR, F3 0F AE /6, memory); bit 0 of
+            # the register operand picks the wait state. The
+            # 66 memory form is CLWB and stays separate.
+            if rep and window[pos] >> 6 == 3:
+                raise EvidenceError("umonitor register operand at %#x" % va)
+            if not rep and window[pos] >> 6 != 3:
+                raise EvidenceError("waitpkg memory operand at %#x" % va)
+            reg, rm = modrm()
+            return finish("umonitor" if rep else
+                          "umwait" if repne else "tpause", rm)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1806,16 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("umonitor", "umwait", "tpause"):
+            if op != "umonitor":
+                # No TSC or OS wait limit is modeled, so the wait
+                # returns at once; CF reports expiry of the OS
+                # time limit and is therefore clear. The other
+                # arithmetic flags are undefined.
+                self.cf = False
+                self.unsupported_flags.discard("cf")
+                self.unsupported_flags.update(
+                    ("of", "sf", "zf", "pf", "af"))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
