@@ -328,9 +328,9 @@ def main():
                    tables=tables, poll=poll, registered=windows, corruptions_rejected=n)
     raw = json.dumps(records, indent=2) + "\n"
     if args.record:
-        evidence.write_text(raw)
+        evidence.write_text(raw, encoding="utf-8")
     else:
-        require(raw == evidence.read_text(), "evidence drift")
+        require(raw == evidence.read_text(encoding="utf-8"), "evidence drift")
     print("RE-001 #3906 Linux x86-64 #115", SHA)
     print("Raw-equal tables", len(tables), "bytes", sum(t["comparison"]["bytes"] for t in tables))
     for row in tables:
