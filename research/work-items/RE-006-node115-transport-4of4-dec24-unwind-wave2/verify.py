@@ -66,11 +66,11 @@ def lz4_timing(out, env):
     deps = closure.cargo(HERE / 'harness/lz4-timing', out / 'deps', env)
     rows = [{'reason': 'compiler-artifact', 'target': {'name': name}, 'filenames': [str(only(deps, name))]}
             for name in ('node115_base', 'chrono', 'parking_lot', 'tikv_jemallocator')]
-    (out / 'messages.json').write_text('\n'.join(map(json.dumps, rows)) + '\n')
+    (out / 'messages.json').write_text('\n'.join(map(json.dumps, rows)) + '\n', encoding="utf-8")
     # Its last step links the probe; the objects are written before that and jemalloc is only declared here.
     linker = out / 'bin/cc'
     linker.parent.mkdir()
-    linker.write_text('#!/bin/sh\nexit 0\n')
+    linker.write_text('#!/bin/sh\nexit 0\n', encoding="utf-8")
     linker.chmod(0o755)
     run([sys.executable, '-B', WI / 'RE-012-node115-rw-observers/build.py', out / 'messages.json', out / 'exact'],
         dict(env, PATH=f"{linker.parent}:{env['PATH']}"))
@@ -85,11 +85,11 @@ def lock_drop(out, env):
         shutil.copytree(base / name, probe / name)
     for manifest in (probe / 'model/Cargo.toml', probe / 'Cargo.toml'):
         relative = os.path.relpath(ROOT / 'src', manifest.parent)
-        text = manifest.read_text().replace('../../../../src/', relative + '/', 1) if manifest.parent.name == 'model' \
-            else manifest.read_text().replace('@ROOT@', str(ROOT))
-        manifest.write_text(text)
+        text = manifest.read_text(encoding="utf-8").replace('../../../../src/', relative + '/', 1) if manifest.parent.name == 'model' \
+            else manifest.read_text(encoding="utf-8").replace('@ROOT@', str(ROOT))
+        manifest.write_text(text, encoding="utf-8")
     with (probe / 'boundary/src/lib.rs').open('a') as lib:
-        lib.write((WI / 'RE-012-i3911-lock-drop/guard.rs').read_text())
+        lib.write((WI / 'RE-012-i3911-lock-drop/guard.rs').read_text(encoding="utf-8"))
     shutil.copyfile(WI / 'RE-012-i3911-lock-drop/lock.rs', probe / 'src/main.rs')
     return [closure.cargo(probe, out / 'target', env)]
 
