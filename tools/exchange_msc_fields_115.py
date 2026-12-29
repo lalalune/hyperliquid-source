@@ -107,6 +107,13 @@ REFERENCES = (
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
+    # The frame extents are part of the evidence bind is handed;
+    # torn records must be refused, not silently ignored.
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int \
+                or type(fde.get('end')) is not int \
+                or fde['start'] < 0 or fde['end'] <= fde['start']:
+            raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
