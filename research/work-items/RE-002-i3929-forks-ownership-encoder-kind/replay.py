@@ -184,7 +184,7 @@ def main():
     blob=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     require(sha(blob)==base.SHA,'target digest')
     im=base.Image(blob)
-    seed=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text())
+    seed=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text(encoding="utf-8"))
     require(seed['binary_sha256']==base.SHA,'seed identity')
     work=ROOT/'work/worker47-round5';work.mkdir(parents=True,exist_ok=True)
     temp=Path(tempfile.mkdtemp(prefix='encoder-kind-',dir=work))
@@ -284,9 +284,9 @@ def main():
         wrong_callee_rejected=2,extent_mutations_rejected=8,
         wrong_label_rejected=2,signed_numeric_rejected=2,swapped_owners_rejected=len(SITES))
     encoded=json.dumps(report,indent=2)+'\n'
-    (temp/'observations.json').write_text(encoded)
-    if '--record' in sys.argv:(PACKET/'observations.json').write_text(encoded)
-    else:require(json.loads((PACKET/'observations.json').read_text())==report,'recorded observations mismatch')
+    (temp/'observations.json').write_text(encoded, encoding="utf-8")
+    if '--record' in sys.argv:(PACKET/'observations.json').write_text(encoded, encoding="utf-8")
+    else:require(json.loads((PACKET/'observations.json').read_text(encoding="utf-8"))==report,'recorded observations mismatch')
     print('node115',base.SHA)
     print('Two builds equal; 2 complete 377-byte Kind bodies and 2 complete',helper['size'],'byte numeric callees match outside compiler relocations.')
     print('Eight consumer edges, four Writing-to-Kind edges, two ABI vtables checked.')
