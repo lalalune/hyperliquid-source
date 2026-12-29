@@ -307,7 +307,7 @@ def main():
             .splitlines()
         rets = 0
         for l in lines:
-            m = INSN_RE.match(l)
+            m = INSN_RE.fullmatch(l)
             if not m:
                 continue
             mnem, operand = m.group(2), m.group(3)
