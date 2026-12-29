@@ -1683,7 +1683,7 @@ def sa_controls(image, ext, results, sites):
         byte = image.code(at, 1)[0]
         cases = [c for c, _ in gots if c["body"] == va]
         _, bad = sa_evaluate(image, ext, cases, override={at: byte ^ 0x01}, stop_on_first=True)
-        rows.append(("bytes", f"header-imm@{at:#x}", cases.index(bad[0][0]) if bad else None))
+        rows.append(("bytes", f"header-imm@{at:#x}", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(cases, bad[0][0]) if bad else None))
     return rows
 
 def sa_coverage(image, ext, cases):
@@ -2177,7 +2177,7 @@ def fh_controls(image, ext, results, sites):
     for va, at, imm in sites:
         cases = [c for c, _ in gots if c["helper"] == va]
         _, bad = fh_evaluate(image, ext, cases, override={at: image.code(at, 1)[0] ^ 0x01}, stop_on_first=True)
-        rows.append(("bytes", f"imm8-{imm:#04x}@{at:#x}", cases.index(bad[0][0]) if bad else None))
+        rows.append(("bytes", f"imm8-{imm:#04x}@{at:#x}", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(cases, bad[0][0]) if bad else None))
     return rows
 
 def fh_coverage(image, ext, cases):
@@ -2763,7 +2763,7 @@ def nt_controls(image, ext, msgs, results, sites):
     for va, label, at in sites:
         cases = [c for c, _ in gots if c["body"] == va]
         _, bad = nt_evaluate(image, ext, msgs, cases, override={at: image.code(at, 1)[0] ^ 0x01}, stop_on_first=True)
-        rows.append(("bytes", f"{label}@{at:#x}", cases.index(bad[0][0]) if bad else None))
+        rows.append(("bytes", f"{label}@{at:#x}", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(cases, bad[0][0]) if bad else None))
     return rows
 
 def nt_coverage(image, ext, msgs, cases):
@@ -2947,7 +2947,7 @@ def fl_controls(image, ext, results):
             continue
         cases = [c for c, _ in gots]
         _, bad = fl_evaluate(image, ext, cases, override={at: image.code(at, 1)[0] ^ 0x01}, stop_on_first=True)
-        rows.append(("bytes", f"helper-marker@{at:#x}", cases.index(bad[0][0]) if bad else None))
+        rows.append(("bytes", f"helper-marker@{at:#x}", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(cases, bad[0][0]) if bad else None))
     return rows
 
 
