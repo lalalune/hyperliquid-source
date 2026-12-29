@@ -110,7 +110,7 @@ if __name__=='__main__':
     assert rel[rip(ins[0x57a6f5b])]==start
     trace(start)
     print('clock slot',hex(rip(ins[0x57a6f5b])))
-    src=(source/'time.rs').read_text()+"""
+    src=(source/'time.rs').read_text(encoding="utf-8")+"""
 fn main(){
     for seconds in 0..86400 {
         for nanos in [0,1,1000,1000000,999999999,1000000000,1000010000,1999999999] {
@@ -122,7 +122,7 @@ fn main(){
     with tempfile.TemporaryDirectory() as tmp:
         w=Path(tmp)
         for build in range(2):
-            (w/'probe.rs').write_text(src)
+            (w/'probe.rs').write_text(src, encoding="utf-8")
             run('rustc','--edition=2024','-C','lto=thin','-O','probe.rs',cwd=w)
             raw=compare(w/'probe','LedgerTime',start,{k:10 for k in (0x46c7a4,0x46c7ae,0x46c7b8)},
                         {0x64e0270:'3impmNtB9_7Display3fmt',0x64df6f0:'core3fmt5write'})
