@@ -1230,7 +1230,7 @@ def _bin_path():
 def _sections(data):
     _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
-        ["readelf", "-lW", str(_bin_path())]).decode()
+        ["readelf", "-lW", str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     secs = {}
     for line in out.splitlines():
         p = line.split()
@@ -1293,7 +1293,7 @@ def _disasm(data, secs, start, end):
     _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["objdump", "-d", "--start-address=0x%x" % start,
-         "--stop-address=0x%x" % end, str(_bin_path())]).decode()
+         "--stop-address=0x%x" % end, str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     return out
 
 
@@ -1450,7 +1450,7 @@ def _eh_frame_record(data, target):
     range, aug_len, lsda target)."""
     _require_fields('_bin_path', 'struct', 'subprocess')
     out = subprocess.check_output(
-        ["readelf", "-SW", str(_bin_path())]).decode()
+        ["readelf", "-SW", str(_bin_path())], stdin=subprocess.DEVNULL).decode()
     eh_va = None
     off = None
     size = None
