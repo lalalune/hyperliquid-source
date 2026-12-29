@@ -377,6 +377,8 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xA5 and not opsize and not rep and not repne and not rex:
+        return finish("movsl", ("r", 0), ("r", 0), 4)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1219,6 +1221,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movsl":
+            self.memory.write(self.regs[RDI], 4, self.memory.read(self.regs[RSI], 4))
+            delta = -4 if getattr(self, "df", False) else 4
+            self.regs[RSI] = (self.regs[RSI] + delta) & MASK[8]
+            self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
         else:
             self.step_vector(row, op)
         return row.next
