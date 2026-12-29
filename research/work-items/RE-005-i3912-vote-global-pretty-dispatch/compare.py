@@ -427,5 +427,5 @@ if __name__ == "__main__":
     report = HERE/"comparison.json"
     raw = json.dumps(dict(target=hh.SHA, modes=result),sort_keys=True,separators=(",",":"))+"\n"
     if args.save:
-        report.write_text(raw)
-    assert report.read_text() == raw
+        report.write_text(raw, encoding="utf-8")
+    assert report.read_text(encoding="utf-8") == raw
