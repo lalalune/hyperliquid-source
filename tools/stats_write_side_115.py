@@ -313,14 +313,28 @@ class HistogramRecord:
         self.bucket_count = len(BOUNDARIES)
         self.shared_init()
 
+    def _check_bucket_count(self):
+        # bucket_count at +0x390 is the fixed 109-boundary geometry:
+        # a mutated count (0, negative, bool, wider) silently sized
+        # the bucket array shared_init allocates, so the next record
+        # crashed raw with IndexError or counted into buckets the
+        # boundaries never spell. Refuse before any field moves.
+        if type(self.bucket_count) is not int \
+                or self.bucket_count != len(BOUNDARIES):
+            raise ValueError(
+                "bucket_count must hold the %d boundaries"
+                % len(BOUNDARIES))
+        return self.bucket_count
+
     def shared_init(self):
         """Shared init 0x606b020: min := ceiling, the rest := 0."""
+        count = self._check_bucket_count()
         self.minimum = U64_CEILING
         self.maximum = 0
         self.count = 0
         self.total = 0
         self.total_sq = 0
-        self.buckets = [0] * self.bucket_count
+        self.buckets = [0] * count
 
     def locked_init(self):
         """Slot 0x10 (0x606b0c0): lock the record mutex, shared init."""
@@ -329,15 +343,33 @@ class HistogramRecord:
     def record(self, value):
         """Slot 0x20 (0x606b130): bucket++, min/max, count/sum."""
         value = _exact_int(value, "histogram value")
+        # The bucket array must still spell bucket_count counters
+        # and every stored qword must read exactly, before the
+        # bucket moves: a truncated/extended array crashed raw or
+        # counted past the boundaries, and a non-exact count/total
+        # crashed after the bucket had already incremented.
+        count = self._check_bucket_count()
+        if type(self.buckets) is not list \
+                or len(self.buckets) != count:
+            raise ValueError("buckets must hold bucket_count counters")
+        buckets = [_exact_int(c, "bucket count") for c in self.buckets]
+        minimum = _exact_int(self.minimum, "minimum")
+        maximum = _exact_int(self.maximum, "maximum")
+        total_count = _exact_int(self.count, "count")
+        total = _exact_int(self.total, "total")
+        total_sq = _exact_int(self.total_sq, "total_sq")
         idx = bucket_index(value)
-        self.buckets[idx] = (self.buckets[idx] + 1) & MASK64
-        if value < self.minimum:
-            self.minimum = value
-        if value > self.maximum:
-            self.maximum = value
-        self.count = (self.count + 1) & MASK64
-        self.total = (self.total + value) & MASK64
-        self.total_sq = (self.total_sq + value * value) & MASK64
+        buckets[idx] = (buckets[idx] + 1) & MASK64
+        self.buckets = buckets
+        if value < minimum:
+            minimum = value
+        if value > maximum:
+            maximum = value
+        self.minimum = minimum
+        self.maximum = maximum
+        self.count = (total_count + 1) & MASK64
+        self.total = (total + value) & MASK64
+        self.total_sq = (total_sq + value * value) & MASK64
 
 
 class Shard:
