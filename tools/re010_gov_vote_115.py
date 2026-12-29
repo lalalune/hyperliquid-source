@@ -5,6 +5,14 @@ The fixed VAs select instruction-aligned windows examined during the research;
 all bytes, targets, extents, immediates, relocations and output rows are read
 from the input. This is a profile for one digest, not a general disassembler.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import io
@@ -456,7 +464,7 @@ def table_entry(image, base, index, count):
 
 
 def immediate(image, va, prefix, width):
-    p = bytes.fromhex(prefix)
+    p = strict_fromhex(prefix)
     raw = image.read(va, len(p) + width, True)
     require(raw.startswith(p), 'immediate instruction mismatch at ' + hex(va))
     return int.from_bytes(raw[len(p):], 'little'), raw
@@ -743,7 +751,7 @@ def build(data):
         ('content_missing_format', 0x1fcd64e, '488d3d', b'\x0fmissing field `'),
         ('content_duplicate_format', 0x1fcd5e5, '488d3d', b'\x11duplicate field `'),
     ):
-        at = rip_target(image, site, bytes.fromhex(prefix))
+        at = rip_target(image, site, strict_fromhex(prefix))
         raw = image.read(at, len(expected))
         require(raw == expected, 'selected literal mismatch')
         literals.append([label, hex(site), hex(at), hex(image.offset(at, len(raw))), len(raw), raw.hex()])
