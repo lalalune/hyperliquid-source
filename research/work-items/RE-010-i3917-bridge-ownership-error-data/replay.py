@@ -29,8 +29,8 @@ class Obj:
         return sorted(out, key=lambda r:r[0])
 def build(out):
     source = out/'source'; (source/'src').mkdir(parents=True)
-    manifest = (P/'Cargo.toml').read_text().replace('../../../src/', str(ROOT/'src')+'/')
-    (source/'Cargo.toml').write_text(manifest)
+    manifest = (P/'Cargo.toml').read_text(encoding="utf-8").replace('../../../src/', str(ROOT/'src')+'/')
+    (source/'Cargo.toml').write_text(manifest, encoding="utf-8")
     shutil.copyfile(P/'Cargo.lock', source/'Cargo.lock')
     shutil.copyfile(P/'probe.rs', source/'src/main.rs')
     need(sha(ABI.read_bytes()) == 'bb2477df70b87ab336ac26e8416d008cb3d0016eaf70ae9acbff40dc80a72789', 'allocator fixture digest')
@@ -154,17 +154,17 @@ def inspect(raw, desc, text, arms, rels):
                 wrappers=code_records,mutation_controls=controls,
                 unmatched_middle=dict(start=hex(OWNERS[1]),target_extent=602,source_extent=548)), '\n'.join(selected)+'\n'
 def main():
-    for path, digest in json.loads((P/'inputs.json').read_text()).items():
+    for path, digest in json.loads((P/'inputs.json').read_text(encoding="utf-8")).items():
         need(sha((ROOT/path).read_bytes())==digest,'source input digest: '+path)
     scratch=ROOT/'work/worker31';scratch.mkdir(parents=True,exist_ok=True)
     out=Path(tempfile.mkdtemp(prefix='error-data-',dir=scratch))
     print('build log:',out/'build.log',flush=True)
     result,selected=inspect(*build(out))
     if '--record' in sys.argv:
-        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(P/'selected.tsv').write_text(selected)
+        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'selected.tsv').write_text(selected, encoding="utf-8")
     else:
-        need(result==json.loads((P/'observations.json').read_text()),'exact observation replay')
-        need(selected==(P/'selected.tsv').read_text(),'original instruction byte replay')
+        need(result==json.loads((P/'observations.json').read_text(encoding="utf-8")),'exact observation replay')
+        need(selected==(P/'selected.tsv').read_text(encoding="utf-8"),'original instruction byte replay')
     print(json.dumps(dict(result='PASS',complete_data_objects=6,descriptor_bytes=144,string_references=6,
         source_predicted_switch_tables=2,table_bytes=48,wrapper_nonrelocation_bytes=1016,
         source_tests=2,mutation_controls=result['mutation_controls'],middle_wrapper='unmatched 602 vs 548')))
