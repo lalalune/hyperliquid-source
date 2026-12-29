@@ -330,7 +330,7 @@ def main():
         print(f"Checked {len(args.build)} builds against their linked probes")
     else:
         require(not args.write, "--write requires --build")
-        doc, bodies = json.loads(records.read_text()), objects_file.read_bytes()
+        doc, bodies = json.loads(records.read_text(encoding="utf-8")), objects_file.read_bytes()
     shard = replay(native, doc, bodies)
     if args.half_limit:
         half_limit(native, args.half_limit, doc)
