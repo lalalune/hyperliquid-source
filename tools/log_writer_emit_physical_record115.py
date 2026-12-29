@@ -121,6 +121,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
@@ -600,7 +619,7 @@ def _rel32_target(data, site):
     """Target of the E8/E9 rel32 instruction at virtual address site."""
     import struct as _st
     off = _va_to_off(site)
-    disp = _st.unpack_from("<i", data, off + 1)[0]
+    disp = _unpack_from_strict("<i", data, off + 1)[0]
     return site + 5 + disp
 
 
@@ -949,11 +968,11 @@ def live_check():
     pos = 0
     parsed = []
     for _ in range(3):
-        masked, length, rtype = struct.unpack_from("<IHB", raw, pos)
+        masked, length, rtype = _unpack_from_strict("<IHB", raw, pos)
         rec = raw[pos:pos + 7 + length]
         header_size = 11 if rtype in (5, 6, 7, 8) else 7
         if header_size == 11:
-            lognum = struct.unpack_from("<I", raw, pos + 7)[0]
+            lognum = _unpack_from_strict("<I", raw, pos + 7)[0]
             payload = raw[pos + 11:pos + 11 + length]
             seed = crc32c_extend(type_crc_seeds()[rtype],
                                  struct.pack("<I", lognum))
