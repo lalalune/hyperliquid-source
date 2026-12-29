@@ -274,6 +274,56 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 1 and not vex_l and not vex_v and opcode in (0x90, 0x91, 0x92, 0x93):
+            if opcode in (0x90, 0x91):
+                kwidth = {(0, 1): 1, (0, 0): 2, (1, 1): 4, (1, 0): 8}.get((vex_w, vex_pp))
+            else:
+                kwidth = {(0, 1): 1, (0, 0): 2, (0, 3): 4, (1, 3): 8}.get((vex_w, vex_pp))
+            if kwidth is None:
+                raise EvidenceError("undecodable KMOV form at %#x" % va)
+            reg, rm = modrm()
+            if opcode == 0x90:
+                source = ("k", rm[1] & 7) if rm[0] == "r" else rm
+                return finish("kmov", ("k", reg & 7), source, 4, target=opcode | kwidth << 8)
+            if opcode == 0x91:
+                if rm[0] != "m":
+                    raise EvidenceError("kmov store register operand at %#x" % va)
+                return finish("kmov", rm, ("k", reg & 7), 4, target=opcode | kwidth << 8)
+            if opcode == 0x92:
+                if rm[0] != "r":
+                    raise EvidenceError("kmov from memory via 0F92 at %#x" % va)
+                return finish("kmov", ("k", reg & 7), rm, 4, target=opcode | kwidth << 8)
+            if rm[0] != "r":
+                raise EvidenceError("kmov to memory via 0F93 at %#x" % va)
+            return finish("kmov", ("r", reg), ("k", rm[1] & 7), 4, target=opcode | kwidth << 8)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1841,22 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "kmov":
+            if not hasattr(self, "kregs"):
+                self.kregs = [0] * 8
+            width = row.target >> 8
+            if row.target & 0xFF in (0x90, 0x92):
+                if row.b[0] == "k":
+                    value = self.kregs[row.b[1]]
+                elif row.b[0] == "r":
+                    value = self.regs[row.b[1]]
+                else:
+                    value = self.memory.read(self.address(row.b), width)
+                self.kregs[row.a[1]] = value & MASK[width]
+            elif row.target & 0xFF == 0x91:
+                self.memory.write(self.address(row.a), width, self.kregs[row.b[1]])
+            else:
+                self.put(row.a, 8 if width == 8 else 4, self.kregs[row.b[1]])
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
