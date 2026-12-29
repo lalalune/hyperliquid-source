@@ -1094,12 +1094,12 @@ def main(argv=None):
     }
     text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     if args.write:
-        RECORDS.write_text(text)
-        VECTORS.write_text(vectors)
+        RECORDS.write_text(text, encoding="utf-8")
+        VECTORS.write_text(vectors, encoding="utf-8")
     else:
-        if RECORDS.read_text() != text:
+        if RECORDS.read_text(encoding="utf-8") != text:
             raise SystemExit("records.json differs from the regenerated record")
-        if VECTORS.read_text() != vectors:
+        if VECTORS.read_text(encoding="utf-8") != vectors:
             raise SystemExit("Rust vectors differ from the regenerated vectors")
     print("ok: %d cases, outcomes %s, patches %s" % (len(cases), dict(sorted(kinds.items())), patches))
 
