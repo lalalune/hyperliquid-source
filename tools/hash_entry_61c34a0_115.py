@@ -66,6 +66,12 @@ def hash_entry(data, seed):
     # __len__/__getitem__ than the bytes it stores.
     if type(data) is not bytes and type(data) is not bytearray:
         raise ValueError("data must be a bytes-like payload")
+    # MULT is the pinned hash multiplier: rebound, every
+    # word/tail round mixed with a multiplier the routine
+    # never uses, returning a plausible wrong hash.
+    if type(globals().get("MULT")) is not int or \
+            globals().get("MULT") != 0xC6A4A793:
+        raise ValueError("hash multiplier constant is not pinned")
     length = len(data)
     seed &= MASK32
     h = (((length & MASK32) * MULT) & MASK32) ^ seed
