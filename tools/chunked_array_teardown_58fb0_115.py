@@ -52,6 +52,15 @@ def chunked_array_teardown(holder):
     slots = holder["slots"]
     if type(slots) is not list:
         raise ValueError("slots must be an exact list")
+    # Each slot holds one chunk pointer: the same qword
+    # in two slots (spelled wide, it masks to the same
+    # pointer) was freed with a 0x200 sized delete twice.
+    _seen_slots = set()
+    for _slot in slots:
+        _ptr = _qword("slot", _slot)
+        if _ptr in _seen_slots:
+            raise ValueError("chunk slot pointer is duplicated")
+        _seen_slots.add(_ptr)
     ops = []
     for _slot in slots:
         ops.append(("free_chunk", CHUNK_SIZE))
