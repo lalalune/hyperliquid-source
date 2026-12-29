@@ -12,7 +12,7 @@ with redirect_stdout(StringIO()) as log:
     env = run_path(str(prior/'compare.py'))
 require, node, code, slot, place, sec, rodata, ro, check = (
     env[k] for k in 'require node code slot place sec rodata ro check'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',sha256(node).hexdigest(),
       'searcher',sha256(log.getvalue().encode()).hexdigest())
 
