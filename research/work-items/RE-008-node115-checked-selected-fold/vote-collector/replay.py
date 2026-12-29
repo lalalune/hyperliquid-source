@@ -23,11 +23,11 @@ RESUME = call('_Unwind_Resume', 0x63f0a50)
 def prepare(t):
     prev['prepare'](t)
     votes = t/"votes.rs"
-    src = votes.read_text()
+    src = votes.read_text(encoding="utf-8")
     require(src.count(".map(|(k, _)| *k)") == 1, "key projection")
-    votes.write_text(src.replace(".map(|(k, _)| *k)", ".map(|(k, _)| k).copied()"))
+    votes.write_text(src.replace(".map(|(k, _)| *k)", ".map(|(k, _)| k).copied()"), encoding="utf-8")
     root = t/'root.rs'
-    root.write_text(root.read_text().replace('pub mod quorum_policy', 'mod quorum_policy'))
+    root.write_text(root.read_text(encoding="utf-8").replace('pub mod quorum_policy', 'mod quorum_policy'), encoding="utf-8")
     # Additional element layouts keep the shared reserve ABI generic.
     with root.open('a') as f:
         for ty in ['u16', 'u32', 'u64', 'u128', 'u8', 'i32', 'i64', 'i16']:
