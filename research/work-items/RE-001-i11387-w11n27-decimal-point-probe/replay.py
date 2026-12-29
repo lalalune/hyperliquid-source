@@ -82,9 +82,9 @@ def main():
     for k in fields:
         bad=bytearray(body);bad[k]^=1
         require(not edges_ok(bad),'relocation corruption rejected')
-    registry=json.loads(Path('research/byte-windows.json').read_text())
+    registry=json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     rows=registry['windows'][:]
-    for p in registry['shards']: rows.extend(json.loads(Path(p).read_text())['windows'])
+    for p in registry['shards']: rows.extend(json.loads(Path(p).read_text(encoding="utf-8"))['windows'])
     overlaps=[r['id'] for r in rows if r['start']<END and START<r['end']]
     # Record status rather than assuming future integration never adds this window.
     builds=[]
@@ -134,9 +134,9 @@ def main():
                 sources=sources,builds=builds,controls=dict(nonrelocation_bit_flips=37,branch_displacement_bit_flips=3,truncation=True,shift=True),
                 version_result='1.36.0 compatible; exact version unresolved; no other rust_decimal source version available in repository')
     encoded=json.dumps(report,indent=2,sort_keys=True)+'\n'
-    if '--record' in sys.argv: (P/'measurements.json').write_text(encoded)
+    if '--record' in sys.argv: (P/'measurements.json').write_text(encoded, encoding="utf-8")
     else:
-        saved=json.loads((P/'measurements.json').read_text())
+        saved=json.loads((P/'measurements.json').read_text(encoding="utf-8"))
         # Tool patch versions and later registry additions are descriptive, not content masks.
         for k in ['target_sha256','target_body_hex','fde_hex','sources','builds','controls']:
             require(report[k]==saved[k],f'replay {k}')
