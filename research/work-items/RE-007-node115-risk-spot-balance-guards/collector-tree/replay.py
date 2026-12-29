@@ -102,13 +102,13 @@ fn main() {{
         }}
     }}
 }}
-""")
-    source = (src/"selection.rs").read_text()
+""", encoding="utf-8")
+    source = (src/"selection.rs").read_text(encoding="utf-8")
     for label, body in [("original", source), ("wrong word", source.replace("value[1]", "value[0]")),
                         ("skip first", source.replace("tree.iter()", "tree.iter().skip(1)")),
                         ("lost error", source.replace("guard(&keys.users[1], token, total)?;",
                                                       "let _ = guard(&keys.users[1], token, total);"))]:
-        (path/"selection.rs").write_text(body)
+        (path/"selection.rs").write_text(body, encoding="utf-8")
         sp.run(["rustc","--edition=2021","-O","-Adead_code",probe,"-o",path/"probe"],check=True)
         run = sp.run([path/"probe"], capture_output=True)
         if label == "original":
@@ -122,7 +122,7 @@ fn main() {{
     isolated.write_text("""use std::collections::btree_map::Iter;
 #[no_mangle]
 pub static NEXT: fn(&mut Iter<'static,[u8;20],[u64;2]>)->Option<(&'static [u8;20],&'static [u64;2])> = Iterator::next;
-""")
+""", encoding="utf-8")
     obj = path/"isolated.o"
     sp.run(["rustc","--crate-type","lib","-O","-C","overflow-checks=yes","--emit=obj",
             isolated,"-o",obj], check=True)
