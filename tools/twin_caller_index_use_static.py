@@ -880,7 +880,7 @@ def generate(binary, output):
     lines = [
         line.replace(str(binary), '<authenticated-node115>')
         for line in raw.splitlines()
-        if any(f'pc={start:016x}..{end:016x}' in line for start, end in ranges)
+        if any(f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(start)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(end)}' in line for start, end in ranges)
     ]
     require(len(lines) == len(report['frames']),
             'Retained readelf frame changed')
