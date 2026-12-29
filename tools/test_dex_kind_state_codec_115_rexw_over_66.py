@@ -12,16 +12,16 @@ class _BufImg:
 
 
 class TestRexWOver66Priority(unittest.TestCase):
-    def test_66_48_c7_reads_4byte_sign_extended_imm(self):
+    def test_66_48_c7_reads_4byte_sign_extended_imm(self, _buf=_BufImg):
         # 66 48 c7 c0 78 56 34 12 -> mov rax, 0x12345678 (REX.W overrides 0x66)
-        ins = m.decode(_BufImg(bytes.fromhex("66 48 c7 c0 78 56 34 12")), 0x1000)
+        ins = m.decode(_buf(bytes.fromhex("66 48 c7 c0 78 56 34 12")), 0x1000)
         self.assertEqual(ins.size, 8)
         self.assertEqual(ins.length, 8)
         self.assertEqual(ins.imm, 0x12345678)
 
-    def test_66_c7_without_rexw_still_reads_2byte_imm(self):
+    def test_66_c7_without_rexw_still_reads_2byte_imm(self, _buf=_BufImg):
         # 66 c7 c0 34 12 -> mov ax, 0x1234
-        ins = m.decode(_BufImg(bytes.fromhex("66 c7 c0 34 12")), 0x1000)
+        ins = m.decode(_buf(bytes.fromhex("66 c7 c0 34 12")), 0x1000)
         self.assertEqual(ins.size, 2)
         self.assertEqual(ins.length, 5)
         self.assertEqual(ins.imm, 0x1234)
