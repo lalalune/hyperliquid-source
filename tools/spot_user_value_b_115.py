@@ -27,6 +27,14 @@ branch and call targets, RIP-relative references, function starts from
 .eh_frame_hdr, and strings. The captured binary is not executed. objdump and
 readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -141,7 +149,7 @@ def rel_target(data, va, length):
 
 def pin_check(data):
     for va, (want, meaning) in PINS.items():
-        raw = bytes.fromhex(want)
+        raw = strict_fromhex(want)
         if read_va(data, va, len(raw)) != raw:
             raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
@@ -149,7 +157,7 @@ def pin_check(data):
 def jump(data, site, op, length, target):
     if type(site) is not int or type(op) is not str or type(length) is not int or type(target) is not int:
         raise ValueError('jump requires exact int site/length/target and exact str op')
-    if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
+    if read_va(data, site, len(op) // 2) != strict_fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
     return hex(target)
 
@@ -193,7 +201,7 @@ def fields(data):
     for index, (key, arm, flag, dsite, block, nlea) in FIELDS.items():
         if table_entry(data, index) != arm:
             raise ValueError(f'field table entry {index} is not {arm:#x}')
-        want = bytes.fromhex('4883bc24' + flag + '00000001')
+        want = strict_fromhex('4883bc24' + flag + '00000001')
         if read_va(data, arm, len(want)) != want:
             raise ValueError(f'arm {arm:#x} does not test seen flag rsp+0x{flag}')
         jump(data, dsite, '0f84', 6, block)
