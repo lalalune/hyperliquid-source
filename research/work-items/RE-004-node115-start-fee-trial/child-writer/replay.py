@@ -21,12 +21,12 @@ def build(fixed):
         for name in ["Cargo.toml", "Cargo.lock", "lookup.rs"]:
             shutil.copy(BASE / name, root)
         manifest = root / "Cargo.toml"
-        manifest.write_text(manifest.read_text().replace("../../../../src", str(v.ROOT / "src")))
+        manifest.write_text(manifest.read_text(encoding="utf-8").replace("../../../../src", str(v.ROOT / "src")), encoding="utf-8")
         path = root / "lookup.rs"
-        extra = (HERE / "other.rs").read_text() if fixed else ""
+        extra = (HERE / "other.rs").read_text(encoding="utf-8") if fixed else ""
         keep = "other" if fixed else "std::hash::DefaultHasher::write"
-        path.write_text(path.read_text().replace(
-            "fn main() {", "fn main() {\n    std::hint::black_box(" + keep + " as *const ());") + extra)
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            "fn main() {", "fn main() {\n    std::hint::black_box(" + keep + " as *const ());") + extra, encoding="utf-8")
         v.HERE = root
         try:
             return v.build()
