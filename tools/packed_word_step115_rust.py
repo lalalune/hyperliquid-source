@@ -248,7 +248,7 @@ def verify(rustc, output):
     ]
     compiled = []
     for label, before, after, probe, word, schedule in mutations:
-        if source.count(before) != 1:
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, before) != 1:
             raise ValueError('Mutation anchor changed')
         machine, _ = own_machine(build(label, source.replace(before, after)), probe)
         actual = evaluate(machine, word, schedule)
