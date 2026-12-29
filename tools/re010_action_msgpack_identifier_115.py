@@ -1217,7 +1217,7 @@ def generate(out_dir, data=None):
                        'bytes_seq) are not reconstructed here. Landing pads are not executed. Role names are '
                        'inferences from argument shapes and sibling packets.',
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n')
     return summary
 
 
@@ -1227,7 +1227,7 @@ def main():
     args = ap.parse_args()
     s = generate(args.out)
     print(json.dumps({k: s[k] for k in ('cases', 'mismatches', 'covered_instructions',
-                                        'model_mutants_killed', 'image_mutants_killed')}, sort_keys=True))
+                                        'model_mutants_killed', 'image_mutants_killed')}, sort_keys=True, allow_nan=False))
     return 0 if s['mismatches'] == 0 else 1
 
 
