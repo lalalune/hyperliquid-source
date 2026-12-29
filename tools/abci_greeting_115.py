@@ -14,6 +14,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -322,14 +328,14 @@ def _seq(value, label, count=None):
 
 def _name(value, label):
     require(type(value) is str and value
-            and all(ch in _NAME_CHARS for ch in value),
+            and _strict_all(ch in _NAME_CHARS for ch in value),
             label + ' is not an exact name')
     return value
 
 
 def _digest(value, label='expected digest'):
     require(type(value) is str and len(value) == 64
-            and all(ch in _HEX for ch in value),
+            and _strict_all(ch in _HEX for ch in value),
             label + ' is not a canonical SHA-256 hex digest')
     return value
 
@@ -343,7 +349,7 @@ def _section(row):
     # set(row) / row.get('name') / row['type'] also found a
     # str-subclass key hash-equal to name/type/flags/address/
     # offset/size, so a respelled key supplied the field.
-    require(all(type(key) is str for key in row)
+    require(_strict_all(type(key) is str for key in row)
             and set(row) <= {'name', 'type', 'flags', 'address', 'offset', 'size'}
             and {'type', 'offset', 'size'} <= set(row),
             'section record has the wrong fields')
@@ -392,7 +398,7 @@ def _validate_constants():
         names.append(_name(row[0], 'WINDOWS name'))
         _int(row[1], 'WINDOWS address', 0, _U64)
         require(type(row[2]) is str and row[2] and len(row[2]) % 2 == 0
-                and all(ch in _HEX for ch in row[2]),
+                and _strict_all(ch in _HEX for ch in row[2]),
                 'WINDOWS bytes are not canonical hex')
         require(row[1] + len(row[2]) // 2 <= _U64 + 1,
                 'WINDOWS range wraps the address space')
@@ -437,7 +443,7 @@ def _validate_constants():
         names.append(_name(row[0], 'LITERALS name'))
         _int(row[1], 'LITERALS address', 0, _U64)
         require(type(row[2]) is bytes and row[2]
-                and all(0x20 <= byte < 0x7f for byte in row[2]),
+                and _strict_all(0x20 <= byte < 0x7f for byte in row[2]),
                 'LITERALS bytes are not exact printable ASCII')
     require(len(set(names)) == len(names), 'LITERALS names are not unique')
     require(type(RELOCS) is list and len(RELOCS) > 0, 'RELOCS is not an exact table')
@@ -736,7 +742,7 @@ def _json_value(value, label='JSON value'):
         # Lone surrogates are not Unicode scalar values: json.dumps
         # would re-emit them as \udXXX escapes that _strict_json then
         # reads back, so a non-scalar string passed as canonical JSON.
-        require(all(ord(ch) >= 0x20 and ord(ch) != 0x7f
+        require(_strict_all(ord(ch) >= 0x20 and ord(ch) != 0x7f
                     and not 0xd800 <= ord(ch) <= 0xdfff for ch in value),
                 label + ' is not exact text')
         return value
@@ -746,7 +752,7 @@ def _json_value(value, label='JSON value'):
         out = {}
         for key, item in value.items():
             require(type(key) is str and len(key) > 0
-                    and all(ord(ch) >= 0x20 and ord(ch) != 0x7f
+                    and _strict_all(ord(ch) >= 0x20 and ord(ch) != 0x7f
                             and not 0xd800 <= ord(ch) <= 0xdfff
                             for ch in key),
                     label + ' key is not exact text')
@@ -1270,7 +1276,7 @@ def _hex_cell(value, label, allow_empty=False):
     if allow_empty and value == '':
         return None
     require(type(value) is str and value.startswith('0x') and len(value) > 2
-            and all(ch in _HEX for ch in value[2:])
+            and _strict_all(ch in _HEX for ch in value[2:])
             and (len(value) == 3 or value[2] != '0'),
             label + ' is not canonical hex')
     return int(value, 16)
@@ -1288,7 +1294,7 @@ def _dec_cell(value, label):
 
 def _raw_hex_cell(value, label):
     require(type(value) is str and value and len(value) % 2 == 0
-            and all(ch in _HEX for ch in value),
+            and _strict_all(ch in _HEX for ch in value),
             label + ' is not canonical raw hex')
     return bytes.fromhex(value)
 
