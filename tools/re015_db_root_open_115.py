@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Reproduce selected node-115 DB-root and open-path observations from ELF bytes."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -463,7 +471,7 @@ class Image:
         return bytes(self.data[start:end]).decode('ascii')
 
     def branch(self, site, expected_bytes, target):
-        expected = bytes.fromhex(expected_bytes)
+        expected = strict_fromhex(expected_bytes)
         raw = self.read(site,len(expected),True)
         need(raw == expected, 'branch bytes changed')
         if len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
@@ -660,7 +668,7 @@ def input_flow(image):
     )
     rows=[]
     for label,site,expected in sites:
-        raw=image.read(site,len(bytes.fromhex(expected)),True)
+        raw=image.read(site,len(strict_fromhex(expected)),True)
         need(raw.hex() == expected, 'input flow instruction differs')
         rows.append((label,hx(site),hx(image.offset(site,len(raw),True)[0]),raw.hex()))
     return rows
