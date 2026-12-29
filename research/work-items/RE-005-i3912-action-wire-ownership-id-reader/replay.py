@@ -134,7 +134,7 @@ SLOTS={0x64df4a0:104193584,0x64e08f8:96824160,0x64df520:23600544,0x64df848:23600
 
 def check_roles(objects,unit,relocs):
     if hasattr(objects,'roles_checked'):return
-    roles=json.loads((PACKET/'call-roles.json').read_text())
+    roles=json.loads((PACKET/'call-roles.json').read_text(encoding="utf-8"))
     names=[re.sub(r'\.llvm\.\d+$','',symname(objects,unit,t).removeprefix('.text.')) for r,t in relocs]
     plain=subprocess.check_output(['c++filt'],input='\n'.join(names)+'\n',text=True).splitlines()
     need(len(plain)==len(relocs),'demangler row count')
@@ -232,11 +232,11 @@ def controls(im,objects):
 
 def main():
     os.chdir(ROOT)
-    for path,digest in json.loads((PACKET/'inputs.json').read_text()).items():need(hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,'source input '+path)
+    for path,digest in json.loads((PACKET/'inputs.json').read_text(encoding="utf-8")).items():need(hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,'source input '+path)
     raw=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     need(hashlib.sha256(raw).hexdigest()==DIGEST,'target digest');im=Image(raw);obs=original(im)
-    if '--record' in sys.argv:(PACKET/'observations.json').write_text(json.dumps(obs,indent=2)+'\n')
-    else:need(obs==json.loads((PACKET/'observations.json').read_text()),'retained observations')
+    if '--record' in sys.argv:(PACKET/'observations.json').write_text(json.dumps(obs,indent=2)+'\n', encoding="utf-8")
+    else:need(obs==json.loads((PACKET/'observations.json').read_text(encoding="utf-8")),'retained observations')
     env=os.environ.copy();env['CARGO_BUILD_JOBS']='2';env['CARGO_INCREMENTAL']='0'
     vendor=ROOT/'src/global-constants/vendor/serde_json-1.0.152'
     env['RUSTFLAGS']='-Csymbol-mangling-version=v0 --remap-path-prefix='+str(vendor)+'=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json'
