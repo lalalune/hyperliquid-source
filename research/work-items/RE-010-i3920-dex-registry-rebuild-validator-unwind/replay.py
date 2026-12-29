@@ -116,8 +116,8 @@ def main():
     for a in [0x22b3293,0x291414d,0x2914164]:
         i=selected[a]; require(i.mnemonic=='call' and i.operands[0].imm==0x63f0a50)
     path=P/'observations.json'
-    if '--record' in sys.argv: path.write_text(json.dumps(records,indent=2)+'\n')
-    else: require(json.loads(path.read_text())==records)
+    if '--record' in sys.argv: path.write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
+    else: require(json.loads(path.read_text(encoding="utf-8"))==records)
     print('PASS: two FDEs; 18 LSDA rows; seven selected exception routes; three release bindings; _Unwind_Resume PLT')
     print('PASS: LSDA byte corruption and every truncated-prefix control')
     test='src/dex-registry/tests/validator_unwind_115.rs'
@@ -129,14 +129,14 @@ def main():
         print('PASS: Rust', 'release' if release else 'debug', '6 tests')
     # Copy only the owned crate. All dependencies remain the real local paths.
     scratch=WORK/'mutant'; shutil.copytree(ROOT/'src/dex-registry',scratch,dirs_exist_ok=True,ignore=shutil.ignore_patterns('target'))
-    manifest=(scratch/'Cargo.toml').read_text()
+    manifest=(scratch/'Cargo.toml').read_text(encoding="utf-8")
     manifest=manifest.replace('path = "../','path = "'+str(ROOT/'src')+'/')
-    (scratch/'Cargo.toml').write_text(manifest)
-    source=(ROOT/'src/dex-registry/src/registry.rs').read_text()
+    (scratch/'Cargo.toml').write_text(manifest, encoding="utf-8")
+    source=(ROOT/'src/dex-registry/src/registry.rs').read_text(encoding="utf-8")
     needle='            for asset in assets {\n                halt(self, asset);'
     require(source.count(needle)==1)
     mutant=source.replace(needle,'            let assets = std::mem::ManuallyDrop::new(assets);\n            for asset in assets.iter().copied() {\n                halt(self, asset);')
-    (scratch/'src/registry.rs').write_text(mutant)
+    (scratch/'src/registry.rs').write_text(mutant, encoding="utf-8")
     log=run(['cargo','test','--offline','--locked','--manifest-path',str(scratch/'Cargo.toml'),'--target-dir',str(WORK/'mutant-target'),'--test','validator_unwind_115','halt_unwind_releases_full_capacity','--','--test-threads=1'],success=False)
     require('test result: FAILED' in log and 'left: (1, 0)' in log)
     print('PASS: leaked-buffer production-code mutant rejected by allocation observer')
