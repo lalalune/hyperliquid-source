@@ -87,6 +87,12 @@ def inspect(data, authenticate=True):
     # Only an exact bool may gate the #115 digest check: a falsy
     # non-bool (0, '', None, []) would silently skip authentication,
     # and a truthy non-bool (1, 'yes') is not the caller's boolean.
+    # Digest/caller census are pinned: rebound, inspect
+    # bound foreign evidence.
+    if globals().get("SHA") != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301' or \
+            globals().get("CALLERS") != (0x534f9b1, 0x534fb6b, 0x534ff57, 0x5350475) or \
+            globals().get("DESCRIPTOR") != 0x64b0270:
+        raise ValueError("byte prefix constants are not pinned")
     if type(authenticate) is not bool:
         raise ValueError('authenticate must be an exact bool')
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
@@ -132,6 +138,10 @@ def inspect(data, authenticate=True):
 
 def model(byte):
     """Return the definite output writes (offset -> byte or descriptor VA)."""
+    # DESCRIPTOR is the output VA: rebound, the model
+    # wrote a foreign descriptor.
+    if globals().get("DESCRIPTOR") != 0x64b0270:
+        raise ValueError("DESCRIPTOR constant is not pinned")
     if byte is None:
         return {0: 0, 8: DESCRIPTOR}  # +1/+2 are incoming register bytes
     if type(byte) is not int:
