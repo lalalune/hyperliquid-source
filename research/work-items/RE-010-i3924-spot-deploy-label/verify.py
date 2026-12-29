@@ -46,15 +46,15 @@ def compile_probe(root, variant):
         (probe / f).parent.mkdir(parents=True, exist_ok=True)
         (probe / f).write_bytes(data)
     path = probe / "src/main.rs"
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     expr = "support::label_taken(&label, &self.chs, &self.eng)"
     check(text.count(expr) == 1 and text.count("v.insert(label);") == 3, "source drift")
     if variant != "inline-reference":
         text = text.replace(expr, "{ let engine = &self.eng; support::label_taken(&label, &self.chs, engine) }")
     if variant != "inline-insertion":
         text = text.replace("v.insert(label);", "store(v, label);")
-        text += "\n" + (HERE / "store.rs").read_text()
-    path.write_text(text)
+        text += "\n" + (HERE / "store.rs").read_text(encoding="utf-8")
+    path.write_text(text, encoding="utf-8")
     hashes["compiled main"] = sha256(path.read_bytes()).hexdigest()
     subprocess.run(["cargo", "+1.95.0", "rustc", "--offline", "--locked", "--release",
                     "-j2", "--", "--cfg", "neg_late_eng", "-Csave-temps"], cwd=probe, check=True)
@@ -152,9 +152,9 @@ if __name__ == "__main__":
     report = json.dumps(doc, indent=2) + "\n"
     body = bytes.fromhex(doc["records"][0]["object"])
     if sys.argv[1:] == ["--write"]:
-        (HERE / "census.json").write_text(report)
+        (HERE / "census.json").write_text(report, encoding="utf-8")
         (HERE / "bodies.bin").write_bytes(body)
-    check(report == (HERE / "census.json").read_text(), "record drift")
+    check(report == (HERE / "census.json").read_text(encoding="utf-8"), "record drift")
     check(body == (HERE / "bodies.bin").read_bytes(), "object drift")
     print("RE-010 #3924 #115", SHA)
     print(hex(PC), "raw", doc["records"][0]["raw"], "/ 395, 359/359 fixed, 9 operands")
