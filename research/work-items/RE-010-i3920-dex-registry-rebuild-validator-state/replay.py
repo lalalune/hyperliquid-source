@@ -85,8 +85,8 @@ def rust_checks():
     scratch=ROOT/'work/worker38/mutant'
     shutil.copytree(ROOT/'src/dex-registry',scratch,ignore=shutil.ignore_patterns('target'),dirs_exist_ok=True)
     manifest=scratch/'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('path = "../node115-',f'path = "{ROOT}/src/node115-'))
-    path=scratch/'src/registry.rs'; original=path.read_text()
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('path = "../node115-',f'path = "{ROOT}/src/node115-'), encoding="utf-8")
+    path=scratch/'src/registry.rs'; original=path.read_text(encoding="utf-8")
     start=original.index('    pub fn apply_validator_disabled(');end=original.index('    /// Scans across',start)
     arm=original[start:end]
     mutations=[('limit', 'name.len() > 100','name.len() >= 100'),
@@ -95,18 +95,18 @@ def rust_checks():
         ('multiply-overflow', '.checked_mul(10_000)', '.wrapping_mul(10_000).checked_add(0)')]
     for label,before,after in mutations:
         assert arm.count(before)==1
-        path.write_text(original[:start]+arm.replace(before,after)+original[end:])
+        path.write_text(original[:start]+arm.replace(before,after)+original[end:], encoding="utf-8")
         out=run(['cargo','test','--offline','--locked','--manifest-path',str(manifest),'--test','validator_disabled_state'],False)
         assert 'test result: FAILED.' in out, out
         print('Rust semantic mutant rejected:',label)
-    path.write_text(original)
+    path.write_text(original, encoding="utf-8")
 
 if __name__=='__main__':
     got=evidence(); path=PACKET/'observations.json'
     if '--record' in sys.argv:
-        path.write_text(json.dumps(got,indent=2)+'\n')
+        path.write_text(json.dumps(got,indent=2)+'\n', encoding="utf-8")
     else:
-        expected=json.loads(path.read_text());assert got==expected
+        expected=json.loads(path.read_text(encoding="utf-8"));assert got==expected
         rejected=0
         for window in expected['windows']:
             original=bytes.fromhex(window['bytes'])
