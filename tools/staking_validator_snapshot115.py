@@ -19,6 +19,23 @@ import pathlib
 import struct
 import sys
 
+
+def _remove_by_identity(items, item):
+    """list-remove-identity: remove this exact object, not an equal one.
+
+    list.remove(item) deletes the first element that compares equal,
+    so a list of lists (round-robin queues) can drop a different,
+    equal-valued queue and keep the exhausted one it meant to drop,
+    which is then popped again. Identical to list.remove whenever
+    the item is present and no earlier element equals it; raises
+    ValueError when the exact object is absent, like list.remove.
+    """
+    for index, candidate in enumerate(items):
+        if candidate is item:
+            del items[index]
+            return
+    raise ValueError("list-remove-identity: item not in list")
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2306,7 +2323,7 @@ def round_robin(by_kind):
         for queue in list(queues):
             picked.append(queue.pop(0))
             if not queue:
-                queues.remove(queue)
+                _remove_by_identity(queues, queue)
             if len(picked) == MUTANT_CASES:
                 break
     return picked
