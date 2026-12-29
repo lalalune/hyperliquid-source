@@ -579,6 +579,22 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x06, 0x08, 0x09) \
+                and not (opsize or rep or repne):
+            # CLTS (0F 06) clears CR0.TS; INVD (0F 08) and
+            # WBINVD (0F 09) invalidate the caches (WBINVD after
+            # writing back dirty lines). None of that state is
+            # modeled, so no interpreter state changes.
+            return finish({0x06: "clts", 0x08: "invd",
+                           0x09: "wbinvd"}[two])
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] >> 6 != 3 \
+                and (window[pos] >> 3) & 7 == 7:
+            # INVLPG (0F 01 /7) invalidates the TLB entry for
+            # the memory operand address; there is no TLB in
+            # this model, so only the address is formed.
+            reg, rm = modrm()
+            return finish("invlpg", rm)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1807,10 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("clts", "invd", "wbinvd"):
+            pass
+        elif op == "invlpg":
+            self.address(row.a)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
