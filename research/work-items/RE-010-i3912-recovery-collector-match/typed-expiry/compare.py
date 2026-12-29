@@ -24,12 +24,12 @@ KINDS = [4, 2, 2, 9, 4, 9, 4, 4, 4, 9]
 
 def build(tmp, cases, flags):
     (tmp / "collector.rs").write_bytes((HERE / "collector.rs").read_bytes())
-    (tmp / "tags.rs").write_text(tags())
-    (tmp / "cases.tsv").write_text(cases)
+    (tmp / "tags.rs").write_text(tags(), encoding="utf-8")
+    (tmp / "cases.tsv").write_text(cases, encoding="utf-8")
     (tmp / "test.rs").write_text('''fn main() {
         std::panic::set_hook(Box::new(|_| {}));
         assert_eq!(collector::run(include_str!("cases.tsv")), 537);
-    }''')
+    }''', encoding="utf-8")
     for args in (["--crate-type=lib", "--emit=obj,link", "collector.rs"],
                  ["--extern", "collector=libcollector.rlib", "test.rs"]):
         subprocess.run([*RUST, *flags, *args], cwd=tmp, check=True)
@@ -105,9 +105,9 @@ def extract(im, table, obj, standard):
             "panic and resume edges")
     drop = fields[4]["section"]
     require(drop == fields[7]["section"] and "collector..Sink" in drop, "prefix edges")
-    prior = bytes.fromhex((BASE / "rebuilt.hex").read_text())
+    prior = bytes.fromhex((BASE / "rebuilt.hex").read_text(encoding="utf-8"))
     require(raw(drop) == prior[:128], "previously verified prefix destructor")
-    cleanup = json.loads((BASE / "records.json").read_text())["records"][0]
+    cleanup = json.loads((BASE / "records.json").read_text(encoding="utf-8"))["records"][0]
     require(raw(drop.replace(".text.", ".gcc_except_table.")) ==
             bytes.fromhex(cleanup["source_lsda_hex"]), "same prefix LSDA")
     rel = list(relocations(drop))
@@ -125,7 +125,7 @@ def extract(im, table, obj, standard):
     file, = relocations(location)
     path = raw(file["section"])[file["addend"]:file["addend"] + length]
     require((file["offset"], file["kind"], path, col) == (0, 1, b"collector.rs", 9) and
-            'assert!(n < cap,' in (HERE / "collector.rs").read_text().splitlines()[line - 1],
+            'assert!(n < cap,' in (HERE / "collector.rs").read_text(encoding="utf-8").splitlines()[line - 1],
             "source assertion site")
     stats = compare(body, target, fields)
     rebound = bind(body, fields, LINKS)
@@ -169,7 +169,7 @@ def main():
     tables = read_tables(image)
     print(TARGET, subprocess.check_output(RUST[:2] + ["--version"], text=True).strip())
     cases = generate(image, tables)
-    require(cases == (BASE / "cases.tsv").read_text(), "original case replay")
+    require(cases == (BASE / "cases.tsv").read_text(encoding="utf-8"), "original case replay")
     common = dict(target_sha256=TARGET, resume_slot=verify_resume(image),
                   source_sha256=sha((HERE / "collector.rs").read_bytes()),
                   tags_sha256=sha(tags().encode()), cases_sha256=sha(cases.encode()))
@@ -189,8 +189,8 @@ def main():
         if not flags:
             record["source_hex"] = body.hex()
         else:
-            other = json.loads((HERE.parent / "records.json").read_text())
-            require(bytes.fromhex((HERE.parent / "rebuilt.hex").read_text()) == body and
+            other = json.loads((HERE.parent / "records.json").read_text(encoding="utf-8"))
+            require(bytes.fromhex((HERE.parent / "rebuilt.hex").read_text(encoding="utf-8")) == body and
                     other["source_lsda_hex"] == record["source_lsda_hex"] and
                     other["source_body_sha256"] == sha(body), "packed expiry build")
             require([(r["offset"], r["kind"], r["destination"]) for r in other["relocations"]] ==
@@ -202,8 +202,8 @@ def main():
     for name, value in outputs.items():
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
-            path.write_text(value)
-        require(value == path.read_text(), "stale " + name)
+            path.write_text(value, encoding="utf-8")
+        require(value == path.read_text(encoding="utf-8"), "stale " + name)
         print(name, sha(value.encode()))
 
 
