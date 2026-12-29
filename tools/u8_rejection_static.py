@@ -158,7 +158,7 @@ def analyze(data):
         raw = read(data, site, 5)[1]
         if raw[0] != 0xe8 or site + 5 + struct.unpack_from('<i', raw, 1)[0] != target:
             raise ValueError('rejection direct call changed')
-    sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     rels = {a: (i, v) for a, i, v in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])}
     if any(rels.get(a) != (8, v) for a, v in RELATIVE.items()):
         raise ValueError('rejection type/format relocation changed')
