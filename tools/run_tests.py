@@ -168,29 +168,69 @@ def _callable_ish(node):
                              ast.Call, ast.Subscript))
 
 
+def _paired_unpack(target, value):
+    """Yield (name, value) pairs statically known from an unpack.
+
+    Handles nested tuple/list targets and a starred element: names
+    before the star pair from the front, names after it from the back,
+    and the starred name itself binds a list, never a callable.
+    """
+    if isinstance(target, ast.Name):
+        yield target.id, value
+        return
+    if not isinstance(target, (ast.Tuple, ast.List)):
+        return
+    if not isinstance(value, (ast.Tuple, ast.List)):
+        return
+    elts, values = target.elts, value.elts
+    starred = [i for i, e in enumerate(elts) if isinstance(e, ast.Starred)]
+    if not starred:
+        if len(elts) != len(values):
+            return
+        pairs = zip(elts, values)
+    else:
+        i = starred[0]
+        tail = len(elts) - i - 1
+        if len(values) < len(elts) - 1:
+            return
+        pairs = list(zip(elts[:i], values[:i]))
+        if tail:
+            pairs += list(zip(elts[i + 1:], values[len(values) - tail:]))
+    for sub_target, sub_value in pairs:
+        yield from _paired_unpack(sub_target, sub_value)
+
+
 def _unpacks_test_callable(node):
     """True for ``test_x, other = check, 1`` style tuple unpacking.
 
     The paired element must be callable-ish, so a data-only unpack
     (``test_data, other = 1, 2``) does not reroute a unittest file.
+    Nested and starred targets pair where statically known.
     """
     if not isinstance(node, ast.Assign):
         return False
-    if not isinstance(node.value, (ast.Tuple, ast.List)):
-        return False
-    for target in node.targets:
-        if not isinstance(target, (ast.Tuple, ast.List)):
-            continue
-        if len(target.elts) != len(node.value.elts):
-            continue
-        for name_node, value in zip(target.elts, node.value.elts):
-            if (isinstance(name_node, ast.Name)
-                    and (name_node.id.startswith('test_')
-                         or name_node.id.startswith('Test'))
-                    and _callable_ish(value)):
-                return True
-    return False
+    return any(
+        (name.startswith('test_') or name.startswith('Test'))
+        and _callable_ish(value)
+        for target in node.targets
+        for name, value in _paired_unpack(target, node.value))
 
+
+def _walrus_test_callable(node):
+    """True when a walrus anywhere in the statement value binds a
+    ``test_*``/``Test*`` name to a callable-ish value, e.g.
+    ``x = (test_x := check)`` as well as a bare ``(test_x := check)``.
+    """
+    value = getattr(node, 'value', None)
+    if value is None:
+        return False
+    return any(
+        isinstance(child, ast.NamedExpr)
+        and isinstance(child.target, ast.Name)
+        and (child.target.id.startswith('test_')
+             or child.target.id.startswith('Test'))
+        and _callable_ish(child.value)
+        for child in ast.walk(value))
 
 def test_command(python, start, path):
     """Keep unittest isolation while admitting function and script test suites.
@@ -283,12 +323,7 @@ def test_command(python, start, path):
         classes = [node for node in nodes if isinstance(node, ast.ClassDef)]
         functions = any(
             _unpacks_test_callable(node)
-            or (isinstance(node, ast.Expr)
-                and isinstance(node.value, ast.NamedExpr)
-                and isinstance(node.value.target, ast.Name)
-                and (node.value.target.id.startswith('test_')
-                     or node.value.target.id.startswith('Test'))
-                and _callable_ish(node.value.value))
+            or _walrus_test_callable(node)
             or (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
                 and node.name.startswith('test_'))
             or (isinstance(node, ast.ImportFrom)
