@@ -171,7 +171,11 @@ def format_header(name, label, second=None):
     row = header_row(label, names)
     n2 = _snprintf(buf, pos1, MAXLEN - pos1, row)
     pos2 = min(pos1 + n2, MAXLEN)
-    dashes = "-" * n2
+    # n2 is the row snprintf would-be length, which counts
+    # the row's terminating newline; the underline is as
+    # long as the header row itself, so it is n2 - 1 dashes.
+    # Using n2 made every underline one dash too long.
+    dashes = "-" * max(n2 - 1, 0)
     _snprintf(buf, pos2, MAXLEN - pos2, DASH_FMT % dashes)
     end = buf.index(0)
     return bytes(buf[:end])
