@@ -77,7 +77,7 @@ def native(im, case, patches=None):
 def main():
     im=x.load_image(ROOT/'artifacts/node/115/hl-node',DIGEST)
     facts=evidence(im)
-    assert facts==json.loads((P/'observations.json').read_text()),'evidence drift'
+    assert facts==json.loads((P/'observations.json').read_text(encoding="utf-8")),'evidence drift'
     # Success capacities and adjacent niche values; impossible capacities are
     # dispatch-only probes, never passed to a real allocator or decoder.
     words=[0,1,255,2**32,2**63-1,2**63,2**63+1,2**63+2,2**64-1]
@@ -95,8 +95,8 @@ def main():
         key=(case[0],case[1],case[2],case[4],case[5])
         traces.append(' '.join(map(str,key))+'\t'+got)
     raw='\n'.join(traces)+'\n'
-    assert raw==(P/'comparisons.tsv').read_text(), 'raw comparison drift'
-    assert sha(raw.encode())==json.loads((P/'results.json').read_text())['trace_sha256'],'trace drift'
+    assert raw==(P/'comparisons.tsv').read_text(encoding="utf-8"), 'raw comparison drift'
+    assert sha(raw.encode())==json.loads((P/'results.json').read_text(encoding="utf-8"))['trace_sha256'],'trace drift'
     controls=[('pending-branch',0x5a61273,0x74),('pending-state',0x5a61279,4),
               ('body-state',0x5a612ee,4),('header-state',0x5a612f7,4),
               ('error-branch',0x5a6130a,0x84),('release-zero-branch',0x5a6141e,0x75),
