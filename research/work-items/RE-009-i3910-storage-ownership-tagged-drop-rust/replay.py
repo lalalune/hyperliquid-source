@@ -32,7 +32,7 @@ def main():
     md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
     ins=list(md.disasm(target,f['start']));assert sum(i.size for i in ins)==209
     raw='\n'.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
-    assert raw==(HERE/'target.tsv').read_text()
+    assert raw==(HERE/'target.tsv').read_text(encoding="utf-8")
     print('target sha256:',SHA,'helper:',digest(target),'extent:',209)
     print(run(['rustc','--version','--verbose']).strip())
     work=ROOT/'work';work.mkdir(exist_ok=True)
@@ -63,14 +63,14 @@ def main():
                         sym=syms.get_symbol(r['r_info_sym']);rel.append([s.name,r['r_offset'],r['r_info_type'],sym.name or elf.get_section(sym['st_shndx']).name,r['r_addend']])
         output=run(['objdump','-dr','-Mintel',str(temp/'first/helper.o')])
         output='\n'.join(x.rstrip() for x in output.replace(str(temp/'first/helper.o'),'helper.o').splitlines())+'\n'
-        assert output==(HERE/'source-disassembly.txt').read_text()
+        assert output==(HERE/'source-disassembly.txt').read_text(encoding="utf-8")
         measured={'target_length':209,'target_sha256':digest(target),'object_sha256':digest(objects[0]),
           'source_bodies':[{'section':n,'length':len(b),'sha256':digest(b)} for n,b in bodies],
           'raw_equal':target==mainbody,'normalization':'none','relocations':rel}
-        expected=json.loads((HERE/'comparison.json').read_text());assert measured==expected,(measured,expected)
+        expected=json.loads((HERE/'comparison.json').read_text(encoding="utf-8"));assert measured==expected,(measured,expected)
         print(json.dumps(measured,sort_keys=True))
         # Compile genuine source mutations; each must fail the same tests.
-        source=(HERE/'helper.rs').read_text()
+        source=(HERE/'helper.rs').read_text(encoding="utf-8")
         mutants={
           'wrong-tag':('match word & 3 {','match (word ^ 2) & 3 {'),
           'wrong-flags':('align <= size && align <= 16','align <= size || align <= 16'),
@@ -81,7 +81,7 @@ def main():
         # integer is dereferenced by the deliberately corrupted candidate.
         for name,(old,new) in mutants.items():
             d=temp/name;d.mkdir();assert source.count(old)==1
-            (d/'helper.rs').write_text(source.replace(old,new))
+            (d/'helper.rs').write_text(source.replace(old,new), encoding="utf-8")
             (d/'tests.rs').write_bytes((HERE/'tests.rs').read_bytes())
             exe=d/'tests';run(['rustc','--edition=2021','--test','-C','opt-level=3',str(d/'tests.rs'),'-o',str(exe)])
             p=subprocess.run([str(exe),'--test-threads=1','all_cleanup_paths_and_boundaries'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
