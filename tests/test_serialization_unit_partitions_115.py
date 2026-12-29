@@ -12,6 +12,8 @@ PKT = ROOT / "research/work-items/RE-005-node115-serialization-unit-partitions"
 
 class TestSerializationUnitPartitions115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-serialization-unit-partitions/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'builds.tsv', 'census.json', 'census.py', 'offline.log', 'state.patch', 'windows.tsv'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), want, rel)
