@@ -41,13 +41,13 @@ def static(body, record):
 # Original instruction witnesses, full-digest validation is separate.
 WITNESSES={0x3d:'4883f820',0x41:'0f92c2',0x1af:'4883fe40',0x1b3:'400f93c7',0x2c7:'488b4310',0x2d0:'4839c8',0x2d3:'480f43d1',0x2ea:'488b442408',0x2ef:'488b16',0x2f2:'488906',0x3a2:'41396908',0x3a8:'4d3b39'}
 def main():
- for line in (P/'MANIFEST.sha256').read_text().splitlines():
+ for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,name=line.split('  ',1);assert H((P/name).read_bytes())==digest,name
- record=json.loads((P/'target.json').read_text());body=bytes.fromhex((P/'target.hex').read_text());assert H(body)==record['sha256'];static(body,record)
+ record=json.loads((P/'target.json').read_text(encoding="utf-8"));body=bytes.fromhex((P/'target.hex').read_text(encoding="utf-8"));assert H(body)==record['sha256'];static(body,record)
  target=pathlib.Path('artifacts/node/115/hl-node')
  if target.exists():
   raw=target.read_bytes();assert H(raw)==record['artifact_sha256'];e=ELFFile(io.BytesIO(raw));sec=e.get_section_by_name('.text');off=int(record['start'],16)-sec['sh_addr'];assert sec.data()[off:off+len(body)]==body
-  for helper in json.loads((P/'helpers.json').read_text()):
+  for helper in json.loads((P/'helpers.json').read_text(encoding="utf-8")):
    off=int(helper['start'],16)-sec['sh_addr'];assert H(sec.data()[off:off+helper['length']])==helper['sha256']
  for offset in WITNESSES:
   corrupted=bytearray(body);corrupted[offset]^=1
@@ -62,7 +62,7 @@ def main():
    run(['rustc','--edition=2024','--crate-name=priority_probe','--crate-type=lib','-C','opt-level=3','-C','codegen-units=16','-C','overflow-checks=yes','--remap-path-prefix',str(P)+'=/packet','--emit=obj','--out-dir',str(out),str(P/'candidate.rs')]);builds.append(extract(out))
   assert builds[0]==builds[1];candidate,rels=builds[0]
   helper_results=[]
-  for h in json.loads((P/'helpers.json').read_text()):
+  for h in json.loads((P/'helpers.json').read_text(encoding="utf-8")):
    found=[]
    for obj in sorted((root/'0').glob('*.o')):
     e=ELFFile(io.BytesIO(obj.read_bytes()))
@@ -74,16 +74,16 @@ def main():
    helper_results.append({'target':h['start'],'target_length':h['length'],'candidates':found})
   print('HELPER_COMPARISON '+json.dumps(helper_results,sort_keys=True))
 
-  expected=json.loads((P/'comparison.json').read_text())
+  expected=json.loads((P/'comparison.json').read_text(encoding="utf-8"))
   result={'target_length':len(body),'candidate_length':len(candidate),'target_sha256':H(body),'candidate_sha256':H(candidate),'raw_equal':candidate==body,'comparison_mode':'extent-mismatch' if len(body)!=len(candidate) else 'aligned','relocations':rels,'mask':[],'two_builds_equal':True}
   assert result==expected,(result,expected)
-  assert candidate==bytes.fromhex((P/'candidate.hex').read_text())
+  assert candidate==bytes.fromhex((P/'candidate.hex').read_text(encoding="utf-8"))
   for opt in ['0','3']:
    exe=root/('tests'+opt);run(['rustc','--edition=2024','--test','-C','opt-level='+opt,'-C','overflow-checks=yes','-o',str(exe),str(P/'candidate.rs')]);print(run([str(exe)]).strip())
-  source=(P/'candidate.rs').read_text()
+  source=(P/'candidate.rs').read_text(encoding="utf-8")
   mutations=[('demote-bound','tree.len() < 32','tree.len() <= 32'),('promote-bound','rows.len() >= 64','rows.len() > 64'),('hit-promotes','position.is_err() && rows.len() >= 64','rows.len() >= 64'),('replace-return','Some(std::mem::replace(e.into_mut(), value))','{ *e.into_mut() = value; None }'),('priority-direction','k.cmp(&key)','key.cmp(k)')]
   for name,old,new in mutations:
-   assert source.count(old)==1;file=root/(name+'.rs');file.write_text(source.replace(old,new));exe=root/name
+   assert source.count(old)==1;file=root/(name+'.rs');file.write_text(source.replace(old,new), encoding="utf-8");exe=root/name
    run(['rustc','--edition=2024','--test','-C','opt-level=1','-o',str(exe),str(file)])
    r=subprocess.run([str(exe)],capture_output=True,text=True);assert r.returncode!=0,name
    print('MUTATION',name,'exit',r.returncode, next(line for line in r.stdout.splitlines() if line.startswith('test result:')))
