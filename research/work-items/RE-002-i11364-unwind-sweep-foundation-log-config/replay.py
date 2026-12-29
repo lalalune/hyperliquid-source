@@ -84,7 +84,7 @@ def place(row, image):
 def sites(image):
     md = lib["decoder"]()
     checked = {}
-    for line in (HERE/"sites.txt").read_text().splitlines():
+    for line in (HERE/"sites.txt").read_text(encoding="utf-8").splitlines():
         if line.startswith("#"):
             a = int(line.split()[1], 16)
             body = image.body(a, image.frame(a)["range"])
@@ -181,9 +181,9 @@ def main():
     for file, text in [(path, json.dumps(doc, indent=2)+"\n"), (HERE/"results.tsv", ledger),
                        (HERE/"branches.json", json.dumps(observed, indent=2)+"\n")]:
         if args.write:
-            file.write_text(text)
+            file.write_text(text, encoding="utf-8")
         else:
-            require(file.read_text() == text, "replay differs "+file.name)
+            require(file.read_text(encoding="utf-8") == text, "replay differs "+file.name)
     if args.write:
         packed.write_bytes(lzma.compress(trace))
     require(lzma.decompress(packed.read_bytes()) == trace, "trace")
