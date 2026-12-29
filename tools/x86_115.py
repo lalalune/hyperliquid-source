@@ -274,6 +274,54 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and not vex_l and not vex_v and opcode in (0x49, 0x4B):
+            reg, rm = modrm()
+            if opcode == 0x49 and rm[0] == "r":
+                if vex_pp == 3 and not rm[1] & 7:
+                    return finish("tilezero", ("t", reg & 7), w=16)
+                if vex_pp == 0 and not reg & 7 and not rm[1] & 7:
+                    return finish("tilerelease", w=16)
+                raise EvidenceError("unsupported tile register form at %#x" % va)
+            if opcode == 0x49 and vex_pp in (0, 1):
+                if reg & 7:
+                    raise EvidenceError("unsupported tile config form at %#x" % va)
+                return finish("ldtilecfg" if vex_pp == 0 else "sttilecfg", rm, w=16)
+            if opcode == 0x4B and vex_pp in (1, 2, 3):
+                if rm[0] != "m":
+                    raise EvidenceError("tile load/store register operand at %#x" % va)
+                name = {1: "tileloaddt1", 2: "tilestored", 3: "tileloadd"}[vex_pp]
+                if vex_pp == 2:
+                    return finish(name, rm, ("t", reg & 7), 16)
+                return finish(name, ("t", reg & 7), rm, 16)
+            raise EvidenceError("unsupported AMX tile form at %#x" % va)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1839,9 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("ldtilecfg", "sttilecfg", "tilezero", "tilerelease",
+                    "tileloadd", "tileloaddt1", "tilestored"):
+            raise Halt("unmodelled AMX tile operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
