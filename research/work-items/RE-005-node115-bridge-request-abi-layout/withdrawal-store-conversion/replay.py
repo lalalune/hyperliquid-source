@@ -56,7 +56,7 @@ print(line)
 assert "R_X86_64_RELATIVE" in line and int(line.split()[-1],16)==0x36e8bf0
 
 # Check four existing dependency records directly, using only published masks.
-windows=json.loads(Path("research/byte-windows.json").read_text())["windows"]
+windows=json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["windows"]
 for va in (0x3909890,0x370aee0,0x3559a60,0x36e8bf0):
     w, = (w for w in windows if w["start"]==va)
     b=extent(va)
@@ -66,7 +66,7 @@ for va in (0x3909890,0x370aee0,0x3559a60,0x36e8bf0):
     skip=set()
     r=w["relocations"]
     if r:
-        entries=json.loads(Path(r["path"]).read_text())
+        entries=json.loads(Path(r["path"]).read_text(encoding="utf-8"))
         for key in r["pointer"]:
             entries=entries[key]
         for e in entries:
