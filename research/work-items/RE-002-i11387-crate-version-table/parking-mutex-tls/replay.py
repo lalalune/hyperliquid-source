@@ -36,7 +36,7 @@ def relax(obj, name, tls, shift):
         script, section, out = [Path(tmp)/s for s in ('layout.ld', 'tls.o', 'link')]
         elf.run('objcopy', '-j', '.tbss.'+tls, core, section)
         script.write_text('SECTIONS { .tbss : { . += %d; *(.tbss.*) . += %d; } } INSERT AFTER .tdata;'
-                          % (0xca8+shift, 0x4a8-shift))
+                          % (0xca8+shift, 0x4a8-shift), encoding="utf-8")
         unused = ['--defsym='+r.split()[-1]+'=0' for r in elf.run('readelf', '-Ws', obj).splitlines()
                   if 'HIDDEN' in r and ' UND ' in r]
         elf.run('ld', '-pie', '-z', 'noexecstack', '-e', '0', '--unresolved-symbols=ignore-all',
@@ -89,7 +89,7 @@ def compare(root, needle, va, size, table, count, offset, negative):
     print(elf.run('ld', '--version').splitlines()[0])
     for crate in ('parking_lot', 'parking_lot_core'):
         fp, = (root/'release/.fingerprint').glob(crate+'-*/lib-'+crate+'.json')
-        print(crate, json.loads(fp.read_text())['features'])
+        print(crate, json.loads(fp.read_text(encoding="utf-8"))['features'])
     _, start, target = elf.frame(va)
     assert start == va and len(target) == size
     print('target', target.hex())
