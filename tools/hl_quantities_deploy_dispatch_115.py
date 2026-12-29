@@ -396,6 +396,14 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xD9 and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 0:
+            reg, rm = modrm()
+            return finish("fld", rm, ("r", 0), 4)
+    if byte == 0xDD and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 0:
+            reg, rm = modrm()
+            return finish("fld", rm, ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1244,6 +1252,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fld":
+            stack = getattr(self, "x87_stack", None)
+            if stack is None:
+                stack = self.x87_stack = []
+            if len(stack) >= 8:
+                raise EvidenceError("fld on a full x87 stack")
+            bits = self.memory.read(self.address(row.a), width)
+            stack.append(struct.unpack("<f" if width == 4 else "<d", bits.to_bytes(width, "little"))[0])
         else:
             self.step_vector(row, op)
         return row.next
