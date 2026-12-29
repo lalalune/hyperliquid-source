@@ -145,6 +145,16 @@ def accumulate(acc, elt):
     return acc
 
 
+def _validate_acc(acc):
+    if type(acc) is not dict:
+        raise ValueError("accumulator must be an exact dict")
+    _exact_keys(acc, {"f88", "f90", "f98", "fa0",
+                      "fa8", "fb0", "fb8", "fc0"}, "accumulator")
+    for key in ("f88", "f90", "f98", "fa0",
+                "fa8", "fb0", "fb8", "fc0"):
+        u64(acc[key])
+
+
 def scan(groups, predicate, virtual_chain, acc=None):
     """The scan 0x5f77330 end to end.
 
@@ -172,6 +182,11 @@ def scan(groups, predicate, virtual_chain, acc=None):
         raise ValueError("groups must be an exact list")
     count = len(groups)
     if count <= 0:
+        # The early return still hands the accumulator back as the
+        # scan's result block, so it must meet the same qword
+        # validation the post-phase-1 path applies; an empty table
+        # must not launder a bool/missing counter into a result.
+        _validate_acc(acc)
         return {"acc": acc, "special": 0, "phase2": "not-run",
                 "log": log}
     special = 0
@@ -206,17 +221,11 @@ def scan(groups, predicate, virtual_chain, acc=None):
                 break
         if capped:
             break
-    if type(acc) is not dict:
-        raise ValueError("accumulator must be an exact dict")
-    _exact_keys(acc, {"f88", "f90", "f98", "fa0",
-                      "fa8", "fb0", "fb8", "fc0"}, "accumulator")
     # Every counter is a qword, as accumulate() reads them: when
     # nothing accumulated, validating only the f98 gate would
     # return a block whose other counters are bool/int-subclass
     # spellings (or missing entirely) as if it were well-formed.
-    for key in ("f88", "f90", "f98", "fa0",
-                "fa8", "fb0", "fb8", "fc0"):
-        u64(acc[key])
+    _validate_acc(acc)
     if u64(acc["f98"]) != 0:
         return {"acc": acc, "special": special,
                 "phase2": "skipped-f98-nonzero", "log": log}
