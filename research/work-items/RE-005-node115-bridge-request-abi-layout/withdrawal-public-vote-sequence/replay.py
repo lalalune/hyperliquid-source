@@ -112,7 +112,7 @@ print('calls and outcomes',counts)
 print('interpreted additional callees',*[hex(v) for v in sorted(rig.real_extra)])
 frozen=here/'vectors.tsv'
 content='\n'.join(vectors)+'\n'
-assert frozen.read_text()==content
+assert frozen.read_text(encoding="utf-8")==content
 print('vectors',sha(content.encode()),'input',sha(stdin),'expected',sha(want))
 for exe in sys.argv[1:]:
     if exe.startswith('--'):
