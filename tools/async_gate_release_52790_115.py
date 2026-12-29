@@ -329,12 +329,12 @@ def main():
         (PACKET / 'records.json').write_text(expected)
         (PACKET / 'native.asm').write_bytes(canonical_export(subprocess.check_output([
             'objdump', '-d', '-M', 'intel', f'--start-address={START}',
-            f'--stop-address={END}', str(TARGET.relative_to(ROOT))], cwd=ROOT)))
+            f'--stop-address={END}', str(TARGET.relative_to(ROOT))], cwd=ROOT, stdin=subprocess.DEVNULL)))
         chunks = []
         for site, _, _, _, window in CALLERS:
             chunks.append(subprocess.check_output([
                 'objdump', '-d', '-M', 'intel', f'--start-address={window[0]}',
-                f'--stop-address={window[1]}', str(TARGET.relative_to(ROOT))], cwd=ROOT))
+                f'--stop-address={window[1]}', str(TARGET.relative_to(ROOT))], cwd=ROOT, stdin=subprocess.DEVNULL))
         (PACKET / 'callers_excerpt.asm').write_bytes(
             canonical_export(b''.join(chunks)))
     elif (PACKET / 'records.json').read_text() != expected:
