@@ -30,6 +30,17 @@ binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -232,7 +243,7 @@ def bind(data, fdes):
     if load_frames != [HANDLER] or wrapper_calls != [0x2e3fd4b] or init_calls or name_refs != [0x2f19531]:
         raise ValueError('census changed')
     samples = [0, 1, 1999, 2000, 2001, 3999, 4000, 123456, 10 ** 9, 2 ** 63 + 12345]
-    model = {str(n): stride(n) for n in samples}
+    model = strict_dict_comp(((str(n)), (stride(n))) for n in (samples))
     if any(stride(n) != max(1, n // 2000) for n in samples):
         raise ValueError('stride model disagrees with N / 2000')
 
