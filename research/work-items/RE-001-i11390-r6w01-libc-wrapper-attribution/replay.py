@@ -30,14 +30,14 @@ def measure():
     require(sha(raw) == DIGEST, 'target digest')
     elf = ELFFile(io.BytesIO(raw))
     references = {}
-    for line in (PRIOR / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (PRIOR / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest, name = line.split(maxsplit=1)
         name = name.lstrip('*')
         path = PRIOR / name
         require(path.resolve().is_relative_to(PRIOR), 'reference path containment')
         require(sha(path.read_bytes()) == digest, 'prior manifest: ' + name)
         references[str(path.relative_to(ROOT))] = digest
-    prior = json.loads((PRIOR / 'comparison.json').read_text())
+    prior = json.loads((PRIOR / 'comparison.json').read_text(encoding="utf-8"))
     require(prior['target_sha256'] == DIGEST, 'prior target identity')
 
     def at(va, size):
@@ -165,9 +165,9 @@ def main():
     result = measure()
     path = PACKET / 'measurements.json'
     if args.write:
-        path.write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')
+        path.write_text(json.dumps(result, indent=2, sort_keys=True)+'\n', encoding="utf-8")
     else:
-        require(result == json.loads(path.read_text()), 'committed measurements replay')
+        require(result == json.loads(path.read_text(encoding="utf-8")), 'committed measurements replay')
     print('PASS: 34 wrapper bytes; 4 independently resolved relocation fields; 40 negative controls; retained object hashes agree')
     print('LIMIT: original public objects unavailable in repository; no fresh extraction/link, no new byte credit')
 
