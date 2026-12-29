@@ -73,8 +73,11 @@ def _check(kind, value, source, field):
                  or (type(value) is int and 0 <= value <= 0xFFFF))
     elif kind == 'hex':
         # hex() spelling: no leading zeros past the value itself.
+        # The only 'hex' field is entry, the ELF64 e_entry u64, so a
+        # wider spelling is one the writer cannot have emitted.
         valid = (type(value) is str and bool(_HEX.match(value))
-                 and value == hex(int(value, 16)))
+                 and value == hex(int(value, 16))
+                 and int(value, 16) <= (1 << 64) - 1)
     elif kind == 'hex-digits':
         # A build-id is bytes spelled in hex: an even digit count.
         valid = (type(value) is str and bool(_HEX_DIGITS.match(value))
@@ -82,9 +85,13 @@ def _check(kind, value, source, field):
     elif kind == 'names':
         valid = type(value) is list and all(type(item) is str for item in value)
     elif kind == 'hex-list':
-        valid = (type(value) is list
+        # eh_frame_hdr_encodings is the three encoding bytes at
+        # .eh_frame_hdr+1..3, each spelled with hex(): exactly three
+        # byte values, never a shorter/longer list or a wider value.
+        valid = (type(value) is list and len(value) == 3
                  and all(type(item) is str and _HEX.match(item)
-                         and item == hex(int(item, 16)) for item in value))
+                         and item == hex(int(item, 16))
+                         and int(item, 16) <= 0xFF for item in value))
     elif kind == 'counts':
         valid = (type(value) is dict and all(
             type(key) is str and key and type(count) is int and count >= 0
