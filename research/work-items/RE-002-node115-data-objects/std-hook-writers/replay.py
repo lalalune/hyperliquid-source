@@ -93,7 +93,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for e in info["methods"]+[info["closure"]]:
         h["validate"](c, rows, e)
     for f in info["formats"]:
@@ -113,7 +113,7 @@ def main():
             assert dest == e["dest"]
             c.compare(".rela.dyn", addr, bytes.fromhex(e["record"]))
         assert t["swapped"] != c.read(".rela.dyn", addr, 24).hex()
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
