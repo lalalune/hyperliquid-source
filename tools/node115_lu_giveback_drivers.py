@@ -55,6 +55,20 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 SLUG = "RE-001-node115-lu-giveback-drivers"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -1892,7 +1906,7 @@ def main():
             off = _va_offset(sections, lo, hi - lo, 0x1000, "pad")
             chunk = data[off:off + (hi - lo)]
             check("int3 padding %s..%s" % (hex(lo), hex(hi)),
-                  chunk == b"\xcc" * (hi - lo),
+                  chunk == _strict_repeat(b"\xcc", hi - lo),
                   "%d bytes" % len(chunk))
 
         total_bytes = 0
