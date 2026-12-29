@@ -210,6 +210,13 @@ def decode(read, va):
     # PUSH/POP stack width: 64-bit by default, 16-bit with 66, and
     # REX.W wins over 66. No 32-bit stack form exists in 64-bit mode.
     stack = 2 if opsize and not wide else 8
+    # 66 without REX.W makes near branches rel16/rel8 with RIP
+    # truncated to 16 bits; REX.W overrides 66 back to 64-bit.
+    branch16 = opsize and not wide
+
+    def branch_target(rel):
+        target = va + pos + rel
+        return target & 0xFFFF if branch16 else target
     byte = window[pos]
     pos += 1
     imm = None
@@ -294,7 +301,7 @@ def decode(read, va):
         return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
         rel = immediate(1)
-        return finish("jcc", cc=byte & 15, target=va + pos + rel)
+        return finish("jcc", cc=byte & 15, target=branch_target(rel))
     if byte in (0x80, 0x81, 0x83):
         reg, rm = modrm()
         w = 1 if byte == 0x80 else width
@@ -325,7 +332,7 @@ def decode(read, va):
         value = immediate(2 if stack == 2 else 4)
         return finish("pushi", ("i", value), w=stack)
     if byte == 0xC2:
-        return finish("ret", target=immediate(2) & 0xFFFF)
+        return finish("ret", w=2 if branch16 else 8, target=immediate(2) & 0xFFFF)
     if byte == 0xC9:
         return finish("leave")
     if byte == 0xC8:
@@ -392,7 +399,7 @@ def decode(read, va):
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
-        return finish("ret")
+        return finish("ret", w=2 if branch16 else 8)
     if byte == 0xCC:
         return finish("int3")
     if byte in (0xC6, 0xC7):
@@ -403,14 +410,14 @@ def decode(read, va):
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
     if byte == 0xE8:
-        rel = immediate(4)
-        return finish("call", target=va + pos + rel)
+        rel = immediate(2 if branch16 else 4)
+        return finish("call", w=2 if branch16 else 8, target=branch_target(rel))
     if byte == 0xE9:
-        rel = immediate(4)
-        return finish("jmp", target=va + pos + rel)
+        rel = immediate(2 if branch16 else 4)
+        return finish("jmp", w=2 if branch16 else 8, target=branch_target(rel))
     if byte == 0xEB:
         rel = immediate(1)
-        return finish("jmp", target=va + pos + rel)
+        return finish("jmp", w=2 if branch16 else 8, target=branch_target(rel))
     if byte in (0xF6, 0xF7):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
@@ -428,9 +435,9 @@ def decode(read, va):
         if kind in (0, 1):
             return finish("inc" if kind == 0 else "dec", rm, w=w)
         if byte == 0xFF and kind == 2:
-            return finish("calli", rm, w=8)
+            return finish("calli", rm, w=2 if branch16 else 8)
         if byte == 0xFF and kind == 4:
-            return finish("jmpi", rm, w=8)
+            return finish("jmpi", rm, w=2 if branch16 else 8)
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=stack)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
@@ -710,8 +717,9 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
         if 0x80 <= two <= 0x8F:
-            rel = immediate(4)
-            return finish("jcc", cc=two & 15, target=va + pos + rel)
+            rel = immediate(2 if branch16 else 4)
+            return finish("jcc", cc=two & 15, w=2 if branch16 else 8,
+                          target=branch_target(rel))
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
@@ -1052,22 +1060,23 @@ class Machine:
             if row.a != row.b:
                 self.put(row.b, width, first)
         elif op == "call":
-            self.push(row.next)
+            # callw pushes only the truncated 16-bit return address.
+            self.push(row.next & MASK[width], width)
             if row.target in self.real:
                 return row.target
             hook = self.calls.get(row.target)
             if not hook:
                 raise Halt("unmodelled call to %#x at %#x" % (row.target, row.va))
             self.stub(hook)
-            return self.pop()
+            return self.pop(width)
         elif op == "jmp":
             return row.target
         elif op == "jmpi":
-            target = self.get(row.a, 8)
+            target = self.get(row.a, width)
             hook = self.slots.get(target)
             if hook:
                 self.stub(hook)
-                return self.pop()
+                return self.pop(width)
             return target
         elif op == "pushm":
             # The source (which may address through RSP) is read
@@ -1163,9 +1172,9 @@ class Machine:
                     # OF is undefined for counts above 1.
                     self.unsupported_flags.add("of")
         elif op == "calli":
-            target = self.get(row.a, 8)
+            target = self.get(row.a, width)
             if target in self.real:
-                self.push(row.next)
+                self.push(row.next & MASK[width], width)
                 return target
             hook = self.slots.get(target)
             if not hook:
@@ -1175,7 +1184,7 @@ class Machine:
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
         elif op == "ret":
-            target = self.pop()
+            target = self.pop(width)
             if row.target:
                 self.regs[RSP] += row.target
             return target
