@@ -103,6 +103,25 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -290,7 +309,7 @@ def raw_section_headers(data):
     entsize, count = struct.unpack_from('<HH', data, 58)
     rows = []
     for i in range(count):
-        vals = struct.unpack_from('<IIQQQQIIQQ', data,
+        vals = _unpack_from_strict('<IIQQQQIIQQ', data,
                                   shoff + i * entsize)
         rows.append({'type': vals[1], 'address': vals[3],
                      'offset': vals[4], 'size': vals[5],
@@ -309,7 +328,7 @@ def relocations(data):
         dynsym = headers[s['link']]
         strtab = headers[dynsym['link']]
         for j in range(s['size'] // s['entsize']):
-            r_off, r_info, r_add = struct.unpack_from(
+            r_off, r_info, r_add = _unpack_from_strict(
                 '<QQq', data, s['offset'] + j * s['entsize'])
             rtype = r_info & 0xffffffff
             counts['total'] += 1
@@ -325,7 +344,7 @@ def relocations(data):
                 sym_off = sym * dynsym['entsize']
                 if dynsym['entsize'] < 4 or sym_off + 4 > dynsym['size']:
                     raise ValueError(f'dynsym index {sym} out of range')
-                st_name = struct.unpack_from(
+                st_name = _unpack_from_strict(
                     '<I', data,
                     dynsym['offset'] + sym_off)[0]
                 if st_name >= strtab['size']:
@@ -534,7 +553,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
     pat = re.compile(rb'(\x48|\x49|\x4c|\x4d)(' + RIP_OPS
                      + rb')(' + RIP_MODRM + rb')')
     for m in pat.finditer(raw):
-        disp = struct.unpack_from('<i', raw, m.start() + 3)[0]
+        disp = _unpack_from_strict('<i', raw, m.start() + 3)[0]
         target = tb + m.start() + 7 + disp
         if lo <= target < hi:
             refs.append({'site': hex(tb + m.start()),
@@ -545,7 +564,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
     for m in pat2.finditer(raw):
         if m.start() > 0 and raw[m.start() - 1] in b'\x48\x49\x4c\x4d':
             continue
-        disp = struct.unpack_from('<i', raw, m.start() + 2)[0]
+        disp = _unpack_from_strict('<i', raw, m.start() + 2)[0]
         target = tb + m.start() + 6 + disp
         if lo <= target < hi:
             refs.append({'site': hex(tb + m.start()),
@@ -598,7 +617,7 @@ def reference_census(data, rel, fdes):
             continue
         blob = data[s['offset']:s['offset'] + s['size']]
         for i in range(0, len(blob) - 7, 8):
-            v = struct.unpack_from('<Q', blob, i)[0]
+            v = _unpack_from_strict('<Q', blob, i)[0]
             if v == VTABLE:
                 raw_hits.append({'section': s['name'],
                                  'at': hex(s['address'] + i)})
@@ -607,7 +626,7 @@ def reference_census(data, rel, fdes):
     callers = []
     target = BODIES['error_drop']
     for m in re.finditer(rb'[\xe8\xe9]....', raw):
-        disp = struct.unpack_from('<i', raw, m.start() + 1)[0]
+        disp = _unpack_from_strict('<i', raw, m.start() + 1)[0]
         if tb + m.start() + 5 + disp == target:
             i = __import__('bisect').bisect_right(
                 starts, tb + m.start()) - 1
@@ -633,7 +652,7 @@ def relro_record(data):
     phoff = struct.unpack_from('<Q', data, 32)[0]
     phentsize, phnum = struct.unpack_from('<HH', data, 54)
     for i in range(phnum):
-        p_type, _, _, p_va, _, _, p_memsz, _ = struct.unpack_from(
+        p_type, _, _, p_va, _, _, p_memsz, _ = _unpack_from_strict(
             '<IIQQQQQQ', data, phoff + i * phentsize)
         if p_type == 0x6474e552:  # PT_GNU_RELRO
             require(p_va <= VTABLE
