@@ -154,13 +154,13 @@ def classifier(node):
     # Independent RE-010 object. Do not link it against the opaque argument type.
     packet = HERE.parent / "RE-010-node115-admission-spot-classes"
     checks = runpy.run_path(str(packet / "verify.py"))
-    record = json.loads((packet / "records.json").read_text())
+    record = json.loads((packet / "records.json").read_text(encoding="utf-8"))
     token, = [r for r in record["records"] if r["name"] == "class_token"]
     va, slot = token["start"], token["slot"]
     require(record["target_sha256"] == q["SHA"] and (va, slot) == (0x3C07600, 0x64E4EC8)
             and base["SLOTS"][slot] == va, "classifier identity")
     start = token["source_offset"]
-    raw = bytes.fromhex((packet / "rebuilt.hex").read_text())[start:start+416]
+    raw = bytes.fromhex((packet / "rebuilt.hex").read_text(encoding="utf-8"))[start:start+416]
     target = node.code(va)
     require(q["sha"](raw) == token["source_body_sha256"] and
             q["sha"](target) == token["target_body_sha256"], "classifier hashes")
@@ -203,8 +203,8 @@ def main():
     text = json.dumps(result, sort_keys=True, indent=2) + "\n"
     out = HERE / "comparison.json"
     if args.write:
-        out.write_text(text)
-    require(out.read_text() == text, "replay differs")
+        out.write_text(text, encoding="utf-8")
+    require(out.read_text(encoding="utf-8") == text, "replay differs")
     print(q["SHA"], "10 placed,", len(edges), "internal edges")
 
 
