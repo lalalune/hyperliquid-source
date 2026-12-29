@@ -26,11 +26,11 @@ def source():
     text = data.decode()
     a = text.index('/// Contract for 0x4551810:')
     b = text.index('\nimpl<K: Ord, V>', a)
-    return text[:a] + (HERE/'search.rs').read_text() + text[b:]
+    return text[:a] + (HERE/'search.rs').read_text(encoding="utf-8") + text[b:]
 
 def compile_library(text, folder):
     folder.mkdir(parents=True,exist_ok=True)
-    (folder/'probe.rs').write_text(text)
+    (folder/'probe.rs').write_text(text, encoding="utf-8")
     subprocess.run(['rustc', *base.FLAGS, 'probe.rs', '-o', 'libp.rlib'],cwd=folder,check=True)
     objects = [base.Object(m) for m in base.members((folder/'libp.rlib').read_bytes())]
     found={}
@@ -100,10 +100,10 @@ def compare(found,node):
 
 def run_tests(text, folder, expected):
     folder.mkdir(parents=True,exist_ok=True)
-    (folder/'probe.rs').write_text(text+'\n'+(HERE/'checks.rs').read_text())
+    (folder/'probe.rs').write_text(text+'\n'+(HERE/'checks.rs').read_text(encoding="utf-8"), encoding="utf-8")
     subprocess.run(['rustc','--edition=2024','--test','-Copt-level=3','probe.rs','-o','checks'],cwd=folder,check=True)
     result=subprocess.run([str(folder/'checks'),'--nocapture'],capture_output=True,text=True)
-    (folder/'tests.log').write_text(result.stdout+result.stderr)
+    (folder/'tests.log').write_text(result.stdout+result.stderr, encoding="utf-8")
     assert (result.returncode==0)==expected,result.stdout+result.stderr
     print(('positive' if expected else 'negative')+' Rust checks:', result.returncode)
     if expected:
@@ -127,14 +127,14 @@ def main():
     record['source_sha256']=sha(text.encode())
     record['input_files']={str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in [PARENT,BASE,HERE/'search.rs',HERE/'checks.rs',ROOT/'tools/elf_index.py',ROOT/'tools/byte_progress.py']}
     run_tests(text,out/'tests',True)
-    run_tests(PARENT.read_text(),out/'old-placeholder',False)
+    run_tests(PARENT.read_text(encoding="utf-8"),out/'old-placeholder',False)
     mutant=text.replace('rows.binary_search_by(|(candidate, _)| candidate.cmp(key))',
        'rows.iter().position(|(candidate, _)| candidate == key).ok_or_else(|| rows.iter().take_while(|(candidate, _)| candidate < key).count())')
     assert mutant!=text
     run_tests(mutant,out/'first-equal-mutant',False)
     record['controls']['old_placeholder_tests']='rejected'
     record['controls']['first_equal_mutant_tests']='rejected'
-    (out/'comparison.json').write_text(json.dumps(record,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
     print('two builds agree; search 283/283 raw; caller 826/826 outside 12 relocation bytes')
     print('remaining callees:',[(e['symbol'],e['compiled_extent'],e['target_fde_extent']) for e in record['parent']['edges'][1:]])
 if __name__=='__main__': main()
