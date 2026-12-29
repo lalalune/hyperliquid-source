@@ -98,6 +98,20 @@ class TzcntUndefFlags(unittest.TestCase):
             self.assertIs(m.pf, True, mod.__name__)
             self.assertTrue(m.condition(4), mod.__name__)  # je
 
+    def test_pushf_after_tzcnt_halts_and_af_roundtrips_registry(self):
+        # funding_premium115 does not decode pushf/popf; registry does.
+        m = run_tzcnt(CASES[1], 0x10)  # OF/SF/AF/PF poisoned
+        with self.assertRaises(registry.Halt):
+            step(registry, m, "9c")  # pushf reads the poisoned flags
+        m = registry.Machine(None)
+        m.regs[registry.RSP] = registry.STACK_TOP - 0x100
+        m.af = True
+        step(registry, m, "9c")  # pushf carries AF in bit 4
+        self.assertTrue(m.memory.read(m.regs[registry.RSP], 8) & 0x10)
+        m.af = False
+        step(registry, m, "9d")  # popf restores AF
+        self.assertIs(m.af, True)
+
 
 if __name__ == "__main__":
     unittest.main()
