@@ -669,12 +669,12 @@ def _lossy_err(s):
 
 
 MUTANTS = {
-    'case_insensitive': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s.lower() == n.lower()), _lossy_err(s)),
+    'case_insensitive': lambda s, w: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _lossy_err(s) if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((('ok', i) for i, n in enumerate(w) if s.lower() == n.lower())), object()),
     'prefix_match': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s and n.startswith(s)), _lossy_err(s)),
     'drop_last_variant': lambda s, w: reconstructed_visit_bytes(s, w[:-1]),
     'off_by_one_index': lambda s, w: (lambda r: ('ok', r[1] + 1) if r[0] == 'ok' else r)(reconstructed_visit_bytes(s, w)),
     'swap_order_cancel': lambda s, w: reconstructed_visit_bytes(s, [w[i] for i in (lambda l: l[:3] + [l[4], l[3]] + l[5:])(list(range(len(w))))]),
-    'ignore_last_byte': lambda s, w: next((('ok', i) for i, n in enumerate(w) if len(s) == len(n) and s[:-1] == n[:-1]), _lossy_err(s)),
+    'ignore_last_byte': lambda s, w: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _lossy_err(s) if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((('ok', i) for i, n in enumerate(w) if len(s) == len(n) and s[:-1] == n[:-1])), object()),
     'accept_trailing_nul': lambda s, w: reconstructed_visit_bytes(s.rstrip(b'\0'), w),
     'strict_utf8_text': lambda s, w: (lambda r: ('unknown', s.decode('utf-8', 'ignore').encode('utf-8'), r[2]) if r[0] == 'unknown' else r)(reconstructed_visit_bytes(s, w)),
     'never_free': lambda s, w: (lambda r: r[:2] + (0,) if r[0] == 'unknown' else r)(reconstructed_visit_bytes(s, w)),
@@ -816,7 +816,7 @@ def generate(out_dir):
             for pc in set(m.trace):
                 executed[pc] = executed.get(pc, 0) + 1
             if kind == 'exact':
-                store = next(pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)
+                store = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)), object())
                 stores.setdefault(store, []).append(s)
                 arm = m.trace[m.trace.index(insns[10].va) + 1]
                 word = cache[store].b[1]
@@ -939,7 +939,7 @@ def image_mutants(data, base, names):
         end = fde_end(data, start)
         insns = coverage_sweep(base, start, end)
         _, fdes = eh_frame_records(data)
-        sites = base.call_sites(next(f['lsda'] for f in fdes if f['start'] == start), start)
+        sites = base.call_sites((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((f['lsda'] for f in fdes if f['start'] == start)), object()), start)
         for ins in image_mutant_sites(insns):
             buf = bytearray(data)
             site = ins.va + ins.size - 1 if ins.op == 'cmp' else ins.va + ins.size - 1
