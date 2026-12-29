@@ -22,7 +22,7 @@ rel = {}
 with TARGET.open("rb") as stream:
     elf = ELFFile(stream)
     sec = elf.get_section_by_name(".text")
-    for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+    for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         start, end, size, section, *_ = line.split()
         a, b = int(start, 16), int(end, 16)
         if a not in (0x38c40f0, 0x4d98c40, 0x37c0160):
