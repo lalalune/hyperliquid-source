@@ -156,6 +156,14 @@ def destroy_object(obj):
     -> StringField, required for all twelve offsets). The input
     is not mutated. Shapes are read exactly and validated before any delete is emitted.
     """
+    # TREE_OFFSETS/STRING_OFFSETS are the pinned destroy
+    # order: rebound to empty, the twelve string fields were
+    # never required and never deleted.
+    if globals().get("TREE_OFFSETS") != (0x288, 0x258) or \
+            globals().get("STRING_OFFSETS") != \
+            (0x228, 0x208, 0x1E8, 0x1C8, 0x1A8, 0x188,
+             0x168, 0x148, 0x128, 0x108, 0xE8, 0xC8):
+        raise ValueError("destructor offsets are not the pinned order")
     # A str-subclass key hash/eq-matches "trees"/"strings", so
     # the key-set pin alone would read both members from keys
     # that are not the documented field names (the offset keys
