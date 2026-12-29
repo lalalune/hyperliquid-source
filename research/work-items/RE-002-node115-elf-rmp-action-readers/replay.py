@@ -13,7 +13,7 @@ spec.loader.exec_module(before)
 base, readers, match, require, SHA = before.base, before.readers, before.match, before.require, before.SHA
 
 # Functions of other crates that are instantiated without one of our types are support code.
-TYPES = set(re.findall(r"pub (?:struct|enum) (\w+)", (HERE / "types/src/action.rs").read_text()))
+TYPES = set(re.findall(r"pub (?:struct|enum) (\w+)", (HERE / "types/src/action.rs").read_text(encoding="utf-8")))
 OWN = re.compile(before.OWN.pattern + r"|\b(Blob|DBlob|DWords|" + "|".join(sorted(TYPES)) + r")\b")
 
 
@@ -46,7 +46,7 @@ def main():
     proof = replay(compiled)
     if args.write:
         require(len({b.resolve() for b in args.builds}) == 2, "two builds required")
-        records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+        records.write_text(json.dumps(proof, separators=(",", ":")) + "\n", encoding="utf-8")
         bodies.write_bytes(base.image_of(proof["models"]))
     require(json.loads(records.read_bytes()) == proof and bodies.read_bytes() == base.image_of(proof["models"]),
             "packet drift")
