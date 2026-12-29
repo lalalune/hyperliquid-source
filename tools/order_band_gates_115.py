@@ -674,6 +674,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -716,6 +717,16 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction; a condition reading it must halt
+        # instead of consuming a stale value.
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that "
+                           "leaves it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -742,6 +753,7 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value, width=8):
@@ -938,6 +950,9 @@ class Machine:
             if count:
                 bits = 8 * width
                 self.set_logic(result, width)
+                # AF is undefined after a shift (Intel SDM); poison
+                # it instead of keeping the previous instruction's.
+                self.af = None
                 if op == "shl":
                     self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
                 elif count <= bits:
@@ -951,6 +966,10 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is undefined for a masked count != 1 (Intel
+                    # SDM); set_logic's False must not survive.
+                    self.of = None
             self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
         elif op == "movx":
             if row.a[0] == "x":
@@ -1003,16 +1022,24 @@ class Machine:
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "lahf":
-            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
-            # copy and reads as 0, like the other unmodelled flag bits.
+            # AH = SF:ZF:0:AF:0:PF:1:CF. AF is modelled here, so it
+            # must be emitted at bit 4; a flag poisoned to None (e.g.
+            # AF after a shift) is undefined: halt, do not emit 0.
+            for flag in ("sf", "zf", "af", "pf", "cf"):
+                if getattr(self, flag) is None:
+                    raise Halt("lahf with %s undefined after an "
+                               "instruction that leaves it undefined"
+                               % flag.upper())
             ah = (int(self.sf) << 7 | int(self.zf) << 6
-                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+                  | int(self.af) << 4 | int(self.pf) << 2 | 1 << 1
+                  | int(self.cf))
             self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
         elif op == "sahf":
-            # SF/ZF/PF/CF load from AH; OF is not affected.
+            # SF/ZF/AF/PF/CF load from AH; OF is not affected.
             ah = self.regs[RAX] >> 8 & 0xFF
             self.sf = bool(ah & 0x80)
             self.zf = bool(ah & 0x40)
+            self.af = bool(ah & 0x10)
             self.pf = bool(ah & 0x04)
             self.cf = bool(ah & 0x01)
         elif op == "xchg":
@@ -1047,8 +1074,11 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                self.af = None  # AF undefined after shld/shrd
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    self.of = None  # OF undefined for count != 1
             else:  # flags stay; a 32-bit register's upper half clears
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
