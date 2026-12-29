@@ -36,7 +36,7 @@ def compare_streams():
                trace=hashlib.sha256(result.stderr).hexdigest()))
 
 prior=Path(__file__).resolve().parent.parent/'tree-source-4206408/compare.py'
-body=prior.read_text()
+body=prior.read_text(encoding="utf-8")
 def change(before,after):
     global body
     assert body.count(before)==1
