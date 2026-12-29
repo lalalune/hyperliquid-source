@@ -55,6 +55,11 @@ def derive(data):
         so = symbols["offset"] + index * elf.SYM.size
         vo = versions["offset"] + index * 2
         raw, = struct.unpack_from("<H", data, vo)
+        # VERSYM_HIDDEN (0x8000): a hidden version definition, not an
+        # import requirement -- masking it away joined such a symbol
+        # to the version record as if it imported that version.
+        if raw & 0x8000:
+            continue
         owner = version_records.get(raw & 0x7fff)
         if owner is None or owner["version"] not in VERSIONS:
             continue
