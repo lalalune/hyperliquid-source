@@ -831,6 +831,9 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        # add/sub/cmp define AF (low-nibble carry/borrow); without
+        # this a poisoned AF (e.g. after tzcnt) stayed None forever.
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value):

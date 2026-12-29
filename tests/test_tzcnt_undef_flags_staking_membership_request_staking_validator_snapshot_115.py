@@ -95,7 +95,35 @@ class TzcntUndefFlags(unittest.TestCase):
             self.assertIs(m.sf, False, mod.__name__)
             self.assertIs(m.zf, True, mod.__name__)
             self.assertIs(m.pf, True, mod.__name__)
+            self.assertIs(m.af, False, mod.__name__)  # cmp defines AF
             self.assertTrue(m.condition(4), mod.__name__)  # je
+
+
+    def test_tzcnt_then_add_redefines_af_both(self):
+        for case in CASES:
+            mod = case[0]
+            m = run_tzcnt(case, 0x10)
+            self.assertIsNone(m.af, mod.__name__)
+            m.regs[mod.RAX] = 0x0F
+            step(mod, m, "4883c001")  # add rax, 1: nibble carry
+            self.assertIs(m.af, True, mod.__name__)
+
+    def test_tzcnt_then_pushf_halts_validator(self):
+        # Only the validator-snapshot copy models pushf/popf.
+        m = run_tzcnt(CASES[1], 0x10)
+        with self.assertRaises(vsnapshot.Halt):
+            step(vsnapshot, m, "9c")  # pushf: OF/SF/AF/PF undefined
+
+    def test_pushf_popf_carry_af_validator(self):
+        m = run_tzcnt(CASES[1], 0x10)
+        m.regs[vsnapshot.RAX] = 0x0F
+        step(vsnapshot, m, "4883c001")  # add rax, 1: AF=1, all defined
+        self.assertIs(m.af, True)
+        step(vsnapshot, m, "9c")  # pushf
+        self.assertTrue(m.memory.read(m.regs[vsnapshot.RSP], 8) & 0x10)
+        m.af = False
+        step(vsnapshot, m, "9d")  # popf restores AF from bit 4
+        self.assertIs(m.af, True)
 
 
 if __name__ == "__main__":
