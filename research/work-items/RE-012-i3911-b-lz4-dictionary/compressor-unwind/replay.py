@@ -29,7 +29,7 @@ for data, expected in [
 print('RE-012 #3911 Linux x86-64 node115', elftools.__version__,
       check_output(['rustc', '+1.95.0', '-V'], text=True).strip())
 elf = ELFFile(BytesIO(node))
-rows = json.loads((prior / 'records.json').read_text())
+rows = json.loads((prior / 'records.json').read_text(encoding="utf-8"))
 
 def build(extra=()):
     with TemporaryDirectory(dir='work') as tmp:
