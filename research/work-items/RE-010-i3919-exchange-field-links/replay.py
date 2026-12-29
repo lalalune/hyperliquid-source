@@ -205,7 +205,7 @@ def compare(image, builds, windows, metadata, plan):
 
 
 def run(directory):
-    prior = json.loads((BASE / 'census.json').read_text())
+    prior = json.loads((BASE / 'census.json').read_text(encoding="utf-8"))
     windows = prior['windows']
     require(prior['target_sha256'] == SHA and set(READERS) == {w['start'] for w in windows}, 'scope')
     symbols = compiled(directory)
@@ -222,8 +222,8 @@ def run(directory):
 
 def register(doc):
     shard = ROOT / 'research/byte-windows/fp-exchange.json'
-    live = {w['start']: w for w in json.loads(shard.read_text())['windows']}
-    index = json.loads((ROOT / byte_windows_io.REGISTRY).read_text())
+    live = {w['start']: w for w in json.loads(shard.read_text(encoding="utf-8"))['windows']}
+    index = json.loads((ROOT / byte_windows_io.REGISTRY).read_text(encoding="utf-8"))
     evidence = index['evidence_sha256']
     packet = HERE.relative_to(ROOT).as_posix()
     for file in ('comparison.json', 'placed.bin'):
