@@ -12,7 +12,7 @@ assert __debug__
 prev = Path(__file__).resolve().parent.parent/'dex-adjustments'
 with contextlib.redirect_stdout(io.StringIO()) as out:
     dex = runpy.run_path(str(prev/'replay.py'))
-assert out.getvalue() == (prev/'offline.log').read_text()
+assert out.getvalue() == (prev/'offline.log').read_text(encoding="utf-8")
 m = dex['m']
 print('dex-adjustments replay matched', m['digest'], m['cs'].__version__)
 for cmd in ['rustc -V', 'cargo -V', 'python3 -V']:
