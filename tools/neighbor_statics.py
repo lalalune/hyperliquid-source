@@ -338,7 +338,14 @@ def slot_records(data, rel):
 
 def body_map(data):
     _, rows, _ = fde_extents(data)
-    return {f['start']: f for f in rows}
+    out = {}
+    for f in rows:
+        # A duplicate FDE start would silently keep only the later
+        # body, hiding a conflicting frame for the same start.
+        require(f['start'] not in out,
+                f"duplicate FDE start {f['start']:#x}")
+        out[f['start']] = f
+    return out
 
 
 def bodies(data, fdes):
