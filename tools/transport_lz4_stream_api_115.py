@@ -320,7 +320,7 @@ def decode_uncached(img, va):
         if b2 == 0xaf:
             _, reg, rm, p = modrm(img, p, rex)
             return done('imul2', bits=wide, dst=('r', reg), src=rm)
-        raise Fault(f'unsupported 0f {b2:02x} at {va:#x}')
+        raise Fault(f'unsupported 0f {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(b2)} at {va:#x}')
     if b < 0x40 and b & 7 < 4 or b in (0x84, 0x85, 0x88, 0x89, 0x8a, 0x8b, 0x86, 0x87):
         bits = 8 if not b & 1 else wide
         _, reg, rm, p = modrm(img, p, rex)
@@ -508,7 +508,7 @@ def decode_uncached(img, va):
         return done('nop')
     if b == 0xcc:
         return done('int3')
-    raise Fault(f'unsupported opcode {b:02x} at {va:#x}')
+    raise Fault(f'unsupported opcode {(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(b)} at {va:#x}')
 
 
 # --------------------------------------------------------------------------
