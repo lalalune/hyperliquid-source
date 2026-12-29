@@ -2491,7 +2491,7 @@ def structural_controls(image, harness, k, cases):
     raises("decoder refuses a window that ends inside the body", lambda: decode_range(image, GATE, image.exact_fde(GATE)[1] - 1), EvidenceError)
     raises("truncated section table", lambda: Image(bytes(image.blob[:48])), Exception)
 
-    wide = next(case for case in cases if case.name == "good")
+    wide = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case in cases if case.name == "good")), object())
     stripped = Harness(image)
     del stripped.machine.calls[FEE]
     raises("fee helper call without a model", lambda: stripped.run(wide), Halt)
@@ -2503,7 +2503,7 @@ def structural_controls(image, harness, k, cases):
     for slot in (SLOT_AVAIL, SLOT_MEMCMP, SLOT_OVERFLOW):
         loose = Harness(image)
         del loose.machine.slots[MARK_BASE + slot]
-        probe = next(case for case in cases if case.name == {SLOT_AVAIL: "good", SLOT_MEMCMP: "tree-map", SLOT_OVERFLOW: "set-overflow-up"}[slot])
+        probe = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case in cases if case.name == {SLOT_AVAIL: "good", SLOT_MEMCMP: "tree-map", SLOT_OVERFLOW: "set-overflow-up"}[slot])), object())
         raises("hook %#x (%s) removed" % (slot, SLOT_NAMES[slot]), lambda: loose.run(probe), Halt)
 
     def tampered(name, role, value):
@@ -2518,7 +2518,7 @@ def structural_controls(image, harness, k, cases):
     tampered("tampered kind floor constant", "kind_floor", 0.5)
     tampered("tampered latest date constant", "latest_date", 2147473119)
 
-    base = next(case for case in cases if case.name == "good")
+    base = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case in cases if case.name == "good")), object())
     out.append(("record fraction byte flipped", run_case(harness, good_case(entries=[(key, record[:7] + bytes([record[7] ^ 1]) + record[8:]) for key, record in base.entries]))
                 != spec_gate(base, k), "mismatch"))
     out.append(("search key one byte off", run_case(harness, good_case(search=base.search[:19] + bytes([base.search[19] ^ 1]))) != spec_gate(base, k), "mismatch"))
