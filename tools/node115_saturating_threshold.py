@@ -253,7 +253,7 @@ VERIFY_SCRIPT = '#!/usr/bin/env python3\n"""Fail closed on packet file additions
 
 def emit(out, record):
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record,indent=2)+'\n')
+    (out/'records.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     (out/'README.md').write_text(readme(record))
     (out/'verify.py').write_text(VERIFY_SCRIPT)
     names = ('README.md','records.json','verify.py')
