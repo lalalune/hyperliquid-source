@@ -18,6 +18,44 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReaderMachine(engine.Machine):
+    def reset(self):
+        super().reset()
+        self.af = False
+
+    def logic(self, ops, fn, store=True):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result). Poison it instead of
+        # keeping the previous instruction's value (or no value).
+        self.af = None
+        super().logic(ops, fn, store)
+
+    def i_xor(self, ops):
+        # The xor r,r shortcut in the base bypasses logic().
+        self.af = None
+        super().i_xor(ops)
+
+    def arith(self, ops, carry_in, subtract, store=True):
+        # add/adc/sub/sbb/cmp define AF as the bit-3 carry/borrow,
+        # carry-in included. Poison AF before delegating when the
+        # carry-in is unknown (adc/sbb), since the base evaluator
+        # fails on it and AF must not stay stale.
+        if carry_in and self.cf is None:
+            self.af = None
+            super().arith(ops, carry_in, subtract, store)
+            return
+        try:
+            mask = (1 << (self.size(ops[0]) * 8)) - 1
+            a, b = self.rd(ops[0]), self.rd(ops[1]) & mask
+            c = int(self.cf) if carry_in else 0
+        except Exception:
+            self.af = None
+            raise
+        super().arith(ops, carry_in, subtract, store)
+        if subtract:
+            self.af = (a & 0xF) < (b & 0xF) + c
+        else:
+            self.af = (a & 0xF) + (b & 0xF) + c > 0xF
+
     def i_jle(self, operands):
         if self.flag('zf') or self.flag('sf') != self.flag('of'):
             self.i_jmp(operands)
