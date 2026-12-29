@@ -168,7 +168,7 @@ for mutation in [('self.initial,','0,'),
 
 # Keep the actual final writes, but temporarily rewind the starts during
 # the second lookup. Only observable consequences of stale reads can differ.
-src = base['src'].read_text()
+src = base['src'].read_text(encoding="utf-8")
 begin = src.index('        self.move_balances(',src.index('pub fn settle_ledger'))
 end = src.index('\n    }',begin)
 block = src[begin:end]
