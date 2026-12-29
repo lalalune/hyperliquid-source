@@ -83,6 +83,20 @@ def aggregate(list1, list2, distinguished=None):
     # Refuse a malformed range before any payload is read.
     list1 = _range(list1, "list1")
     list2 = _range(list2, "list2")
+    # Each list node owns its payload and the distinguished
+    # object is a third one: the same Payload object in two
+    # places is one node summed twice (or summed and then
+    # subtracted as itself). Refuse a duplicated payload
+    # before any term is read; the distinguished payload is
+    # only checked on the arm that reads it.
+    seen = set()
+    for payload in list(list1) + list(list2):
+        if id(payload) in seen:
+            raise ValueError("payload appears more than once")
+        seen.add(id(payload))
+    if list2 and distinguished is not None and \
+            id(distinguished) in seen:
+        raise ValueError("distinguished payload aliases a list payload")
     total = 0
     for payload in list1:
         total = (total + element_terms(payload)) & MASK
