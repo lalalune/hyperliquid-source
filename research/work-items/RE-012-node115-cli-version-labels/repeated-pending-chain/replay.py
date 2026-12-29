@@ -47,7 +47,7 @@ sites = """
 1651a70 167508d
 """
 wanted = {int(s, 16) for s in sites.split()}
-for row in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for row in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     lo, hi = (int(x, 16) for x in row.split()[:2])
     if not any(lo <= pc < hi for pc in wanted):
         continue
