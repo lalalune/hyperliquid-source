@@ -4,6 +4,14 @@
 Only fixed, analyst-selected instruction forms are decoded. This is not a general
 x86 decoder, a program emulator, or a complete control-flow or xref census.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -650,7 +658,7 @@ def check_contexts(data, secs, count):
         0x177494e:'b94f000000', 0x177496e:'b1015b8808c3',
     }
     for va, encoded in checks.items():
-        require(data, secs, va, bytes.fromhex(encoded))
+        require(data, secs, va, strict_fromhex(encoded))
     marker = span(data, secs, 0x177727b, 1)[1][0]
     if marker != count:
         raise ValueError('missing-name sentinel differs from name count')
