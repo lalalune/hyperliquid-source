@@ -12,7 +12,7 @@ def sha(x): return hashlib.sha256(x).hexdigest()
 def run(args,**kw):return subprocess.run(args,cwd=ROOT,check=True,text=True,capture_output=True,**kw).stdout
 def main():
     if '--record' not in __import__('sys').argv:
-        for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+        for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,name=line.split('  ',1)
             assert sha((HERE/name).read_bytes())==digest, name
     WORK.mkdir(parents=True,exist_ok=True)
@@ -20,7 +20,7 @@ def main():
     sp=importlib.util.spec_from_file_location('support',ROOT/'research/work-items/RE-001-node115-registry-row-labels/verify.py')
     h=importlib.util.module_from_spec(sp);sp.loader.exec_module(h)
     image=h.Image(raw);_,fdes=h.eh_frame_records(raw,image.sections)
-    previous=json.loads((HERE.parent/'RE-010-i3917-bridge-rebuild-token-normalization/records.json').read_text())
+    previous=json.loads((HERE.parent/'RE-010-i3917-bridge-rebuild-token-normalization/records.json').read_text(encoding="utf-8"))
     for f in previous['functions'][:2]:
         assert f['fde'] in fdes
         assert sha(image.get(f['start'],f['end']-f['start']))==f['sha256']
@@ -110,17 +110,17 @@ def main():
         run(['rustc','--edition=2021','-C','opt-level=3',str(directory/'driver.rs'),'-o',str(exe)])
         return run([str(exe)],input=inputs).splitlines()
     assert execute(HERE,'driver')==want
-    source=(HERE/'predicate.rs').read_text();killed=[]
+    source=(HERE/'predicate.rs').read_text(encoding="utf-8");killed=[]
     for i,(old,new) in enumerate([('2|6|8 => true','2|6 => true'),('.any(|c|','.all(|c|'),('t.children,t.len','t.children,t.len.saturating_sub(1)'),('9 => std::slice','10 => std::slice')]):
         assert old in source
         d=WORK/f'mutant{i}';d.mkdir(exist_ok=True)
-        (d/'predicate.rs').write_text(source.replace(old,new));(d/'driver.rs').write_bytes((HERE/'driver.rs').read_bytes())
+        (d/'predicate.rs').write_text(source.replace(old,new), encoding="utf-8");(d/'driver.rs').write_bytes((HERE/'driver.rs').read_bytes())
         actual=execute(d,f'mutant-exe{i}');n=sum(a!=b for a,b in zip(actual,want));assert n>0;killed.append(n)
     summary=dict(target_sha256=PIN,caller_fde=normalizer['fde'],caller_sha256=normalizer['sha256'],callers=callers,compiler=run(['rustc','--version','--verbose']),object_sha256=sha(obj),records=records,cases=len(cases),mutant_failures=killed,comparison_controls=controls)
     text=json.dumps(summary,indent=2)+'\n';listing='\n'.join(asm)+'\n'
     if '--record' in __import__('sys').argv:
-        (HERE/'results.json').write_text(text);(HERE/'observations.asm').write_text(listing)
+        (HERE/'results.json').write_text(text, encoding="utf-8");(HERE/'observations.asm').write_text(listing, encoding="utf-8")
     else:
-        assert text==(HERE/'results.json').read_text();assert listing==(HERE/'observations.asm').read_text()
+        assert text==(HERE/'results.json').read_text(encoding="utf-8");assert listing==(HERE/'observations.asm').read_text(encoding="utf-8")
     print(f'PASS: two identical builds; functions 316/316 placed bytes; tables 64/64 placed bytes; {len(cases)} cases; four mutants rejected {killed}; {controls} comparison controls')
 if __name__=='__main__':main()
