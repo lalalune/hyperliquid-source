@@ -1513,7 +1513,7 @@ def _tool_on_image(argv, data):
         with os.fdopen(fd, 'wb') as fh:
             fh.write(data)
         return subprocess.check_output(
-            argv + [tmp_name]).decode('utf-8')
+            argv + [tmp_name], timeout=600).decode('utf-8')
     finally:
         try:
             os.unlink(tmp_name)
