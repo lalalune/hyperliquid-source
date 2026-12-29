@@ -722,8 +722,7 @@ def _dynsym_name(data, secs, index):
         raise ValueError('data too short for ELF64 header')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    dynsym_idx = next((i for i, s in enumerate(secs) if s['type'] == 11),
-                      None)
+    dynsym_idx = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((i for i, s in enumerate(secs) if s['type'] == 11)), object())
     if dynsym_idx is None:
         raise ValueError('no .dynsym section')
     if entsize < 64 or shoff + dynsym_idx * entsize + 44 > len(data):
