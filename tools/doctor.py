@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 
+from gnu_binutils import validated_banner
+
 
 # One identity table for every discovered tool. A probe used to accept any
 # program that exited 0 (a silent shim, an unrelated binary renamed to
@@ -18,23 +20,27 @@ import sys
 # the version on a following line. The GNU rows tolerate leading U+FFFD
 # replacement characters: non-UTF-8 bytes in a localized prefix decode to
 # those, and that must not turn a real GNU tool into a missing one.
+# Every pattern is anchored at end-of-line (allowing only the suffixes
+# the real tool prints, e.g. git's `.windows.1` / `(Apple Git-...)` or
+# java's release date): a prefix match attested spellings such as
+# `git version 2.44.0evil`, `openjdk version "21evil` or
+# `Python 3.12evil` as the tool. GNU objdump/readelf identity goes
+# through gnu_binutils.validated_banner, the one banner grammar the
+# cross-checks use, instead of a weaker local prefix pattern.
 _VERSION_PATTERNS = {
-    'python': r'Python \d+\.\d+(?:\.\d+)?(?:[a-z]+\d*)?\b',
-    'git': r'git version \d+\.\d+(?:\.\d+)?\b',
-    'git-lfs': r'git-lfs/\d+\.\d+\.\d+\b',
-    'gpg': r'gpg \(GnuPG[^)]*\) \d+\.\d+',
-    'rg': r'ripgrep \d+\.\d+\.\d+\b',
-    'java': r'(?:openjdk|java) version "\d',
+    'python': r'Python \d+\.\d+(?:\.\d+)?(?:(?:a|b|c|rc)\d+)?$',
+    'git': r'git version \d+\.\d+(?:\.\d+)?(?:\.windows\.\d+|\.rc\d+)?(?: \([^)]*\))?$',
+    'git-lfs': r'git-lfs/\d+\.\d+\.\d+(?: \([^)]*\))?$',
+    'gpg': r'gpg \(GnuPG[^)]*\) \d+\.\d+(?:\.\d+)?$',
+    'rg': r'ripgrep \d+\.\d+\.\d+(?: \([^)]*\))?$',
+    'java': r'(?:openjdk|java) version "\d+(?:\.\d+)*(?:_\d+)?(?:-ea)?"(?: .*)?$',
     # Debian/Ubuntu builds brand the banner the same way Apple/Homebrew do:
     # `Ubuntu LLVM version 18.1.3`, `Debian LLVM version 17.0.6`.
-    'llvm-objdump': r'(?:Apple |Homebrew |Ubuntu |Debian )?LLVM version \d+',
+    'llvm-objdump': r'(?:Apple |Homebrew |Ubuntu |Debian )?LLVM version \d+(?:\.\d+)*(?: \([^)]*\))?$',
 }
-_GNU_VERSION = r'\ufffd*\s*GNU {name}(?: \(GNU Binutils[^)]*\))? \d+\.\d+'
 
 
 def _version_pattern(name):
-    if name in ('objdump', 'readelf'):
-        return _GNU_VERSION.format(name=name)
     if name.startswith('rust-'):
         # rustup run <version> rustc must answer as exactly that rustc.
         return r'rustc ' + re.escape(name[len('rust-'):]) + r'\b'
@@ -63,6 +69,8 @@ def _identity_lines(name, text):
 
 def _identified(name, text):
     """True when `text` carries `name`'s canonical version identity."""
+    if name in ('objdump', 'readelf'):
+        return validated_banner(name, text) is not None
     pattern = _version_pattern(name)
     lines = _identity_lines(name, text)
     if not lines:
@@ -84,6 +92,10 @@ def _version_line(name, text):
     matches the identity pattern, that first line is still reported so
     a rejected tool shows what it actually answered.
     """
+    if name in ('objdump', 'readelf'):
+        banner = validated_banner(name, text)
+        if banner is not None:
+            return banner
     pattern = _version_pattern(name)
     lines = _identity_lines(name, text)
     if not lines:
