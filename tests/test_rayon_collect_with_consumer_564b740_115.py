@@ -76,6 +76,8 @@ class RayonCollectWithConsumer564b740Test(unittest.TestCase):
         for line in lines:
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-rayon-collect-with-consumer-564b740/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'body.hex', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/ext/Cargo.toml', 'harness/ext/src/lib.rs', 'offline.log', 'verify.py'])
             self.assertEqual(got, want, f"MANIFEST mismatch for {rel}")
 
 
