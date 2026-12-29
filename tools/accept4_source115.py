@@ -116,7 +116,7 @@ def decoded(im, start, end):
 
 def frame_bytes(im, va):
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
-    sec = next(s for s in im.secs if s['name'] == '.eh_frame')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.eh_frame'")))([s for s in im.secs if s['name'] == '.eh_frame'])
     at = im.offset(va, 4)
     n = struct.unpack_from('<I', im.data, at)[0]
     need(4 <= n < 0xffffffff and at + 4 + n <= sec['offset'] + sec['size'], 'frame bounds')
@@ -188,7 +188,7 @@ def inspect(data, authenticate=True):
     need(not any(v == 0x475b050 for v in im.relative.values()), 'unexpected address-taken helper slot')
     for name, slot in IMPORTS.items():
         need(im.named.get(name) == [slot], 'named import identity: ' + name)
-    rela = next(s for s in im.secs if s['name'] == '.rela.dyn')
+    rela = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in im.secs if s['name'] == '.rela.dyn'])
     raw_relas = []
     for at in range(rela['offset'], rela['offset'] + rela['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, at)
