@@ -271,6 +271,8 @@ def digest_lines(lines):
     for line in lines:
         assert type(line) is str and line and '\n' not in line and \
             '\r' not in line, 'digest line is not one exact line'
+        assert not any(0xd800 <= ord(ch) <= 0xdfff for ch in line), \
+            'digest line carries a lone surrogate'
     return hashlib.sha256(('\n'.join(lines) + '\n').encode('utf-8')).hexdigest()
 
 
