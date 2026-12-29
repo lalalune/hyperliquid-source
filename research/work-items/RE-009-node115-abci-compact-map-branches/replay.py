@@ -214,7 +214,7 @@ def root(slots):
 
 
 def build(native, table, large):
-    reference = json.loads(SEALED.read_text())
+    reference = json.loads(SEALED.read_text(encoding="utf-8"))
     assert table["sha256"] == reference["sha256"] == book.X.SHA256
     slots = [bytes.fromhex(v[0]) for v in reference["slots"]]
     assert root(slots) == reference["roots"]["sealed"]
@@ -292,6 +292,6 @@ if __name__ == "__main__":
         text = json.dumps(build(native, table, filename == "large.json"), indent=1) + "\n"
         oracle = HERE / filename
         if sys.argv[1:] == ["--write"]:
-            oracle.write_text(text)
-        assert oracle.read_text() == text
+            oracle.write_text(text, encoding="utf-8")
+        assert oracle.read_text(encoding="utf-8") == text
         print(oracle.name, sha256(text.encode()).hexdigest())
