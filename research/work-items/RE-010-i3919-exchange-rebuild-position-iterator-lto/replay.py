@@ -118,7 +118,7 @@ def main():
             require(masked(raw)==masked(body),'unlinked compiler comparison');objects.append(raw);object_relocs=rr
         require(len(objects)==1,'one post-LTO iterator object')
         builds.append({'linked_sha256':sha(compiled),'object_body_sha256':sha(objects[0]),'raw_equal':compiled==body,'bindings':sb})
-        (d/'compiler.hex').write_text(objects[0].hex()+'\n')
+        (d/'compiler.hex').write_text(objects[0].hex()+'\n', encoding="utf-8")
         run('rustc','+1.95.0','--edition=2021','-O','--crate-type=rlib','-Cembed-bitcode=yes',HERE/'construction.rs','--extern',f'positions={d}/libpositions.rlib','-o',d/'libconstruction.rlib')
         run('rustc','+1.95.0','--edition=2021','-O','--crate-type=lib','--emit=obj',HERE/'construction.rs','--extern',f'positions={d}/libpositions.rlib','-o',d/'construction.o')
         run('rustc','+1.95.0','--edition=2021','-O','-Clto=thin',HERE/'check.rs','-L',f'dependency={d}','--extern',f'construction={d}/libconstruction.rlib','--extern',f'positions={d}/libpositions.rlib','-o',d/'check')
@@ -141,11 +141,11 @@ def main():
     target_relocs=[r['r_offset'] for s in target.elf.iter_sections() if isinstance(s,RelocationSection) for r in s.iter_relocations() if START<=r['r_offset']<END]
     require(not target_relocs,'no dynamic text relocations')
     result={'target_sha256':PIN,'source_sha256':sha(SOURCE.read_bytes()),'target_fde':fde,'caller_fde':cfde,'caller_site':hex(call.address),'target_length':588,'target_body_sha256':sha(body),'baseline_length':baseline,'thinlto_length':588,'raw_equal':False,'equal_unmasked_bytes':572,'masks':MASKS,'object_relocations':object_relocs,'target_dynamic_body_relocations':target_relocs,'target_bindings':tb,'builds':builds,'cfg':graph(body,START)[0],'negative_controls':controls,'owned_tests':test_outputs,'rustc':run('rustc','+1.95.0','-vV'),'capstone':capstone.__version__}
-    out=json.dumps(result,indent=2)+'\n';(WORK/'comparison.json').write_text(out)
+    out=json.dumps(result,indent=2)+'\n';(WORK/'comparison.json').write_text(out, encoding="utf-8")
     observations='\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in rows(body,START))+'\n'
-    (WORK/'observations.tsv').write_text(observations)
-    for filename,actual in [('comparison.json',out),('observations.tsv',observations),('compiler.hex',(WORK/'a/compiler.hex').read_text())]:
-        require((HERE/filename).read_text()==actual,'retained '+filename)
+    (WORK/'observations.tsv').write_text(observations, encoding="utf-8")
+    for filename,actual in [('comparison.json',out),('observations.tsv',observations),('compiler.hex',(WORK/'a/compiler.hex').read_text(encoding="utf-8"))]:
+        require((HERE/filename).read_text(encoding="utf-8")==actual,'retained '+filename)
     import construction_check
     construction_check.check(sys.modules[__name__],target)
     print(test_outputs[0]);print('PASS: 588-byte complete extent; 572 invariant bytes; four bound relocations; two builds; five corruption controls; direct baseline 604 bytes')
