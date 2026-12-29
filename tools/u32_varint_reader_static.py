@@ -514,7 +514,7 @@ def generate(binary, output):
                                          text=True)
         wanted = []
         for a, b, _ in OWNERS.values():
-            needle = f'pc={a:016x}..{b:016x}'
+            needle = f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(a)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(b)}'
             wanted += [ln for ln in native.splitlines() if needle in ln]
         require(len(wanted) == len(OWNERS), 'owner frame lines missing')
         (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
