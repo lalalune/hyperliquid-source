@@ -70,6 +70,7 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
             raise ValueError("missing field %r" % (head,))
         index = {key: value for key, value in nodes.items()
                  if type(key) is int}
+    ranges = []
     stack = [("list", head)]
     while stack:
         op, node_addr = stack.pop()
@@ -84,6 +85,17 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
             raise ValueError("list-tree cycle through %#x" % node_addr)
         if node_addr in _deleted:
             raise ValueError("list-tree revisits deleted %#x" % node_addr)
+        # Each node is a 0x30-byte struct: a second node
+        # starting inside an already-visited node's range
+        # (a sibling/child pointer into the middle of a live
+        # or deleted node) is not a separate allocation, yet
+        # both ranges were deleted as distinct structs.
+        for seen in ranges:
+            if node_addr < seen + 0x30 and seen < node_addr + 0x30:
+                raise ValueError(
+                    "list-tree node ranges overlap %#x/%#x"
+                    % (seen, node_addr))
+        ranges.append(node_addr)
         if node_addr not in index:
             raise ValueError("missing field %r" % (node_addr,))
         node = index[node_addr]
