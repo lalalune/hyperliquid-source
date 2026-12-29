@@ -220,11 +220,11 @@ def main():
     chosen|={0x29e0ddc,0x29e0e99,0x29e0ed0}
     excerpt='va\tbytes\tmnemonic\toperands\n'+''.join(f'{a:#x}\t{ins[a].bytes.hex()}\t{ins[a].mnemonic}\t{ins[a].op_str}\n' for a in sorted(chosen))
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-        (HERE/'selected.tsv').write_text(excerpt)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (HERE/'selected.tsv').write_text(excerpt, encoding="utf-8")
     else:
-        assert json.loads((HERE/'observations.json').read_text())==result
-        assert (HERE/'selected.tsv').read_text()==excerpt
+        assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==result
+        assert (HERE/'selected.tsv').read_text(encoding="utf-8")==excerpt
     print(f'PASS #115 pending-job drop: {len(body)} bytes, {len(ins)} instructions, {len(edges)} direct CFG edges, 3 LSDA rows, all 5 calls assigned; {len(controls)} corruption/boundary controls')
     print('One dynamic drop call has local cleanup; normal tail-free and unwind free resolve to the same RELATIVE target. Join job/callback/drop association checked.')
     print('Static-only; dynamic vtable targets, allocator internals and all five mark-collect extent mismatches remain unresolved.')
