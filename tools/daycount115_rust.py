@@ -4,6 +4,62 @@ import sys
 
 import evm_amount_scale as engine
 import daycount115_static as target
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 class NoExternalMemory:
     def in_rodata(self,*args): return False
@@ -155,7 +211,7 @@ def verify(rustc,output):
            '--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort',
            '-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','--emit=obj']
     def build(name,text):
-        folder=output/name;folder.mkdir();path=folder/'lib.rs';path.write_text(text,encoding='utf8',newline='\n')
+        folder=output/name;folder.mkdir();path=folder/'lib.rs';_atomic_write_text(path, text, encoding='utf8', newline='\n')
         obj=folder/'daycount-date.o'
         subprocess.run([str(rustc),*flags,'-o',str(obj),str(path)],check=True,capture_output=True)
         return obj
@@ -223,11 +279,11 @@ def verify(rustc,output):
                                            quotient_bound=quotient_bound,worst_case=maximum,holds=maximum<scale),
                 captured_binary_executed=False,target_code_identity_measured=False,
                 scope='Raw integer/date contract. Only freshly compiled own Rust code is interpreted; original panic policy, typed caller ABI, compiler provenance and whole-ELF identity are not claimed.')
-    (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
+    _atomic_write_text(output/'rust-validation.json', json.dumps(record,indent=2)+'\n', encoding='utf8', newline='\n')
     lines=['Own compiled Rust object, not captured target code. Function-relative offsets.',
            'rustc1.94.1, Linux x86-64; no text relocations or helper calls; SHA-256 '+record['own_code_sha256']]
     lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
-    (output/'own-rust.capstone.txt').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
+    _atomic_write_text(output/'own-rust.capstone.txt', '\n'.join(lines)+'\n', encoding='utf8', newline='\n')
     return record
 
 if __name__=='__main__':
