@@ -200,7 +200,7 @@ if __name__ == '__main__':
     observed = links(image)
     path = Path(__file__).with_name('links.tsv')
     if sys.argv[1:] == ['--write']:
-        path.write_text(observed)
-    assert observed == path.read_text()
+        path.write_text(observed, encoding="utf-8")
+    assert observed == path.read_text(encoding="utf-8")
     print('Pairs with populated and empty pools', len(observed.splitlines()) - 1)
     replay_guard(image)
