@@ -60,7 +60,7 @@ def expected():
                     hb,sb = ring(cap,cap-head-1,b,n-pos,y,2)
                     yield (ha+hb+sa+sb+bytes([2*(n-pos)])*2).hex()
 
-out = base['common']['run_probe']((here/'probe.rs').read_text())
+out = base['common']['run_probe']((here/'probe.rs').read_text(encoding="utf-8"))
 actual = out.splitlines()
 for i,(a,b) in enumerate(zip(actual,expected(),strict=True)):
     assert a == b,i
