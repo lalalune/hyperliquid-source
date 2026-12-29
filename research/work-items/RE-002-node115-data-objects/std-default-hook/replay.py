@@ -43,7 +43,7 @@ def link(std, layout, base=BASE):
             script += ".tdata : { *(.tdata*) }\n"
             script += f".tbss : {{ *(EXCLUDE_FILE (*{std.name}) .tbss*) *{std.name}(.tbss.*17LOCAL_PANIC_COUNT*) . += 0x430; }}\n"
     script += "}"
-    (tmp/"layout").write_text(script)
+    (tmp/"layout").write_text(script, encoding="utf-8")
     out = tmp/"probe"
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     run(lld, "-flavor", "gnu", "-pie", "--unresolved-symbols=ignore-all", "--no-relax",
@@ -135,7 +135,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     body = bytes.fromhex(info["placed"])
     p["opt"]["body"](c, rows, HOOK, body)
     trial = bytes.fromhex(info["trial"])
@@ -152,7 +152,7 @@ def main():
             c.compare(".rela.dyn", addr, bytes.fromhex(e["record"]))
     for e in info["callees"]:
         validate(c, rows, e)
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info, fdes=c.traces,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
