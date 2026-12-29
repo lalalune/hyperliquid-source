@@ -97,7 +97,7 @@ record=dict(component='l1-shared',dependency=None,target='node115',target_sha256
     source_sha256=sha(raw),compiler_hex=raw.hex(),raw_equal=False,raw_differences=diff,
     raw_matching=len(raw)-len(diff),relocations=rel,placed_sha256=sha(placed),
     placed_matching=len(raw),table_va=table,table_hex=jt.hex())
-(out/'candidate.json').write_text(json.dumps(record,indent=2)+'\n')
+(out/'candidate.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
 for name,b in [('compiler',raw),('placed',placed)]:
-    (out/(name+'.hex')).write_text(b.hex()+'\n')
+    (out/(name+'.hex')).write_text(b.hex()+'\n', encoding="utf-8")
 print('raw 121/132 placed 132/132 table 24/24')
