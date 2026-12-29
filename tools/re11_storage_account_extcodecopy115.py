@@ -41,6 +41,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -1585,8 +1641,8 @@ def sl_generate(out):
             res = f"ret={got['ret'][1]:#x},gas={s['gas']:#x},top={sl_wtag(s['top'])}"
         classes[oc] = classes.get(oc, 0) + 1
         lines.append(f"{i}\t{inp}\t{oc}\t{call}\t{res}\t{'yes' if ok else 'NO'}")
-    (out / "sl-cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "sl-outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    _atomic_write_text(out / "sl-cases.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "sl-outcome-classes.tsv", "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for start, insns in sorted(decoded.items()):
@@ -1600,15 +1656,14 @@ def sl_generate(out):
             total += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "sl-decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "sl-decoded-instructions.tsv", "\n".join(lines) + "\n")
     ctl = sl_controls(image, cases)
-    (out / "sl-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "sl-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "sl-negative-controls.tsv", "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "sl-constants.json", json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "sl-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "sl-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -2302,9 +2357,9 @@ def ar_generate(out):
             ";".join(f"{k[0]}@{k[1]:#x}({','.join(str(x) for x in k[2:])})" if k[0] != "code"
                      else f"code@{k[1]:#x}({k[2]:#x},{k[3]:#x})" for k in want["calls"]) or "-",
             "yes" if ok else "no"]))
-    (out / "ar-cases.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "ar-cases.tsv", "\n".join(lines) + "\n")
     oc_lines = ["body\tcopy\toutcome\tcases"] + [f"{a}\t{b}\t{o}\t{n}" for (a, b, o), n in sorted(classes.items())]
-    (out / "ar-outcome-classes.tsv").write_text("\n".join(oc_lines) + "\n")
+    _atomic_write_text(out / "ar-outcome-classes.tsv", "\n".join(oc_lines) + "\n")
     ins_lines = ["body\tcopy\tva\tbytes\texecuted"]
     total = hit = 0
     unreached = {}
@@ -2315,14 +2370,14 @@ def ar_generate(out):
             r = ar_reach(key, va, seen, sites)
             unreached[r] = unreached.get(r, 0) + 1
             ins_lines.append(f"{ar_name(key[0])}\t{key[1]}\t{va:#x}\t{ar_hexs(f['bytes'])}\t{r}")
-    (out / "ar-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
+    _atomic_write_text(out / "ar-decoded-instructions.tsv", "\n".join(ins_lines) + "\n")
     fn = ["role\tname\tcopy\tstart\tend\tsize\tsha256"]
     for key in sorted(insns):
         start = AR_BODIES[key] if key[0] != AR_LOADER_OP else AR_LOADERS[key[1]]
         s, e = fdes[start]
         role = "account loader" if key[0] == AR_LOADER_OP else "handler"
         fn.append(f"{role}\t{ar_name(key[0])}\t{key[1]}\t{s:#x}\t{e:#x}\t{e - s}\t{hashlib.sha256(image.code(s, e - s)).hexdigest()}")
-    (out / "ar-functions.tsv").write_text("\n".join(fn) + "\n")
+    _atomic_write_text(out / "ar-functions.tsv", "\n".join(fn) + "\n")
     const = {
         "binary_sha256": SHA256,
         "opcode_tables": {f"{t:#x}": {ar_name(op): f"{image.relative[t + 8 * op]:#x}" for op in AR_OPS} for t in AR_OP_TABLES},
@@ -2354,9 +2409,9 @@ def ar_generate(out):
         "stack_limit": AR_STACK_LIMIT,
         "loader_tags_written": {str(k): v for k, v in ar_loader_tags(insns).items()},
     }
-    (out / "ar-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "ar-constants.json", json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
-    (out / "ar-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
+    _atomic_write_text(out / "ar-negative-controls.tsv", "\n".join(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
@@ -2367,7 +2422,7 @@ def ar_generate(out):
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
         "outcome_classes": len(classes),
     }
-    (out / "ar-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "ar-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -3057,8 +3112,8 @@ def tw_generate(out):
         calls = ",".join(x[0] for x in got.get("calls", [])) or "-"
         classes[oc] = classes.get(oc, 0) + 1
         lines.append(f"{i}\t{c['mode']}\t{inp}\t{oc}\t{calls}\t{'yes' if ok else 'NO'}")
-    (out / "tw-cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "tw-outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    _atomic_write_text(out / "tw-cases.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "tw-outcome-classes.tsv", "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\tfirst\tlast\tinstructions\texecuted"]
     covered = {}
     for start, insns in sorted(decoded.items()):
@@ -3082,15 +3137,14 @@ def tw_generate(out):
         for lo, hi, n, r in segs:
             lines.append(f"{start:#x}\t{lo:#x}\t{hi:#x}\t{n}\t{r}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "tw-coverage-runs.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "tw-coverage-runs.tsv", "\n".join(lines) + "\n")
     ctl = tw_controls(image, cases)
-    (out / "tw-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "tw-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "tw-negative-controls.tsv", "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "tw-constants.json", json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "tw-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "tw-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -3876,9 +3930,9 @@ def ec_generate(out, per_copy=EC_PER_COPY):
             "yes" if ok else "no"]))
     # Every row is hashed; one row in CASE_SAMPLE is committed (the tool regenerates all of them).
     all_rows = "\n".join(lines) + "\n"
-    (out / "ec-cases.tsv").write_text(all_rows)
+    _atomic_write_text(out / "ec-cases.tsv", all_rows)
     oc_lines = ["copy\toutcome\tcases"] + [f"{a}\t{o}\t{k}" for (a, o), k in sorted(classes.items())]
-    (out / "ec-outcome-classes.tsv").write_text("\n".join(oc_lines) + "\n")
+    _atomic_write_text(out / "ec-outcome-classes.tsv", "\n".join(oc_lines) + "\n")
     ins_lines = ["copy\tva\tbytes\texecuted"]
     total = hit = 0
     unreached = {}
@@ -3891,13 +3945,13 @@ def ec_generate(out, per_copy=EC_PER_COPY):
             ins_lines.append(f"{copy}\t{va:#x}\t{ec_hexs(f['bytes'])}\t{r}")
     if unreached.get("no:unreached"):
         fail(f"{unreached['no:unreached']} reachable instructions were not executed")
-    (out / "ec-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
+    _atomic_write_text(out / "ec-decoded-instructions.tsv", "\n".join(ins_lines) + "\n")
     fn = ["role\tcopy\tstart\tend\tsize\tsha256"]
     for copy in (0, 1):
         s, e = fdes[EC_BODIES[copy]]
         digest = hashlib.sha256(image.code(s, e - s)).hexdigest()
         fn.append(f"EXTCODECOPY handler\t{copy}\t{s:#x}\t{e:#x}\t{e - s}\t{digest}")
-    (out / "ec-functions.tsv").write_text("\n".join(fn) + "\n")
+    _atomic_write_text(out / "ec-functions.tsv", "\n".join(fn) + "\n")
     const = {
         "binary_sha256": SHA256,
         "opcode_tables": {f"{t:#x}": f"{image.relative[t + 8 * EC_EXTCODECOPY]:#x}" for t in EC_OP_TABLES},
@@ -3923,9 +3977,9 @@ def ec_generate(out, per_copy=EC_PER_COPY):
                     "underflow": EC_R_UNDERFLOW, "fatal": EC_R_FATAL},
         "rip_references": {str(k): sorted(f"{x:#x}" for x in v if isinstance(x, int)) for k, v in refs.items()},
     }
-    (out / "ec-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "ec-constants.json", json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
-    (out / "ec-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
+    _atomic_write_text(out / "ec-negative-controls.tsv", "\n".join(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
@@ -3935,7 +3989,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
         "outcome_classes": len(classes),
     }
-    (out / "ec-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "ec-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -3992,7 +4046,7 @@ def generate(out, full=False, parallel=True):
         if any(r.rsplit("\t", 1)[-1] != "yes" for r in rows):
             fail(f"family {k}: a case row is not a match")
         if not full:
-            cases.write_text("\n".join([lines[0]] + rows[::SAMPLE_EVERY]) + "\n")
+            _atomic_write_text(cases, "\n".join([lines[0]] + rows[::SAMPLE_EVERY]) + "\n")
         total, detected = control_counts(out / f"{k}-negative-controls.tsv")
         if detected != total:
             fail(f"family {k}: {total - detected} negative controls missed")
@@ -4009,7 +4063,7 @@ def generate(out, full=False, parallel=True):
         "negative_controls_detected": sum(f["negative_controls_detected"] for f in fams.values()),
         "case_listing": "full" if full else f"every {SAMPLE_EVERY}th row; full listing pinned by sha256",
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
