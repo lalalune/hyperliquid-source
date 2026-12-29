@@ -158,5 +158,5 @@ for (base, insert, *_), (detail, slot, grow, lookup, resolve, release) in zip(c[
         comparison_mode="extent-mismatch", raw_equal=False, exact_prefix=238,
         references=[dict(role=k, target=hex(v), source_offset=int(off,16), kind=kind,
                          symbol=sym) for k,v,(off,kind,sym) in zip(roles,destinations,records)]))
-(work/(sys.argv[2]+".hex")).write_text(raw.hex()+"\n")
-(work/(sys.argv[2]+".json")).write_text(json.dumps(meta, indent=2)+"\n")
+(work/(sys.argv[2]+".hex")).write_text(raw.hex()+"\n", encoding="utf-8")
+(work/(sys.argv[2]+".json")).write_text(json.dumps(meta, indent=2)+"\n", encoding="utf-8")
