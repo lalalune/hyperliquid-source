@@ -135,5 +135,5 @@ for start, size in lengths.items():
 for name, value in [("compiler.hex", blob.hex()+"\n"), ("bodies.json", json.dumps(records,indent=2)+"\n")]:
     path = packet/name
     if sys.argv[1:] == ["--emit"]:
-        path.write_text(value)
-    assert path.read_text() == value
+        path.write_text(value, encoding="utf-8")
+    assert path.read_text(encoding="utf-8") == value
