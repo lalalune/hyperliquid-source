@@ -73,6 +73,11 @@ def record_teardown(holder):
         if elements:
             raise ValueError("null buffer with a non-empty range")
         return ["return_null_buffer"]
+    # The buffer span is end-begin over 0x130-byte records:
+    # a span that is not len(elements) records freed a size
+    # no record range in the holder ever spans.
+    if elements and _qword("buffer", buffer) != len(elements) * 0x130:
+        raise ValueError("buffer span is not a whole record range")
     ops = []
     for index, element in enumerate(elements):
         if type(element) is not list:
