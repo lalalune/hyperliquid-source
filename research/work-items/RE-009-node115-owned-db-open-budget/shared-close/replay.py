@@ -87,7 +87,7 @@ for v in (0x1697b73,0x38fbf78,0x563bf26,0x5c40ca0,0x5d35a26):
         raise AssertionError(v)
 
 base = Path("research/work-items/RE-002-node115-rust-vendor-wave5-census")
-rec, = (x for x in json.loads((base/"census.json").read_text())["records"] if x["start"]==0x5c40c00)
+rec, = (x for x in json.loads((base/"census.json").read_text(encoding="utf-8"))["records"] if x["start"]==0x5c40c00)
 a, off = rec["start"], rec["source_offset"]
 body = (base/"bodies.bin").read_bytes()[off:off+rec["end"]-a]
 target = extent(a)
