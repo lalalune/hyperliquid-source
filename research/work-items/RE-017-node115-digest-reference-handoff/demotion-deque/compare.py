@@ -17,7 +17,7 @@ def build(src):
     with tempfile.TemporaryDirectory() as temp:
         srcpath = Path(temp)/'layout.rs'
         obj = Path(temp)/'layout.o'
-        srcpath.write_text(src)
+        srcpath.write_text(src, encoding="utf-8")
         subprocess.run(['rustc','--crate-type=lib','--emit=obj','-Copt-level=3',
                         '-Clink-dead-code',srcpath,'-o',obj],check=True)
         symbols = run('nm','-S',obj).splitlines()
@@ -66,7 +66,7 @@ def compare(a,b,compiled):
 if __name__=='__main__':
     print(sha(base['data']),base['cs'].__version__,base['rels'])
     print(run('rustc','-Vv').strip())
-    src=(here/'layout.rs').read_text()
+    src=(here/'layout.rs').read_text(encoding="utf-8")
     compiled=build(src)
     assert compiled==build(src)
     print('layout.rs',sha(src.encode()),'two equal builds')
