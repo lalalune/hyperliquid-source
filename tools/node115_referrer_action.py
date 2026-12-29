@@ -3,6 +3,14 @@
 
 The target is read as data. No captured executable or external program is run.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -678,7 +686,7 @@ def entry_compacts(data, secs, role, first_word, count):
         raise ValueError('Unknown entry helper')
     neg, compare, branch, no_compaction = sites[role]
     move = '4889e9' if role == 'profile' else '4889d9'
-    exact(data, secs, neg, bytes.fromhex(move + '48f7d90f90c1'))
+    exact(data, secs, neg, strict_fromhex(move + '48f7d90f90c1'))
     threshold = instr(data, secs, compare, b'\x48\x83\xf8', 4)[3]
     exact(data, secs, compare + 4, bytes.fromhex('0f92c220ca80fa01'))
     if branch_at(data, secs, branch, b'\x0f\x85') != no_compaction:
@@ -726,7 +734,7 @@ def collect_constants(data, secs):
     rows = []
     values = {}
     for label, address, prefix_hex, width in specs:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = strict_fromhex(prefix_hex)
         raw = instr(data, secs, address, prefix, len(prefix) + width)
         value = int.from_bytes(raw[-width:], 'little')
         values[label] = value
@@ -812,7 +820,7 @@ def collect(data):
                             hex(file_offset(secs, start, len(raw))), raw.hex(), digest_window))
     branch_rows = []
     for address, raw_hex, expected in BRANCHES:
-        raw = read_va(data, secs, address, len(bytes.fromhex(raw_hex)))
+        raw = read_va(data, secs, address, len(strict_fromhex(raw_hex)))
         dest = check_branch(address, raw, raw_hex, expected)
         owners = [role for role, _ in FUNCTIONS if fdes[role]['start'] <= address
                   and address + len(raw) <= fdes[role]['end']]
