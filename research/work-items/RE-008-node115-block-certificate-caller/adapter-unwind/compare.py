@@ -96,7 +96,7 @@ for label, marker, base, size, table_size, fields in [
         bad[i] ^= 1
         assert bad != target
     path = Path('work')/(marker+'.hex')
-    path.write_text(raw.hex()+'\n')
+    path.write_text(raw.hex()+'\n', encoding="utf-8")
     records.append(dict(label=label,start=base,end=base+size,size=size,offset=0,
         dependency='compiler drop glue' if base == pair else None,
         target_sha256=digest,target_body_sha256=sha(target),source=path.name,
@@ -104,4 +104,4 @@ for label, marker, base, size, table_size, fields in [
         raw_equal=size-len(diff),placed_equal=size,lsda_equal=table_size,
         corruptions_rejected=size,relocations=relocations))
 print(json.dumps(records))
-Path('work/i3926-adapter.json').write_text(json.dumps(records,indent=2)+'\n')
+Path('work/i3926-adapter.json').write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
