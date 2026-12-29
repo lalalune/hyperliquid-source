@@ -41,6 +41,20 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-003-node115-priority-prefix-dl-route'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -215,7 +229,7 @@ def caller_boundary(data,key,spec,fdes):
     lo,hi,hx=SITE2_WINDOW
     want=bytearray(bytes.fromhex(hx));got=bytearray(body[lo:hi])
     for mlo,mhi in SITE2_MASKS:
-        want[mlo-lo:mhi-lo]=b'\0'*(mhi-mlo);got[mlo-lo:mhi-lo]=b'\0'*(mhi-mlo)
+        want[mlo-lo:mhi-lo]=_strict_repeat(b'\0', mhi-mlo);got[mlo-lo:mhi-lo]=_strict_repeat(b'\0', mhi-mlo)
     if bytes(want)!=bytes(got):
         raise ValueError(f'{key} caller boundary gated site window changed')
     gate=OFF['site2_gate_call']
@@ -264,7 +278,7 @@ def alt_trace(data,key,spec):
     _,body=read(data,a,b-a)
     got=bytearray(body)
     for lo,hi in ALT_MASKS:
-        got[lo:hi]=b'\0'*(hi-lo)
+        got[lo:hi]=_strict_repeat(b'\0', hi-lo)
     if bytes(got).hex()!=ALT_TEMPLATE:
         raise ValueError(f'{key} alternate trace body changed')
     def rip(off,size):
