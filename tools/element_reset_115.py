@@ -157,6 +157,29 @@ def element_reset(obj, node_callback):
         node = node["next"]
     # The callback is only read when a node exists; refuse a
     # non-callable one before the first store/delete.
+    # Census every allocation the reset will delete: the same
+    # heap token spelled in two string fields (or as a node id)
+    # was operator-deleted twice. Refuse repeats before the
+    # first store/delete/callback; embedded/null buffers and
+    # past-live elements stay unread.
+    _tokens = []
+    for _array, _keys in (
+            (obj["array_0x80"], (None,)),
+            (obj["array_0xc8"], ("f_0x100", "f_0xe0", "f_0x50", "f_0x30")),
+            (obj["array_0xe0"], ("f_0x38", "f_0x18"))):
+        for _element in _array["elements"][:_qword("live", _array["live"])]:
+            for _key in _keys:
+                _ptr = (_element["field"] if _key is None
+                        else _element[_key])["ptr"]
+                if _ptr is not EMBEDDED and not _is_null_ptr(_ptr):
+                    _tokens.append(_ptr)
+    _node = obj["list_0xa8"]["head"]
+    while not _is_null_ptr(_node):
+        _tokens.append(_node["id"])
+        _node = _node["next"]
+    for _index, _token in enumerate(_tokens):
+        if any(_token == _other for _other in _tokens[:_index]):
+            raise ValueError("same heap token deleted twice by reset")
     if seen and not callable(node_callback):
         raise ValueError("node_callback must be callable")
     deletes = []
