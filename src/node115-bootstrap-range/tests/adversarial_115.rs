@@ -39,3 +39,18 @@ fn u64_max_saturation_in_plan_and_following_chunk() {
         FollowingChunk::BaselineMismatch { observed: 499, target: 500 }
     );
 }
+
+#[test]
+fn consumed_chunk_at_u64_max_target_completes() {
+    assert_eq!(
+        after_consumed_chunk(u64::MAX, u64::MAX, u64::MAX),
+        FollowingChunk::Complete
+    );
+    assert_eq!(
+        after_consumed_chunk(u64::MAX, u64::MAX, u64::MAX - 1),
+        FollowingChunk::BaselineMismatch {
+            observed: u64::MAX - 1,
+            target: u64::MAX
+        }
+    );
+}
