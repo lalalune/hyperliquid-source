@@ -103,6 +103,6 @@ for k,i in enumerate(ins):
      break
 result={'target_sha256':DIGEST,'tools':{'python':sys.version.split()[0],'capstone':capstone.__version__,'pyelftools':elftools.__version__},'fde':{'start':hex(start),'end':hex(end),'size':end-start,'body_sha256':hashlib.sha256(read(start,end-start)).hexdigest(),'instruction_count':len(ins)},'context_instructions':context,'field_dispatch_table':table,'field_slices':fields,'calls':calls,'rip_lea_refs':refs,'panic_locations':paths,'direct_callers':callers}
 out=json.dumps(result,indent=2,sort_keys=True)+'\n'
-if '--record' in sys.argv:(P/'measurements.json').write_text(out)
-else:assert json.loads((P/'measurements.json').read_text())==result
+if '--record' in sys.argv:(P/'measurements.json').write_text(out, encoding="utf-8")
+else:assert json.loads((P/'measurements.json').read_text(encoding="utf-8"))==result
 print(json.dumps({'instructions':len(ins),'calls':len(calls),'refs':len(refs),'panic_locations':paths,'direct_callers':callers},indent=2))
