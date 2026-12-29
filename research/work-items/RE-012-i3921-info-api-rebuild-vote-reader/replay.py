@@ -6,7 +6,7 @@ import capstone
 from elftools.elf.elffile import ELFFile
 HERE=Path(__file__).resolve().parent
 ROOT=next(p for p in HERE.parents if (p/'artifacts/node/115/hl-node').is_file())
-OBS=json.loads((HERE/'observations.json').read_text())
+OBS=json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
 MD=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);MD.detail=True
 
 def require(ok,message):
@@ -89,15 +89,15 @@ def main():
         run(flags+['--test','tests.rs','-o','tests'],p)
         print(run([str(p/'tests'),'--test-threads=1']).strip())
     require(objects[0]==objects[1],'object body or relocation path drift')
-    source=(HERE/'candidate.rs').read_text()
+    source=(HERE/'candidate.rs').read_text(encoding="utf-8")
     mutations=[('1usize << 63','usize::MAX'),('if pointer != 0 { state[3] }','if pointer != 0 { 0 }'),('0x130','0x128'),('head >= capacity','head > capacity'),('length > available','length >= available + 1_000'),('rows.length >= 2','rows.length > 2'),('rows.length < 21','rows.length < 20'),('rows.length < 21','rows.length < 22'),('release(self)','{}'),('Cursor([2,','Cursor([3,')]
     for n,(old,new) in enumerate(mutations):
         require(old in source,'mutation missing')
-        p=scratch/f'mutant-{n}';p.mkdir();(p/'candidate.rs').write_text(source.replace(old,new));shutil.copyfile(HERE/'tests.rs',p/'tests.rs')
+        p=scratch/f'mutant-{n}';p.mkdir();(p/'candidate.rs').write_text(source.replace(old,new), encoding="utf-8");shutil.copyfile(HERE/'tests.rs',p/'tests.rs')
         run(flags+['--test','tests.rs','-o','tests'],p)
         run([str(p/'tests'),'--test-threads=1'],success=False)
     result={'target_length':341,'target_sha256':sha(body),'candidate':objects[0],'mode':'extent-mismatch' if objects[0]['length']!=341 else 'unmatched','target_cfg_edges':edges,'target_semantic_mutations_rejected':10,'boundary_controls_rejected':4,'rust_mutants_rejected':len(mutations),'tests_per_build':3,'two_builds_equal':True,'compiler':run(['rustc','+1.95.0','--version']).strip()}
-    expected=json.loads((HERE/'comparison.json').read_text())
+    expected=json.loads((HERE/'comparison.json').read_text(encoding="utf-8"))
     require(result==expected,'comparison drift')
     print(json.dumps({k:v for k,v in result.items() if k not in ['candidate','target_cfg_edges']},indent=2))
     print('PASS: complete reader contract; compiler mismatch retained; no target execution')
