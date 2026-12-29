@@ -32,6 +32,21 @@ FLAGS = '-C save-temps -C symbol-mangling-version=v0'
 SHARED = ()
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
+EXPECTED_README_MD_EXACT = ['# RE-001 #3914 · MultiSigVecData read from a byte string: 0x2fb79c0', '', 'Linux x86-64 node #115, artifacts/node/115/hl-node, SHA-256', '`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.', 'ELF VAs, exclusive ends. Question: why did the sequence form of the `MultiSigVecData` reader', 'come out at 1,113 B in RE-008-alt-state-type-decoders, against 1,149 B in the node?', '', '## Result', '', '| FDE | Bytes | Raw equal | Outside 25 fields | Status |', '| --- | ---: | ---: | ---: | --- |', '| [0x2fb79c0,0x2fb7e3d) | 1,149 | 1,051 | 1,049/1,049 | matched |', '', "This is serde's derived `visit_seq` for `SeqDeserializer<Copied<Iter<u8>>, rmp_serde::decode::Error>`.", 'It runs when the record arrives as a message-pack byte string. Its only caller, 0x31fe860, is the', "record's own reader, already matched in RE-008-alt-state-type-decoders. The owners table had", 'this function as `MultiSigVecData (split)`, type unsettled; its caller and body settle it.', '', '[harness](harness/) is Rust, rustc 1.95.0, opt-level 3, overflow checks, ThinLTO, 32 codegen', 'units, crates.io dependencies vendored in this repository. [check.py](check.py) compares the', 'complete FDE. It requires that each compiled name leads to one #115 address and each address to', 'one name, and that changing one unmasked byte fails. [offline.log](offline.log) has two builds.', '', 'Every callee compiled here also equals the function its call reaches, outside fields:', '0x3b6b000, 0x2f7fe90, 0x421a320, 0x4525390, 0x422f9b0, 0x3ee9ac0. They are registered elsewhere and not credited.', '', '## Observations', '', '* Record layout, 0x78 bytes: signatures 0, bytes 0x18, chain id 0x30, user 0x50, outer signer', '  0x64. The elements are read in the order chain id, user, signatures, outer signer, bytes.', '* 0x2fb79dc calls `next_element` 0x3b6b000 for the 256-bit chain id. The other four elements', '  are read inline. The `Signature` reader 0x2f8ddd0 calls the same function twice.', '* The iterator is read again from memory after every call.', '', '## What was wrong before', '', "* The earlier harness has its own 256-bit type. The node's 0x3b6b000 is `primitive_types::U256`", '  read by impl-serde, as RE-001-node115-foundation-signature-visit-seq found for `Signature`.', '  With the local type the first element is read inline.', '* With few codegen units the compiler sees 0x3b6b000 together with its caller, proves that it keeps no', '  pointer, and holds the iterator in registers: 1,107 B with 8 units. With 32, 64 and 128 units the', "  body is the node's. In the node the crate is much larger, so the two are apart anyway.", '', '## Limits', '', 'Field names come from the serde names in the binary. `User`, `Address` and `UnvalidatedVec` are', 'newtypes named in the binary; more wrappers would give the same code. The panic location', '0x6473f88 has the same line and column but another source path. Unwind data is not compared.', '', '## Replay', '', 'From the repository root, with fresh directories. Static comparison only; no built program or', 'node is run. Needs pyelftools 0.33.', '', '```sh', 'python3 -B research/work-items/RE-001-multisig-vec-bytes-2fb79c0/check.py', 'python3 -B research/work-items/RE-001-multisig-vec-bytes-2fb79c0/check.py --rebuild work/msv', '```']
+
+
+def readme_md_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_README_MD_EXACT else 'README.md'
+
+
+EXPECTED_MANIFEST_SHA256_EXACT = ['f9eb9ba9ed5cdc8960ba4943b6449de0725828a3f74c2d1e8b4af312cfc48357  bodies.bin', '0000000000000000000000000000000000000000000000000000000000000000  check.py', '7a0e294da0ac9a505179ebe1291cc05fc5e805f2f777e39e1e3f242d238a3a2a  harness/Cargo.lock', '063b18025e47d4a8055a491d73cedf5b6101eb9c6fe5b101989167f0e42b95d5  harness/Cargo.toml', '64962c8f68e53c9a2fe15753ea4806d32b8e8fe5930a7db295605134369fa017  harness/src/main.rs', '041998aebff94e1662b3ea3e0fd2b8121a2f09c34dc6ce60a4696070ea9bcdca  offline.log', 'b59c4dead4732bcb5f5342d8748ffbb00ef337c4588edc72c6433a81956fe81d  README.md', '62f038b6216a490674dd838b77396349e36c36cfba059897756a9badbe1414d5  windows.json']
+
+
+def manifest_sha256_exact_mismatch(lines):
+    norm = [re.sub(r'^[0-9a-f]{64}(  (?:.*/)?check\.py)$', '0' * 64 + r'\1', line)
+            for line in lines]
+    return None if norm == EXPECTED_MANIFEST_SHA256_EXACT else 'MANIFEST.sha256'
+
 
 class Target:
     def __init__(self):
@@ -183,6 +198,11 @@ def verify(target, doc, bodies):
 
 
 def main():
+    packet = HERE
+    if readme_md_exact_mismatch((packet / 'README.md').read_text().splitlines()):
+        raise AssertionError('README.md exact mismatch')
+    if manifest_sha256_exact_mismatch((packet / 'MANIFEST.sha256').read_text().splitlines()):
+        raise AssertionError('MANIFEST.sha256 exact mismatch')
     target = Target()
     path, blob = HERE / 'windows.json', HERE / 'bodies.bin'
     if len(sys.argv) == 3:
