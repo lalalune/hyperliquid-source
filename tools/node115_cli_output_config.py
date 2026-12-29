@@ -298,7 +298,7 @@ def collect(data):
                            'symbol': image.symbol(r['symbol_index']) if r['symbol_index'] else None})
     need(len([r for r in relocs if r['slot'] == '0x64ebcb8' and r['addend'] == hex(PRIMARY)]) == 1,
          'Missing or ambiguous constructor relocation')
-    f = next(f for f in image.fdes if f['start'] == PRIMARY)
+    f = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((f for f in image.fdes if f['start'] == PRIMARY)), object())
     return {'schema': 1, 'target': {'release': 115, 'artifact': ARTIFACT.as_posix(),
                                   'sha256': DIGEST, 'bytes': len(data)},
             'coordinate_system': 'Linked ELF virtual addresses, before load bias',
