@@ -12,6 +12,19 @@ import tempfile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP, CS_OP_IMM
 from elftools.elf.elffile import ELFFile
 
+EXPECTED_OFFLINE_LOG_SHA256 = '4aa16695560352fcb789cc4bd3e95674d596571ddbfa588feb6165a4c56c17cd'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 if not __debug__:
     raise RuntimeError('run without -O')
 packet = Path(__file__).resolve().parent
