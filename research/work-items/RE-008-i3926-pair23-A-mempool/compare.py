@@ -118,8 +118,8 @@ def main():
     for filename, data in (("rebuilt.hex", source.hex() + "\n"),
                            ("comparison.json", json.dumps(report, indent=2) + "\n")):
         if args.write:
-            (HERE / filename).write_text(data)
-        require((HERE / filename).read_text() == data, f"drift: {filename}")
+            (HERE / filename).write_text(data, encoding="utf-8")
+        require((HERE / filename).read_text(encoding="utf-8") == data, f"drift: {filename}")
     print(json.dumps(report, sort_keys=True))
 
 
