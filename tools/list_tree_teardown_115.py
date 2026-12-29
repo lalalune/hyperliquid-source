@@ -50,8 +50,19 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
     """
     if _active is None:
         _active = set()
+    if _deleted is None:
         _deleted = set()
+    if _deletes is None:
         _deletes = []
+    # The traversal state is internal (the walk is an explicit
+    # stack, never a recursive call): a caller-supplied list
+    # crashed raw on discard/add, an aliased active/deleted
+    # set spelled a live node as deleted, and a pre-filled
+    # _deletes returned deletes this routine never made.
+    if type(_active) is not set or type(_deleted) is not set or \
+            type(_deletes) is not list or _active is _deleted or \
+            _active or _deleted or _deletes:
+        raise ValueError("traversal state is not fresh internal state")
     # Explicit stack instead of recursion: the binary inlines eight
     # child levels and then recurses, so nesting depth is bounded by
     # the native stack, not by a small constant -- but a recursive
