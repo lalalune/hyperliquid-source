@@ -183,6 +183,12 @@ def decode_varint32(buf, pos):
     while pos < len(buf):
         byte = buf[pos]
         pos += 1
+        # Five bytes hold 35 payload bits for a u32: a fifth
+        # byte above 0x0f sets bits past bit 31, which the
+        # final mask silently dropped, aliasing an encoding
+        # of a value above u32 onto a small length/value.
+        if shift == 28 and byte & 0x7F > 0x0F:
+            return None
         result |= (byte & 0x7F) << shift
         if byte < 0x80:
             return (result & MASK32, pos)
