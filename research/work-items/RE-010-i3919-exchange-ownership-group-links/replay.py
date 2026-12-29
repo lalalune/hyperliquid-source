@@ -190,7 +190,7 @@ def main():
   require(constants==[0x1a2,2,0],'predicate constants')
   boundaries={'success_tags':[[x,x==constants[0]] for x in (0,1,0x1a1,0x1a2,0x1a3,0xffff)],'pair_lengths':[[x,x==constants[1]] for x in (0,1,2,3,4)],'parent_bytes':[[x,x!=constants[2]] for x in (0,1,2,3,128,255)]}
   out['profiles'].append({'fde':{**{k:hex(f[k]) for k in ('start','end','fde','cie','lsda')},'sha256':hashlib.sha256(get(start,f['end']-start)).hexdigest()},'windows':windows,'paths':paths,'bindings':bindings,'boundaries':boundaries,'anchor_count':len(facts),'corruptions_rejected':corruptions})
- if '--write' in sys.argv:(HERE/'observations.json').write_text(json.dumps(out,indent=1)+'\n')
- else:require(out==json.loads((HERE/'observations.json').read_text()),'record replay')
+ if '--write' in sys.argv:(HERE/'observations.json').write_text(json.dumps(out,indent=1)+'\n', encoding="utf-8")
+ else:require(out==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'record replay')
  print(json.dumps({'target':PIN,'profiles':len(out['profiles']),'FDE_bytes_each':14115,'selected_bytes_total':2*sum(b-a for a,b in W),'anchors_each':len(F),'rejected_mutations':sum(len(p['corruptions_rejected']) for p in out['profiles']),'CFG_paths':sum(len(p['paths']) for p in out['profiles']),'result':'PASS; static ownership evidence, no implementation identity'},indent=2))
 if __name__=='__main__':main()
