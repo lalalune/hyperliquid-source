@@ -232,7 +232,7 @@ def generate(binary, output):
                         raise ValueError('straight-line rejection helper certificate changed')
             (output / f'{name}.objdump.txt').write_bytes(asm.replace(str(snapshot), '<authenticated-node115>').encode('utf-8'))
     (output / 'frames.txt').write_bytes(('\n'.join(frame_lines) + '\n').encode('utf-8'))
-    (output / 'records.json').write_bytes((json.dumps(report, indent=2) + '\n').encode('utf-8'))
+    (output / 'records.json').write_bytes((json.dumps(report, indent=2, sort_keys=True) + '\n').encode('utf-8'))
     return report
 
 
@@ -242,4 +242,4 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=ROOT / 'work/u8-rejection-115')
     args = parser.parse_args()
     report = generate(args.binary, args.output)
-    print(json.dumps({'functions': len(report['ranges']), 'bytes': sum(x['bytes'] for x in report['ranges'].values()), 'executed': False}))
+    print(json.dumps({'functions': len(report['ranges']), 'bytes': sum(x['bytes'] for x in report['ranges'].values()), 'executed': False}, sort_keys=True))
