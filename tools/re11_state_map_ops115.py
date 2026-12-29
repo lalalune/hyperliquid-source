@@ -869,7 +869,7 @@ def generate(out_dir):
             classes[(kind, keylen, stride, oc)] = classes.get((kind, keylen, stride, oc), 0) + 1
             steps += res.get("steps", 0)
             h = hash_key(c["key"], c["seed"], c["g"])
-            cases.append((f"{addr:#x}", n, c["kind"], c["nb"], c["items"], c["growth"], f"{h:016x}", oc,
+            cases.append((f"{addr:#x}", n, c["kind"], c["nb"], c["items"], c["growth"], f"{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(h)}", oc,
                           ";".join(f"{e[0]}" for e in res.get("ev", [])) or "-", res.get("steps", 0), int(ok)))
         n_cases += total
         for mu in muts:
