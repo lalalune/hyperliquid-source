@@ -1086,10 +1086,17 @@ class Machine:
             value = self.pop(width)
             self.put(row.a, width, value)
         elif op == "enter":
-            if row.b[1]:
-                raise Halt("unmodeled ENTER nesting level %d at %#x" % (row.b[1], row.va))
+            # ENTER alloc, level: push the old frame pointer, copy
+            # level-1 display entries from the caller's frame, then
+            # push the new frame address as the last display entry.
             self.push(self.regs[RBP])
-            self.regs[RBP] = self.regs[RSP]
+            frame = self.regs[RSP]
+            if row.b[1]:
+                for _ in range(1, row.b[1]):
+                    self.regs[RBP] = (self.regs[RBP] - 8) & MASK[8]
+                    self.push(self.memory.read(self.regs[RBP], 8))
+                self.push(frame)
+            self.regs[RBP] = frame
             self.regs[RSP] = (self.regs[RSP] - row.a[1]) & MASK[8]
         elif op in ("bt", "btsr", "btr", "btc"):
             if row.b[0] == "r" and row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
