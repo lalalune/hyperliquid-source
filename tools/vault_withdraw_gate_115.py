@@ -2646,7 +2646,7 @@ def render(result):
         "instructions_reached": len(result["reached"]), "mutants": len(result["mutants"]), "mutants_killed": killed,
         "mutants_equivalent": len(equivalent),
     }
-    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True, default=str) + "\n"
+    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True) + "\n"
     files["measure.json"] = json.dumps({"cases": stats["cases"], "negative_controls": controls, "negative_detected": detected,
                                         "equivalent": len(equivalent), "mismatches": stats["mismatches"], "mutants": len(result["mutants"]),
                                         "mutants_killed": killed}, indent=1, sort_keys=True) + "\n"
