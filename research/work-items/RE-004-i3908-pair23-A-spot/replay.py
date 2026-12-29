@@ -234,7 +234,7 @@ def main():
         assert visits or start == 0x2BFD360
         print("FDE", hex(start), hex(end), end-start, "visited PCs", visits,
               hashlib.sha256(read(start, end-start)).hexdigest())
-    assert (HERE/"cases.tsv").read_text() == table
+    assert (HERE/"cases.tsv").read_text(encoding="utf-8") == table
     expected = {line.split("\t")[0]:line.split("\t")[-1] for line in table.splitlines()[1:]}
     inputs = dict(cases())
     assert len(inputs) == len(expected) == len(table.splitlines()) - 1 == 79
