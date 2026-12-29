@@ -325,7 +325,7 @@ def require(condition, message):
 
 
 def relocations(data):
-    sec = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
+    sec = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     require(sec is not None, 'missing.rela.dyn section')
     require(sec['size'] % 24 == 0, 'truncated.rela.dyn section')
     by_offset = {}
@@ -338,7 +338,7 @@ def relocations(data):
 
 def dynsym_name(data, index):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing.dynsym section')
     if not any(s['name'] == '.dynstr' for s in secs):
@@ -675,7 +675,7 @@ def text_census(data):
     disp32 field starts, and GOT-slot call sites for the census
     targets and the builder slot."""
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     tb = data[text['offset']:text['offset'] + text['size']]
     tbase = text['address']
     _, rows, _ = fde_extents(data)
