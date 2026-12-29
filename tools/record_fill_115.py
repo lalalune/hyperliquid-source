@@ -60,9 +60,11 @@ def record_fill(src, dst, ptr_qword, oracle):
         raise ValueError("src and dst must be mappings")
     # Read operands once in load order. Validate before committing
     # stores so malformed mappings still leave the edit untouched.
-    next_file = _read_field(src, 0xD8, "src") & MASK64
-    sequence = _exact_int(ptr_qword, "ptr_qword") & MASK64
-    gate = _read_field(dst, 0x134, "dst") & MASK8
+    # Pin the native widths as literals: rebound MASK8/MASK32/
+    # MASK64 globals must not narrow the gate or copied qwords.
+    next_file = _read_field(src, 0xD8, "src") & ((1 << 64) - 1)
+    sequence = _exact_int(ptr_qword, "ptr_qword") & ((1 << 64) - 1)
+    gate = _read_field(dst, 0x134, "dst") & ((1 << 8) - 1)
     required = (0x58, 0x7C, 0x7F, 0x70)
     if gate:
         # The callee is read only on the nonzero-gate arm: a
@@ -72,7 +74,7 @@ def record_fill(src, dst, ptr_qword, oracle):
         # The zero-gate arm leaves it unread.
         if not callable(oracle):
             raise ValueError("oracle must be callable")
-        families = _read_field(src, 0x40, "src") & MASK64
+        families = _read_field(src, 0x40, "src") & ((1 << 64) - 1)
         required += (0x7D, 0x60)
     # The callee return can only be validated after the call, and
     # the call must observe the unconditional stores, so snapshot
@@ -100,7 +102,7 @@ def record_fill(src, dst, ptr_qword, oracle):
             result = _exact_int(oracle(families, dst),
                                 "callee return value")
             dst[0x7D] = 1
-            dst[0x60] = result & MASK32
+            dst[0x60] = result & ((1 << 32) - 1)
     except BaseException:
         for offset, value in saved.items():
             dst[offset] = value
