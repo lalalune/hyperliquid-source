@@ -36,7 +36,7 @@ def library(crate):
     candidates = list(deps.glob(f'lib{crate}-*.rlib'))
     if crate in ('http', 'hyper'):
         candidates = [p for p in candidates if f'/{crate}-0.' in
-                      p.with_name(p.name[3:-5]+'.d').read_text()]
+                      p.with_name(p.name[3:-5]+'.d').read_text(encoding="utf-8")]
     path, = candidates
     return path
 
@@ -44,7 +44,7 @@ def library(crate):
 def prepare(folder):
     # Copy the locked, licensed source. Only expose the two private types.
     dep = library('http')
-    path = Path(dep.with_name(dep.name[3:-5]+'.d').read_text().splitlines()[0].split()[1])
+    path = Path(dep.with_name(dep.name[3:-5]+'.d').read_text(encoding="utf-8").splitlines()[0].split()[1])
     root = path.parent.parent
     require(root.name == 'http-0.2.12', 'http version')
     src = sorted(root.glob('src/**/*.rs'))
@@ -53,12 +53,12 @@ def prepare(folder):
     require(digest(tree) == HTTP, 'http source hash')
     shutil.copytree(root/'src', folder/'src')
     p = folder/'src/header/map.rs'
-    s = p.read_text()
+    s = p.read_text(encoding="utf-8")
     for name in TYPE.values():
         key = f'struct {name}<T> {{'
         require(s.count(key) == 1, 'type declaration')
         s = s.replace(key, 'pub '+key)
-    p.write_text(s)
+    p.write_text(s, encoding="utf-8")
     with (folder/'src/header/mod.rs').open('a') as f:
         f.write('\npub use self::map::{Bucket,ExtraValue};\n')
     args = ['rustc', '+1.95.0', '--edition=2018', '-O', '-Coverflow-checks=yes',
