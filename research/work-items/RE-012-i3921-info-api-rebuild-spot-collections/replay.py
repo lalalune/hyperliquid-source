@@ -15,7 +15,7 @@ def canonical(s):return re.sub(r'17h[0-9a-f]+E(?:\.llvm\.[0-9]+)?$','17hHASH',s)
 def run(args, log, **kw):
  with log.open('w') as f:subprocess.run(args,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True,**kw)
 def main():
- for p,h in json.loads((HERE/'inputs.json').read_text()).items():assert sha((ROOT/p).read_bytes())==h,p
+ for p,h in json.loads((HERE/'inputs.json').read_text(encoding="utf-8")).items():assert sha((ROOT/p).read_bytes())==h,p
  target=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(target)==SHA
  elf=ELFFile(io.BytesIO(target))
  def read(a,n):
@@ -25,7 +25,7 @@ def main():
   raise AssertionError(hex(a))
  _,fs=eh_frame_records(target);fdes={f['start']:f for f in fs}
  relative={r['r_offset']:r['r_addend'] for s in elf.iter_sections() if isinstance(s,RelocationSection) for r in s.iter_relocations() if r['r_info_type']==8}
- records=json.loads((HERE/'bindings.json').read_text());md=Cs(CS_ARCH_X86,CS_MODE_64)
+ records=json.loads((HERE/'bindings.json').read_text(encoding="utf-8"));md=Cs(CS_ARCH_X86,CS_MODE_64)
  observations=[]
  for r in records:
   start,end=r['start'],r['end'];body=read(start,end-start)
@@ -63,10 +63,10 @@ def main():
  out=Path(tempfile.mkdtemp(prefix='spot-collections-',dir=ROOT/'work'));harness=out/'harness';harness.mkdir()
  original=ROOT/'research/work-items/RE-001-node115-foundation-map-helpers'
  for name in ['Cargo.toml','roots.rs','main.rs']:
-  text=(original/name).read_text()
+  text=(original/name).read_text(encoding="utf-8")
   if name=='Cargo.toml':text=text.replace('../../../src/',str(ROOT/'src')+'/')
   if name=='roots.rs':text=re.sub(r'#\[path = "([^"]+)"\]',lambda m:'#[path = "'+str((original/m[1]).resolve())+'"]',text)
-  (harness/name).write_text(text)
+  (harness/name).write_text(text, encoding="utf-8")
  shutil.copyfile(HERE/'build.lock',harness/'Cargo.lock')
  env=dict(os.environ,CARGO_TARGET_DIR=str(out/'dependencies'),CARGO_BUILD_JOBS='2')
  run(['cargo','+1.95.0','rustc','-j2','--bin','map-probe','--manifest-path',str(harness/'Cargo.toml'),'--release','--offline','--locked','--','--emit=obj,link','-C','save-temps'],out/'dependencies.log',env=env)
@@ -132,7 +132,7 @@ def main():
  assert builds[0]==builds[1]
  import capstone,elftools
  report=dict(target=SHA,byte_controls=1304,relocation_controls=29,boundary_controls=6,rust_tests=3,builds=builds,tools=dict(rustc=subprocess.check_output(['rustc','+1.95.0','-vV'],text=True),binutils=subprocess.check_output(['ld','--version'],text=True).splitlines()[0],capstone=capstone.__version__,pyelftools=elftools.__version__),masks=[])
- (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n');(out/'observations.txt').write_text('\n'.join(observations)+'\n')
+ (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8");(out/'observations.txt').write_text('\n'.join(observations)+'\n', encoding="utf-8")
  print('PASS two fresh builds, three full FDEs:',sum(r['end']-r['start'] for r in records),'placed bytes;',sum(len(r['bindings']) for r in records),'actual ELF relocations')
  print('Results:',out.relative_to(ROOT))
 if __name__=='__main__':main()
