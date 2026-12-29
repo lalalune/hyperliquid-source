@@ -19,6 +19,25 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-002-cpu-quota-115'
@@ -287,7 +306,7 @@ def extract(image):
     for name,insns in decoded.items():
         for ins in insns:
             if ins.mnemonic=='call':
-                row={'owner':name,**instruction(ins)};op=ins.operands[0]
+                row=_strict_merge_pinned({'owner': name}, instruction(ins));op=ins.operands[0]
                 if op.type==X86_OP_IMM:
                     row['target']=hex(op.imm);f=image.owner(op.imm)
                     row['target_fde']=[hex(f['start']),hex(f['end'])]if f else None
@@ -301,7 +320,7 @@ def extract(image):
                     references.append({'owner':name,'site':hex(ins.address),'referent':hex(a),'operand_width':op.size,'binding':image.binding(a)})
     globals_={}
     for name,a,size in [('cpu_cache',0x64fff08,8),('once_state',0x64fdfb0,4)]:
-        no_writers(image,a,size);globals_[name]={'va':hex(a),'bytes':size,**mapped_data(image,a,size)}
+        no_writers(image,a,size);globals_[name]=_strict_merge_pinned({'va': hex(a), 'bytes': size}, mapped_data(image,a,size))
     require(globals_['cpu_cache']['kind']=='writable_PT_LOAD_zero_tail','cache not loader zero tail')
     require(globals_['once_state']['kind']=='file' and globals_['once_state']['hex']=='03000000','once initial file word changed')
     for row in bodies:require(row['sha256']==BODY_SHA[row['name']],'whole body digest changed')
