@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3915-orderbook-pair-emap-ref-22f6d50",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 36662608,
+      "end": 36663762,
+      "label": "Orderbook perpetual matching Pair::emap_ref flip-user collector (0x22f6d50)",
+      "target_body_sha256": "2174ca40c4a553e47ae7cf6cabcfcbf596240b413eda86f6d483620442251298",
+      "source": {
+        "path": "research/work-items/RE-006-node115-orderbook-twins-w6b/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1154,
+        "body_sha256": "cb55913a4260038432c8e45a9a8908878c7a2699d5b4c22f4cdf558ef13fef65"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 12 verified RELA fields; .eh_frame CFA matches up to trailing DW_CFA_nop padding (no LSDA)",
+      "evidence": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "padding",
+        "record": "923a8f141638fec9",
+        "fde_bytes": 80,
+        "lsda_bytes": 0,
+        "evidence": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+        "symbol": "_ZN4book13Pair$LT$T$GT$8emap_ref17h9c1c4ec03cd7c6eaE"
+      }
+    },
+    {
+      "id": "node115-i3915-orderbook-spot-twap-slice-wide-5a124d0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 94446800,
+      "end": 94448457,
+      "label": "Orderbook spot TWAP slice reply, first copy calling 0x5a13f70 (0x5a124d0)",
+      "target_body_sha256": "417eebdbf2e3cfa15268665bcc450fb47e7b0a2a9145757b62751a2f93bd1d0d",
+      "source": {
+        "path": "research/work-items/RE-006-node115-orderbook-twins-w6b/bodies.bin",
+        "encoding": "binary",
+        "offset": 1154,
+        "length": 1657,
+        "body_sha256": "cc356b727c1a990666beddd5e572fb6a3af19d6720189bd7a2005d4704b800cd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 30 verified RELA fields; exact .eh_frame CFA/CIE/personality/LSDA match",
+      "evidence": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "c86414246b934518",
+        "fde_bytes": 84,
+        "lsda_bytes": 61,
+        "evidence": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+        "symbol": "_ZN7l1_twap5slice15slice_spot_wide17he27020a90d490d68E"
+      }
+    },
+    {
+      "id": "node115-i3915-orderbook-spot-twap-slice-5a12b50",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 94448464,
+      "end": 94450121,
+      "label": "Orderbook spot TWAP slice reply, second copy calling 0x5a14c30 (0x5a12b50)",
+      "target_body_sha256": "de1e2269f40559a1e1ded3091a711ececd8330ea1388a4bf855e9f7cbe028052",
+      "source": {
+        "path": "research/work-items/RE-006-node115-orderbook-twins-w6b/bodies.bin",
+        "encoding": "binary",
+        "offset": 2811,
+        "length": 1657,
+        "body_sha256": "cc356b727c1a990666beddd5e572fb6a3af19d6720189bd7a2005d4704b800cd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 30 verified RELA fields; exact .eh_frame CFA/CIE/personality/LSDA match",
+      "evidence": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "c86414246b934518",
+        "fde_bytes": 84,
+        "lsda_bytes": 61,
+        "evidence": "research/work-items/RE-006-node115-orderbook-twins-w6b/census.json",
+        "symbol": "_ZN7l1_twap5slice10slice_spot17hb895f23d58048306E"
+      }
+    }
+  ]
+}
