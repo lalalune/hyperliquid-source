@@ -170,7 +170,7 @@ class Image:
 def witnesses(elf):
     """Locate disjoint, previously compiled witnesses by code, without VAs."""
     all_hits = {}
-    for label, desc in json.loads((HERE / "anchors.json").read_text()).items():
+    for label, desc in json.loads((HERE / "anchors.json").read_text(encoding="utf-8")).items():
         s = desc["source"]
         data = Path(s["path"]).read_bytes()
         check(s["encoding"] in ("binary", "hex"), "witness encoding")
@@ -641,7 +641,7 @@ def main():
     data = Path("artifacts/node/115/hl-node").read_bytes()
     image = Image(data)
     print("node115", DIGEST, "pyelftools", elftools.__version__, "capstone", cs.__version__)
-    compiler = json.loads((HERE / "compiler.json").read_text())
+    compiler = json.loads((HERE / "compiler.json").read_text(encoding="utf-8"))
     predicted = predict_all(image, compiler)
     outputs = compare(data, image, predicted, compiler)
     for name, value in outputs.items():
