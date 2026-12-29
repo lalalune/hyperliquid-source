@@ -203,7 +203,7 @@ VARIANTS = [
 def run_variants(out):
     """Negative results: each variant replaces one exact text of probe/l1/src/bole/user_state.rs."""
     import shutil
-    base = (HERE / "probe/l1/src/bole/user_state.rs").read_text()
+    base = (HERE / "probe/l1/src/bole/user_state.rs").read_text(encoding="utf-8")
     a = normalized(decode(NODE.read_bytes(), *TARGET))
     for i, (name, old, new, *lib) in enumerate(VARIANTS):
         assert base.count(old) == 1, name
@@ -211,14 +211,14 @@ def run_variants(out):
         if src.exists():
             shutil.rmtree(src)
         shutil.copytree(HERE / "probe", src)
-        (src / "l1/src/bole/user_state.rs").write_text(base.replace(old, new))
+        (src / "l1/src/bole/user_state.rs").write_text(base.replace(old, new), encoding="utf-8")
         if lib:
-            text = (src / "l1/src/lib.rs").read_text()
+            text = (src / "l1/src/lib.rs").read_text(encoding="utf-8")
             pairs = lib[0]
             for j in range(0, len(pairs), 2):
                 assert text.count(pairs[j]) == 1, pairs[j]
                 text = text.replace(pairs[j], pairs[j + 1])
-            (src / "l1/src/lib.rs").write_text(text)
+            (src / "l1/src/lib.rs").write_text(text, encoding="utf-8")
         so = build(out / "vt", src)
         sva, ssize = probe_symbol(so)
         b = normalized(decode(so.read_bytes(), sva, ssize))
