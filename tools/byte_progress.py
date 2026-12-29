@@ -7,6 +7,20 @@ from pathlib import Path
 from elf_index import sections
 
 
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
+
 def require(ok, message):
     # Evidence packets pass matches, row lists and counts as conditions, and
     # measured values as messages, so both keep ordinary Python semantics.
@@ -82,9 +96,9 @@ def relaxation_bytes(source, target, offset, kind, name):
         if start < 0 or source[start:start + len(before)] != before or target[start:start + len(after)] != after:
             return None
         if name == 'gotpcrelx-mov-lea':
-            if kind not in (41, 42) or source[offset - 1] & 0xc7 != 0x05 or target[offset - 1] != source[offset - 1]:
+            if kind not in (41, 42) or _strict_prev(source, offset, 1) & 0xc7 != 0x05 or _strict_prev(target, offset, 1) != _strict_prev(source, offset, 1):
                 return None
-            if kind == 42 and not (offset >= 3 and 0x40 <= source[offset - 3] <= 0x4f):
+            if kind == 42 and not (offset >= 3 and 0x40 <= _strict_prev(source, offset, 3) <= 0x4f):
                 return None
         elif kind != 41:
             return None
