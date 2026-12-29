@@ -175,4 +175,4 @@ if __name__ == '__main__':
         require(o.function(name) == repeat.function(name) and
                 eh['table'](o,name) == eh['table'](repeat,name), 'build drift')
         report[name] = compare(n,o,name)
-    (HERE/'graphs.json').write_text(json.dumps(report,separators=(',',':'))+'\n')
+    (HERE/'graphs.json').write_text(json.dumps(report,separators=(',',':'))+'\n', encoding="utf-8")
