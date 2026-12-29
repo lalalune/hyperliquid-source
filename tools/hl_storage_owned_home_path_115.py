@@ -1638,6 +1638,62 @@ import argparse
 import hashlib
 import json
 import random
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 
 def _require_fields(*names):
@@ -2362,11 +2418,11 @@ def main(argv=None):
     if "unclassified" in reasons:
         raise EvidenceError("unclassified undetected mutants: %s" % [hex(p[0]) for p, r in zip(equivalent, reasons) if r == "unclassified"])
     measure = dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(equivalent))
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(measure, indent=1, sort_keys=True) + "\n")
     summary = dict(binary_sha256=SHA256, constants=consts, functions={hex(s): n for s, n in FUNCTIONS}, box_size=BOX_SIZE,
                    detection_cases=dict(ctor=len(ctor_list), verify=len(verify_list), glue=len(glue_list)), executed_instructions=len(seen), instructions=sum(len(v) for v in rows.values()),
                    families={"%s/%s" % k: v for k, v in sorted(families.items())})
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
     return 0
 
 
