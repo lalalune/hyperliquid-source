@@ -65,7 +65,7 @@ def compare(objs):
         i += s["sh_offset"]
         return data[i:i+n]
 
-    old = json.loads((check.HERE / "records.json").read_text())
+    old = json.loads((check.HERE / "records.json").read_text(encoding="utf-8"))
     assert old["target"] == r.SHA
     rows = {}
     excluded = {}
@@ -143,6 +143,6 @@ if __name__ == "__main__":
     result = json.dumps(compare(objs), indent=2) + "\n"
     path = HERE / "comparison.json"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(result)
-    assert result == path.read_text()
+        path.write_text(result, encoding="utf-8")
+    assert result == path.read_text(encoding="utf-8")
     print("two builds, byte and destination controls passed")
