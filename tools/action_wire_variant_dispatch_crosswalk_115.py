@@ -191,6 +191,14 @@ def check_image(image, variants=None):
         raise EvidenceError("serializer indices are not a complete 0..91 set")
     if len(set(targets)) != ENTRY_COUNT:
         raise EvidenceError("dispatcher targets are not unique across the 92 entries")
+    # Indices and targets being unique does not make the
+    # crosswalk a bijection: two indices naming the same
+    # rust variant (or the same serde wire name) attested
+    # one variant dispatching through two tag arms.
+    if len({row["rust_variant"] for row in output}) != ENTRY_COUNT:
+        raise EvidenceError("serializer variant names are not unique across the 92 entries")
+    if len({row["serde_wire_name"] for row in output}) != ENTRY_COUNT:
+        raise EvidenceError("serializer wire names are not unique across the 92 entries")
     output.sort(key=lambda row: row["index"])
     return table_base, output
 
