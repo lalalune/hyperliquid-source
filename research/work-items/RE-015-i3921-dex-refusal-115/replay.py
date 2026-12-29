@@ -322,7 +322,7 @@ def main():
         require((result_key, row) == want, f"{kind} {label}: {result} row {row}")
         lines.append(f"reader {kind:18} {label:12} -> {result} row {row}")
     rows = ["kind\tcase\tdex\tresult\trow"] + [f"{k}\t{lbl}\t{n}\t{r}\t{w}" for k, lbl, n, r, w in vec]
-    (HERE / "vectors.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     status, key, hv, body = respond(img, 4, 500)
     lines.append(f"respond tag 4 status 500 -> status {status} header {key} (Content-Type, as the 200 replies) {hv!r} body {body!r}")
