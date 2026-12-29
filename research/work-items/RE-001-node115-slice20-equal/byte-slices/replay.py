@@ -24,7 +24,7 @@ print(rel[0])
 
 def decode():
     log, _, routes = prior['extract'](data)
-    require(log == (HERE.parent / 'inline-fields/target.txt').read_text())
+    require(log == (HERE.parent / 'inline-fields/target.txt').read_text(encoding="utf-8"))
     raw = data[0x163a10:0x163a28]
     require(struct.unpack('<QQq', raw) == (0x64df9f8, 11 << 32 | 6, 0))
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -79,6 +79,6 @@ fn main() {
     }
     println!("{checks} byte comparisons passed, {} unsupported tags", 136-TAGS.len());
 }
-""")
+""", encoding="utf-8")
     sp.run(['rustc', '--edition=2024', '-O', test, '-o', path/'test'], check=True)
     sp.run([path/'test'], check=True)
