@@ -205,9 +205,9 @@ if __name__ == '__main__':
     report, raw = replay(args.directory)
     for path, data in [('records.json', json.dumps(report, indent=2) + '\n'), ('rebuilt.hex', raw)]:
         if args.write:
-            (HERE / path).write_text(data)
+            (HERE / path).write_text(data, encoding="utf-8")
         else:
-            require(data == (HERE / path).read_text(), path + ' differs')
+            require(data == (HERE / path).read_text(encoding="utf-8"), path + ' differs')
     print(SHA256, report['summary'])
     print(len(report['calls']), 'calls, 3 instruction and 2 displacement mutation controls passed')
     print('Extent differences:', [(hex(r['start']), r['source_size'], r['end']-r['start'])
