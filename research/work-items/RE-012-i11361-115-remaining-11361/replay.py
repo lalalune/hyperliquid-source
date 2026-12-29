@@ -11,16 +11,16 @@ import capstone
 packet = Path(__file__).resolve().parent
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 source = "src/hl-node/src/spot_state.rs"
-before = Path(source).read_text()
+before = Path(source).read_text(encoding="utf-8")
 old = 'let unit: f64 = format!("1e{}", token.wei_decimals).parse().expect("a power of ten");'
 new = 'let unit: f64 = (0..token.wei_decimals).fold(1.0, |v, _| v * 10.0);'
-probe = (packet / "spot.rs").read_text()
+probe = (packet / "spot.rs").read_text(encoding="utf-8")
 assert before.count(old) == 1 and old in ''.join(line.strip() for line in probe.splitlines())
 assert new in probe and 'decimal(balance.total as f64 / unit)' in before
 assert 'format!("{value:.10}")' in before
 patch = difflib.unified_diff(before.splitlines(True), before.replace(old, new).splitlines(True),
                              'a/' + source, 'b/' + source, n=2)
-assert ''.join(patch) == (packet / "spot.patch").read_text()
+assert ''.join(patch) == (packet / "spot.patch").read_text(encoding="utf-8")
 print("RE-012 #11361 node115", digest)
 print("source", sha256(before.encode()).hexdigest())
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
