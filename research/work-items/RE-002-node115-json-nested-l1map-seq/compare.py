@@ -191,24 +191,24 @@ def prepare(copy, zmij=True, key_inline=True):
     shutil.copytree(HARNESS, copy, ignore=shutil.ignore_patterns('target'))
     for m in copy.rglob('Cargo.toml'):
         origin = HARNESS / m.relative_to(copy).parent
-        m.write_text(re.sub(r'path = "(\.\./\.\./[^"]+)"', lambda x: 'path = "%s"' % (origin / x[1]).resolve(), m.read_text()))
+        m.write_text(re.sub(r'path = "(\.\./\.\./[^"]+)"', lambda x: 'path = "%s"' % (origin / x[1]).resolve(), m.read_text(encoding="utf-8")), encoding="utf-8")
     top = copy / 'Cargo.toml'
-    text = top.read_text()
+    text = top.read_text(encoding="utf-8")
     require(text.count('lto = "thin"\n') == 1 and 'package.zmij' not in text, 'harness profile')
-    top.write_text(text.replace('lto = "thin"\n', 'lto = "thin"\n' + (ZMIJ if zmij else '')))
+    top.write_text(text.replace('lto = "thin"\n', 'lto = "thin"\n' + (ZMIJ if zmij else '')), encoding="utf-8")
     ex = copy / 'l/src/exch.rs'
-    text = ex.read_text()
+    text = ex.read_text(encoding="utf-8")
     require(text.count(SEQ_OLD) == 1, 'SeqMap serialize')
-    ex.write_text(text.replace(SEQ_OLD, SEQ_NEW))
+    ex.write_text(text.replace(SEQ_OLD, SEQ_NEW), encoding="utf-8")
     it = copy / 'l/src/l1_map.rs'
-    text = it.read_text()
+    text = it.read_text(encoding="utf-8")
     require(text.count(ARM) == 1, 'L1Map iterator arm')
-    it.write_text(text.replace(ARM, 'Entries::Large(e) => tree_next(e)') + TREE)
+    it.write_text(text.replace(ARM, 'Entries::Large(e) => tree_next(e)') + TREE, encoding="utf-8")
     oh = copy / 'l/src/oracle_hip3.rs'
-    text = oh.read_text()
+    text = oh.read_text(encoding="utf-8")
     require(text.count(ROK_OLD) == 1, 'ReferenceOracleKey derive')
     if key_inline:
-        oh.write_text(text.replace(ROK_OLD, ROK_NEW))
+        oh.write_text(text.replace(ROK_OLD, ROK_NEW), encoding="utf-8")
 
 
 def build(out, zmij=True, key_inline=True):
@@ -364,7 +364,7 @@ def bind(t, start, body, code, index, registered):
 def match():
     t = Target()
     blob = (HERE / 'bodies.bin').read_bytes()
-    bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
+    bodies = json.loads((HERE / 'bodies.json').read_text(encoding="utf-8"))['bodies']
     code = lambda c: blob[c['offset']:c['offset'] + c['length']]
     index = collections.defaultdict(list)
     for c in bodies:
@@ -373,8 +373,8 @@ def match():
     registered = {w['start']: w for w in live}
     records, rejected = [], []
     old = HERE / 'windows.json'
-    earlier = {r['start']: r.get('replaces', []) for r in json.loads(old.read_text())['records']} if old.exists() else {}
-    for start in (int(s, 16) for s in json.loads((HERE / 'targets.json').read_text())['starts']):
+    earlier = {r['start']: r.get('replaces', []) for r in json.loads(old.read_text(encoding="utf-8"))['records']} if old.exists() else {}
+    for start in (int(s, 16) for s in json.loads((HERE / 'targets.json').read_text(encoding="utf-8"))['starts']):
         end = t.fde[start]
         target, seen = t.read(start, end - start), []
         for c in bodies:
@@ -411,7 +411,7 @@ def match():
                'relocations': sum(len(r['relocations']) for r in records), 'bindings': dict(sorted(kinds.items())), 'rejected': len(rejected)}
     doc = {'schema_version': 1, 'work_item': 'RE-002', 'target_sha256': SHA, 'captured_binary_executed': False,
            'summary': summary, 'records': records, 'rejected': rejected}
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(summary, indent=1))
     for r in rejected:
         print('rejected', r['start'], r['reason'])
@@ -444,22 +444,22 @@ def register(records, blob):
                    'source_kind': 'rustc 1.95.0 compiler object (RE-002 trading-state harness with an out-of-line B-tree next)',
                    'boundary_basis': 'Complete .eh_frame .text FDE',
                    'evidence': ev, 'relocations': {'path': ev, 'pointer': ['records', i, 'relocations']}})
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':')) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':')) + '\n', encoding="utf-8")
     gone = {i for r in records for i in r['replaces']}
     for name in COPY_SHARDS:
         f = ROOT / name
-        raw = f.read_text()
+        raw = f.read_text(encoding="utf-8")
         doc = json.loads(raw)
         require(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n' == raw, name + ' format')
         doc['windows'] = [w for w in doc['windows'] if w['id'] not in gone]
-        f.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n')
+        f.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     path = ROOT / 'research/byte-windows.json'
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     reg['evidence_sha256'][ev] = digest((HERE / 'windows.json').read_bytes())
     reg['evidence_sha256'][REL + '/bodies.bin'] = digest(blob)
-    path.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     print('registered', len(ws), SHARD)
 
 
