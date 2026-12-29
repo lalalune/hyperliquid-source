@@ -24,10 +24,10 @@ def build(units):
         root = Path(tmp).resolve()
         base = r.w.BASE
         shutil.copy(base / "Cargo.lock", root)
-        manifest = (base / "Cargo.toml").read_text().replace("[[bin]]", "[lib]")
+        manifest = (base / "Cargo.toml").read_text(encoding="utf-8").replace("[[bin]]", "[lib]")
         manifest = manifest.replace("../../../../src", str(v.ROOT / "src"))
-        (root / "Cargo.toml").write_text(manifest.replace("units = 1", f"units = {units}"))
-        source = (base / "lookup.rs").read_text().split("#[cfg(test)]")[0]
+        (root / "Cargo.toml").write_text(manifest.replace("units = 1", f"units = {units}"), encoding="utf-8")
+        source = (base / "lookup.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
         source = source.replace("#![forbid(unsafe_code)]", "#![allow(dead_code, improper_ctypes)]")
         source = source.replace("derive(Eq", "derive(Clone, Copy, Eq")
         keep = ["Reverse::insert", "Alternate::get_index_of::<Account>", "other",
@@ -35,8 +35,8 @@ def build(units):
         source = source.replace("fn main() {", "pub fn main() {" + "".join(
             f"std::hint::black_box({item} as *const ());" for item in keep))
         for file in [r.HERE / "reverse.rs", r.w.HERE / "other.rs", HERE / "callers.rs"]:
-            source += file.read_text()
-        (root / "lookup.rs").write_text(source)
+            source += file.read_text(encoding="utf-8")
+        (root / "lookup.rs").write_text(source, encoding="utf-8")
         prefix = "/home/ubuntu/hl/code_Mainnet/z_vendor"
         flags = " ".join(f"--remap-path-prefix={v.ROOT}/src/node115-risk-spot-hold-{part}/vendor/{folder}={prefix}/{dest}"
                          for part, folder, dest in [("release", "indexmap-2.10.0", "indexmap"),
