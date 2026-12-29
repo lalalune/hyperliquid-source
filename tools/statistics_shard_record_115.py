@@ -261,7 +261,18 @@ class Histogram:
         buckets = [_exact(c, "bucket count") for c in self.buckets]
         lo = None if self.min is None else _exact(self.min, "min")
         hi = None if self.max is None else _exact(self.max, "max")
-        return (buckets, lo, hi, _exact(self.count, "count"),
+        count = _exact(self.count, "count")
+        # record() moves one bucket and the count together, so
+        # the bucket total (mod 2^64) is the count: a histogram
+        # whose count disagrees with its buckets reported an
+        # average/percentile over samples no bucket holds (or
+        # hid recorded samples behind count 0). Refuse it, and
+        # an inverted min/max once samples exist.
+        if sum(buckets) & MASK64 != count:
+            raise ValueError("histogram count disagrees with its buckets")
+        if count and lo is not None and hi is not None and lo > hi:
+            raise ValueError("histogram min is past its max")
+        return (buckets, lo, hi, count,
                 _exact(self.sum, "sum"), _exact(self.sum_sq, "sum_sq"))
 
     def record(self, value):
