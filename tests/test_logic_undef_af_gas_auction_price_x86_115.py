@@ -107,6 +107,29 @@ class LogicUndefAf(unittest.TestCase):
             for flag in ("cf", "of", "sf", "zf", "pf", "af"):
                 self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
 
+    def test_condition_on_poisoned_flags_halts_both(self):
+        for mod in MODULES:
+            # div poisons every status flag: jo/jb/je/js/jp/jl must
+            # Halt, not branch on invented values.
+            m = mod.Machine(None)
+            m.regs[0] = 13
+            m.regs[2] = 0
+            m.regs[1] = 4
+            m.step(mod.Insn(0x1000, 2, "div", ("r", 1), None, 8))
+            for code in (0, 2, 4, 8, 10, 12):  # jo/jb/je/js/jp/jl
+                with self.assertRaises(mod.Halt,
+                                       msg="%s cc=%d" % (mod.__name__, code)):
+                    m.condition(code)
+            # mul defines CF/OF but poisons SF: jl (SF != OF) Halts,
+            # jo still reads the defined OF.
+            m = mod.Machine(None)
+            m.regs[0] = 3
+            m.regs[1] = 4
+            m.step(mod.Insn(0x1000, 2, "mul", ("r", 1), None, 8))
+            self.assertFalse(m.condition(0), mod.__name__)  # jo: OF defined
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                m.condition(12)  # jl reads poisoned SF
+
 
 if __name__ == "__main__":
     unittest.main()

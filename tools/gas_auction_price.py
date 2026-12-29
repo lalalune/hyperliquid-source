@@ -778,8 +778,16 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        if code in (10, 11) and self.pf is None:
-            raise Halt("parity flag read after an instruction that leaves PF undefined")
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction (e.g. SF/ZF/PF/AF after mul, all status
+        # flags after div); a condition reading it must halt instead
+        # of inventing a concrete value (None read as False).
+        needed = (("of",), ("cf",), ("zf",), ("cf", "zf"), ("sf",),
+                  ("pf",), ("sf", "of"), ("zf", "sf", "of"))[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that "
+                           "leaves it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
