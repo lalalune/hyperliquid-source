@@ -377,6 +377,18 @@ def decode(read, va):
             raise EvidenceError("66h jmp rel32 at %#x" % va)
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xDF and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 0:
+            reg, rm = modrm()
+            return finish("fild", rm, ("r", 0), 2)
+    if byte == 0xDB and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 0:
+            reg, rm = modrm()
+            return finish("fild", rm, ("r", 0), 4)
+    if byte == 0xDF and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 5:
+            reg, rm = modrm()
+            return finish("fild", rm, ("r", 0), 8)
     if byte == 0xEB:
         if opsize and not wide:
             raise EvidenceError("66h jmp rel8 at %#x" % va)
@@ -1177,6 +1189,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fild":
+            stack = getattr(self, "x87_stack", None)
+            if stack is None:
+                stack = self.x87_stack = []
+            if len(stack) >= 8:
+                raise EvidenceError("fild on a full x87 stack")
+            bits = self.memory.read(self.address(row.a), width)
+            stack.append(float(bits - (1 << (8 * width)) if bits & SIGN[width] else bits))
         else:
             self.step_vector(row, op)
         return row.next
