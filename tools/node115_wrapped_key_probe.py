@@ -302,7 +302,7 @@ def rel32_scan(data, text, target):
 
 def source_record(data, secs, caller_rows):
     site, slot, string = 0x2eedfa1, 0x6461510, 0x4402cd
-    instruction = next(r for r in caller_rows if r['va'] == site)
+    instruction = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in caller_rows if r['va'] == site)), object())
     demand(instruction['op'] == 'lea' and instruction['args'][0] == 'rdx', 'source LEA changed')
     raw = bytes.fromhex(instruction['bytes'])
     demand(len(raw) == 7 and raw[:3] == bytes.fromhex('488d15') and
