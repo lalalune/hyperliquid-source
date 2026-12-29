@@ -11,6 +11,25 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -741,20 +760,20 @@ def collect(data):
                           'length': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': raw.hex()})
     pins = []
     for name, va, expected in PINS:
-        pins.append({'name': name, **check_pin(data, secs, va, expected)})
+        pins.append(_strict_merge_pinned({'name': name}, check_pin(data, secs, va, expected)))
     edges = []
     for name, va, op, expected in EDGES:
         row = rel32_or_rel8(data, secs, va, op)
         if int(row['target_va'], 16) != expected:
             raise ValueError('edge target mismatch at ' + hex(va))
-        edges.append({'name': name, **row})
+        edges.append(_strict_merge_pinned({'name': name}, row))
     refs = []
     for name, va, op, expected in RIP:
         row = rip_relative(data, secs, va, op)
         if int(row['target_va'], 16) != expected:
             raise ValueError('RIP target mismatch at ' + hex(va))
-        refs.append({'name': name, **row})
-    immediates = [{'name': name, **movabs_immediate(data, secs, va, op, expected)}
+        refs.append(_strict_merge_pinned({'name': name}, row))
+    immediates = [_strict_merge_pinned({'name': name}, movabs_immediate(data, secs, va, op, expected))
                   for name, va, op, expected in SCALAR_IMMEDIATES]
     rel_rows = [relative_reloc(rels, slot, addend) for slot, addend in RELOCS]
     records = [record(data, secs, rels, 0x64c04c8 + 56 * i) for i in range(23)]
