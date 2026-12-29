@@ -109,7 +109,7 @@ def main():
             text_sha256=digest(probe.table('.text')),relocations=rows,comparison=v.compare(b['body'],a['body'],rows),
             controls=controls(a,b,rows),leaf_diagnostic=diagnostic,leaf_unclosed_relocations=leaf_rows))
     need(records[0]==records[1],'two-build records')
-    prior=json.loads((HERE/'prior-records.json').read_text())
+    prior=json.loads((HERE/'prior-records.json').read_text(encoding="utf-8"))
     for path,h in prior['source_hashes'].items():
         if 'pending-lower-bound' not in path:need(digest((ROOT/path).read_bytes())==h,'prior dependency drift')
     files=[UTILITY,HERE/'probe/Cargo.toml',HERE/'probe/Cargo.lock',HERE/'probe/src/main.rs',HERE/'tests.rs']
@@ -124,14 +124,14 @@ def main():
     asm='\n'.join(f'{i.address:08x} {i.bytes.hex():30s} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
     encoded=json.dumps(record,indent=2)+'\n'
     if os.environ.get('CAPTURE_REMOVE_ROUTE')=='1':
-        (HERE/'records.json').write_text(encoded);(HERE/'observations.asm').write_text(asm)
-    saved=json.loads((HERE/'records.json').read_text())
+        (HERE/'records.json').write_text(encoded, encoding="utf-8");(HERE/'observations.asm').write_text(asm, encoding="utf-8")
+    saved=json.loads((HERE/'records.json').read_text(encoding="utf-8"))
     need({k:x for k,x in saved.items() if k!='result'}=={k:x for k,x in record.items() if k!='result'},'static record drift')
     for k in ('bytes','relocation_bytes','non_relocation_bytes','equal_non_relocation_bytes','relocation_qualified'):
         need(saved['result']['comparison'][k]==record['result']['comparison'][k],'comparison drift')
     need(saved['result']['controls']==record['result']['controls'],'controls drift')
-    need((HERE/'observations.asm').read_text()==asm,'assembly drift')
-    (work/'latest-records.json').write_text(encoded)
+    need((HERE/'observations.asm').read_text(encoding="utf-8")==asm,'assembly drift')
+    (work/'latest-records.json').write_text(encoded, encoding="utf-8")
     print(json.dumps(dict(status='PASS',target=SHA,helper=hex(START),bytes=669,non_relocation_equal=661,
         resolved_direct_calls=2,builds=2,rust_tests=4,rejected_controls=records[0]['controls'],
         leaf_diagnostic_equal=1870,leaf_unclosed_fields=len(leaf_rows),prior_dependencies='unchanged')))
