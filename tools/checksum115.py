@@ -58,6 +58,25 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -328,7 +347,7 @@ def _u32(data, off):
     off = _int(off, 'word offset', 0, max(0, len(data) - 4))
     if off + 4 > len(data):
         raise ValueError('u32 read past the end of its source')
-    return struct.unpack_from('<I', data, off)[0]
+    return _unpack_from_strict('<I', data, off)[0]
 
 
 def _u64(data, off):
@@ -336,7 +355,7 @@ def _u64(data, off):
     off = _int(off, 'word offset', 0, max(0, len(data) - 8))
     if off + 8 > len(data):
         raise ValueError('u64 read past the end of its source')
-    return struct.unpack_from('<Q', data, off)[0]
+    return _unpack_from_strict('<Q', data, off)[0]
 
 
 def rol32(value, count):
@@ -846,7 +865,7 @@ def xxh3_64_short_reference(data):
         return h
     if n <= 8:
         first = struct.unpack_from('<I', data, 0)[0]
-        last = struct.unpack_from('<I', data, n - 4)[0]
+        last = _unpack_from_strict('<I', data, n - 4)[0]
         input64 = struct.unpack('<Q', struct.pack('<II', last, first))[0]
         keyed = input64 ^ 0xC73AB174C5ECD5A2
         h = keyed
@@ -859,7 +878,7 @@ def xxh3_64_short_reference(data):
         h ^= h >> 28
         return h % (1 << 64)
     a = struct.unpack_from('<Q', data, 0)[0] ^ 0x6782737BEA4239B9
-    b = struct.unpack_from('<Q', data, n - 8)[0] ^ 0xAF56BC3B0996523A
+    b = _unpack_from_strict('<Q', data, n - 8)[0] ^ 0xAF56BC3B0996523A
     lo, hi = _mul128_limbs(a, b)
     t = (_bswap64_ref(a) + (b + n) + (hi ^ lo)) % (1 << 64)
     x = t ^ (t >> 37)
