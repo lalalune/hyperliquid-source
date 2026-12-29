@@ -130,9 +130,9 @@ def behavior():
         if release: base+=['-Cpanic=abort']
         run(base+[P/'checks.rs','-o',W/'checks'])
         print(('release' if release else 'debug')+': '+run([W/'checks']).strip())
-    src=SOURCE.read_text().replace('use crate::','use bincode_fork::')
-    checks=(P/'checks.rs').read_text().replace('use bincode_fork::{octet_flag_frame,','#[path="mutant.rs"] mod octet_flag_frame;\nuse bincode_fork::{')
-    (W/'mutant_checks.rs').write_text(checks)
+    src=SOURCE.read_text(encoding="utf-8").replace('use crate::','use bincode_fork::')
+    checks=(P/'checks.rs').read_text(encoding="utf-8").replace('use bincode_fork::{octet_flag_frame,','#[path="mutant.rs"] mod octet_flag_frame;\nuse bincode_fork::{')
+    (W/'mutant_checks.rs').write_text(checks, encoding="utf-8")
     mutants={
         'inverted-flag':('u32::from(flag)','u32::from(!flag)'),
         'wrong-terminator':('encoder.write_u8(0)?','encoder.write_u8(1)?'),
@@ -142,7 +142,7 @@ def behavior():
     }
     for name,(old,new) in mutants.items():
         assert src.count(old)==1
-        (W/'mutant.rs').write_text(src.replace(old,new))
+        (W/'mutant.rs').write_text(src.replace(old,new), encoding="utf-8")
         run(base+[W/'mutant_checks.rs','-o',W/'mutant_checks'])
         p=subprocess.run([W/'mutant_checks'],capture_output=True,text=True)
         assert p.returncode and 'assertion `left == right` failed' in p.stderr,name
@@ -150,7 +150,7 @@ def behavior():
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--write',action='store_true');args=ap.parse_args()
-    for name,digest in json.loads((P/'validation.json').read_text())['input_hashes'].items():
+    for name,digest in json.loads((P/'validation.json').read_text(encoding="utf-8"))['input_hashes'].items():
         assert sha((ROOT/name).read_bytes())==digest,name
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     W.mkdir(parents=True,exist_ok=True)
@@ -158,9 +158,9 @@ if __name__=='__main__':
     files={'observations.json':json.dumps(observation,indent=2)+'\n','comparison.json':json.dumps(comparison,indent=2)+'\n',
            'target.asm':assembly,'compiled.hex':compiled}
     for name,content in files.items():
-        if args.write: (P/name).write_text(content)
-        else: assert (P/name).read_text()==content,name
-    (W/'compiled-objdump.txt').write_text(raw)
+        if args.write: (P/name).write_text(content, encoding="utf-8")
+        else: assert (P/name).read_text(encoding="utf-8")==content,name
+    (W/'compiled-objdump.txt').write_text(raw, encoding="utf-8")
     print('PASS static FDE/CFG/caller/RELA/data anchors and 8 byte-corruption controls')
     print('Compiler comparison: '+json.dumps(comparison))
     behavior()
