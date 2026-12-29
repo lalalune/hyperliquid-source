@@ -117,7 +117,7 @@ def compiler(root,mapped):
     symbols = {s:roles[v] for v in roles for s in exe.names[v]}
     if mapped:
         positions, files = {}, set()
-        for line in (root/"src/hl_hf_probe.map").read_text().splitlines():
+        for line in (root/"src/hl_hf_probe.map").read_text(encoding="utf-8").splitlines():
             if ":(.text." not in line:
                 continue
             v,lma,n,align,entry = line.split(maxsplit=4)
