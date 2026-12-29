@@ -175,6 +175,13 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
         trace.append(("abort", PLT_ABORT, result))
         return trace
     for node in nodes:
+        # NODE_SIZE is the native 0x18 list-node size the sized
+        # delete is called with: rebound, the trace freed each
+        # node at a size the routine never passes. The empty
+        # list arm never reads it.
+        if type(globals().get("NODE_SIZE")) is not int or \
+                globals().get("NODE_SIZE") != 0x18:
+            raise ValueError("node size constant is not 0x18")
         trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
     trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
     trace.append(("zero", "+0xf0"))
