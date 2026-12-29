@@ -29,13 +29,13 @@ def compile_driver(tmp, control=False):
     source = dest/'src/main.rs'
     if not control:
         shutil.copytree(PARENT/'harness',dest)
-    extra = (HERE/'state.rs').read_text()
+    extra = (HERE/'state.rs').read_text(encoding="utf-8")
     if control:
         extra = extra.replace('rename = "m"','rename = "x"')
-    src = (PARENT/'harness/src/main.rs').read_text()
+    src = (PARENT/'harness/src/main.rs').read_text(encoding="utf-8")
     src = src.replace('fn main() {',extra+'\nfn main() {')
     src = src.replace('    let p: P =','    std::hint::black_box(serde_json::from_str::<Hip3State>(&a[1]).unwrap());\n    let p: P =')
-    source.write_text(src)
+    source.write_text(src, encoding="utf-8")
     flags = '-Csave-temps --remap-path-prefix='+str(ROOT/'src/global-constants/vendor/serde_json-1.0.152')
     env = dict(os.environ, CARGO_NET_OFFLINE='true', CARGO_TARGET_DIR=str(tmp/'target'),
                RUSTFLAGS=flags+'=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json')
@@ -142,7 +142,7 @@ def measure(tmp):
     _,bad = by_size(control,199)
     require(not p.same_function(target,bad,VISITOR),'wrong spelling must fail visitor')
     print('renamed m to x: decoder still qualifies, visitor rejected')
-    (tmp/'edges.json').write_text(json.dumps(links,sort_keys=True,separators=(',',':'))+'\n')
+    (tmp/'edges.json').write_text(json.dumps(links,sort_keys=True,separators=(',',':'))+'\n', encoding="utf-8")
 
 
 if __name__=='__main__':
