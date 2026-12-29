@@ -93,7 +93,13 @@ def capacity(string):
     _exact_string(string, "string")
     if _sso(string):
         return SSO_CAPACITY
-    return _exact(_field(string, "capacity"), "capacity") & ((1 << 64) - 1)
+    value = _exact(_field(string, "capacity"), "capacity")
+    if value < 0:
+        # Capacity is the unsigned qword at +0x10: a negative
+        # spelling masked to 2**64-1 reported a heap capacity
+        # no allocation has, steering concat's path choice.
+        raise ValueError("capacity must be non-negative")
+    return value & ((1 << 64) - 1)
 
 
 def make_string(data, capacity=None, sso=None):
@@ -104,6 +110,8 @@ def make_string(data, capacity=None, sso=None):
         raise ValueError("sso must be an exact bool")
     if capacity is not None:
         capacity = _exact(capacity, "capacity")
+        if capacity < 0:
+            raise ValueError("capacity must be non-negative")
     return {"bytes": data,
             "capacity": (capacity or 0) & ((1 << 64) - 1), "sso": sso}
 
