@@ -129,7 +129,7 @@ def verify(data, authenticate=True):
             (0x4de05f7, 'mov', 'rdi, rbx')]:
         raise ValueError('flat-map handoff no longer preserves the context pointer')
 
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    rela = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     relocs = list(struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']]))
 
     def relocation_at(slot):
