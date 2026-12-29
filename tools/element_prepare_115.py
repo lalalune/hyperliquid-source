@@ -162,6 +162,12 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             # after the callback, so a callback mutating it
             # to a bool/float refuses instead of aliasing 1.
             _check_store_key(holder, "counter")
+            if not any(type(key) is str and key == "counter"
+                       for key in holder):
+                # prepare ran after the counter was validated:
+                # a prepare that deleted it crashed the increment
+                # with a raw KeyError mid-loop.
+                raise ValueError("holder counter deleted by prepare")
             holder["counter"] = (_exact(_field(holder, "counter"),
                                          "counter") + 1) & MASK32
         _check_store_key(holder, "ready")
