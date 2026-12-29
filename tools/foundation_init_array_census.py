@@ -19,6 +19,20 @@ import json
 import struct
 from pathlib import Path
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 TARGET_SHA256 = (
     'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 )
@@ -419,7 +433,7 @@ def parse_eh_frame(data, section):
         offset += 4
         if length == 0:
             terminated = True
-            assert data[offset:stop] == b'\x00' * (stop - offset), \
+            assert data[offset:stop] == _strict_repeat(b'\x00', stop - offset), \
                 'records follow the .eh_frame terminator'
             break
         if length == 0xffffffff:
