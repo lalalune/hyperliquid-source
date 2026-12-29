@@ -80,9 +80,9 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = root/"check"
     for name, before, after in [("base","",""), ("first","std::mem::swap(new, prior);",""),
                                 ("short","new.key != prior.key","new.key[..19] != prior.key[..19]")]:
-        code = src.read_text()
+        code = src.read_text(encoding="utf-8")
         assert before in code
-        (root/"collector.rs").write_text(code.replace(before, after))
+        (root/"collector.rs").write_text(code.replace(before, after), encoding="utf-8")
         probe.write_text(r"""
 mod collector;
 use collector::*;
@@ -109,7 +109,7 @@ fn main() {
         }
     }
 }
-""")
+""", encoding="utf-8")
         run("rustc", "--edition=2021", "-Copt-level=2", probe, "-o", exe)
         got = sp.check_output([exe], input=inputs)
         print(name, sha256(got).hexdigest(), "equal", got == expect)
