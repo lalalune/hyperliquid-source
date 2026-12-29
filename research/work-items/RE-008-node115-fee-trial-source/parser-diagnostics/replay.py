@@ -8,7 +8,7 @@ previous = Path(__file__).resolve().parents[1] / "linked-slow-parser"
 with redirect_stdout(StringIO()) as log:
     base = runpy.run_path(str(previous / "replay.py"))
 check = base["check"]
-old = (previous / "comparison.log").read_text().splitlines()
+old = (previous / "comparison.log").read_text(encoding="utf-8").splitlines()
 new = log.getvalue().splitlines()
 # Parent replay independently resolves the call slot to the parser symbol.
 check(old[:1] == new[:1] and old[2:] == new[2:], "parser replay")
