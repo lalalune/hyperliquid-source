@@ -12,7 +12,7 @@ prev = root.parent / "trailer-release-15ded90"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     trailer = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+assert log.getvalue() == (prev / "offline.txt").read_text(encoding="utf-8")
 stage = trailer["stage"]
 spawn = trailer["spawn"]
 print(stage["ctx"]["digest"], "trailer replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
