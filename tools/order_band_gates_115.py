@@ -966,6 +966,10 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is undefined for a masked count != 1 (Intel
+                    # SDM); set_logic's False must not survive.
+                    self.of = None
             self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
         elif op == "movx":
             if row.a[0] == "x":
@@ -1018,16 +1022,24 @@ class Machine:
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "lahf":
-            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
-            # copy and reads as 0, like the other unmodelled flag bits.
+            # AH = SF:ZF:0:AF:0:PF:1:CF. AF is modelled here, so it
+            # must be emitted at bit 4; a flag poisoned to None (e.g.
+            # AF after a shift) is undefined: halt, do not emit 0.
+            for flag in ("sf", "zf", "af", "pf", "cf"):
+                if getattr(self, flag) is None:
+                    raise Halt("lahf with %s undefined after an "
+                               "instruction that leaves it undefined"
+                               % flag.upper())
             ah = (int(self.sf) << 7 | int(self.zf) << 6
-                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+                  | int(self.af) << 4 | int(self.pf) << 2 | 1 << 1
+                  | int(self.cf))
             self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
         elif op == "sahf":
-            # SF/ZF/PF/CF load from AH; OF is not affected.
+            # SF/ZF/AF/PF/CF load from AH; OF is not affected.
             ah = self.regs[RAX] >> 8 & 0xFF
             self.sf = bool(ah & 0x80)
             self.zf = bool(ah & 0x40)
+            self.af = bool(ah & 0x10)
             self.pf = bool(ah & 0x04)
             self.cf = bool(ah & 0x01)
         elif op == "xchg":
@@ -1065,6 +1077,8 @@ class Machine:
                 self.af = None  # AF undefined after shld/shrd
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    self.of = None  # OF undefined for count != 1
             else:  # flags stay; a 32-bit register's upper half clears
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "div":

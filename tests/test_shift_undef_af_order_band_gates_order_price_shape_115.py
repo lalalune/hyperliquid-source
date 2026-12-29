@@ -90,6 +90,59 @@ class ShiftUndefAf(unittest.TestCase):
             step(mod, m, "4883f801")       # cmp rax, 1: no borrow
             self.assertIs(m.af, False, mod.__name__)
 
+    def test_band_lahf_sahf_carry_af(self):
+        m = machine(band, value=0x0F)
+        step(band, m, "4883c001")       # add rax, 1: AF=1
+        self.assertIs(m.af, True)
+        step(band, m, "9f")             # lahf
+        self.assertTrue(m.regs[band.RAX] >> 8 & 0x10)
+        m.af = False
+        step(band, m, "9e")             # sahf restores AF from AH bit 4
+        self.assertIs(m.af, True)
+
+    def test_band_lahf_halts_on_poisoned_af(self):
+        m = machine(band, value=1)
+        step(band, m, "48c1e001")       # shl rax, 1 -> AF undefined
+        self.assertIsNone(m.af)
+        with self.assertRaises(band.Halt):
+            step(band, m, "9f")         # lahf must not emit AF=0
+
+    def test_shape_pushf_popf_carry_af(self):
+        # shape has no lahf/sahf; pushf/popf is its AF image path.
+        m = machine(shape, value=0x0F)
+        step(shape, m, "4883c001")      # add rax, 1: AF=1
+        self.assertIs(m.af, True)
+        step(shape, m, "9c")            # pushf
+        self.assertTrue(m.memory.read(m.regs[shape.RSP], 8) & 0x10)
+        m.af = False
+        step(shape, m, "9d")            # popf restores AF from bit 4
+        self.assertIs(m.af, True)
+        m = machine(shape, value=1)
+        step(shape, m, "48c1e001")      # shl rax, 1 -> AF undefined
+        with self.assertRaises(shape.Halt):
+            step(shape, m, "9c")        # pushf must not emit AF=0
+
+    def test_shift_of_undefined_unless_count_one(self):
+        for mod in MODULES:
+            for code in ("48c1e005",    # shl rax, 5
+                         "48c1e805",    # shr rax, 5
+                         "48c1f805",    # sar rax, 5
+                         "480fa4d804",  # shld rax, rbx, 4
+                         "480fadd8"):   # shrd rax, rbx, cl (cl=4)
+                m = machine(mod)
+                m.regs[mod.RCX] = 4
+                step(mod, m, code)
+                self.assertIsNone(m.of, (mod.__name__, code))
+                with self.assertRaises(mod.Halt, msg=mod.__name__):
+                    m.condition(0)      # jo reads undefined OF
+            for code in ("48c1e001", "480fa4d801"):  # count 1: OF defined
+                m = machine(mod, value=0x4000000000000000)
+                step(mod, m, code)
+                self.assertIsNotNone(m.of, (mod.__name__, code))
+            m = machine(mod)            # count 0: flags unchanged
+            step(mod, m, "48c1e000")
+            self.assertIs(m.of, True, mod.__name__)
+
     def test_condition_halts_on_poisoned_flag(self):
         for mod in MODULES:
             m = machine(mod)
