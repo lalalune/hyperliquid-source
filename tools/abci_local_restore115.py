@@ -819,7 +819,7 @@ def analyse(data):
                'selected_counts': {name: len(rows) for name, (_, rows) in sorted(results.items())},
                'limits': 'Selected unwind extents and byte windows only; not complete function coverage, runtime behavior, a whole loader, or equivalence.'}
     encoded = {name: tsv_bytes(header, rows) for name, (header, rows) in results.items()}
-    encoded['summary.json'] = (json.dumps(summary, sort_keys=True, indent=2) + '\n').encode()
+    encoded['summary.json'] = (json.dumps(summary, sort_keys=True, indent=2, allow_nan=False) + '\n').encode()
     return encoded
 
 
