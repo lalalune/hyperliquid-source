@@ -185,16 +185,16 @@ def register(document):
     reg.LINK.REL, reg.LINK.ID = HERE.relative_to(ROOT).as_posix(), 'transport-exchange'
     reg.LINK.FUNCTIONS = {f['key']: (f['start'], f['label']) for f in FUNCS}
     reg.SHARD = ROOT / 'research/byte-windows/fp-transport.json'
-    pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
+    pretty = reg.SHARD.read_text(encoding="utf-8").startswith('{\n  "schema_version"')
     reg.register(document)
-    shard = json.loads(reg.SHARD.read_text())
+    shard = json.loads(reg.SHARD.read_text(encoding="utf-8"))
     for f in FUNCS:
         if f['dependency']:
             row, = (w for w in shard['windows'] if w['id'] == f"node115-fp-transport-exchange-{f['start']:x}")
             row.update(dependency=f['dependency'], dependency_identity='vendored-crates:tokio',
                        source_kind='published-crate rebuild')
     reg.SHARD.write_text(json.dumps(shard, indent=2) + '\n' if pretty else
-                         json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+                         json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
 
 
 def main():
