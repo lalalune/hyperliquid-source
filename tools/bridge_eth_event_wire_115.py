@@ -26,6 +26,20 @@ import re
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2403,7 +2417,7 @@ def displacement_at(row, data):
         return None
     end = row.size - (row.imm_size or 0)
     value = operand[4]
-    if -128 <= value < 128 and data[end - 1] == value & 0xFF:
+    if -128 <= value < 128 and _strict_prev(data, end, 1) == value & 0xFF:
         return end - 1
     if data[end - 4:end] == struct.pack("<i", value):
         return end - 4
