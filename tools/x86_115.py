@@ -327,12 +327,12 @@ def decode(read, va):
     if byte == 0xC2:
         return finish("ret", target=immediate(2) & 0xFFFF)
     if byte == 0xC9:
-        return finish("leave")
+        return finish("leave", w=stack)
     if byte == 0xC8:
         alloc = immediate(2) & 0xFFFF
         level = window[pos] & 31
         pos += 1
-        return finish("enter", ("i", alloc), ("i", level), w=8)
+        return finish("enter", ("i", alloc), ("i", level), w=stack)
     if 0xE0 <= byte <= 0xE3:
         rel = immediate(1)
         return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop", 0xE3: "jrcxz"}[byte],
@@ -1078,8 +1078,13 @@ class Machine:
             # masks it to the stack width.
             self.push(row.a[1], width)
         elif op == "leave":
+            # RSP always takes the full RBP; the 66 form (LEAVEW)
+            # then pops only BP, preserving the upper bits of RBP.
             self.regs[RSP] = self.regs[RBP]
-            self.regs[RBP] = self.pop()
+            if width == 2:
+                self.regs[RBP] = (self.regs[RBP] & ~MASK[2]) | self.pop(2)
+            else:
+                self.regs[RBP] = self.pop()
         elif op == "popm":
             # The destination address is computed after RSP is incremented,
             # so pop [rsp] writes above the popped slot, not into it.
@@ -1088,8 +1093,14 @@ class Machine:
         elif op == "enter":
             if row.b[1]:
                 raise Halt("unmodeled ENTER nesting level %d at %#x" % (row.b[1], row.va))
-            self.push(self.regs[RBP])
-            self.regs[RBP] = self.regs[RSP]
+            if width == 2:
+                # ENTERW: push BP (2 bytes) and load only the low
+                # 16 bits of RBP from RSP; nesting stays unmodeled.
+                self.push(self.regs[RBP], 2)
+                self.regs[RBP] = (self.regs[RBP] & ~MASK[2]) | (self.regs[RSP] & MASK[2])
+            else:
+                self.push(self.regs[RBP])
+                self.regs[RBP] = self.regs[RSP]
             self.regs[RSP] = (self.regs[RSP] - row.a[1]) & MASK[8]
         elif op in ("bt", "btsr", "btr", "btc"):
             if row.b[0] == "r" and row.a[0] == "m" and self.get(row.b, width) >= 8 * width:
