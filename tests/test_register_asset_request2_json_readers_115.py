@@ -23,6 +23,8 @@ class RegisterAssetRequest2JsonReaders(unittest.TestCase):
         cls.meta, cls.bodies, cls.facts = verify.check(cls.target)
 
     def test_manifest_and_lock(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3920-register-asset-request2-json-readers-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'records.json', 'src/capture.rs', 'src/first.rs', 'src/main.rs', 'src/second.rs', 'src/stand_ins.rs', 'verify.py'])
         lines = (PKT / "MANIFEST.sha256").read_text().splitlines()
         self.assertEqual(len(lines), 12)
         for line in lines:
