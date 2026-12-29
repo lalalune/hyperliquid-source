@@ -330,6 +330,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.zf = self.sf = self.cf = self.pf = False
+        self.af = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -419,12 +420,18 @@ class Machine:
             self.regs[r] = (self.regs[r] & ~mask & M64) | (value & mask)
 
     def flags_logic(self, res, size):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result). Poison it instead of
+        # keeping the previous instruction's value (or no value).
+        self.af = None
         res &= (1 << size) - 1
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_add(self, a, b, size):
+        # add defines AF as the bit-3 carry.
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -435,6 +442,10 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        # adc defines AF as the bit-3 carry including carry-in;
+        # an unknown carry-in leaves AF unknown too, so poison it
+        # before evaluating instead of leaving it stale.
+        self.af = None if self.cf is None else (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -445,6 +456,9 @@ class Machine:
         return res
 
     def flags_sbb(self, a, b, size):
+        # sbb defines AF as the bit-3 borrow including carry-in;
+        # an unknown carry-in leaves AF unknown too.
+        self.af = None if self.cf is None else (a & 0xF) < (b & 0xF) + (1 if self.cf else 0)
         cin = 1 if self.cf else 0
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
@@ -455,6 +469,8 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        # sub/cmp define AF as the bit-3 borrow.
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
