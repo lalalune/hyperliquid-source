@@ -63,7 +63,7 @@ def _exact_address(value, name='va'):
     # slicing), and a value outside the unsigned 64-bit range is not
     # an address in this image at all.
     if type(value) is not int or not 0 <= value < (1 << 64):
-        raise EvidenceError(f'{name} is not an exact qword address: {value!r}')
+        raise EvidenceError(f'{name} is not an exact qword address')
     return value
 
 
@@ -72,7 +72,7 @@ def _exact_size(value):
     # must not crash raw in slicing, and a negative length silently
     # sliced to b'' instead of refusing.
     if type(value) is not int or value < 0:
-        raise EvidenceError(f'size is not an exact byte count: {value!r}')
+        raise EvidenceError('size is not an exact byte count')
     return value
 
 
