@@ -280,6 +280,20 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-writable-file-writer-append-115")
@@ -611,7 +625,7 @@ class AlignedBuffer:
         if to_copy > 0:
             chunk = src[:to_copy]
             if len(self.data) < self.cursize + to_copy:
-                self.data.extend(b"\x00" * (self.cursize + to_copy
+                self.data.extend(_strict_repeat(b"\x00", self.cursize + to_copy
                                             - len(self.data)))
             self.data[self.cursize:self.cursize + to_copy] = chunk
             self.cursize += to_copy
@@ -624,7 +638,7 @@ class AlignedBuffer:
     def size(self, cursize):
         self.cursize = cursize
         if len(self.data) < cursize:
-            self.data.extend(b"\x00" * (cursize - len(self.data)))
+            self.data.extend(_strict_repeat(b"\x00", cursize - len(self.data)))
 
     def refit_tail(self, tail_offset, tail_size):
         """RefitTail: memmove the tail to the start, cursize_ = tail."""
@@ -640,7 +654,7 @@ class AlignedBuffer:
         if pad > 0:
             assert self.cursize + pad <= self.capacity
             if len(self.data) < total:
-                self.data.extend(b"\x00" * (total - len(self.data)))
+                self.data.extend(_strict_repeat(b"\x00", total - len(self.data)))
             self.data[self.cursize:total] = bytes([padding]) * pad
             self.cursize = total
         return pad
@@ -751,7 +765,7 @@ class FakeFile:
         if s.is_ok():
             end = offset + len(data)
             if end > len(self.image):
-                self.image.extend(b"\x00" * (end - len(self.image)))
+                self.image.extend(_strict_repeat(b"\x00", end - len(self.image)))
             self.image[offset:end] = data
         return s
 
