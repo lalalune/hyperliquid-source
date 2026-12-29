@@ -132,7 +132,7 @@ def main():
         dest=W/label;dest.mkdir(exist_ok=True)
         for p in src.glob('*.rs'):(dest/p.name).write_bytes(p.read_bytes())
         if label in mutations:
-            old,new=mutations[label];p=dest/'envelope.rs';s=p.read_text();assert s.count(old)==1;p.write_text(s.replace(old,new))
+            old,new=mutations[label];p=dest/'envelope.rs';s=p.read_text(encoding="utf-8");assert s.count(old)==1;p.write_text(s.replace(old,new), encoding="utf-8")
         lib=dest/'libnode115_read_precompile_result.rlib'
         run(['rustc','--edition=2021','--crate-type=rlib','--crate-name=node115_read_precompile_result','-C','opt-level=3','--remap-path-prefix',f'{dest}=/recovered',str(dest/'lib.rs'),'-o',str(lib)], cwd=dest)
         exe=dest/'probe'
@@ -152,13 +152,13 @@ def main():
     try:assert oracle((0,0,0,256,0,300))!=oracle_original(original,(0,0,0,256,0,300))
     finally:leaf=original
     rows='\n'.join(' '.join(map(str,c))+'\t'+r for c,r in zip(cases,expected))+'\n'
-    (W/'cases.tsv').write_text(rows)
+    (W/'cases.tsv').write_text(rows, encoding="utf-8")
     excerpts=[]
     for rec in records:
         ins=decoded[int(rec['start'],16)]
         rec['reached']=sum(i.address in normal_coverage for i in ins)
         excerpts.extend(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins if i.mnemonic=='call' or (int(rec['start'],16) in starts[2:] and i.mnemonic in ['cmp','bswap','rol','mov']))
-    (W/'observations.txt').write_text('\n'.join(excerpts)+'\n')
+    (W/'observations.txt').write_text('\n'.join(excerpts)+'\n', encoding="utf-8")
     print(json.dumps(dict(target_sha256=c.SHA115,compiler=run(['rustc','--version']).stdout.strip(),capstone=capstone.__version__,cases=len(cases),case_sha256=sha(rows.encode()),bodies=records,jump_table=dict(va='0x93d260',raw=image.read(0x93d260,16).hex(),arms=[hex(0x93d260+struct.unpack('<i',image.read(0x93d260+4*k,4))[0]) for k in range(4)]),results=results,target_header_corruption_rejected=True,reserve_events=len(reserves),memcpy_relocation=dict(slot='0x64df508',type=6,symbol='memcpy',addend=0),sources={str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in [src/'lib.rs',src/'envelope.rs',P/'probe.rs',P/'replay.py']}),indent=2))
 
 def oracle_original(original,case):
