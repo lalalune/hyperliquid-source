@@ -13,9 +13,9 @@ def run(args,**kwargs):
  return p.stdout
 
 def main():
- for line in (P/'MANIFEST.sha256').read_text().splitlines():
+ for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
- o=json.loads((P/'observations.json').read_text())
+ o=json.loads((P/'observations.json').read_text(encoding="utf-8"))
  artifact=ROOT/'artifacts/node/115/hl-node';data=artifact.read_bytes()
  assert sha(data)==o['artifact_sha256']=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
  for w in o['windows']:
@@ -65,11 +65,11 @@ def main():
    literal=[r for r in source_rels if r['symbol'] not in ['contains','lookup','dispose','find_name','bcmp']]
    assert len(literal)==1 and e.get_section_by_name(literal[0]['section']).data()[literal[0]['value']:literal[0]['value']+4]==b'spot'
   print(json.dumps(dict(target_bytes=len(body),target_sha256=sha(body),source_bytes=len(code),source_sha256=sha(code),source_hex=code.hex(),source_relocations=source_rels,object_sha256=sha((d/'candidate1.o').read_bytes()),comparison='extent-mismatch' if len(code)!=len(body) else ('raw-equal' if body==code else 'unequal'),normalization_masks=[],repeat_objects_equal=True),sort_keys=True))
-  original=(d/'candidate.rs').read_text()
+  original=(d/'candidate.rs').read_text(encoding="utf-8")
   edits=[('contains("spot", name)','contains("spot", name) && name == "spot"'),('== 0x1a2','== 0x1a3'),('dispose(&mut owned);','let _ = &mut owned;'),('start.wrapping_mul(104)','start.wrapping_mul(56)'),('if nonempty { context.count } else { 0 }','context.count'),('row.len == name.len()','row.len != name.len()')]
   for a,b in edits:
    assert a in original
-   (d/'candidate.rs').write_text(original.replace(a,b))
+   (d/'candidate.rs').write_text(original.replace(a,b), encoding="utf-8")
    run(['rustc',*flags,'-C','opt-level=3','harness.rs','-o','mutant'],cwd=d)
    result=subprocess.run([str(d/'mutant')],capture_output=True,text=True)
    assert result.returncode!=0,f'mutant survived: {a}'
