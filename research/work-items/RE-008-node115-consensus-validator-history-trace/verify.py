@@ -420,8 +420,8 @@ def main():
     }
     for name, text in records.items():
         if args.write:
-            (HERE / name).write_text(text)
-        require((HERE / name).read_text() == text, f"{name} differs")
+            (HERE / name).write_text(text, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == text, f"{name} differs")
     print(f"events {len(lines) - 1}; functions executed {len(executed)}; controls {len(CONTROLS)} detected\nOK")
 
 
