@@ -8,7 +8,7 @@ P=Path(__file__).resolve().parent
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def run():
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         h,n=line.split('  ',1);assert sha((P/n).read_bytes())==h,n
     raw=Path('artifacts/node/115/hl-node').read_bytes();assert sha(raw)==SHA
     e=ELFFile(io.BytesIO(raw))
@@ -47,7 +47,7 @@ def run():
         if any(i.address==site and i.mnemonic=='call' for i in cs.disasm(body,entry)):
             xrefs[dest].append(dict(site=hex(site),caller=hex(entry),caller_end=hex(entry+n)))
     assert all(xrefs.values())
-    baseline=json.loads((P/'focused-inputs.json').read_text())
+    baseline=json.loads((P/'focused-inputs.json').read_text(encoding="utf-8"))
     results=[]
     Path('work').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='borrowed-sort-',dir=Path('work').resolve()) as tmp:
@@ -97,6 +97,6 @@ def run():
         subprocess.run(['rustc','+1.95.0','--edition=2024','--test','-Copt-level=3','-Coverflow-checks=yes',str(P/'probe.rs'),'-o',str(exe)],check=True)
         subprocess.run([str(exe)],check=True)
     result=json.loads(json.dumps(results[0]))
-    assert result==json.loads((P/'observations.json').read_text())
+    assert result==json.loads((P/'observations.json').read_text(encoding="utf-8"))
     print(json.dumps({'status':'pass','target':SHA,'functions':2,'bytes':446,'mutations':446,'fresh_builds':2}))
 if __name__=='__main__':run()
