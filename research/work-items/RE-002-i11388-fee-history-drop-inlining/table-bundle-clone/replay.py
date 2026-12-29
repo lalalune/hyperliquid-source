@@ -32,7 +32,7 @@ print(subprocess.check_output(["rustc", "+1.95.0", "-Vv"], text=True).strip())
 
 
 def build(ws, source):
-    (ws / "src/lib.rs").write_text(source)
+    (ws / "src/lib.rs").write_text(source, encoding="utf-8")
     env = dict(os.environ, RUSTFLAGS="-Csave-temps", CARGO_TARGET_DIR=str(ws / "target"))
     env.pop("CARGO_ENCODED_RUSTFLAGS", None)
     triple = "x86_64-unknown-linux-gnu"
@@ -59,7 +59,7 @@ def build(ws, source):
 
 
 def compile_probe():
-    src = (here / "bundle.rs").read_text()
+    src = (here / "bundle.rs").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         ws = Path(tmp).resolve() / "build/harness"
         shutil.copytree(harness, ws, ignore=shutil.ignore_patterns("target"))
