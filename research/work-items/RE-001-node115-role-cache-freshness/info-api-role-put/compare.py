@@ -19,7 +19,7 @@ print("RE-012 info-api Linux x86-64 #115", digest(elf), sys.version.split()[0])
 for tool in ["objdump", "readelf", "rustc", "cargo"]:
     print(command(tool, "--version").splitlines()[0])
 base, end = 0x24a5e80, 0x24a619c
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 for start, stop in [(base,end),(0x2a5d0f0,0x2a5d696),(0x2501f70,0x2502130),(0x2502130,0x2502364)]:
     row, = [r for r in index if r.startswith(f"{start:#x}\t{stop:#x}\t")]
     print(row)
