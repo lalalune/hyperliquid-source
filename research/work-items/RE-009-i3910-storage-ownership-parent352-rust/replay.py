@@ -14,8 +14,8 @@ def run(args):
     return p.stdout
 def save_or_check(name,value):
     path=HERE/name
-    if '--record' in sys.argv: path.write_text(value)
-    else: assert path.read_text()==value,name
+    if '--record' in sys.argv: path.write_text(value, encoding="utf-8")
+    else: assert path.read_text(encoding="utf-8")==value,name
 
 def main():
     assert sys.argv[1:] in ([],['--record'])
@@ -24,8 +24,8 @@ def main():
     mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     records,raw,targets=mod.collect(data)
-    assert records==json.loads((prior/'records.json').read_text())
-    assert raw==(prior/'instructions.tsv').read_text()
+    assert records==json.loads((prior/'records.json').read_text(encoding="utf-8"))
+    assert raw==(prior/'instructions.tsv').read_text(encoding="utf-8")
     print('prior static controls:',json.dumps(mod.controls(records,targets),sort_keys=True))
     target=mod.read(data,mod.sections(data),0x230d060,379)
     save_or_check('target.tsv','\n'.join(raw.splitlines()[:next(i for i,s in enumerate(raw.splitlines()) if s.startswith('0x2311590'))])+'\n')
@@ -65,7 +65,7 @@ def main():
         out=run(['objdump','-dr','-Mintel',str(obj)]).replace(str(obj),'helper.o')
         save_or_check('source-disassembly.txt','\n'.join(s.rstrip() for s in out.splitlines())+'\n')
         print('comparison:',json.dumps(comparison,sort_keys=True))
-        source=(HERE/'helper.rs').read_text()
+        source=(HERE/'helper.rs').read_text(encoding="utf-8")
         mutations={
           'wrong-tag-width':('match *(p as *const u8)', 'match *p', 'all_byte_tags'),
           'unsigned-first':('(first_size as isize) > 0','first_size != 0','buffers_and_dual_order'),
@@ -77,7 +77,7 @@ def main():
         }
         for name,(old,new,test) in mutations.items():
             d=temp/name;d.mkdir();assert source.count(old)==1
-            (d/'helper.rs').write_text(source.replace(old,new));(d/'tests.rs').write_bytes((HERE/'tests.rs').read_bytes())
+            (d/'helper.rs').write_text(source.replace(old,new), encoding="utf-8");(d/'tests.rs').write_bytes((HERE/'tests.rs').read_bytes())
             exe=d/'tests';run(['rustc','--edition=2021','--test','-C','opt-level=3',str(d/'tests.rs'),'-o',str(exe)])
             p=subprocess.run([str(exe),'--test-threads=1',test],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
             assert p.returncode==101,(name,p.returncode,p.stdout)
