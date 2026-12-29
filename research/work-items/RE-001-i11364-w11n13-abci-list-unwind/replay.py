@@ -51,7 +51,7 @@ def operands(fields, expected, size):
 
 
 def main():
-    for line in (HERE / 'inputs.sha256').read_text().splitlines():
+    for line in (HERE / 'inputs.sha256').read_text(encoding="utf-8").splitlines():
         digest, name = line.split('  ', 1)
         check(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, 'input hash: ' + name)
     original = HERE.parent / 'RE-009-i3923-abci-root-lists-wave2-115'
@@ -148,9 +148,9 @@ def main():
     output = json.loads(json.dumps(dict(target_sha256=u.SHA256, records=results, controls=controls)))
     report = HERE / 'results.json'
     if report.exists():
-        check(json.loads(report.read_text()) == output, 'saved report drift')
+        check(json.loads(report.read_text(encoding="utf-8")) == output, 'saved report drift')
     else:
-        report.write_text(json.dumps(output, indent=2) + '\n')
+        report.write_text(json.dumps(output, indent=2) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
