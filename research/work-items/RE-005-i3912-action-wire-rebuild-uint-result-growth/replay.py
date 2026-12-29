@@ -12,7 +12,7 @@ assert __debug__, 'assertions required'
 WRITE='--write' in sys.argv
 TARGET='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 sha=lambda b:hashlib.sha256(b).hexdigest()
-inputs=json.loads((P/'inputs.json').read_text())
+inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
 for path,digest in inputs['files'].items(): assert sha(Path(path).read_bytes())==digest,path
 data=Path('artifacts/node/115/hl-node').read_bytes();assert sha(data)==TARGET
 secs=sections(data);_,fdes=eh_frame_records(data,secs);extents={f['start']:f['end'] for f in fdes}
@@ -108,15 +108,15 @@ def check_output(output):
  return count,statuses,'\n'.join(sample)+'\n'
 work=ROOT/'work/worker16-uint-result';work.mkdir(parents=True,exist_ok=True)
 version=subprocess.check_output(['rustc','--version'],text=True).strip();assert version.startswith('rustc 1.95.0 ')
-source=Path('src/node115-twap-action-wire/uint_result_growth.rs').read_text()
-probe=(P/'probe.rs').read_text()
+source=Path('src/node115-twap-action-wire/uint_result_growth.rs').read_text(encoding="utf-8")
+probe=(P/'probe.rs').read_text(encoding="utf-8")
 with tempfile.TemporaryDirectory(dir=work) as tmp:
- t=Path(tmp);(t/'probe.rs').write_text(probe)
- (t/'candidate.rs').write_text(source)
+ t=Path(tmp);(t/'probe.rs').write_text(probe, encoding="utf-8")
+ (t/'candidate.rs').write_text(source, encoding="utf-8")
  subprocess.run(['rustc','--edition=2024','--test',str(t/'candidate.rs'),'-o',str(t/'unit')],check=True)
  subprocess.run([str(t/'unit')],check=True)
  def build(text,opt,run=True):
-  (t/'candidate.rs').write_text(text)
+  (t/'candidate.rs').write_text(text, encoding="utf-8")
   cmd=['rustc','--edition=2024','-C',f'opt-level={opt}','-C','overflow-checks=yes','--crate-name','uint_growth_probe',str(t/'probe.rs')]
   subprocess.run(cmd+['-o',str(t/'probe')],check=True)
   return subprocess.check_output([str(t/'probe')],text=True) if run else None
@@ -133,7 +133,7 @@ with tempfile.TemporaryDirectory(dir=work) as tmp:
   except AssertionError:pass
   else:raise AssertionError('accepted mutant '+name)
  # Keep a fresh, unmodified compiler object comparison as a negative result.
- (t/'candidate.rs').write_text(source)
+ (t/'candidate.rs').write_text(source, encoding="utf-8")
  subprocess.run(['rustc','--edition=2024','-C','opt-level=3','-C','overflow-checks=yes','--crate-name','uint_growth_probe','--emit=obj',str(t/'probe.rs'),'-o',str(t/'probe.o')],check=True)
  obj=ELFFile(io.BytesIO((t/'probe.o').read_bytes()));syms=obj.get_section_by_name('.symtab')
  candidates=[s for s in syms.iter_symbols() if s['st_info']['type']=='STT_FUNC' and 'write_uint' in s.name]
@@ -158,8 +158,8 @@ with tempfile.TemporaryDirectory(dir=work) as tmp:
               status_counts=statuses,rust_mutants_rejected=len(mutants),output_sha256=sha(first.encode()),
               rustc=version,capstone=cs.__version__,compiler_comparison=comparison)
  for name,content in [('observations.txt',obs),('cases.txt',sample),('results.json',json.dumps(summary,indent=2)+'\n')]:
-  if WRITE:(P/name).write_text(content)
-  else:assert (P/name).read_text()==content,name
+  if WRITE:(P/name).write_text(content, encoding="utf-8")
+  else:assert (P/name).read_text(encoding="utf-8")==content,name
  if WRITE:(P/'compiler-body.bin').write_bytes(compiled)
  else:assert (P/'compiler-body.bin').read_bytes()==compiled
 print(json.dumps({k:summary[k] for k in ['target','rust_cases_per_build','status_counts','rust_mutants_rejected','static_operand_controls','output_sha256','rustc']},sort_keys=True))
