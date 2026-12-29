@@ -3,6 +3,20 @@ from pathlib import Path
 import hashlib,json,struct
 from evm_amount_scale import Image
 from fde_extents import eh_frame_records
+
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -28,7 +42,7 @@ def days_from_civil(year,month,day):
     require(1<=month<=12 and 1<=day<=31,'Bounded calendar fields required')
     leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
     month_days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-    require(day <= month_days[month - 1], 'Bounded calendar fields required')
+    require(day <= _strict_prev(month_days, month, 1), 'Bounded calendar fields required')
     year-=int(month<=2);era=year//400;y=year-era*400
     doy=(153*(month+(-3 if month>2 else 9))+2)//5+day-1
     return era*146097+y*365+y//4-y//100+doy-719468
