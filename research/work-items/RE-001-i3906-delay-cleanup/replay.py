@@ -39,11 +39,11 @@ def build(control=False):
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "scheduler.rs").write_bytes((HERE / "scheduler.rs").read_bytes())
-        source = (HERE / "delay.rs").read_text()
+        source = (HERE / "delay.rs").read_text(encoding="utf-8")
         if control:
             require(source.count("self.outer != 3") == 1, "outer guard")
             source = source.replace("self.outer != 3", "self.outer != 2")
-        (root / "delay.rs").write_text(source)
+        (root / "delay.rs").write_text(source, encoding="utf-8")
         for command in (DEP, MAIN):
             subprocess.run(command, cwd=root, check=True)
         path, = root.glob("delay.delay.*.o")
