@@ -119,7 +119,13 @@ def _lookup(chain, node):
     # are the exception: a wide integer alias need not share the
     # masked node's hash.
     matches = []
-    node_hash = hash(node)
+    try:
+        node_hash = hash(node)
+    except Exception:
+        # An opaque token whose __hash__ raises (or is
+        # unhashable) crashed the lookup raw instead of the
+        # model refusal for a malformed node spelling.
+        raise ValueError("node address is not a hashable token") from None
     for key, value in chain.items():
         try:
             masked = _ptr(key, "node address")
