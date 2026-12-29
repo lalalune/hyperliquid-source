@@ -239,7 +239,7 @@ RESERVE = {0x2940610: 0x231e050, 0x44fad20: 0x43bd910, 0x4e0c820: 0x5963a10}
 def placement(image, va):
     packet = "vault-clone-51d10d0" if va == VALUE else "exchange-state-clones"
     path = HERE.parent / ("RE-010-node115-" + packet)
-    records = json.loads((path / "records.json").read_text())
+    records = json.loads((path / "records.json").read_text(encoding="utf-8"))
     require(records["target_sha256"] == SHA, packet)
     if va == VALUE:
         row, = records["records"]
@@ -341,8 +341,8 @@ if __name__ == "__main__":
     path = HERE / "records.json"
     text = json.dumps(result, indent=2) + "\n"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(text)
-    require(path.read_text() == text, "replay drift")
+        path.write_text(text, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == text, "replay drift")
     print("node #115", SHA)
     print("Named field offsets", result["fields"])
     for va, row in result["placements"].items():
