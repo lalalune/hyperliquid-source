@@ -41,7 +41,7 @@ def compare(raw,source,rels,binding):
 def main():
  assert sys.argv[1:] in ([],['--record'])
  record=bool(sys.argv[1:]);WORK.mkdir(parents=True,exist_ok=True)
- inputs=json.loads((HERE/'inputs.json').read_text())
+ inputs=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
  for p,h in inputs['source_inputs'].items():assert sha((ROOT/p).read_bytes())==h,p
  data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==PIN
  e=ELFFile(io.BytesIO(data));raw=get(e,START,END-START)
@@ -96,16 +96,16 @@ def main():
   logs.append(profile+': 369683 search cases passed')
  mutations=[('reverse','row.code.as_str().cmp(code)','code.cmp(row.code.as_str())'),('length-only','row.code.as_str().cmp(code)','row.code.len().cmp(&code.len())'),('wrong-miss','rows.binary_search_by(|row| row.code.as_str().cmp(code))','rows.binary_search_by(|row| row.code.as_str().cmp(code)).map_err(|_|0)')]
  for name,old,new in mutations:
-  text=(HERE/'candidate.rs').read_text();assert old in text
-  src=WORK/(name+'.rs');src.write_text(text.replace(old,new));dest=WORK/name
+  text=(HERE/'candidate.rs').read_text(encoding="utf-8");assert old in text
+  src=WORK/(name+'.rs');src.write_text(text.replace(old,new), encoding="utf-8");dest=WORK/name
   run(['rustc','--edition=2021','--test','-O',str(src),'-o',str(dest)])
   r=subprocess.run([str(dest),'--test-threads=1'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
   assert r.returncode!=0,name
-  (WORK/(name+'.log')).write_text(r.stdout)
+  (WORK/(name+'.log')).write_text(r.stdout, encoding="utf-8")
  output={'target_sha256':PIN,'fde':fs[START],'target_sha256_body':sha(raw),'candidate_sha256_body':sha(source),'target_length':len(raw),'candidate_length':len(source),'raw_equal_bytes':sum(a==b for a,b in zip(raw,source)),'normalized_equal_bytes':627,'masked_bytes':20,'classification':'normalized-only','relocations':rels,'binding':binding,'callers':callers,'static_corruption_controls':controls,'rust_mutation_controls':len(mutations),'tests':logs,'compiler':run(['rustc','--version','--verbose']).strip(),'python':sys.version.split()[0],'capstone':capstone.__version__}
  artifacts={'comparison.json':json.dumps(output,indent=2,sort_keys=True)+'\n','original.tsv':''.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins),'candidate.hex':source.hex()+'\n'}
  for name,text in artifacts.items():
-  if record:(HERE/name).write_text(text)
-  else:assert (HERE/name).read_text()==text,name
+  if record:(HERE/name).write_text(text, encoding="utf-8")
+  else:assert (HERE/name).read_text(encoding="utf-8")==text,name
  print(json.dumps(output,indent=2,sort_keys=True))
 if __name__=='__main__':main()
