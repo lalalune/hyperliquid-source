@@ -274,6 +274,36 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if ((vex_map == 1 and opcode in (0xD5, 0xE5, 0xE4, 0xF4, 0xF5, 0xF6))
+                or (vex_map == 2 and opcode in (0x40, 0x04))) and not vex_l and vex_pp == 1:
+            reg, rm = modrm(True)
+            return finish("vpmul", ("x", reg), rm, 16, cc=vex_v, target=opcode)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1821,48 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vpmul":
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            def lanes(size):
+                return [((left >> (8 * size * i)) & MASK[size],
+                         (right >> (8 * size * i)) & MASK[size])
+                        for i in range(16 // size)]
+            def signed(value, size):
+                return value - (1 << (8 * size)) if value & SIGN[size] else value
+            result = 0
+            if row.target in (0xD5, 0xE5, 0xE4):
+                for i, (one, two) in enumerate(lanes(2)):
+                    product = (signed(one, 2) * signed(two, 2) if row.target != 0xE4
+                               else one * two)
+                    lane = product & 0xFFFF if row.target == 0xD5 else product >> 16 & 0xFFFF
+                    result |= lane << (16 * i)
+            elif row.target == 0x40:
+                for i, (one, two) in enumerate(lanes(4)):
+                    result |= (signed(one, 4) * signed(two, 4) & MASK[4]) << (32 * i)
+            elif row.target == 0xF4:
+                for i in (0, 2):
+                    one = (left >> (32 * i)) & MASK[4]
+                    two = (right >> (32 * i)) & MASK[4]
+                    result |= (one * two) << (64 * (i // 2))
+            elif row.target == 0xF5:
+                for i in range(4):
+                    total = sum(signed((left >> (16 * (2 * i + j))) & 0xFFFF, 2)
+                                * signed((right >> (16 * (2 * i + j))) & 0xFFFF, 2)
+                                for j in (0, 1))
+                    result |= (total & MASK[4]) << (32 * i)
+            elif row.target == 0x04:
+                for i in range(8):
+                    total = sum(((left >> (8 * (2 * i + j))) & 0xFF)
+                                * signed((right >> (8 * (2 * i + j))) & 0xFF, 1)
+                                for j in (0, 1))
+                    result |= (max(-32768, min(32767, total)) & 0xFFFF) << (16 * i)
+            else:
+                for i in range(2):
+                    total = sum(abs(((left >> (8 * (8 * i + j))) & 0xFF)
+                                    - ((right >> (8 * (8 * i + j))) & 0xFF))
+                                for j in range(8))
+                    result |= total << (64 * i)
+            self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
