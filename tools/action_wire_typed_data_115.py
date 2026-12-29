@@ -1061,9 +1061,9 @@ def render(result, work_name):
         per_variant_matched=result['per_variant'], literal_sites=result['lit_total'], literal_sites_matched=result['lit_ok'],
         negative_controls=neg_total, negative_detected=neg_ok,
         all_cases_match=result['total'] == result['matched'], all_negatives_detected=neg_total == neg_ok)
-    out['summary.json'] = json.dumps(summary, indent=1, sort_keys=True) + '\n'
+    out['summary.json'] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n'
     out['measure.json'] = json.dumps(dict(cases=result['total'], negative_controls=neg_total, negative_detected=neg_ok),
-                                     indent=1, sort_keys=True) + '\n'
+                                     indent=1, sort_keys=True, allow_nan=False) + '\n'
     return out
 
 
