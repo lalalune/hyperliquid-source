@@ -20,7 +20,7 @@ def va(e,a,n):
 def main():
     record='--record' in sys.argv
     if not record:
-        for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+        for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,name=line.split('  ',1); assert sha((HERE/name).read_bytes())==digest,name
     WORK.mkdir(parents=True,exist_ok=True)
     raw=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(raw)==PIN
@@ -143,15 +143,15 @@ def main():
         got=run([str(exe)],input=inputs).splitlines();assert len(got)==len(expected)
         return got
     assert execute(HERE,'driver')==expected
-    source=(HERE/'sizes.rs').read_text();mutants=[]
+    source=(HERE/'sizes.rs').read_text(encoding="utf-8");mutants=[]
     for i,(old,new) in enumerate([('n * 32','n * 31'),('fold(32,','fold(0,'),('sum + head(c) + tail(c)','sum + tail(c)'),('v.iter().fold(0','v.iter().skip(1).fold(0')]):
         assert old in source;d=WORK/f'mutant{i}';d.mkdir(exist_ok=True)
-        (d/'sizes.rs').write_text(source.replace(old,new));(d/'driver.rs').write_bytes((HERE/'driver.rs').read_bytes())
+        (d/'sizes.rs').write_text(source.replace(old,new), encoding="utf-8");(d/'driver.rs').write_bytes((HERE/'driver.rs').read_bytes())
         bad=execute(d,f'mutant{i}-exe');k=sum(a!=b for a,b in zip(bad,expected));assert k;mutants.append(k)
     # Preserve the initial semantically equivalent, codegen-negative candidate.
     negative=source.replace('Layout::Dynamic(..) | Layout::DynamicGroup(..) | Layout::Array(..) => 32,','_ => 32,')
     assert negative!=source
-    (WORK/'wildcard.rs').write_text(negative)
+    (WORK/'wildcard.rs').write_text(negative, encoding="utf-8")
     run(flags+['--crate-type=lib','--emit=obj',str(WORK/'wildcard.rs'),'-o',str(WORK/'wildcard.o')])
     ne=ELFFile(io.BytesIO((WORK/'wildcard.o').read_bytes()))
     nb=next(s.data() for s in ne.iter_sections() if s.name.startswith('.text.') and '4head17h' in s.name)
@@ -160,7 +160,7 @@ def main():
     assert negative_differences
     result=dict(negative_wildcard=dict(length=len(nb),hex=nb.hex(),nonrelocation_differences=negative_differences),target_sha256=PIN,compiler=run(['rustc','--version','--verbose']),object_sha256=sha(obj),records=records,helpers=helpers,callers=callers,cases=len(cases),overflow_cases=sum('overflow' in x for x in expected),fixture_sha256=sha(inputs.encode()),expected_sha256=sha(('\n'.join(expected)+'\n').encode()),mutant_failures=mutants,comparison_controls=controls)
     text=json.dumps(result,indent=2)+'\n';listing='\n'.join(asm)+'\n'
-    if record:(HERE/'results.json').write_text(text);(HERE/'observations.asm').write_text(listing)
-    else:assert text==(HERE/'results.json').read_text();assert listing==(HERE/'observations.asm').read_text()
+    if record:(HERE/'results.json').write_text(text, encoding="utf-8");(HERE/'observations.asm').write_text(listing, encoding="utf-8")
+    else:assert text==(HERE/'results.json').read_text(encoding="utf-8");assert listing==(HERE/'observations.asm').read_text(encoding="utf-8")
     print(f'PASS: functions 362/362 conditionally placed bytes; table 20/20; identical builds; {len(cases)} fixtures; mutants {mutants}; {controls} comparison controls')
 if __name__=='__main__':main()
