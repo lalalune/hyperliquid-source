@@ -139,24 +139,31 @@ class SelectorDispatch:
         result = _exact(self.compare(left, right), "compare result", MASK32)
         return result - (1 << 32) if result & (1 << 31) else result
 
-    def _entry(self, index):
-        if type(self.entries) is not list:
+    def _entry(self, index, entries=None):
+        if entries is None:
+            entries = self.entries
+        if type(entries) is not list:
             raise ValueError("entries must be an exact list")
-        if index < 0 or index >= len(self.entries):
+        if index < 0 or index >= len(entries):
             raise ValueError("entry index out of range: %d" % index)
-        entry = self.entries[index]
+        entry = entries[index]
         if type(entry) is not tuple or len(entry) != 2:
             raise ValueError("entry must be an exact (key_a, key_b) tuple")
         return entry
 
-    def _scan_arm(self):
+    def _scan_arm(self, count, entries):
         # sil == 0; count > 0 already established by run().
+        # count/entries are the snapshot run() took: the compare
+        # oracle is a testing observer (the native comparator
+        # never sees the brief), so its writes to self.count or
+        # self.entries must not lengthen, shorten or re-spell
+        # the walk mid-scan.
         if _is_null_pointer(self.smallest):
-            return self._null_start_arm()
+            return self._null_start_arm(count, entries)
         smallest = _slice(self.smallest)
         index = 0
         while True:
-            key_a, key_b = self._entry(index)
+            key_a, key_b = self._entry(index, entries)
             if self._compare(smallest, user_slice(key_b)) <= 0:
                 if _is_null_pointer(self.largest):
                     return 1
@@ -164,21 +171,21 @@ class SelectorDispatch:
                                  user_slice(key_a)) >= 0:
                     return 1
             index += 1
-            if index >= self.count:
+            if index >= count:
                 return 0
 
-    def _null_start_arm(self):
+    def _null_start_arm(self, count, entries):
         # sil == 0, count > 0, smallest is null.
         if _is_null_pointer(self.largest):
             return 1
         largest = _slice(self.largest)
         index = 0
         while True:
-            key_a, _key_b = self._entry(index)
+            key_a, _key_b = self._entry(index, entries)
             if self._compare(largest, user_slice(key_a)) >= 0:
                 return 1
             index += 1
-            if index >= self.count:
+            if index >= count:
                 return 0
 
     def _find_arm(self):
@@ -205,4 +212,11 @@ class SelectorDispatch:
         self.count = _exact(self.count, "count", MASK64)
         if self.count == 0:
             return 0
-        return self._scan_arm()
+        # Snapshot the brief before the first oracle call: a
+        # compare oracle writing self.count/self.entries is an
+        # observer side effect, not a brief change (see
+        # _scan_arm). A non-list entries keeps its refusal at
+        # the first _entry read, exactly as before.
+        entries = list(self.entries) \
+            if type(self.entries) is list else self.entries
+        return self._scan_arm(self.count, entries)
