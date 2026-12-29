@@ -33,6 +33,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -222,7 +241,7 @@ def rip(data, pin):
         raise ValueError('rip requires exact bytes data and tuple pin')
     """Target of a rip-relative instruction whose disp32 ends the instruction or precedes no immediate."""
     raw = pinned(data, pin)
-    return pin[0] + len(raw) + struct.unpack_from('<i', raw, len(raw) - 4)[0]
+    return pin[0] + len(raw) + _unpack_from_strict('<i', raw, len(raw) - 4)[0]
 
 
 def rsp_disp(raw):
@@ -237,7 +256,7 @@ def rsp_disp(raw):
             width = 1 if modrm >> 6 == 1 else 4
             if i + 2 + width > len(raw):
                 raise ValueError(f'truncated [rsp+disp] operand in {raw.hex()}')
-            return struct.unpack_from('<b' if width == 1 else '<i', raw, i + 2)[0]
+            return _unpack_from_strict('<b' if width == 1 else '<i', raw, i + 2)[0]
     raise ValueError(f'no [rsp+disp] operand in {raw.hex()}')
 
 
@@ -265,7 +284,7 @@ def dynamic_symbol(data, index):
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
-    name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, dynsym['offset'] + 24 * index)[0]
     end = data.index(b'\0', dynstr['offset'] + name_off)
     return data[dynstr['offset'] + name_off:end].decode()
 
@@ -297,7 +316,7 @@ def direct_calls(data, targets):
         if i < 0 or i + 5 > len(raw):
             return out
         start = i + 1
-        target = base + i + 5 + struct.unpack_from('<i', raw, i + 1)[0]
+        target = base + i + 5 + _unpack_from_strict('<i', raw, i + 1)[0]
         if target in targets:
             out[target].append(base + i)
 
@@ -322,7 +341,7 @@ def clock_calls(data, fde):
         if i < 0:
             return count
         start = i + 1
-        if fde[0] + i + 10 + struct.unpack_from('<i', raw, i + 6)[0] == NOW:
+        if fde[0] + i + 10 + _unpack_from_strict('<i', raw, i + 6)[0] == NOW:
             count += 1
 
 
@@ -331,7 +350,7 @@ def record_follows(data, va):
         raise ValueError('record follows requires exact bytes data and int va')
     _, raw = read_va(data, va + 5, 0x30)
     for i in range(len(raw) - 6):
-        if raw[i:i + 2] == b'\xff\x15' and va + 5 + i + 6 + struct.unpack_from('<i', raw, i + 2)[0] == RECORD_SLOT:
+        if raw[i:i + 2] == b'\xff\x15' and va + 5 + i + 6 + _unpack_from_strict('<i', raw, i + 2)[0] == RECORD_SLOT:
             return va + 5 + i
     raise ValueError(f'no record call after {va:#x}')
 
@@ -341,7 +360,7 @@ def name_struct(data, lea, length_store, ptr_store, pair_lea, pair_store, name):
         raise ValueError('name struct requires exact bytes data, tuple pins and str name')
     text_va = rip(data, lea)
     length_raw = pinned(data, length_store)
-    length = struct.unpack_from('<I', length_raw, len(length_raw) - 4)[0]
+    length = _unpack_from_strict('<I', length_raw, len(length_raw) - 4)[0]
     _, text = read_va(data, text_va, length)
     if text.decode() != name:
         raise ValueError(f'name at {text_va:#x} changed')
