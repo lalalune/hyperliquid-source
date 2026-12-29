@@ -13,7 +13,7 @@ from elftools.dwarf.callframe import FDE
 
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
-EXPECT = json.loads((PACKET / 'expectations.json').read_text())
+EXPECT = json.loads((PACKET / 'expectations.json').read_text(encoding="utf-8"))
 
 def require(ok, message):
     if not ok:
@@ -100,7 +100,7 @@ def main():
     entries=[r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset']==got]
     require(len(entries)==1,'unique GOT relocation')
     r=entries[0]; relocation=(r['r_offset'],r['r_info_type'],r['r_addend'])
-    records=json.loads((PACKET/'selected-records.json').read_text())
+    records=json.loads((PACKET/'selected-records.json').read_text(encoding="utf-8"))
     require({r['start'] for r in records}=={0x238d3e0,0x5135b30,EXPECT['callee']},'focused record set')
     for rec in records:
         require(digest(read(elf,rec['start'],rec['end']-rec['start']))==rec['target_body_sha256'],'focused record body pin')
@@ -155,7 +155,7 @@ def main():
         results.append(dict(start=hex(start),length=19,raw_equal=sum(a==b for a,b in zip(body,raw)),placed_equal=19,raw_target=raw.hex(),raw_source=body.hex(),relocations=relocs,literal_va=hex(row['literal']),got_va=hex(got),callee_va=hex(EXPECT['callee']),caller=hex(row['caller']),fde=row['fde']))
     result=dict(target_sha256=EXPECT['target_sha256'],compiler=version,two_builds_equal=True,corruption_controls=controls,results=results)
     saved=PACKET/'results.json'
-    if saved.exists():require(json.loads(saved.read_text())==result,'saved results reproduce')
+    if saved.exists():require(json.loads(saved.read_text(encoding="utf-8"))==result,'saved results reproduce')
     print(json.dumps(result,indent=2))
 
 if __name__=='__main__':main()
