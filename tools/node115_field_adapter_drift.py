@@ -378,7 +378,7 @@ def generate(binary, libcore, output):
         raise FileExistsError('output already exists; preserve previous evidence')
     target, archive = Path(binary).read_bytes(), Path(libcore).read_bytes()
     result = analyze(target, archive)
-    payload = (json.dumps(result, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    payload = (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
     output.mkdir(parents=True, exist_ok=False)
     with (output / 'records.json').open('xb') as handle:
         handle.write(payload)
