@@ -33,7 +33,7 @@ def builds(flags):
             file = Path(run('gcc','-print-file-name='+obj))
             pin(file)
             assert 'IBT, SHSTK' in run('readelf','-n',file)
-        (tmp/'main.rs').write_text('fn main() {}\n')
+        (tmp/'main.rs').write_text('fn main() {}\n', encoding="utf-8")
         run('g++','-std=c++17','-O3','-fPIC','-ffunction-sections','-c',src,'-o','states.o',cwd=tmp)
         pin(tmp/'states.o')
         assert 'IBT, SHSTK' in run('readelf','-n',tmp/'states.o')
@@ -44,7 +44,7 @@ def builds(flags):
             elf = tmp/'main'
             pin(elf)
             assert 'Linker: LLD 22.1.2' in run('readelf','-p','.comment',elf)
-            rows = (tmp/'map').read_text().splitlines()
+            rows = (tmp/'map').read_text(encoding="utf-8").splitlines()
             inputs = [line.split()[-1].split('/')[-1] for line in rows
                       if ':(.init_array' in line or ':(.fini_array' in line]
             print(inputs)
@@ -138,7 +138,7 @@ def check(img,target,apply):
 
 if __name__=='__main__':
     ref = Image(node)
-    frames = Path('work/index/node-115-fde.tsv').read_text().splitlines()
+    frames = Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()
     print(next(line for line in frames if line.startswith('0x5ca55c0\t0x5ca55d2\t')))
     original,placed,frame = check(ref,True,False)
     assert original==placed
