@@ -6,7 +6,7 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 P=Path(__file__).resolve().parent
-R=json.loads((P/'records.json').read_text())
+R=json.loads((P/'records.json').read_text(encoding="utf-8"))
 def need(ok, message):
     if not ok: raise ValueError(message)
 def sha(b): return hashlib.sha256(b).hexdigest()
@@ -75,7 +75,7 @@ for a,want in obligations.items():
     else:raise ValueError('native mutation survived')
 print(f'Target digest, {len(R["functions"])} complete FDEs, literals, caller and closed main CFG pass; {controls} operand mutations rejected.')
 print(command(['rustc','+1.95.0','--version']).stdout.strip())
-source=(P/'candidate.rs').read_text()
+source=(P/'candidate.rs').read_text(encoding="utf-8")
 common=['rustc','+1.95.0','--edition=2021','-C','opt-level=3','-C','overflow-checks=yes']
 with tempfile.TemporaryDirectory(prefix='.context-writer-', dir=P) as td:
     t=Path(td)
@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory(prefix='.context-writer-', dir=P) as td:
     for name,old,new in [('arity','Event::Map(13)','Event::Map(12)'),('option','c.tx_tag == 1','c.tx_tag != 0'),('hardfork_round','"round", c.hardfork_round','"round", c.round'),('time_lane','Event::Time(c.prev_time)','Event::Time(c.time)')]:
         implementation, tests = source.split('#[cfg(test)]',1)
         need(implementation.count(old)==1,'mutation anchor')
-        q=t/(name+'.rs');q.write_text(implementation.replace(old,new)+'#[cfg(test)]'+tests)
+        q=t/(name+'.rs');q.write_text(implementation.replace(old,new)+'#[cfg(test)]'+tests, encoding="utf-8")
         command(common+['--test',str(q),'-o',str(t/name)])
         test=command([str(t/name)],False);need(test.returncode!=0,'source mutation survived')
         print(name+': compiled mutant rejected by tests')
@@ -94,7 +94,7 @@ with tempfile.TemporaryDirectory(prefix='.context-writer-', dir=P) as td:
     section=obj.get_section(sym['st_shndx']);code=section.data()[sym['st_value']:sym['st_value']+sym['st_size']]
     original=read(0x276a2d0,0x469)
     comparison={'target_start':'0x276a2d0','target_end':'0x276a739','target_length':len(original),'target_sha256':sha(original),'candidate_length':len(code),'candidate_sha256':sha(code),'candidate_hex':code.hex(),'raw_equal':code==original,'normalization':'none','status':'unmatched; helper callbacks and Result ABI differ'}
-    if '--record' in sys.argv:(P/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
-    else:need(comparison==json.loads((P/'comparison.json').read_text()),'fresh compiler comparison drift')
+    if '--record' in sys.argv:(P/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n', encoding="utf-8")
+    else:need(comparison==json.loads((P/'comparison.json').read_text(encoding="utf-8")),'fresh compiler comparison drift')
     print(f'Full FUNC comparison: candidate {len(code)} bytes, target {len(original)} bytes; raw equal={code==original}; no masks.')
 print('PASS: static evidence and helper-contract candidate; no target execution or equivalence claim.')
