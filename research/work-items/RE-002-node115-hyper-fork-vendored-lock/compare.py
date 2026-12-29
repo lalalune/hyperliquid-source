@@ -341,8 +341,8 @@ def emit(node, builds):
         out += body
         records.append(r)
     (HERE / 'bodies.bin').write_bytes(out)
-    (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, records=records), indent=1) + '\n')
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, records=records), indent=1) + '\n', encoding="utf-8")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), indent=1) + '\n', encoding="utf-8")
     for (a, *why), k in sorted(refused.items()):
         if a not in found:
             print('refused', hex(a), *why)
