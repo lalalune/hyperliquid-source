@@ -186,7 +186,7 @@ def call_census(data, fdes, lo, hi):
     if type(data) is not bytes or type(fdes) not in (list, tuple) or type(lo) is not int or type(hi) is not int:
         raise ValueError('call_census requires exact bytes data, list/tuple fdes and int lo/hi')
     starts = {f['start'] for f in fdes}
-    plt = next(s for s in sections(data) if s['name'] == '.plt')
+    plt = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.plt'")))([s for s in sections(data) if s['name'] == '.plt'])
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'\xe8|\xff\x15', code):
@@ -204,7 +204,7 @@ def call_census(data, fdes, lo, hi):
 def direct_calls(data, target):
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('direct_calls requires exact bytes data and int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
             if m.start() + 5 <= len(code)
