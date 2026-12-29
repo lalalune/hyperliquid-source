@@ -429,6 +429,21 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC7 and not opsize and not rep and not repne and not rex
+            and window[pos] == 0xF8):
+        disp = struct.unpack_from("<i", window, pos + 1)[0]
+        pos += 5
+        return finish("xbegin", target=va + pos + disp)
+    if (byte == 0xC6 and not opsize and not rep and not repne and not rex
+            and window[pos] == 0xF8):
+        value = window[pos + 1]
+        pos += 2
+        return finish("xabort", target=value)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01 and window[pos + 1] in (0xD5, 0xD6)):
+        name = "xend" if window[pos + 1] == 0xD5 else "xtest"
+        pos += 2
+        return finish(name)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1274,22 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("xbegin", "xend", "xtest", "xabort"):
+            ops = getattr(self, "rtm_ops", None)
+            if ops is None:
+                ops = self.rtm_ops = []
+            if op == "xbegin":
+                self.in_transaction = True
+                ops.append((op, row.target))
+            elif op == "xend":
+                self.in_transaction = False
+                ops.append((op, None))
+            elif op == "xtest":
+                self.zf = not getattr(self, "in_transaction", False)
+                ops.append((op, None))
+            else:
+                self.in_transaction = False
+                ops.append((op, row.target))
         else:
             self.step_vector(row, op)
         return row.next
