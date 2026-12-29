@@ -109,10 +109,21 @@ class Record:
         spells the record bytes: a 0x100 value reads back as a
         carry into the next byte and a float value as a float.
         """
-        self.base = _qword(self.base)
-        if type(self.mem) is not dict:
+        # A deleted base/mem field is a malformed record, not a
+        # raw AttributeError: read both from the instance dict
+        # under their exact documented names.
+        try:
+            state = object.__getattribute__(self, "__dict__")
+        except AttributeError:
+            raise ValueError("record is missing its fields") from None
+        if type(state) is not dict or not all(
+                any(type(key) is str and key == name for key in state)
+                for name in ("base", "mem")):
+            raise ValueError("record is missing field 'base' or 'mem'")
+        self.base = _qword(state["base"])
+        if type(state["mem"]) is not dict:
             raise ValueError("mem must be an exact dict")
-        for offset, byte in self.mem.items():
+        for offset, byte in state["mem"].items():
             _offset(offset, "mem offset")
             if type(byte) is not int or not 0 <= byte <= 0xFF:
                 raise ValueError("mem byte must be an exact byte")
