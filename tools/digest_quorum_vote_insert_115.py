@@ -168,9 +168,15 @@ def bind(data, fdes):
         raise ValueError('image is not exact bytes')
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
+    seen_starts = set()
     for fde in fdes:
         if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
+        # A duplicate start would be silently overwritten when the
+        # ends table is built below, hiding the earlier record.
+        if fde['start'] in seen_starts:
+            raise ValueError('duplicate fde start record')
+        seen_starts.add(fde['start'])
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
