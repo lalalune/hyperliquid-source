@@ -51,6 +51,14 @@ Exit 0 iff every check passes. Reads only the node binary, the
 packet's records.json and exhibits, and prior records.json files
 for the disjointness scan.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import bisect
 import hashlib
 import json
@@ -1222,7 +1230,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                         p_mn, p_op)
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if addr + len(shown) > stop:
             raise ValueError("instruction range escapes the excerpt")
         if claimed[addr - start:addr - start + len(shown)] != shown:
