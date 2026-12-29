@@ -35,6 +35,12 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-field1-5-caller-args'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -649,7 +655,7 @@ def analyze(data):
     _, ta = read(data, OWNERS['twin_a'][0], 456)
     _, tb = read(data, OWNERS['twin_b'][0], 456)
     diff = [i for i in range(456) if ta[i] != tb[i]]
-    require(all(0x16 <= i < 0x1a or 0x34 <= i < 0x38 or 0x40 <= i < 0x44
+    require(_strict_all(0x16 <= i < 0x1a or 0x34 <= i < 0x38 or 0x40 <= i < 0x44
                 or 0x130 <= i < 0x134 for i in diff),
             'twin bodies differ outside the call/string displacements')
     exps = exports(data)
