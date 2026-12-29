@@ -124,8 +124,8 @@ def main():
     for path, data in [("records.json", json.dumps(doc, indent=2)+"\n"),
                        ("placements.json", json.dumps(report, indent=2)+"\n"), ("results.tsv", ledger)]:
         if args.write:
-            (HERE/path).write_text(data)
-        require((HERE/path).read_text() == data, path)
+            (HERE/path).write_text(data, encoding="utf-8")
+        require((HERE/path).read_text(encoding="utf-8") == data, path)
     print(uc.SHA256, "compiled objects" if args.objects else "saved records")
     print(ledger.rstrip())
     for a in SIZES:
