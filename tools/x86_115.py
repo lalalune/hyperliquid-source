@@ -912,6 +912,9 @@ class Machine:
         return raw[pos] if pos < len(raw) and 0x40 <= raw[pos] <= 0x4F else 0
 
     def set_logic(self, result, width):
+        # AND/OR/XOR/TEST (and shifts sharing this helper) leave AF
+        # undefined; poison it instead of keeping a stale value.
+        self.af = None
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
@@ -932,11 +935,13 @@ class Machine:
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
-        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
-        self.unsupported_flags.update(("af",))
+        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf", "af"))
         self.pf = bin(result & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        # AF is the carry/borrow out of bit 3 (defined for add/sub/cmp/
+        # inc/dec/neg, all of which route through here).
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value, width=8):
@@ -1211,6 +1216,8 @@ class Machine:
             self.regs[RAX] = product & MASK[8]
             self.regs[RDX] = (product >> 64) & MASK[8]
             self.cf = self.of = not -(1 << 63) <= product < 1 << 63
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf", "af"))
         elif op == "mul":
@@ -1219,11 +1226,15 @@ class Machine:
                 product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
+                # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+                self.sf = self.zf = self.pf = self.af = None
             else:
                 product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+                # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+                self.sf = self.zf = self.pf = self.af = None
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf", "af"))
         elif op == "imul3":
@@ -1233,6 +1244,8 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf", "af"))
             self.put(row.a, width, product)
@@ -1281,6 +1294,8 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf", "af"))
             self.put(row.a, width, product)
@@ -1488,6 +1503,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            # All status flags are undefined after div/idiv; poison them.
+            self.cf = self.of = self.sf = self.zf = self.pf = self.af = None
             self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf", "af"))
         elif op == "idiv":
             bits = 8 * width
@@ -1513,6 +1530,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            # All status flags are undefined after div/idiv; poison them.
+            self.cf = self.of = self.sf = self.zf = self.pf = self.af = None
             self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf", "af"))
         elif op == "movsxd":
             # Source is a dword at 64-bit width, else the operand width
