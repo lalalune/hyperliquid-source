@@ -88,6 +88,61 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -742,7 +797,7 @@ def exports(data):
     fdes = body_map(data)
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / 'hl-node'
-        snapshot.write_bytes(data)
+        _atomic_write_bytes(snapshot, data)
         for role in sorted(BODIES):
             start = BODIES[role]
             end = fdes[start]['end']
@@ -768,7 +823,7 @@ def generate(binary, output):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / 'hl-node'
-        snapshot.write_bytes(data)
+        _atomic_write_bytes(snapshot, data)
         native = subprocess.check_output(
             ['readelf', '-wf', str(snapshot)], text=True)
         fdes = body_map(data)
@@ -779,13 +834,11 @@ def generate(binary, output):
             needle = f'pc={start:016x}..{end:016x}'
             wanted += [ln for ln in native.splitlines() if needle in ln]
         require(len(wanted) == len(BODIES), 'body frame lines missing')
-        (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
+        _atomic_write_text(output / 'frames.txt', '\n'.join(wanted) + '\n')
         exps = exports(data)
         for role, asm in exps.items():
-            (output / f'{role}.objdump.txt').write_bytes(
-                asm.encode('utf-8'))
-    (output / 'records.json').write_text(
-        json.dumps(payload, indent=1, sort_keys=True) + '\n')
+            _atomic_write_bytes(output / f'{role}.objdump.txt', asm.encode('utf-8'))
+    _atomic_write_text(output / 'records.json', json.dumps(payload, indent=1, sort_keys=True) + '\n')
     return payload
 
 
