@@ -17,6 +17,20 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -235,7 +249,7 @@ def fixtures():
              ([row(1, 1), row(1, 2), row(2, 3), row(2, 4), row(1, 5)], 'multiple-runs')]
     for i in range(32):
         a = bytes(32)
-        b = bytes([0] * i + [0x80] + [0] * (31 - i))
+        b = bytes([0] * i + [0x80] + _strict_repeat([0], 31 - i))
         cases.append(([a, b], f'single-different-byte-{i}'))
     result = []
     for rows, label in cases:
@@ -339,7 +353,7 @@ def _analyze(data):
     next_start = min(f['start'] for f in fdes if f['start'] > START)
     require(next_start == 0x5b2d650, 'Following FDE moved')
     padding = read_va(data, secs, END, next_start - END)
-    require(padding == b'\xcc' * (next_start - END), 'Changed external padding')
+    require(padding == _strict_repeat(b'\xcc', next_start - END), 'Changed external padding')
     hits = caller_scan(data, text, fdes)
     require([(r['site'], r['kind'], r['owner_start'], r['owner_end']) for r in hits]
             == [(CALL_SITE, 'call', CALLER_START, CALLER_END)], 'Direct caller census changed')
