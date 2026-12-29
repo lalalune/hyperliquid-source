@@ -86,6 +86,13 @@ class StringField:
         if type(inline) is not bool:
             raise ValueError("inline must be an exact bool")
         if inline:
+            if len(self.data) > 15:
+                # The inline slot is the node's last 16 bytes
+                # (+0x38..+0x48): with the terminator it holds
+                # at most 15 bytes. Longer inline data is not
+                # a well-formed instance of the modelled layout
+                # (the heap arm already bounds capacity).
+                raise ValueError("inline string exceeds 16-byte slot")
             self.inline = True
             self.capacity = None
         else:
