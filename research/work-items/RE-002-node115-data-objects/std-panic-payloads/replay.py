@@ -56,7 +56,7 @@ def build(tmp):
         for k, a in sorted(DATA.items(), key=lambda e: e[1]):
             script += f".t{k} {a:#x} : {{ *{obj.name}(.data.rel.ro..Lanon.*.{k}) }}\n"
         script += f".got {base:#x} : {{ *(.got) }} }}"
-        (tmp/"layout").write_text(script)
+        (tmp/"layout").write_text(script, encoding="utf-8")
         out = tmp/"probe"
         run(lld, "-flavor", "gnu", "-pie", "--unresolved-symbols=ignore-all", "--no-relax",
             "-e", "0", "-z", "norelro", "-T", tmp/"layout", *objects, LIB, "-o", out)
@@ -126,7 +126,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for key, body in info["placed"].items():
         opt["body"](c, rows, int(key, 16), bytes.fromhex(body))
     row = rows[hex(HOOK)]
@@ -147,7 +147,7 @@ def main():
         c.compare(".rela.dyn", va, bytes.fromhex(e["record"]))
     c.compare(".got", 0x64ec640, bytes.fromhex(info["word"]))
     c.compare(".rela.dyn", c.relative[0x64ec640][0], bytes.fromhex(info["hook"]))
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info, fdes=c.traces,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
