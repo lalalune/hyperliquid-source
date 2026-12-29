@@ -268,7 +268,7 @@ def verify(rustc,output):
         ('byte_rotate','rotate_left(11)','rotate_left(12)',b'a',0),
         ('length','value = value.wrapping_add(len as u32);','value = value;',b'abc',0))
     for _name,old,_new,_payload,_seed in mutation_controls:
-        if source.count(old)!=1:raise ValueError('Review changed Rust corruption controls')
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, old)!=1:raise ValueError('Review changed Rust corruption controls')
     output.mkdir(parents=True,exist_ok=False)
     data=(ROOT/BINARY).read_bytes()
     native,original=native_record(data,output/'original.capstone.txt')
