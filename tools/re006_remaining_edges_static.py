@@ -43,6 +43,61 @@ from gate_callee_static import (  # noqa: E402
     _fde_index, _last_writer, _mem_reads, _raw_slot_scan,
     _rela_entries, _section_bytes, _slot_refs_all, _slot_resolution,
     _split_ops, _stores)
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 PACKET_DIR = ROOT / 'research' / 'work-items' / 'RE-006-node115-remaining-edges'
 UPSTREAM_MAIN = '05bc2de303c05525b71e7e257426e741bc66a390'
@@ -878,8 +933,7 @@ def generate(data, out_dir):
     records = analyze(data)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out_dir / 'records.json', json.dumps(records, indent=1, sort_keys=True) + '\n')
     fdes = _fde_index(data)
     lines = []
     retained = {(s, e) for s, e, _x in BODIES.values()}
@@ -890,12 +944,11 @@ def generate(data, out_dir):
     if len(lines) != len(retained):
         raise AssertionError(
             f'frames cover {len(lines)} of {len(retained)} FDEs')
-    (out_dir / 'frames.txt').write_text('\n'.join(lines) + '\n')
+    _atomic_write_text(out_dir / 'frames.txt', '\n'.join(lines) + '\n')
     for name, (start, end, exported) in BODIES.items():
         if exported:
-            (out_dir / f'{name}_full_body_{start:x}_{end:x}'
-                       f'_objdump.txt').write_text(
-                _body_export(data, start, end))
+            _atomic_write_text(out_dir / f'{name}_full_body_{start:x}_{end:x}'
+                       f'_objdump.txt', _body_export(data, start, end))
     return records
 
 
