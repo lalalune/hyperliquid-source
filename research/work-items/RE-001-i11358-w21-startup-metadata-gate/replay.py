@@ -134,11 +134,11 @@ def main():
         'reference_equality_callsite_search':run(['git','grep','-n','validate_hardfork_version',REFERENCE,'--','src/']).splitlines(),
         'captured_binary_executed':False,'normalization_masks':[]}
     record_path=PACKET/'measurements.json'
-    if write: record_path.write_text(json.dumps(records,indent=2)+'\n')
-    else: require(json.loads(record_path.read_text())==records,'measurements changed')
+    if write: record_path.write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
+    else: require(json.loads(record_path.read_text(encoding="utf-8"))==records,'measurements changed')
     scratch=ROOT/'work/w21-metadata-gate'; scratch.mkdir(parents=True,exist_ok=True)
-    excerpt=scratch/'equality.rs'; excerpt.write_text(equality)
-    latest_file=scratch/'latest_startup.rs'; latest_file.write_text(latest_excerpt)
+    excerpt=scratch/'equality.rs'; excerpt.write_text(equality, encoding="utf-8")
+    latest_file=scratch/'latest_startup.rs'; latest_file.write_text(latest_excerpt, encoding="utf-8")
     env=os.environ.copy(); env['W21_EQUALITY_SOURCE']=str(excerpt); env['W21_LATEST_SOURCE']=str(latest_file)
     compiler=['rustc','+1.95.0','--edition=2024','--test','-C','opt-level=2',str(PACKET/'startup.rs'),'-o',str(scratch/'startup-tests')]
     subprocess.run(compiler,cwd=ROOT,env=env,check=True)
@@ -148,7 +148,7 @@ def main():
     needle='    validate_hardfork_version(state_version, expected).map_err(StartupVersionError::Mismatch)'
     require(latest_excerpt.count(needle)==1, 'startup helper mutation site')
     mutant=scratch/'latest_mutant.rs'
-    mutant.write_text(latest_excerpt.replace(needle,'    std::mem::forget(metadata);\n'+needle))
+    mutant.write_text(latest_excerpt.replace(needle,'    std::mem::forget(metadata);\n'+needle), encoding="utf-8")
     mutant_env=env.copy(); mutant_env['W21_LATEST_SOURCE']=str(mutant)
     mutant_compiler=compiler[:-1]+[str(scratch/'mutant-tests')]
     subprocess.run(mutant_compiler,cwd=ROOT,env=mutant_env,check=True)
@@ -165,6 +165,6 @@ def main():
             'pyelftools':__import__('elftools').__version__,'objdump':run(['objdump','--version']).splitlines()[0],
             'rust_command':'rustc +1.95.0 --edition=2024 --test -C opt-level=2 <packet>/startup.rs -o work/w21-metadata-gate/startup-tests',
             'rust_env':'W21_EQUALITY_SOURCE=<repo>/work/w21-metadata-gate/equality.rs W21_LATEST_SOURCE=<repo>/work/w21-metadata-gate/latest_startup.rs','test_command':'work/w21-metadata-gate/startup-tests --test-threads=1'}
-        (PACKET/'tools.json').write_text(json.dumps(versions,indent=2)+'\n')
+        (PACKET/'tools.json').write_text(json.dumps(versions,indent=2)+'\n', encoding="utf-8")
         (PACKET/'test-output.txt.gz').write_bytes(gzip.compress(output.encode(),mtime=0))
 if __name__=='__main__': main()
