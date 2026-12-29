@@ -69,7 +69,7 @@ LIMITATIONS = ('An island is the non-fill bytes between int3 runs in one FDE gap
 
 def objdump_version(objdump):
     """The validated GNU objdump banner line; anything else attests nothing."""
-    proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace')
+    proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL)
     banner = validated_banner('objdump', proc.stdout) if proc.returncode == 0 else None
     if banner is None:
         lines = [line for line in (proc.stdout or '').splitlines() if line.strip()]
@@ -168,7 +168,7 @@ def parse_instructions(text):
 def decode(binary, start, end, objdump='objdump'):
     command = [objdump, '-d', '-z', '--insn-width=15', f'--start-address={start:#x}',
                f'--stop-address={end:#x}', str(binary)]
-    rows = parse_instructions(subprocess.check_output(command, text=True))
+    rows = parse_instructions(subprocess.check_output(command, text=True, stdin=subprocess.DEVNULL))
     if not rows or rows[0]['va'] != start:
         raise ValueError(f'Decode does not start at {start:#x}')
     return rows
@@ -465,7 +465,7 @@ def analyze(binary, objdump='objdump'):
         islands += found
     pointers = relocation_references(data, secs, islands)
     command = [objdump, '-d', '-z', '--no-show-raw-insn', '-j', '.text', str(binary)]
-    with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as proc:
+    with subprocess.Popen(command, stdout=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL) as proc:
         refs = stream_references(proc.stdout, islands, {p['source']: p for p in pointers})
         if proc.wait() != 0:
             raise ValueError('Full .text disassembly failed')
