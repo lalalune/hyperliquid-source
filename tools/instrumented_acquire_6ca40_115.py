@@ -205,6 +205,14 @@ def acquire(obj, hooks):
                 # 0x606cc50 is add %rbx,0x1b8(%rax): the qword is read
                 # at the add, after the begin/lock/timer calls, so an
                 # update made by one of them is kept.
+                # begin/now/lock ran since the counter list was
+                # captured: a hook that replaced hooks['counter']
+                # left the add (and the returned total) writing
+                # the stale list, not the caller's counter cell.
+                # Refuse before the write.
+                if _get(hooks, "counter") is not counter:
+                    raise ValueError(
+                        "counter replaced during acquire hooks")
                 counter[0] = (load_counter() + elapsed) & MASK64
             if observe_allowed:
                 emit("observe", ctx, type_code, elapsed)
