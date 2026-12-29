@@ -179,6 +179,29 @@ class ProcessIsolationTests(unittest.TestCase):
              "    def test_case(self): pass\n", ['-m', 'unittest', 'discover']),
             ('test_function.py', "def check(ok): assert ok\ncheck(True)\n"
              "def test_function(): pass\n", ['-m', 'pytest', '-q']),
+            ('test_unpack.py', "def check(): pass\n"
+             "test_unpack, other = check, 1\n", ['-m', 'pytest', '-q']),
+            ('test_walrus.py', "def check(): pass\n"
+             "(test_walrus := check)\n", ['-m', 'pytest', '-q']),
+            ('test_unpack_data.py', "test_data, other = 1, 2\n",
+             ['-m', 'unittest', 'discover']),
+            ('test_star_unpack.py', "def check(): pass\n"
+             "test_star, *rest = check, 1, 2\n", ['-m', 'pytest', '-q']),
+            ('test_nested_unpack.py', "def check(): pass\n"
+             "(test_nested, other), y = (check, 1), 2\n",
+             ['-m', 'pytest', '-q']),
+            ('test_walrus_assign.py', "def check(): pass\n"
+             "x = (test_walrus_assign := check)\n",
+             ['-m', 'pytest', '-q']),
+            ('test_star_data.py', "test_star_data, *rest = 1, 2, 3\n",
+             ['-m', 'unittest', 'discover']),
+            ('test_nested_data.py',
+             "(test_nested_data, other), y = (1, 2), 3\n",
+             ['-m', 'unittest', 'discover']),
+            ('test_walrus_assign_none.py', "x = (test_none := None)\n",
+             ['-m', 'unittest', 'discover']),
+            ('test_walrus_none.py', "(test_none := None)\n",
+             ['-m', 'unittest', 'discover']),
         ]
         for name, source, expected in cases:
             self.write(name, source)
