@@ -188,11 +188,13 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, addrsize = 0, 0, False, False, False, False
     while True:
         byte = window[pos]
         if byte == 0x66:
             opsize = True
+        elif byte == 0x67:
+            addrsize = True
         elif byte == 0xF3:
             rep = True
         elif byte == 0xF2:
@@ -212,6 +214,10 @@ def decode(read, va):
     stack = 2 if opsize and not wide else 8
     byte = window[pos]
     pos += 1
+    if addrsize and not 0xE0 <= byte <= 0xE3:
+        # Only the LOOP/JRCXZ count-register form of 67 is modeled;
+        # 32-bit addressing elsewhere stays refused, not ignored.
+        raise EvidenceError("unmodeled address-size prefix at %#x" % va)
     imm = None
     rip_at = None
 
@@ -336,7 +342,7 @@ def decode(read, va):
     if 0xE0 <= byte <= 0xE3:
         rel = immediate(1)
         return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop", 0xE3: "jrcxz"}[byte],
-                      target=va + pos + rel)
+                      cc=4 if addrsize else 8, target=va + pos + rel)
     if byte == 0x8F:
         reg, rm = modrm()
         if reg & 7:
@@ -1002,9 +1008,14 @@ class Machine:
         elif op in ("loop", "loope", "loopne", "jrcxz"):
             if op in ("loope", "loopne"):
                 self.require_flags(("zf",))
+            # cc carries the count-register width: 8 for RCX, 4 for
+            # the 67-prefixed ECX form, whose decrement zero-extends
+            # into RCX like any 32-bit register write.
+            count_width = row.cc or 8
             if op != "jrcxz":
-                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
-            taken = self.regs[RCX] == 0 if op == "jrcxz" else self.regs[RCX] != 0
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[count_width]
+            count = self.regs[RCX] & MASK[count_width]
+            taken = count == 0 if op == "jrcxz" else count != 0
             if op == "loope":
                 taken = taken and self.zf
             elif op == "loopne":
