@@ -708,8 +708,8 @@ def generate_cases(seed=115):
 
     def add(cid, group, scenario, param, expected):
         rows.append({"id": cid, "group": group, "scenario": scenario,
-                     "param": json.dumps(param, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(param, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 1: header build (600) ---
     for i in range(600):
@@ -802,8 +802,8 @@ def _bindings_rows():
     def add(cid, param, expected):
         rows.append({"id": cid, "group": "bindings",
                      "scenario": param["check"],
-                     "param": json.dumps(param, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(param, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     funcs = [(EMIT_ADDR, EMIT_FDE_END, "main"),
              (COLD_ADDR, COLD_FDE_END, "cold")]
@@ -992,14 +992,14 @@ def main(argv=None):
         return 0
     if args.live_check:
         result = live_check()
-        print(json.dumps(result, indent=1, default=str))
+        print(json.dumps(result, indent=1, default=str, allow_nan=False))
         ok = all(v is True or isinstance(v, (int, list))
                  for v in result.values()
                  if isinstance(v, bool))
         return 0 if ok else 1
     result = live_check()
     print(json.dumps({k: v for k, v in result.items()
-                      if k != "wal_records"}, indent=1, default=str))
+                      if k != "wal_records"}, indent=1, default=str, allow_nan=False))
     return 0
 
 
