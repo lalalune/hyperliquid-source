@@ -78,7 +78,7 @@ def body(e,needle):
 def main():
     assert sys.argv[1:] in ([],['--record'])
     WORK.mkdir(parents=True,exist_ok=True)
-    inputs=json.loads((HERE/'inputs.json').read_text())
+    inputs=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
     assert inputs['target_sha256']==PIN and inputs['seed_record']['binary_sha256']==PIN
     assert inputs['selected_function']['start']==hex(START) and inputs['selected_function']['end']==hex(END)
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==PIN
@@ -130,10 +130,10 @@ def main():
     controls=[]
     for name,statement in mutations:
         d=WORK/name;d.mkdir(exist_ok=True)
-        s=(HERE/'probe.rs').read_text().replace('std::ptr::drop_in_place::<Row> }','mutated_drop }')
-        assert s!=(HERE/'probe.rs').read_text()
+        s=(HERE/'probe.rs').read_text(encoding="utf-8").replace('std::ptr::drop_in_place::<Row> }','mutated_drop }')
+        assert s!=(HERE/'probe.rs').read_text(encoding="utf-8")
         s+='\nunsafe fn mutated_drop(row:*mut Row) { unsafe { '+statement+' } }\n'
-        (d/'probe.rs').write_text(s);(d/'check.rs').write_bytes((HERE/'check.rs').read_bytes())
+        (d/'probe.rs').write_text(s, encoding="utf-8");(d/'check.rs').write_bytes((HERE/'check.rs').read_bytes())
         run(['rustc','--edition=2024','--cfg','test_allocator','-C','opt-level=3',str(d/'check.rs'),'-o',str(d/'check')])
         p=subprocess.run([str(d/'check')],capture_output=True,text=True);assert p.returncode==101,(name,p.returncode,p.stderr)
         assert ('leaked allocation' if name!='reverse-order' else 'code must release first') in p.stderr
@@ -142,7 +142,7 @@ def main():
     assert len(candidate)!=len(raw) and len(helper)!=fdes[0x3905a40]-0x3905a40
     outputs={'comparison.json':json.dumps(result,indent=2)+'\n','original.tsv':'address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins),'candidate.hex':candidate.hex()+'\n','abi-candidate.hex':ab.hex()+'\n'}
     for name,value in outputs.items():
-        if '--record' in sys.argv:(HERE/name).write_text(value)
-        else:assert (HERE/name).read_text()==value,('replay mismatch',name)
+        if '--record' in sys.argv:(HERE/name).write_text(value, encoding="utf-8")
+        else:assert (HERE/name).read_text(encoding="utf-8")==value,('replay mismatch',name)
     print('\n'.join(logs));print(f'PASS {corruptions} static corruptions; 3 Rust mutations; deterministic builds; original {len(raw)} / candidate {len(candidate)} bytes UNMATCHED; helper {len(helper)} / {fdes[0x3905a40]-0x3905a40} bytes UNMATCHED')
 if __name__=='__main__':main()
