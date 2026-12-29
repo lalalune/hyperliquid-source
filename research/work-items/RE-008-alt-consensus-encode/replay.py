@@ -239,8 +239,8 @@ def replay(write=False):
             require((ROOT / name).read_bytes() == data and registry["evidence_sha256"][name] == sha(data), name)
     if write:
         for name in sorted(n for n in dirty if n is not None):
-            (ROOT / name).write_text(json.dumps(shards[name], separators=(",", ":"), ensure_ascii=False)+"\n")
-        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+            (ROOT / name).write_text(json.dumps(shards[name], separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
+        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
     print(HERE.name, DIGEST, stats, "shift, opcode and reversal controls passed")
     return result
 
