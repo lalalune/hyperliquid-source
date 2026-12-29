@@ -574,6 +574,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [[0, 0] for _ in range(16)]
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.stubs = {}
         self.slots = {}
         self.seen = set()
@@ -648,6 +649,19 @@ class Machine:
         self.pf = bin(res & 0xff).count('1') % 2 == 0
 
     def cond(self, name):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction; a condition reading it must halt
+        # instead of consuming a stale value.
+        needed = {'o': ('of',), 'b': ('cf',), 'c': ('cf',), 'e': ('zf',),
+                  'z': ('zf',), 'be': ('cf', 'zf'), 's': ('sf',),
+                  'p': ('pf',), 'l': ('sf', 'of'),
+                  'le': ('zf', 'sf', 'of')}.get(
+                      name[1:] if name.startswith('n') else
+                      {'ae': 'b', 'a': 'be', 'ge': 'l', 'g': 'le'}.get(name, name), ())
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Unmodelled('%s flag read after an instruction that '
+                                 'leaves it undefined' % flag.upper())
         t = {'o': self.of, 'b': self.cf, 'e': self.zf, 'be': self.cf or self.zf, 's': self.sf, 'p': self.pf,
              'l': self.sf != self.of, 'le': self.zf or self.sf != self.of}
         if name in t:
@@ -673,14 +687,19 @@ class Machine:
             res = full & mask
             self.cf = full > mask
             self.of = bool((~(a ^ b) & (a ^ res)) >> (bits - 1) & 1)
+            self.af = (a & 0xf) + (b & 0xf) + c > 0xf
         elif op in ('sub', 'sbb', 'cmp'):
             c = self.cf if op == 'sbb' else 0
             res = (a - b - c) & mask
             self.cf = a < b + c
             self.of = bool(((a ^ b) & (a ^ res)) >> (bits - 1) & 1)
+            self.af = (a & 0xf) < (b & 0xf) + c
         else:
             res = {'and': a & b, 'or': a | b, 'xor': a ^ b}[op]
             self.cf = self.of = False
+            # AF is undefined after AND/OR/XOR/TEST (Intel SDM); poison
+            # it instead of keeping the previous instruction's value.
+            self.af = None
         self.nz(res, bits)
         if op != 'cmp':
             self.wr(ins.ops[0], res)
@@ -857,6 +876,7 @@ class Machine:
             elif op == 'test':
                 res = self.rd(ops[0]) & self.rd(ops[1])
                 self.cf = self.of = False
+                self.af = None  # undefined after TEST
                 self.nz(res, ins.width)
             elif op[0] == 'j' and op != 'jmp':
                 if self.cond(op[1:]):
