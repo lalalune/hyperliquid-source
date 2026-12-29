@@ -426,6 +426,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if (two == 0x00 and not rep and not repne
+                and (window[pos] >> 3) & 7 == 1):
+            reg, rm = modrm()
+            return finish("str", rm, ("r", 0), w=2)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1254,6 +1258,9 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "str":
+            # The task register selector is stored; the emulator models no task register to store, so no modeled state changes.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
