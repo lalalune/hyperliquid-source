@@ -35,7 +35,7 @@ def symbol(probe, key):
 
 def check(root, mapped):
     versions = {p['name']: p['version'] for p in
-                tomllib.loads((root/'workspace/Cargo.lock').read_text())['package']}
+                tomllib.loads((root/'workspace/Cargo.lock').read_text(encoding="utf-8"))['package']}
     assert versions['parking_lot_core'] == '0.9.'+root.name
     print(versions, 'mapped', mapped)
     folder = root/'jem'
