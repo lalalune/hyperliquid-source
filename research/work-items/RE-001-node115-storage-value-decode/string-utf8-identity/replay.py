@@ -14,7 +14,7 @@ prior = Path(__file__).resolve().parent.parent / "string-frame"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     frame = runpy.run_path(str(prior/"replay.py"))
-assert log.getvalue() == (prior/"comparison.txt").read_text()
+assert log.getvalue() == (prior/"comparison.txt").read_text(encoding="utf-8")
 v = frame["cursor"]["prev"]
 sha, read, frames, crate = (v[k] for k in ("sha", "read", "frames", "crate"))
 va = 0x5c3ed40
@@ -31,7 +31,7 @@ root.mkdir(exist_ok=True)
 for name in ("storage_frame.rs", "storage_result.rs", "string_cursor.rs"):
     shutil.copyfile(crate/"examples"/name, root/name)
 src = root/"string_result.rs"
-before = (crate/"examples"/src.name).read_text()
+before = (crate/"examples"/src.name).read_text(encoding="utf-8")
 inline = before.replace("    fn fmt(", "    #[inline(always)]\n    fn fmt(")
 def widen(text):
     return text.replace("index: usize", "index: u64").replace(
@@ -45,7 +45,7 @@ args = ["--extern", "node115_storage_value_decode=work/i3918/libstorage.rlib",
         "-C", "relocation-model=pie"]
 obj = root/"visitor.o"
 def build(text):
-    src.write_text(text)
+    src.write_text(text, encoding="utf-8")
     v["rust"](*args, "--emit=obj", src, "-o", obj)
     return obj.read_bytes()
 
