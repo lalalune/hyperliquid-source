@@ -41,7 +41,7 @@ def main():
                         ('shared', 14), ('info', 2)]:
         print(name, flush=True)
         here = PACKETS / (FAMILY + name)
-        for line in (here / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (here / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             wanted, key = line.split('  ')
             check(sha(here / key) == wanted, key)
         verifier = runpy.run_path(str(here / 'verify.py'))
