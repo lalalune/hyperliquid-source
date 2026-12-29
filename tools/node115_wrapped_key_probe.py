@@ -17,6 +17,20 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-wrapped-key-probe'
@@ -345,7 +359,7 @@ def check_image(data):
     following = min(f['start'] for f in fdes if f['start'] > START)
     demand(following == 0x2ee0770 and END <= following, 'following FDE changed')
     padding = read_va(data, secs, END, following - END)
-    demand(padding == b'\xcc' * (following - END), 'padding changed')
+    demand(padding == _strict_repeat(b'\xcc', following - END), 'padding changed')
     hits = rel32_scan(data, text, START)
     demand([(r['va'], r['opcode']) for r in hits] == [(CALL_SITE, '0xe8')], 'direct caller census changed')
     caller = frame_record(data, secs, cies, fdes, index, CALLER, CALLER_END, 0x11bd1a8, 0x103d604)
