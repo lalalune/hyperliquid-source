@@ -66,6 +66,12 @@ import sys
 import tempfile
 from types import MappingProxyType
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-cfg-byte-consumers'
@@ -550,7 +556,7 @@ def analyze(data):
             == [('0x15d700c', '0xe5'), ('0x15d70a8', '0xe5')],
             'wrapper A stores into bcfg before the build calls '
             'are exactly the two +0xe5 overwrites')
-    require(all(int(r['va'], 16) > 0x15d7034
+    require(_strict_all(int(r['va'], 16) > 0x15d7034
                 for r in covering(a_rows, 0x8, 0x10)),
             'wrapper A stores covering [bcfg+0x8] all follow the '
             'cfg drop call (dead slot reuse)')
