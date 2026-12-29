@@ -37,6 +37,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -2212,8 +2268,7 @@ def generate(out):
             fam_classes[oc] = fam_classes.get(oc, 0) + 1
             full.append(fam.row(i, c, want, got, ok, oc))
         text = "\n".join(full) + "\n"
-        (out / f"{fam.key}-cases-sample.tsv").write_text(
-            "\n".join([full[0]] + full[1::SAMPLE_EVERY]) + "\n")
+        _atomic_write_text(out / f"{fam.key}-cases-sample.tsv", "\n".join([full[0]] + full[1::SAMPLE_EVERY]) + "\n")
         for k, v in fam_classes.items():
             classes[(fam.key, k)] = v
         hit = total = 0
@@ -2239,7 +2294,7 @@ def generate(out):
                         else str(d[k]) for k in cols]
                 lines.append(f"{op:#x}\t{ps_name(op)}\t{PS_BODIES[op]:#x}\t{f['fde_end']}\t{f['fde_bytes']}\t"
                              f"{f['instructions']}\t{f['returns']}\t" + "\t".join(vals) + f"\t{f['sha256']}")
-            (out / "push-dup-swap-functions.tsv").write_text("\n".join(lines) + "\n")
+            _atomic_write_text(out / "push-dup-swap-functions.tsv", "\n".join(lines) + "\n")
         else:
             consts = compact_constants(consts)
         consts.pop("binary_sha256")
@@ -2249,15 +2304,13 @@ def generate(out):
             "cases_sha256": hashlib.sha256(text.encode()).hexdigest(), "cases_rows_committed": len(full[1::SAMPLE_EVERY]),
             "instructions": {"executed": hit, "total": total}, "outcome_classes": len(fam_classes),
             "model_mutants": len(fam.model_mutants), "byte_mutants": len(fam.byte_mutants)}
-    (out / "outcome-classes.tsv").write_text(
-        "family\toutcome\tcases\n" + "".join(f"{f}\t{k}\t{classes[(f, k)]}\n" for f, k in sorted(classes)))
-    (out / "not-executed.tsv").write_text("family\tfunction\taddress\tbytes\n" + "".join(r + "\n" for r in not_executed))
+    _atomic_write_text(out / "outcome-classes.tsv", "family\toutcome\tcases\n" + "".join(f"{f}\t{k}\t{classes[(f, k)]}\n" for f, k in sorted(classes)))
+    _atomic_write_text(out / "not-executed.tsv", "family\tfunction\taddress\tbytes\n" + "".join(r + "\n" for r in not_executed))
     ctl = controls(image, cases)
-    (out / "negative-controls.tsv").write_text(
-        "family\tkind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "negative-controls.tsv", "family\tkind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
     consts_all["binary_sha256"] = SHA256
     consts_all["shared_interpreter_layout"] = layout
-    (out / "constants.json").write_text(json.dumps(consts_all, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "constants.json", json.dumps(consts_all, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "families": summary_fams,
                "cases": sum(v["cases"] for v in summary_fams.values()),
                "mismatches": sum(v["mismatches"] for v in summary_fams.values()),
@@ -2268,7 +2321,7 @@ def generate(out):
                "sample_every": SAMPLE_EVERY,
                "negative_controls": {"total": len(ctl), "detected": sum(r[3] for r in ctl),
                                      "by_kind": {k: sum(1 for r in ctl if r[1] == k) for k in ("model", "code", "input")}}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     summary["not_executed"] = [int(r.split("\t")[2], 16) for r in not_executed]
     return summary
 
