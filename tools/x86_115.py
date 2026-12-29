@@ -579,6 +579,15 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and rep and not (opsize or repne):
+            # FSGSBASE (F3 0F AE /0-/3, mod=11): RDFSBASE/WRFSBASE/
+            # RDGSBASE/WRGSBASE r32/r64. The memory forms of group 15
+            # with F3 are not FSGSBASE and stay undecodable.
+            reg, rm = modrm()
+            if reg & 7 > 3 or rm[0] != "r":
+                raise EvidenceError("unsupported fsgsbase form at %#x" % va)
+            return finish(("rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase")[reg & 7],
+                          rm, w=8 if wide else 4)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -839,6 +848,8 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.fs_base = 0
+        self.gs_base = 0
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -1522,6 +1533,19 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase"):
+            # The segment bases are model state: they start at zero and
+            # round-trip through WRFSBASE/WRGSBASE. A 32-bit read
+            # zero-extends into the destination and a 32-bit write
+            # clears the upper half of the base, as on hardware.
+            if op == "rdfsbase":
+                self.put(row.a, width, self.fs_base)
+            elif op == "rdgsbase":
+                self.put(row.a, width, self.gs_base)
+            elif op == "wrfsbase":
+                self.fs_base = self.get(row.a, width)
+            else:
+                self.gs_base = self.get(row.a, width)
         else:
             self.step_vector(row, op)
         return row.next
