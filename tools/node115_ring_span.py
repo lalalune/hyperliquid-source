@@ -15,6 +15,12 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET_REL = 'research/work-items/RE-001-node115-ring-span'
@@ -279,8 +285,8 @@ def validate_body(body):
                 successors.append(row['operands'][0]['target'])
             if name != 'jmp':
                 successors.append(following)
-        require(all(dst in boundaries for dst in successors), 'branch leaves decoded boundary')
-        require(all(dst > va for dst in successors), 'expected acyclic forward graph')
+        require(_strict_all(dst in boundaries for dst in successors), 'branch leaves decoded boundary')
+        require(_strict_all(dst > va for dst in successors), 'expected acyclic forward graph')
         edges.append({'va': va, 'successors': successors})
     reached, pending = set(), [START]
     graph = {r['va']: r['successors'] for r in edges}
@@ -296,7 +302,7 @@ def validate_body(body):
 
 def model(words, params=None):
     """Independent raw-word equation, not a native object API or CPU emulator."""
-    require(len(words) == 4 and all(type(w) is int and 0 <= w <= MASK for w in words),
+    require(len(words) == 4 and _strict_all(type(w) is int and 0 <= w <= MASK for w in words),
             'expected four unsigned qwords')
     p = params or {'sentinel': 1 << 63, 'stride': 48, 'ring_tag': 2, 'zero_word': 0}
     capacity, base, head, length = words
@@ -417,7 +423,7 @@ def inspect_static(data):
         contexts.append({'start': lo, 'end': hi, 'bytes': raw.hex(), 'instructions': decoded})
     callers = scan_direct(data, text, START)
     require(tuple(r['site'] for r in callers) == CALL_SITES
-            and all(r['kind'] == 'call' for r in callers), 'direct caller census changed')
+            and _strict_all(r['kind'] == 'call' for r in callers), 'direct caller census changed')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
     for row in callers:
@@ -449,7 +455,7 @@ def inspect_static(data):
     require(len(found) == 1 and found[0]['info'] == 8 and found[0]['addend'] == PATH_VA,
             'source Location relocation changed')
     vectors = [{'case': label, 'input': words, 'output': expected} for label, words, expected in VECTORS]
-    require(all(model(r['input'], params) == r['output'] for r in vectors), 'target-derived vector disagreement')
+    require(_strict_all(model(r['input'], params) == r['output'] for r in vectors), 'target-derived vector disagreement')
     counts = {'body_bytes': len(body), 'instructions': len(instructions),
               'padding_bytes': next_start - END, 'callees': 0,
               'call_sites': len(callers), 'tail_jump_sites': sum(r['kind'] == 'jmp' for r in callers),
