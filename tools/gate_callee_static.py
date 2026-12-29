@@ -390,7 +390,7 @@ def _export_name(name, start, end):
 
 def _raw_slot_scan(data, secs, slot):
     """Raw rip-relative references to `slot` in .text (superset scan)."""
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     va0, fo0, size = text_sec['address'], text_sec['offset'], text_sec['size']
     blob = data[fo0:fo0 + size]
     out = {}
