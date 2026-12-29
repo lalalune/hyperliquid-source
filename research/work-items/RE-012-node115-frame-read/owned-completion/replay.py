@@ -62,8 +62,8 @@ assert first==build()
 print('two builds',first,flush=True)
 subprocess.run([out/'check','--test-threads=1'],check=True)
 (here/'results.json').write_text(json.dumps(dict(target=place['SHA'],bodies=rows,spans=spans,
-    sources={s:sha(Path(s).read_bytes()) for s in sources},comparison='static anchors only'),indent=2)+'\n')
-original=Path(sources[-1]).read_text()
+    sources={s:sha(Path(s).read_bytes()) for s in sources},comparison='static anchors only'),indent=2)+'\n', encoding="utf-8")
+original=Path(sources[-1]).read_text(encoding="utf-8")
 for old,new,test in [
         ('>= node115_tcp_frame_plan::CHUNK_BYTES','> node115_tcp_frame_plan::CHUNK_BYTES',
          'no_report_for_partial_or_failed_chunk'),
@@ -73,7 +73,7 @@ for old,new,test in [
          'progress_precedes_success_even_on_short_tail')]:
     assert original.count(old)==1
     variant=out/'wrong.rs'
-    variant.write_text(original.replace(old,new))
+    variant.write_text(original.replace(old,new), encoding="utf-8")
     build([*sources[:2],variant])
     run=subprocess.run([out/'check','--exact',test],capture_output=True,text=True)
     assert run.returncode==101 and f'test {test} ... FAILED' in run.stdout
