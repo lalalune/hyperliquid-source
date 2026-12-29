@@ -294,7 +294,10 @@ def decode(read, va):
         return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
         rel = immediate(1)
-        return finish("jcc", cc=byte & 15, target=va + pos + rel)
+        # Operand-size 16 near branches truncate RIP to 16 bits.
+        target = va + pos + rel
+        return finish("jcc", cc=byte & 15,
+                      target=target & 0xFFFF if opsize and not wide else target)
     if byte in (0x80, 0x81, 0x83):
         reg, rm = modrm()
         w = 1 if byte == 0x80 else width
@@ -402,15 +405,19 @@ def decode(read, va):
         w = 1 if byte == 0xC6 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
-    if byte == 0xE8:
-        rel = immediate(4)
-        return finish("call", target=va + pos + rel)
-    if byte == 0xE9:
-        rel = immediate(4)
-        return finish("jmp", target=va + pos + rel)
+    if byte in (0xE8, 0xE9):
+        # 66 E8/E9 are CALL/JMP rel16: a 16-bit displacement and a
+        # 16-bit-truncated RIP (REX.W wins over 66, back to rel32).
+        rel = immediate(2 if opsize and not wide else 4)
+        target = va + pos + rel
+        if opsize and not wide:
+            target &= 0xFFFF
+        return finish("call" if byte == 0xE8 else "jmp", target=target)
     if byte == 0xEB:
         rel = immediate(1)
-        return finish("jmp", target=va + pos + rel)
+        target = va + pos + rel
+        return finish("jmp",
+                      target=target & 0xFFFF if opsize and not wide else target)
     if byte in (0xF6, 0xF7):
         reg, rm = modrm()
         w = 1 if byte == 0xF6 else width
@@ -710,8 +717,11 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
         if 0x80 <= two <= 0x8F:
-            rel = immediate(4)
-            return finish("jcc", cc=two & 15, target=va + pos + rel)
+            rel = immediate(2 if opsize and not wide else 4)
+            target = va + pos + rel
+            if opsize and not wide:
+                target &= 0xFFFF
+            return finish("jcc", cc=two & 15, target=target)
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
