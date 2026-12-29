@@ -9,13 +9,18 @@ tools/operand_audit_115.py, which compares the compiled operands but does not re
 repository root.
 """
 import sys, struct, importlib.util, re, json, os
-sys.path.insert(0, 'tools'); import byte_progress
-spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
-B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
-from capstone import Cs, CS_ARCH_X86, CS_MODE_64
-T = B.Target(); md = Cs(CS_ARCH_X86, CS_MODE_64)
+B = None
+T = None
+md = None
+reg = []
 PATH = re.compile(rb'[A-Za-z0-9_./-]+[.]rs')
-reg = byte_progress.load_registry('.')['windows']
+if __name__ == '__main__':
+    sys.path.insert(0, 'tools'); import byte_progress
+    spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
+    B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_64
+    T = B.Target(); md = Cs(CS_ARCH_X86, CS_MODE_64)
+    reg = byte_progress.load_registry('.')['windows']
 def locs(s, n):
     out = []
     for i in md.disasm(T.at(s, n), s):
@@ -37,11 +42,16 @@ def harness_lines(pk, f):
         if c.get('path') == f and os.path.exists(os.path.join(pk, 'harness', c.get('source', ''))):
             text = open(os.path.join(pk, 'harness', c['source'])).read()
             for mark, line in c.get('place_at_line', {}).items():
+                if text.count(mark) != 1:
+                    # A mark absent (or repeated) in the harness
+                    # source places nothing: report no harness
+                    # lines instead of crashing on the unpack.
+                    return []
                 head, tail = text.split(mark)
                 text = head + '\n' * (line - 1 - head.count('\n')) + tail
             return text.split('\n')
     return []
-for pk in sys.argv[1:]:
+for pk in (sys.argv[1:] if __name__ == '__main__' else []):
     pk = pk.rstrip('/'); bad = 0; n = 0
     for w in reg:
         if w['target'] != 'node115' or not w['evidence'].startswith(pk + '/'): continue
