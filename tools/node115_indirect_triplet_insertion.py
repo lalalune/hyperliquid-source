@@ -14,6 +14,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'RE-001-node115-indirect-triplet-insertion'
@@ -333,7 +352,7 @@ def file_offset(sections_, va, size):
 
 def frame_record(data, secs, va):
     p = file_offset(secs, va, 4)
-    length = struct.unpack_from('<I', data, p)[0] + 4
+    length = _unpack_from_strict('<I', data, p)[0] + 4
     require(8 <= length <= 4096, 'Unexpected selected frame size')
     file_offset(secs, va, length)
     return {'va': va, 'file_offset': p, 'bytes': data[p:p + length].hex()}
@@ -350,7 +369,7 @@ def scan_rel32(data, text_offset, text_va, text_size, target):
             if p < 0:
                 break
             site = text_va + p - text_offset
-            destination = site + 5 + struct.unpack_from('<i', data, p + 1)[0]
+            destination = site + 5 + _unpack_from_strict('<i', data, p + 1)[0]
             if destination == target:
                 matches.append({'site': site, 'kind': kind, 'target': target,
                                 'bytes': data[p:p + 5].hex()})
@@ -371,11 +390,11 @@ def _analyze(data):
     header = by_name['.eh_frame_hdr']
     hp = header['offset']
     require(data[hp:hp + 4] == bytes([1, 0x1b, 3, 0x3b]), 'Changed unwind-header encodings')
-    count = struct.unpack_from('<I', data, hp + 8)[0]
+    count = _unpack_from_strict('<I', data, hp + 8)[0]
     require(12 + 8 * count <= header['size'], 'Truncated unwind header')
     selected_index = []
     for i in range(count):
-        a, f = struct.unpack_from('<ii', data, hp + 12 + 8 * i)
+        a, f = _unpack_from_strict('<ii', data, hp + 12 + 8 * i)
         if header['address'] + a == START:
             require(header['address'] + f == FDE['fde'], 'Unwind header disagrees with FDE')
             selected_index.append({'index': i, 'file_offset': hp + 12 + 8 * i,
@@ -413,7 +432,7 @@ def _analyze(data):
     require(rela['size'] % 24 == 0, 'Truncated relocations')
     bindings = []
     for p in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, p)
+        slot, info, addend = _unpack_from_strict('<QQq', data, p)
         if slot == LOCATION:
             bindings.append((p, info, addend))
     require(bindings == [(LOCATION_RELOC, 8, PATH_VA)], 'First-party Location relocation changed')
