@@ -1465,7 +1465,7 @@ def run_case(m, c):
     m.reset()
     events = setup(m, c)
     keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in (FRAME_AT, ARG_AT, WMAP_AT, DBREF_AT, BOX_AT, VTABLE_AT)}
-    acct_before = bytes(next(buf for lo, hi, buf in m.regions if lo == ACCT_AT))
+    acct_before = bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == ACCT_AT)), object()))
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2] = FRAME_AT, ARG_AT, c["skip_reg"]
@@ -1491,7 +1491,7 @@ def run_case(m, c):
     got["jcap"] = m.load(JVEC_AT, 8)
     got["storage"] = read_storage(m, ACCT_AT)
     now = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in keep}
-    acct_now = bytearray(next(buf for lo, hi, buf in m.regions if lo == ACCT_AT))
+    acct_now = bytearray((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == ACCT_AT)), object()))
     acct_now[0:0x28] = acct_before[0:0x28]
     got["rest_ok"] = now == keep and bytes(acct_now) == acct_before
     return got
