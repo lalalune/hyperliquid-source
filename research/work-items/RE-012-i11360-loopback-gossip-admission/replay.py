@@ -21,7 +21,7 @@ def main():
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     image = m.load_image()
-    old = json.loads((ORIGINAL / "records.json").read_text())
+    old = json.loads((ORIGINAL / "records.json").read_text(encoding="utf-8"))
     require(old["target_sha256"] == TARGET, "wrong record")
     current = m.bindings(image)
     for k, value in current.items():
@@ -55,7 +55,7 @@ def main():
             m.IMMEDIATES[site] = original
         print(hex(site), opcode, name)
     callback = old["records"][0]
-    raw = bytes.fromhex((ORIGINAL / "rebuilt.hex").read_text())
+    raw = bytes.fromhex((ORIGINAL / "rebuilt.hex").read_text(encoding="utf-8"))
     target = m.read(image, m.ENTRY, callback["end"] - callback["start"])
     require(raw == target and sha256(raw).hexdigest() == callback["target_body_sha256"], "address exemption")
     controls = m.controls(image, raw, target)
