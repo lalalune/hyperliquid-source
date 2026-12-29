@@ -278,7 +278,7 @@ def analyze(data):
     for k in ('caller_a','caller_b','caller_c'):
         if census[CALLERS[k]['fde'][0]]!=PARENTS['parent_'+k[-1]]['sites']:
             raise ValueError(f'priority supply {k} parent census changed')
-    raw={hex(s):data.count(struct.pack('<Q',s)) for s in starts}
+    raw={hex(s):(lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(data, struct.pack('<Q',s)) for s in starts}
     if any(raw.values()):
         raise ValueError('priority supply address-as-data reference appeared')
     owners=[]
