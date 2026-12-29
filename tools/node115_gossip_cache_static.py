@@ -79,6 +79,19 @@ def sha(data):
 
 
 def encoded(value):
+    # json.dumps recurses per nesting level: deeply nested
+    # acyclic evidence died with a raw RecursionError instead
+    # of refusing. Bound depth iteratively first; real records
+    # nest a few levels. A cycle also exceeds the bound.
+    stack = [(value, 0)]
+    while stack:
+        item, depth = stack.pop()
+        if depth > 100:
+            raise ValueError('encoded requires evidence nested at most 100 deep')
+        if type(item) is dict:
+            stack.extend((v, depth + 1) for v in item.values())
+        elif type(item) in (list, tuple):
+            stack.extend((v, depth + 1) for v in item)
     return json.dumps(value, sort_keys=True, indent=2) + '\n'
 
 
