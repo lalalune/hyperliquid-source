@@ -579,6 +579,14 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] == 0x42:
+            # MPSADBW (66 0F 3A 42) computes eight word sums of
+            # absolute byte differences: word j sums over k=0..3 of
+            # |src1[((imm8>>2)&1)*4 + j + k] - src2[(imm8&3)*4 + k]|.
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("mpsadbw", ("x", reg), rm, 16, target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1799,14 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "mpsadbw":
+            left = self.xmm[row.a[1]].to_bytes(16, "little")
+            right = self.vector(row.b).to_bytes(16, "little")
+            base1 = ((row.target >> 2) & 1) * 4
+            base2 = (row.target & 3) * 4
+            self.xmm[row.a[1]] = sum(
+                sum(abs(left[base1 + j + k] - right[base2 + k])
+                    for k in range(4)) << (16 * j) for j in range(8))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
