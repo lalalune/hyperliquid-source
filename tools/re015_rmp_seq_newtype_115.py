@@ -1739,7 +1739,7 @@ def end_controls(image, ext, rows, results):
     for va, label, at, bit in end_byte_sites(image, ext):
         cases = [c for c, _, _ in results if c["end"] == va]
         _, bad = evaluate_end(image, ext, rows, cases, override={at: image.code(at, 1)[0] ^ bit}, stop_on_first=True)
-        out.append(("bytes", f"end-{label}@{at:#x}", cases.index(bad[0][0]) if bad else None))
+        out.append(("bytes", f"end-{label}@{at:#x}", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(cases, bad[0][0]) if bad else None))
     return out
 
 
@@ -1982,7 +1982,7 @@ def controls(image, ext, rows, results, sites):
     for va, label, at, bit in sites:
         cases = [c for c, _, _ in results if c["body"] == va and c.get("limit") is None]
         _, bad = evaluate(image, ext, rows, cases, override={at: image.code(at, 1)[0] ^ bit}, stop_on_first=True)
-        out.append(("bytes", f"{label}@{at:#x}", cases.index(bad[0][0]) if bad else None))
+        out.append(("bytes", f"{label}@{at:#x}", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(cases, bad[0][0]) if bad else None))
     out.extend(range_controls(image, ext, rows))
     return out
 
