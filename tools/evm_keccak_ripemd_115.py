@@ -397,6 +397,10 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xDF and not opsize and not rep and not repne and not rex and 0xC0 <= window[pos] <= 0xC7:
+        index = window[pos] - 0xC0
+        pos += 1
+        return finish("ffreep", ("r", index), ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1257,6 +1261,12 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "ffreep":
+            stack = getattr(self, "x87_stack", None)
+            if not stack or len(stack) <= row.a[1]:
+                raise EvidenceError("ffreep with too few x87 stack entries")
+            stack[-1 - row.a[1]] = None
+            stack.pop()
         else:
             self.step_vector(row, op)
         return row.next
