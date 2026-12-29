@@ -55,7 +55,7 @@ def measure():
   except AssertionError: pass
   else: raise AssertionError('truncated final instruction accepted')
   groups.append({'anchor':hex(anchor),'length':len(b),'same_length_fde_denominator':denom,'normalized_sha256':sha(n),'matches':sorted(matches,key=lambda r:int(r['start'],16))})
- candidates=json.loads((P/'candidates.json').read_text());out=[]
+ candidates=json.loads((P/'candidates.json').read_text(encoding="utf-8"));out=[]
  for row in candidates:
   b=bytes.fromhex(row['hex']);mask={i for off,kind,add in row['relocations'] for i in range(off,off+4)}
   assert all(kind in (2,4,9,41,42) for off,kind,add in row['relocations'])
@@ -71,7 +71,7 @@ def measure():
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--write',action='store_true');args=ap.parse_args()
  result=measure();s=json.dumps(result,indent=2)+'\n'
- if args.write:(P/'measurements.json').write_text(s)
- else:assert json.loads((P/'measurements.json').read_text())==result
+ if args.write:(P/'measurements.json').write_text(s, encoding="utf-8")
+ else:assert json.loads((P/'measurements.json').read_text(encoding="utf-8"))==result
  print(json.dumps({'peer_counts':[len(g['matches']) for g in result['groups']],'source_match_count':result['source_match_count'],'controls':result['controls']},sort_keys=True))
 if __name__=='__main__':main()
