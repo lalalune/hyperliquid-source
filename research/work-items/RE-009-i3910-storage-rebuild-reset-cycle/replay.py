@@ -72,13 +72,13 @@ def compile_object(directory):
 def main():
     record='--record' in sys.argv
     if not record:
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             h,name=line.split('  ',1); assert sha((P/name).read_bytes())==h,name
     version=run(['rustc','--version']).strip(); assert version.startswith('rustc 1.95.0 '),version
     observations,asm=target_records()
-    source=(P/'candidate.rs').read_text()
+    source=(P/'candidate.rs').read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix='reset-cycle-') as t:
-        tmp=pathlib.Path(t); (tmp/'candidate.rs').write_text(source)
+        tmp=pathlib.Path(t); (tmp/'candidate.rs').write_text(source, encoding="utf-8")
         for mode,opt in [('debug','0'),('optimized','3')]:
             run(['rustc','--edition=2021','--test','-C',f'opt-level={opt}','-C','overflow-checks=yes','candidate.rs','-o',mode],tmp)
             print(run([str(tmp/mode)],tmp).strip())
@@ -97,7 +97,7 @@ def main():
         ]
         for name,old,new in mutants:
             assert old in source,name
-            (tmp/'mutant.rs').write_text(source.replace(old,new,1))
+            (tmp/'mutant.rs').write_text(source.replace(old,new,1), encoding="utf-8")
             run(['rustc','--edition=2021','--test','-C','opt-level=3','mutant.rs','-o','mutant'],tmp)
             p=subprocess.run([str(tmp/'mutant')],cwd=tmp,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             assert p.returncode!=0,name
@@ -109,8 +109,8 @@ def main():
     result=dict(compiler=version,normalization='none; unequal complete extents are not aligned',functions=compiled)
     outputs={'observations.json':json.dumps(observations,indent=2)+'\n','target.asm':asm,'comparison.json':json.dumps(result,indent=2)+'\n'}
     for name,value in outputs.items():
-        if record: (P/name).write_text(value)
-        else: assert (P/name).read_text()==value,name
+        if record: (P/name).write_text(value, encoding="utf-8")
+        else: assert (P/name).read_text(encoding="utf-8")==value,name
     print('PASS: full target digest, 3 complete FDE/CFGs, swap PLT binding, 217 byte flips')
     for c in compiled: print(f"{c['name']}: Rust {c['compiled_bytes']} / target {c['target_bytes']} bytes: {c['comparison']}")
 if __name__=='__main__': main()
