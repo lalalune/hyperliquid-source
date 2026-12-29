@@ -21,6 +21,61 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -1199,8 +1254,8 @@ def main():
     crow = ['# function\tjcc_address\tnot_taken\ttaken']
     for a in sorted(cov):
         crow.append('%s\t%#x\t%d\t%d' % (owner(a), a, cov[a][0], cov[a][1]))
-    (out / 'branch-coverage.tsv').write_text('\n'.join(crow) + '\n')
-    (out / 'replay-sample.tsv').write_text('\n'.join(tsv) + '\n')
+    _atomic_write_text(out / 'branch-coverage.tsv', '\n'.join(crow) + '\n')
+    _atomic_write_text(out / 'replay-sample.tsv', '\n'.join(tsv) + '\n')
     # negative controls
     neg = det = 0
     rows = ['# kind\tlabel\ttarget\tdetected']
@@ -1240,13 +1295,13 @@ def main():
             ok = 1
         det += ok
         rows.append('range-or-input\t%s\t-\t%d' % (label, ok))
-    (out / 'negative-controls.tsv').write_text('\n'.join(rows) + '\n')
+    _atomic_write_text(out / 'negative-controls.tsv', '\n'.join(rows) + '\n')
     fde = fde_checks(img)
-    (out / 'function-extents.tsv').write_text('# name\tstart\tfde_end\n' + ''.join('%s\t%#x\t%#x\n' % r for r in fde))
+    _atomic_write_text(out / 'function-extents.tsv', '# name\tstart\tfde_end\n' + ''.join('%s\t%#x\t%#x\n' % r for r in fde))
     summary['functions'] = {n: {'start': hex(s), 'end': hex(e)} for n, s, e in fde}
     measure = {'cases': cases, 'negative_controls': neg, 'negative_detected': det, 'mismatches': bad}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out / 'measure.json', json.dumps(measure, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(out / 'summary.json', json.dumps(summary, indent=1, sort_keys=True) + '\n')
     print(json.dumps(measure))
     return 0 if bad == 0 and det == neg else 1
 
