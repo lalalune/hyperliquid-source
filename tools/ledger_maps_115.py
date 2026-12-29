@@ -574,6 +574,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [[0, 0] for _ in range(16)]
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.stubs = {}
         self.slots = {}
         self.seen = set()
@@ -648,6 +649,19 @@ class Machine:
         self.pf = bin(res & 0xff).count('1') % 2 == 0
 
     def cond(self, name):
+        # A flag poisoned to None is architecturally undefined after
+        # the last instruction; a condition reading it must halt
+        # instead of consuming a stale value.
+        needed = {'o': ('of',), 'no': ('of',), 'b': ('cf',), 'ae': ('cf',),
+                  'e': ('zf',), 'ne': ('zf',), 'be': ('cf', 'zf'),
+                  'a': ('cf', 'zf'), 's': ('sf',), 'ns': ('sf',),
+                  'p': ('pf',), 'np': ('pf',), 'l': ('sf', 'of'),
+                  'ge': ('sf', 'of'), 'le': ('zf', 'sf', 'of'),
+                  'g': ('zf', 'sf', 'of')}[name]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Unmodelled('%s flag read after an instruction that '
+                                 'leaves it undefined' % flag.upper())
         t = {'o': self.of, 'b': self.cf, 'e': self.zf, 'be': self.cf or self.zf, 's': self.sf, 'p': self.pf,
              'l': self.sf != self.of, 'le': self.zf or self.sf != self.of}
         if name in t:
@@ -681,6 +695,9 @@ class Machine:
         else:
             res = {'and': a & b, 'or': a | b, 'xor': a ^ b}[op]
             self.cf = self.of = False
+        if op in ('add', 'adc', 'sub', 'sbb', 'cmp'):
+            # AF is the carry/borrow out of bit 3 for arithmetic.
+            self.af = bool((a ^ b ^ res) & 0x10)
         self.nz(res, bits)
         if op != 'cmp':
             self.wr(ins.ops[0], res)
@@ -970,6 +987,10 @@ class Machine:
                         else:
                             self.of = False
                     self.nz(res, ins.width)
+                    # AF is undefined after a shift with a nonzero
+                    # count (Intel SDM); poison it instead of keeping
+                    # the previous instruction's value.
+                    self.af = None
                 self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)
