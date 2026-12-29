@@ -78,7 +78,7 @@ def main():
         info = build(Path(a))
         assert info == build(Path(b))
     rows = {l.split()[0]: l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for e in info["bodies"]:
         h["validate"](c, rows, e)
     assert c.relative[GOT][1] == 0x1680500
@@ -92,7 +92,7 @@ def main():
             c.compare(".rela.dyn", addr, bytes.fromhex(e["record"]))
         assert t["rotated"] != c.read(".rela.dyn", addr, 24).hex()
         h["p"]["opt"]["body"](c, rows, dest, bytes.fromhex(t["wrapper"]))
-    (HERE/"linked.hex").write_text(c.data.hex()+"\n")
+    (HERE/"linked.hex").write_text(c.data.hex()+"\n", encoding="utf-8")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info,
                           windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
 
