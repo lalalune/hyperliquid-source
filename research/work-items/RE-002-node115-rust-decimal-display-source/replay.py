@@ -27,7 +27,7 @@ def build(work, label, lock, checked, ar, fetch, captured):
     project = work / label
     shutil.copytree(REFERENCE, project)
     shutil.copyfile(REFERENCE / lock, project / "Cargo.lock")
-    packages = tomllib.loads((project / "Cargo.lock").read_text())["package"]
+    packages = tomllib.loads((project / "Cargo.lock").read_text(encoding="utf-8"))["package"]
     decimal, = [p for p in packages if p["name"] == "rust_decimal"]
     env = os.environ.copy()
     for key in ("CARGO_ENCODED_RUSTFLAGS", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"):
@@ -93,7 +93,7 @@ def main():
     if args.record:
         print(json.dumps(report, sort_keys=True, indent=2))
         return
-    require(report == json.loads((HERE / "results.json").read_text()), "recorded evidence differs from replay")
+    require(report == json.loads((HERE / "results.json").read_text(encoding="utf-8")), "recorded evidence differs from replay")
     checked = report["comparisons"]["checked"]["digits"]
     print(f"Both releases: {checked['raw_equal_bytes']}/{checked['target_bytes']} raw bytes equal; "
           f"{checked['bytes_outside_relocations']} bytes outside {len(checked['relocations'])} relocations, "
