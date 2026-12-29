@@ -51,7 +51,7 @@ def only(seq, why):
 
 def api_source(tag, levels):
     """Change only the probe copy in the build's temporary directory."""
-    s = API.read_text()
+    s = API.read_text(encoding="utf-8")
     order = "pub enum OrderRow<A, T> {"
     first = "    WithTriggers { levels: [Vec<R>; 2], triggers: Vec<R> },"
     second = "    Levels([Vec<R>; 2]),"
@@ -65,10 +65,10 @@ def api_source(tag, levels):
 
 def build(out, tag=True, levels=True, counts=(2, 16)):
     flags = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes"]
-    (out / "save_l4_snapshots.rs").write_text(api_source(tag, levels))
+    (out / "save_l4_snapshots.rs").write_text(api_source(tag, levels), encoding="utf-8")
     opts, = re.findall(r"(?m)^#\[derive\([^\n]+\)\]\npub struct L4SnapshotOptions \{[^}]+\}",
-                       OPTIONS.read_text())
-    (out / "response.rs").write_text(opts+"\n")
+                       OPTIONS.read_text(encoding="utf-8"))
+    (out / "response.rs").write_text(opts+"\n", encoding="utf-8")
     shutil.copyfile(SNAP, out / "snapshot.rs")
     shutil.copyfile(HERE / "rows.rs", out / "rows.rs")
     shim = out / "libjem_shim.rlib"
