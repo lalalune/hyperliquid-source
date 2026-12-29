@@ -151,6 +151,8 @@ class TestPacket(unittest.TestCase):
 
     def test_manifest_hashes(self):
         import hashlib
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-giveback-drivers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_giveback_drivers.py', '../../../tests/test_node115_lu_giveback_drivers_identity.py', '../../../tools/node115_lu_giveback_drivers.py', 'EVIDENCE.md', 'README.md', 'gbA_site1.hex', 'gbA_site1.objdump.txt', 'gbA_tail.hex', 'gbA_tail.objdump.txt', 'gbB_site.hex', 'gbB_site.objdump.txt', 'gbD_site.hex', 'gbD_site.objdump.txt', 'gbD_tail.hex', 'gbD_tail.objdump.txt', 'records.json', 'review-scope.json'])
         for line in open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines():
             if not line.strip():
                 continue
