@@ -210,7 +210,7 @@ def verify(rustc,output):
         require(evaluate(machine,args)==native.step(*args),'Compiled transition mismatch');count+=1
     controls=[]
     for name,before,after in [('empty','if remaining == 0 {','if remaining == 1 {'),('pending','if status == 2 {','if status == 3 {'),('borrow','if value > remaining {','if value >= remaining {'),('pointer','pointer.wrapping_add(value)','pointer.wrapping_sub(value)'),('zero','argument: 0x1700000003','argument: 0x1700000004'),('charge','counter.wrapping_add(length)','counter.wrapping_sub(length)')]:
-        require(source.count(before)==1,'Mutant anchor changed');obj=build(name,source.replace(before,after));m,_,_=own_machine(obj);witness=None
+        require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, before)==1,'Mutant anchor changed');obj=build(name,source.replace(before,after));m,_,_=own_machine(obj);witness=None
         for args in corpus():
             actual=evaluate(m,args);expected=native.step(*args)
             if actual!=expected:witness=dict(inputs=list(args),expected=expected,changed=actual);break
