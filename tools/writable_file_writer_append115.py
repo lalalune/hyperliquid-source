@@ -548,13 +548,32 @@ class Status:
                                self.b4, self.b5, self.b67, self.state))
 
 
+def _exact_nonneg(value, name):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact non-negative integer" % name)
+    return value
+
+
+def _check_alignment(alignment):
+    # Alignment is a power-of-two page geometry: 0 crashed raw in
+    # roundup's division, a non-power-of-two silently mis-truncated
+    # in truncate_to_page's mask, and True aliased alignment 1.
+    if type(alignment) is not int or alignment <= 0 \
+            or (alignment & (alignment - 1)) != 0:
+        raise ValueError("alignment must be an exact power of two")
+    return alignment
+
+
 def roundup(x, y):
     """AlignedBuffer::Roundup -- ((x + y - 1) / y) * y."""
-    return ((x + y - 1) // y) * y
+    return ((_exact_nonneg(x, "roundup size")
+             + _check_alignment(y) - 1) // y) * y
 
 
 def truncate_to_page(page_size, s):
     """TruncateToPageBoundary: s - (s & (page_size - 1))."""
+    page_size = _check_alignment(page_size)
+    s = _exact_nonneg(s, "truncate size")
     return s - (s & (page_size - 1))
 
 
@@ -563,14 +582,34 @@ class AlignedBuffer:
     size / contents (allocation addresses are not modelled)."""
 
     def __init__(self, alignment, capacity=0, cursize=0, data=b""):
-        assert alignment > 0 and (alignment & (alignment - 1)) == 0
-        self.alignment = alignment
-        self.capacity = capacity
-        self.cursize = cursize
-        self.data = bytearray(data[:cursize])
-        assert len(self.data) == cursize and cursize <= capacity
+        self.alignment = _check_alignment(alignment)
+        self.capacity = _exact_nonneg(capacity, "capacity")
+        self.cursize = _exact_nonneg(cursize, "cursize")
+        if type(data) not in (bytes, bytearray) \
+                or len(data) < self.cursize \
+                or self.cursize > self.capacity:
+            raise ValueError(
+                "buffer geometry must hold cursize <= capacity "
+                "with cursize bytes of data")
+        self.data = bytearray(data[:self.cursize])
+
+    def _check_geometry(self):
+        # Re-read the geometry before mutating: capacity/cursize/
+        # alignment/data mutated after construction otherwise let
+        # cursize claim bytes past capacity (remaining negative) or
+        # past the stored data, and slice assignment silently
+        # shrank data below the claimed capacity.
+        _check_alignment(self.alignment)
+        _exact_nonneg(self.capacity, "capacity")
+        _exact_nonneg(self.cursize, "cursize")
+        if type(self.data) is not bytearray \
+                or not self.cursize <= len(self.data) <= self.capacity:
+            raise ValueError(
+                "buffer geometry must hold cursize <= len(data) "
+                "<= capacity")
 
     def remaining(self):
+        self._check_geometry()
         return self.capacity - self.cursize
 
     def allocate_new_buffer(self, requested_capacity, copy_data=False,
@@ -581,7 +620,17 @@ class AlignedBuffer:
         (copy_len defaults to cursize_) do nothing; new_capacity =
         Roundup(requested, alignment); new buffer, memcpy the old
         bytes, cursize_ unchanged when copying."""
+        self._check_geometry()
+        requested_capacity = _exact_nonneg(requested_capacity,
+                                           "requested capacity")
+        copy_offset = _exact_nonneg(copy_offset, "copy offset")
+        copy_len = _exact_nonneg(copy_len, "copy length")
         copy_len = copy_len if copy_len > 0 else self.cursize
+        if copy_data and copy_offset + copy_len > len(self.data):
+            # The memcpy source range must lie in the old buffer:
+            # a short slice assignment shrank the new data below
+            # its claimed capacity while cursize claimed copy_len.
+            raise ValueError("copy range past the old buffer")
         if copy_data and requested_capacity < copy_len:
             if events is not None:
                 events.append({"op": "allocate_skipped",
@@ -607,7 +656,17 @@ class AlignedBuffer:
 
     def append(self, src, size=None):
         """AlignedBuffer::Append: copies min(size, remaining)."""
-        to_copy = min(len(src) if size is None else size, self.remaining())
+        self._check_geometry()
+        if type(src) not in (bytes, bytearray):
+            raise ValueError("append source must be exact bytes")
+        if size is None:
+            size = len(src)
+        size = _exact_nonneg(size, "append size")
+        if size > len(src):
+            # cursize advanced past the bytes actually copied,
+            # claiming zero-fill the source never held.
+            raise ValueError("append size past the source")
+        to_copy = min(size, self.capacity - self.cursize)
         if to_copy > 0:
             chunk = src[:to_copy]
             if len(self.data) < self.cursize + to_copy:
@@ -618,16 +677,28 @@ class AlignedBuffer:
         return to_copy
 
     def clear(self):
+        self._check_geometry()
         self.cursize = 0
         self.data = bytearray(self.capacity)
 
     def size(self, cursize):
+        self._check_geometry()
+        cursize = _exact_nonneg(cursize, "cursize")
+        if cursize > self.capacity:
+            raise ValueError("cursize past capacity")
         self.cursize = cursize
         if len(self.data) < cursize:
             self.data.extend(b"\x00" * (cursize - len(self.data)))
 
     def refit_tail(self, tail_offset, tail_size):
         """RefitTail: memmove the tail to the start, cursize_ = tail."""
+        self._check_geometry()
+        tail_offset = _exact_nonneg(tail_offset, "tail offset")
+        tail_size = _exact_nonneg(tail_size, "tail size")
+        if tail_offset + tail_size > self.cursize:
+            # A short tail slice shrank data while cursize claimed
+            # the full tail size.
+            raise ValueError("tail range past cursize")
         if tail_size > 0:
             tail = bytes(self.data[tail_offset:tail_offset + tail_size])
             self.data[:tail_size] = tail
@@ -635,10 +706,14 @@ class AlignedBuffer:
 
     def pad_to_alignment(self, padding=0):
         """PadToAlignmentWith: pad with `padding` to Roundup(cursize)."""
+        self._check_geometry()
+        if type(padding) is not int or not 0 <= padding <= 0xFF:
+            raise ValueError("padding must be an exact byte")
         total = roundup(self.cursize, self.alignment)
         pad = total - self.cursize
         if pad > 0:
-            assert self.cursize + pad <= self.capacity
+            if total > self.capacity:
+                raise ValueError("padded size past capacity")
             if len(self.data) < total:
                 self.data.extend(b"\x00" * (total - len(self.data)))
             self.data[self.cursize:total] = bytes([padding]) * pad
