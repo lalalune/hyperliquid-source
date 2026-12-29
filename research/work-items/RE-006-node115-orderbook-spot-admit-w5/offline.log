@@ -1,0 +1,13 @@
+$ .venv/bin/python3 -B research/work-items/RE-006-node115-orderbook-spot-admit-w5/verify.py --rebuild --self-test
+cargo test --offline --locked: 8 tests ok
+dual clean offline builds: 26 byte-identical .rcgu.o objects
+0x2894fa0 spot-order-admit-noop-a: 2061 B, non-reloc 1977/1977 (0 diffs), 21 relocs verified, unwind=equal, lsda=None
+0x517af50 spot-order-admit-noop-b: 2061 B, non-reloc 1977/1977 (0 diffs), 21 relocs verified, unwind=equal, lsda=None
+0x517c040 spot-order-admit-live: 2061 B, non-reloc 1977/1977 (0 diffs), 21 relocs verified, unwind=equal, lsda=None
+dual offline rebuild reproduced saved bodies.bin and census.json byte-for-byte
+saved 0x2894fa0 spot-order-admit-noop-a: 2061 B, non-reloc 1977/1977 (0 diffs), 21 relocs verified, unwind=equal, lsda=None
+saved 0x517af50 spot-order-admit-noop-b: 2061 B, non-reloc 1977/1977 (0 diffs), 21 relocs verified, unwind=equal, lsda=None
+saved 0x517c040 spot-order-admit-live: 2061 B, non-reloc 1977/1977 (0 diffs), 21 relocs verified, unwind=equal, lsda=None
+MANIFEST.sha256 verified: 12 files ok
+self-test negative controls passed: 5931 non-reloc bit-flips rejected, relocation & jump-table corruption rejected, CFA/LSDA corruption rejected, manifest tamper & unlisted-file rejected
+OK

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3915-orderbook-spot-admit-noop-a-2894fa0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 42553248,
+      "end": 42555309,
+      "label": "Exchange<NoopAux> spot order admission (0x2894fa0)",
+      "target_body_sha256": "e93972258800ab4d2ab6a8c536303a7be9d9dc69748b8a04c45dd342bedb73f8",
+      "source": {
+        "path": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2061,
+        "body_sha256": "fc7d529d61f8e1dc0956c10b3287d08e79014134f59cbbfcd186731c227e4e19"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 21 verified RELA fields; exact .eh_frame CFA/CIE match (no LSDA)",
+      "evidence": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "77f6dd3d7936e9b9",
+        "fde_bytes": 80,
+        "lsda_bytes": 0,
+        "evidence": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+        "symbol": "_ZN6hl_bin16admit_spot_order17h966ed95fc6b53252E"
+      }
+    },
+    {
+      "id": "node115-i3915-orderbook-spot-admit-noop-b-517af50",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 85438288,
+      "end": 85440349,
+      "label": "Exchange<NoopAux> spot order admission (0x517af50)",
+      "target_body_sha256": "e45fd5a7da20c016ae618da77183c8d53cce311da250078b199d0868ac123603",
+      "source": {
+        "path": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/bodies.bin",
+        "encoding": "binary",
+        "offset": 2061,
+        "length": 2061,
+        "body_sha256": "fc7d529d61f8e1dc0956c10b3287d08e79014134f59cbbfcd186731c227e4e19"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 21 verified RELA fields; exact .eh_frame CFA/CIE match (no LSDA)",
+      "evidence": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "77f6dd3d7936e9b9",
+        "fde_bytes": 80,
+        "lsda_bytes": 0,
+        "evidence": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+        "symbol": "_ZN6hl_bin16admit_spot_order17h966ed95fc6b53252E"
+      }
+    },
+    {
+      "id": "node115-i3915-orderbook-spot-admit-live-517c040",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 85442624,
+      "end": 85444685,
+      "label": "Exchange<LiveAux> spot order admission (0x517c040)",
+      "target_body_sha256": "1f1d02502141d8227e9b4277e73c0f3279fb95a4ef7f422367ebc8bbe436e99c",
+      "source": {
+        "path": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/bodies.bin",
+        "encoding": "binary",
+        "offset": 4122,
+        "length": 2061,
+        "body_sha256": "df44c2440bfcb6bdef840b8e7933b28471531aa9056af16756e61b9bf687788f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 21 verified RELA fields; exact .eh_frame CFA/CIE match (no LSDA)",
+      "evidence": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "77f6dd3d7936e9b9",
+        "fde_bytes": 80,
+        "lsda_bytes": 0,
+        "evidence": "research/work-items/RE-006-node115-orderbook-spot-admit-w5/census.json",
+        "symbol": "_ZN6hl_bin16admit_spot_order17h09c34c6dd3f127f1E"
+      }
+    }
+  ]
+}
