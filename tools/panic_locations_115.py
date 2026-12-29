@@ -9,6 +9,20 @@ tools/operand_audit_115.py, which compares the compiled operands but does not re
 repository root.
 """
 import sys, struct, importlib.util, re, json, os
+
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
 sys.path.insert(0, 'tools'); import byte_progress
 spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
 B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
@@ -49,6 +63,6 @@ for pk in sys.argv[1:]:
             if not f.startswith('l1/') and not f.startswith('l2/'): continue
             n += 1
             L = harness_lines(pk, f)
-            ok = len(L) >= l and len(L[l - 1]) >= c and L[l - 1][c - 1] != ' '
+            ok = len(L) >= l and len(_strict_prev(L, l, 1)) >= c and _strict_prev(_strict_prev(L, l, 1), c, 1) != ' '
             if not ok: bad += 1; print(pk.split('/')[-1], hex(w['start']), 'MISSING', '%s:%d:%d' % (f, l, c))
     print(pk.split('/')[-1], 'first-party locations', n, 'without harness code', bad)
