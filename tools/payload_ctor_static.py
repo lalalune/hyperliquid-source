@@ -238,7 +238,7 @@ def _lea(data, site, target, label):
 
 
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
@@ -261,7 +261,7 @@ def slot_bindings(data):
 
 def direct_call_census(data, targets):
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     raw = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     found = {t: [] for t in targets}
