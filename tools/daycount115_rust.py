@@ -149,7 +149,7 @@ def verify(rustc,output):
                        ('leap','(year + 3) / 4','(year + 2) / 4',0),
                        ('flag','(start + 3) % 7','(start + 4) % 7',719163))
     for _name,old,_new,_day in mutation_controls:
-        if source.count(old)!=1:raise ValueError('Review changed source and corruption controls')
+        if (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, old)!=1:raise ValueError('Review changed source and corruption controls')
     output.mkdir(parents=True,exist_ok=False)
     flags=['--crate-name','node115_daycount_date','--edition=2024','--crate-type=lib',
            '--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort',
