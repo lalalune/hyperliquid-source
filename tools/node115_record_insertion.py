@@ -13,6 +13,12 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 from gas_auction_price import decode as context_decode
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET_REL = 'research/work-items/RE-001-node115-record-insertion'
@@ -233,7 +239,7 @@ def decode_leaf(body, start=START):
         row.update(size=pos - begin, bytes=body[begin:pos].hex())
         rows.append(row)
     boundaries = {r['va'] for r in rows}
-    require(all(r['target'] in boundaries for r in rows if 'target' in r),
+    require(_strict_all(r['target'] in boundaries for r in rows if 'target' in r),
             'branch target is not a local instruction boundary')
     return rows
 
@@ -270,7 +276,7 @@ def insertion_model(records, start_index):
     require(type(start_index) is int and 0 <= start_index <= U64, 'invalid index word')
     if ((start_index - 1) & U64) >= n:
         raise ValueError('UD2 entry guard')
-    require(all(isinstance(r, bytes) and len(r) == 40 for r in records), 'invalid record')
+    require(_strict_all(isinstance(r, bytes) and len(r) == 40 for r in records), 'invalid record')
     result = list(records)
     for i in range(start_index, n):
         saved = result[i]
@@ -397,7 +403,7 @@ def _observe(data):
                         'l1/src/dex_registry/clearinghouses.rs', 11, 29, 0xbc1d8),
                location(image, 0x23fe983, 0x642f7a0,
                         'l1/src/clearinghouse/oracle/oracle.rs', 433, 18, 0x4f0f8)]
-    require(all(s['lea_va'] in decoded for s in sources), 'Location not an instruction boundary')
+    require(_strict_all(s['lea_va'] in decoded for s in sources), 'Location not an instruction boundary')
     # Selected caller operands are independently decoded by the shared subset;
     # only the immediate index and the transfer are used, not caller semantics.
     index = decoded[0x23fe917]
