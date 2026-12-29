@@ -130,6 +130,25 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
 START = 0x6052800
@@ -499,7 +518,7 @@ def sync(writer, use_fsync, flush_result=None, sync_result=None,
 
     def finish(status):
         check("return canary")  # 0x6052883
-        return {"status": status, **effects}
+        return _strict_merge_pinned({"status": status}, effects)
 
     if effects["seen_error"]:
         if new_throws == "prev_error":
@@ -587,7 +606,7 @@ def run_case(inputs):
                "effective": None, "flush_called": False,
                "sync_internal_called": False}
     except StackCheckFailed as failure:
-        out = {"outcome": "stack_check_failed", **failure.effects}
+        out = _strict_merge_pinned({"outcome": "stack_check_failed"}, failure.effects)
     if "invariant" in inputs:
         out["invariant"] = inputs["invariant"]
         out["invariant_expected"] = invariant_value(inputs["invariant"])
