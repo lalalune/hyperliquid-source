@@ -23,6 +23,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re015_rmp_seq_newtype_115 as seq  # noqa: E402
 import re015_rmp_vecdeque_u64_115 as vd  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = seq.BINARY
 SHA256 = seq.SHA256
@@ -482,14 +538,14 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
                      f"{','.join(f'{o:#x}' for o in r['cfg_offsets']) or '-'}\t{r['hdr']:#x}\t{r['direct']:#x}\t"
                      f"{r['compound']:#x}\t{r['end_fn']:#x}\t{r['msg'][0]:#x}\t{r['msg'][1]}\t"
                      f"{'uint-real' if r['va'] in ub else 'stub'}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "bodies.tsv", "\n".join(lines) + "\n")
 
     lines = ["body\tfde_size\tcopy_family_layout\tcompound_end_calls\tstatus"]
     for va, size, fl, ncalls, status in scan:
         st = "first-packet" if va in merged else "wide" if va in wide else "excluded" if status.startswith("excluded") \
             else "skipped: " + skipped[va]
         lines.append(f"{va:#x}\t{size}\t{fl}\t{ncalls}\t{st}")
-    (out / "scan.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "scan.tsv", "\n".join(lines) + "\n")
 
     lines = ["body\tcase\tname_hex\tlength\tconfig\tfault_event\toom\troom\tprefix\tout_len\tout_sha256\tresult\tevents\treserves"]
     for c, got, _ in results:
@@ -502,7 +558,7 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
                                 str(c["room"]), hexs(c["prefix"]), str(len(got["out"])),
                                 hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex(), short or "-",
                                 str(len(got["reserves"]))]))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "cases-sample.tsv", "\n".join(lines) + "\n")
 
     lines = ["body\tcase\tname_hex\tlength\tconfig\tfault_event\toom\tout_len\tout_sha256\tresult\twu_calls\tfirst_values"]
     for c, got, _ in results_b:
@@ -513,17 +569,17 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
                                 "-" if c["fault"] is None else str(c["fault"]), "1" if c["oom"] else "0",
                                 str(len(got["out"])), hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex(),
                                 str(len(wus)), ",".join(f"{e[1]:#x}" for e in wus[:4]) or "-"]))
-    (out / "uint-cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "uint-cases-sample.tsv", "\n".join(lines) + "\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "controls.tsv", "\n".join(lines) + "\n")
 
     lines = ["writer\tcontrol\tnote"]
     for fam, name, hit in undet_b:
         lines.append(f"{name.split('@')[1]}\t{name.split('@')[0]}\tOk(Marker) result byte of write_uint; every body drops it")
-    (out / "undetected-sites.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "undetected-sites.tsv", "\n".join(lines) + "\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov_a:
@@ -531,7 +587,7 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
     for va, n, hit in cov_b:
         role = "uint-body" if va in ub else "uint-writer" if va in writers else "real-callee"
         lines.append(f"{va:#x}\t{role}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "coverage.tsv", "\n".join(lines) + "\n")
 
     digest_b = hashlib.sha256()
     kinds_b = {}
@@ -572,8 +628,8 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
     if summary["controls_detected"] != summary["controls"]:
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps(
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(
         {"cases": ncases, "negative_controls": summary["controls"], "negative_detected": summary["controls_detected"]},
         indent=2, sort_keys=True) + "\n")
     return summary
