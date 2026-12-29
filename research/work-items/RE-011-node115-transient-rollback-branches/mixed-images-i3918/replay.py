@@ -8,7 +8,7 @@ import tempfile
 here = Path(__file__).resolve().parent
 with contextlib.redirect_stdout(io.StringIO()) as log:
     base = runpy.run_path(str(here.parent/"slot-handoff-i3918/replay.py"))
-assert log.getvalue() == (here.parent/"slot-handoff-i3918/offline.log").read_text()
+assert log.getvalue() == (here.parent/"slot-handoff-i3918/offline.log").read_text(encoding="utf-8")
 print("slot handoff including seeded entry identical")
 prior = base["prior"]
 run, node, digest = base["run"], base["node"], base["digest"]
