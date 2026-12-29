@@ -90,6 +90,8 @@ def verify_marker(data, text, site, expected, marker):
     offset = site - text['address'] + text['offset']
     if not text['address'] <= site < text['address'] + text['size']:
         raise EvidenceError(f'marker outside .text: {site:#x}')
+    if not expected:
+        raise EvidenceError(f'empty {marker} marker at {site:#x}')
     if data[offset:offset + len(expected)] != expected:
         raise EvidenceError(f'{marker} marker bytes differ at {site:#x}')
     if marker == '0x120 store':
