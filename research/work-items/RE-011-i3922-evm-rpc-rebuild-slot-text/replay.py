@@ -14,7 +14,7 @@ def static():
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     im=old.Image(data) # whole SHA, parsed FDEs and unwind index; static only
     old.check_all(im)
-    facts=json.loads((PACKET/'observations.json').read_text())
+    facts=json.loads((PACKET/'observations.json').read_text(encoding="utf-8"))
     cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
     for record in facts['bodies']:
         va=int(record['start'],16);end=int(record['end'],16)
@@ -61,14 +61,14 @@ def build(profile):
     run([str(binary),'--nocapture'])
     # These edits are confined to ignored work and compiled as standalone probes.
     if profile=='debug':
-        source=(ROOT/'src/evm-rpc/src/storage_slot_text.rs').read_text()
+        source=(ROOT/'src/evm-rpc/src/storage_slot_text.rs').read_text(encoding="utf-8")
         mutations=[('chunk-width', 'if count == 19 {','if count == 18 {','&format!("{}!", "9".repeat(90))','Err(SlotTextError::InvalidDigit)'),
                    ('fixed-priority','if fixed.len() == 64 {','if false {','&"1".repeat(64)','Ok([0x11;32])'),
                    ('reverse-walk','bytes.iter().rev()','bytes.iter()','"0x12"','{ let mut x=[0;32]; x[31]=0x12; Ok(x) }')]
         for name,before,after,argument,expected in mutations:
             require(before in source,'mutation source missing')
             candidate=directory/(name+'.rs')
-            candidate.write_text(source.replace(before,after,1)+f'\nfn main() {{ assert_eq!(decode_storage_slot_text({argument}), {expected}); }}\n')
+            candidate.write_text(source.replace(before,after,1)+f'\nfn main() {{ assert_eq!(decode_storage_slot_text({argument}), {expected}); }}\n', encoding="utf-8")
             output=directory/name
             run(['rustc','+1.95.0','--edition=2021',str(candidate),'-o',str(output)])
             proc=subprocess.run([str(output)],capture_output=True,cwd=ROOT)
@@ -92,10 +92,10 @@ def baseline():
         target.write_bytes(data)
     env=dict(os.environ,CARGO_TARGET_DIR=str(destination/'build'))
     run(['cargo','+1.95.0','build','--offline','--locked','-j','2','--manifest-path',str(destination/'Cargo.toml')],env=env)
-    original=(PACKET/'checks.rs').read_text()
+    original=(PACKET/'checks.rs').read_text(encoding="utf-8")
     test=original[original.index('#[test]\nfn actual_storage_handler'):]
     test='use evm_rpc::{EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend};\nuse global_constants::ChainName;\n'+test
-    (destination/'before.rs').write_text(test)
+    (destination/'before.rs').write_text(test, encoding="utf-8")
     deps=destination/'build/debug/deps'
     args=['rustc','+1.95.0','--edition=2021','--test',str(destination/'before.rs'),'-L','dependency='+str(deps)]
     for name in ['evm_rpc','global_constants']:
@@ -105,7 +105,7 @@ def baseline():
     binary=destination/'before'
     run(args+['-o',str(binary)])
     result=subprocess.run([str(binary),'--nocapture'],cwd=ROOT,text=True,capture_output=True)
-    (destination/'failure.log').write_text(result.stdout+result.stderr)
+    (destination/'failure.log').write_text(result.stdout+result.stderr, encoding="utf-8")
     require(result.returncode==101 and '-32602' in result.stderr,'expected baseline admission failure')
     print('BASELINE: same storage-handler test rejects decimal "10" with -32602 at '+revision,flush=True)
 
