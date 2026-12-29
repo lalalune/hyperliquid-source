@@ -106,6 +106,7 @@ class SlotReleaseTests(unittest.TestCase):
             self.assertEqual(site + 5 + rel, RELEASE_START)
 
     def test_manifest_coverage(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in open(os.path.join(PACKET, "MANIFEST.sha256"), encoding="utf-8") if line.strip()), ['../../../tests/test_node115_lu_slotrelease.py', '../../../tests/test_node115_lu_slotrelease_identity.py', '../../../tools/node115_lu_slotrelease.py', 'EVIDENCE.md', 'README.md', 'records.json', 'sr_acct.hex', 'sr_acct.objdump.txt', 'sr_cache.hex', 'sr_cache.objdump.txt', 'sr_clear.hex', 'sr_clear.objdump.txt', 'sr_entry.hex', 'sr_entry.objdump.txt', 'sr_index.hex', 'sr_index.objdump.txt'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [l.rstrip("\n") for l in f if l.strip()]
         self.assertEqual(len(entries), 16)
