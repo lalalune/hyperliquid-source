@@ -470,7 +470,7 @@ def extract(data):
 
 
 def encode_json(record):
-    return (json.dumps(record, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    return (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 def generate(binary, output):
@@ -742,7 +742,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     r = generate(args.binary, args.out)
-    print(json.dumps({'target_sha256': SHA, 'start': hex(START), **r['metrics']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, 'start': hex(START), **r['metrics']}, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
