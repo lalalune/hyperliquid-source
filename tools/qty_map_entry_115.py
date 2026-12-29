@@ -2416,7 +2416,7 @@ def generate(out, search_cases=2500, entry_cases=4000, battery=220, debit_cases=
     measure = {"cases": total_cases, "negative_controls": len(controls), "negative_detected": sum(1 for c in controls if c[3]),
                "equivalent": len(equivalent_lines) - 1,
                "missed": ["%s %s %s" % c[:3] for c in missed]}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -2425,7 +2425,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     measure = generate(args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
