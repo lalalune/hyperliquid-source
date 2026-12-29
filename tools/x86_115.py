@@ -665,7 +665,10 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xD6 and opsize:
-            reg, rm = modrm(True)
+            # 66 0F D6 MOVQ r/m64, xmm: the destination is a
+            # general register or memory, not an XMM register,
+            # so the r/m operand decodes without the vector flag.
+            reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
         if two == 0x16 and not rep and not repne:
             reg, rm = modrm(True)
