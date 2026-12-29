@@ -324,6 +324,24 @@ def render(result):
             return
         raise ValueError('render requires exact evidence values')
 
+    # A shared acyclic sub-record is re-traversed and re-emitted
+    # at every occurrence, so a small doubling DAG (v = [v, v]
+    # repeated) expands exponentially in the validator and in
+    # json.dumps instead of refusing. Bound the total expanded
+    # node count before either walk; real packets are tiny and a
+    # modestly shared sub-record still renders in each place.
+    _stack = [result]
+    _nodes = 0
+    while _stack:
+        _nodes += 1
+        if _nodes > 100000:
+            raise ValueError(
+                'render requires at most 100000 expanded evidence values')
+        _value = _stack.pop()
+        if type(_value) in (list, tuple):
+            _stack.extend(_value)
+        elif type(_value) is dict:
+            _stack.extend(_value.values())
     check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
