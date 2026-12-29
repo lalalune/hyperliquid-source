@@ -64,6 +64,12 @@ def u64(x):
 def sx(value, bits):
     if type(value) is not int or type(bits) is not int:
         raise ValueError('sx requires exact int value/bits')
+    # Widths here are machine operand widths: bits=0 crashed raw
+    # with a negative shift, bits<0 with a negative count, and
+    # bits>64 sign-extended wider than any register the decoder
+    # models. Refuse widths outside 1..64.
+    if not 1 <= bits <= 64:
+        raise ValueError('sx bits must be in 1..64')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
