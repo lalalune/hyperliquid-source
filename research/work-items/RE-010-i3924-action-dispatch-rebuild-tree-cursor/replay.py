@@ -136,7 +136,7 @@ def main():
     outputs={'comparison.json':json.dumps(result,indent=2)+'\n','candidate.hex':candidate.hex()+'\n','original.tsv':'address\tbytes\tinstruction\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins),'compiler.txt':run(['objdump','-dr','-Mintel',str(WORK/'a.o')]).replace(str(WORK),'work/worker18/tree-cursor')}
     outputs['compiler.txt']='\n'.join(line.rstrip() for line in outputs['compiler.txt'].splitlines())+'\n'
     for name,value in outputs.items():
-        if '--record' in sys.argv:(HERE/name).write_text(value)
-        else:assert (HERE/name).read_text()==value,('replay mismatch',name)
+        if '--record' in sys.argv:(HERE/name).write_text(value, encoding="utf-8")
+        else:assert (HERE/name).read_text(encoding="utf-8")==value,('replay mismatch',name)
     print(testlog);print(f'PASS: {len(FACTS)} static facts and semantic corruptions; 2 failure controls; repeated objects equal; target {len(raw)} / source {len(candidate)} bytes ({result["comparison"]})')
 if __name__=='__main__':main()
