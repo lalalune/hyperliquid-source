@@ -419,6 +419,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if (two == 0x01 and not rep and not repne
+                and (window[pos] >> 3) & 7 == 6):
+            reg, rm = modrm()
+            return finish("lmsw", rm, ("r", 0), w=2)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1256,6 +1260,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "lmsw":
+            # The machine status word is loaded into the low bits of CR0; the emulator models no CR0, so no modeled state changes.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
