@@ -1599,6 +1599,9 @@ class Case:
                  "min_left", "fees", "default_fee", "avail", "default_avail", "locked", "flag", "chunks", "bad_order")
 
     def __init__(self, **kw):
+        _unknown = sorted(set(kw) - {'amount', 'chunks', 'bad_order', 'set_root_null', 'default_avail', 'self_key', 'set_seed', 'date_in', 'name', 'height', 'search', 'seed', 'tag', 'store', 'set_len', 'cap', 'lock_bits', 'flag', 'entries', 'min_left', 'locked', 'mode2', 'set_keys', 'fees', 'root_null', 'leader', 'set_height', 'head', 'b6', 'mode', 'default_fee', 'avail'})
+        if _unknown:
+            raise TypeError("unknown Case field(s): %r" % (_unknown,))
         for name in self.__slots__:
             setattr(self, name, kw.get(name))
 
