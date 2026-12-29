@@ -36,7 +36,7 @@ ROLES = {
     'JoinError$u20$as$u20$core..fmt..Display': 0x5ce1860,
     '59drop_in_place$LT$tokio..runtime..task..error..JoinError': 0x29e25b0,
 }
-W = {int(k, 16): v for k, v in json.loads((HERE/'witnesses.json').read_text()).items()}
+W = {int(k, 16): v for k, v in json.loads((HERE/'witnesses.json').read_text(encoding="utf-8")).items()}
 
 
 def extract(folder):
@@ -254,7 +254,7 @@ def compare(rows):
             code[va] = placed
             prev = W[va]['prior_candidate']['source']
             path = ROOT/prev['path']
-            buf = bytes.fromhex(path.read_text()) if prev['encoding']=='hex' else path.read_bytes()
+            buf = bytes.fromhex(path.read_text(encoding="utf-8")) if prev['encoding']=='hex' else path.read_bytes()
             old = buf[prev['offset']:prev['offset']+size]
             check(digest(old)==prev['body_sha256'], 'historic compiler input')
             row['prior_differences'] = delta(old,target)
