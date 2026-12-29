@@ -370,6 +370,79 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0xE4:
+        # AVX512F/VL VPMULHUW, unmasked
+        # EVEX.128.66.0F.W0 E4 /r:
+        # dest xmm is ModRM reg
+        # (EVEX.R inverted), source1
+        # xmm is EVEX.vvvv inverted
+        # in cc, source2 is ModRM
+        # r/m (xmm or mem128, disp8
+        # scaled by 16).  Only
+        # pp=66, m-mmmm=0F, L'L=00,
+        # aaa=0, b=0, z=0, EVEX.R'=1
+        # and EVEX.V'=1 (reg/vvvv
+        # stay in xmm0-15); EVEX.W
+        # is ignored natively (W=1
+        # executed identically), so
+        # both W values are accepted.
+        # EVEX.X extends SIB index,
+        # X=0 with mod=3 (r/m xmm16+)
+        # rejected.  Writemask, L'L
+        # 01/10 (ymm/zmm), R'/V'
+        # cleared and X=0 mod=3 are
+        # native-valid but
+        # unmodelled; b=1 (reg or
+        # mem; no word broadcast),
+        # z with aaa=0, pp!=66,
+        # m-mmmm!=0F, U bit cleared,
+        # reserved bits, legacy/REX
+        # prefix before EVEX are
+        # native #UD; VEX vpmulhuw
+        # and legacy pmulhuw are
+        # different instructions.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpmulhuw r/m xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpmulhuw", ("x", reg | vex_r), operand, 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1429,6 +1502,26 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmulhuw":
+            # AVX512F/VL VPMULHUW
+            # (EVEX.128.66.0F.W0 E4):
+            # per 16-bit lane, dest =
+            # high 16 bits of the
+            # unsigned 32-bit product
+            # source1 (cc) * source2;
+            # bits above 127 zeroed
+            # natively and unmodelled.
+            # Sources read before dest
+            # written, so dest may
+            # alias either source.
+            # Native-verified.
+            lhs = self.xmm[row.cc]
+            rhs = self.vector(row.b)
+            result = 0
+            for lane in range(8):
+                shift = lane * 16
+                result |= ((((lhs >> shift) & 0xFFFF) * ((rhs >> shift) & 0xFFFF)) >> 16) << shift
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
