@@ -64,8 +64,8 @@ def main():
     os.chdir(ROOT);data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     assert hashlib.sha256(data).hexdigest()==DIGEST
     obs,listing=analyze(data)
-    assert obs==json.loads((P/'observations.json').read_text())
-    assert listing==(P/'target.txt').read_text()
+    assert obs==json.loads((P/'observations.json').read_text(encoding="utf-8"))
+    assert listing==(P/'target.txt').read_text(encoding="utf-8")
     sec=sections(data)
     # Exercise operand guards without relying on the outer digest guard.
     for a,h in WITNESSES.items():
@@ -83,16 +83,16 @@ def main():
         hashes.append(hashlib.sha256((d/'libhistory_internal.rlib').read_bytes()).hexdigest())
     assert hashes[0]==hashes[1]
     run(['rustc','--edition=2024','--test',P/'cases.rs','-o',out/'cases']);run([out/'cases'])
-    source=SOURCE.read_text()
+    source=SOURCE.read_text(encoding="utf-8")
     mutants=[('pivot','0..=4 => 4','0..=4 => 5'),('edge_count','moved + 1','moved'),('backlink','&(i as u16).to_le_bytes()','&((i + 1) as u16).to_le_bytes()')]
     for name,old,new in mutants:
         assert old in source,(name,old)
-        d=out/name;d.mkdir(exist_ok=True);(d/'internal_storage.rs').write_text(source.replace(old,new))
-        tests=(P/'cases.rs').read_text().replace('../../../src/node115-raw-history-retention/internal_storage.rs','internal_storage.rs')
-        (d/'cases.rs').write_text(tests)
+        d=out/name;d.mkdir(exist_ok=True);(d/'internal_storage.rs').write_text(source.replace(old,new), encoding="utf-8")
+        tests=(P/'cases.rs').read_text(encoding="utf-8").replace('../../../src/node115-raw-history-retention/internal_storage.rs','internal_storage.rs')
+        (d/'cases.rs').write_text(tests, encoding="utf-8")
         run(['rustc','--edition=2024','--test',d/'cases.rs','-o',d/'cases'])
         result=subprocess.run([d/'cases'],text=True,capture_output=True)
-        (d/'failure.txt').write_text(result.stdout+result.stderr)
+        (d/'failure.txt').write_text(result.stdout+result.stderr, encoding="utf-8")
         assert result.returncode!=0 and 'all_positions_payloads_and_backlinks ... FAILED' in result.stdout,name
         print('PASS rejected authored-source corruption:',name,flush=True)
     run(['cargo','test','--offline','--locked','--manifest-path','src/node115-raw-history-retention/Cargo.toml','-j2'])
