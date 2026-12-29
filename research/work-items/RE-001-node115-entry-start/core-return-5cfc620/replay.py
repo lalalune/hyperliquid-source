@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert obj == compile_object(out,src)
     print('two builds',hashlib.sha256(obj).hexdigest())
     control = Path(tmp)/'control.rs'
-    control.write_text(src.read_text().replace('add(4)).swap','add(3)).swap'))
+    control.write_text(src.read_text(encoding="utf-8").replace('add(4)).swap','add(3)).swap'), encoding="utf-8")
     bad = ELFFile(io.BytesIO(compile_object(out,control))).get_section_by_name('.text.restore').data()
 
 candidate = ELFFile(io.BytesIO(obj))
