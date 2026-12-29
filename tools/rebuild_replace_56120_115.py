@@ -56,6 +56,12 @@ def _validate_ref(ref, allow_new_object=False):
         raise TypeError("ref must be an exact Ref")
     if type(ref.owners) is not int or ref.owners < 0:
         raise ValueError("owners must be an exact non-negative int")
+    # A destroyed ref is gone: incref resurrected it (owners back
+    # above zero with destroyed still set) so a later release
+    # destroyed it a second time.
+    destroyed = getattr(ref, "destroyed", False)
+    if type(destroyed) is not bool or destroyed:
+        raise ValueError("ref is already destroyed")
     return name
 
 
