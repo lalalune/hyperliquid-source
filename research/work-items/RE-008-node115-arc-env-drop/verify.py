@@ -25,7 +25,7 @@ from fde_extents import eh_frame_records
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TRIPLE = "x86_64-unknown-linux-gnu"
-CONF = json.loads((HERE / "targets.json").read_text())
+CONF = json.loads((HERE / "targets.json").read_text(encoding="utf-8"))
 GOT = (9, 41, 42)
 
 
@@ -64,10 +64,10 @@ class Node:
                         o = st[4] + struct.unpack_from("<I", self.d, sym[4] + i * 24)[0]
                         nm = self.d[o:self.d.index(0, o)].decode()
                     self.slots[va] = (info & 0xffffffff, nm, add)
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
         rows = list(reg["windows"])
         for shard in reg["shards"]:
-            rows += json.loads((ROOT / shard).read_text())["windows"]
+            rows += json.loads((ROOT / shard).read_text(encoding="utf-8"))["windows"]
         self.labels = dict((w["start"], w["id"]) for w in rows if w["target"] == "node115")
 
     def read(self, va, n):
@@ -162,9 +162,9 @@ def build(change=None):
         try:
             if change:
                 p = ws / change["file"]
-                text = p.read_text()
+                text = p.read_text(encoding="utf-8")
                 check(change["old"] in text, ("control text", change["old"]))
-                p.write_text(text.replace(change["old"], change["new"]))
+                p.write_text(text.replace(change["old"], change["new"]), encoding="utf-8")
             env = dict(os.environ, CARGO_TARGET_DIR=tmp, RUSTFLAGS="-Csave-temps")
             env.pop("CARGO_ENCODED_RUSTFLAGS", None)
             cmd = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q", "--target", TRIPLE]
@@ -309,7 +309,7 @@ def rebuild(node, targets, write):
                    note="bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
                    records=records)
         (HERE / "bodies.bin").write_bytes(bytes(blob))
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
     check((HERE / "bodies.bin").read_bytes() == bytes(blob), "rebuild differs from the committed bodies.bin")
 
 
@@ -324,7 +324,7 @@ def main():
         return controls(node, targets)
     if args:
         rebuild(node, targets, args == ["--write"])
-    records = json.loads((HERE / "records.json").read_text())["records"]
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
     blob = (HERE / "bodies.bin").read_bytes()
     check([r["start"] for r in records] == [t["va"] for t in targets], "records cover targets.json")
     total = same = 0
