@@ -35,8 +35,8 @@ def build(out, negative=False):
     flags, libs, opts = h.prepare(out, False)
     check(not opts, 'lower configuration')
     node = out/'node.rs'
-    node.write_text(concrete(node.read_text()))
-    (out/'main.rs').write_text('fn main() { node::roots() }\n')
+    node.write_text(concrete(node.read_text(encoding="utf-8")), encoding="utf-8")
+    (out/'main.rs').write_text('fn main() { node::roots() }\n', encoding="utf-8")
     shutil.copyfile(HERE/'wire.rs', out/'wire.rs')
     common = flags+['--edition=2021', *libs]
     rlib = ['-Cembed-bitcode=yes', '--crate-type=rlib', '-Crelocation-model=pie']
