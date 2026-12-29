@@ -16,7 +16,7 @@ for site in (0x5bb476a, 0x5bb4a5f):
 elf.caller(create+11, new)
 for site in (0x5bb643b, 0x5bb644b):
     elf.caller(site, 0x635de30, 0x64df4a0)
-native = json.loads((family.parent/'RE-002-node115-jemalloc-source-link/linked-comparison.json').read_text())
+native = json.loads((family.parent/'RE-002-node115-jemalloc-source-link/linked-comparison.json').read_text(encoding="utf-8"))
 assert native['target_sha256'] == elf.digest
 row, = [r for r in native['records'] if r['start'] == 0x635de30]
 assert row['builds'][0]['symbol'] == '_rjem_sdallocx'
