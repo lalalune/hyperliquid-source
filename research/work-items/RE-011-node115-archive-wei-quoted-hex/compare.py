@@ -57,7 +57,7 @@ def compare_flags(directory):
             "pub fn render(out: &mut dyn fmt::Write, value: u64) -> fmt::Result {\n"
             f"    fmt::write(out, format_args!({json.dumps(spec)}))\n"
             "}\n"
-        )
+        , encoding="utf-8")
         compile_source(probe, obj, "--crate-name", "format_probe", "--crate-type", "lib", "--emit=obj")
         # UpperHex and LowerHex use the same alternate flag bytecode, so the
         # target's verified nibble table distinguishes the case independently.
@@ -91,7 +91,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
         driver = directory / "driver.rs"
-        driver.write_text(f"#[path = {json.dumps(str(SOURCE))}] mod archive;\n{DRIVER}")
+        driver.write_text(f"#[path = {json.dumps(str(SOURCE))}] mod archive;\n{DRIVER}", encoding="utf-8")
         program = directory / "archive_wei"
         compile_source(driver, program)
         result = subprocess.run([program], input="\n".join(rows) + "\n",
