@@ -154,7 +154,7 @@ def main():
         'boundary_controls':len(boundaries),'corruption_controls':controls,'capstone':cs.__version__}
     transcript=''.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins)
     for name,data in [('observations.json',json.dumps(observations,indent=2)+'\n'),('instructions.tsv',transcript)]:
-        if '--write' in sys.argv:(P/name).write_text(data)
-        else:assert (P/name).read_text()==data,name+' drift'
+        if '--write' in sys.argv:(P/name).write_text(data, encoding="utf-8")
+        else:assert (P/name).read_text(encoding="utf-8")==data,name+' drift'
     print(f'PASS: {END-START} static code bytes; {len(actual)} exception-call bindings; {len(boundaries)} boundaries; {len(controls)} corruption controls; no target execution')
 if __name__=='__main__':main()
