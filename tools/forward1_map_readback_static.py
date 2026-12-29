@@ -72,6 +72,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -412,7 +431,7 @@ def relative_relocations(data):
             blob = data[section['offset']:
                         section['offset'] + section['size']]
             for cursor in range(0, len(blob), 24):
-                offset, info, addend = struct.unpack_from(
+                offset, info, addend = _unpack_from_strict(
                     '<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
                     result[offset] = addend
@@ -451,7 +470,7 @@ def resolve_e8(body, base, va):
             'E8 instruction is outside the exact body')
     require(body[offset] == 0xE8,
             'E8 instruction opcode changed')
-    disp = struct.unpack_from('<i', body, offset + 1)[0]
+    disp = _unpack_from_strict('<i', body, offset + 1)[0]
     target = va + 5 + disp
     _require_qword('E8 target', target)
     return target
@@ -471,7 +490,7 @@ def resolve_slot(body, base, va, length):
             'slot instruction opcode changed')
     require(body[offset + 1] in (0x15, 0x25),
             'slot instruction is not a RIP-relative disp32 slot')
-    disp = struct.unpack_from('<i', body, offset + length - 4)[0]
+    disp = _unpack_from_strict('<i', body, offset + length - 4)[0]
     target = va + length + disp
     _require_qword('slot target', target)
     return target
@@ -624,7 +643,7 @@ def analyze(data, binary=TARGET):
         cursor = text_body.find(bytes([opcode]))
         while cursor != -1:
             site = text['address'] + cursor
-            target = site + 5 + struct.unpack_from(
+            target = site + 5 + _unpack_from_strict(
                 '<i', text_body, cursor + 1)[0]
             if target in hits:
                 hits[target].append(site)
