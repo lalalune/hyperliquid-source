@@ -168,7 +168,7 @@ def _exact_field(record, name):
     for key in record:
         if type(key) is str and key == name:
             return record[key]
-    raise ValueError('fde record is missing field %r' % name)
+    raise ValueError('fde record is missing field')
 
 
 def bind(data, fdes):
