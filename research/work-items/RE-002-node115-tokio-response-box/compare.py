@@ -138,7 +138,7 @@ def compiler(root):
     alloc = http.allocator(root)
     symbols = {s:roles[u] for u in roles for s in exe.names[u]}
     positions,files,pieces = {},set(),{}
-    for line in (folder/"src/hl_hf_probe.map").read_text().splitlines():
+    for line in (folder/"src/hl_hf_probe.map").read_text(encoding="utf-8").splitlines():
         if ":(.text." not in line:
             continue
         address,lma,n,align,entry = line.split(maxsplit=4)
