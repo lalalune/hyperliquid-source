@@ -1801,11 +1801,11 @@ class Machine:
                 two_bits = (right >> (32 * index)) & MASK[4]
                 one = struct.unpack("<f", struct.pack("<I", one_bits))[0]
                 two = struct.unpack("<f", struct.pack("<I", two_bits))[0]
-                # Hardware takes the second operand when the first
-                # loses or the comparison is unordered (a NaN on
-                # either side), and keeps the first otherwise --
-                # including signed-zero ties.
-                take_two = one != one or two != two or (one > two if op == "minps" else one < two)
+                # Intel SDM: MINPS is IF SRC1 < SRC2 THEN SRC1 ELSE
+                # SRC2, MAXPS the mirror -- so ties (including
+                # signed-zero ties) and unordered (NaN) comparisons
+                # take the second operand.
+                take_two = not (one < two) if op == "minps" else not (one > two)
                 lanes.append(two_bits if take_two else one_bits)
             self.xmm[row.a[1]] = sum(lane << (32 * index) for index, lane in enumerate(lanes))
         elif op == "movmskpd":
