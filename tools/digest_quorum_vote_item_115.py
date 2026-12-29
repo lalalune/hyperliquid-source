@@ -40,6 +40,25 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, relative_relocations, text
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -111,7 +130,7 @@ def call_census(data, targets):
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
-            t = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
+            t = base + i + 5 + _unpack_from_strict('<i', code, i + 1)[0]
             if t in out:
                 out[t].append(base + i)
     return out
@@ -135,7 +154,7 @@ def twin_diff(data, fdes):
         for s in range(max(0, i - 3), i + 1):
             if s + 4 > len(a):
                 continue
-            ra, rb = struct.unpack_from('<i', a, s)[0], struct.unpack_from('<i', b, s)[0]
+            ra, rb = _unpack_from_strict('<i', a, s)[0], _unpack_from_strict('<i', b, s)[0]
             ta, tb = UPDATE_A + s + 4 + ra, UPDATE_B + s + 4 + rb
             if ra - rb == delta and ta == tb:
                 shifted += 1
