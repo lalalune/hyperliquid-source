@@ -12,8 +12,8 @@ EXPECTED={0x5248d30:{119:0x51e06d0},0x51e06d0:{233:0x64df4a0,302:0x64df4a0,499:0
 def sha(b):return hashlib.sha256(b).hexdigest()
 def build(folder, flags=FLAGS):
     folder.mkdir(parents=True,exist_ok=True)
-    text=(HERE/'probe.rs').read_text().replace('../RE-009-node115-abci-history-split-off/',str(HERE.parent/'RE-009-node115-abci-history-split-off')+'/')
-    (folder/'probe.rs').write_text(text)
+    text=(HERE/'probe.rs').read_text(encoding="utf-8").replace('../RE-009-node115-abci-history-split-off/',str(HERE.parent/'RE-009-node115-abci-history-split-off')+'/')
+    (folder/'probe.rs').write_text(text, encoding="utf-8")
     subprocess.run([*flags,str(folder/'probe.rs'),'--out-dir',str(folder)],check=True)
     units=list(elf.functions(folder,'_ZN'))
     result={}
@@ -108,7 +108,7 @@ def main():
     assert len(callers)==2
     subprocess.run([*elf.BASE,'--test',str(HERE/'probe.rs'),'-o',str(out/'cases')],check=True)
     tests=subprocess.check_output([str(out/'cases'),'--nocapture','--test-threads=1'],text=True)
-    print(tests);(out/'tests.txt').write_text(tests)
+    print(tests);(out/'tests.txt').write_text(tests, encoding="utf-8")
     inputs=[HERE/'probe.rs',HERE/'cases.rs',HERE.parent/'RE-009-node115-abci-history-split-off/probe/alloc.rs']
     report={'target_sha256':sha(t.data),'compiler':subprocess.check_output(['rustc','+1.95.0','-Vv'],text=True),
         'flags':FLAGS,'capstone':capstone.__version__,'pyelftools':elftools.__version__,
