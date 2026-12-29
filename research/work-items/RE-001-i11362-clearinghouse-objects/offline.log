@@ -1,0 +1,40 @@
+RE-001 #11362, Linux x86-64 node #115, static comparison.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Source at a448133016a061c32f2a20aee4e797bba19412cd, harness inputs identical at bdf0209e0.
+Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14), LLVM 22.1.2, GNU binutils 2.42.
+Network namespaces isolated. No captured program ran.
+p=research/work-items/RE-001-i11362-clearinghouse-objects
+$ python3 -B -u "$p/build.py" work/clean3
+primary 191 108230 5a99043e91aa7a240d56c71fd223fe2c79bbdddc84b4c5c12bb95039f2174b79
+table same parent, changed child calls [1, 2, 54, 82]
+median same parent, changed child calls [9]
+iterators same parent, changed child calls [57, 58, 59, 61, 62, 66, 67, 68, 71, 72, 73, 74, 76, 79, 81]
+logical data 13291 63f0bff0c443d81dbc7cae61d64438c7ec42b2cb3abde442ef5bb0772c3bbd32
+logical.bin 13291 63f0bff0c443d81dbc7cae61d64438c7ec42b2cb3abde442ef5bb0772c3bbd32
+objects.bin 108230 5a99043e91aa7a240d56c71fd223fe2c79bbdddc84b4c5c12bb95039f2174b79
+objects.json 461415 b49fc42110c9a9bc7c7127c243b78ae0164ddfe63bec84ac29e86ff3f0b50338
+controls.json 1911 d03f7f8faaf03e77d8c21574e3ac0856a8fae591925f411b57689f18424c2387
+$ for n in objects.bin objects.json controls.json; do cmp work/clean3/$n work/clean2/$n && cmp work/clean3/$n "$p/$n" && echo "exact $n"; done
+exact objects.bin
+exact objects.json
+exact controls.json
+
+The primary and three controls were built without the node or archived
+objects in the input tree. The first scratch run exhausted a small tmpfs
+while retaining four sets of LLVM intermediates. Each variant now has a
+separate temporary directory. The second run checked the compiler
+objects. The third included the native projection. Compiler warnings
+about unused imports were retained during testing. Only stdout is shown.
+The image below was a separate read-only, noexec mount.
+
+$ python3 -B -u "$p/verify_graph.py"
+parent 9996 vs 10271, unmatched
+77/84 direct calls reach matched sections, 61 compiler symbols, 58 distinct FDEs
+recursive graph: 103 matched, 25 extent, 18 fixed byte and 2 frame disagreements
+50285 bytes, 46383 raw equal, 45981/45981 fixed equal, 471 unwind sites
+graph 1b820db26ef2798f010a3e27a5049f4e2dc8f2b93e949616462941d5f279fb72
+$ python3 -B -u "$p/margin_replay.py"
+generation 1 130 tables, 392 tiers, 262 live successors, 287 table allocations
+generation 2 130 tables, 392 tiers, 262 live successors, 287 table allocations
+source guard, sibling alias, incorrect successor and deduction controls passed
+logical data 13291 63f0bff0c443d81dbc7cae61d64438c7ec42b2cb3abde442ef5bb0772c3bbd32
