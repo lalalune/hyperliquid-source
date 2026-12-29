@@ -90,9 +90,9 @@ with open("work/index/node-115-fde.tsv") as f:
 check([(r["start_va"], r["end_va"], r["fde_va"]) for r in frames] ==
       [("0x3c3b790","0x3c3b8d5","0xe534d0"), ("0x3d5dfb0","0x3d5e1f8","0x125d5c4"),
        ("0x4556850","0x4556a4d","0xed0638")], "FDE")
-base = "#[allow(dead_code)] mod l1_map {\n" + Path("src/node115-base/src/l1_map.rs").read_text() + "\n}\nuse l1_map::L1Map;\n"
-probe = (here / "debit.rs").read_text()
-src = base + (items / "RE-008-staking-pending-step-3d6b810/allocator.rs").read_text() + probe
+base = "#[allow(dead_code)] mod l1_map {\n" + Path("src/node115-base/src/l1_map.rs").read_text(encoding="utf-8") + "\n}\nuse l1_map::L1Map;\n"
+probe = (here / "debit.rs").read_text(encoding="utf-8")
+src = base + (items / "RE-008-staking-pending-step-3d6b810/allocator.rs").read_text(encoding="utf-8") + probe
 fs = builder.build(src)
 (name, (fn,)), = [(k,v) for k,v in fs.items() if "4paid" in k]
 obj = fn[-1].data()
@@ -123,7 +123,7 @@ for va in (0x3d5e15a, 0x3d5e15f, 0x3d5e165):
         continue
     raise ValueError("missed corruption")
 with tempfile.TemporaryDirectory(dir="work") as tmp:
-    Path(tmp,"test.rs").write_text(base + probe + (here/"tests.rs").read_text())
+    Path(tmp,"test.rs").write_text(base + probe + (here/"tests.rs").read_text(encoding="utf-8"), encoding="utf-8")
     subprocess.run(["rustc","+1.95.0","--edition=2024","--test","-O","-Coverflow-checks=yes","test.rs"],cwd=tmp,check=True)
     subprocess.run(["./test","--exact","both_storage_modes"],cwd=tmp,check=True)
 print(name, len(obj), sha(obj), "target", len(target), sha(target))
