@@ -125,7 +125,7 @@ def run(directory):
             blob.extend(raw)
             print(hex(a), label, metrics["raw_equal_bytes"], "/", len(raw), "raw,", len(fields), "fields")
             if j == 7:
-                assert blob == bytes.fromhex((PRIOR / "compiler.hex").read_text())
+                assert blob == bytes.fromhex((PRIOR / "compiler.hex").read_text(encoding="utf-8"))
             if j == 8:
                 for off, why in [(0, "literal"), (fields[1]["offset"], "destination"), (None, "boundary")]:
                     bad = bytearray(native)
