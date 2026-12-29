@@ -181,7 +181,12 @@ def render(result):
         # refusing with ValueError. Track only the containers on
         # the current path; a shared acyclic sub-record still
         # renders in each place it appears.
-        if type(value) in (str, int, bool, type(None)):
+        # Identity, not tuple membership: `in` compares the
+        # type with ==, so a foreign leaf whose metaclass
+        # __eq__ answers True was admitted as an exact leaf
+        # and json.dumps crashed raw with TypeError.
+        if (type(value) is str or type(value) is int
+                or type(value) is bool or value is None):
             return
         if type(value) is list:
             if id(value) in active:
