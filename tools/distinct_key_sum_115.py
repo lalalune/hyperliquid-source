@@ -110,7 +110,16 @@ def _integral(value):
             whole = int(value.real)
         else:
             return None
-    return whole if value == whole else None
+    except Exception:
+        # A numeric key whose conversion itself raises (a Number
+        # subclass with a raising __int__) names no integer
+        # address the walk could reach, so it stays unread like
+        # any other unreachable record instead of refusing.
+        return None
+    try:
+        return whole if value == whole else None
+    except Exception:
+        return None
 
 
 def _lookup(mapping, target, name):
@@ -137,8 +146,14 @@ def _lookup(mapping, target, name):
         if type(key) is int:
             key_canon = ("int", key & MASK64)
         elif isinstance(key, int):
-            key_canon = ("int", int(key) & MASK64)
-            aliasing = True
+            try:
+                key_canon = ("int", int(key) & MASK64)
+            except Exception:
+                # An int subclass whose __int__ raises spells no
+                # reachable address; leave it unread by identity.
+                key_canon = ("id", id(key))
+            else:
+                aliasing = True
         elif isinstance(key, numbers.Number) and _integral(key) is not None:
             # Decimal/Fraction/complex/float integral keys alias the
             # integer address they hash/compare equal to, like the
