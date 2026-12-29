@@ -88,9 +88,17 @@ def record_loop_teardown(holder):
     if holder["buffer_size"] is None and holder["records"]:
         raise ValueError("null buffer with a non-empty range")
     ops = []
+    seen_records = set()
     for index, record in enumerate(holder["records"]):
         if type(record) is not list:
             raise ValueError("record is not a list: %r" % (record,))
+        # Records are distinct 0x1d8-byte slots in the vector:
+        # the same record object listed twice aliases one slot,
+        # so its eleven strings were disposed twice (double
+        # free) instead of once per distinct record.
+        if id(record) in seen_records:
+            raise ValueError("same record appears twice in the range")
+        seen_records.add(id(record))
         if len(record) != len(FIELDS):
             raise ValueError("each record holds exactly eleven fields")
         for field_index, field in enumerate(record):
