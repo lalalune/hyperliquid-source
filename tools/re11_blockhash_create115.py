@@ -45,6 +45,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -1693,8 +1749,8 @@ def bh_generate(out):
                 res += f",growth={got['cache_raw'][0]},items={got['cache_raw'][1]}"
         classes[oc] = classes.get(oc, 0) + 1
         lines.append(f"{i}\t{inp}\t{oc}\t{calls}\t{res}\t{'yes' if ok else 'NO'}")
-    (out / "blockhash-cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "blockhash-outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    _atomic_write_text(out / "blockhash-cases.tsv", "\n".join(lines) + "\n")
+    _atomic_write_text(out / "blockhash-outcome-classes.tsv", "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for start, insns in sorted(decoded.items()):
@@ -1708,15 +1764,14 @@ def bh_generate(out):
             total += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "blockhash-decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "blockhash-decoded-instructions.tsv", "\n".join(lines) + "\n")
     ctl = bh_controls(image, cases)
-    (out / "blockhash-negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "blockhash-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "blockhash-negative-controls.tsv", "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+    _atomic_write_text(out / "blockhash-constants.json", json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "blockhash-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "blockhash-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -2518,9 +2573,9 @@ def cr_generate(out):
             "ok" if c["box_ptr"] else "null", f"{I['act_tag']:#x}", f"{I['act_q']:#x}", res, str(W["len"]),
             f"{W['gas']:#x}", f"{W['reservoir']:#x}", f"{W['spent']:#x}", f"{W['memwords']:#x}",
             "-" if child is None else f"{child:#x}", cr_calls_text(cr_expect_calls(want)), "yes" if ok else "no"]))
-    (out / "create-frame-cases.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "create-frame-cases.tsv", "\n".join(lines) + "\n")
     oc_lines = ["body\toutcome\tcases"] + [f"{a}\t{o}\t{n}" for (a, o), n in sorted(classes.items())]
-    (out / "create-frame-outcome-classes.tsv").write_text("\n".join(oc_lines) + "\n")
+    _atomic_write_text(out / "create-frame-outcome-classes.tsv", "\n".join(oc_lines) + "\n")
     ins_lines = ["body\tva\tbytes\texecuted"]
     total = hit = 0
     reached = {}
@@ -2531,12 +2586,12 @@ def cr_generate(out):
             hit += r == "yes"
             reached[r] = reached.get(r, 0) + 1
             ins_lines.append(f"{cr_name(op)}\t{va:#x}\t{cr_hexs(f['bytes'])}\t{r}")
-    (out / "create-frame-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
+    _atomic_write_text(out / "create-frame-decoded-instructions.tsv", "\n".join(ins_lines) + "\n")
     fn = ["role\tname\tstart\tend\tsize\tsha256"]
     for op in CR_OPS:
         s, e = fdes[CR_BODIES[op]]
         fn.append(f"handler\t{cr_name(op)}\t{s:#x}\t{e:#x}\t{e - s}\t{hashlib.sha256(image.code(s, e - s)).hexdigest()}")
-    (out / "create-frame-functions.tsv").write_text("\n".join(fn) + "\n")
+    _atomic_write_text(out / "create-frame-functions.tsv", "\n".join(fn) + "\n")
     const = {
         "binary_sha256": SHA256,
         "opcode_tables": {f"{t:#x}": {cr_name(op): f"{image.relative[t + 8 * op]:#x}" for op in CR_OPS} for t in CR_OP_TABLES},
@@ -2573,9 +2628,9 @@ def cr_generate(out):
                   "keep_one_part_min_spec_exclusive": CR_ALL_BUT_GATE, "host_spec_large_limit_min": CR_HOST_SPEC_BIG,
                   "default_initcode_limits": ["0xc000", "0x10000"], "old_action_none_tag": f"{CR_OLD_NONE:#x}"},
     }
-    (out / "create-frame-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "create-frame-constants.json", json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
-    (out / "create-frame-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
+    _atomic_write_text(out / "create-frame-negative-controls.tsv", "\n".join(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
@@ -2584,7 +2639,7 @@ def cr_generate(out):
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
         "outcome_classes": len(classes),
     }
-    (out / "create-frame-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "create-frame-summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
@@ -2630,7 +2685,7 @@ def sample_listing(path):
     rows = text.decode().split("\n")[:-1]
     pin = {"sha256": hashlib.sha256(text).hexdigest(), "rows": len(rows) - 1}
     kept = [rows[0]] + [r for i, r in enumerate(rows[1:]) if i % SAMPLE_EVERY == 0]
-    path.write_text("\n".join(kept) + "\n")
+    _atomic_write_text(path, "\n".join(kept) + "\n")
     return pin
 
 
@@ -2669,7 +2724,7 @@ def generate(out, full=False, workers=2):
             summary["full_listings"][path.name] = pin
     summary.update({"cases": totals[0], "mismatches": totals[1],
                     "negative_controls": {"total": totals[2], "detected": totals[3]}})
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     return summary
 
 
