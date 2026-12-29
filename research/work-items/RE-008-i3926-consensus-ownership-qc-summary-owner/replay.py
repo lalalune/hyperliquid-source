@@ -178,8 +178,8 @@ def main():
  raw='address\tbytes\tinstruction\n'+'\n'.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}' for i in ins+helper_ins if i.address in ANCHORS or i.address in EXPECTED or i.address in HELPER_ANCHORS)+'\n'
  for name,data in [('observations.json',json.dumps(result,indent=2)+'\n'),('raw.tsv',raw)]:
   dest=HERE/name
-  if args.record:dest.write_text(data)
-  need(dest.read_text()==data,'snapshot '+name)
+  if args.record:dest.write_text(data, encoding="utf-8")
+  need(dest.read_text(encoding="utf-8")==data,'snapshot '+name)
  (ROOT/'work').mkdir(exist_ok=True)
  with tempfile.TemporaryDirectory(dir=ROOT/'work',prefix='qc-summary-') as td:
   exe=Path(td)/'selector-tests'
