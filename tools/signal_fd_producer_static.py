@@ -500,6 +500,8 @@ def generate():
 
 
 def main():
+    if tuple(sys.argv[1:]) not in ((), ('--generate',)):
+        raise SystemExit('usage: signal_fd_producer_static.py [--generate]')
     if '--generate' in sys.argv:
         generate()
         print('generated', OUT)
