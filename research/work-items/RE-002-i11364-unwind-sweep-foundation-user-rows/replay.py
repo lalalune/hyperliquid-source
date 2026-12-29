@@ -218,8 +218,8 @@ if __name__ == "__main__":
     for name, text in [("records.json", json.dumps(doc, indent=2)+"\n"),
                        ("paths.json", json.dumps(report, indent=2)+"\n"), ("results.tsv", ledger)]:
         if args.write:
-            (HERE/name).write_text(text)
-        require((HERE/name).read_text() == text, name)
+            (HERE/name).write_text(text, encoding="utf-8")
+        require((HERE/name).read_text(encoding="utf-8") == text, name)
     print(uc.SHA256, "compiler objects" if args.objects else "saved records")
     print(ledger.rstrip())
     for a, r in report.items():
