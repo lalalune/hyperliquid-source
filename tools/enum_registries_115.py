@@ -105,6 +105,13 @@ def parse(option_type, name):
     registry = _registry_for_type(option_type)
     if type(name) is not str:
         raise ValueError("name must be an exact string")
+    # Registry names are byte strings compared by memcmp; a lone
+    # surrogate is not UTF-8 text and can never spell one, so
+    # refuse it instead of reporting an ordinary miss.
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("name must be UTF-8 text") from None
     if len(registry) > HASH_THRESHOLD:
         return _hash_lookup(registry, name)
     return _linear_lookup(registry, name)
