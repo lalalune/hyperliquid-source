@@ -166,15 +166,15 @@ def main():
     if args.write:
         raw, doc, shard = assemble(node, windows, first)
         (HERE / "bodies.bin").write_bytes(raw)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-        SHARD.write_text(json.dumps(shard, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+        SHARD.write_text(json.dumps(shard, indent=1) + "\n", encoding="utf-8")
     bodies = stored()
     if args.rebuild:
         # Symbol hashes follow the checkout path; code, tables and field layout do not.
         need(all(a[k] == b[k] for a, b in zip(first, bodies) for k in ("code", "lsda", "arms")), "stored body differs from the rebuild")
         assemble(node, windows, first)
     raw, doc, shard = assemble(node, windows, bodies)
-    need(raw == (HERE / "bodies.bin").read_bytes() and doc == json.loads((HERE / "records.json").read_text()), "records")
+    need(raw == (HERE / "bodies.bin").read_bytes() and doc == json.loads((HERE / "records.json").read_text(encoding="utf-8")), "records")
     need(shard == step.compiler_shard(SHARD, HERE.name), "shard")
     for r in doc["records"]:
         print("%#x..%#x %d/%d raw, %d/%d outside %d relocations" % (
