@@ -153,7 +153,7 @@ def observe(data):
         va=image.text_va+at
         if at+6 <= len(text) and va+6+struct.unpack_from('<i',text,at+2)[0] == UPDATE_SLOT:
             lo,hi=image.fde_of(va); decoded=list(cs.disasm(data[image.file_offset(lo):image.file_offset(hi)],lo))
-            boundary=next((x for x in decoded if x.address==va),None)
+            boundary=(lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((x for x in decoded if x.address==va)), object())
             callers.append({'site':hex(va),'owner_start':hex(lo),'owner_end':hex(hi),
                             'instruction_start':boundary is not None and bytes(boundary.bytes)==text[at:at+6]})
         at=text.find(b'\xff\x15',at+1)
