@@ -93,6 +93,20 @@ class ShiftUndefAf(unittest.TestCase):
                 m.condition(0)   # jo reads OF
             self.assertTrue(m.condition(2))  # je reads ZF, still defined
 
+    def test_lahf_sahf_af_roundtrip_and_poison_halts_oi(self):
+        # bole_rate115 does not decode lahf/sahf; oi_fold_scale does.
+        m = machine(oi)  # af=True, sf=zf=pf=cf=True
+        step(oi, m, "9f")  # lahf: AH bit 4 carries AF
+        self.assertTrue(m.regs[oi.RAX] >> 8 & 0x10)
+        m.af = False
+        step(oi, m, "9e")  # sahf restores AF from AH bit 4
+        self.assertIs(m.af, True)
+        m = machine(oi)
+        step(oi, m, "48c1e003")  # shl rax, 3: AF undefined/poisoned
+        self.assertIsNone(m.af)
+        with self.assertRaises(oi.Halt):
+            step(oi, m, "9f")  # lahf must not materialise AF=0
+
 
 if __name__ == "__main__":
     unittest.main()

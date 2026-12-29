@@ -1128,16 +1128,21 @@ class Machine:
             if row.a != row.b:
                 self.put(row.b, width, first)
         elif op == "lahf":
-            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
-            # copy and reads as 0, like the other unmodelled flag bits.
-            ah = (int(self.sf) << 7 | int(self.zf) << 6
+            # AH = SF:ZF:0:AF:0:PF:1:CF. A poisoned (undefined) flag
+            # must Halt instead of crashing on int(None) or inventing 0.
+            for flag in ("sf", "zf", "af", "pf", "cf"):
+                if getattr(self, flag) is None:
+                    raise Halt("%s flag read by lahf after an instruction "
+                               "that leaves it undefined" % flag.upper())
+            ah = (int(self.sf) << 7 | int(self.zf) << 6 | int(self.af) << 4
                   | int(self.pf) << 2 | 1 << 1 | int(self.cf))
             self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
         elif op == "sahf":
-            # SF/ZF/PF/CF load from AH; OF is not affected.
+            # SF/ZF/AF/PF/CF load from AH; OF is not affected.
             ah = self.regs[RAX] >> 8 & 0xFF
             self.sf = bool(ah & 0x80)
             self.zf = bool(ah & 0x40)
+            self.af = bool(ah & 0x10)
             self.pf = bool(ah & 0x04)
             self.cf = bool(ah & 0x01)
         elif op == "bsf":  # a zero source sets ZF and keeps the destination
