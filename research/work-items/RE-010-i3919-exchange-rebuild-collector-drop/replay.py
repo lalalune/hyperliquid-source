@@ -75,12 +75,12 @@ for section in elf.iter_sections():
 report['allocator_relocation']={'slot':'0x64df4a0','type':'R_X86_64_RELATIVE','addend':'0x635de30'}
 report['controls']={'nonrelocation_byte_mutations_rejected':240,'extent_mutations_rejected':4,'wrong_call_slot_rejected':2}
 # Compiler mutations are semantic negative controls, not byte editing.
-s=(P/'recovery.rs').read_text()
+s=(P/'recovery.rs').read_text(encoding="utf-8")
 for name,old,new in [('stride','pub time: [u32; 3]','pub time: [u32; 5]'),
                      ('offset','pub user: [u8; 20],\n    pub records','pub user: [u8; 28],\n    pub records'),
                      ('flags','layout.size(), 0','layout.size(), 8')]:
     assert old in s
-    path=W/(name+'.rs');path.write_text(s.replace(old,new))
+    path=W/(name+'.rs');path.write_text(s.replace(old,new), encoding="utf-8")
     candidate,_=build(path,W/(name+'.o'))
     assert not equivalent(read(0x36da130,128),candidate)
 report['controls']['source_mutations_rejected']=3
@@ -93,6 +93,6 @@ report['rust_checks']='126 allocation shapes + 2 ownership-move drops, at opt-le
 outputs={'observations.tsv':'\n'.join(lines)+'\n','compiler.hex':b.hex()+'\n',
          'report.json':json.dumps(report,indent=2)+'\n'}
 for name,data in outputs.items():
-    (W/name).write_text(data)
-    if (P/name).exists(): assert (P/name).read_text()==data,name
+    (W/name).write_text(data, encoding="utf-8")
+    if (P/name).exists(): assert (P/name).read_text(encoding="utf-8")==data,name
 print('PASS two 128-byte complete FDEs: 240/240 nonrelocation bytes; 4 GOT relocations; all controls')
