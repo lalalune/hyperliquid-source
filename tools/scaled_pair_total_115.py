@@ -109,6 +109,12 @@ def pair_total(first, second, arg1, arg2):
         # contribution stays unread, deleted or not.
         if not sub.is_default:
             _field(sub, "contribution", "subobject")
+    # The slots are the distinct +0xa50/+0xa58 subobjects:
+    # one live subobject passed for both was called twice
+    # and its contribution doubled in the total. Refuse the
+    # alias; a shared default (sentinel) slot still totals 0.
+    if first is second and not first.is_default:
+        raise ValueError("both slots hold the same live subobject")
     # Refuse malformed pass-through arguments before the
     # first gated call runs, not after its contribution has
     # already started the total; when both slots are the
