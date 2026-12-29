@@ -11,6 +11,8 @@ PKT = ROOT / "research/work-items/RE-010-node115-spot-code9-writer"
 
 class Code9Test(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-spot-code9-writer/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../src/exchange/tests/data/spot_code9_115.tsv', '../../../src/exchange/tests/spot_call_115.rs', '../../../tests/test_spot_code9_writer_115.py', 'README.md', 'code9.log', 'code9.py', 'rust.log'])
         out = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PKT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
