@@ -12,7 +12,7 @@ with redirect_stdout(StringIO()) as log:
     e = run_path(str(prior/'compare.py'))
 require, digest, compare, ctx, sections, rel, body, delta, node, old = (
     e[k] for k in 'require digest compare ctx sections rel body delta node old'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 #115',digest(node),'symbols',digest(log.getvalue().encode()))
 pc,helper = 0x5cac060,0x5c81370
 for k in (429,474):
