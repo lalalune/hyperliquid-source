@@ -216,13 +216,13 @@ def main():
     summary = dict(target=TARGET, complete_bodies=len(live['records']), checked_call_edges=4,
                    controls_rejected=live['controls_rejected'],
                    raw_equal=[r['comparison']['raw_equal'] for r in live['records']])
-    require(json.dumps(summary)+'\n' == (HERE / 'replay.log').read_text(), 'original summary')
+    require(json.dumps(summary)+'\n' == (HERE / 'replay.log').read_text(encoding="utf-8"), 'original summary')
     if '--write' in sys.argv:
         out = ROOT / 'work' / 'dex-pair-transitive'
         out.mkdir(parents=True, exist_ok=True)
         fresh = dict(target=TARGET, previous_report=ARCHIVE, input_sha256=inputs,
                      changed_registry_files=changes, registry_controls=reg_controls, **live)
-        (out / 'observations.json').write_text(json.dumps(fresh, indent=2)+'\n')
+        (out / 'observations.json').write_text(json.dumps(fresh, indent=2)+'\n', encoding="utf-8")
     print(json.dumps(summary))
     print(f'Historical and current rows agree. Rejected {reg_controls} registry changes. '
           f'Observed {len(changes)} registry container changes.')
