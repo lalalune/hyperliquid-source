@@ -27,6 +27,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import fde_extents  # noqa: E402
 import re11_access_list115 as al  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY, SHA256, M64 = al.BINARY, al.SHA256, al.M64
 fail, Boundary, Stream, put, u = al.fail, al.Boundary, al.Stream, al.put, al.u
@@ -957,7 +1013,7 @@ def generate(out_dir):
     for a in sorted(sweeps):
         for va, f in sweeps[a]:
             dec.append((f"{a:#x}", f"{va:#x}", f["bytes"].hex(), int(va in executed.get(a, set()))))
-    (out / "decoded-instructions.tsv").write_text(tsv(dec))
+    _atomic_write_text(out / "decoded-instructions.tsv", tsv(dec))
 
     fr = [("address", "end", "bytes", "kind", "key_len", "stride", "value_offset", "reserve_slot", "reserve_target", "instructions",
            "executed", "body_sha256", "role")]
@@ -971,7 +1027,7 @@ def generate(out_dir):
     fr.append((f"{INSTALL:#x}", f"{hi:#x}", hi - lo, "install", 32, "0x28", "0x20", "0x64e6c98", f"{image.word(0x64e6c98):#x}",
                len(sweeps[INSTALL]), sum(1 for v in executed[INSTALL] if lo <= v < hi), hashlib.sha256(image.code(lo, hi - lo)).hexdigest(),
                "code-object install into the account (code-hash cache)"))
-    (out / "functions.tsv").write_text(tsv(fr))
+    _atomic_write_text(out / "functions.tsv", tsv(fr))
 
     cs = [("function", "site", "kind", "target_or_slot", "resolution", "contract")]
     for a in sorted(sweeps):
@@ -982,16 +1038,16 @@ def generate(out_dir):
                         CONTRACTS["drop"] if r[3] == f"{ARC_DROP_GOT:#x}" else
                         "unwind resume in a landing pad; never reached" if r[3] == "0x63f0a50" else CONTRACTS["reserve"])
             cs.append(r + (contract,))
-    (out / "callee-sites.tsv").write_text(tsv(cs))
+    _atomic_write_text(out / "callee-sites.tsv", tsv(cs))
 
     ch = [("function", "case", "kind", "buckets", "items", "growth_left", "hash_or_key", "outcome", "callee_events", "steps",
            "match")] + cases
-    (out / "cases.tsv").write_text(tsv(ch))
+    _atomic_write_text(out / "cases.tsv", tsv(ch))
     oc_rows = [("family", "key_len", "stride", "outcome", "cases")] + [
         (k[0], k[1], f"{k[2]:#x}", k[3], v) for k, v in sorted(classes.items())]
-    (out / "outcome-classes.tsv").write_text(tsv(oc_rows))
-    (out / "negative-controls.tsv").write_text(tsv([("function", "control", "name", "result", "first_case_or_address")] + controls))
-    (out / "survivors.tsv").write_text(tsv([("function", "kind", "instruction", "patched_address", "new_byte")] + survivors))
+    _atomic_write_text(out / "outcome-classes.tsv", tsv(oc_rows))
+    _atomic_write_text(out / "negative-controls.tsv", tsv([("function", "control", "name", "result", "first_case_or_address")] + controls))
+    _atomic_write_text(out / "survivors.tsv", tsv([("function", "kind", "instruction", "patched_address", "new_byte")] + survivors))
     consts = {
         "input_sha256": SHA256,
         "seed_got_slot": f"{SEED_GOT:#x}", "seed_got_target": f"{image.word(SEED_GOT):#x}",
@@ -1004,17 +1060,17 @@ def generate(out_dir):
         "mutants": {"map": MAP_MUT, "install": INSTALL_MUT},
         "control_cases": {"map": CONTROL_CASES, "install": INSTALL_CONTROL_CASES},
     }
-    (out / "constants.json").write_text(json.dumps(consts, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "constants.json", json.dumps(consts, indent=1, sort_keys=True) + "\n")
     summary.update({"cases": n_cases, "mismatches": n_bad, "negative_controls": n_ctl, "negative_detected": n_det,
                     "survivors": len(survivors),
                     "evaluated_instructions": sum(v["steps"] for v in summary["functions"].values())})
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps({"cases": n_cases, "negative_controls": n_ctl, "negative_detected": n_det,
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps({"cases": n_cases, "negative_controls": n_ctl, "negative_detected": n_det,
                                                   "mismatches": n_bad}, indent=1, sort_keys=True) + "\n")
     names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
     if (out / "README.md").exists():
         names.append("README.md")
-    (out / "MANIFEST.sha256").write_text("".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
+    _atomic_write_text(out / "MANIFEST.sha256", "".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
     print(f"cases {n_cases} mismatches {n_bad} controls {n_det}/{n_ctl} survivors {len(survivors)}")
     if n_bad or n_det != n_ctl:
         raise SystemExit(1)
