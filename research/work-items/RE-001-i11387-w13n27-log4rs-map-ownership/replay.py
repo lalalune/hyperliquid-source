@@ -33,7 +33,7 @@ def rejected(fn):
     raise AssertionError('negative control unexpectedly accepted')
 
 def main():
-    records = json.loads((PACKET / 'records.json').read_text())
+    records = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     data = Path('artifacts/node/115/hl-node').read_bytes()
     assert digest(data) == DIGEST == records['target_sha256']
     elf = ELFFile(io.BytesIO(data))
