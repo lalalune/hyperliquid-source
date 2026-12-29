@@ -33,7 +33,7 @@ for i in ins:
         a=i.operands[0].imm
         assert a in addresses or a in (0x5a4b8f0,0x5a543f0)
 raw = '\n'.join(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
-assert raw == (PACKET/'body.txt').read_text()
+assert raw == (PACKET/'body.txt').read_text(encoding="utf-8")
 tables=[]
 for va,count,bias in [(0x938fb4,156,61),(0x939224,26,240),(0x93928c,36,0),(0x93931c,7,0)]:
     blob=read(va,count*4)
@@ -58,7 +58,7 @@ for i in ins:
             rec['slot']=hex(slot); rec['relocation']=relocs[slot]
         calls.append(rec)
 observed={'target_sha256':SHA,'fde':[hex(start),hex(end)],'body_sha256':hashlib.sha256(read(start,end-start)).hexdigest(), 'instructions':len(ins),'tables':tables,'calls_and_indirect_branches':calls,'caller':{'va':hex(call.address),'bytes':call.bytes.hex(),'owner':['0x5a124d0','0x5a12b49']}}
-assert observed==json.loads((PACKET/'static.json').read_text())
+assert observed==json.loads((PACKET/'static.json').read_text(encoding="utf-8"))
 # Mutation checks run past file authentication and perturb the actual decoded
 # contract: opcode, signed bound, scalar width, nested target and table entries.
 byaddr={i.address:i for i in ins}
@@ -79,13 +79,13 @@ for tag in range(65536):
     elif tag in (367,381):dest=0x5a4a7c9
     elif tag==392:dest=0x5a4a7b5
     if dest != 0x5a4a8aa: routes.append(f'{tag} {dest:x}')
-assert (PACKET/'routes.txt').read_text() == '\n'.join(routes)+'\n'
+assert (PACKET/'routes.txt').read_text(encoding="utf-8") == '\n'.join(routes)+'\n'
 env=dict(os.environ, CARGO_BUILD_JOBS='2', CARGO_TARGET_DIR=str(WORK/'target'))
 cmd=['cargo','+1.95.0','test','--offline','--locked','-j2','--manifest-path','src/node115-orderbook/Cargo.toml','--test','twap_result_cleanup']
 for flags in ([],['--release']):subprocess.run(cmd+flags,check=True,env=env)
 subprocess.run(cmd[:-2]+['--test','twap_result_reducer','--test','twap_take'],check=True,env=env)
 controlled=subprocess.run(['python3',str(PACKET/'controls.py')],check=True,capture_output=True,text=True)
-assert json.loads(controlled.stdout)==json.loads((PACKET/'controls.json').read_text())
+assert json.loads(controlled.stdout)==json.loads((PACKET/'controls.json').read_text(encoding="utf-8"))
 subprocess.run(['rustfmt','+1.95.0','--edition','2024','--check','src/node115-orderbook/src/twap_result_cleanup.rs','src/node115-orderbook/tests/twap_result_cleanup.rs'],check=True)
 subprocess.run(['git','diff','--check'],check=True)
 print(json.dumps({'fde_bytes':end-start,'instructions':len(ins),'tables':4,'dispatch_cases':65536,'static_operand_controls':controls,'target_execution':False},sort_keys=True))
