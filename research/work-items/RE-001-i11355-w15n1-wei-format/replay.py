@@ -7,7 +7,7 @@ import capstone
 from capstone.x86 import X86_OP_MEM, X86_OP_IMM, X86_REG_RIP
 from elftools.elf.elffile import ELFFile
 HERE = Path(__file__).resolve().parent
-R = json.loads((HERE/'records.json').read_text())
+R = json.loads((HERE/'records.json').read_text(encoding="utf-8"))
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64); MD.detail = True
 
 def decoded(body, va):
