@@ -606,6 +606,15 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x5B and not (opsize and (rep or repne)) and not (rep and repne):
+            # CVTDQ2PS (0F 5B), CVTPS2DQ (66 0F 5B) and CVTTPS2DQ
+            # (F3 0F 5B): packed dword/single conversions. The F2
+            # form has no such instruction.
+            if repne:
+                raise EvidenceError("undecodable cvt form at %#x" % va)
+            reg, rm = modrm(True)
+            return finish("cvtps2dq" if opsize else "cvttps2dq" if rep else "cvtdq2ps",
+                          ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x75, True): "pcmpeqw", (0x76, True): "pcmpeqd",
@@ -1791,6 +1800,32 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq"):
+            source = self.vector(row.b)
+            lanes = []
+            for shift in range(0, 128, 32):
+                lane = (source >> shift) & MASK[4]
+                if op == "cvtdq2ps":
+                    signed = lane - (1 << 32) if lane & SIGN[4] else lane
+                    lanes.append(struct.unpack("<I", struct.pack("<f", float(signed)))[0])
+                else:
+                    value = struct.unpack("<f", struct.pack("<I", lane))[0]
+                    if value != value:
+                        lanes.append(0x80000000)
+                    elif op == "cvttps2dq":
+                        # Truncation: the indefinite value only when
+                        # the truncated result would not fit.
+                        lanes.append(int(value) & MASK[4]
+                                     if -(1 << 31) - 1 < value < (1 << 31) else 0x80000000)
+                    else:
+                        # Round-half-even (the MXCSR default this
+                        # model assumes); Python round() on the exact
+                        # float32 value is that rounding.
+                        rounded = round(value) if abs(value) < (1 << 63) else None
+                        lanes.append(rounded & MASK[4]
+                                     if rounded is not None and -(1 << 31) <= rounded < (1 << 31)
+                                     else 0x80000000)
+            self.xmm[row.a[1]] = sum(lane << (32 * index) for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
