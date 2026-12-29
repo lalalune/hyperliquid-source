@@ -181,8 +181,8 @@ doc = dict(target_sha256=SHA, rustc=run('rustc', '+1.95.0', '-V').strip(),
                          fields=rows)])
 text = json.dumps(doc, indent=1) + '\n'
 if '--write' in sys.argv:
-    (HERE / 'windows.json').write_text(text)
+    (HERE / 'windows.json').write_text(text, encoding="utf-8")
     (HERE / 'bodies.bin').write_bytes(ours)
-assert (HERE / 'windows.json').read_text() == text and (HERE / 'bodies.bin').read_bytes() == ours
+assert (HERE / 'windows.json').read_text(encoding="utf-8") == text and (HERE / 'bodies.bin').read_bytes() == ours
 print('windows.json', sha256(text.encode()).hexdigest())
 print('1 FDE, %d target bytes; all non-relocation bytes equal; %d relocation fields' % (END - START, len(tf)))
