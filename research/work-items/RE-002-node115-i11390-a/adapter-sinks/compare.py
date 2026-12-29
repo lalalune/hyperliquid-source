@@ -12,7 +12,7 @@ require, digest, compare, body, section, place, indirect, linked, delta = (
     env[k] for k in 'require digest compare body section place indirect linked delta'.split())
 node, elf, sections, rel, data, writers, drop, ctx = (
     env[k] for k in 'node elf sections rel data writers drop ctx'.split())
-require(log.getvalue() == (prior/'offline.log').read_text())
+require(log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115', digest(node), 'streams', digest(log.getvalue().encode()))
 area = data.data()
 base = data['sh_addr']
