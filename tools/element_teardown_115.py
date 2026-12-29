@@ -72,6 +72,11 @@ def destroy_string(string):
     cap_addr = _qword("cap_addr", _require(string, "cap_addr"))
     if ptr == cap_addr:
         return None  # inline arm: the capacity slot is buffer bytes
+    # Off the inline arm ptr is the heap buffer the delete
+    # frees: a null ptr is neither inline nor a live buffer,
+    # yet it was returned as a sized delete of address 0.
+    if ptr == 0:
+        raise ValueError("string ptr is null off the inline arm")
     cap = _qword("cap", _require(string, "cap"))
     return (ptr, (cap + 1) & MASK64)
 
