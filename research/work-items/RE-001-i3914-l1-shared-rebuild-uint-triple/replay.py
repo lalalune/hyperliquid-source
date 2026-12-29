@@ -83,10 +83,10 @@ def canonical(record):
 def main():
     record='--record' in sys.argv
     if not record:
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,path=line.split('  ',1)
             need(sha((R/path).read_bytes())==digest,'manifest '+path)
-    for line in (P/'DEPENDENCIES.sha256').read_text().splitlines():
+    for line in (P/'DEPENDENCIES.sha256').read_text(encoding="utf-8").splitlines():
         digest,path=line.split('  ',1)
         need(sha((R/path).read_bytes())==digest,'dependency '+path)
     (R/'work').mkdir(exist_ok=True)
@@ -107,11 +107,11 @@ def main():
         bindings.append(dict(offset=rel['offset'],source_symbol=rel['symbol'],target=call['target'],closed=False))
     result=dict(target=target,source=source,comparison=stats,bindings=bindings)
     if record:
-        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n');(P/'observations.asm').write_text(asm)
-    else:need(canonical(result)==canonical(json.loads((P/'records.json').read_text())),'fresh evidence equals recorded evidence')
-    (out/'replay-records.json').write_text(json.dumps(result,indent=2)+'\n')
+        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'observations.asm').write_text(asm, encoding="utf-8")
+    else:need(canonical(result)==canonical(json.loads((P/'records.json').read_text(encoding="utf-8"))),'fresh evidence equals recorded evidence')
+    (out/'replay-records.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     # Comparator integrity: cannot pass merely by reproducing a predeclared mismatch.
-    baseline=json.loads((P/'records.json').read_text())
+    baseline=json.loads((P/'records.json').read_text(encoding="utf-8"))
     for field in ['hex','sha256','length','relocations']:
         bad=copy.deepcopy(result)
         if field=='hex':bad['source'][field]='00'+bad['source'][field][2:]
@@ -125,13 +125,13 @@ def main():
     bad=copy.deepcopy(result);bad['source']['relocations'][1]['symbol']=bad['source']['relocations'][1]['symbol'].replace('encode','wrongx')
     reject(lambda:need(canonical(bad)==canonical(baseline),'wrong local callee'))
     # Each semantic mutation must compile, then fail an authored boundary/layout test.
-    original=(P/'candidate.rs').read_text()
+    original=(P/'candidate.rs').read_text(encoding="utf-8")
     mutations=[('limbs(input[0])','limbs(input[1])'),('a[0]=x','a[1]=x'),('limbs.iter().rev()','limbs.iter()'),('limb.to_be_bytes()','limb.to_le_bytes()')]
     with tempfile.TemporaryDirectory(dir=R/'work',prefix='uint-mutants-') as temp:
         temp=Path(temp)
         for i,(old,new) in enumerate(mutations):
             need(original.count(old)==1,'unique mutant anchor')
-            src=temp/f'm{i}.rs';src.write_text(original.replace(old,new));exe=temp/f'm{i}'
+            src=temp/f'm{i}.rs';src.write_text(original.replace(old,new), encoding="utf-8");exe=temp/f'm{i}'
             run(['rustc','--edition=2021','--test',str(src),'-o',str(exe)])
             checked=subprocess.run([str(exe)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             need(checked.returncode==101 and b'FAILED' in checked.stdout,'compiled semantic mutant rejected')
