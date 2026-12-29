@@ -52,7 +52,7 @@ def main():
     hdr=next(s for s in node.sections if s['name']=='.eh_frame_hdr'); hv=hdr['address']
     assert node.read(hv,4)==bytes([1,0x1b,3,0x3b])
     table={hv+a:hv+c for a,c in struct.iter_unpack('<ii',node.read(hv+12,8*u32(node.read(hv+8,4),0)))}
-    registry=json.loads((ROOT/'research/byte-windows/fp-staking.json').read_text())['windows']
+    registry=json.loads((ROOT/'research/byte-windows/fp-staking.json').read_text(encoding="utf-8"))['windows']
     output=[]; builds=[]
     with tempfile.TemporaryDirectory(prefix='.replay-',dir=HERE) as tmp:
         tmp=Path(tmp); (tmp/'probe.rs').write_bytes((SOURCE/'probe.rs').read_bytes())
@@ -124,9 +124,9 @@ def main():
                 compile_command=cmd,repeat_build_equal=True,archive_sha256=sha(builds[0]),records=output,
                 versions=dict(rustc=run(['rustc','+1.95.0','-vV']),python=sys.version,readelf=run(['readelf','--version']).splitlines()[0]))
     dest=HERE/'measurements.json'
-    if '--write' in sys.argv: dest.write_text(json.dumps(result,indent=2)+'\n')
+    if '--write' in sys.argv: dest.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     else:
-        expected=json.loads(dest.read_text()); actual=json.loads(json.dumps(result))
+        expected=json.loads(dest.read_text(encoding="utf-8")); actual=json.loads(json.dumps(result))
         # The rlib's Rust metadata embeds the temporary build directory. All
         # selected ELF object hashes and raw comparisons remain mandatory.
         expected.pop('archive_sha256'); actual.pop('archive_sha256')
