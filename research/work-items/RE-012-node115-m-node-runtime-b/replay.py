@@ -88,7 +88,7 @@ def compare(out):
     print('ET_REL R_X86_64_64 +0,+24 -> PIE', hex(tables[0]), *map(hex, pointers))
     print('table', hex(TABLE), raw.hex(), 'RELATIVE', hex(DROP), hex(ENTRY))
     fdes = {}
-    for line in Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]:
+    for line in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         start, end = line.split()[:2]
         fdes[int(start, 16)] = int(end, 16)
     owner = 0x5614960
@@ -116,7 +116,7 @@ def compare(out):
     hooks, worker = linked.calls(pointers[1], 419)
     assert target.calls(ENTRY, 419) == [0x4d99160, 0x4d98f80]
     print('entry edges', hex(hooks), hex(worker), '-> 0x4d99160 0x4d98f80')
-    reference = json.loads((P.parent/'RE-012-node115-node-checkpoint-worker/compiled.json').read_text())
+    reference = json.loads((P.parent/'RE-012-node115-node-checkpoint-worker/compiled.json').read_text(encoding="utf-8"))
     for key, src, dst in zip(('drop', 'entry', 'hooks', 'worker'),
                              (*pointers, hooks, worker), (DROP, ENTRY, 0x4d99160, 0x4d98f80)):
         size = fdes[dst] - dst
