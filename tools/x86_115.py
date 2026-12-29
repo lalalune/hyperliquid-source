@@ -627,7 +627,8 @@ def decode(read, va):
             # (the 66 form is CMPPD, the F2 form CMPxxSD).
             reg, rm = modrm(True)
             value = immediate(1) & 7
-            return finish("cmpss" if rep else "cmpps", ("x", reg), rm, 16, target=value)
+            return finish("cmpss" if rep else "cmpps", ("x", reg), rm,
+                          4 if rep else 16, target=value)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1795,7 +1796,14 @@ class Machine:
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op in ("cmpps", "cmpss"):
-            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            # CMPSS takes an m32 memory operand: read 4 bytes, not
+            # the 16 a vector() read would over-read past a region
+            # boundary. CMPPS (m128) and register sources keep the
+            # full vector.
+            right = (self.get(row.b, 4)
+                     if op == "cmpss" and row.b[0] == "m"
+                     else self.vector(row.b))
+            left = self.xmm[row.a[1]]
             lanes = []
             for index in range(1 if op == "cmpss" else 4):
                 one = struct.unpack("<f", struct.pack("<I", (left >> (32 * index)) & MASK[4]))[0]

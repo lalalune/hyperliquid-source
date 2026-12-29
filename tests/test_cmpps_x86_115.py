@@ -53,5 +53,21 @@ class CmpPsTests(unittest.TestCase):
         self.assertEqual(got, 0xFFFFFFFF | pack(0.0, 9.0, 9.0, 9.0))
 
 
+    def test_cmpss_memory_operand_reads_only_m32(self):
+        # f3 0f c2 03 00: cmpss xmm0, [rbx], 0 (eq), with the m32
+        # operand ending exactly at the heap boundary: a 16-byte
+        # vector read would over-read 12 bytes past the region.
+        machine = x86_115.Machine(None)
+        addr = x86_115.HEAP_BASE + x86_115.HEAP_SIZE - 4
+        machine.regs[x86_115.RBX] = addr
+        machine.memory.write(addr, 4, f32(1.0))
+        machine.xmm[0] = pack(1.0, 9.0, 9.0, 9.0)
+        row = x86_115.decode(window([0xF3, 0x0F, 0xC2, 0x03, 0]), 0)
+        self.assertEqual(row.width, 4)
+        machine.step(row)
+        self.assertEqual(machine.xmm[0],
+                         0xFFFFFFFF | pack(0.0, 9.0, 9.0, 9.0))
+
+
 if __name__ == "__main__":
     unittest.main()
