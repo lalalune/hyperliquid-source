@@ -72,7 +72,7 @@ def main():
     obs['fde']={k:hex(f[k]) if f[k] is not None else None for k in ('start','end','fde','cie','lsda')}
     obs['target_sha256']=SHA
     # Frozen instruction/operand listing is independently checked before every replay.
-    if not record:assert raw==(HERE/'selected.asm').read_text()
+    if not record:assert raw==(HERE/'selected.asm').read_text(encoding="utf-8")
     controls=[]
     for name,va in [('product_offset',0x2f0f487),('floor_guard',0x2f0f4c5),('ceiling_increment',0x2f0f71b),('ceiling_carry',0x2f0f722),('denominator_guard',0x2f0f775),('zero_denominator_branch',0x2f0f785),('ratio_highword_branch',0x2f0f7a2),('failure_tag',0x2f0f7a7),('clamp_condition',0x2f0f7cb)]:
         b=bytearray(data);b[va-0x1000]^=1
@@ -100,8 +100,8 @@ def main():
             assert subprocess.check_output([str(exe)],input=inp)==expected
     obs['projection']={'fixtures':len(rows),'words_per_fixture':6,'categories':counts,'input_sha256':sha(inp),'output_sha256':sha(expected),'opt_levels':[0,3]}
     if record:
-        (HERE/'selected.asm').write_text(raw);(HERE/'observations.json').write_text(json.dumps(obs,indent=2)+'\n')
-    else:assert json.loads((HERE/'observations.json').read_text())==obs
+        (HERE/'selected.asm').write_text(raw, encoding="utf-8");(HERE/'observations.json').write_text(json.dumps(obs,indent=2)+'\n', encoding="utf-8")
+    else:assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==obs
     print('PASS static FDE, full decode, selected instructions, six resolved calls, nine corruption controls')
     print(json.dumps(obs['projection'],sort_keys=True))
 if __name__=='__main__':main()
