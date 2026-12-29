@@ -35,6 +35,25 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, read_va, fixed, direct_calls, frame, relative_relocations
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 PACKET = ROOT / 'research/work-items/RE-008-move-token-paired-sites-115'
 MOVE_TOKEN = 0x5580d10
 CLS_SLOT, CLS_GET = 0x64e7b20, 0x446b370
@@ -202,7 +221,7 @@ def bind(data, fdes):
             row = classify(data, va)
             if row['shape'] != shape:
                 raise ValueError(f'{va:#x}: shape {row["shape"]}, expected {shape}')
-            row = {'site': hex(va), 'function': hex(frame(fdes, va)), **row}
+            row = _strict_merge_pinned({'site': hex(va), 'function': hex(frame(fdes, va))}, row)
             sites.append(row)
             got[shape] = got.get(shape, 0) + 1
     by_fn = {}
