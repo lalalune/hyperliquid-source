@@ -154,8 +154,8 @@ def main():
     raw.extend(['ARCHIVED SOURCE RESIDUALS']+[json.dumps(r,sort_keys=True) for r in changes])
     outputs={'measurements.json':json.dumps(result,indent=2,sort_keys=True)+'\n','raw-evidence.txt':'\n'.join(raw)+'\n'}
     for name,text in outputs.items():
-        if args.write: (HERE/name).write_text(text)
-        else: require((HERE/name).read_text()==text,'replay mismatch '+name)
+        if args.write: (HERE/name).write_text(text, encoding="utf-8")
+        else: require((HERE/name).read_text(encoding="utf-8")==text,'replay mismatch '+name)
     print('PASS target identity; two actual FDEs; 3 dispatch tables per poll; five residual bytes; two invariant and three changing tag expressions; controls')
     print('PASS archived comparison: 2065 bytes, 189 raw differences, 212 relocation bytes, 5 residual bytes')
     print('PASS second FDE: 2216 bytes; cleanup region expansion 120/151 bytes; no equivalence claim')
