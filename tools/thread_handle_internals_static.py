@@ -88,6 +88,62 @@ from bisect import bisect_right
 from pathlib import Path
 
 from artifacts import ROOT
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -859,14 +915,13 @@ def manifest_lines():
 def generate(data):
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
-    (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (OUT / 'frames.txt').write_text(''.join(frame_lines()))
+    _atomic_write_text(OUT / 'records.json', json.dumps(records, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(OUT / 'frames.txt', ''.join(frame_lines()))
     for role in EXPORTED:
-        (OUT / f'{role}.objdump.txt').write_text(exports(role))
+        _atomic_write_text(OUT / f'{role}.objdump.txt', exports(role))
     check((OUT / 'README.md').is_file(),
           'README.md must exist before MANIFEST generation')
-    (OUT / 'MANIFEST.sha256').write_text(''.join(manifest_lines()))
+    _atomic_write_text(OUT / 'MANIFEST.sha256', ''.join(manifest_lines()))
 
 
 def main():
