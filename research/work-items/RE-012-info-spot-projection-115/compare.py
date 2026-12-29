@@ -224,6 +224,6 @@ if __name__ == "__main__":
     serialized = json.dumps(record, indent=2)+"\n"
     path = HERE/"comparison.json"
     if args.write:
-        path.write_text(serialized)
+        path.write_text(serialized, encoding="utf-8")
     else:
-        require(serialized == path.read_text(), "comparison drift")
+        require(serialized == path.read_text(encoding="utf-8"), "comparison drift")
