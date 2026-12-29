@@ -997,7 +997,7 @@ def records(image):
                 if new == old:
                     continue
                 changed = key[:i] + bytes([new]) + key[i + 1:]
-                field_vectors.append([name, i, f'{new:02x}', changed.hex(), classify_field(changed, names)])
+                field_vectors.append([name, i, f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(new)}', changed.hex(), classify_field(changed, names)])
     universe = (names[0], names[1], names[2], names[3], b'other')
     field_flows = []
     for length in range(5):
@@ -1021,7 +1021,7 @@ def records(image):
     for name, value in integers:
         limbs = tuple((value >> (64 * i)) & ((1 << 64) - 1) for i in range(4))
         suffix = key_suffix(address, limbs, sizes)
-        key_vectors.append([name, address.hex(), ','.join(f'{n:016x}' for n in limbs),
+        key_vectors.append([name, address.hex(), ','.join(f'{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(n)}' for n in limbs),
                             suffix.hex(), (image.read(0x7bd525, 2) + suffix).hex()])
     payloads = (bytes(32), bytes(range(32)))
     lookup_vectors = []
@@ -1034,7 +1034,7 @@ def records(image):
     empty_marker, empty_kind, empty_parse, empty_cleanup, empty_wrapper, empty_payload, empty_storage = empty_value_witness(image)
     nibble = nibble_table(image)
     constants = simd_constants(image)
-    hex_classes = [[f'{value:02x}', nibble[value], int(hex_invalid_simd(value, constants))]
+    hex_classes = [[f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(value)}', nibble[value], int(hex_invalid_simd(value, constants))]
                    for value in range(256)]
     expected_hex_bytes = struct.unpack('<I', image.read(0x21cf9d5, 4))[0]
     require(expected_hex_bytes == sizes['slot_bytes'], 'fixed decoder width changed')
@@ -1042,7 +1042,7 @@ def records(image):
                ('fixed_zero', b'0' * 64), ('prefixed_zero', b'0x' + b'0' * 64),
                ('upper_prefix', b'0X' + b'0' * 64), ('odd', b'0' * 63),
                ('too_long', b'0' * 66), ('mixed', b'aF' * 32)]
-    samples += [('first_byte_' + f'{value:02x}', bytes([value]) + b'0' * 63)
+    samples += [('first_byte_' + f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(value)}', bytes([value]) + b'0' * 63)
                 for value in range(256)]
     hex_vectors = []
     for label, sample in samples:
