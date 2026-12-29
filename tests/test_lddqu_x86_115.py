@@ -44,6 +44,21 @@ class LddquTests(unittest.TestCase):
         with self.assertRaises(x86_115.EvidenceError):
             x86_115.decode(window([0xF2, 0x0F, 0xF0, 0xC1]), 0)
 
+    def test_lock_prefix_rejected(self):
+        # f0 f2 0f f0 03: LOCK before the mandatory F2 is #UD.
+        with self.assertRaises(x86_115.EvidenceError):
+            x86_115.decode(window([0xF0, 0xF2, 0x0F, 0xF0, 0x03]), 0)
+
+    def test_segment_prefix_rejected(self):
+        # 2e f2 0f f0 03: a CS segment prefix is not silently dropped.
+        with self.assertRaises(x86_115.EvidenceError):
+            x86_115.decode(window([0x2E, 0xF2, 0x0F, 0xF0, 0x03]), 0)
+
+    def test_doubled_mandatory_prefix_rejected(self):
+        # f2 f2 0f f0 03: the mandatory prefix must appear once.
+        with self.assertRaises(x86_115.EvidenceError):
+            x86_115.decode(window([0xF2, 0xF2, 0x0F, 0xF0, 0x03]), 0)
+
     def test_plain_0f_f0_stays_undecodable(self):
         with self.assertRaises(x86_115.EvidenceError):
             x86_115.decode(window([0x0F, 0xF0, 0x03]), 0)

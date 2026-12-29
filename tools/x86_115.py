@@ -189,6 +189,7 @@ def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    prefixes = []
     while True:
         byte = window[pos]
         if byte == 0x66:
@@ -201,6 +202,7 @@ def decode(read, va):
             pass
         elif byte != 0x2E:
             break
+        prefixes.append(byte)
         pos += 1
     if 0x40 <= window[pos] <= 0x4F:
         rex = window[pos]
@@ -624,7 +626,11 @@ def decode(read, va):
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
         if two == 0xF0 and repne and not (opsize or rep):
             # F2 0F F0 LDDQU xmm, m128: the unaligned load; the
-            # register form is #UD.
+            # register form is #UD. F2 is the mandatory prefix and
+            # must be the only prefix: LOCK (F0), a segment prefix
+            # (2E), or a doubled F2 is #UD, not a silent no-op.
+            if prefixes != [0xF2]:
+                raise EvidenceError("lddqu prefix sequence at %#x" % va)
             reg, rm = modrm(True)
             if rm[0] == "x":
                 raise EvidenceError("lddqu register operand at %#x" % va)
