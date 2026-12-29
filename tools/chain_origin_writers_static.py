@@ -58,6 +58,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -384,11 +403,11 @@ def dynsym_name(data, index):
         raise ValueError(f'dynsym index {index} out of range')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     st = secs[sh_link]
-    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, ds['offset'] + 24 * index)[0]
     if name_off >= st['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = st['offset'] + name_off
@@ -410,17 +429,17 @@ def _pin(body, base, va, hexbytes, what):
 
 
 def _call_target(body, base, va, insn_len=5):
-    disp = struct.unpack_from('<i', body, va - base + 1)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _slot_target(body, base, va):
-    disp = struct.unpack_from('<i', body, va - base + 2)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 2)[0]
     return va + 6 + disp
 
 
 def _lea_target(body, base, va, insn_len=7):
-    disp = struct.unpack_from('<i', body, va - base + 3)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 3)[0]
     return va + insn_len + disp
 
 
@@ -459,7 +478,7 @@ def call_census(data, targets):
         idx = blob.find(opcode)
         while idx != -1:
             site = base + idx
-            tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
+            tgt = site + 5 + _unpack_from_strict('<i', blob, idx + 1)[0]
             if tgt in by_va:
                 own = owner(site)
                 found[by_va[tgt]].append({'site': hex(site),
@@ -482,7 +501,7 @@ def slot_census(data, slot):
         idx = blob.find(opcode)
         while idx != -1:
             site = base + idx
-            if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == slot:
+            if site + 6 + _unpack_from_strict('<i', blob, idx + 2)[0] == slot:
                 own = owner(site)
                 found.append({'site': hex(site), 'kind': kind,
                               'owner': _role_of(own),
@@ -511,13 +530,13 @@ def rip_relative_census(data, target):
         b0 = blob[i]
         site = None
         if 0x40 <= b0 <= 0x4f and blob[i + 1] in RIP_OPS and (blob[i + 2] & 0xc7) == 0x05:
-            if base + i + 7 + struct.unpack_from('<i', blob, i + 3)[0] == target:
+            if base + i + 7 + _unpack_from_strict('<i', blob, i + 3)[0] == target:
                 site = base + i
         elif b0 in RIP_OPS and (blob[i + 1] & 0xc7) == 0x05:
-            if base + i + 6 + struct.unpack_from('<i', blob, i + 2)[0] == target:
+            if base + i + 6 + _unpack_from_strict('<i', blob, i + 2)[0] == target:
                 site = base + i
         elif b0 == 0xff and blob[i + 1] in (0x15, 0x25):
-            if base + i + 6 + struct.unpack_from('<i', blob, i + 2)[0] == target:
+            if base + i + 6 + _unpack_from_strict('<i', blob, i + 2)[0] == target:
                 site = base + i
         if site is not None:
             own = owner(site)
@@ -548,12 +567,12 @@ def core_spec_copy_store_census(body, base):
                     i += 1
                     continue
                 disp = body[i + 3] if (modrm & 0xc0) == 0x40 else \
-                    struct.unpack_from('<i', body, i + 3)[0]
+                    _unpack_from_strict('<i', body, i + 3)[0]
                 hits.append((va, disp))
             elif op == 0x0f and body[i + 2] == 0x11 and (body[i + 3] & 0xc7) in (0x46, 0x86):
                 modrm = body[i + 3]
                 disp = body[i + 4] if (modrm & 0xc0) == 0x40 else \
-                    struct.unpack_from('<i', body, i + 4)[0]
+                    _unpack_from_strict('<i', body, i + 4)[0]
                 hits.append((va, disp))
         i += 1
     return hits
