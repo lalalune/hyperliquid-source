@@ -40,7 +40,7 @@ def dependencies(harness):
         require((harness/name).read_bytes() == (pinned/name).read_bytes(), name + " differs from harness")
     build = harness / "target" / MACHINE / "release"
     fingerprints = build / ".fingerprint"
-    candidates = [json.loads(p.read_text()) for p in fingerprints.glob("revm-precompile-*/lib-revm_precompile.json")]
+    candidates = [json.loads(p.read_text(encoding="utf-8")) for p in fingerprints.glob("revm-precompile-*/lib-revm_precompile.json")]
     candidates = [r for r in candidates if json.loads(r["features"]) == FEATURES and r["rustflags"] == ["-C", "overflow-checks=yes"]]
     require(len(candidates) == 1, "expected one release harness with pinned features and overflow checks")
     cfg = candidates[0]
@@ -50,7 +50,7 @@ def dependencies(harness):
             continue
         lib = build/"deps"/("lib" + ident.name[4:] + "-" + ident.parent.name.rsplit("-", 1)[1] + ".rlib")
         if lib.is_file():
-            key = int.from_bytes(bytes.fromhex(ident.read_text()), "little")
+            key = int.from_bytes(bytes.fromhex(ident.read_text(encoding="utf-8")), "little")
             require(key not in libs, "ambiguous rlib fingerprint")
             libs[key] = lib
     args = ["rustc", "+1.95.0", "--edition", "2021", "--crate-name", "revm_precompile", "--crate-type", "lib",
@@ -123,7 +123,7 @@ def measure(cache, work, harness):
     old, new = trees.values()
     differing = sorted(k for k in old.keys()|new.keys() if old.get(k) != new.get(k))
     # Verify every recorded fork coordinate against the actual target and both archives.
-    prior = json.loads((ROOT/"research/work-items/RE-002-node115-private-forks-provenance/records.json").read_text())
+    prior = json.loads((ROOT/"research/work-items/RE-002-node115-private-forks-provenance/records.json").read_text(encoding="utf-8"))
     require(prior["target"]["sha256"] == NODE, "incorrect location record target")
     data, ro = sec[".data.rel.ro"], sec[".rodata"]
     rela = sec[".rela.dyn"]
@@ -162,7 +162,7 @@ if __name__ == "__main__":
     args = cli.parse_args()
     result = measure(args.cache.resolve(), args.work.resolve(), args.harness.resolve())
     if args.check:
-        require(json.loads((HERE/"records.json").read_text()) == result, "retained results differ")
+        require(json.loads((HERE/"records.json").read_text(encoding="utf-8")) == result, "retained results differ")
         print("PASS two builds, ELF layout discriminator, complete FDE hash, 34 target coordinates")
     else:
         print(json.dumps(result, indent=2, sort_keys=True))
