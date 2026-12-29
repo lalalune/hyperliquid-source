@@ -349,6 +349,10 @@ def decode(read, va):
             raise EvidenceError("66h jmp rel32 at %#x" % va)
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xDE and not opsize and not rep and not repne and not rex and 0xF0 <= window[pos] <= 0xF7:
+        index = window[pos] - 0xF0
+        pos += 1
+        return finish("fdivrp", ("r", index), ("r", 0), 8)
     if byte == 0xEB:
         if opsize and not wide:
             raise EvidenceError("66h jmp rel8 at %#x" % va)
@@ -1238,6 +1242,12 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fdivrp":
+            stack = getattr(self, "x87_stack", None)
+            if not stack or len(stack) <= row.a[1]:
+                raise EvidenceError("fdivrp with too few x87 stack entries")
+            stack[-1 - row.a[1]] = stack[-1] / stack[-1 - row.a[1]]
+            stack.pop()
         else:
             self.step_vector(row, op)
         return row.next
