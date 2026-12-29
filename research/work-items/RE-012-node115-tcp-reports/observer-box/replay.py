@@ -85,5 +85,5 @@ if __name__ == '__main__':
     print(line)
     a,b = [compare(build(d),data,fdes,rel,im) for d in sys.argv[1:]]
     assert a == b
-    (HERE/'results.json').write_text(json.dumps(a[0],indent=1)+'\n')
-    (HERE/'placed.hex').write_text(a[1].hex()+'\n')
+    (HERE/'results.json').write_text(json.dumps(a[0],indent=1)+'\n', encoding="utf-8")
+    (HERE/'placed.hex').write_text(a[1].hex()+'\n', encoding="utf-8")
