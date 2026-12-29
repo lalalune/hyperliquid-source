@@ -152,6 +152,12 @@ def apply_outcome(verification, parse_ok, type_id, name):
     the value parsed), written (was the options struct written).
     """
     # 0x60bedeb compares the dword before consulting the type.
+    # The status codes are the gate's own: a rebound
+    # STATUS_OK reported a code no arm of the gate returns.
+    for _name, _code in (("STATUS_OK", 0), ("STATUS_NOT_SUPPORTED", 3),
+                         ("STATUS_INVALID_ARGUMENT", 4)):
+        if type(globals().get(_name)) is not int or globals().get(_name) != _code:
+            raise ValueError("status code constant is not the gate code")
     verification = _dword(verification, "verification")
     if verification == 4:
         return {"status_code": STATUS_OK, "message": None,
