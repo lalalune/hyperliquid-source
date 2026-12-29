@@ -51,7 +51,7 @@ BINDINGS = {
 def stage(folder, mode):
     shutil.copyfile(ITER, folder/"iter.rs")
     shutil.copyfile(HERE/"main.rs", folder/"main.rs")
-    src = (HERE/"model.rs").read_text()
+    src = (HERE/"model.rs").read_text(encoding="utf-8")
     if mode == "keys":
         # A rotated spelling has the exact same instructions and literal lengths.
         for field, key in (("u", "p"), ("p", "t"), ("t", "u")):
@@ -64,12 +64,12 @@ def stage(folder, mode):
         src = src.replace("self.0 == 0", "!self.0")
     elif mode == "transparent":
         src = src.replace("pub struct FpDecimal(", "#[serde(transparent)] pub struct FpDecimal(")
-    (folder/"model.rs").write_text(src)
+    (folder/"model.rs").write_text(src, encoding="utf-8")
     vendor = Path("src/node-runtime/vendor/rmp-serde-1.3.0")
     shutil.copytree(vendor/"src", folder/"rmp/src")
     shutil.copyfile(vendor/"README.md", folder/"rmp/README.md")
     file = folder/"rmp/src/encode.rs"
-    file.write_text(file.read_text().replace("\nstruct FallibleWriter(", "\npub struct FallibleWriter("))
+    file.write_text(file.read_text(encoding="utf-8").replace("\nstruct FallibleWriter(", "\npub struct FallibleWriter("), encoding="utf-8")
     lib = folder/"rmplib/src"
     shutil.copytree("src/node115-db/vendor/rmp-0.8.14/src", lib)
     shutil.copyfile("src/node115-db/vendor/rmp-0.8.14/README.md", lib.parent/"README.md")
@@ -79,11 +79,11 @@ def stage(folder, mode):
     # call when its argument is a known true marker. The callee itself
     # must equal all 78 bytes in #115, with no relocation fields.
     file = lib/"marker.rs"
-    marker = file.read_text()
+    marker = file.read_text(encoding="utf-8")
     require(marker.count("#[inline]\n    pub fn to_u8") == 1, "marker conversion")
-    file.write_text(marker.replace("#[inline]\n    pub fn to_u8", "#[inline(always)]\n    pub fn to_u8"))
+    file.write_text(marker.replace("#[inline]\n    pub fn to_u8", "#[inline(always)]\n    pub fn to_u8"), encoding="utf-8")
     file = lib/"encode/mod.rs"
-    data = file.read_text()
+    data = file.read_text(encoding="utf-8")
     require(data.count("wr.write_u8(marker.to_u8())") == 1, "write_marker")
     data = data.replace("wr.write_u8(marker.to_u8())", "wr.write_u8(marker_to_u8::<W>(marker))")
     file.write_text(data + """
@@ -91,7 +91,7 @@ def stage(folder, mode):
 fn marker_to_u8<W: RmpWrite>(marker: Marker) -> u8 {
     marker.to_u8()
 }
-""")
+""", encoding="utf-8")
 
 
 def function(obj, sec, offset, size):
