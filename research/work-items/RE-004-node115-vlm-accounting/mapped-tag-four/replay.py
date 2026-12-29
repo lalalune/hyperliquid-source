@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parent.parent
 def replay(path):
     with contextlib.redirect_stdout(io.StringIO()) as out:
         data = runpy.run_path(str(path/'replay.py'))
-    assert out.getvalue() == (path/'offline.log').read_text(), path.name
+    assert out.getvalue() == (path/'offline.log').read_text(encoding="utf-8"), path.name
     print('replayed', path.name)
     return data
 
