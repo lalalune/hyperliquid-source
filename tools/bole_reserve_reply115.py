@@ -27,6 +27,62 @@ from x86_115 import (  # noqa: E402
     HEAP_BASE, MARK_BASE, POISON, R8, RAX, RCX, RDI, RDX, RSI, SHA256, EvidenceError, Halt, Machine, Panicked, decode_range,
     load_image, to_bits, to_float,
 )
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ENTRY = 0x38E64B0
 BODY_END = 0x38E6C70  # first landing pad; [BODY_END, FDE end) is unwind cleanup and is not run
@@ -1148,7 +1204,7 @@ def main(argv=None):
     files = render(analyse(image, vectors=args.vectors, mutate=not args.no_mutants))
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (args.out / name).write_text(text, encoding="ascii", newline="\n")
+        _atomic_write_text(args.out / name, text, encoding="ascii", newline="\n")
     print(json.dumps({"files": sorted(files)}))
     return 0
 
