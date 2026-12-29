@@ -374,6 +374,88 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 7 == 5 and window[pos + 2] & 0x18 == 0 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 != 3 and window[pos + 3] == 0x7F and window[pos + 4] >> 6 != 3:
+        # AVX512F/VL masked memory-source
+        # vpermt2ps/pd (66.0F38.W0/W1 7F)
+        # EVEX.128/256/512 with the
+        # destination vector register
+        # above 15: P0 low bits 00010 fix
+        # EVEX.R'=0 (destination 16-31),
+        # reserved bits and m-mmmm=0F38,
+        # inverted R adds 8 to the ModRM
+        # reg field and inverted X/B
+        # extend memory addressing, P1
+        # low bits 101 fix pp=66 and U=1
+        # with W selecting ps/pd and the
+        # inverted vvvv field plus the
+        # fixed EVEX.V'=0 (P2 bit 3)
+        # giving the first-table register
+        # in 16-31, P2 fixes L'L=00/01/10
+        # (xmm/ymm/zmm), b=0 (broadcast
+        # on the memory table is #UD)
+        # and aaa=k1-k7 with z either way
+        # (merging or zeroing). The
+        # destination (ModRM reg) holds
+        # the permute indices on entry;
+        # the second table is the r/m
+        # memory operand (mod != 3, disp8
+        # scaled by the vector width).
+        # aaa=0 (unmasked), R'=1
+        # (destination 0-15), V'=1
+        # (first table 0-15), L'L=11,
+        # EVEX.b=1, pp/U other values,
+        # m-mmmm other than 0F38, another
+        # opcode (incl. vpermi2 7E), a
+        # register second table, and a
+        # legacy prefix or REX before
+        # EVEX are separate variants or
+        # #UD and fall through. cc packs
+        # aaa | z << 3 | L'L << 4 |
+        # W << 6 | first-table << 7.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        wbit = window[pos + 1] >> 7
+        src1 = ((~window[pos + 1] >> 3) & 15) | 16
+        aaa = window[pos + 2] & 7
+        zbit = window[pos + 2] >> 7
+        ll = window[pos + 2] >> 5 & 3
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        vec = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (16 << ll)
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        cc = aaa | zbit << 3 | ll << 4 | wbit << 6 | src1 << 7
+        return finish("vpermt2pd" if wbit else "vpermt2ps", ("x", vec), operand, 16 << ll, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -819,7 +901,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -913,7 +997,8 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.zmm = [0] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1489,6 +1574,64 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermt2ps", "vpermt2pd"):
+            # AVX512F/VL masked memory-source
+            # vpermt2ps/pd EVEX.128/256/512,
+            # destination register above 15
+            # (row.cc packs aaa | z << 3 |
+            # L'L << 4 | W << 6 |
+            # first-table << 7; row.width
+            # 16/32/64): the old destination
+            # holds the permute indices; the
+            # low log2(2*lanes) index bits
+            # select an element from the
+            # concatenated first-table
+            # register (16-31) and memory
+            # second table, higher index
+            # bits are ignored. Masked-off
+            # lanes merge the old destination
+            # (index) element or zero per z,
+            # and bits above the vector
+            # width are zeroed. self.xmm and
+            # self.zmm hold 32 registers
+            # (16-31 addressable) with the
+            # low 128 bits kept in sync.
+            # Native-verified (xmm17 ps
+            # merging with high index bits,
+            # xmm17 pd zeroing scaled disp8,
+            # ymm25 pd zeroing, zmm17 ps SIB
+            # merging, ymm17 upper zeroing).
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            elem = 8 if row.cc & 64 else 4
+            lanes = row.width // elem
+            writemask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            table2 = self.memory.read(self.address(row.b), row.width)
+            src1 = row.cc >> 7
+            table1 = (self.zmm[src1] & ~((1 << 128) - 1)) | self.xmm[src1]
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            mask_elem = (1 << (elem * 8)) - 1
+            result = 0
+            for lane in range(lanes):
+                if writemask >> lane & 1:
+                    sel = (old >> (elem * 8 * lane) & mask_elem) & (2 * lanes - 1)
+                    if sel < lanes:
+                        value = table1 >> (elem * 8 * sel) & mask_elem
+                    else:
+                        value = table2 >> (elem * 8 * (sel - lanes)) & mask_elem
+                elif row.cc & 8:
+                    value = 0
+                else:
+                    value = old >> (elem * 8 * lane) & mask_elem
+                result |= value << (elem * 8 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
