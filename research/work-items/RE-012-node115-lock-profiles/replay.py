@@ -293,9 +293,9 @@ if __name__ == '__main__':
     for filename, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', source)]:
         filename = prefix + filename
         if args.write:
-            (HERE / filename).write_text(data)
+            (HERE / filename).write_text(data, encoding="utf-8")
         else:
-            require((HERE / filename).read_text() == data, filename+' differs')
+            require((HERE / filename).read_text(encoding="utf-8") == data, filename+' differs')
     print(SHA256, len(report['calls']), 'calls,', report['native_mutations'], 'native mutations')
     for r in report['records']:
         c = r['comparison']
