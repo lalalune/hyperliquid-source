@@ -2081,7 +2081,7 @@ def spec_variant(key, flavor):
         raise Bad("invalid type: %s, expected variant identifier" % describe(key, flavor))
     if name not in EVENTS:
         raise Bad("unknown variant `%s`, expected one of %s" % (name, ", ".join("`%s`" % item for item in EVENTS)))
-    return EVENTS.index(name)
+    return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(EVENTS, name)
 
 
 def spec_event(value, flavor):
@@ -2103,7 +2103,7 @@ def field_index(key, names, deny, flavor):
     if key.kind in (STRING, STR, BYTES, BYTEBUF):
         name = key.value if key.kind in (STRING, STR) else bytes(key.value).decode('utf-8', 'replace')
         if name in names:
-            return names.index(name)
+            return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(names, name)
         if deny:
             listed = ", ".join("`%s`" % item for item in names)
             raise Bad("unknown field `%s`, expected %s" % (name, listed if len(names) == 1 else "one of " + listed))
