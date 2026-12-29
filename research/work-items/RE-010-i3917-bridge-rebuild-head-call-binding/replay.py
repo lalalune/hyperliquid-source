@@ -57,7 +57,7 @@ def collect():
    if i.reg_name(op.mem.base)=='rip' and i.address+i.size+op.mem.disp==slot:calls.append(hex(i.address))
  assert len(calls)==4
  old=ROOT/'research/work-items/RE-002-node115-vendor-census'
- row=json.loads((old/'census.json').read_text())['records'][62]
+ row=json.loads((old/'census.json').read_text(encoding="utf-8"))['records'][62]
  assert row['start']==START and row['end']==END
  source=(old/'bodies.bin').read_bytes()[row['source_offset']:row['source_offset']+END-START]
  assert sha(source)==row['source_body_sha256']=='4805908c4a0f8e7f941e4020ed341545459054a6eb3ae1b1b5e4da84c7fd86e9'
@@ -118,17 +118,17 @@ def fresh():
 def main():
  W.mkdir(parents=True,exist_ok=True)
  records,asm,source,placed=collect();comp,code=fresh()
- assert records==json.loads((P/'records.json').read_text())
- assert asm==(P/'observations.asm').read_text()
- assert comp==json.loads((P/'fresh.json').read_text())
- assert code==bytes.fromhex((P/'fresh.hex').read_text())
- assert placed==bytes.fromhex((P/'placed.hex').read_text())
- assert source==bytes.fromhex((P/'source.hex').read_text())
+ assert records==json.loads((P/'records.json').read_text(encoding="utf-8"))
+ assert asm==(P/'observations.asm').read_text(encoding="utf-8")
+ assert comp==json.loads((P/'fresh.json').read_text(encoding="utf-8"))
+ assert code==bytes.fromhex((P/'fresh.hex').read_text(encoding="utf-8"))
+ assert placed==bytes.fromhex((P/'placed.hex').read_text(encoding="utf-8"))
+ assert source==bytes.fromhex((P/'source.hex').read_text(encoding="utf-8"))
  assert sum(a==b for a,b in zip(code,placed))==6
  compile(P/'check.rs',W/'check');print(run([str(W/'check')]).decode().strip())
  for name,old,new in [('endian','offset.to_be_bytes()','offset.to_le_bytes()'),('recursive-offset','child.append_head(output, 0)','child.append_head(output, offset)'),('word-position','word[28..]','word[..4]')]:
-  text=(P/'head.rs').read_text();assert text.count(old)==1
-  (W/'head.rs').write_text(text.replace(old,new));(W/'check.rs').write_text((P/'check.rs').read_text())
+  text=(P/'head.rs').read_text(encoding="utf-8");assert text.count(old)==1
+  (W/'head.rs').write_text(text.replace(old,new), encoding="utf-8");(W/'check.rs').write_text((P/'check.rs').read_text(encoding="utf-8"), encoding="utf-8")
   compile(W/'check.rs',W/name)
   result=subprocess.run([str(W/name)],cwd=ROOT,capture_output=True);assert result.returncode!=0
  print(json.dumps({'comparison':records,'fresh':comp,'rust_mutants_rejected':3},indent=2))
