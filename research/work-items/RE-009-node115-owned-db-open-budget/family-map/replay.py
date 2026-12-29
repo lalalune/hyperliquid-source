@@ -35,7 +35,7 @@ for a, lo, hi in [(0x3d5ed10, 0x3d5f6f4, 0x3d5f7c7),
 
 # Check the registered, unlinked Rust dependency independently of our semantics probe.
 wave = q.parents[1]/"RE-002-node115-zforks-wave4-byte-matches"
-rec, = [x for x in json.loads((wave/"records.json").read_text())["records"]
+rec, = [x for x in json.loads((wave/"records.json").read_text(encoding="utf-8"))["records"]
         if x["start"] == insert]
 off = rec["source_offset"]
 target = extent(insert)
