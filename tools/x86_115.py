@@ -578,7 +578,25 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xCF and opsize and not (rep or repne):
+                # GF2P8MULB (66 0F 38 CF) multiplies corresponding
+                # bytes in GF(2^8) modulo x^8+x^4+x^3+x+1.
+                reg, rm = modrm(True)
+                return finish("gf2p8mulb", ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and window[pos] in (0xCE, 0xCF) and opsize \
+                and not (rep or repne):
+            # GF2P8AFFINEQB (66 0F 3A CE ib) applies, per quadword,
+            # the 8x8 bit matrix in the source quadword to each
+            # destination byte and XORs imm8; GF2P8AFFINEINVQB
+            # (66 0F 3A CF ib) first replaces each byte by its
+            # GF(2^8) inverse (zero maps to zero).
+            affine = "gf2p8affineqb" if window[pos] == 0xCE \
+                else "gf2p8affineinvqb"
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish(affine, ("x", reg), rm, 16, target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1809,35 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("gf2p8mulb", "gf2p8affineqb", "gf2p8affineinvqb"):
+            def gf_mul(one, two):
+                result = 0
+                for _ in range(8):
+                    if two & 1:
+                        result ^= one
+                    one = (one << 1) ^ (0x1B if one & 0x80 else 0)
+                    one &= 0xFF
+                    two >>= 1
+                return result
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for index in range(16):
+                byte = (left >> (8 * index)) & 0xFF
+                if op == "gf2p8mulb":
+                    lanes.append(gf_mul(
+                        byte, (right >> (8 * index)) & 0xFF))
+                    continue
+                if op == "gf2p8affineinvqb" and byte:
+                    byte = next(value for value in range(1, 256)
+                                if gf_mul(byte, value) == 1)
+                matrix = (right >> (64 * (index // 8))) & MASK[8]
+                result = row.target
+                for bit in range(8):
+                    row_byte = (matrix >> (8 * (7 - bit))) & 0xFF
+                    result ^= (bin(row_byte & byte).count("1") & 1) << bit
+                lanes.append(result)
+            self.xmm[row.a[1]] = sum(lane << (8 * index)
+                                     for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
