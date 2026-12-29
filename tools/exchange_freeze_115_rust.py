@@ -47,8 +47,8 @@ def build(rustc, output):
     # every retry fail with 'output must be new'.
     source = (COMPONENT / 'lib.rs').read_text()
     for name, before, after in MUTATIONS:
-        need(source.count(before) == 1, 'compiled mutation binding')
-    need(source.count('|cadence|') == 1, 'compiled mutation binding')
+        need((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, before) == 1, 'compiled mutation binding')
+    need((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, '|cadence|') == 1, 'compiled mutation binding')
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
