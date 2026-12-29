@@ -37,8 +37,8 @@ for sec in elf.iter_sections():
     rels.append({'slot':hex(r['r_offset']),'type':8,'addend':hex(r['r_addend'])})
 assert {r['slot']:r['addend'] for r in rels}=={'0x64df480':'0x6355830','0x64df498':'0x141e264','0x64df4a0':'0x635de30','0x64df520':'0x1681da0','0x64dfa60':'0x6500098','0x64dfa68':'0x5cadd50'}
 observations='\n'.join(f'{i.address:08x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins+xrefs)+'\n'
-(W/'observations.txt').write_text(observations)
-if (P/'observations.txt').exists():assert observations==(P/'observations.txt').read_text()
+(W/'observations.txt').write_text(observations, encoding="utf-8")
+if (P/'observations.txt').exists():assert observations==(P/'observations.txt').read_text(encoding="utf-8")
 source=ROOT/'src/evm/src/result_hex.rs'
 cases=[b'']+[bytes([b]) for b in range(256)]+[bytes([b,255-b,b^0x55]) for b in range(256)]
 cases += [bytes((j*73+19)&255 for j in range(n)) for n in list(range(2,66))+[127,128,129,255,256,257,1024]]
@@ -78,14 +78,14 @@ mutations={
  'drop-last':('for byte in input {','for byte in &input[..input.len().saturating_sub(1)] {')}
 rejected={}
 for name,(a,b) in mutations.items():
- text=source.read_text();assert a in text
- path=W/(name+'.rs');path.write_text(text.replace(a,b))
+ text=source.read_text(encoding="utf-8");assert a in text
+ path=W/(name+'.rs');path.write_text(text.replace(a,b), encoding="utf-8")
  _,wrong=build(path,name);rejected[name]=sum(x!=y for x,y in zip(expected,wrong));assert rejected[name]>0
 # Semantic corruption control: retain target metadata, alter just nibble shift.
 mut=bytearray(body);off=0x58604f6-start;assert mut[off:off+3]==bytes.fromhex('c1e904');mut[off+2]=3
 bad=list(md.disasm(bytes(mut),start));m=Machine(image,bad,b'\xab');m.run();assert m.output()!=b'0xab'
 report={'target_sha256':c.SHA115,'source_sha256':sha(source.read_bytes()),'body_sha256':sha(body),'extent':[hex(start),hex(end)],'bytes':len(body),'instructions':len(ins),'visited_instructions':len(trace),'unvisited':[hex(i.address) for i in ins if i.address not in trace],'cases':len(cases),'lazy_cases':len(cases[::17]),'failure_boundary_controls':failures,'negative_rust_controls':rejected,'target_mutation_rejected':True,'raw_byte_identity_claim':False,'normalization_masks':[],'relocations':rels,'caller':hex(xrefs[0].address),'rustc':run(['rustc','--version']).stdout.strip(),'capstone':capstone.__version__,'two_build_rlib_sha256':sha(lib.read_bytes()),'output_sha256':sha(('\n'.join(expected)+'\n').encode())}
-assert json.loads(json.dumps(report)) == json.loads((P/'report.json').read_text())
-(W/'report.json').write_text(json.dumps(report,indent=2)+'\n')
-(W/'selected.json').write_text(json.dumps([{'input':cases[j].hex(),'output':expected[j]} for j in [0,1,16,171,256,257,512,513,len(cases)-2]],indent=2)+'\n')
+assert json.loads(json.dumps(report)) == json.loads((P/'report.json').read_text(encoding="utf-8"))
+(W/'report.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
+(W/'selected.json').write_text(json.dumps([{'input':cases[j].hex(),'output':expected[j]} for j in [0,1,16,171,256,257,512,513,len(cases)-2]],indent=2)+'\n', encoding="utf-8")
 print(json.dumps(report,indent=2))
