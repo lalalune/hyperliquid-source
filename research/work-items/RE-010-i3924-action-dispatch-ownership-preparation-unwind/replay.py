@@ -181,8 +181,8 @@ def main():
     out['resume']={'stub':row(stub),'slot':hex(slot),'symbol':matches[0]}
     out['tools']={'python':platform.python_version(),'capstone':capstone.__version__,'pyelftools':elftools.__version__}
     path=HERE/'observations.json'
-    if '--record' in sys.argv:path.write_text(json.dumps(out,indent=2)+'\n')
-    else:assert json.loads(path.read_text())==json.loads(json.dumps(out))
+    if '--record' in sys.argv:path.write_text(json.dumps(out,indent=2)+'\n', encoding="utf-8")
+    else:assert json.loads(path.read_text(encoding="utf-8"))==json.loads(json.dumps(out))
     print(json.dumps({'functions':3,'protected_calls_to_cleanup':27,'cleanup_calls_to_second_pad':3,
                       'negative_controls':count,'pc_boundary_checks':3*0x433,'target_executed':False}))
 if __name__=='__main__':main()
