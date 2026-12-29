@@ -2039,7 +2039,7 @@ def verify(root, packet_dir, binary_path):
                  "condition": "root count == 0"},
         "second_counter": {"offset": "+0xe4",
                            "meaning": "child index in parent"},
-    }, indent=2))
+    }, indent=2, sort_keys=True))
     return 0
 
 
