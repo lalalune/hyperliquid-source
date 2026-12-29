@@ -26,6 +26,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -562,7 +568,7 @@ def pair_sites(rel, data, fdes, bset, body, entry) -> tuple:
     into rax and storing it with the pinned mov."""
     vtable, store, sites = entry
     require(body in fdes and sites == sorted(set(sites))
-            and all(body <= site < fdes[body]["end"] for site in sites),
+            and _strict_all(body <= site < fdes[body]["end"] for site in sites),
             f"pair body/sites changed at {hx(body)}")
     require_io_vtable(rel, data, bset, vtable)
     mov = bytes.fromhex(store)
@@ -866,7 +872,7 @@ def canonical(payload: dict) -> str:
     never be written as if the census had measured them."""
     def check(value):
         if type(value) is dict:
-            require(all(type(key) is str for key in value),
+            require(_strict_all(type(key) is str for key in value),
                     'record key is not a string')
             for item in value.values():
                 check(item)
