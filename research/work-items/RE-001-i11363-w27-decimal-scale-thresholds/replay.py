@@ -119,9 +119,9 @@ report=dict(target_sha256=SHA,compiler=version,command=cmd+['-o','<temporary>/co
 assert sum(r['bytes'] for r in rows)==448
 out=json.dumps(report,indent=2,sort_keys=True)+'\n'
 if '--record' in sys.argv:
-    (HERE/'measurements.json').write_text(out)
+    (HERE/'measurements.json').write_text(out, encoding="utf-8")
     (HERE/'compiler-data.bin').write_bytes(b''.join(data_blocks))
 else:
-    assert json.loads((HERE/'measurements.json').read_text())==report
+    assert json.loads((HERE/'measurements.json').read_text(encoding="utf-8"))==report
     assert (HERE/'compiler-data.bin').read_bytes()==b''.join(data_blocks)
 print('PASS: 448/448 target data bytes; 288 compiler data bytes; 8 exact 96-bit thresholds; 448 corruption controls; two identical builds; no target execution')
