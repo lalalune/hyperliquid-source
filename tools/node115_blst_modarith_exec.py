@@ -112,6 +112,7 @@ class Cpu:
     def reset(self):
         self.regs = [0] * 16
         self.cf = self.zf = self.sf = self.of = 0
+        self.af = 0
         self.mem = bytearray(MEM_SIZE)
         self.executed = set()
         self.steps = 0
@@ -365,19 +366,25 @@ class Cpu:
         top = size - 1
         if name in ('add', 'adc'):
             c = self.cf if name == 'adc' else 0
+            self.af = int((a & 0xF) + (b & 0xF) + c > 0xF)  # add/adc define AF
             r = a + b + c
             self.cf = int(r > m)
             r &= m
             self.of = ((a ^ r) & (b ^ r)) >> top & 1
         elif name in ('sub', 'sbb', 'cmp'):
             c = self.cf if name == 'sbb' else 0
+            self.af = int((a & 0xF) < (b & 0xF) + c)  # sub/sbb/cmp define AF
             r = a - b - c
             self.cf = int(r < 0)
             r &= m
             self.of = ((a ^ b) & (a ^ r)) >> top & 1
         else:
             r = {'and': a & b, 'or': a | b, 'xor': a ^ b}[name]
+            # AF is undefined after AND/OR/XOR (Intel SDM: OF/CF
+            # cleared, SF/ZF/PF from the result); poison it instead
+            # of keeping the previous instruction's value.
             self.cf = self.of = 0
+            self.af = None
         self.setszf(r, size)
         return r
 
@@ -429,6 +436,7 @@ class Cpu:
             size = ops[2]
             res = self.get(ops[0], size) & self.get(ops[1], size)
             self.cf = self.of = 0
+            self.af = None  # AF undefined after TEST
             self.setszf(res, size)
         elif name == 'xchg':
             size = ops[2]
@@ -443,6 +451,7 @@ class Cpu:
             res = (-v) & mask(size)
             self.cf = int(v != 0)
             self.of = int(v == 1 << (size - 1))
+            self.af = int((v & 0xF) != 0)  # neg defines AF
             self.setszf(res, size)
             self.put(ops[0], size, res)
         elif name == 'incdec':
@@ -456,6 +465,7 @@ class Cpu:
             kind, dst, cnt, size = ops
             n = self.get(cnt, 8) & (63 if size == 64 else 31)
             if n:
+                self.af = None  # AF undefined after shifts
                 v = self.get(dst, size)
                 if kind == 'shl':
                     res = (v << n) & mask(size)
@@ -479,6 +489,7 @@ class Cpu:
             left, dst, src, cnt, size = ops
             n = self.get(cnt, 8) & (63 if size == 64 else 31)
             if n:
+                self.af = None  # AF undefined after shld/shrd
                 d, s = self.get(dst, size), self.get(src, size)
                 if left:
                     res = ((d << n) | (s >> (size - n))) & mask(size)
