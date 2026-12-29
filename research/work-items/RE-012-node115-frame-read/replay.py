@@ -284,9 +284,9 @@ if __name__ == '__main__':
     report, raw = run(args.directory)
     for file, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', raw)]:
         if args.write:
-            (HERE / file).write_text(data)
+            (HERE / file).write_text(data, encoding="utf-8")
         else:
-            require((HERE / file).read_text() == data, file+' differs')
+            require((HERE / file).read_text(encoding="utf-8") == data, file+' differs')
     print(SHA256, report['summary'], report['controls'])
     print({k: len(v) for k, v in report['native'].items()})
     for key in ('records', 'support', 'unmatched'):
