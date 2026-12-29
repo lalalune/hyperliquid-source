@@ -1119,9 +1119,9 @@ def generate(im, out):
         for idx, slot, raw, target in table(im, base, count, starts):
             dispatches.append([label, idx, domain_base + idx, hex(base), hex(slot),
                                hex(im.offset(slot, 4)), raw, hex(target)])
-    require(next(row for row in dispatches if row[0] == 'field-length' and row[1] == 20)[7] == hex(0x155e58b),
+    require((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((row for row in dispatches if row[0] == 'field-length' and row[1] == 20)), object())[7] == hex(0x155e58b),
             '26-byte field bucket changed')
-    require(next(row for row in dispatches if row[0] == 'field-tag' and row[1] == 12)[7] == hex(0x157f3c4),
+    require((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((row for row in dispatches if row[0] == 'field-tag' and row[1] == 12)), object())[7] == hex(0x157f3c4),
             'selected field arm changed')
     require([int(row[7], 16) for row in dispatches if row[0] == 'chain-key'] ==
             [0x14bcc70, 0x14bcd16, 0x14bcd04, 0x14bcd0d, 0x14bccf2],
