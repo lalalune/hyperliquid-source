@@ -27,7 +27,7 @@ for op,site in [(232,0x47706a5),(233,0x47706bb),(232,0x47706cd)]:
     off=site-0x4770650
     assert read(0x4770650)[off:off+5]==bytes([op])+struct.pack('<i',stream-site-5)
     print(hex(site),hex(stream))
-previous=json.loads((parent/'results.json').read_text())
+previous=json.loads((parent/'results.json').read_text(encoding="utf-8"))
 inputs={f.name:sha(f.read_bytes()) for f in [here/'split.rs',parent/'window.rs']}
 expanded=(here/'split.rs').read_bytes().replace(b'include!("../window-release/window.rs");',
                                                (parent/'window.rs').read_bytes())
@@ -105,5 +105,5 @@ def compare(directory):
 a,b=sys.argv[1:]
 result,blob=compare(a)
 assert (result,blob)==compare(b)
-(here/'placed.hex').write_text(blob.hex()+'\n')
-(here/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+(here/'placed.hex').write_text(blob.hex()+'\n', encoding="utf-8")
+(here/'results.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
