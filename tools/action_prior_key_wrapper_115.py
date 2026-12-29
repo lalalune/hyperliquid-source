@@ -17,6 +17,20 @@ import random
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import elf_index  # noqa: E402
 
@@ -567,7 +581,7 @@ def build(rng, keys, height):
             parts.append(keys[prev:s])
             prev = s + 1
         parts.append(keys[prev:])
-        if all(len(p) <= CAP[height - 1] for p in parts):
+        if all(len(p) <= _strict_prev(CAP, height, 1) for p in parts):
             return Node([keys[s] for s in seps], [build(rng, p, height - 1) for p in parts])
     cut = sorted({min(n - 1, (i + 1) * n // 12) for i in range(11)})
     parts, prev = [], 0
