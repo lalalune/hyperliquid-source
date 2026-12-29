@@ -6,7 +6,7 @@ from elftools.elf.elffile import ELFFile
 from capstone import Cs,CS_ARCH_X86,CS_MODE_64
 P=Path(__file__).resolve().parent
 ROOT=next(x for x in P.parents if (x/'artifacts/node/115/hl-node').is_file())
-FOCUS=json.loads((P/'focused-input.json').read_text())
+FOCUS=json.loads((P/'focused-input.json').read_text(encoding="utf-8"))
 MD=Cs(CS_ARCH_X86,CS_MODE_64);MD.detail=True
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def require(c,msg):
