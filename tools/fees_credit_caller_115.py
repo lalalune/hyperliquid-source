@@ -368,6 +368,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x01 and window[pos + 1] & 0x87 == 0x87 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x5A:
+        # AVX512F/VL VCVTSD2SS, the
+        # masked scalar form
+        # (EVEX.NDS.LIG.128.F2.0F.W1 5A
+        # /r with writemask aaa=k1-k7,
+        # pp=F2, m-mmmm=0F; P0 low nibble
+        # 0001 fixes the reserved bits
+        # and m-mmmm=0F, P1 masked 0x87
+        # == 0x87 fixes EVEX.W=1,
+        # EVEX.U=1 and pp=F2 with
+        # EVEX.vvvv the inverted first
+        # source, P2 masked 0x78 == 0x08
+        # fixes EVEX.L'L=00, EVEX.b=0 and
+        # EVEX.V'=1, with aaa=1-7 and z
+        # either way; the first source is
+        # therefore xmm0-15): the
+        # destination is the ModRM reg
+        # field and the second source the
+        # r/m field, an xmm register or
+        # mem64 (disp8 scaled by 8); the
+        # first source, aaa and z pack
+        # into cc as src1 | aaa << 12 |
+        # z << 15. Registers above xmm15
+        # (EVEX.R/R' or B/X extension, or
+        # EVEX.V'=0 for the first source)
+        # are rejected, as only xmm0-15
+        # are modelled. The unmasked form
+        # (aaa=0), the F3.W0 form
+        # (vcvtss2sd), opcodes 58/59
+        # (vaddsd/vmulsd), L'L=01/10 and
+        # EVEX.b with a register operand
+        # execute natively as separate
+        # variants outside this scope;
+        # L'L=11, EVEX.b with a memory
+        # operand, z without a mask,
+        # EVEX.W=0 with pp=F2, pp=66, F3
+        # or 00 with W=1, EVEX.U=0,
+        # m-mmmm other than 0F, and a
+        # legacy prefix or REX before the
+        # EVEX prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vcvtsd2ss register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcvtsd2ss register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vcvtsd2ss", ("x", dest), operand, 8,
+                      cc=src | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -788,6 +879,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1452,6 +1544,102 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtsd2ss":
+            # AVX512F/VL VCVTSD2SS
+            # (EVEX.NDS.LIG.128.F2.0F.W1 5A
+            # /r, masked scalar double to
+            # single conversion, merging or
+            # zeroing): only the low float32
+            # lane is computed, selected by
+            # writemask bit 0 only: bit 0 set
+            # gives the second source low
+            # float64 lane (row.b, the r/m
+            # operand) converted to float32
+            # (round to nearest even,
+            # subnormals included, overflow
+            # to infinity at and above the
+            # halfway value); bit 0 clear
+            # keeps the old destination low
+            # lane under merging or zeroes it
+            # under z. Destination bits
+            # 127:32 are copied from the
+            # first source (EVEX.vvvv) in
+            # every case (mask set or clear,
+            # merging or zeroing), not from
+            # the old destination; the first
+            # source low lane itself is not
+            # used. row.cc packs src1 (bits
+            # 3:0), the writemask register
+            # aaa (bits 14:12) and z (bit
+            # 15). Mask bits above bit 0 are
+            # ignored. A NaN input is
+            # propagated quieted with its
+            # sign and the top payload bits
+            # (float mantissa is the double
+            # mantissa shifted right 29 with
+            # the quiet bit set); infinities
+            # and signed zeros keep their
+            # sign. Writemask, both sources
+            # and the old destination are
+            # read before the destination
+            # write, so it may alias either
+            # source. Native-verified.
+            from fractions import Fraction
+
+            def cvt32(bits):
+                sign = bits >> 63
+                exp = (bits >> 52) & 0x7FF
+                mant = bits & ((1 << 52) - 1)
+                if exp == 0x7FF and mant:
+                    return sign << 31 | 0x7F800000 \
+                        | 0x400000 | mant >> 29
+                if exp == 0x7FF:
+                    return sign << 31 | 0x7F800000
+                if exp == 0 and mant == 0:
+                    return sign << 31
+                if exp == 0:
+                    mag = Fraction(mant, 1 << 1074)
+                else:
+                    mag = Fraction((1 << 52) | mant) \
+                        * Fraction(2) ** (exp - 1075)
+                e = mag.numerator.bit_length() \
+                    - mag.denominator.bit_length()
+                if Fraction(2) ** e > mag:
+                    e -= 1
+                elif Fraction(2) ** (e + 1) <= mag:
+                    e += 1
+
+                def rounded(scaled):
+                    quot, rem = divmod(scaled.numerator,
+                                       scaled.denominator)
+                    if 2 * rem > scaled.denominator \
+                            or (2 * rem == scaled.denominator
+                                and quot & 1):
+                        quot += 1
+                    return quot
+
+                if e >= -126:
+                    m = rounded(mag / Fraction(2) ** (e - 23))
+                    if m == 1 << 24:
+                        m >>= 1
+                        e += 1
+                    if e > 127:
+                        return sign << 31 | 0x7F800000
+                    return sign << 31 | (e + 127) << 23 \
+                        | m & 0x7FFFFF
+                return sign << 31 | rounded(mag * (1 << 149))
+
+            src1 = self.xmm[row.cc & 0x0F]
+            second = self.vector(row.b)
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            if writemask & 1:
+                low = cvt32(second & 0xFFFFFFFFFFFFFFFF)
+            elif row.cc >> 15:
+                low = 0
+            else:
+                low = old & 0xFFFFFFFF
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFF) | low
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
