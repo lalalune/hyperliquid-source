@@ -167,11 +167,11 @@ def main():
     result['negative_controls']=controls
     text=json.dumps(result,indent=2)+'\n'
     if args.write:
-        (HERE/'observations.json').write_text(text)
-        (HERE/'error-flow.tsv').write_text(raw)
+        (HERE/'observations.json').write_text(text, encoding="utf-8")
+        (HERE/'error-flow.tsv').write_text(raw, encoding="utf-8")
     else:
-        require((HERE/'observations.json').read_text()==text,'observations changed')
-        require((HERE/'error-flow.tsv').read_text()==raw,'raw flow changed')
+        require((HERE/'observations.json').read_text(encoding="utf-8")==text,'observations changed')
+        require((HERE/'error-flow.tsv').read_text(encoding="utf-8")==raw,'raw flow changed')
     print(f'PASS node115 {SHA}: 4 FDEs; 3 resolved lookup edges; 112/112 error-byte origins; 8 negative controls; 9 boundary checks')
     print(f'Python {sys.version.split()[0]}; Capstone {capstone.__version__}; no captured code executed')
 
