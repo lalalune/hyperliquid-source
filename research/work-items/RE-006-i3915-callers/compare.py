@@ -153,7 +153,7 @@ def build(mode, tests):
         record = pinned(RECORD, RECORD_HASH).decode()
         # The existing MIT projection expects an allocator crate. Supply the
         # identical prefixed ABI locally and leave its data and Drop code intact.
-        (work / "record.rs").write_text(record.replace("#[cfg(not(test))]\nextern crate base;\n", ""))
+        (work / "record.rs").write_text(record.replace("#[cfg(not(test))]\nextern crate base;\n", ""), encoding="utf-8")
         for name in ["sweep.rs", "userrows.rs", "jem.rs"]:
             shutil.copyfile(HERE / name, work / name)
         flags = ["--crate-name", "calls"]
