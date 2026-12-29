@@ -74,7 +74,12 @@ def _check_slot_keys(obj):
     # refuse it before any callee and again before the stores
     # (a lookup can respell a slot while it runs).
     for key in obj:
-        if key in ("slot_0x10", "slot_0x38") and type(key) is not str:
+        # Only a str subclass can spell a slot name. Comparing a
+        # foreign key against the slot names first ran its __eq__,
+        # so a key whose __eq__ raises escaped as that exception
+        # instead of leaving the slot check to exact/str keys.
+        if type(key) is not str and isinstance(key, str) \
+                and key in ("slot_0x10", "slot_0x38"):
             raise ValueError("cached slot key must be an exact string")
 
 
