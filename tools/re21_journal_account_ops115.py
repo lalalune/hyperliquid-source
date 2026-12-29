@@ -1011,14 +1011,14 @@ def generate(out):
     ctl = controls(image)
     (out / "negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     detected = sum(r[2] for r in ctl)
     (out / "measure.json").write_text(json.dumps({"cases": n, "negative_controls": len(ctl), "negative_detected": detected},
-                                                 indent=2, sort_keys=True) + "\n")
+                                                 indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary = {"binary_sha256": SHA256, "cases": n, "cases_per_function": per_fn, "mismatches": bad,
                "all_case_digest": digest.hexdigest(), "covered_instructions": covered, "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": detected}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -1031,7 +1031,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     bad = summary["mismatches"] or summary["negative_controls"]["detected"] != summary["negative_controls"]["total"]
     return 1 if bad else 0
 
