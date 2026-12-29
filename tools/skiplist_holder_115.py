@@ -331,6 +331,11 @@ class SharedPtrSlot:
     def install_separate(self, holder):
         """Base init: 0x18-byte control pointing at the heap holder."""
         holder = _validate_holder(holder)
+        if not _is_null_pointer(_field(self, "control", "slot")):
+            # Installing over a live control silently dropped the
+            # old shared_ptr without the release_old() the model
+            # pins for the old control; refuse instead of leaking it.
+            raise ValueError("slot already holds a live control block")
         self.object = holder
         self.control = (SEPARATE_CONTROL_VTABLE, SEPARATE_CONTROL_SIZE,
                         REFCOUNT_ONE_ONE, holder)
@@ -339,6 +344,8 @@ class SharedPtrSlot:
     def install_inplace(self, holder):
         """Replacement: 0x38-byte inplace control, holder at +0x10."""
         holder = _validate_holder(holder)
+        if not _is_null_pointer(_field(self, "control", "slot")):
+            raise ValueError("slot already holds a live control block")
         self.object = holder
         self.control = (INPLACE_CONTROL_VTABLE, INPLACE_CONTROL_SIZE,
                         REFCOUNT_ONE_ONE, holder)
