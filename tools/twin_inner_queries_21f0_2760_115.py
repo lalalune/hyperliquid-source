@@ -82,6 +82,12 @@ def set_bit(mask, bit):
     mask = _exact(mask, "flag mask", 0xFFFFFFFFFFFFFFFF)
     if type(bit) is not int:
         raise ValueError("flag bit must be an exact integer")
+    # The mask is one qword: a bit index of 64 or more shifted
+    # past it and the qword mask then dropped the bit, so the
+    # setter reported (mask, unchanged) for a flag it never
+    # set. Refuse a bit outside the mask.
+    if not 0 <= bit < 64:
+        raise ValueError("flag bit is outside the 64-bit mask")
     # 0x61b18ba: bts %rsi, %rdx selects bit index modulo 64.
     new = mask | (1 << (bit & 63))
     return new, 1 if new != mask else 0
