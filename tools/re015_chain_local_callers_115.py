@@ -48,6 +48,12 @@ def _validate_state():
     expected = globals()['EXPECTED']
     if type(expected) is not MappingProxyType or not expected:
         raise ValueError('EXPECTED must be a non-empty read-only census')
+    # Shape is not pinning: a well-formed but smaller census
+    # verified only the callers it listed, reporting a subset
+    # as the complete direct-caller census.
+    if hashlib.sha256(repr(sorted(expected.items())).encode()).hexdigest() != \
+            '149de687488fc34759dfd181a2ecf39cec7f9b858ca7446d656e079681a73dc2':
+        raise ValueError('EXPECTED is not the pinned caller census')
     for target, sites in expected.items():
         if type(target) is not int or not 0 < target <= 0xFFFFFFFFFFFFFFFF:
             raise ValueError(f'EXPECTED target {target!r} is not a qword address')
