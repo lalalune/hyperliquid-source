@@ -65,10 +65,10 @@ def register(doc):
     reg.LINK.ID = 'transport-rw-write-sampling-builder'
     reg.LINK.FUNCTIONS = {'builder': (BUILDER, LABEL)}
     reg.SHARD = ROOT / 'research/byte-windows/fp-transport.json'
-    pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
+    pretty = reg.SHARD.read_text(encoding="utf-8").startswith('{\n  "schema_version"')
     reg.register(doc)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2) + '\n')
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text(encoding="utf-8")), indent=2) + '\n', encoding="utf-8")
 
 
 def main():
@@ -80,7 +80,7 @@ def main():
     args = parser.parse_args()
     native = cd.Image(elf.NODE, True)
     if args.first is None:
-        doc = json.loads((HERE/'records.json').read_text())
+        doc = json.loads((HERE/'records.json').read_text(encoding="utf-8"))
         rec, = doc['records']
         require(native.read(BUILDER, 208) == bytes.fromhex(rec['target_bytes']), 'node bytes')
         require(cd.sha(bytes.fromhex(rec['target_bytes'])) == rec['target_body_sha256'], 'target digest')
