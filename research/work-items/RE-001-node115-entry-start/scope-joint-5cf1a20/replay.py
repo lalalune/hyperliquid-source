@@ -28,7 +28,7 @@ def build(threshold, replay=False):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         out = Path(tmp).resolve() / "candidate.o"
         if replay:
-            (out.parent / "choice").write_text(decision + "\n")
+            (out.parent / "choice").write_text(decision + "\n", encoding="utf-8")
             args[-1] = "-Cllvm-args=-cgscc-inline-replay=" + str(out.parent / "choice")
         args += ["--remap-path-prefix", str(prior) + "=/adapter"]
         def once():
