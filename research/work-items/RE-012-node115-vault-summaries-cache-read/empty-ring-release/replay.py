@@ -43,7 +43,7 @@ if __name__ == '__main__':
     img = e.target()
     e.bounds(img, [(e.COMPUTE, 0x2a588ce), (0x2382fa0, 0x2383651),
                    (e.UPDATE, 0x2a5c7e0), (e.DROP, 0x2329914), (0x2969340, 0x29698c1)])
-    rows = [list(map(int, line.split())) for line in Path(sys.argv[1]).read_text().splitlines()]
+    rows = [list(map(int, line.split())) for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()]
     check([row[0] for row in rows], [1, 2, 6, 17, 32, 255])
     for n, changed, length, again in rows:
         for cap, head in [(0, 0), (1, 0), (7, 3), (64, 63)]:
