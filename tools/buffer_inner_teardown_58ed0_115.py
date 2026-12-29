@@ -55,7 +55,11 @@ def buffer_inner_teardown(holder):
         cap_end = holder["buffer_cap_end"]
         if type(cap_end) is not int:
             raise ValueError("buffer_cap_end must be a qword pointer")
-        # The sized delete size is the unchecked qword subtraction.
-        ops.append(("free_buffer", ((cap_end & MASK64) - begin) & MASK64))
+        # The sized delete size is cap_end - begin: a
+        # capacity end below the begin wrapped it to nearly
+        # 2**64 bytes for a buffer that cannot exist.
+        if (cap_end & MASK64) < begin:
+            raise ValueError("buffer capacity end is below its begin")
+        ops.append(("free_buffer", (cap_end & MASK64) - begin))
     ops.append(("free_inner", INNER_SIZE))
     return ops
