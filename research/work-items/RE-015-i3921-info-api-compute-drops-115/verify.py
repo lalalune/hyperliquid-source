@@ -46,7 +46,7 @@ def witnesses(node):
     pads = {f["start"]: poll.batch10.call_sites(node.read(f["lsda"], 256)) for f in frames if f["start"] in DROPS}
     parents = {}
     for start, (b, caller, offset, method) in DROPS.items():
-        doc = json.loads((batch(b) / "records.json").read_text())
+        doc = json.loads((batch(b) / "records.json").read_text(encoding="utf-8"))
         row, = doc["records"]
         require(doc["target"] == service.TARGET and row["start"] == caller and row["end"] == node.fdes[caller],
                 "poll identity")
@@ -194,9 +194,9 @@ def main():
             rebuilt = generate(node, Path(tmp), witness)
         check(*rebuilt, node, witness)
         if args.generate:
-            records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
+            records.write_text(json.dumps(rebuilt[0], indent=2) + "\n", encoding="utf-8")
             binary.write_bytes(rebuilt[1])
-    doc, body = json.loads(records.read_text()), binary.read_bytes()
+    doc, body = json.loads(records.read_text(encoding="utf-8")), binary.read_bytes()
     check(doc, body, node, witness)
     if args.rebuild:
         require(rebuilt == (doc, body), "rebuild differs")
