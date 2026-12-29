@@ -41,6 +41,14 @@ def _exact_entries(entries):
     # mirroring a fault on a record the model was not handed.
     if type(entries) is not list:
         raise ValueError("entries must be an exact list")
+    # Each range slot is a distinct 16-byte entry: the same
+    # entry dict filed twice is one entry, yet both getters
+    # summed its fields twice. Refuse a duplicated entry.
+    seen = set()
+    for entry in entries:
+        if id(entry) in seen:
+            raise ValueError("entry appears more than once")
+        seen.add(id(entry))
     return entries
 
 
