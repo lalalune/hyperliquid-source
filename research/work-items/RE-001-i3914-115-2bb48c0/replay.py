@@ -78,7 +78,7 @@ def replay(m):
     require(hashlib.sha256(m).hexdigest() == SHA, "wrong node")
     print("RE-001 #3914 node115", SHA, "capstone", capstone.__version__)
     inv = Path("research/work-items/RE-001-node115-l1-shared-binary-inventory/undecided.tsv")
-    rows = [line for line in inv.read_text().splitlines() if line.startswith("0x2bb48c0\t")]
+    rows = [line for line in inv.read_text(encoding="utf-8").splitlines() if line.startswith("0x2bb48c0\t")]
     require(len(rows) == 1, "baseline")
     print("before", rows[0])
     for start, end in [(0x2761fe0, 0x27622e6), (TARGET, 0x2bb5293),
