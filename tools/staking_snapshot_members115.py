@@ -748,7 +748,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -806,7 +806,11 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        # AND/OR/XOR/TEST (and shifts sharing this helper): CF=OF=0,
+        # SF/ZF/PF defined, AF undefined (Intel SDM) -- poison it
+        # instead of keeping a stale/uninitialised value.
         self.cf = self.of = False
+        self.af = None
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -825,6 +829,9 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        # AF is defined for add/sub/cmp/inc/dec/neg: carry/borrow
+        # out of bit 3 (low-nibble carry/borrow).
+        self.af = bool((left ^ right ^ carry ^ result) & 0x10)
         return result
 
     def push(self, value):
@@ -881,7 +888,7 @@ class Machine:
     def step(self, row):
         op = row.op
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
-            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
+            self.af = self.pf = None  # AF/PF undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
