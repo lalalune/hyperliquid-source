@@ -8,6 +8,12 @@ import tempfile
 RUSTC = ["rustup", "run", "1.95.0", "rustc"]
 TARGET = "x86_64-unknown-linux-gnu"
 
+# Private snapshots: RUSTC is a mutable module-level list, so mutating
+# it (e.g. RUSTC[0] = "evil") or rebinding TARGET must not change the
+# compiler/target build_objects invokes.
+_RUSTC = tuple(RUSTC)
+_TARGET = TARGET
+
 
 def build_objects(source, flags):
     # Flags are an argv list for the recorded target's rustc: require an
@@ -25,7 +31,7 @@ def build_objects(source, flags):
     if crate_index >= len(flags) or not flags[crate_index]:
         raise ValueError("--crate-name requires a non-empty value")
     crate_name = flags[crate_index]
-    args = [*RUSTC, *flags, "--target", TARGET]
+    args = [*_RUSTC, *flags, "--target", _TARGET]
     linker = os.environ.get("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER")
     if linker:
         args.extend(["-C", f"linker={linker}"])
