@@ -117,7 +117,7 @@ def main():
     if args.sources:
         def pins(file):
             return {path: digest for digest, path in
-                    (line.split('  ', 1) for line in (HERE / file).read_text().splitlines())}
+                    (line.split('  ', 1) for line in (HERE / file).read_text(encoding="utf-8").splitlines())}
 
         original, changed = pins('INPUTS.sha256'), pins('inputs-55e6c914.sha256')
         require(len(original) == 535 and len(changed) == 4 and changed.keys() < original.keys(), 'source scope')
@@ -135,8 +135,8 @@ def main():
         for name, generated in (('records.json', picked), ('trials.json', candidates), ('deeper.json', deeper_rows)):
             text = serialize(generated)
             if args.record:
-                (HERE / name).write_text(text)
-            require(text == (HERE / name).read_text(), 'compiler replay changed ' + name)
+                (HERE / name).write_text(text, encoding="utf-8")
+            require(text == (HERE / name).read_text(encoding="utf-8"), 'compiler replay changed ' + name)
         print('PASS compiler replay')
     records = json.loads((HERE / 'records.json').read_bytes())
     trials = json.loads((HERE / 'trials.json').read_bytes())
