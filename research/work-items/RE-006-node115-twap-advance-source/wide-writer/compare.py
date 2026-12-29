@@ -149,5 +149,5 @@ result=dict(label='orderbook TWAP wide detail describe',start=base,size=size,end
             source_sha256=digest(src.read_bytes()),compiler_body_sha256=digest(text),
             compiler_hex=text.hex(),source_size=len(text),raw_equal_bytes=sum(a==b for a,b in zip(text,target)),
             raw_equal=text==target,masks=[],relocations=records,operand_controls=controls)
-(work/'candidate.json').write_text(json.dumps(result,indent=2)+'\n')
+(work/'candidate.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
 print('raw equal',result['raw_equal_bytes'],size,'operand controls',controls)
