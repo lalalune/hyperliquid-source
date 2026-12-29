@@ -156,8 +156,8 @@ def mutants(image, candidate):
 
 def main():
     require(__debug__, "the prior interpreter fixture requires Python assertions")
-    result = json.loads((HERE/"comparison.json").read_text())
-    raw = bytes.fromhex((HERE/"rebuilt.hex").read_text())
+    result = json.loads((HERE/"comparison.json").read_text(encoding="utf-8"))
+    raw = bytes.fromhex((HERE/"rebuilt.hex").read_text(encoding="utf-8"))
     require(sha(raw) == result["source_sha256"] and len(raw) == OBJ_LEN, "compiler body")
     candidate = placement(raw, result["relocations"], BASE)
     image = x.load_image()
