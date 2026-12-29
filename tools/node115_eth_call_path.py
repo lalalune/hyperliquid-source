@@ -780,7 +780,7 @@ def get_fork_prefixes(data, sec):
 
 
 def json_bytes(value):
-    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def tsv_bytes(rows, columns):
@@ -822,7 +822,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    print(json.dumps(generate(TARGET.read_bytes(), args.out), sort_keys=True))
+    print(json.dumps(generate(TARGET.read_bytes(), args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
