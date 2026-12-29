@@ -815,7 +815,7 @@ def analyze(data):
                            SLOT_CENSUS['mov_opcode_refs']):
         raise AssertionError(
             f'helper slot opcode census differs: {n_call}/{n_mov}')
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     text_blob = _section_bytes(data, secs, text_sec['address'],
                                text_sec['address'] + text_sec['size'])
     direct = []
