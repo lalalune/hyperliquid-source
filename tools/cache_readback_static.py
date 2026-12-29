@@ -460,7 +460,7 @@ def rip_census(data, secs):
               data_len=len(data))
     targets = {SLOT_PTR: "slot_ptr", SLOT_REFRESH: "slot_refresh"}
     for va in WORD_VAS:
-        targets[va] = f"word_{WORD_NAMES[WORD_VAS.index(va)]}"
+        targets[va] = f"word_{WORD_NAMES[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(WORD_VAS, va)]}"
     neighbour_lo, neighbour_hi = CACHE_BASE - 0x20, CACHE_BASE + 0x28
     sites = []
     neighbours = []
@@ -1016,7 +1016,7 @@ class Tracker:
                             elif tgt == SLOT_REFRESH:
                                 setv(dreg, {REFRESHFN_VALUE})
                             elif tgt in WORD_VAS:
-                                name = WORD_NAMES[WORD_VAS.index(tgt)]
+                                name = WORD_NAMES[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(WORD_VAS, tgt)]
                                 cap = None if mem["size"] >= 64 \
                                     else mem["size"]
                                 setv(dreg, {word_value(name, cap)})
