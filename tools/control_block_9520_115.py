@@ -55,6 +55,13 @@ USE_COUNT_OFFSET = 0x00
 NEW_CALLEE = 0x63F0DD0
 COUNT_MASK = 0xFFFFFFFF
 
+import weakref
+
+# Construction binding: block -> the target whose count was
+# incremented for it, so a swapped-in target cannot be
+# decremented in its place.
+_CONSTRUCTED = weakref.WeakKeyDictionary()
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -130,6 +137,7 @@ def make_control_block(out, target):
     out[0] = block
     events.append("out_write")
     block.vptr = VTABLE_ADDRESS
+    _CONSTRUCTED[block] = target
     events.append("block_vptr")
     events.append("return")
     return out, events
@@ -156,6 +164,9 @@ def reset_control_block(block):
         raise ValueError("block target must be an exact Target")
     if type(freed) is not bool:
         raise ValueError("block freed flag must be an exact bool")
+    _bound = _CONSTRUCTED.get(block)
+    if _bound is not None and _bound is not target:
+        raise ValueError("block target was swapped after construction")
     if freed:
         # The deleting destructor already returned this block to
         # operator delete; resetting it again would decrement the
@@ -174,5 +185,6 @@ def delete_control_block(block):
     # reset_control_block validates the exact Block shape before
     # decrementing, so a refused delete changes nothing.
     reset_control_block(block)
+    _CONSTRUCTED.pop(block, None)
     block.freed = True
     return BLOCK_SIZE
