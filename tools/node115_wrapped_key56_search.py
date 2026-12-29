@@ -16,6 +16,12 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SLUG = 'RE-001-node115-wrapped-key56-search'
@@ -269,7 +275,7 @@ def check_model_input(capacity, head, keys, length, needle):
     require(type(capacity) is int and 0 < capacity < 1 << 63, 'invalid capacity')
     require(type(head) is int and 0 <= head < 2*capacity, 'invalid head')
     require(type(length) is int and 0 <= length <= capacity, 'invalid length')
-    require(len(keys) == capacity and all(type(k) is int and 0 <= k <= U64 for k in keys), 'invalid keys')
+    require(len(keys) == capacity and _strict_all(type(k) is int and 0 <= k <= U64 for k in keys), 'invalid keys')
     require(type(needle) is int and 0 <= needle <= U64, 'invalid needle')
     h = head % capacity
     logical = [keys[(h+i) % capacity] for i in range(length)]
@@ -385,7 +391,7 @@ def bind_body(body):
     require(len(body) == END-START, 'window extent changed')
     rows = decode(body, START)
     starts = {r['va'] for r in rows}
-    require(all(r.get('target', START) in starts for r in rows), 'branch escapes body or enters instruction interior')
+    require(_strict_all(r.get('target', START) in starts for r in rows), 'branch escapes body or enters instruction interior')
     require(not any(r['op'] == 'call' for r in rows) and rows[-1]['op'] == 'ret', 'leaf closure changed')
     require(parameters(rows) == PARAMETERS, 'semantic parameters changed')
     require(digest(body) == BODY_SHA, 'window bytes changed')
@@ -411,7 +417,7 @@ def extract(data):
     rows = bind_body(body)
     p = parameters(rows)
     calls = scan_rel32(data, text, START)
-    require(tuple(r['va'] for r in calls) == CALL_SITES and all(r['op'] == 'call' for r in calls), 'caller census/target changed')
+    require(tuple(r['va'] for r in calls) == CALL_SITES and _strict_all(r['op'] == 'call' for r in calls), 'caller census/target changed')
     ordered = sorted(fdes, key=lambda f: f['start'])
     ordered_starts = [f['start'] for f in ordered]
     caller_rows = []
