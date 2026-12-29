@@ -32,6 +32,8 @@ import verify_packets as vp  # noqa: E402
 
 class TestNodeRuntimeI3927HlNodeCliValidatorsAndOpts115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'driver.rs', 'hl_deps.rs', 'jem_shim.rs', 'node_lib.rs', 'offline.log', 'rebuild.py', 'records.json'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         rows = vp.parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 8)
