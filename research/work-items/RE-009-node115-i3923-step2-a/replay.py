@@ -164,7 +164,7 @@ def reject(code, target, relas):
 def previous(t, relas):
     prior = (PREV / 'compiler.bin').read_bytes()
     assert sha(prior) == '6ed41f3cf1aeba4793aa1186f90f8658e50a053d772a035e289c4867da5cb9ed'
-    old = json.loads((PREV / 'comparison.json').read_text())
+    old = json.loads((PREV / 'comparison.json').read_text(encoding="utf-8"))
     assert old['target_sha256'] == SHA and old['native_sha256'] == sha(t.body(START))
     historic = [{k: row[k] for k in ('offset', 'width', 'kind', 'addend')}
                 for row in old['bindings']]
@@ -194,9 +194,9 @@ def behavior(t, folder):
     exe = folder / 'observe'
     run(*common, '--cfg', 'test', HERE / 'cases.rs', '-o', exe)
     mutant = folder / 'inclusive.rs'
-    src = (HERE / 'partition.rs').read_text()
+    src = (HERE / 'partition.rs').read_text(encoding="utf-8")
     assert src.count('k < key') == 1
-    mutant.write_text(src.replace('k < key', 'k <= key'))
+    mutant.write_text(src.replace('k < key', 'k <= key'), encoding="utf-8")
     bad = folder / 'libinclusive.rlib'
     run(*FLAGS, '--crate-type=rlib', '--crate-name=ring', '-Ccodegen-units=1',
         mutant, '-o', bad)
