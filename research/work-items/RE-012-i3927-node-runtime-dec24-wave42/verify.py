@@ -314,7 +314,7 @@ def controls(blob, records, target):
 
 
 def committed():
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     blob, pos, out = (PACKET / "bodies.bin").read_bytes(), 0, {}
     for key, _, size, *_ in SPEC:
         r = next(x for x in doc["records"] if x["key"] == key)
@@ -346,7 +346,7 @@ def main():
         ap.add_argument(f, action="store_true")
     a = ap.parse_args()
     need(sha(TARGET.read_bytes()) == TARGET_SHA256, "target digest")
-    need("registry+" not in (PACKET / "harness/Cargo.lock").read_text(), "registry entry in Cargo.lock")
+    need("registry+" not in (PACKET / "harness/Cargo.lock").read_text(encoding="utf-8"), "registry entry in Cargo.lock")
     target = Elf(TARGET)
     if a.rebuild or a.write:
         with tempfile.TemporaryDirectory() as tmp:
@@ -365,7 +365,7 @@ def main():
             doc = dict(work_item=PACKET.name, issue=3927, target_sha256=TARGET_SHA256, rustflags=RUSTFLAGS,
                        bodies_sha256=sha(blob), records=records)
             (PACKET / "bodies.bin").write_bytes(blob)
-            (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
         need(bodies == committed()[1], "fresh build differs from the committed bodies")
     doc, bodies = committed()
     blob, records = analyse(bodies, target)
