@@ -5,6 +5,62 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-014-bootstrap-range-rust-115'
@@ -79,14 +135,14 @@ def build(rustc, output):
                  '--extern', f'node115_bootstrap_range={lib}', '-o', exe])
         need(p.returncode == 0, p.stderr)
         p = run([exe], input=inputs.decode()); need(p.returncode == 0, p.stderr)
-        (folder / 'stdout.tsv').write_text(p.stdout)
+        _atomic_write_text(folder / 'stdout.tsv', p.stdout)
         return lib, p.stdout.encode()
 
     def smoke(source, folder):
         exe = folder / 'smoke'
         p = run([rustc, '--edition=2021', '--test', '-D', 'warnings', source, '-o', exe])
         need(p.returncode == 0, p.stderr)
-        p = run([exe]); (folder / 'smoke-output.txt').write_text(p.stdout + p.stderr)
+        p = run([exe]); _atomic_write_text(folder / 'smoke-output.txt', p.stdout + p.stderr)
         return p.returncode
 
     profiles = {}
@@ -98,8 +154,8 @@ def build(rustc, output):
     controls = []
     for name, before, after in MUTATIONS:
         folder = output / ('mutant-' + name); folder.mkdir()
-        changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after, 1))
-        (folder / 'target-smoke.tsv').write_bytes((COMPONENT / 'target-smoke.tsv').read_bytes())
+        changed = folder / 'lib.rs'; _atomic_write_text(changed, source.replace(before, after, 1))
+        _atomic_write_bytes(folder / 'target-smoke.tsv', (COMPONENT / 'target-smoke.tsv').read_bytes())
         _, answer = compile_library(changed, folder / 'build', 3)
         actual = answer.splitlines(); wanted = expected.splitlines()
         mismatch = sum(a != b for a, b in zip(actual, wanted))
@@ -112,7 +168,7 @@ def build(rustc, output):
     report = {'freeze_commit': '94620e3b', 'profiles': profiles, 'compiled_mutants': controls,
               'raw_own_rlib_equal': True, 'source_sha256': sha(source.encode()), 'rlib_sha256': sha(raw),
               'rustc': version, 'commands': commands, 'captured_process_executed': False, 'helper_calls': 0}
-    (output / 'build-result.json').write_text(json.dumps(report, indent=2) + '\n')
+    _atomic_write_text(output / 'build-result.json', json.dumps(report, indent=2) + '\n')
     print(json.dumps({k: report[k] for k in ('profiles', 'compiled_mutants', 'raw_own_rlib_equal')}))
 
 
