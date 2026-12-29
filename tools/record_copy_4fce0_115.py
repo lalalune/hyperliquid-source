@@ -153,6 +153,15 @@ def copy_record(dest, src, tracker):
         _check_store_key(dest, name)
     dropped_old = None if _is_null_pointer(
         _optional_field(dest, "text")) else _optional_field(dest, "text")
+    if dropped_old is not None and (
+            type(dropped_old) is not str or not dropped_old):
+        # The source arm refuses a text that is not a tracked
+        # allocation id; the destination arm reported any object
+        # (True, a list, an empty string) as the dropped
+        # allocation id. Refuse before the first write so a
+        # refused copy leaves the destination untouched. Whether
+        # the id is tracked stays unread, as before.
+        raise ValueError("destination text is not an allocation id")
     dest["field32"] = field32 & 0xFFFFFFFF
     dest["field16"] = field16 & 0xFFFF
     # Prologue zero: the prior destination string is dropped here,
