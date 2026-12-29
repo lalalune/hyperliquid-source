@@ -25,7 +25,7 @@ data,fdes,rel = place.image()
 im = key.image()
 print('RE-012 #3911',place.SHA,sys.version.split()[0])
 pc=0x5a2f760
-old=bytes.fromhex((HERE.parents[1]/'RE-012-node115-listen-bind/rebuilt.hex').read_text())
+old=bytes.fromhex((HERE.parents[1]/'RE-012-node115-listen-bind/rebuilt.hex').read_text(encoding="utf-8"))
 assert place.sha(old[273:1045])=='dc70dce9dfbf58344d00bc18d0d2956d619ec71eb1131ada8fae270e64da6a37'
 for call in (0x5a2f59e,0x5a5fd20):
     assert im.read(call,5)==b'\xe8'+struct.pack('<i',pc-call-5)
@@ -109,5 +109,5 @@ def compare(directory):
 
 a,b=[compare(d) for d in sys.argv[1:]]
 assert a==b
-(HERE/'placed.hex').write_text(a[1].hex()+'\n')
-(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=a[0]),indent=1)+'\n')
+(HERE/'placed.hex').write_text(a[1].hex()+'\n', encoding="utf-8")
+(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=a[0]),indent=1)+'\n', encoding="utf-8")
