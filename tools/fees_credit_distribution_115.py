@@ -767,12 +767,14 @@ class Machine:
 
     def call(self, ins):
         o = ins.ops[0]
-        target = o[1] if o[0] == 't' else self.ea(o)
+        # FF /2 register form (call rax): the target is the full
+        # 64-bit register value; ea() only resolves memory operands.
+        target = o[1] if o[0] == 't' else self.regs[o[1]] if o[0] == 'r' else self.ea(o)
         if o[0] != 't' and target in PANIC_SLOTS:
             loc = self.regs[R['r8']] if target == 0x576e048 else self.regs[R['rdi']]
             raise Panic(loc)
         stub = self.stubs.get(target)
-        if stub is None and o[0] == 't' and target in self.code:
+        if stub is None and o[0] != 'm' and target in self.code:
             self.regs[4] -= 8
             self.run(target)
             return
