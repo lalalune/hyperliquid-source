@@ -31,14 +31,14 @@ def build(tmp):
     for name in ['src', 'tests', 'vendor', 'build.rs']:
         if (root/name).exists():
             (d/name).symlink_to(root/name)
-    manifest = (root/'Cargo.toml').read_text().replace('"../', '"'+str(root.parent)+'/')
+    manifest = (root/'Cargo.toml').read_text(encoding="utf-8").replace('"../', '"'+str(root.parent)+'/')
     pin = '["rt", "rt-multi-thread", "time"]'
     assert manifest.count(pin) == 1
     manifest = manifest.replace(pin, pin[:-1]+', "signal"]')
-    (d/'Cargo.toml').write_text(manifest+'\nsignal-hook-registry = {path="../signal-hook-registry-1.4.2"}\n')
+    (d/'Cargo.toml').write_text(manifest+'\nsignal-hook-registry = {path="../signal-hook-registry-1.4.2"}\n', encoding="utf-8")
     lock = d/'Cargo.lock'
     lock.write_bytes((root/'Cargo.lock').read_bytes())
-    packages = tomllib.loads(lock.read_text())['package']
+    packages = tomllib.loads(lock.read_text(encoding="utf-8"))['package']
     tokio, = [p for p in packages if p['name'] == 'tokio']
     assert tokio['version'] == '1.53.1' and 'signal-hook-registry' not in tokio['dependencies']
     assert '1.2.5' in [p['version'] for p in packages if p['name'] == 'mio']
@@ -46,14 +46,14 @@ def build(tmp):
                    stdout=subprocess.DEVNULL, check=True)
     tokio['dependencies'] = sorted(tokio['dependencies']+['signal-hook-registry'])
     packages.append(dict(name='signal-hook-registry', version='1.4.2', dependencies=['libc']))
-    assert sorted(packages, key=lambda p:p['name']) == tomllib.loads(lock.read_text())['package']
+    assert sorted(packages, key=lambda p:p['name']) == tomllib.loads(lock.read_text(encoding="utf-8"))['package']
     print('only package delta +signal-hook-registry 1.4.2 from tokio', hashlib.sha256(lock.read_bytes()).hexdigest())
     subprocess.run(['cargo', 'build', '--locked', '--offline', '--release', '-p', 'tokio', '--lib', '-j2'],
                    cwd=d, env=dict(os.environ, CARGO_PROFILE_RELEASE_LTO='thin'), check=True)
     deps = d/'target/release/deps'
     for name in ['tokio', 'mio']:
         fp, = (deps.parent/'.fingerprint').glob(name+'-*/lib-'+name+'.json')
-        print(name, json.loads(fp.read_text())['features'])
+        print(name, json.loads(fp.read_text(encoding="utf-8"))['features'])
     lib, = deps.glob('libtokio-*.rlib')
     subprocess.run(['rustc', '--edition=2021', '-O', '-Coverflow-checks=yes', '-Clto=thin',
                     '-Csave-temps', '-Ccodegen-units=16', '-L', f'dependency={deps}',
