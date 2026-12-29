@@ -386,6 +386,8 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xaf and opsize and not wide:
+        return finish("scasw", w=width, cc=1 if rep else 2 if repne else 0)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1163,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "scasw":
+            while True:
+                self.add_sub(self.regs[RAX] & MASK[width], self.memory.read(self.regs[RDI], width), 0, width, True)
+                self.regs[RDI] = (self.regs[RDI] + (-width if getattr(self, "df", False) else width)) & MASK[8]
+                if not row.cc:
+                    break
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                if not self.regs[RCX] or (row.cc == 1) != self.zf:
+                    break
         else:
             self.step_vector(row, op)
         return row.next
