@@ -12,7 +12,7 @@ assert sha == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("RE-004 #3913 Linux x86-64 #115", sha, sys.version.split()[0])
 for tool in ("rustc", "cargo", "objdump"):
     print(subprocess.check_output([tool, "--version"], text=True).splitlines()[0])
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 
 
 def listing(start, end, spans):
