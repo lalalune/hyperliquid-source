@@ -65,6 +65,14 @@ def extract(data):
     _pinned('KEY_BYTES', b'hyperliquidChain')
     _pinned_keys('TEXT_SPANS', {0x240627b, 0x2406296, 0x24062ae,
                                 0x24062b5, 0x24062c7})
+    # Keys alone do not pin the evidence: a rebound span value
+    # was compared against the binary as the expected bytes, so
+    # the verifier attested whatever instruction spelling the
+    # caller substituted. Pin the values too.
+    if TEXT_SPANS != {0x240627b: '41807e1b01', 0x2406296: 'c60402b0',
+                      0x24062ae: '0f1005dbf704fe', 0x24062b5: '0f110402',
+                      0x24062c7: 'e8b4e82600'}:
+        raise ValueError('TEXT_SPANS constant is not the pinned value')
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
