@@ -212,7 +212,7 @@ def direct_calls(data, target):
         raise ValueError('direct-call census requires a qword target')
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('direct-call census requires exact bytes data and int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
             if m.start() + 5 <= len(code)
