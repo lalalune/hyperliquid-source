@@ -76,7 +76,17 @@ def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
     else:
         events.append(("cond_destroy_abort", cond_code))
         return events
-    for name, arr in (("38", arr38), ("28", arr28), ("18", arr18)):
-        if _ptr(arr, "array " + name) is not None:
+    # The three array fields own distinct allocations: the
+    # same live pointer in two of them was delete[]-ed once
+    # per field. Resolve and refuse duplicates before the
+    # first delete_array lands (this phase only runs on the
+    # arms that reach it).
+    arrays = [(name, _ptr(arr, "array " + name)) for name, arr in
+              (("38", arr38), ("28", arr28), ("18", arr18))]
+    live = [ptr for _name, ptr in arrays if ptr is not None]
+    if len(set(live)) != len(live):
+        raise ValueError("array fields share the same pointer")
+    for name, ptr in arrays:
+        if ptr is not None:
             events.append(("delete_array", name))
     return events
