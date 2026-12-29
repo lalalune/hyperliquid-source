@@ -26,6 +26,8 @@ def sha256_file(path: Path) -> str:
 class VendorWave5I11389Tests(unittest.TestCase):
     def test_manifest_and_no_home_leaks(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-vendor-wave5/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b_idx/Cargo.toml', 'harness/b_idx/src/main.rs', 'harness/b_lru/Cargo.toml', 'harness/b_lru/src/main.rs', 'harness/l_idx/Cargo.toml', 'harness/l_idx/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         self.assertTrue(manifest.is_file())
         entries = [
             line.strip().split("  ", 1)
