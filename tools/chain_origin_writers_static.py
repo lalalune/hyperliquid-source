@@ -64,6 +64,61 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export, require
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105_896_032
@@ -1043,7 +1098,7 @@ def generate(binary, output):
                            f'--start-address={start:#x}',
                            f'--stop-address={end:#x}', str(binary)])
         decode_export(text, start, end, body)
-        (output / f'{role}_disassembly.txt').write_text(text)
+        _atomic_write_text(output / f'{role}_disassembly.txt', text)
     # Instruction-start validation for pins in the two reference bodies
     # without committed exports (gb_b2, b4_caller_stager): decode fresh
     # exports here; earlier packets (#2444/#2466) commit full exports of
@@ -1088,9 +1143,8 @@ def generate(binary, output):
         end = int(entry['end'], 16)
         frames += [l for l in readelf
                    if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
-    (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
-    (output / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+    _atomic_write_text(output / 'frames.txt', '\n'.join(frames) + '\n')
+    _atomic_write_text(output / 'records.json', json.dumps(records, indent=1, sort_keys=True) + '\n')
     return records
 
 
