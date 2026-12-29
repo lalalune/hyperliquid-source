@@ -166,7 +166,7 @@ def replay(directory):
     im = image()
     out = observe(im)
     items, group = built(directory)
-    old = {r['start']: r for r in json.loads((PRIOR / 'records.json').read_text())['records']}
+    old = {r['start']: r for r in json.loads((PRIOR / 'records.json').read_text(encoding="utf-8"))['records']}
     previous = old[CLIENT]
     require(previous['source_size'] == 198 and previous['comparison']['raw_equal_bytes'] == 32,
             'earlier cancellation control')
@@ -221,13 +221,13 @@ def replay(directory):
 
 
 def check_build(report, source):
-    prior = json.loads((HERE / 'records.json').read_text())
-    chunks = (HERE / 'rebuilt.hex').read_text().splitlines(keepends=True)
+    prior = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
+    chunks = (HERE / 'rebuilt.hex').read_text(encoding="utf-8").splitlines(keepends=True)
     if source != ''.join(chunks):
         # Keep the original client rebuild. Only its write poll changed
         # when the disconnected diagnostic adopted the two limited writers.
         new = HERE.parent / 'RE-012-node115-client-diagnostics'
-        update = json.loads((new / 'records.json').read_text())['records'][0]
+        update = json.loads((new / 'records.json').read_text(encoding="utf-8"))['records'][0]
         index, = (i for i, r in enumerate(prior['records']) if r['start'] == WRITE)
         old = prior['records'][index]
         require(update['start'] == WRITE and update['target'] == old['target']
@@ -237,7 +237,7 @@ def check_build(report, source):
             old[key] = update[key]
         for r in prior['records'][index+1:]:
             r['source_offset'] += shift
-        chunks[index] = (new / 'rebuilt.hex').read_text().splitlines(keepends=True)[0]
+        chunks[index] = (new / 'rebuilt.hex').read_text(encoding="utf-8").splitlines(keepends=True)[0]
     require(json.loads(json.dumps(report)) == prior, 'records.json differs')
     require(source == ''.join(chunks), 'rebuilt.hex differs')
 
