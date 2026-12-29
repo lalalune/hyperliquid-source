@@ -68,6 +68,8 @@ class NtlShare115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-ntl-share/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-ntl-share/README.md', 'research/work-items/RE-007-node115-risk-ntl-share/bodies.bin', 'research/work-items/RE-007-node115-risk-ntl-share/inputs/3997d3f22f879f-lib.rs.txt', 'research/work-items/RE-007-node115-risk-ntl-share/offline.log', 'research/work-items/RE-007-node115-risk-ntl-share/packet.json', 'research/work-items/RE-007-node115-risk-ntl-share/records.json', 'research/work-items/RE-007-node115-risk-ntl-share/register.py', 'research/work-items/RE-007-node115-risk-ntl-share/verify.py', 'src/node115-risk-ntl-share/Cargo.lock', 'src/node115-risk-ntl-share/Cargo.toml', 'src/node115-risk-ntl-share/bin/Cargo.toml', 'src/node115-risk-ntl-share/bin/src/main.rs', 'src/node115-risk-ntl-share/l1/Cargo.toml', 'src/node115-risk-ntl-share/qtys/Cargo.toml', 'src/node115-risk-ntl-share/qtys/src/lib.rs', 'tests/test_risk_ntl_share_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 12)
         for digest, name in rows:
