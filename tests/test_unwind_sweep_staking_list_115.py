@@ -17,6 +17,7 @@ class UnwindSweepStakingList115(unittest.TestCase):
         cls.target = mod.uc.load_target()
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'compiled.jsonl', 'offline.log', 'results.tsv', 'sources.tsv', 'verify.py'])
         listed = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
         self.assertEqual(set(listed), {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
         for name, digest in listed.items():
