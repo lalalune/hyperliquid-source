@@ -155,6 +155,18 @@ class Record:
                 raise ValueError("write width must be an exact positive integer")
             writes.append((offset, width, self._resolve(value, width)))
         zero_blocks = [_offset(base, "zero block") for base in ZERO_BLOCKS]
+        # Scalar writes and zero blocks cover disjoint fields:
+        # an overlap (a zero block over a self-pointer field)
+        # ran after the scalar phase and erased bytes init had
+        # just established. Refuse any overlap before writing.
+        covered = set()
+        spans = [(off, width) for off, width, _v in writes] + \
+            [(base, 16) for base in zero_blocks]
+        for off, width in spans:
+            for pos in range(off, off + width):
+                if pos in covered:
+                    raise ValueError("init writes overlap")
+                covered.add(pos)
         for offset, width, resolved in writes:
             for i in range(width):
                 self.mem[offset + i] = (resolved >> (8 * i)) & 0xFF
