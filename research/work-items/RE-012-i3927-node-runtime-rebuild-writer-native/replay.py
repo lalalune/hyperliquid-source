@@ -49,7 +49,7 @@ for build in range(2):
     records.append(record)
     proof=replay_link(m,image,record,archive,old_body,operands,node)
     proofs.append(proof)
-    (WORK/f'link-{build}.json').write_text(json.dumps(proof,indent=2)+'\n')
+    (WORK/f'link-{build}.json').write_text(json.dumps(proof,indent=2)+'\n', encoding="utf-8")
 
 from re010_tagged_content_visitor_115 import Image as Static
 from interpreter import interpret, cases
@@ -165,8 +165,8 @@ result=dict(call_displacement_controls=call_controls,standalone_negative_candida
 for row in result['source_relocations']:row.pop('symbol')
 serialized=json.dumps(result,indent=2)+'\n'
 assert sys.argv[1:] in ([],['--record'])
-(WORK/'results.json').write_text(serialized)
-(WORK/'instructions.txt').write_text(render(cs,base,target,va,body))
+(WORK/'results.json').write_text(serialized, encoding="utf-8")
+(WORK/'instructions.txt').write_text(render(cs,base,target,va,body), encoding="utf-8")
 compare_reports(result,archive,proofs[-1])
 print('PASS: archive trace, two live links, 22 displaced field and 507 unmasked mutations rejected per link')
 print(f'PASS: {len(all_cases)} source/target static cases; full local instruction/branch coverage; two deterministic builds; native layout tests; negative controls. Native body remains 238 != 254 bytes.')
