@@ -99,7 +99,7 @@ def run(folder=None):
     doc = json.loads(saved)
     print('node #115', uc.SHA256, sha(saved))
     for name, rows in [('results', check_frames(t, doc['source'])), ('simulation', check_fields(doc, nd, t))]:
-        require(rows == (HERE/(name+'.tsv')).read_text(), name)
+        require(rows == (HERE/(name+'.tsv')).read_text(encoding="utf-8"), name)
 
 
 if __name__ == '__main__':
