@@ -15,16 +15,16 @@ run(['g++','-std=c++17','-O2','-DROCKSDB_PLATFORM_POSIX','-DROCKSDB_LIB_IO_POSIX
 with (W/'reference.txt').open('w') as f:run([W/'reference'],stdout=f)
 env=dict(os.environ,SEED_REFERENCE=str(W/'reference.txt'))
 wrapper='#[path = '+json.dumps(str(S))+'] mod hash_index;\n'
-(W/'test.rs').write_text(wrapper+'include!('+json.dumps(str(P/'seed_checks.rs'))+');\n')
+(W/'test.rs').write_text(wrapper+'include!('+json.dumps(str(P/'seed_checks.rs'))+');\n', encoding="utf-8")
 for opt in [0,3]:
  run(['rustc','--edition=2024','--test','-C',f'opt-level={opt}','-C','overflow-checks=yes',W/'test.rs','-o',W/f'test{opt}'])
  run([W/f'test{opt}'],env=env)
 # Reject a seed-ignoring and an add-instead-of-XOR implementation.
 for name, replacement in [('ignore_seed', '^ 397;'), ('add_seed', '.wrapping_add(seed);')]:
- mutated=S.read_text().replace(' ^ seed;', ' '+replacement)
- assert mutated!=S.read_text()
- path=W/(name+'.rs');path.write_text(mutated)
- harness=W/(name+'_test.rs');harness.write_text('#[path = '+json.dumps(str(path))+'] mod hash_index;\ninclude!('+json.dumps(str(P/'seed_checks.rs'))+');\n')
+ mutated=S.read_text(encoding="utf-8").replace(' ^ seed;', ' '+replacement)
+ assert mutated!=S.read_text(encoding="utf-8")
+ path=W/(name+'.rs');path.write_text(mutated, encoding="utf-8")
+ harness=W/(name+'_test.rs');harness.write_text('#[path = '+json.dumps(str(path))+'] mod hash_index;\ninclude!('+json.dumps(str(P/'seed_checks.rs'))+');\n', encoding="utf-8")
  run(['rustc','--edition=2024','--test',harness,'-o',W/name])
  with (W/(name+'.log')).open('w') as log:
   result=subprocess.run([str(W/name)],env=env,stdout=log,stderr=subprocess.STDOUT)
@@ -36,7 +36,7 @@ for name, replacement in [('ignore_seed', '^ 397;'), ('add_seed', '.wrapping_add
 pub unsafe extern "C" fn recovered_hash(ptr: *const u8, len: usize, seed:u32)->u32 {
     hash_index::hash_with_seed(unsafe {std::slice::from_raw_parts(ptr,len)},seed)
 }
-''')
+''', encoding="utf-8")
 objects=[]
 for n in [1,2]:
  path=W/f'candidate{n}.o'
@@ -62,7 +62,7 @@ def inspect(raw,start):
    edges.append([hex(i.address-start),i.mnemonic,hex(target-start) if local else i.op_str,local])
   if any(o.type==X86_OP_MEM and o.mem.base==X86_REG_RIP for o in i.operands):rip.append(hex(i.address-start))
  return edges,rip,'\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
-meta=json.loads((P/'observations.json').read_text());f=next(x for x in meta['functions'] if x['start']=='0x61c34a0')
+meta=json.loads((P/'observations.json').read_text(encoding="utf-8"));f=next(x for x in meta['functions'] if x['start']=='0x61c34a0')
 d=Path('artifacts/node/115/hl-node').read_bytes();assert sha(d)==meta['target_sha256']
 o=int(f['body_file_offset'],16);target=d[o:o+f['length']];assert sha(target)==f['sha256']
 te,tr,ta=inspect(target,0x61c34a0);ce,cr,ca=inspect(raw,0)
@@ -79,7 +79,7 @@ assert all(x[1]!='call' and x[3] for x in te+ce)
 result=dict(target_sha256=sha(d),target_start=f['start'],target_end=f['end'],target_length=len(target),target_body_sha256=sha(target),source_length=len(raw),source_body_sha256=sha(raw),raw_equal=target==raw,normalization='none',comparison_mode='extent-mismatch' if len(raw)!=len(target) else 'raw',two_build_object_equal=True,object_sha256=sha(objects[0]),source_relocations=relocs,target_relocations=target_relocations,target_transfers=te,source_transfers=ce,target_rip_relative=tr,source_rip_relative=cr,reference_cases=1548,reference_sha256=sha((W/'reference.txt').read_bytes()),rustc=subprocess.check_output(['rustc','--version'],text=True).strip())
 # Retain new outputs under work; packet captures are compared when present.
 for name,data in [('comparison.json',json.dumps(result,indent=2)+'\n'),('candidate.asm',ca),('target-hash.asm',ta)]:
- (W/name).write_text(data)
- if (P/name).exists():assert (P/name).read_text()==data,name
+ (W/name).write_text(data, encoding="utf-8")
+ if (P/name).exists():assert (P/name).read_text(encoding="utf-8")==data,name
 print(json.dumps(result,indent=2))
 print('PASS 1548 seeded oracle cases in debug/optimized; deterministic full-body comparison; no normalization')
