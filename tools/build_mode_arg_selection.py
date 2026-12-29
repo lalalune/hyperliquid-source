@@ -328,7 +328,7 @@ def relocation_addends(data, secs):
 def fde_extents(data):
     """(start, end) pairs from .eh_frame FDE headers."""
     out = subprocess.run(['objdump', '--dwarf=frames', str(TARGET)],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     extents = []
     import re
     for m in re.finditer(r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', out):
@@ -610,13 +610,13 @@ def objdump_body(lo, hi):
     out = subprocess.run(
         ['objdump', '-d', '--start-address', hex(lo),
          '--stop-address', hex(hi), str(TARGET)],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     return out
 
 
 def frames(payload):
     out = subprocess.run(['objdump', '--dwarf=frames', str(TARGET)],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     wanted = set()
     for rec in payload['bodies'].values():
         wanted.add((rec['start'], rec['end']))
