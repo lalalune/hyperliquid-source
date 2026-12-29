@@ -578,6 +578,15 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three in (0x80, 0x81) and opsize and not (rep or repne):
+                # INVEPT/INVVPID (66 0F 38 80/81) take the
+                # invalidation type in the register and a 128-bit
+                # descriptor in memory (memory operand only).
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("invept register operand at %#x" % va)
+                return finish("invept" if three == 0x80 else "invvpid",
+                              ("r", reg), rm, 8)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1791,6 +1800,19 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("invept", "invvpid"):
+            # The descriptor is read (an unmapped one faults); the
+            # TLB itself is not modeled. CF is clear on success and
+            # on an invalid type; ZF is set only for an invalid
+            # type (INVEPT types 0-2, INVVPID types 0-3). The
+            # other status flags are undefined.
+            self.memory.bytes_at(self.address(row.b), 16)
+            kind = self.regs[row.a[1]]
+            self.cf = False
+            self.zf = kind not in ((0, 1, 2) if op == "invept"
+                                   else (0, 1, 2, 3))
+            self.unsupported_flags.difference_update(("cf", "zf"))
+            self.unsupported_flags.update(("of", "sf", "pf", "af"))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
