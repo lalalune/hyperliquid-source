@@ -690,6 +690,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -742,6 +743,10 @@ class Machine:
 
     def set_logic(self, result, width):
         self.cf = self.of = False
+        # AF is undefined after AND/OR/XOR/TEST and after a nonzero-count
+        # shift (Intel SDM); poison it instead of keeping the previous
+        # instruction's value.
+        self.af = None
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -760,6 +765,11 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        # AF is the carry/borrow out of bit 3 for arithmetic.
+        if subtract:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        else:
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
         return result
 
     def push(self, value):
@@ -960,6 +970,11 @@ class Machine:
             if count:
                 bits = 8 * width
                 self.set_logic(result, width)
+                # AF is undefined after a shift with a nonzero count
+                # (Intel SDM); poison it instead of keeping the
+                # previous instruction's value. Rotates (handled
+                # separately) and a zero count leave AF unchanged.
+                self.af = None
                 if op == "shl":
                     self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
                 elif count <= bits:
@@ -1063,6 +1078,7 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                self.af = None  # AF is undefined after SHLD/SHRD (Intel SDM)
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
