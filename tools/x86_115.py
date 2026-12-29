@@ -965,7 +965,10 @@ class Machine:
             self.regs[reg] = 0x1111111111111100 + reg
         for reg, value in args.items():
             self.regs[reg] = value
-        self.regs[RSP] = STACK_TOP - 0x100
+        # Entry RSP is 8 mod 16 (RSP + 8 is 16-byte aligned) whatever
+        # the stack-argument count, so an odd count starts one slot
+        # higher instead of flipping the entry alignment.
+        self.regs[RSP] = STACK_TOP - 0x100 + (8 if len(stack) % 2 else 0)
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
