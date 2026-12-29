@@ -161,6 +161,16 @@ def clear_container(obj, tracker):
                 raise ValueError(
                     "pair must be an exact (first, second) tuple")
             validated.append((_qword(p[0]), _qword(p[1])))
+        # Each pair is a 16-byte element of the buffer whose
+        # byte size is capacity_bytes: more pairs than the
+        # capacity holds (or any pair with no buffer) spell
+        # elements past the capacity end, yet they were sorted
+        # and disposed as if stored. Refuse before disposal.
+        capacity = _freed_bytes(obj)
+        if capacity is None and validated:
+            raise ValueError("pairs present with no pair buffer")
+        if capacity is not None and len(validated) * 16 > capacity:
+            raise ValueError("pairs exceed the buffer capacity")
         pairs = sorted(validated, key=lambda p: (p[0], p[1]))
         _validate_disposal_tracker(tracker)
         obj["flag"] = False
