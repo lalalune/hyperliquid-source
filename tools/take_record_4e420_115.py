@@ -144,6 +144,18 @@ def move_assign(dest, src, delete_array):
     src_pointer = _field(src, "pointer")
     _is_null_pointer(src_pointer)
     old_pointer = _field(dest, "pointer")
+    # Distinct records own distinct +0x08 buffers: when dest
+    # and src hold the same live pointer, the move landed it
+    # in dest and then delete[]-ed that very pointer as the
+    # destination's old one, leaving dest owning freed memory.
+    # Refuse the shared pointer before any store.
+    if not _is_null_pointer(old_pointer) and \
+            not _is_null_pointer(src_pointer) and (
+            old_pointer is src_pointer or (
+                type(old_pointer) in (int, str)
+                and type(src_pointer) is type(old_pointer)
+                and old_pointer == src_pointer)):
+        raise ModelError("dest and src share the same pointer")
     if not _is_null_pointer(old_pointer) and not callable(delete_array):
         raise ModelError("delete_array must be callable")
     # Six movzbl byte copies: only the dword + word survive.
