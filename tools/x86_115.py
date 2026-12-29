@@ -579,6 +579,20 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne) and window[pos] in (0x17, 0x21):
+            # EXTRACTPS (66 0F 3A 17) stores the xmm dword selected by
+            # imm8[1:0] to r/m32; INSERTPS (66 0F 3A 21) inserts the
+            # source dword imm8[7:6] into lane imm8[5:4] and zeroes the
+            # lanes named by imm8[3:0].
+            three = window[pos]
+            pos += 1
+            if three == 0x17:
+                reg, rm = modrm()
+                value = immediate(1) & 0xFF
+                return finish("extractps", rm, ("x", reg), 4, target=value)
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("insertps", ("x", reg), rm, 4, target=value)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1805,19 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "extractps":
+            value = (self.xmm[row.b[1]] >> (32 * (row.target & 3))) & MASK[4]
+            self.put(row.a, 4, value)
+        elif op == "insertps":
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.get(row.b, 4)
+            count_s = (row.target >> 6) & 3 if row.b[0] == "x" else 0
+            count_d = (row.target >> 4) & 3
+            lanes = [(self.xmm[row.a[1]] >> (32 * index)) & MASK[4] for index in range(4)]
+            lanes[count_d] = (source >> (32 * count_s)) & MASK[4]
+            for index in range(4):
+                if row.target >> index & 1:
+                    lanes[index] = 0
+            self.xmm[row.a[1]] = sum(lane << (32 * index) for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
