@@ -190,8 +190,8 @@ def main():
  result={'target_sha256':SHA,'capstone':cs.__version__,'fde':f,'body_sha256':hashlib.sha256(body).hexdigest(),'lsda_header_and_calls':table[:table_end].hex(),'lsda_rows':rows,'unwind_resume_plt':{'site':plt.address,'bytes':plt.bytes.hex(),'got':unwind_slot,'symbol':'_Unwind_Resume'},'terminal_cleanup_failure':{'site':terminal.address,'got':slot,'target':terminal_target},'cleanup_calls':calls,'staging_copies':copies,'rejected_instruction_mutants':mutants,'mutations_outside_claim':outside,'rejected_lsda_mutants':table_mutants,'boundary_controls':8,'dependencies':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'tools/fde_extents.py',ROOT/'tools/elf_index.py']}}
  result=json.loads(json.dumps(result))
  if '--record' in sys.argv:
-  (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'instructions.tsv').write_text(raw)
+  (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(HERE/'instructions.tsv').write_text(raw, encoding="utf-8")
  else:
-  need(result==json.loads((HERE/'observations.json').read_text()),'observation drift');need(raw==(HERE/'instructions.tsv').read_text(),'raw drift')
+  need(result==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'observation drift');need(raw==(HERE/'instructions.tsv').read_text(encoding="utf-8"),'raw drift')
  print(json.dumps({'status':'PASS','cleanup_calls':len(calls),'copied_objects':sum(c['origin'][0]=='copy' for c in calls),'instruction_mutants_rejected':len(mutants),'lsda_mutants_rejected':table_mutants,'boundary_controls':8}))
 if __name__=='__main__':main()
