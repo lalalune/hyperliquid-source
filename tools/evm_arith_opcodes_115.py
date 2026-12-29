@@ -25,6 +25,20 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re11_transient_storage115 as base  # noqa: E402
@@ -491,13 +505,13 @@ def make_case(s, fam, op, i):
     for slot in range(min(n, arity)):
         stack[n - 1 - slot] = operand(s, op, slot)
     if op in (0x04, 0x05, 0x06, 0x07, 0x1c, 0x1d, 0x10, 0x11, 0x12, 0x13, 0x14) and n >= 2 and s.below(6) == 0:
-        stack[n - 2] = stack[n - 1]  # equal operands
+        stack[n - 2] = _strict_prev(stack, n, 1)  # equal operands
     if op == 0x05 and n >= 2 and s.below(6) == 0:
         stack[n - 1], stack[n - 2] = 1 << 255, M256  # the one overflowing signed division
     per_byte = s.pick(PER_BYTE)
     gas = s.pick([0, 1, 21000, M64, 1 << 40]) if s.below(2) else s.below(1 << 24)
     if op == 0x0a and n >= 2:
-        cost = exp_cost(stack[n - 2], per_byte)
+        cost = exp_cost(_strict_prev(stack, n, 2), per_byte)
         if s.below(3):
             gas = max(0, min(M64, cost + s.pick([-1, 0, 1, 2, 1000])))
     return {"fam": fam, "op": op, "spec": spec, "n": n, "stack": stack, "gas": gas, "per_byte": per_byte, "i": i}
