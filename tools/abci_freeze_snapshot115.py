@@ -1258,7 +1258,7 @@ def write_evidence(out, e):
     (out / 'change-cases.tsv').write_text(tsv(
         ['old_tag_u64', 'old_payload_u64', 'new_tag_u64', 'new_payload_u64', 'result_byte_hex'],
         [(hex(r['old_tag']), hex(r['old_value']), hex(r['new_tag']), hex(r['new_value']),
-          f"{r['result']:02x}") for r in e['changes']]), encoding='utf-8')
+          f"{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(r['result'])}") for r in e['changes']]), encoding='utf-8')
     (out / 'mutation-cases.tsv').write_text(tsv(
         ['context_header_u64', 'count_u64', 'lookup_result_u64', 'selected_stores'],
         [(hex(r['header']), hex(r['count']), hex(r['lookup']), r['decision'])
