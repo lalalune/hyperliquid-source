@@ -733,7 +733,7 @@ def verify():
             '%s.objdump.txt' % n for n in EXCERPTS]
         ok = all(comparable_export(Path(tmp) / n)
                  == comparable_export(PACKET / n) for n in names)
-    print(json.dumps({'matches': bool(ok and payload)}))
+    print(json.dumps({'matches': bool(ok and payload)}, sort_keys=True))
     return 0 if ok else 1
 
 
