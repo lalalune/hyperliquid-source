@@ -55,7 +55,7 @@ def imports(line):
 def tree(directory, colocate=True, wrapper=True):
     """Write the probe crate. Colocated, the comparison's items join margin_resolver."""
     src, out = ROOT / SRC, Path(directory)
-    comparison = (src / "margin_comparison.rs").read_text()
+    comparison = (src / "margin_comparison.rs").read_text(encoding="utf-8")
     body = comparison.split("#[cfg(test)]", 1)[0]
     if not wrapper:
         old = "fn rows(tiers: &TierStorage) -> Rows<'_> {\n    Rows(match tiers {"
@@ -63,7 +63,7 @@ def tree(directory, colocate=True, wrapper=True):
         body = body.replace(old, "fn rows(tiers: &TierStorage) -> Entries<'_> {\n    (match tiers {")
     mods = list(MODULES)
     for name in MODULES:
-        text = (src / f"{name}.rs").read_text()
+        text = (src / f"{name}.rs").read_text(encoding="utf-8")
         if colocate and name == "margin_resolver":
             head, tests = text.split("#[cfg(test)]", 1)
             have = {(m, n) for line in head.splitlines() if line.startswith("use crate::")
@@ -75,14 +75,14 @@ def tree(directory, colocate=True, wrapper=True):
                     lines[:0] = [f"use crate::{module}::{n};" for n in names
                                  if module != name and (module, n) not in have]
             text = head + "\n".join(lines) + "\n#[cfg(test)]" + tests
-        (out / f"{name}.rs").write_text(text)
+        (out / f"{name}.rs").write_text(text, encoding="utf-8")
     if not colocate:
         (out / "margin_comparison.rs").write_text(comparison.replace(
-            comparison.split("#[cfg(test)]", 1)[0], body, 1))
+            comparison.split("#[cfg(test)]", 1)[0], body, 1), encoding="utf-8")
         mods.append("margin_comparison")
     shutil.copy(src / "margin_owned.rs", out / "margin_owned.rs")
     (out / "probe.rs").write_text("#![forbid(unsafe_code)]\n"
-                                  + "".join(f"pub mod {m};\n" for m in mods))
+                                  + "".join(f"pub mod {m};\n" for m in mods), encoding="utf-8")
 
 
 def section(data, s):
@@ -309,8 +309,8 @@ if __name__ == "__main__":
     for name, content in [("source.hex", code.hex() + "\n"),
                           ("records.json", json.dumps(doc, indent=2) + "\n")]:
         if args.write:
-            (HERE / name).write_text(content)
-        require((HERE / name).read_text() == content, f"{name} drift")
+            (HERE / name).write_text(content, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == content, f"{name} drift")
     r, = doc["records"]
     print(HERE.name, SHA, "two identical builds,", UNITS, "codegen units")
     print(hex(r["start"]), r["bytes"], "bytes,", r["raw_equal_bytes"], "raw equal,",
