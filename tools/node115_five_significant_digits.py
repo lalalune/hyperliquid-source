@@ -10,6 +10,62 @@ import json
 import mmap
 from pathlib import Path
 import struct
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-five-significant-digits'
@@ -360,11 +416,11 @@ def generate(binary, out):
     with binary.open('rb') as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = checked_records(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'records.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    _atomic_write_text(out / 'records.json', json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     for name in ('README.md', 'verify.py'):
-        (out / name).write_bytes((PACKET / name).read_bytes())
+        _atomic_write_bytes(out / name, (PACKET / name).read_bytes())
     names = ('README.md', 'records.json', 'verify.py')
-    (out / 'MANIFEST.sha256').write_text(''.join(hashlib.sha256((out / n).read_bytes()).hexdigest() + '  ' + n + '\n' for n in names), encoding='ascii')
+    _atomic_write_text(out / 'MANIFEST.sha256', ''.join(hashlib.sha256((out / n).read_bytes()).hexdigest() + '  ' + n + '\n' for n in names), encoding='ascii')
 
 
 def main():
