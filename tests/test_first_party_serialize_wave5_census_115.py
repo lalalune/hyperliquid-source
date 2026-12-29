@@ -23,6 +23,8 @@ import verify_packets  # noqa: E402
 class FirstPartySerializeWave5Census115Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-first-party-serialize-wave5-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.py', 'family_meta.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'harness/src/rmp.rs', 'records.json'])
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 9)
         for expected, rel in entries:
