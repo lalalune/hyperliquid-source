@@ -33,9 +33,9 @@ def read(folder):
         base = folder / label / "results"
         data = {}
         for name in modes:
-            data[name] = json.loads((base / (name + ".json")).read_text())
+            data[name] = json.loads((base / (name + ".json")).read_text(encoding="utf-8"))
             if label != "old" or name == "diagnostic":
-                data[name + ".link"] = json.loads((base / (name + ".link.json")).read_text())
+                data[name + ".link"] = json.loads((base / (name + ".link.json")).read_text(encoding="utf-8"))
         result[label] = data
     return result
 
@@ -43,7 +43,7 @@ def read(folder):
 def audit_layout(data, link):
     projection = blind.project(data)
     result = blind.choices(projection, link)
-    require(result == json.loads((HERE / "blind.json").read_text()), "filtered prediction")
+    require(result == json.loads((HERE / "blind.json").read_text(encoding="utf-8")), "filtered prediction")
     # The filtered prediction is complete before scoring the held-out fields.
     # Delete the four data records and their RELATIVE rows entirely, then
     # replace the complete root bodies too. The projected inputs must agree.
@@ -123,7 +123,7 @@ def reveal(target, prediction):
 
 
 def compare_upstream(target, natural, calibrated, check):
-    source = json.loads((FIXES / "records.json").read_text())
+    source = json.loads((FIXES / "records.json").read_text(encoding="utf-8"))
     require(source["target_sha256"] == blind.SHA, "fixes target")
     changed = Counter()
     for trial in source["windows"]:
@@ -225,7 +225,7 @@ def main():
     require(sha256(raw).hexdigest() == blind.SHA, "target")
     print(blind.SHA)
     if not args.work:
-        require(matrix["current"]["natural.link"] == json.loads((HERE / "natural.link.json").read_text()),
+        require(matrix["current"]["natural.link"] == json.loads((HERE / "natural.link.json").read_text(encoding="utf-8")),
                 "extraction mismatch")
     prediction = audit_layout(raw, matrix["current"]["natural.link"])
     del raw
