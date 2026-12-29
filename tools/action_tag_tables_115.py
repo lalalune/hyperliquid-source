@@ -649,6 +649,9 @@ class Knobs:
         self.stride = VEC_STRIDE
         self.nest = NEST_FIELD
         self.count = TAG_COUNT
+        _unknown = sorted(set(kw) - {'count', 'base', 'default', 'nest', 'stride', 'empty'})
+        if _unknown:
+            raise TypeError("unknown Knobs field(s): %r" % (_unknown,))
         self.__dict__.update(kw)
 
 
