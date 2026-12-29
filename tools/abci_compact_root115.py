@@ -1115,7 +1115,7 @@ def generate(data):
         'limitations': 'Selected static evidence only; FDE extents do not establish complete function boundaries or coverage. Scheduler execution, helper effects, aliasing, state-root algorithm, persistence, and full block transitions remain unresolved.',
     }
     def encoded(value):
-        return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+        return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
     return {
         'functions.tsv': tsv(['label', 'scope', 'start_va', 'end_va', 'fde_va', 'unwind_index', 'section', 'file_offset', 'size', 'sha256', 'lsda_va'], fde_rows),
         'windows.tsv': tsv(['label', 'function', 'scope', 'start_va', 'end_va', 'section', 'file_offset', 'raw_hex'], window_rows),
@@ -1147,7 +1147,7 @@ def main():
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     verify_digest(data)
     if args.historical is not None:
-        print(json.dumps(validate_historical(args.historical.read_bytes()), sort_keys=True))
+        print(json.dumps(validate_historical(args.historical.read_bytes()), sort_keys=True, allow_nan=False))
     outputs = generate(data)
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(outputs):
