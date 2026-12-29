@@ -346,7 +346,7 @@ def decoded_consumer(data):
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
             f'--start-address={start:#x}',f'--stop-address={end:#x}',
-            str(snapshot)],text=True)
+            str(snapshot)],text=True, stdin=subprocess.DEVNULL)
     rows=decode_export(asm,start,end,body)
     return parse_asm(asm),rows
 
@@ -614,14 +614,14 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         for role,(a,b,_) in list(OWNERS.items())+list(BOUNDARIES.items()):
             rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native flag group FDE disagreement')
             lines.extend(rows)
         for fname,(a,b) in WINDOWS.items():
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             required=[va for va in ins if a<=va<b]
             if not required:
