@@ -160,7 +160,7 @@ pub extern "C" fn taken_dup_{i}(x: u64) -> u64 {{
     a ^= a >> 31;
     a ^ 0x123456789abcdef0
 }}
-""")
+""", encoding="utf-8")
                 subprocess.run(
                     [
                         "rustc", "+1.95.0", "--crate-name", f"u{i}", "--crate-type", "lib",
@@ -187,7 +187,7 @@ pub unsafe extern "C" fn root_entry(x: u64) -> u64 {
     let d = unsafe { core::ptr::read_volatile(&TAKEN_TABLE[1])(b) };
     a.wrapping_add(b).wrapping_add(c).wrapping_add(d)
 }
-""")
+""", encoding="utf-8")
             subprocess.run(
                 [
                     "rustc", "+1.95.0", "--crate-name", "root", "--crate-type", "lib",
@@ -252,7 +252,7 @@ __attribute__((aligned(64))) uint64_t bss_cacheline[8];
 uintptr_t probe_use(int i) {
     return rw_arr[i] + (uintptr_t)relro_arr[i] + bss_cacheline[i];
 }
-""")
+""", encoding="utf-8")
         subprocess.run(["gcc", "-O3", "-fPIC", "-c", str(td / "aligns.c"), "-o", str(td / "aligns.o")], check=True)
         c_secs = elf_sections((td / "aligns.o").read_bytes())
 
@@ -263,7 +263,7 @@ pub struct Padded(pub [u64; 16]);
 static S: Padded = Padded([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]);
 #[unsafe(no_mangle)]
 pub extern "C" fn get_ro128() -> *const Padded { &S }
-""")
+""", encoding="utf-8")
         subprocess.run(
             ["rustc", "+1.95.0", "--crate-name", "ro128", "--crate-type", "lib",
              "--emit=obj", "-C", "opt-level=3", "-C", "relocation-model=pic",
@@ -323,10 +323,10 @@ def main(argv: list[str]) -> int:
     rep = build_report()
     text = json.dumps(rep, indent=2, sort_keys=True) + "\n"
     if "--write" in argv:
-        REPORT.write_text(text)
+        REPORT.write_text(text, encoding="utf-8")
         print("wrote", REPORT.name)
     else:
-        require(REPORT.read_text() == text, "report.json differs from live replay")
+        require(REPORT.read_text(encoding="utf-8") == text, "report.json differs from live replay")
         subprocess.run(["sha256sum", "--quiet", "-c", "MANIFEST.sha256"], cwd=HERE, check=True)
         print("report.json matches live replay; MANIFEST OK")
     print("default rustc .llvm_addrsig:", rep["icf_matrix"]["default"]["emits_llvm_addrsig"],
