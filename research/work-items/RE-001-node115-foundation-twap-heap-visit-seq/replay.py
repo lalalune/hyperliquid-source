@@ -86,7 +86,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     records, bodies = HERE / "records.json", HERE / "bodies.bin"
-    starts = [int(x, 16) for x in (HERE / "starts.txt").read_text().split()]
+    starts = [int(x, 16) for x in (HERE / "starts.txt").read_text(encoding="utf-8").split()]
     if args.builds:
         compiled = []
         for build in args.builds:
@@ -94,7 +94,7 @@ def main():
         proof = replay(compiled, starts)
         if args.write:
             require(len({b.resolve() for b in args.builds}) == 2, "two builds required")
-            records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+            records.write_text(json.dumps(proof, separators=(",", ":")) + "\n", encoding="utf-8")
             bodies.write_bytes(base.image_of(proof["models"]))
         require(json.loads(records.read_bytes()) == proof, "packet drift")
     proof = json.loads(records.read_bytes())
