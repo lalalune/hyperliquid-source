@@ -135,13 +135,13 @@ fn main() {
         }
     }
 }
-""")
-    code = (src/"producer.rs").read_text()
+""", encoding="utf-8")
+    code = (src/"producer.rs").read_text(encoding="utf-8")
     for name,old,new in [("base","",""),("repeat","",""),("user","keys.users[0]","keys.users[1]"),
                          ("token","amount(keys.tokens[0])","amount(keys.tokens[1])"),
                          ("zero",".filter(|&n| n != 0)","")]:
         assert old in code
-        (root/"producer.rs").write_text(code.replace(old,new))
+        (root/"producer.rs").write_text(code.replace(old,new), encoding="utf-8")
         exe = root/"probe"
         sp.run(["rustc","--edition=2021","-O",probe,"-o",exe],check=True)
         got = sp.check_output([exe],input="\n".join(cases),text=True).splitlines()
