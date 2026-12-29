@@ -28,6 +28,12 @@ import struct
 import sys
 import types
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -710,7 +716,7 @@ def analyse():
     source = pathlib.Path(X.__file__).read_text()
     controls, equivalent, positive = [], [], []
     probe_rows = run_probes(X, image)
-    if not all(row[2] for row in probe_rows):
+    if not _strict_all(row[2] for row in probe_rows):
         raise CheckError("a probe fails on the shared interpreter")
     rebuilt = types.ModuleType("x86_115_rebuilt")
     rebuilt.__file__ = X.__file__
