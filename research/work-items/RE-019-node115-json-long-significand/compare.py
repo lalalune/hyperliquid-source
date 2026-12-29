@@ -58,7 +58,7 @@ def manifest():
     deps = ("serde_json", "itoa", "memchr", "serde", "serde_core", "serde_derive",
             "proc-macro2", "quote", "syn", "unicode-ident", "zmij")
     # Reuse the exact dependency paths pinned by the repository's runtime crate.
-    runtime = tomllib.loads((vendor.parent / "Cargo.toml").read_text())
+    runtime = tomllib.loads((vendor.parent / "Cargo.toml").read_text(encoding="utf-8"))
     patched = runtime["patch"]["crates-io"]
     patches = "\n".join(
         f'{name} = {{ path = {json.dumps(str(vendor.parent / patched[name]["path"]))} }}'
@@ -80,7 +80,7 @@ def main():
     env = read_environment(Image(blob))
     with tempfile.TemporaryDirectory() as directory:
         cargo_manifest = Path(directory) / "Cargo.toml"
-        cargo_manifest.write_text(manifest())
+        cargo_manifest.write_text(manifest(), encoding="utf-8")
         command = ["cargo", "+1.95.0", "run", "--quiet", "--offline", "--manifest-path", str(cargo_manifest)]
         output = subprocess.run(command, input=b"\n".join(inputs) + b"\n",
                                 stdout=subprocess.PIPE, check=True)
