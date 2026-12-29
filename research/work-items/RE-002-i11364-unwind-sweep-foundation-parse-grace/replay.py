@@ -129,7 +129,7 @@ def context(image):
     require(addr[ADDRESS+0x1F4] == ("mov", "byte ptr [rbx], 0") and
             addr[ADDRESS+0x2E9] == ("mov", "byte ptr [rbx], 1"), "address tags")
     sites = {}
-    for line in (HERE/"address-sites.txt").read_text().splitlines():
+    for line in (HERE/"address-sites.txt").read_text(encoding="utf-8").splitlines():
         parent, pc = (int(x, 16) for x in line.split())
         ins = call(image, parent, pc, 0x64E0B88, ADDRESS)
         op, operands = ins[pc+6]
