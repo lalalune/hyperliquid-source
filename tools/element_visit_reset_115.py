@@ -66,6 +66,12 @@ def element_visit_reset(obj, visit):
     # instead of being modelled, and must not leave field 0 already
     # zeroed behind the exception. On a valid range field 0 is still
     # stored before the first visit, as the routine does.
+    # STEP is the native 0x180 element stride: rebound to 1
+    # the walk visited every byte as an element, and 0 crashed
+    # the alignment modulo raw. The empty arm never reads it.
+    if begin != end and (type(globals().get("STEP")) is not int or
+            globals().get("STEP") != 0x180):
+        raise ValueError("step constant is not the element stride")
     if begin != end and (end < begin or (end - begin) % STEP != 0):
         raise ValueError("range is not a non-negative multiple of 0x180")
     # A non-callable visit on a non-empty range must refuse before
