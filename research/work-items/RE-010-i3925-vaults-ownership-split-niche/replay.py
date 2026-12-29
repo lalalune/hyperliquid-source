@@ -181,14 +181,14 @@ def main():
         controls={'body':3821,'relocation':74,'lsda':132,'caller':7,'extent':2,'valid_wrong_callee':1})
     path = HERE / 'observations.json'
     if sys.argv[1:] == ['--record']:
-        path.write_text(json.dumps(report, indent=2)+'\n')
+        path.write_text(json.dumps(report, indent=2)+'\n', encoding="utf-8")
     else:
         need(not sys.argv[1:], 'no arguments required (author-only --record)')
         # Cargo can change the local crate disambiguator after relocating a checkout.
         # Only the source symbol's spelling is canonicalized, never target bytes,
         # operand destinations, constants, source hashes or compiler identity.
         stable = lambda obj: re.sub(r'Cs[0-9A-Za-z]+_(?=5split)', '', json.dumps(obj, sort_keys=True))
-        need(stable(report) == stable(json.loads(path.read_text())), 'saved observation drift')
+        need(stable(report) == stable(json.loads(path.read_text(encoding="utf-8"))), 'saved observation drift')
     print('PASS: 4117-byte complete split helper, 3821 invariant bytes, 74 resolved relocation fields, 132-byte LSDA')
     print('PASS: two fresh source builds equal; 4037 corruption/boundary controls; creation insertion call buffers')
     print('Static comparison only; transitive callee bodies and full vault identity remain open.')
