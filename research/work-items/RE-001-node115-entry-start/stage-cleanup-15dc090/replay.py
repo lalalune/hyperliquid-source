@@ -16,7 +16,7 @@ prev = root.parent / "join-fallback-15e3180"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     join = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+assert log.getvalue() == (prev / "offline.txt").read_text(encoding="utf-8")
 spawn = join["ctx"]
 ctx = spawn["ctx"]
 print(ctx["digest"], "join replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
