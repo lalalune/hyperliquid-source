@@ -89,7 +89,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 745 of 748 | 1,367 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 193 of 196 | 306 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 915 of 954 | 1,128 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 916 of 955 | 1,129 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **86%** | 616 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **84%** | 599 of 634 | 900 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,687 of 1,743 | 2,691 KB |
