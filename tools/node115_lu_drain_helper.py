@@ -955,7 +955,7 @@ def read(va, n):
     off = va - 0x1000
     out = subprocess.run(["od", "-An", "-tx1", "-j", str(off),
                           "-N", str(n), BINARY],
-                         capture_output=True, text=True, check=True).stdout
+                         capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
     return bytes.fromhex(out.replace(" ", "").replace("\n", ""))
 
 def va_to_off(va):
