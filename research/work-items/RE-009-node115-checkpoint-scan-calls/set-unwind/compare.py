@@ -20,7 +20,7 @@ SCANS = [
 
 def prior_body():
     packet = Path('research/work-items/RE-002-node115-wave20-sysroot-mono-census')
-    records = json.loads((packet / 'windows.json').read_text())['records']
+    records = json.loads((packet / 'windows.json').read_text(encoding="utf-8"))['records']
     data = (packet / 'bodies.bin').read_bytes()[71140:71140+938]
     sha = 'bcbaa628b4ddf6773815fb242505f9d969994cc618d6bfc6ad7afc3e322e10b7'
     assert digest(data) == sha
