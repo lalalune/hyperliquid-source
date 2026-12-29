@@ -19,7 +19,7 @@ EDGES = {0xbf: (g.TREE, '11search_tree'), 0xe9: (g.FIND, '16binary_search_by')}
 
 
 def rebuild(tmp, location=False):
-    source = (g.HERE/'guard.rs').read_text()
+    source = (g.HERE/'guard.rs').read_text(encoding="utf-8")
     # Inline the probe wrapper in Rust so the relocation itself names VecDeque.
     first = source.index('#[inline(never)]\npub fn find(')
     last = source.index('impl Entries {', first)
@@ -29,11 +29,11 @@ def rebuild(tmp, location=False):
         src = g.HERE.parent/'RE-007-i3920-dex-registry-approval'/relative
         path = tmp/relative
         path.parent.mkdir(parents=True)
-        path.write_text(src.read_text().replace('use support::Failure;', 'use crate::L1Error as Failure;'))
+        path.write_text(src.read_text(encoding="utf-8").replace('use support::Failure;', 'use crate::L1Error as Failure;'), encoding="utf-8")
         source = source.replace('UnknownPdi', 'NoDex').replace(
             'houses.get(pdi).ok_or(L1Error::NoDex).unwrap()', 'clearinghouses::get(houses, pdi)')
         source += f'\n#[path="{relative}"] mod clearinghouses;\n'
-    (tmp/'guard.rs').write_text(source)
+    (tmp/'guard.rs').write_text(source, encoding="utf-8")
     subprocess.run(g.RUST+FLAGS+['guard.rs'], cwd=tmp, check=True)
     found = {}
     for path in sorted(tmp.glob('*.o')):
@@ -112,8 +112,8 @@ def main():
                           memcmp_got=hex(MEMCMP), records=report),indent=2)+'\n'
     path = HERE/'comparison.json'
     if sys.argv[1:] == ['--write']:
-        path.write_text(raw)
-    g.require(path.read_text() == raw, 'comparison drift')
+        path.write_text(raw, encoding="utf-8")
+    g.require(path.read_text(encoding="utf-8") == raw, 'comparison drift')
 
 
 if __name__ == '__main__':
