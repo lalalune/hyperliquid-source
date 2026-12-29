@@ -380,6 +380,13 @@ def main():
         h, path = line.split(None, 1)
         path = path.strip()
         full = os.path.normpath(os.path.join(packet_dir, path))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(packet_dir))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(full)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (path,))
         check(os.path.exists(full), "MANIFEST missing file %s" % path)
         if os.path.exists(full):
             got = hashlib.sha256(open(full, "rb").read()).hexdigest()
