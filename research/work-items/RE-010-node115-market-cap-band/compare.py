@@ -47,7 +47,7 @@ prefix = next((i for i, (a, b) in enumerate(zip(db, T)) if a != b), min(len(db),
 print("rustc 1.95.0 object: %d B vs target %d B, raw-equal prefix %d B" % (len(db), SIZE, prefix))
 ll = W / "probe.ll"
 run(*RUSTC, "--emit=llvm-ir", "-o", str(ll), str(D / "probe.rs"))
-ir = ll.read_text()
+ir = ll.read_text(encoding="utf-8")
 lines = ir.splitlines()
 i0 = next(i for i, l in enumerate(lines) if l.startswith("define") and "market_cap_in_band" in l)
 i1 = next(i for i in range(i0, len(lines)) if lines[i] == "}")
@@ -63,7 +63,7 @@ assert "load atomic i32" in fn[i - 2] and "LAZY" in fn[i - 2] and "i64 24" in fn
 print("removed weight from the Once fast-path branch:", line.strip())
 lines[i0 + i] = line.rsplit(", !prof ", 1)[0]
 edited = W / "probe-once-unweighted.ll"
-edited.write_text("\n".join(lines) + "\n")
+edited.write_text("\n".join(lines) + "\n", encoding="utf-8")
 obj = W / "probe-once-unweighted.o"
 run("llc-22", "-O3", "-relocation-model=pic", "-filetype=obj", str(edited), "-o", str(obj))
 eb = body(str(obj))
