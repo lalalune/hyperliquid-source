@@ -49,7 +49,7 @@ def main(tmp):
     bias = int(text[3], 16) - int(text[4], 16)
     assert bias == 4096
     fdes = {}
-    for line in Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]:
+    for line in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         start, end, _, section, fde, *_ = line.split()
         if section == '.text':
             fdes[int(start, 16)] = int(end, 16), fde
@@ -73,7 +73,7 @@ def main(tmp):
         for row in ROWS:
             script.write_text('SECTIONS {\n' + ''.join(
                 f'.{name} {va:#x} : {{ *(.text._ZSt*__{name}*) }}\n'
-                for name, va in zip(NAMES, row)) + '}\n')
+                for name, va in zip(NAMES, row)) + '}\n', encoding="utf-8")
             run('ld', '-T', script, obj, '-o', elf)
             for i, (name, va) in enumerate(zip(NAMES, row)):
                 run('objcopy', '-O', 'binary', '-j', '.' + name, elf, raw)
