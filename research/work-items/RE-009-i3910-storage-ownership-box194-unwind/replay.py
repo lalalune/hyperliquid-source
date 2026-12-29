@@ -111,9 +111,9 @@ def controls(record):
 if __name__=='__main__':
     rec,raw=collect();controls(rec)
     if sys.argv[1:]==['--record']:
-        (HERE/'records.json').write_text(json.dumps(rec,indent=2)+'\n');(HERE/'instructions.tsv').write_text(raw)
+        (HERE/'records.json').write_text(json.dumps(rec,indent=2)+'\n', encoding="utf-8");(HERE/'instructions.tsv').write_text(raw, encoding="utf-8")
     else:
         assert not sys.argv[1:]
-        assert rec==json.loads((HERE/'records.json').read_text())
-        assert raw==(HERE/'instructions.tsv').read_text()
+        assert rec==json.loads((HERE/'records.json').read_text(encoding="utf-8"))
+        assert raw==(HERE/'instructions.tsv').read_text(encoding="utf-8")
         print('PASS: exact replay; no tracked files written; no captured code executed')
