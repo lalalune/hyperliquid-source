@@ -162,6 +162,30 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+def sse_arith32(op, left_bits, right_bits):
+    """Packed-single lane add/sub/mul/div on raw bits, mirroring sse_arith:
+    the first NaN operand wins and is quieted, a fresh NaN is indefinite."""
+    for bits in (left_bits, right_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+            return bits | (1 << 22)
+    left = struct.unpack("<f", struct.pack("<I", left_bits))[0]
+    right = struct.unpack("<f", struct.pack("<I", right_bits))[0]
+    if op == "add":
+        result = left + right
+    elif op == "sub":
+        result = left - right
+    elif op == "mul":
+        result = left * right
+    else:
+        result = fdiv(left, right)
+    if result != result:
+        return 0xFFC00000
+    try:
+        return struct.unpack("<I", struct.pack("<f", result))[0]
+    except OverflowError:
+        return 0xFF800000 if result < 0 else 0x7F800000
+
+
 def to_float(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
@@ -619,6 +643,12 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not (opsize or rep or repne):
+            reg, rm = modrm(True)
+            return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps",
+                           0x5D: "minps", 0x5E: "divps", 0x5F: "maxps"}[two],
+                          ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1720,6 +1750,23 @@ class Machine:
                                   | (((value >> 64) << row.b[1]) & MASK[8]) << 64) if row.b[1] < 64 else 0
         elif op == "psrldq":
             self.xmm[row.a[1]] = 0 if row.b[1] > 15 else self.xmm[row.a[1]] >> (8 * row.b[1])
+
+        elif op in ("addps", "mulps", "subps", "minps", "divps", "maxps"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in (0, 32, 64, 96):
+                one = (left >> shift) & MASK[4]
+                two = (right >> shift) & MASK[4]
+                if op in ("minps", "maxps"):
+                    a = struct.unpack("<f", struct.pack("<I", one))[0]
+                    b = struct.unpack("<f", struct.pack("<I", two))[0]
+                    # MINPS/MAXPS return the source lane when the
+                    # comparison is unordered or the lanes are equal.
+                    lanes.append(one if (a < b if op == "minps" else a > b) else two)
+                else:
+                    lanes.append(sse_arith32(op[:3], one, two))
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
