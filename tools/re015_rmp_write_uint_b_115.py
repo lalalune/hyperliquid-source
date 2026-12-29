@@ -23,6 +23,62 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -1994,13 +2050,13 @@ def generate(out):
         gots = ",".join(f"{g:#x}" for g in got_slots(image, ext, va))
         tags = ",".join(f"{t:#x}" for t in tag_immediates(image, ext, va))
         lines.append(f"{fam}\t{role}\t{va:#x}\t{ext[va] - va}\t{len(sweep(image, va, ext[va]))}\t{calls or '-'}\t{gots or '-'}\t{tags or '-'}")
-    (out / "functions.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "functions.tsv", "\n".join(lines) + "\n")
 
     lines = ["got_slot\tallocator_role\timport_symbol"]
     for role, slot in sorted(ALLOC_GOTS.items(), key=lambda kv: kv[1]):
         lines.append(f"{slot:#x}\t{role}\t{image.import_name(slot) if slot in image.imports else '-'}")
     lines.append(f"{ALLOC_ERROR_GOT:#x}\thandle_alloc_error\t{image.import_name(ALLOC_ERROR_GOT) if ALLOC_ERROR_GOT in image.imports else '-'}")
-    (out / "allocator-slots.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "allocator-slots.tsv", "\n".join(lines) + "\n")
 
     digest = hashlib.sha256()
     kinds = {}
@@ -2013,19 +2069,19 @@ def generate(out):
         kinds[shape] = kinds.get(shape, 0) + 1
         if c["k"] % 7 == 0:
             lines.append(case_line(c, None, got))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "cases-sample.tsv", "\n".join(lines) + "\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "controls.tsv", "\n".join(lines) + "\n")
 
     lines = ["family\trole\tfunction\tfde_bytes\tinstructions\texecuted"]
     for fam, role, va, size, n, hit in cov:
         lines.append(f"{fam}\t{role}\t{va:#x}\t{size}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    _atomic_write_text(out / "coverage.tsv", "\n".join(lines) + "\n")
 
-    (out / "equivalent-flips.txt").write_text("\n".join(equivalent) + "\n" if equivalent else "none\n")
+    _atomic_write_text(out / "equivalent-flips.txt", "\n".join(equivalent) + "\n" if equivalent else "none\n")
 
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {
@@ -2044,8 +2100,8 @@ def generate(out):
     }
     if detected != len(ctrl):
         fail(f"negative controls not detected: {[n for _, n, h in ctrl if h is None]}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps({"cases": len(results), "negative_controls": len(ctrl),
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps({"cases": len(results), "negative_controls": len(ctrl),
                                                   "negative_detected": detected}, indent=2, sort_keys=True) + "\n")
     return summary
 
