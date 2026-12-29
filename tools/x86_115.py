@@ -579,6 +579,18 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and not (rep or repne) and window[pos] >> 6 != 3 \
+                and ((window[pos] >> 3) & 7 == 7 or (opsize and (window[pos] >> 3) & 7 == 6)):
+            # CLFLUSH m8 (0F AE /7), CLFLUSHOPT m8 (66 0F AE /7) and
+            # CLWB m8 (66 0F AE /6): cache-line maintenance only, no
+            # interpreter state changes, like the prefetch hints. The
+            # mod=3 encodings are the fences below; XSAVEOPT (no 66,
+            # /6, memory) stays undecodable.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("clflush register operand at %#x" % va)
+            return finish("clwb" if reg & 7 == 6 else
+                          "clflushopt" if opsize else "clflush")
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1393,7 +1405,8 @@ class Machine:
                     if row.target == 2 and self.zf:
                         break
         elif op in ("nop", "lfence", "mfence", "sfence",
-                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
+                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2",
+                    "clflush", "clflushopt", "clwb"):
             pass
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
