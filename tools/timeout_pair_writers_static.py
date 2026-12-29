@@ -725,6 +725,8 @@ def generate(records):
 
 
 def main(argv):
+    if tuple(argv) not in ((), ('--generate',)):
+        raise SystemExit('usage: timeout_pair_writers_static.py [--generate]')
     data = TARGET.read_bytes()
     records = analyze(data)
     if '--generate' in argv:
