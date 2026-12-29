@@ -144,4 +144,10 @@ def allocation_bytes(new_capacity_elements):
         # A negative capacity otherwise wraps into a huge
         # allocation byte count no capacity can spell.
         raise ReallocInsertError("negative capacity")
+    if new_capacity_elements > MAX_ELEMENTS:
+        # Past the maximum element count the byte count exceeds
+        # the max-bytes allocation (and wraps to a small count
+        # at 2**61 elements); no capacity the helper records
+        # can spell it.
+        raise ReallocInsertError("capacity above the maximum")
     return (new_capacity_elements * 8) & QWORD_MASK
