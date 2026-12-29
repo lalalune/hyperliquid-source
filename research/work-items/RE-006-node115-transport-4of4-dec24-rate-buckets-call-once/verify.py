@@ -48,17 +48,17 @@ def compile_spelling(name, out, env):
     probe = out / 'probe'
     shutil.copytree(SOURCE, probe)
     for manifest in (probe / 'Cargo.toml', probe / 'report/Cargo.toml'):
-        text = manifest.read_text()
+        text = manifest.read_text(encoding="utf-8")
         while '../../' in text:
             text = text.replace('../../', '../')
-        manifest.write_text(text.replace('"../src/', f'"{closure.ROOT}/src/'))
+        manifest.write_text(text.replace('"../src/', f'"{closure.ROOT}/src/'), encoding="utf-8")
     expression, items = SPELLINGS[name]
-    text = (probe / 'src/main.rs').read_text()
+    text = (probe / 'src/main.rs').read_text(encoding="utf-8")
     for old, new in ((CALL, f'            source: {expression},\n'), TEMPLATE,
                      ('impl RateBuckets {\n', items + '\nimpl RateBuckets {\n')):
         require(text.count(old) == 1, f'one {old!r} in main.rs')
         text = text.replace(old, new)
-    (probe / 'src/main.rs').write_text(text)
+    (probe / 'src/main.rs').write_text(text, encoding="utf-8")
     return closure.cargo(probe, out / 'target', dict(env, RUSTFLAGS='-Csave-temps -Awarnings'))
 
 
@@ -109,7 +109,7 @@ def buckets(out, env):
     deps = compile_spelling('chosen', out, env)
     obj, section, offset, _ = constructor(deps)
     have = compiled_location(obj, section, offset, FIELD)
-    require(have == json.loads((HERE / 'location.json').read_text()), f'compiled Location {have}')
+    require(have == json.loads((HERE / 'location.json').read_text(encoding="utf-8")), f'compiled Location {have}')
     return [deps]
 
 
@@ -141,12 +141,12 @@ def main():
     if '--spellings' in sys.argv:
         table = spellings()
         if '--write' in sys.argv:
-            (HERE / 'spellings.tsv').write_text(table)
-        require((HERE / 'spellings.tsv').read_text() == table, f'spellings.tsv differs:\n{table}')
+            (HERE / 'spellings.tsv').write_text(table, encoding="utf-8")
+        require((HERE / 'spellings.tsv').read_text(encoding="utf-8") == table, f'spellings.tsv differs:\n{table}')
         print(table, end='')
         return 0
     status = closure.main(HERE, 'transport', WINDOWS, {'rate-buckets': buckets})
-    target, want = uc.load_target(), json.loads((HERE / 'location.json').read_text())
+    target, want = uc.load_target(), json.loads((HERE / 'location.json').read_text(encoding="utf-8"))
     require(node_location(target) == want, 'Location of #115')
     print(f'caller Location at +{FIELD}: {want[0]}:{want[1]}:{want[2]} in #115 and in the build')
     if '--self-test' in sys.argv:
