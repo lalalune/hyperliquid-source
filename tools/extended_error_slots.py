@@ -443,7 +443,7 @@ def objdump(start: int, size: int) -> bytes:
         ["objdump", "-d", "--show-raw-insn",
          f"--start-address={start:#x}",
          f"--stop-address={start + size:#x}", str(TARGET)],
-        check=True, capture_output=True)
+        check=True, capture_output=True, timeout=600)
     return out.stdout
 
 
