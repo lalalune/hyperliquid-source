@@ -14,7 +14,7 @@ print("RE-009 #115", digest, sys.version.split()[0], cs.__version__)
 print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
-fde = Path("work/index/node-115-fde.tsv").read_text()
+fde = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8")
 for start, end, entry in [(0x3c13520, 0x3c13609, 0x12433a0), (0x3c13610, 0x3c136ed, 0x12433d8)]:
     row = f"{start:#x}\t{end:#x}\t{end-start}\t.text\t{entry:#x}"
     assert row in fde
