@@ -14,7 +14,7 @@ data = target.read_bytes()
 assert hashlib.sha256(data).hexdigest() == digest
 print("RE-009 #115", digest, sys.version.split()[0], cs.__version__)
 print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
-assert "0x3c12800\t0x3c12af5\t757\t.text\t0x1243300" in Path("work/index/node-115-fde.tsv").read_text()
+assert "0x3c12800\t0x3c12af5\t757\t.text\t0x1243300" in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8")
 print("FDE 0x1243300 [0x3c12800,0x3c12af5)")
 rel = {}
 for line in subprocess.check_output(["readelf", "-rW", target], text=True).splitlines():
