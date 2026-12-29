@@ -75,6 +75,16 @@ class LogicUndefAf(unittest.TestCase):
             m.alu(3, 0x10, 0, 64)  # sbb carry-in: nibble borrow
             self.assertIs(m.af, True, mod.__name__)
 
+    def test_adc_sbb_unknown_carry_poison_af(self):
+        for mod in MODULES:
+            for kind in (2, 3):  # adc, sbb with unknown incoming carry
+                m = make(mod)
+                m.flags[0] = None
+                m.af = True
+                m.alu(kind, 0x0F, 0x00, 64)
+                self.assertIsNone(m.af, (mod.__name__, kind))
+
+
 
 if __name__ == "__main__":
     unittest.main()

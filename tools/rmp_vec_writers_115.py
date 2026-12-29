@@ -403,9 +403,10 @@ class RMachine(core.Machine):
         # keeping the previous instruction's value (or no value at all).
         # add/adc/sub/sbb/cmp define AF as the bit-3 carry/borrow,
         # carry-in included; unknown operands leave AF unknown too.
+        unknown_carry = kind in (2, 3) and self.flags[0] is None
         carry = int(self.flags[0]) if kind in (2, 3) and self.flags[0] is not None else 0
         result = super().alu(kind, left, right, bits)
-        if kind in (1, 4, 6) or left is None or right is None:
+        if kind in (1, 4, 6) or left is None or right is None or unknown_carry:
             self.af = None
         elif kind in (0, 2):
             self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
