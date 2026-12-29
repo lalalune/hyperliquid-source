@@ -372,6 +372,10 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xde and not opsize and not rep and not repne
+            and window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 6):
+        _reg, rm = modrm()
+        return finish("fidiv16", rm, w=2)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1100,6 +1104,14 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "fidiv16":
+            stack = getattr(self, "x87", None)
+            if stack is None:
+                stack = self.x87 = []
+            value = self.get(row.a, 2)
+            if value >= 0x8000:
+                value -= 0x10000
+            stack[-1] = stack[-1] / value
         else:
             self.step_vector(row, op)
         return row.next
