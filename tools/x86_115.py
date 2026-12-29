@@ -578,6 +578,16 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0x82 and opsize and not (rep or repne):
+                # INVPCID (66 0F 38 82) invalidates TLB entries
+                # selected by the register type (0-3) and the
+                # 128-bit descriptor at the memory operand; this
+                # model has no TLB, so no state changes.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError(
+                        "invpcid register descriptor at %#x" % va)
+                return finish("invpcid", ("r", reg), rm, 8)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1791,6 +1801,10 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "invpcid":
+            if self.regs[row.a[1]] & MASK[8] > 3:
+                raise Halt("invpcid type out of range at %#x" % row.va)
+            self.memory.bytes_at(self.address(row.b), 16)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
