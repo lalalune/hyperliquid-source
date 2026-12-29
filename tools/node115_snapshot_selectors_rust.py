@@ -187,7 +187,7 @@ def build(binary,rustc,output):
     freeze=json.loads((PACKET/'FREEZE.json').read_text())
     need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],
          'frozen expectations differ before compiler')
-    version=subprocess.check_output([str(rustc),'-Vv'],text=True)
+    version=subprocess.check_output([str(rustc),'-Vv'],text=True, timeout=600)
     need(version.startswith('rustc 1.94.1 ('),'pinned rustc1.94.1 required')
     source=(COMPONENT/'lib.rs').read_text()
     mutations=[('worker-sentinel','selector == ALL','selector == SPECIAL'),
