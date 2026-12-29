@@ -37,6 +37,25 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, read_va, relative_relocations, rip_target
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-third-step-caller-115'
@@ -250,10 +269,7 @@ def bind(data, fdes):
             'poll': hex(POLL) + ' (only reference: relocation %s)' % hex(POLL_RELOC),
             'poll_strings': [STRINGS[v].decode() for v in (0x606039, 0x606063, 0x60608e)],
         },
-        'digest_step_twin': {'fn': hex(DIGEST), 'call': hex(0x2d25712),
-                             'args': 'rdx = engine value +0x330, rcx = engine value +0x20',
-                             'equal_to': hex(A_DIGEST), 'size': hex(DIGEST_SIZE), **twin,
-                             'location': '%s:%d:%d' % (loc[0].decode(), loc[1], loc[2])},
+        'digest_step_twin': _strict_merge_pinned({'fn': hex(DIGEST), 'call': hex(0x2d25712), 'args': 'rdx = engine value +0x330, rcx = engine value +0x20', 'equal_to': hex(A_DIGEST), 'size': hex(DIGEST_SIZE)}, twin, {'location': '%s:%d:%d' % (loc[0].decode(), loc[1], loc[2])}),
         'snapshot': {'gate': hex(0x2d262ac) + ' test bl, bl',
                      'label': "'freeze' (6) when sil != 0, else 'periodic' (8)",
                      'linked_abci_state_twin': hex(LINKED) + ' (%d direct calls)' % len(linked_callers),
