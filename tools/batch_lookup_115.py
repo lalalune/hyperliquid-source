@@ -62,6 +62,11 @@ def probe_passes(hash32, count, words, rounds):
             and type(words) is not list and type(words) is not tuple \
             and type(words) is not dict:
         raise ValueError("probe words must be an exact container")
+    # A bytes/bytearray/str table spells each probed word as a
+    # byte/character value (b"\xff" probes as word 255), not as
+    # a stored 64-bit word of the descriptor array.
+    if type(words) in (bytes, bytearray, str, memoryview):
+        raise ValueError("probe words must be an exact container")
     base = probe_base(count, hash32)
     prod = (hash32 * MASK_CONST) & MASK64
     # The first word is loaded before the unsigned comparison of
