@@ -51,7 +51,15 @@ def _field(obj, name):
     # A field deleted after construction is a malformed spelling
     # like any other the model checks, not a raw AttributeError.
     try:
-        return obj.__dict__[name]
+        fields = obj.__dict__
+        # An exact Node/Holder whose __dict__ was swapped for a
+        # dict subclass spells slot/next_node (or holder fields)
+        # through its __getitem__, feeding the walk values the
+        # object never stored.
+        if type(fields) is not dict:
+            raise ValueError("%s fields must be an exact dict"
+                             % type(obj).__name__)
+        return fields[name]
     except (KeyError, AttributeError, TypeError):
         raise ValueError("%s is missing field %r"
                          % (type(obj).__name__, name))
