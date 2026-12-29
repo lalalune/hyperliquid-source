@@ -266,9 +266,9 @@ if __name__ == '__main__':
     report, raw = replay(args.active, args.alternative)
     for filename, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', raw)]:
         if args.write:
-            (HERE / filename).write_text(data)
+            (HERE / filename).write_text(data, encoding="utf-8")
         else:
-            require((HERE / filename).read_text() == data, filename+' differs')
+            require((HERE / filename).read_text(encoding="utf-8") == data, filename+' differs')
     print(SHA256, len(report['calls']), 'calls, 16 jump, 5 call and 2 x (2 opcode + 8 operand) mutations')
     print('profile address target_size source_size raw_equal unmasked_difference_offsets')
     for r in report['records']:
