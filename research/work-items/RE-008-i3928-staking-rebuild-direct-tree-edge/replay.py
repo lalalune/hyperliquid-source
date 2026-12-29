@@ -140,7 +140,7 @@ def main():
     second,objects=p.build(text,OUT/'second',FLAGS)
     assert result==compare(second,objects,node)
     # Reuse the existing exhaustive search/caller and tree boundary suites.
-    extra=(p.HERE/'checks.rs').read_text()+'\n'+(HERE/'checks.rs').read_text()
+    extra=(p.HERE/'checks.rs').read_text(encoding="utf-8")+'\n'+(HERE/'checks.rs').read_text(encoding="utf-8")
     m.run_tests(text+'\n'+extra,OUT/'tests',True)
     mutant=text.replace('Self::Large(rows) => rows.next()', 'Self::Large(rows) => rows.next_back()')
     assert mutant!=text
@@ -154,13 +154,13 @@ def main():
     inputs=[Path(__file__),HERE/'checks.rs',PRIOR,p.PRIOR,m.BASE,m.PARENT,m.HERE/'search.rs',m.HERE/'checks.rs',p.HERE/'checks.rs',ROOT/'tools/elf_index.py',ROOT/'tools/byte_progress.py']
     result['inputs']={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in inputs}
     result['reference_revision']='b659f4b9efc79b7f76fd80ae79360d08b696bdea'
-    (OUT/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (OUT/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     raw=[]
     for start,size in [(0x36c8430,838),(p.START,553)]:
         for i in cfg(node.read(start,size),start)[0]:
             if i.mnemonic=='call' or 'rip' in i.op_str:
                 raw.append(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}')
-    (OUT/'original.tsv').write_text('\n'.join(raw)+'\n')
+    (OUT/'original.tsv').write_text('\n'.join(raw)+'\n', encoding="utf-8")
     print('Two builds identical. Direct caller/tree edge: 826/826 + 537/537 nonrelocation bytes.')
     print('Search 285 != 283; diagnostic placeholder unclosed; no full path identity.')
 
