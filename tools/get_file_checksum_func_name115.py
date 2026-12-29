@@ -74,6 +74,19 @@ import sys
 from pathlib import Path
 
 
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -356,7 +369,7 @@ def verify_cases(path=CASES):
         assert header.startswith("group\tcase_id\t"), header
         for line in fh:
             group, case_id, inputs_json, expected_json = \
-                line.rstrip("\n").split("\t")
+                _strict_rstrip(line, "\n").split("\t")
             inputs = json.loads(inputs_json)
             expected = json.loads(expected_json)
             if case_id not in by_id:
@@ -454,7 +467,7 @@ def live_check():
     # The null-branch literal: the lea targets 0x974e00, which
     # holds "Unknown" in .rodata.
     lea = [i for i in insns if i.mnemonic == "lea"][0]
-    disp = int(lea.op_str.split("rip - ")[1].rstrip("]"), 16)
+    disp = int(_strict_rstrip(lea.op_str.split("rip - ")[1], "]"), 16)
     target = lea.address + lea.size - disp
     m2 = re.search(r"\.rodata\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+"
                    r"([0-9a-f]+)", out)
