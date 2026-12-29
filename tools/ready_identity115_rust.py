@@ -157,7 +157,7 @@ def verify(rustc,output):
  changes=[('enabled','enabled != 1','enabled == 1'),('borrow_bound','counter >= (1u64 << 63) - 1','counter > (1u64 << 63) - 1'),('token','row.token != key.token','row.token == key.token'),('word','row.word != key.word','row.word == key.word'),('byte_equality','read_volatile() != key.bytes','read_volatile() == key.bytes'),('match_result','if equal { return Some(true); }','if equal { return Some(false); }'),('raw_word_offset','(row.add(16) as *const u32)','(row.add(20) as *const u32)')]
  controls=[]
  for name,before,after in changes:
-  require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));cm,cb,_=own_machine(obj);witness=None
+  require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));cm,cb,_=own_machine(obj);witness=None
   for records,key,counter,enabled in cases:
    expected=project(code,records,key,counter,enabled);words=[1,int(expected['value']),counter] if expected['selected_path'] else [0];a=evaluate(cm,records,key,counter,enabled)
    if a!=words:witness=dict(counter=counter,enabled=enabled,expected=words,changed=a);break
