@@ -159,8 +159,8 @@ def glob_dat_symbol(data, slot):
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
                 index = info >> 32
-                dynsym = next(s for s in secs if s['name'] == '.dynsym')
-                dynstr = next(s for s in secs if s['name'] == '.dynstr')
+                dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
+                dynstr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in secs if s['name'] == '.dynstr'])
                 name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
                 start = dynstr['offset'] + name_off
                 return data[start:data.index(b'\0', start)].decode()
