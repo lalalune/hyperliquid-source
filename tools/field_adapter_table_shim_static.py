@@ -268,7 +268,7 @@ def generate(binary,output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
-        rows=[l for l in native.splitlines() if f'pc={OWNER[0]:016x}..{OWNER[1]:016x}' in l]
+        rows=[l for l in native.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(OWNER[0])}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(OWNER[1])}' in l]
         if len(rows)!=1:
             raise ValueError('native shim FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
