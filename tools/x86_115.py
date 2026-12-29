@@ -274,6 +274,23 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC4 and pos == 1:
+        # VEX3 (C4) BMI1: m-mmmm=2 (0F38), pp=0, L=0. The VEX.R/X/B
+        # bits are inverted REX bits; VEX.vvvv (also inverted) is the
+        # first source/control register, carried in cc. Other VEX forms
+        # stay undecodable. Width is 64 with VEX.W, else 32.
+        vex2, vex3, opcode = window[1], window[2], window[3]
+        names = {0xF2: "andn", 0xF5: "bzhi", 0xF7: "bextr"}
+        if (vex2 & 0x1F) == 2 and not vex3 & 0x04 and not vex3 & 0x03 \
+                and opcode in names:
+            rex = 0x40 | (vex3 & 0x80) >> 4 | (~vex2 & 0x80) >> 5 \
+                | (~vex2 & 0x40) >> 5 | (~vex2 & 0x20) >> 5
+            wide = bool(vex3 & 0x80)
+            width = 8 if wide else 4
+            pos = 4
+            reg, rm = modrm()
+            return finish(names[opcode], ("r", reg), rm, width,
+                          cc=(~vex3 >> 3) & 0x0F)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1808,39 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "andn":
+            # BMI1 ANDN: dest = ~src1 (cc) & src2 (b); CF/OF clear,
+            # SF/ZF/PF from the result, AF undefined.
+            result = ~self.regs[row.cc] & self.get(row.b, row.width)
+            self.set_logic(result & MASK[row.width], row.width)
+            self.put(row.a, row.width, result)
+        elif op == "bzhi":
+            # BMI1 BZHI: keep the low N bits of the source, N from the
+            # low byte of the cc register; CF when N >= operand size,
+            # OF clear, SF/ZF from the result, PF/AF undefined.
+            bits = 8 * row.width
+            count = self.regs[row.cc] & 0xFF
+            source = self.get(row.b, row.width)
+            result = source if count >= bits else source & (1 << count) - 1
+            self.cf = count >= bits
+            self.of = False
+            self.zf = result == 0
+            self.sf = bool(result & SIGN[row.width])
+            self.unsupported_flags.difference_update(("cf", "of", "zf", "sf"))
+            self.unsupported_flags.update(("pf", "af"))
+            self.put(row.a, row.width, result)
+        elif op == "bextr":
+            # BMI1 BEXTR: extract LEN bits starting at START, both from
+            # the low bytes of the cc control register; a zero length or
+            # a start past the operand yields zero. Flags are undefined.
+            bits = 8 * row.width
+            start = self.regs[row.cc] & 0xFF
+            length = self.regs[row.cc] >> 8 & 0xFF
+            source = self.get(row.b, row.width)
+            result = 0 if not length or start >= bits else \
+                source >> start & (1 << min(length, bits)) - 1
+            self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
+            self.put(row.a, row.width, result)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
