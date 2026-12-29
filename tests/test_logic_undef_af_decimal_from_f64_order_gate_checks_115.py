@@ -84,5 +84,27 @@ class LogicUndefAf(unittest.TestCase):
             self.assertIs(m.af, True, mod.__name__)
 
 
+    def test_adc_sbb_poisoned_cf_poison_af(self):
+        # ADC/SBB consume CF: with poisoned (undefined) carry-in, AF
+        # is undefined too -- it must not be computed as if carry-in
+        # were 0. Defined carry-in still defines AF (see adc above).
+        for mod in MODULES:
+            for kind in (2, 3):  # adc, sbb
+                m = machine(mod)
+                m.af = True
+                m.flags[0] = None  # poisoned CF
+                with self.assertRaises(mod.cpu.ToolError):
+                    m.alu(kind, 0x10, 0x01, 64)
+                self.assertIsNone(m.af, (mod.__name__, kind))
+            m = machine(mod)
+            m.flags[0] = False
+            m.alu(2, 0, 15, 64)  # adc, carry-in 0: no nibble carry
+            self.assertIs(m.af, False, mod.__name__)
+            m = machine(mod)
+            m.flags[0] = True
+            m.alu(3, 0x10, 0x0F, 64)  # sbb, borrow-in: nibble borrow
+            self.assertIs(m.af, True, mod.__name__)
+
+
 if __name__ == "__main__":
     unittest.main()

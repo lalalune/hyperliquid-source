@@ -167,8 +167,15 @@ class Machine(cpu.Machine):
         # it instead of keeping the previous instruction's value, and
         # define it (bit-3 carry/borrow) for add/adc/sub/sbb/cmp.
         carry = int(self.flags[0]) if kind in (2, 3) and self.flags[0] is not None else 0
+        # ADC/SBB consume CF: with poisoned (undefined) carry-in AF
+        # is undefined too, not the value for carry-in 0. Poison it
+        # before delegating -- the parent raises on unknown carry,
+        # and stale AF must not survive that either.
+        carry_unknown = kind in (2, 3) and self.flags[0] is None
+        if carry_unknown:
+            self.af = None
         res = super().alu(kind, left, right, bits)
-        if left is None or right is None or kind in (1, 4, 6):
+        if left is None or right is None or kind in (1, 4, 6) or carry_unknown:
             self.af = None
         elif kind in (0, 2):
             self.af = (left & 0xf) + (right & 0xf) + carry > 0xf
