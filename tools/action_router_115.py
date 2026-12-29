@@ -687,7 +687,10 @@ def compare(real, mod, extra_ok=True):
         if type(a) is not tuple or type(b) is not tuple or not a or not b:
             return False
         if a[0] == 'handler':
-            if len(a) < 7 or len(b) < 7 or not _strict_eq(a[:5], b[:5]):
+            # Both producers emit exactly 7 fields; a surplus field
+            # was silently ignored, so traces differing past index 6
+            # compared equal. Require exact arity.
+            if len(a) != 7 or len(b) != 7 or not _strict_eq(a[:5], b[:5]):
                 return False
             if type(b[5]) is tuple:
                 if len(b[5]) != 2 or type(b[5][1]) is not int or type(a[5]) is not int:
