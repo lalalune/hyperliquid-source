@@ -20,7 +20,7 @@ SOURCE = 'src/node115-validator-unregister/physical_removal.rs'
 sha = lambda b: hashlib.sha256(b).hexdigest()
 record = '--record' in sys.argv
 assert set(sys.argv[1:]) <= {'--record'}
-inputs = json.loads((HERE / 'inputs.json').read_text())
+inputs = json.loads((HERE / 'inputs.json').read_text(encoding="utf-8"))
 for path, digest in inputs.items():
     assert sha((ROOT / path).read_bytes()) == digest, path
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -40,7 +40,7 @@ md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 # Pin just the precise records reviewed at selection; replay does not depend
 # on mutable catalogue/registry files or any historical Git object.
-prior = json.loads((HERE / 'focused-records.json').read_text())
+prior = json.loads((HERE / 'focused-records.json').read_text(encoding="utf-8"))
 assert prior['target_sha256'] == PIN
 bounds = {r['start']: r['end'] for r in prior['windows']}
 assert bounds == {0x4562050:0x4562184, 0x4562190:0x456226a,
@@ -167,7 +167,7 @@ def compare(obj):
             wrong_addends=len(rels),extent_controls=2))
     return records
 
-source=(ROOT / SOURCE).read_text()
+source=(ROOT / SOURCE).read_text(encoding="utf-8")
 mutations=[
  ('ties','if suffix >= index {','if suffix > index {'),
  ('prefix_order','(0..index).rev()','0..index'),
@@ -186,7 +186,7 @@ with tempfile.TemporaryDirectory(dir=work,prefix='replay-') as tmp:
         obj=d/'probe.o'
         command(rust+flags+[str(HERE/'compiler_probe.rs'),'-o',str(obj)])
         builds.append(compare(obj))
-        (d/'physical_removal.rs').write_text(source)
+        (d/'physical_removal.rs').write_text(source, encoding="utf-8")
         shutil.copyfile(HERE/'checks.rs',d/'checks.rs')
         command(rust+['--edition=2021','-C','opt-level=3','-C','codegen-units=2',str(d/'checks.rs'),'-o',str(d/'checks')])
         outputs.append(command([str(d/'checks')]))
@@ -194,14 +194,14 @@ with tempfile.TemporaryDirectory(dir=work,prefix='replay-') as tmp:
     for name,old,new in mutations:
         assert source.count(old)==1,(name,old)
         d=tmp/name;d.mkdir()
-        (d/'physical_removal.rs').write_text(source.replace(old,new))
+        (d/'physical_removal.rs').write_text(source.replace(old,new), encoding="utf-8")
         shutil.copyfile(HERE/'checks.rs',d/'checks.rs')
         command(rust+['--edition=2021','-C','opt-level=3','-C','codegen-units=2',str(d/'checks.rs'),'-o',str(d/'checks')])
         result=subprocess.run([str(d/'checks')],capture_output=True,text=True)
         assert result.returncode==101,(name,result.returncode)
         assert 'assertion' in result.stderr
         # Retain full diagnostics in ignored work; use path-independent summary.
-        (work/(name+'.stderr')).write_text(result.stderr)
+        (work/(name+'.stderr')).write_text(result.stderr, encoding="utf-8")
         negatives.append(dict(mutation=name,returncode=result.returncode,assertion_failed=True))
 report=dict(target_sha256=PIN,rustc=version,capstone=cs.__version__,pyelftools=elftools.__version__,
             flags=flags,static=static,caller_fde=caller,caller_sha256=sha(caller_body),xrefs=xrefs,
@@ -211,11 +211,11 @@ report=dict(target_sha256=PIN,rustc=version,capstone=cs.__version__,pyelftools=e
 encoded=json.dumps(report,indent=2)+'\n'
 original='\n'.join(original)+'\n'
 if record:
-    (HERE/'results.json').write_text(encoded)
-    (HERE/'original.tsv').write_text(original)
+    (HERE/'results.json').write_text(encoded, encoding="utf-8")
+    (HERE/'original.tsv').write_text(original, encoding="utf-8")
 else:
-    assert (HERE/'results.json').read_text()==encoded,'results changed'
-    assert (HERE/'original.tsv').read_text()==original,'original decode changed'
+    assert (HERE/'results.json').read_text(encoding="utf-8")==encoded,'results changed'
+    assert (HERE/'original.tsv').read_text(encoding="utf-8")==original,'original decode changed'
 print(outputs[0].strip())
 for r in builds[0]:
     print(f"{r['start']:#x}: raw {r['raw_equal_bytes']}/{r['length']}; nonrelocation {r['nonrelocation_equal']}/{r['nonrelocation_equal']}; actual relocations={len(r['relocations'])}")
