@@ -16,7 +16,7 @@ SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 A,B=0x5af5b00,0x5af5ed6
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def run(args,**kw):return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
-inputs=json.loads((HERE/'inputs.json').read_text())
+inputs=json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
 for name,digest in inputs['sources'].items():assert sha((ROOT/name).read_bytes())==digest,name
 raw=(ROOT/'artifacts/node/115/hl-node').read_bytes()
 def authenticate(data):
@@ -47,7 +47,7 @@ while True:
    if any(i.address==va and i.mnemonic=='call' for i in decoded):xrefs.append({'va':hex(va),'fde_start':hex(f['start']),'fde_end':hex(f['end']),'bytes':im.read(va,5).hex()})
  cursor+=1
 text=''.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins)
-assert text==(HERE/'observations.txt').read_text()
+assert text==(HERE/'observations.txt').read_text(encoding="utf-8")
 table=0x93d270
 arms=[table+struct.unpack('<i',im.read(table+4*i,4))[0] for i in range(4)]
 assert all(a in addresses for a in arms)
@@ -106,10 +106,10 @@ expected=[oracle(r) for r in rows]
 stdin=''.join(' '.join(map(str,r))+'\n' for r in rows)
 def build(label,replacement=None,opt='3'):
  out=WORK/label;out.mkdir(exist_ok=True)
- source=(HERE/'candidate.rs').read_text()
+ source=(HERE/'candidate.rs').read_text(encoding="utf-8")
  if replacement:
   old,new=replacement;assert source.count(old)>=1;source=source.replace(old,new)
- (out/'candidate.rs').write_text(source);shutil.copyfile(HERE/'probe.rs',out/'probe.rs')
+ (out/'candidate.rs').write_text(source, encoding="utf-8");shutil.copyfile(HERE/'probe.rs',out/'probe.rs')
  flags=['--edition=2021','-C',f'opt-level={opt}','--remap-path-prefix',f'{out}=/recovered']
  run(['rustc',*flags,'probe.rs','-o','probe'],cwd=out)
  got=run([str(out/'probe')],input=stdin).stdout.splitlines()
@@ -167,6 +167,6 @@ run(['rustc','--edition=2021','--crate-type=lib','--emit=obj','-C','opt-level=3'
 assert obj.read_bytes()==second.read_bytes()
 report['two_objects_equal']=True
 (WORK/'candidate-body.bin').write_bytes(body)
-if (HERE/'candidate-body.hex').exists(): assert body.hex()+'\n'==(HERE/'candidate-body.hex').read_text()
-(WORK/'rows.tsv').write_text('\n'.join(expected)+'\n')
+if (HERE/'candidate-body.hex').exists(): assert body.hex()+'\n'==(HERE/'candidate-body.hex').read_text(encoding="utf-8")
+(WORK/'rows.tsv').write_text('\n'.join(expected)+'\n', encoding="utf-8")
 print(json.dumps(report,indent=2))
