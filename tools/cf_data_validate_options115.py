@@ -64,6 +64,20 @@ import sys
 from pathlib import Path
 
 
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -834,11 +848,11 @@ def run_case(inputs):
             return {"status": _status_dict(st)}
         if kind == "error":
             n = inputs["check"]
-            _n, _k, code_name, msg_key = CHECKS[n - 1]
+            _n, _k, code_name, msg_key = _strict_prev(CHECKS, n, 1)
             if msg_key is not None:
                 msg, _a, _l = MESSAGES[msg_key]
             else:
-                _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
+                _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, n, 1)
                 db_opts, cf_opts = _opts(overrides)
                 st = validate_options(db_opts, cf_opts)
                 msg = st.state
@@ -1090,8 +1104,8 @@ def _gen_group(rng, group, n):
                 # error site (fail_at names the site; the
                 # inputs must reach that error).
                 check = (i // 6) % 7 + 1  # inline checks 3,5,6,7,8,9,10
-                n = [3, 5, 6, 7, 8, 9, 10][check - 1]
-                _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
+                n = _strict_prev([3, 5, 6, 7, 8, 9, 10], check, 1)
+                _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, n, 1)
                 inputs.update(overrides)
                 site = {3: "status-ctor:unordered",
                         5: "status-ctor:ttl",
@@ -1117,7 +1131,7 @@ def _gen_group(rng, group, n):
                               "status-ctor:fifo": 9,
                               "status-ctor:memtable": 10}.get(site)
                 if ctor_check is not None:
-                    _m, overrides = _CHECK_FAIL_OVERRIDES[ctor_check - 1]
+                    _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, ctor_check, 1)
                     inputs.update(overrides)
                 if site in ("isinstanceof-ttl",
                             "isinstanceof-ttl-virtual"):
@@ -1142,7 +1156,7 @@ def _gen_group(rng, group, n):
                 # the pad's canary check -- StackCheckFailed.
                 # Only the inline checks have a Status-ctor site.
                 n = rng.choice([3, 5, 6, 7, 8, 9, 10])
-                _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
+                _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, n, 1)
                 inputs.update(overrides)
                 inputs["fail_at"] = {
                     3: "status-ctor:unordered",
@@ -1158,7 +1172,7 @@ def _gen_group(rng, group, n):
                 # alloc_ok=False with no fail_at: the ctor fails
                 # only when an error path runs it.
                 check = rng.randrange(1, 11)
-                _n, overrides = _CHECK_FAIL_OVERRIDES[check - 1]
+                _n, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, check, 1)
                 inputs.update(overrides)
                 inputs["alloc_ok"] = False
             expected = run_case(inputs)
@@ -1567,7 +1581,7 @@ def live_engine_check():
                                   default_cf_options()).is_ok(), None))
     for n, _k, _c, msg_key in CHECKS:
         if msg_key is None:
-            _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
+            _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, n, 1)
             db_opts, cf_opts = _opts(overrides)
             st = validate_options(db_opts, cf_opts)
             legs.append(("check %d (oracle) fails" % n,
@@ -1575,7 +1589,7 @@ def live_engine_check():
                          "%s %r" % (CODE_NAME[st.code],
                                     (st.state or "")[:24])))
         else:
-            _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
+            _m, overrides = _strict_prev(_CHECK_FAIL_OVERRIDES, n, 1)
             db_opts, cf_opts = _opts(overrides)
             st = validate_options(db_opts, cf_opts)
             msg, _a, _l = MESSAGES[msg_key]
