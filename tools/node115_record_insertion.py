@@ -13,6 +13,20 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 from gas_auction_price import decode as context_decode
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET_REL = 'research/work-items/RE-001-node115-record-insertion'
@@ -276,8 +290,8 @@ def insertion_model(records, start_index):
         saved = result[i]
         key = int.from_bytes(saved[:8], 'little')
         j = i
-        while j and int.from_bytes(result[j - 1][:8], 'little') > key:
-            result[j] = result[j - 1]
+        while j and int.from_bytes(_strict_prev(result, j, 1)[:8], 'little') > key:
+            result[j] = _strict_prev(result, j, 1)
             j -= 1
         result[j] = saved
     return result
