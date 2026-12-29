@@ -137,14 +137,14 @@ def generate(binary,output):
     report=analyze(data);spec=load_spec();output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         for row in spec['owners']:
             a,b=int(row['start'],16),int(row['end'],16)
             chosen=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(chosen)!=1:
                 raise ValueError('native curl FDE disagreement')
             lines.extend(chosen)
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             required={int(i['site'],16) for i in row['references']+row['transfers']}
             if len(ins)!=row['instructions'] or not required<=set(ins):
