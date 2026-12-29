@@ -765,7 +765,7 @@ def main(argv=None):
     parser.add_argument("--emit", action="store_true")
     args = parser.parse_args(argv)
     if args.emit:
-        print(json.dumps(derive(args.root), indent=2, sort_keys=True))
+        print(json.dumps(derive(args.root), indent=2, sort_keys=True, allow_nan=False))
         return 0
     derived, checked = verify_packet(args.root)
     print("target_sha256=" + derived["target_sha256"])
