@@ -211,8 +211,8 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
                      ("as u32", "as u64"), ("== (1 << 63) + 1", "& 0xff == 1"),
                      ("select(*parsed)", "select({let mut p=*parsed; p.swap(78,79); p})")]:
         mutant = Path(tmp)/"mutant.rs"
-        assert source.read_text().count(old) == 1
-        mutant.write_text(source.read_text().replace(old, new))
+        assert source.read_text(encoding="utf-8").count(old) == 1
+        mutant.write_text(source.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
         changed = compare(mutant)
         assert changed != expected
         print("rejected", old, "->", new, "first differing record",
