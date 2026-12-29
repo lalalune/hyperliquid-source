@@ -18,10 +18,10 @@ def build(tmp):
     _, info = prior["compile_object"](tmp, Path(sys.argv[1]))
     [obj] = tmp.glob("glue.alloc-*.rcgu.o")
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
-    layout = (HERE/"layout.ld").read_text()
+    layout = (HERE/"layout.ld").read_text(encoding="utf-8")
 
     def link(script):
-        (tmp/"script").write_text(script)
+        (tmp/"script").write_text(script, encoding="utf-8")
         out = tmp/"dispatch.so"
         run(lld, "-flavor", "gnu", "-shared", "-Bsymbolic", "-O0", "-z", "norelro",
             "--no-relax", "-T", tmp/"script", obj, "-o", out)
@@ -49,7 +49,7 @@ def main():
         assert info == build(Path(b))
     high, low, bad = (info[k] for k in ("high", "low", "shifted"))
     rows = {int(l.split()[0], 16): l.split()[:5] for l in
-            Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]}
+            Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     for name, addr in VA.items():
         assert high[name][0] == low[name][0] == addr
     for name in (".a", ".b", ".c"):
@@ -79,7 +79,7 @@ def main():
     wrong = bytes.fromhex(bad[".rela.dyn"][1])[:24]
     assert correct != wrong and struct.unpack("<QQq", correct) == (VA[".loc"], 8, VA[".file"])
     c.compare(".rela.dyn", c.relative[VA[".loc"]][0], correct)
-    catalog = json.loads(Path("research/catalogue/byte-coverage.json").read_text())["windows"]
+    catalog = json.loads(Path("research/catalogue/byte-coverage.json").read_text(encoding="utf-8"))["windows"]
     for addr, suffix in [(0x5c827a0, "__rust_alloc_error_handler"), (0x1680e80, "panic_fmt")]:
         [w] = [w for w in catalog if w["start"] == addr and w["label"].endswith(suffix)]
         assert w["raw_equal"] and sha(c.read(".text", addr, w["bytes"])) == w["target_body_sha256"]
