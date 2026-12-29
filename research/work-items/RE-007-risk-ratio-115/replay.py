@@ -290,7 +290,7 @@ def main():
         classifier_control(node, a)
         tests = load_build(W/"rebuild-b", "fixtures")
     else:
-        saved = json.loads((HERE/"records.json").read_text())["records"]
+        saved = json.loads((HERE/"records.json").read_text(encoding="utf-8"))["records"]
         stored = (HERE/"bodies.bin").read_bytes()
     bodies, records = bytearray(), []
     for index, addr in enumerate(EDGES):
