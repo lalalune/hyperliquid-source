@@ -2033,7 +2033,7 @@ class Members(Lookup):
 # ---------------------------------------------------------------------------------------------
 
 def snapshot_of(world):
-    return next((s for s in world["snaps"] if s["epoch"] == world["epoch"]), None)
+    return (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((s for s in world["snaps"] if s["epoch"] == world["epoch"])), object())
 
 
 def spec_by_address(world):
@@ -2099,7 +2099,7 @@ def member_world(shape, outer, snap_count, kinds, sizes, target, probe):
         epoch = snaps[0]["epoch"] + 1 if snaps[1]["epoch"] - snaps[0]["epoch"] > 1 else snaps[0]["epoch"]
     elif target == "alias":
         epoch = (snaps[0]["epoch"] + (1 << 32)) if snaps else (1 << 32)
-    snap = next((s for s in snaps if s["epoch"] == epoch), None)
+    snap = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((s for s in snaps if s["epoch"] == epoch)), object())
     members = list(snap["entries"]) if snap else []
     others = [e for s in snaps if s is not snap for e in s["entries"]]
     key = entry_key(shape, 4 * 1000 + 1)
@@ -2236,7 +2236,7 @@ def edits_for(image, rows):
             at = row.size - 5 if row.size >= 6 else 0
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
         elif row.op in ("cmov", "set"):
-            at = next(i for i in range(row.size) if data[i] == 0x0F) + 1
+            at = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in range(row.size) if data[i] == 0x0F)), object()) + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
         elif row.imm_at is not None and row.op not in ("call", "jmp"):
             edits.append((row.va, "immediate", {row.va + row.imm_at: data[row.imm_at] ^ 1}))
@@ -2286,7 +2286,7 @@ def flawed(world, entry, flaw):
         lower = [s for s in snaps if s["epoch"] <= epoch]
         return spec_for(dict(world, epoch=lower[-1]["epoch"]), entry) if lower else good
     if flaw == "epoch_low_32_bits":
-        near = next((s for s in snaps if s["epoch"] & MASK[4] == epoch & MASK[4]), None)
+        near = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((s for s in snaps if s["epoch"] & MASK[4] == epoch & MASK[4])), object())
         return spec_for(dict(world, epoch=near["epoch"]), entry) if near else good
     if flaw == "swapped_missing_codes":
         swap = {STATUS_NO_SNAPSHOT: STATUS_NOT_MEMBER if entry == BY_ADDRESS else STATUS_KEY_MISS,
@@ -2301,9 +2301,9 @@ def flawed(world, entry, flaw):
         if flaw == "first_match" and hits:
             return ("query", STATUS_HIT, hits[0], ())
         if flaw == "address_prefix_16" and any(a[:16] == signer[:16] for _, a in snap["entries"]) and not hits:
-            return ("query", STATUS_HIT, next(k for k, a in snap["entries"] if a[:16] == signer[:16]), ())
+            return ("query", STATUS_HIT, (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((k for k, a in snap["entries"] if a[:16] == signer[:16])), object()), ())
         if flaw == "address_suffix_16" and any(a[4:] == signer[4:] for _, a in snap["entries"]) and not hits:
-            return ("query", STATUS_HIT, next(k for k, a in snap["entries"] if a[4:] == signer[4:]), ())
+            return ("query", STATUS_HIT, (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((k for k, a in snap["entries"] if a[4:] == signer[4:])), object()), ())
         if flaw == "any_snapshot":
             every = [k for s in snaps for k, a in s["entries"] if a == signer]
             return ("query", STATUS_HIT, every[-1], ()) if every and not hits else good
