@@ -112,7 +112,7 @@ with (root / "artifacts/node/115/hl-node").open("rb") as f:
     slots[0x64df508] = 0x64df508
 
 wave = root / "research/work-items/RE-012-i3927-node-runtime-dec24-wave19/records.json"
-doc = json.loads(wave.read_text())
+doc = json.loads(wave.read_text(encoding="utf-8"))
 check(doc["target_sha256"] == SHA and doc["records"][0]["start"] == 0x2504af0, "wave")
 sibling = doc["records"][0]["sites"]
 print("node", SHA, "FDE", fde.hex(), "body", digest(target))
