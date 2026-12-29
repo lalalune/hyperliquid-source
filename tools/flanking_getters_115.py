@@ -92,7 +92,10 @@ def _field(record, name):
     for key in record:
         if type(key) is str and key == name:
             return record[key]
-    raise KeyError(name)
+    # A missing field is a malformed record spelling, like
+    # every other refusal here -- not a raw KeyError escaping
+    # the getter (e.g. refresh deleting field1440).
+    raise ValueError("record is missing field %s" % name)
 
 
 def _callable(value, name):
