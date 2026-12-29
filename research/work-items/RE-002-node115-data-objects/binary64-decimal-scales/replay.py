@@ -70,9 +70,9 @@ def main():
     assert __debug__
     node = Path("artifacts/node/115/hl-node").read_bytes()
     assert digest(node) == DIGEST
-    assert json.loads(Path("work/index/node-115-fde.json").read_text())["binary_sha256"] == DIGEST
+    assert json.loads(Path("work/index/node-115-fde.json").read_text(encoding="utf-8"))["binary_sha256"] == DIGEST
     extents = []
-    for row in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+    for row in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         fields = row.split()
         extents.append(tuple(int(fields[i], 16) for i in (0, 1, 4)))
     with tempfile.TemporaryDirectory(dir="work") as a, tempfile.TemporaryDirectory(dir="work") as b:
