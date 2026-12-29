@@ -9,6 +9,59 @@
   has the same weakness.
 - The inventory derives ownership independently of code matches. The register changes below have separate evidence.
 
+## HIP3 deployment identifiers, #3912
+
+[Ten name readers](../RE-010-i3912-hip3-deploy-names-115/) resolve
+18 perpDeploy ordinals. All 19,132 bytes and ten frame records match.
+The signed-body comparison covers 842 inputs including the nonzero
+margin table ID rule. The inventory counts 6,246 matches in 6,253
+functions. Seven bodies covering 138,596 bytes remain open.
+
+## SetBole reserve rate curve, #3912
+
+[23 RawRateCurve functions](../RE-010-i3912-raw-rate-curve-115/)
+belong to the optional y field. They include 21 existing exchange
+matches and two newly placed 437-byte JSON readers. Their two visitors
+have different extents. Both have separate compiler records. The
+inventory counts 6,236 matches in 6,243 functions. Seven bodies covering
+138,596 bytes remain open.
+
+## Vote and HIP3 key readers, #3912
+
+[63 readers](../RE-010-i3912-vote-deploy-key-readers-115/) now have
+typed anchors in action-wire. The replay checks 11 ordered arrays of
+names, 1,182 jump slots and 10,756 key inputs. These previously placed
+readers cover 14,743 bytes. The inventory counts 6,213 matches in 6,220
+functions. Seven bodies covering 138,596 bytes remain open.
+
+## Vote and deployment selectors, #3912
+
+[63 selectors](../RE-010-i3912-vote-deploy-selectors-115/) move from
+vendored crates to action-wire. Type references separate six buffered
+D and E readers while two JSON bodies serve both gas auction changes.
+All 40,911 placed bytes and 63 unwind records compare equal.
+The inventory counts 6,150 matches in 6,157 functions. Seven bodies
+covering 138,596 bytes remain open.
+
+## Five nested action enums, #3912
+
+[29 selectors](../RE-010-i3912-five-action-selectors-115/) move from
+vendored crates to action-wire. The ordered arrays identify the template
+role, contract finalization, USDC routing, address encoding and retracement
+readers. All 24,567 placed bytes and 29 unwind records compare equal.
+Three JSON routing conflicts with Bridge2 remain outside the count.
+The inventory counts 6,087 matches in 6,094 functions. Seven bodies
+covering 138,596 bytes remain open.
+
+## TWAP and trailing stop selectors, #3912
+
+[Sixteen selector bodies](../RE-010-i3912-order-setting-selectors-115/)
+move from vendored crates into action-wire. Ten buffered paths and
+eight JSON calls identify 16 distinct functions, including two shared
+JSON selectors. All 10,322 bytes compare equal after placement, with
+exact unwind records. The inventory counts 6,058 matches in 6,065
+functions. Seven bodies covering 138,596 bytes remain open.
+
 ## JSON settings in VoteGlobalAction, #3912
 
 [Both 805-byte readers](../RE-010-i3912-json-settings-805-115/)

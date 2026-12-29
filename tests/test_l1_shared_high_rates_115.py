@@ -1,6 +1,7 @@
 """RE-001 #3914. Upper tuple formatters must match the inner integer width."""
 import importlib.util
 import json
+import runpy
 from pathlib import Path
 import unittest
 
@@ -58,3 +59,8 @@ class RateFormatters(unittest.TestCase):
         self.assertEqual(control["rejected_size"], 421)
         with self.assertRaisesRegex(ValueError, "FDE"):
             self.node.function(0x5615840, control["rejected_size"])
+
+    def test_rate_dispatch_and_failure_propagation(self):
+        dispatch = runpy.run_path(str(PACKET / "dispatch.py"))
+        for name, data in dispatch["run"]().items():
+            self.assertEqual((PACKET / name).read_text(), data, name)

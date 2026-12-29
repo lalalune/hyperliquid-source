@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+providers.py with fresh objects from all four builds
+control {'bytes': 8, 'call': 20, 'fixed': 1553, 'hoisted': 0, 'obj': 5, 'raw': 1557, 'sites': 15, 'size': 1685, 'slices': 5, 'table_entries': 0}
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+5 helpers 5 distinct edge lists across records
+{'direct': 10, 'indirect': 10} {'allocator': 5, 'extent': 5, 'import': 5, 'match': 5}
+1 destinations 44 bytes 40 fixed 1 fields 0 sites
+typed {'bytes': 8, 'call': 20, 'fixed': 1553, 'hoisted': 0, 'obj': 5, 'raw': 1557, 'sites': 15, 'size': 1685, 'slices': 5, 'table_entries': 0}
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+6 helpers 6 distinct edge lists across records
+{'direct': 10, 'indirect': 10} {'allocator': 5, 'extent': 2, 'import': 5, 'match': 8}
+4 destinations 10925 bytes 10357 fixed 142 fields 30 sites
+decode.py replay
+0x2923da0 {'error': 18, 'ok': 16, 'order': 3} both fills and branch control passed
+0x4227e90 {'error': 18, 'ok': 16, 'order': 3} both fills and branch control passed
+0x2923c30 {'error': 426, 'ok': 181, 'order': 5} both fills and branch control passed
+0x4227d30 {'error': 426, 'ok': 181, 'order': 5} both fills and branch control passed
+0x5b07c50 {'error': 426, 'ok': 181, 'order': 5} both fills and branch control passed
+test_provider_operands_and_reader_outputs (test_l1_shared_nonce_set_byte_matches_115.L1SharedNonceSetByteMatches115.test_provider_operands_and_reader_outputs) ... ok
+test_registry_points_at_these_records (test_l1_shared_nonce_set_byte_matches_115.L1SharedNonceSetByteMatches115.test_registry_points_at_these_records) ... ok
+test_stored_bodies_match_target (test_l1_shared_nonce_set_byte_matches_115.L1SharedNonceSetByteMatches115.test_stored_bodies_match_target) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.814s
+
+OK
+cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml --target-dir "$d/rust"
+     Running tests/nonce_decode_115.rs
+
+running 2 tests
+test messagepack_failure_precedence ... ok
+test five_node_readers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

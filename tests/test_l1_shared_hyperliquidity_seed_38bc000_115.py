@@ -1,6 +1,7 @@
 """Compare the committed Hyperliquidity seed body with node #115, its registry row and corrupted copies."""
 import hashlib
 import json
+import runpy
 import sys
 import unittest
 from pathlib import Path
@@ -20,6 +21,14 @@ class HyperliquiditySeed(unittest.TestCase):
     def setUp(self):
         self.body = (PACKET / "bodies.bin").read_bytes()
         self.record, = json.loads((PACKET / "census.json").read_text())["records"]
+
+    @unittest.skipUnless(NODE.exists(), "needs the #115 artifact")
+    def test_compiled_operands_and_registry_replay(self):
+        for script in ("operands.py", "registry.py"):
+            with self.subTest(script=script):
+                packet = runpy.run_path(str(PACKET / script))
+                for name, data in packet["run"]().items():
+                    self.assertEqual((PACKET / name).read_text(), data, name)
 
     def test_registry_row(self):
         shard = json.loads((ROOT / "research/byte-windows/five-l1-tracker-1225.json").read_text())

@@ -23,7 +23,7 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
     let mut r = Reader::body(bytes, None);
     let (variant, fields) = r.header()?;
     match variant.index {
-        17 | 27 | 60 if fields == 1 && r.mode == ContainerMode::Map => {
+        17 | 27 | 60 | 68 if fields == 1 && r.mode == ContainerMode::Map => {
             // Buffered variants use the Serde ordinals. In particular,
             // enableFreezePrivilege precedes freezeUser on the wire.
             let names: &[&str] = match variant.index {
@@ -46,12 +46,38 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
                     "enableQuoteToken",
                     "disableQuoteToken",
                 ],
+                68 => &[
+                    "registerAsset",
+                    "registerAsset2",
+                    "setOracle",
+                    "haltTrading",
+                    "insertMarginTable",
+                    "setFeeRecipient",
+                    "setMarginTableIds",
+                    "setOpenInterestCaps",
+                    "setFundingMultipliers",
+                    "setFundingInterestRates",
+                    "setFundingClamps",
+                    "setSubDeployers",
+                    "setMarginModes",
+                    "setDeployerFees",
+                    "disableDex",
+                    "setPerpAnnotation",
+                    "migrateDexQuoteToken",
+                    "star",
+                ],
                 _ => &["unjailSelf", "jailSelf", "voteJail"],
             };
             let mut input = Pack(r.remaining());
-            let key = names[input.buffered_key(names)?];
-            if key == "changeProfile" {
-                return input.change_profile(mode);
+            let index = input.buffered_key(names)?;
+            let key = names[index];
+            match key {
+                "changeProfile" => return input.change_profile(mode),
+                "registerAsset" | "registerAsset2" => return input.register_asset(index, mode),
+                _ if variant.index == 68 && matches!(index, 6..=10 | 12 | 13) => {
+                    return input.deploy_map(index, mode);
+                }
+                _ => {}
             }
             if matches!(r.peek()?, 0xa0..=0xbf) {
                 return named::rewrite(bytes, mode, DataMode::Binary, &mut [], false);
@@ -81,13 +107,6 @@ fn rewrite(bytes: &[u8], mode: ContainerMode, allow_multi: bool) -> Option<Vec<u
             }
             .encode(mode)
             .ok()
-        }
-        68 if fields == 1 && r.mode == ContainerMode::Map => {
-            let mut input = Pack(r.remaining());
-            match input.buffered_key(&["registerAsset", "registerAsset2"]) {
-                Some(index) => input.register_asset(index, mode),
-                None => named::rewrite(bytes, mode, DataMode::Binary, &mut [], false),
-            }
         }
         91 if fields == 1 => {
             let mut input = Pack(r.remaining());
@@ -739,13 +758,77 @@ impl<'a> Pack<'a> {
         self.0.is_empty().then_some(n)
     }
 
+    fn next_str(&mut self) -> Option<&'a str> {
+        match self.head()? {
+            Head::Text(s) => Some(s),
+            Head::Bytes(b) => std::str::from_utf8(b).ok(),
+            _ => None,
+        }
+    }
+
     fn buffered_str(&mut self) -> Option<&'a str> {
-        let s = match self.head()? {
-            Head::Text(s) => s,
-            Head::Bytes(b) => std::str::from_utf8(b).ok()?,
+        let s = self.next_str()?;
+        self.0.is_empty().then_some(s)
+    }
+
+    // #115 requires a nonzero u32 in both registration requests and table updates.
+    fn margin_table_id(&mut self) -> Option<u32> {
+        let id = u32::try_from(self.unsigned()?).ok()?;
+        (id != 0).then_some(id)
+    }
+
+    // Buffered coin maps accept both a map and an array of key/value pairs.
+    // Both writers emit sorted pairs, and repeated keys are errors.
+    fn coin_map<T>(&mut self, read: impl Fn(&mut Self) -> Option<T>) -> Option<Vec<(&'a str, T)>> {
+        let (count, pairs) = match self.head()? {
+            Head::Map(n) => (n, false),
+            Head::Array(n) => (n, true),
             _ => return None,
         };
-        self.0.is_empty().then_some(s)
+        let mut entries = std::collections::BTreeMap::new();
+        for _ in 0..count {
+            if pairs && !matches!(self.head()?, Head::Array(2)) {
+                return None;
+            }
+            let coin = self.next_str()?;
+            let start = self.0;
+            self.skip(DEPTH - 2 - usize::from(pairs))?;
+            let item = read(&mut Pack(&start[..start.len() - self.0.len()]))?;
+            if entries.insert(coin, item).is_some() {
+                return None;
+            }
+        }
+        Some(entries.into_iter().collect())
+    }
+
+    fn deploy_map(&mut self, index: usize, mode: ContainerMode) -> Option<Vec<u8>> {
+        use super::nested::{
+            perp::{DeployerFee, PerpDeploy},
+            NestedAction,
+        };
+        let deploy = match index {
+            6 => PerpDeploy::SetMarginTableIds(self.coin_map(Self::margin_table_id)?),
+            7 => PerpDeploy::SetOpenInterestCaps(self.coin_map(|cap| {
+                if cap.0 == [0xc0] {
+                    Some(None)
+                } else {
+                    cap.unsigned().map(Some)
+                }
+            })?),
+            8 => PerpDeploy::SetFundingMultipliers(self.coin_map(Self::buffered_str)?),
+            9 => PerpDeploy::SetFundingInterestRates(self.coin_map(Self::buffered_str)?),
+            10 => PerpDeploy::SetFundingClamps(self.coin_map(Self::buffered_str)?),
+            12 => PerpDeploy::SetMarginModes(self.coin_map(Self::margin_mode)?),
+            13 => PerpDeploy::SetDeployerFees(self.coin_map(|fee| {
+                let [scale, growth] = fee.record_fields(&["scale", "growthMode"], 2, true)?;
+                Some(DeployerFee {
+                    scale: Pack(scale?).buffered_str()?,
+                    growth_mode: value(growth?)?,
+                })
+            })?),
+            _ => return None,
+        };
+        NestedAction::PerpDeploy(deploy).encode(mode).ok()
     }
 
     fn margin_mode(&mut self) -> Option<super::nested::perp::MarginMode> {
@@ -820,7 +903,7 @@ impl<'a> Pack<'a> {
         let coin = Pack(coin?).buffered_str()?;
         let sz_decimals = Pack(sz?).unsigned()?.try_into().ok()?;
         let oracle_px = Pack(px?).buffered_str()?;
-        let margin_table_id = Pack(table?).unsigned()?.try_into().ok()?;
+        let margin_table_id = Pack(table?).margin_table_id()?;
         let deploy = if index == 0 {
             PerpDeploy::RegisterAsset(RegisterAsset {
                 max_gas,

@@ -38585,30 +38585,49 @@
     },
     {
       "id": "alt-trading-json-4519bc0",
-      "label": "serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize::hc324052e533ceccc (0x4519bc0)",
-      "component": "foundation",
-      "dependency": "vendored-crates",
+      "label": "RawRateCurve optional JSON reader in SetBole Reserve y at 0x4519bc0",
+      "component": "action-wire",
       "target": "node115",
       "start": 72457152,
       "end": 72457589,
       "target_body_sha256": "a7259b4ee0e0bf063b14fd4fe5f24652ba4fd583ac4ea50f7763412eda7bc808",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-raw-rate-curve-115/placed.bin",
         "encoding": "binary",
-        "offset": 639980,
+        "offset": 437,
         "length": 437,
-        "body_sha256": "609d5b88a98416e99c38a2a454415efe4db3ac16701900bde6ce42a3fa1c7bad"
+        "body_sha256": "a7259b4ee0e0bf063b14fd4fe5f24652ba4fd583ac4ea50f7763412eda7bc808"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
-        "pointer": [
-          "windows",
-          809,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO rebuild with audited relocation-field placement",
+      "boundary_basis": "Entire #115 FDE with code, type name, key table, source location and unwind checked in RE-010-i3912-raw-rate-curve-115. Helper bodies excluded.",
+      "evidence": "research/work-items/RE-010-i3912-raw-rate-curve-115/README.md",
+      "prior_candidate": {
+        "id": "alt-trading-json-4519bc0",
+        "label": "serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize::hc324052e533ceccc (0x4519bc0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 72457152,
+        "end": 72457589,
+        "target_body_sha256": "a7259b4ee0e0bf063b14fd4fe5f24652ba4fd583ac4ea50f7763412eda7bc808",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 639980,
+          "length": 437,
+          "body_sha256": "609d5b88a98416e99c38a2a454415efe4db3ac16701900bde6ce42a3fa1c7bad"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            809,
+            "relocations"
+          ]
+        }
       }
     },
     {
