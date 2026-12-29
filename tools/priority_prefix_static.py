@@ -93,7 +93,7 @@ def transfer_certificate(prefix):
 def analyze(data):
     _, fs, _ = fde_extents(data)
     frames = {(f['start'], f['end']): f for f in fs}
-    relsec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    relsec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     rels = {}
     for a, i, v in struct.iter_unpack('<QQq', data[relsec['offset']:relsec['offset']+relsec['size']]):
         # A second record for one slot silently shadowed the
