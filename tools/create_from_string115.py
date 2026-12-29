@@ -1065,7 +1065,7 @@ def _va_to_off(va):
     if _LOADS is None:
         out = subprocess.check_output(
             ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")]
-        ).decode()
+        , stdin=subprocess.DEVNULL).decode()
         _LOADS = []
         for line in out.splitlines():
             p = line.split()
