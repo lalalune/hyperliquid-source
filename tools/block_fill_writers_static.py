@@ -813,7 +813,7 @@ def caller_census(data):
             return f'{ordered[i][0]:#x}..{ordered[i][1]:#x}'
         return None
 
-    text_sec = next((s for s in sections(data) if s['name'] == '.text'), None)
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     check(text_sec is not None, 'missing.text section')
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
@@ -860,7 +860,7 @@ RIP_OPS = (0x8D, 0x8B, 0x89, 0x88, 0x39, 0x3B)
 
 def rip_references(data, target):
     """Rip-relative references to an exact address anywhere in .text."""
-    text_sec = next((s for s in sections(data) if s['name'] == '.text'), None)
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     check(text_sec is not None, 'missing.text section')
     base = text_sec['address']
     body = bytes(data[text_sec['offset']:
@@ -894,7 +894,7 @@ def slot_census(data):
         pos = data.find(needle, pos + 1)
     check(len(occurrences) == 1,
           'b-side caller address occurrence count changed')
-    rela = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
+    rela = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     check(rela is not None, 'missing.rela.dyn section')
     check(rela['size'] % 24 == 0, 'truncated.rela.dyn section')
     entries = {}
