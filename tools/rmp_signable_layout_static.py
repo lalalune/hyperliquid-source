@@ -53,7 +53,7 @@ def read(data, va, n):
 
 
 def relocations(data):
-    sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in sections(data) if s['name'] == '.rela.dyn'])
     out = {}
     for off, info, add in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
         if info & 0xffffffff == 8:
@@ -198,7 +198,7 @@ def analyze(data):
     _summary, extents, _records = fde_extents(data)
     by_start = {e['start']: e for e in extents}
     owners = {}
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     for role, (start, end) in OWNERS.items():
         ext = by_start.get(start)
         if ext is None or ext['end'] != end:
@@ -293,7 +293,7 @@ def unwrap_site(data):
 
 
 def direct_callers(data):
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     _summary, extents, _records = fde_extents(data)
@@ -372,7 +372,7 @@ def generate(binary, output):
         cie_lines = [l for l in readelf if len(l.split()) > 3 and l.split()[0] == cie_ref and ' CIE' in l]
         if len(cie_lines) != 1:
             raise ValueError(f'expected one CIE line for {owner["role"]}')
-        eh = next(s for s in sections(data) if s['name'] == '.eh_frame')
+        eh = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.eh_frame'")))([s for s in sections(data) if s['name'] == '.eh_frame'])
         def record(line):
             off, size = int(line.split()[0], 16), int(line.split()[1], 16)
             raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
