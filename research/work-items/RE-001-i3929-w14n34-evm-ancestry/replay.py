@@ -77,8 +77,8 @@ def check_focus(registry=None, blob=None):
             'Target node #115 identity changed')
     text = next(s for s in mod.sections(blob) if s['name'] == '.text')
     fdes = {(f['start'], f['end']) for f in eh_frame_records(blob)[1]}
-    previous = json.loads((ORIGINAL / 'previous.json').read_text())['windows']
-    focus = json.loads((PACKET / 'focus.json').read_text())
+    previous = json.loads((ORIGINAL / 'previous.json').read_text(encoding="utf-8"))['windows']
+    focus = json.loads((PACKET / 'focus.json').read_text(encoding="utf-8"))
     expected = {w['id']: w for w in focus['windows']}
     expected.update(previous)
     by_id = {}
@@ -167,7 +167,7 @@ def check_focus(registry=None, blob=None):
                     for i in md.disasm(captured, live['start'])]})
         rows.append({'id': wid, 'start': live['start'], 'end': live['end'],
                      'target_hex': captured.hex() if wid not in previous else None})
-    require(json.loads((PACKET / 'target-records.json').read_text()) ==
+    require(json.loads((PACKET / 'target-records.json').read_text(encoding="utf-8")) ==
             {'target_sha256': mod.TARGET_SHA256, 'records': captured_records},
             'Focused target disassembly changed')
     # Exact focused census records, independent of today's window metadata.
