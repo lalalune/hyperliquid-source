@@ -911,7 +911,7 @@ def generate_evidence(data):
         'expiry_vectors_synthetic': len(expiry_rows),
         'limitations': 'Selected static evidence and synthetic predicates; no captured execution or full helper closure.',
     }
-    files['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    files['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
     return files
 
 
