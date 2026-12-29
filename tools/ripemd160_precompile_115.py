@@ -2825,10 +2825,10 @@ def build(out):
         "cases": cases, "negative_controls": total_controls, "negative_detected": detected, "equivalent": len(equivalent),
         "compress_cases": matched, "wrapper_stub_cases": WRAPPER_STUB_CASES, "wrapper_real_cases": WRAPPER_REAL_CASES,
         "published_vectors": len(vec), "sha_compress_cases": smatched, "sha_wrapper_stub_cases": SHA_WRAPPER_STUB_CASES,
-        "sha_wrapper_real_cases": SHA_WRAPPER_REAL_CASES, "sha_hashlib_vectors": len(sha_vec)}, indent=1, sort_keys=True) + "\n")
+        "sha_wrapper_real_cases": SHA_WRAPPER_REAL_CASES, "sha_hashlib_vectors": len(sha_vec)}, indent=1, sort_keys=True, allow_nan=False) + "\n")
     write(out / "summary.json", json.dumps({
         "target_sha256": SHA256, "wrapper": hex(WRAPPER), "block": hex(COMPRESS), "table_slot": hex(TABLE_SLOT),
-        "compress_machine_steps": csteps, "sha_compress_machine_steps": ssteps, "controls": total_controls, "detected": detected, "equivalent": len(equivalent)}, indent=1, sort_keys=True) + "\n")
+        "compress_machine_steps": csteps, "sha_compress_machine_steps": ssteps, "controls": total_controls, "detected": detected, "equivalent": len(equivalent)}, indent=1, sort_keys=True, allow_nan=False) + "\n")
     names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
     return names
 
