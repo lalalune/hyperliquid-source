@@ -400,6 +400,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x6E and not opsize and not rep and not repne and wide:
+            reg, rm = modrm(False)
+            return finish("movqmmload", ("x", reg & 7), rm, 8)
         if two == 0x0B:
             return finish("ud2")
         if two == 0x50 and opsize:
@@ -1289,6 +1292,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movqmmload":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | self.get(row.b, 8)
         else:
             self.step_vector(row, op)
         return row.next
