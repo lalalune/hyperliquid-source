@@ -788,7 +788,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -837,13 +837,43 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        result = {
-            0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
-            5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
-        }[code >> 1]
-        return bool(result) != bool(code & 1)
+        # A poisoned (None, undefined) flag must not be silently read as
+        # clear: refuse when the outcome actually depends on it. Compound
+        # conditions still resolve when a defined flag already decides
+        # them (e.g. CF=1 decides JBE whatever ZF is).
+        def need(flag, name):
+            if flag is None:
+                raise Halt("condition reads undefined %s flag" % name)
+            return bool(flag)
+
+        kind = code >> 1
+        if kind == 0:
+            result = need(self.of, "OF")
+        elif kind == 1:
+            result = need(self.cf, "CF")
+        elif kind == 2:
+            result = need(self.zf, "ZF")
+        elif kind == 3:
+            result = self.cf is True or self.zf is True or (
+                need(self.cf, "CF") or need(self.zf, "ZF"))
+        elif kind == 4:
+            result = need(self.sf, "SF")
+        elif kind == 5:
+            result = need(self.pf, "PF")
+        elif kind == 6:
+            result = need(self.sf, "SF") != need(self.of, "OF")
+        else:
+            result = self.zf is True or (
+                (self.sf is not None and self.of is not None
+                 and bool(self.sf) != bool(self.of))
+                or (need(self.zf, "ZF")
+                    or need(self.sf, "SF") != need(self.of, "OF")))
+        return result != bool(code & 1)
 
     def set_logic(self, result, width):
+        # AND/OR/XOR/TEST (and shifts sharing this helper) leave AF
+        # undefined; poison it instead of keeping a stale value.
+        self.af = None
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
@@ -863,6 +893,9 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        # AF is the carry/borrow out of bit 3 (defined for add/sub/cmp/
+        # inc/dec/neg, all of which route through here).
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value, width=8):
@@ -1094,17 +1127,23 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> bits)
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
         elif op == "mul":
             if width == 1:
                 # Byte mul is AX = AL * src; RDX plays no part.
                 product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
+                # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+                self.sf = self.zf = self.pf = self.af = None
             else:
                 product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+                # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+                self.sf = self.zf = self.pf = self.af = None
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
@@ -1112,6 +1151,8 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
             self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar", "sal"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
@@ -1192,6 +1233,8 @@ class Machine:
             right -= (right >> (bits - 1)) << bits
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
             self.put(row.a, width, product)
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
@@ -1250,6 +1293,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            # All status flags are undefined after div; poison them.
+            self.cf = self.of = self.sf = self.zf = self.pf = self.af = None
         elif op == "movsxd":
             if width == 8:
                 value = self.get(row.b, 4)
