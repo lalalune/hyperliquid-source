@@ -180,7 +180,16 @@ def flag_clear(owner, threshold, events):
         chunk = _chunk_for(chunks, slot)
         if chunk is None:
             raise ValueError("no chunk for slot %#x" % slot)
-        entry = chunk.entry_at(cursor)
+        # Exact Chunk, checked here rather than only inside
+        # entry_at: a subclass overriding entry_at (or a fake
+        # non-Chunk with its own entry_at) never runs that
+        # check, so it spelled an entry -- at a base the slot
+        # does not name -- and the walk cleared its flag.
+        # Calling Chunk.entry_at unbound also keeps an
+        # instance-attribute entry_at shadow from dispatching.
+        if type(chunk) is not Chunk:
+            raise ValueError("chunk must be an exact Chunk")
+        entry = Chunk.entry_at(chunk, cursor)
         key = _exact("key", entry.key, MASK64)
         if key > threshold:
             stop_event = ("stop: key %#x above threshold %#x"
