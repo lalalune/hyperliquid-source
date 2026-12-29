@@ -124,6 +124,14 @@ def _check_list(head, seen, heap_seen=None):
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
+        if any(not any(type(key) is str and key == field
+                       for key in node.__dict__)
+               for field in ("label", "child", "next",
+                             "str_a", "str_b")):
+            # A deleted modelled slot crashed with a raw
+            # AttributeError on the child/string/next read
+            # instead of the ValueError shape refusal.
+            raise ValueError("node is missing a modelled field")
         if id(node) in seen:
             raise ValueError("cyclic tree at node")
         if type(node.label) is not str:
