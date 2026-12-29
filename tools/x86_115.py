@@ -530,7 +530,7 @@ def decode(read, va):
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
-                raise EvidenceError("high byte register at %#x" % va)
+                rm = ("h", rm[1] - 4)  # MOVSX r, AH/BH/CH/DH (no REX)
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
@@ -748,6 +748,8 @@ def decode(read, va):
             return finish("movnti", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
+            if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                rm = ("h", rm[1] - 4)  # MOVZX r, AH/BH/CH/DH (no REX)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
@@ -1107,8 +1109,6 @@ class Machine:
             elif op == "btc":
                 self.put(row.a, width, value ^ 1 << bit)
         elif op == "movsx":
-            if row.cc == 1 and row.b[0] == "r" and 4 <= row.b[1] <= 7 and not self.encoding_rex(row):
-                raise Halt("unmodeled high-byte sign-extension source")
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
         elif op in ("rol", "ror", "rcl", "rcr"):
@@ -1180,8 +1180,6 @@ class Machine:
                 self.regs[RSP] += row.target
             return target
         elif op == "movzx":
-            if row.cc == 1 and row.b[0] == "r" and 4 <= row.b[1] <= 7 and not self.encoding_rex(row):
-                raise Halt("unmodeled high-byte zero-extension source")
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
