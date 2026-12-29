@@ -27,15 +27,15 @@ assert sha(image) == digest
 sec = {s["name"]:s for s in sections(image)}
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 extract = runpy.run_path("research/work-items/RE-001-node115-upper-l1map-drop-variants/build.py")["obj_functions"]
-source = (here.parent/"probe.rs").read_text().split("use std::collections")[0]
-source += (here.parent/"selection-order/selection.rs").read_text() + (here/"batch.rs").read_text()
+source = (here.parent/"probe.rs").read_text(encoding="utf-8").split("use std::collections")[0]
+source += (here.parent/"selection-order/selection.rs").read_text(encoding="utf-8") + (here/"batch.rs").read_text(encoding="utf-8")
 flags = "rustc +1.95.0 --edition=2021 --crate-type cdylib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-inline-threshold=225 -Csave-temps row.rs".split()
 
 
 def build(code):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
-        (root/"row.rs").write_text(code)
+        (root/"row.rs").write_text(code, encoding="utf-8")
         sp.run(flags, cwd=root, check=True)
         objs = list(root.glob("row.row.*.rcgu.o"))
         symbols = {k:v for obj in objs for k,v in extract(obj, "^project$|3row|insert|IntoIter|BTreeSet").items()}
@@ -72,7 +72,7 @@ def main():
     assert len(before["non_relocation_difference_offsets"])==67
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
-        (root/"row.rs").write_text(model)
+        (root/"row.rs").write_text(model, encoding="utf-8")
         sp.run("rustc +1.95.0 --edition=2021 --test row.rs".split(),cwd=root,check=True)
         sp.run(["./row","--quiet"],cwd=root,check=True,stdout=sp.PIPE)
     frames = sp.check_output(["readelf","-wf",node],text=True).splitlines()
@@ -139,9 +139,9 @@ def main():
                 bindings=lines,records=records,prior=dict(body=prior.hex(),rel=pr,comparison=before))
     encoded=json.dumps(result,indent=2)+"\n"
     if sys.argv[1:]==["--emit"]:
-        (packet/"records.json").write_text(encoded)
+        (packet/"records.json").write_text(encoded, encoding="utf-8")
     else:
-        assert (packet/"records.json").read_text()==encoded
+        assert (packet/"records.json").read_text(encoding="utf-8")==encoded
     print("Rejected single-bit changes at every placed byte, including relocation fields.")
 
 if __name__=="__main__":
