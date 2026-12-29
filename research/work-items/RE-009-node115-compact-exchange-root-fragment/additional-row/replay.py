@@ -111,7 +111,7 @@ def main():
             assert all(compare(probe, image)), (tag, bit)
     print("6 cases and 384 single-bit mutations of tag, payload and following word passed")
 
-    source = (PACKET / "row.rs").read_text()
+    source = (PACKET / "row.rs").read_text(encoding="utf-8")
     for name, old, new, tag in [
         ("wide", "0x10fc] == 1u32", "0x1100] == 1u64", 0x100000001),
         ("zero-word", "leaf(1, &[])", "leaf(1, &[0; 8])", 1),
@@ -120,7 +120,7 @@ def main():
         mutant = WORK / name
         mutant.mkdir(exist_ok=True)
         (mutant / "check.rs").write_bytes((PACKET / "check.rs").read_bytes())
-        (mutant / "row.rs").write_text(source.replace(old, new))
+        (mutant / "row.rs").write_text(source.replace(old, new), encoding="utf-8")
         print("expected mismatch", name)
         assert compare(build(mutant), fixture(tag, mixed), True) == (False, False)
     print("Both compiled corruptions detected in serialization and digest")
