@@ -578,6 +578,15 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF8 and opsize and not (rep or repne):
+                # MOVDIR64B (66 0F 38 F8): the register operand holds
+                # the destination address and the ModRM operand is the
+                # 64-byte memory source; there is no register source.
+                # F2/F3 forms are ENQCMD/ENQCMDS and stay refused.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movdir64b register source at %#x" % va)
+                return finish("movdir64b", ("r", reg), rm, 8)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1791,6 +1800,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movdir64b":
+            # Direct-store hint only: exactly the 64 source bytes land
+            # at the address in the register operand, flags untouched.
+            data = self.memory.bytes_at(self.address(row.b), 64)
+            self.memory.put_bytes(self.regs[row.a[1]], data)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
