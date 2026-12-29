@@ -12,7 +12,7 @@ prev = root.parent / "stage-cleanup-15dc090"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     stage = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+assert log.getvalue() == (prev / "offline.txt").read_text(encoding="utf-8")
 print(stage["ctx"]["digest"], "stage replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 record, edge, slot, compare = (stage[k] for k in ("record", "edge", "slot", "compare"))
 spawn = stage["spawn"]
