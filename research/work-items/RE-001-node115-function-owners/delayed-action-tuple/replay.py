@@ -61,7 +61,7 @@ assert [ix[k].op_str for k in (0x2755c6f,0x2755c73,0x2755c77)]==['bpl, 1','bpl, 
 
 # Reject the same-size RE-022 candidate without aligning different instructions.
 d = f.root/'RE-022-i3924-delayed-action-vecref-serialize'
-r, = a.json.loads((d/'records.json').read_text())['records']
+r, = a.json.loads((d/'records.json').read_text(encoding="utf-8"))['records']
 raw = (d/'bodies.bin').read_bytes()
 assert len(raw)==842 and a.sha(raw)==r['source_body_sha256']
 target = a.image[left-4096:left-4096+842]
