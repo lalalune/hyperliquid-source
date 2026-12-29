@@ -60,5 +60,5 @@ for reader, sites in (("rpc", (0x5ab3af4, 0x5ab3af4)),
         assert rows[-3]["polls"][-1]["result"][2] == "kind37"
 tsv = "".join(line.rstrip("\t") + "\n" for line in v.tsv_rows(rows).splitlines())
 if sys.argv[1:] == ["--write"]:
-    (here / "vectors.tsv").write_text(tsv)
-assert tsv == (here / "vectors.tsv").read_text()
+    (here / "vectors.tsv").write_text(tsv, encoding="utf-8")
+assert tsv == (here / "vectors.tsv").read_text(encoding="utf-8")
