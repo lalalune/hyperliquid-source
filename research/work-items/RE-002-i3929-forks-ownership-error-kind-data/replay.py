@@ -169,14 +169,14 @@ def main():
     require(version=='rustc 1.95.0 (59807616e 2026-04-14)','pinned compiler')
     blob=(ROOT/'artifacts/node/115/hl-node').read_bytes(); require(sha(blob)==SHA,'target identity')
     im=Image(blob)
-    seeds=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text())
+    seeds=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text(encoding="utf-8"))
     require(seeds['binary_sha256']==SHA,'seed binding')
     work=ROOT/'work/worker47-round7';work.mkdir(parents=True,exist_ok=True)
     temp=Path(tempfile.mkdtemp(prefix='replay-',dir=work))
     (temp/'second').mkdir()
     objs={o:build(temp,o) for o in CASES}
     prior_path=ROOT/'research/work-items/RE-002-node115-vendor-overflow-census/census.json'
-    prior=json.loads(prior_path.read_text())
+    prior=json.loads(prior_path.read_text(encoding="utf-8"))
     old,=[r for r in prior['records'] if r['start']==CASES['fork'][0]]
     source_blob=(prior_path.parent/prior['bodies']['path']).read_bytes()
     require(sha(source_blob)==prior['bodies']['sha256'],'prior source archive')
@@ -239,9 +239,9 @@ def main():
              linkage=linkage(im,owner,a,display,site,slot),
              controls=dict(code_mutations=count,data_mutations=data_count,masked_code_mutations=masked_count,extent_mutations=2,swapped_owner_rejected=True))
     encoded=json.dumps(report,indent=2,sort_keys=True)+'\n'
-    output=temp/'observations.json';output.write_text(encoded)
+    output=temp/'observations.json';output.write_text(encoded, encoding="utf-8")
     expected=PACKET/'observations.json'
-    if expected.exists():require(expected.read_text()==encoded,'recorded observations differ')
+    if expected.exists():require(expected.read_text(encoding="utf-8")==encoded,'recorded observations differ')
     print('PASS: two complete helpers, all compiler-linked CFG/string/length data, two fresh builds per profile')
     print('PASS: compiled literal and cross-profile negatives; code/data/extent/owner controls')
     print('Output:',output.relative_to(ROOT))
