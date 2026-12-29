@@ -2010,7 +2010,7 @@ def spec_search(world):
     epochs = [s["epoch"] for s in world["snaps"]]
     target = world["epoch"]
     if target in epochs:
-        return ("search", 0, epochs.index(target))
+        return ("search", 0, (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(epochs, target))
     return ("search", 1, sum(1 for e in epochs if e < target))
 
 
