@@ -84,7 +84,13 @@ def _begin(container, name):
 
 
 def _span(begin, cap):
-    return (_qword("cap", cap) - begin) & MASK64
+    cap = _qword("cap", cap)
+    if cap < begin:
+        # A capacity end before the begin is not a span: the
+        # subtraction wrapped to a near-2**64 free size for a
+        # buffer that holds no such range.
+        raise ValueError("cap is before begin")
+    return (cap - begin) & MASK64
 
 
 def _snapshot_string_vector(vec, name):
