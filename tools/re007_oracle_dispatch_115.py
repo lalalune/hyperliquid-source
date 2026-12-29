@@ -426,6 +426,96 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] & 0x60 != 0x60 and window[pos + 2] & 0x18 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x43 and window[pos + 4] >> 6 != 3:
+        # AVX512F VGETEXPSS/VGETEXPSD,
+        # the masked scalar memory-source
+        # forms (EVEX.NDS.LIG.66.0F38.W0
+        # 43 /r mem32 and W1 43 /r mem64,
+        # writemask aaa=k1-k7 merging or
+        # zeroing, pp=66, m-mmmm=0F38; P0
+        # low nibble 0010 fixes reserved
+        # bits and m-mmmm=0F38, P1 masked
+        # 0x07 == 0x05 fixes EVEX.U=1 and
+        # pp=66 with EVEX.W selecting ss
+        # (W0) or sd (W1) and EVEX.vvvv
+        # the inverted first source, P2
+        # fixes EVEX.b=0 and EVEX.V'=1
+        # with aaa=1-7 and z either way,
+        # and EVEX.L'L != 11 as L'L is
+        # ignored (LIG) for 00/01/10; the
+        # first source is therefore
+        # xmm0-15): the destination is
+        # the ModRM reg field and the
+        # second source is memory only
+        # (mod != 3, disp8 scaled by the
+        # operand width 4 or 8); the
+        # first source, aaa and z pack
+        # into cc as src1 | aaa << 12 |
+        # z << 15. Registers above xmm15
+        # (EVEX.R' extension for the
+        # destination, or EVEX.V'=0 for
+        # the first source) are rejected,
+        # as only xmm0-15 are modelled.
+        # The masked register-source
+        # forms, the unmasked forms and
+        # EVEX.b with a register operand
+        # (SAE) execute natively as
+        # separate variants outside this
+        # scope; L'L=11, EVEX.b with a
+        # memory operand, z without a
+        # mask, pp other than 66,
+        # EVEX.U=0, m-mmmm other than
+        # 0F38, the reserved EVEX P0 bit,
+        # and a legacy prefix or REX
+        # before the EVEX prefix are
+        # native #UD.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        width = 8 if window[pos + 1] & 0x80 else 4
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | evex_rr
+        if dest > 15:
+            raise EvidenceError("vgetexp register at %#x" % va)
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * width
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        return finish("vgetexpsd" if width == 8 else "vgetexpss",
+                      ("x", dest), operand, width,
+                      cc=src | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -860,6 +950,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1498,6 +1589,89 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetexpss":
+            # AVX512F VGETEXPSS
+            # (EVEX.NDS.LIG.66.0F38.W0 43
+            # /r, masked scalar memory
+            # form): only the low float32
+            # lane is computed, selected by
+            # writemask bit 0 only: bit 0
+            # set gives the unbiased
+            # exponent of the mem32 float32
+            # (row.b) as a float32 (normal
+            # exponent field minus 127, sign
+            # ignored; a denormal gives the
+            # exponent of its normalised
+            # form; either zero gives
+            # -infinity, either infinity
+            # +infinity, a NaN is quieted
+            # with sign and payload kept);
+            # bit 0 clear keeps the old
+            # destination low 32 bits under
+            # merging or zeroes them under
+            # z. Bits 127:32 of the
+            # destination are copied from
+            # the first source (EVEX.vvvv)
+            # either way. row.cc packs src1
+            # (bits 3:0), aaa (bits 14:12)
+            # and z (bit 15). Mask bits
+            # above bit 0 are ignored. The
+            # writemask, first source and
+            # old destination are read
+            # before the destination write,
+            # so it may alias the first
+            # source. Native-verified.
+            src1 = self.xmm[row.cc & 0x0F]
+            bits = self.vector(row.b) & 0xFFFFFFFF
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            exp = (bits >> 23) & 0xFF
+            frac = bits & 0x7FFFFF
+            if exp == 0xFF:
+                lane = bits | 0x400000 if frac else 0x7F800000
+            elif exp == 0 and not frac:
+                lane = 0xFF800000
+            else:
+                value = exp - 127 if exp else frac.bit_length() - 150
+                lane = struct.unpack("<I", struct.pack(
+                    "<f", float(value)))[0]
+            if not writemask & 1:
+                lane = 0 if row.cc >> 15 else old & 0xFFFFFFFF
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFF) | lane
+        elif op == "vgetexpsd":
+            # AVX512F VGETEXPSD, the W1
+            # mem64 sibling of the above:
+            # the low float64 lane gets the
+            # unbiased exponent of the
+            # mem64 float64 as a float64
+            # under writemask bit 0 (normal
+            # exponent field minus 1023,
+            # denormal normalised exponent,
+            # zero -infinity, infinity
+            # +infinity, NaN quieted with
+            # sign and payload kept), or
+            # the old destination low 64
+            # bits merging / zero zeroing;
+            # bits 127:64 come from the
+            # first source either way.
+            src1 = self.xmm[row.cc & 0x0F]
+            bits = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            exp = (bits >> 52) & 0x7FF
+            frac = bits & 0xFFFFFFFFFFFFF
+            if exp == 0x7FF:
+                lane = (bits | 0x8000000000000 if frac
+                        else 0x7FF0000000000000)
+            elif exp == 0 and not frac:
+                lane = 0xFFF0000000000000
+            else:
+                value = exp - 1023 if exp else frac.bit_length() - 1075
+                lane = struct.unpack("<Q", struct.pack(
+                    "<d", float(value)))[0]
+            if not writemask & 1:
+                lane = 0 if row.cc >> 15 else old & 0xFFFFFFFFFFFFFFFF
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFFFFFFFFFF) | lane
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
