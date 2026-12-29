@@ -70,6 +70,13 @@ def deaccumulate(base, element):
     fc0 = _u64(_field(base, "fc0", "base"), "fc0")
     e80 = _u64(_field(element, "80", "element"), "80")
     e88 = _u64(_field(element, "88", "element"), "88")
+    # De-accumulation reverses an accumulation: fc0 counts
+    # the elements folded in (at least this one), fb8 holds
+    # this element's e88 and fb0+e88 holds its e80. Below
+    # that the subtractions wrapped the counters to huge
+    # qwords no accumulation produced. Refuse untouched.
+    if fc0 == 0 or fb8 < e88 or fb0 + e88 < e80:
+        raise ValueError("counters do not hold this element")
     base["fb0"] = _u64(fb0 + e88 - e80)
     base["fc0"] = _u64(fc0 - 1)
     base["fb8"] = _u64(fb8 - e88)
