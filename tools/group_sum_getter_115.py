@@ -201,5 +201,15 @@ def getter(outer, out, obj, callee):
                        and obj & MASK64 == 0):
         out[0] = 0
     else:
-        out[0] = group_sum(obj, callee)
+        result = group_sum(obj, callee)
+        # The callee ran between the out check and the store and
+        # may have resized out: a cleared list crashed raw with
+        # IndexError and an appended one took the store beside a
+        # second element the getter never wrote. Re-check the
+        # one-element store pointer before storing, like the
+        # sibling flanking getters.
+        _exact_shape(out, list, "out")
+        if len(out) != 1:
+            raise ValueError("out must be a one-element list")
+        out[0] = result
     return 1
