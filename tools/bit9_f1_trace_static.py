@@ -61,6 +61,60 @@ import tempfile
 from pathlib import Path
 
 
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts/node/115/hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -764,7 +818,7 @@ def analyse(data):
 
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / "hl-node"
-        snapshot.write_bytes(data)
+        _atomic_write_bytes(snapshot, data)
         ranges, frame_lines = readelf_frames(snapshot)
         if len(ranges) != EXPECTED_FDE_COUNT:
             raise ValueError(
@@ -1036,13 +1090,10 @@ def generate(binary, output):
     records, frames_text, targets_text, regions_text = analyse(data)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    (output / "records.json").write_text(
-        json.dumps(records, indent=2) + "\n", encoding="utf-8")
-    (output / "frames.txt").write_text(frames_text, encoding="utf-8")
-    (output / "targets.objdump.txt").write_text(
-        targets_text, encoding="utf-8")
-    (output / "clear_regions.objdump.txt").write_text(
-        regions_text, encoding="utf-8")
+    _atomic_write_text(output / "records.json", json.dumps(records, indent=2) + "\n", encoding="utf-8")
+    _atomic_write_text(output / "frames.txt", frames_text, encoding="utf-8")
+    _atomic_write_text(output / "targets.objdump.txt", targets_text, encoding="utf-8")
+    _atomic_write_text(output / "clear_regions.objdump.txt", regions_text, encoding="utf-8")
     return records
 
 
