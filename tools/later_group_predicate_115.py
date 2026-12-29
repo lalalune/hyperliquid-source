@@ -73,13 +73,20 @@ class LaterGroupPredicate:
         self.elem_index = elem_index
         self.selector = selector
 
-    def _entry(self, index):
-        # The entries array is re-read on every entry read: a
-        # predicate rewritten after construction (or by the
-        # selector) must still hold the exact array shape.
+    def _snapshot_entries(self):
         entries = _field(self, "entries")
         if type(entries) is not list and type(entries) is not tuple:
             raise ValueError("entries must be an exact list/tuple")
+        return list(entries)
+
+    def _entry(self, index, entries=None):
+        # The entries array is re-read on every entry read: a
+        # predicate rewritten after construction (or by the
+        # selector) must still hold the exact array shape.
+        if entries is None:
+            entries = _field(self, "entries")
+            if type(entries) is not list and type(entries) is not tuple:
+                raise ValueError("entries must be an exact list/tuple")
         if index < 0 or index >= len(entries):
             raise ValueError("entry index out of range: %d" % index)
         entry = entries[index]
@@ -114,7 +121,8 @@ class LaterGroupPredicate:
             raise ValueError("group must be a non-negative index")
         group = raw_group & MASK32
         if group == 0:
-            begin, end = self._entry(0)
+            entries = self._snapshot_entries()
+            begin, end = self._entry(0, entries)
             diff = _s64(end - begin)
             # Entry 0 is the range of 8-byte element pointers the
             # last-index computation divides by 8: a whole-element
@@ -135,13 +143,19 @@ class LaterGroupPredicate:
             if count <= 1:
                 return 0
             for index in range(1, count):
-                begin, end = self._entry(index)
+                begin, end = self._entry(index, entries)
                 if begin != end:
                     return 1
             return 0
+        # Snapshot the entry array before the selector runs:
+        # count/group are already captured, but a selector that
+        # replaced self.entries redirected the remaining
+        # later-group reads to a foreign array (or shrank it
+        # into a spurious out-of-range refusal).
+        entries = self._snapshot_entries() if count > _s32(group + 1) else []
         nxt = _s32(group + 1)
         while count > nxt:
-            begin, end = self._entry(nxt)
+            begin, end = self._entry(nxt, entries)
             if begin != end:
                 selector = _field(self, "selector")
                 if not callable(selector):
