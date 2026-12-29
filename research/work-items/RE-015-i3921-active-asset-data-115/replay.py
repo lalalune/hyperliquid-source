@@ -198,5 +198,5 @@ for va, old, new in mutants:
 
 (HERE / "replies.tsv").write_text(
     "case\tcoin_hex\tleverage\tvalue\traw_usd\tmax_trade_szs\tavailable_to_trade\tmark_px\tuser\treply\n"
-    + "\n".join(replies) + "\n")
+    + "\n".join(replies) + "\n", encoding="utf-8")
 print("\n".join(lines))
