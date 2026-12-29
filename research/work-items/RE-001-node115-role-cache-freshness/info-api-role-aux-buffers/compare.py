@@ -118,8 +118,8 @@ def compare(src, base, end, expected, mutation):
         print("rejected shifted references", len(fields), "single bit changes", len(body))
         changed = out/src.name
         original, replacement = mutation
-        assert src.read_text().count(original) == 1
-        changed.write_text(src.read_text().replace(original, replacement))
+        assert src.read_text(encoding="utf-8").count(original) == 1
+        changed.write_text(src.read_text(encoding="utf-8").replace(original, replacement), encoding="utf-8")
         run(*compiler, changed, "-o", out/"negative.o")
         wrong = section(out/"negative.o", ".text.release", out)
         assert wrong != body
