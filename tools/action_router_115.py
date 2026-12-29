@@ -18,6 +18,62 @@ import struct
 import sys
 
 from elf_index import sections
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -950,29 +1006,27 @@ def main(argv=None):
     controls.append(('out-of-domain', 'start_nanos_over_sentinel', not accepts(0x86, ((1, 2000000000), (2, 0)))))
     detected = sum(1 for c in controls if c[2])
 
-    (out / 'arms.tsv').write_text(
-        'index\ttag\thandler_va\tfourth_argument\tgated_by_flag_50\n' + ''.join(
+    _atomic_write_text(out / 'arms.tsv', 'index\ttag\thandler_va\tfourth_argument\tgated_by_flag_50\n' + ''.join(
             '%d\t%#x\t%#x\t%s\t%d\n' % (
                 i, 0x86 + i, HANDLERS[i],
                 shape_of(i),
                 i in (0, 2, 3, 4, 12, 14))
             for i in range(92)))
-    (out / 'coverage.tsv').write_text(
-        'instruction_va\tcases_reaching\n' + ''.join('%#x\t%d\n' % (a, visited[a]) for a in sorted(visited)))
+    _atomic_write_text(out / 'coverage.tsv', 'instruction_va\tcases_reaching\n' + ''.join('%#x\t%d\n' % (a, visited[a]) for a in sorted(visited)))
     lines = ['case\ttag\tflag\tstart\tend\tpointers\tagree\tcalls\n']
     for n, tag, flag, nows, ptrs, ok, tr in sample:
         lines.append('%d\t%#x\t%d\t%s\t%s\t%s\t%d\t%s\n' % (
             n, tag, flag, nows[0], nows[1], ','.join('%#x' % p for p in ptrs), ok,
             ';'.join('%s' % (t[0] if t[0] != 'handler' else 'handler@%#x' % t[1]) for t in tr)))
-    (out / 'cases-sample.tsv').write_text(''.join(lines))
-    (out / 'controls.tsv').write_text('kind\tname\tdetected\n' + ''.join('%s\t%s\t%d\n' % (k, n, d) for k, n, d in controls))
-    (out / 'summary.json').write_text(json.dumps({
+    _atomic_write_text(out / 'cases-sample.tsv', ''.join(lines))
+    _atomic_write_text(out / 'controls.tsv', 'kind\tname\tdetected\n' + ''.join('%s\t%s\t%d\n' % (k, n, d) for k, n, d in controls))
+    _atomic_write_text(out / 'summary.json', json.dumps({
         'router_start': hex(ROUTER), 'router_end': hex(ROUTER_END), 'join': hex(JOIN), 'table': hex(TABLE),
         'binary_sha256': DIGEST, 'arms': 92, 'instructions_reached': len(visited),
         'plus8_argument_arms': 92 - len(NO_EXTRA) - len(TAG_POINTER), 'tag_pointer_arms': len(TAG_POINTER), 'no_argument_arms': len(NO_EXTRA) - len(ARG_LOADS), 'loaded_argument_arms': len(ARG_LOADS), 'flag_gated_indices': [0, 2, 3, 4, 12, 14],
         'sentinel': REAL['sentinel'], 'flag_argument': REAL['flag_arg'], 'cases': cases,
     }, indent=1, sort_keys=True) + '\n')
-    (out / 'measure.json').write_text(json.dumps({
+    _atomic_write_text(out / 'measure.json', json.dumps({
         'cases': cases, 'negative_controls': len(controls), 'negative_detected': detected,
     }, indent=1, sort_keys=True) + '\n')
     print('cases', cases, 'controls', len(controls), 'detected', detected)
