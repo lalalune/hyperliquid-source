@@ -499,7 +499,7 @@ def recon_serialize(tag, cap, length):
 
 
 def recon_classify(text):
-    return NAMES.index(text) if text in NAMES else None
+    return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(NAMES, text) if text in NAMES else None
 
 
 def recon_visitor_tagged(text):
@@ -526,7 +526,7 @@ def wrong_prefix(text):
 
 def wrong_casefold(text):
     low = [n.lower() for n in NAMES]
-    return low.index(text.lower()) if text.lower() in low else None
+    return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(low, text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text):
