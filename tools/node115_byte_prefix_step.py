@@ -9,6 +9,62 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -164,12 +220,12 @@ def main():
     source = ROOT / 'research/work-items/RE-001-node115-byte-prefix-step'
     static = {name: (source / name).read_bytes() for name in ('README.md', 'verify.py')}
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+    _atomic_write_text(args.out / 'records.json', json.dumps(record, indent=2) + '\n', encoding='utf-8')
     for name, contents in static.items():
-        (args.out / name).write_bytes(contents)
+        _atomic_write_bytes(args.out / name, contents)
     names = ('README.md', 'records.json', 'verify.py')
     manifest = ''.join(hashlib.sha256((args.out / name).read_bytes()).hexdigest() + '  ' + name + '\n' for name in names)
-    (args.out / 'MANIFEST.sha256').write_text(manifest, encoding='ascii')
+    _atomic_write_text(args.out / 'MANIFEST.sha256', manifest, encoding='ascii')
 
 
 if __name__ == '__main__':
