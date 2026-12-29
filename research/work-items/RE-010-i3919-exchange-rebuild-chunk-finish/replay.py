@@ -24,9 +24,9 @@ def run(args):
                           capture_output=True, check=True)
 def retain(name, value):
     if record:
-        (P / name).write_text(value)
+        (P / name).write_text(value, encoding="utf-8")
     else:
-        assert (P / name).read_text() == value, name
+        assert (P / name).read_text(encoding="utf-8") == value, name
 
 raw = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -99,7 +99,7 @@ assert calls[0]['slot']=='0x64df480' and calls[0]['type']==8
 assert calls[1]['slot']=='0x64df4a0' and calls[1]['addend']=='0x635de30'
 assert calls[2]['slot']=='0x64df490'
 # A separately pinned binding record prevents code-only checks hiding a changed callee.
-bindings=json.loads((P/'bindings.json').read_text())
+bindings=json.loads((P/'bindings.json').read_text(encoding="utf-8"))
 assert calls==bindings
 for index in [0,1,2,6,7]:
     bad=json.loads(json.dumps(calls));bad[index]['addend']='0x0'
@@ -138,8 +138,8 @@ mutants=[
 ]
 for name,old,new in mutants:
     d=W/name;d.mkdir(exist_ok=True)
-    source=(P/'recovery.rs').read_text();assert old in source
-    (d/'recovery.rs').write_text(source.replace(old,new))
+    source=(P/'recovery.rs').read_text(encoding="utf-8");assert old in source
+    (d/'recovery.rs').write_text(source.replace(old,new), encoding="utf-8")
     shutil.copyfile(P/'check.rs',d/'check.rs')
     run(['rustc','--edition=2021','-O',d/'check.rs','-o',d/'check'])
     p=subprocess.run([str(d/'check')],cwd=ROOT,capture_output=True)
@@ -165,7 +165,7 @@ print(outputs[0].strip())
 print(f'{len(facts)} instruction controls, 5 binding controls, {len(mutants)} compiled source mutants passed')
 print(f'complete target={len(body)} source={len(compiler)} bytes; raw_equal={body==compiler}; no masks')
 if not record:
-    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+    for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         h,path=line.split('  ',1)
         assert sha((P/path).read_bytes())==h,path
     print('manifest passed')
