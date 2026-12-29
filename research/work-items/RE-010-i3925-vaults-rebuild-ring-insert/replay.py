@@ -140,7 +140,7 @@ def main():
             'semantic_facts':len(FACTS),'rejected_controls':controls,'arithmetic':arithmetic(),
             'elf_support_sha256':sha(helper_path.read_bytes())}
     encoded=json.dumps(result,indent=2)+'\n'
-    if '--write' in sys.argv: (HERE/'observations.json').write_text(encoded)
-    else: require((HERE/'observations.json').read_text()==encoded,'retained evidence equality')
+    if '--write' in sys.argv: (HERE/'observations.json').write_text(encoded, encoding="utf-8")
+    else: require((HERE/'observations.json').read_text(encoding="utf-8")==encoded,'retained evidence equality')
     print(json.dumps({k:v for k,v in result.items() if k not in ['windows','control_flow_edges']},indent=2))
 if __name__=='__main__': main()
