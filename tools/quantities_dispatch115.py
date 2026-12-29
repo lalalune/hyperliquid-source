@@ -362,6 +362,73 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x87 == 5 and window[pos + 2] & 0x10 == 0 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 in (0, 1, 2) and window[pos + 3] in (0xE4, 0xE5) and window[pos + 4] >> 6 != 3:
+        # AVX512BW/VL masked EVEX.128/
+        # 256/512 vpmulhuw (66 0F.W0
+        # E4) and vpmulhw (66 0F.W0
+        # E5), memory source, dest
+        # above 15 (EVEX.R'=0 adds 16,
+        # inverted R adds 8), first
+        # source vvvv/V' (0-31),
+        # writemask aaa=k1-k7 merging/
+        # zeroing. P0 low bits 00001
+        # fix R'=0, reserved,
+        # m-mmmm=0F; P1: W=0, U=1,
+        # pp=66; P2 fixes L'L=00/01/10,
+        # b=0, aaa=1-7, z/V' either
+        # way. Source2 is ModRM r/m
+        # memory (mod!=3, SIB/RIP-
+        # relative); disp8 scales by
+        # width 16/32/64. Dest 0-15,
+        # aaa=0, L'L=11, EVEX.b, W=1,
+        # other pp/U/m-mmmm, register
+        # operand, legacy prefix/REX
+        # fall through. cc = aaa |
+        # z<<3 | L'L<<4 | unsigned<<6
+        # | src1<<7.
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        ll = window[pos + 2] >> 5 & 3
+        is_u = 1 if window[pos + 3] == 0xE4 else 0
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        dest = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8) | 16
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (16 << ll)
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        cc = aaa | z << 3 | ll << 4 | is_u << 6 | src1 << 7
+        name = "vpmulhuw" if is_u else "vpmulhw"
+        return finish(name, ("x", dest), operand, 16 << ll, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -786,7 +853,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -880,7 +949,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1453,6 +1522,59 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmulhuw", "vpmulhw"):
+            # AVX512BW/VL masked EVEX.128/
+            # 256/512 packed high word
+            # multiply, memory source
+            # row.b, dest above 15 (cc
+            # packs aaa | z<<3 | L'L<<4 |
+            # unsigned<<6 | src1<<7;
+            # width 16/32/64): each
+            # writemask-selected word
+            # lane is the high 16 bits of
+            # the unsigned (vpmulhuw) or
+            # signed (vpmulhw) 32-bit
+            # product of src1 lane and
+            # memory lane; unselected
+            # lanes keep old dest merging
+            # or zero with z=1; bits above
+            # width zeroed. zmm file 32
+            # regs, low128 synced xmm.
+            # Native-verified masked
+            # 128/256/512 memory forms
+            # dest 17/25.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            lanes = row.width // 2
+            writemask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            memsrc = self.memory.read(self.address(row.b), row.width)
+            src1_idx = row.cc >> 7 & 31
+            src1 = (self.zmm[src1_idx] & ~((1 << 128) - 1)) | self.xmm[src1_idx]
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            result = 0
+            for lane in range(lanes):
+                if writemask >> lane & 1:
+                    a = src1 >> (16 * lane) & 0xFFFF
+                    b = memsrc >> (16 * lane) & 0xFFFF
+                    if row.cc & 64:
+                        value = (a * b) >> 16
+                    else:
+                        sa = a - 0x10000 if a & 0x8000 else a
+                        sb = b - 0x10000 if b & 0x8000 else b
+                        value = (sa * sb) >> 16 & 0xFFFF
+                elif row.cc & 8:
+                    value = 0
+                else:
+                    value = old >> (16 * lane) & 0xFFFF
+                result |= value << (16 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
