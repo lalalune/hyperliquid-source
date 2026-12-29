@@ -27,6 +27,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
 PACKET = ROOT / "research" / "work-items" / "RE-005-node115-rmp-signable-window"
@@ -318,7 +332,7 @@ def path_record(body, base_va, base_offset):
         raise AssertionError("path bytes differ: " + text.decode("utf-8", "replace"))
     if len(text) != PATH_LENGTH:
         raise AssertionError("path length is " + str(len(text)) + ", recorded " + str(PATH_LENGTH))
-    if rel > 0 and 0x20 <= body[rel - 1] <= 0x7E:
+    if rel > 0 and 0x20 <= _strict_prev(body, rel, 1) <= 0x7E:
         raise AssertionError("path does not start a printable run")
     return {"va": hex(PATH_VA), "file_offset": hex(base_offset + rel), "length": len(text), "text": text.decode("ascii")}
 
