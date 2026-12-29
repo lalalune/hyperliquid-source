@@ -79,12 +79,12 @@ def compiled(build):
 
 def main():
     record='--record' in sys.argv
-    inputs=json.loads((P/'inputs.json').read_text())
+    inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
     for p,h in inputs.items():need(sha((ROOT/p).read_bytes())==h,'input drift '+p)
     raw=(ROOT/'artifacts/node/115/hl-node').read_bytes();need(sha(raw)==module.DIGEST,'target digest')
     im=module.Image(raw);obs=collect(im)
-    if record:(P/'observations.json').write_text(json.dumps(obs,indent=2)+'\n')
-    else:need(obs==json.loads((P/'observations.json').read_text()),'retained observation drift')
+    if record:(P/'observations.json').write_text(json.dumps(obs,indent=2)+'\n', encoding="utf-8")
+    else:need(obs==json.loads((P/'observations.json').read_text(encoding="utf-8")),'retained observation drift')
     # Byte mutations bypass the whole-ELF digest gate and must alter the bounded proof.
     controls=0
     for a in CONTRACTS:
@@ -116,7 +116,7 @@ def main():
             if len(reports)==1:
                 subprocess.run([cmd[0],cmd[1],'test',*cmd[3:]],cwd=ROOT,env=env,check=True)
     need(reports[0]==reports[1],'two source builds differ')
-    if record:(P/'comparison.json').write_text(json.dumps(reports[0],indent=2)+'\n')
-    else:need(reports[0]==json.loads((P/'comparison.json').read_text()),'source comparison drift')
+    if record:(P/'comparison.json').write_text(json.dumps(reports[0],indent=2)+'\n', encoding="utf-8")
+    else:need(reports[0]==json.loads((P/'comparison.json').read_text(encoding="utf-8")),'source comparison drift')
     print(json.dumps({'static_contracts':len(CONTRACTS),'controls_rejected':controls,'source_comparison':reports[0]['comparison'],'source_bytes':reports[0]['source_bytes'],'target_bytes':419,'target_executed':False}))
 if __name__=='__main__':main()
