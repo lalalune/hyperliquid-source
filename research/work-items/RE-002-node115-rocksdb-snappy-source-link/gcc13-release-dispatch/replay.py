@@ -28,7 +28,7 @@ lld = Path(run('rustc', '--print', 'sysroot')) / 'lib/rustlib/x86_64-unknown-lin
 print(run('g++', '--version').splitlines()[0], run(lld, '-flavor', 'gnu', '--version'),
       run('readelf', '--version').splitlines()[0])
 check_slot(node, 0x64ed290)
-frames = Path('work/index/node-115-fde.tsv').read_text().splitlines()
+frames = Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()
 bodies = [(0x5d35070, 76), (0x5d350c0, 133)]
 for va, size in bodies:
     row, = [r for r in frames if r.startswith(f'{va:#x}\t{va+size:#x}\t{size}\t.text\t')]
@@ -50,7 +50,7 @@ def compare(directory, flags, shift=0):
     if sizes != [76, 133]:
         return None
     script = directory / 'layout.ld'
-    script.write_text((packet / 'layout.ld').read_text().replace('0x64ed290', hex(0x64ed290 + shift)))
+    script.write_text((packet / 'layout.ld').read_text(encoding="utf-8").replace('0x64ed290', hex(0x64ed290 + shift)), encoding="utf-8")
     run(lld, '-flavor', 'gnu', '-pie', '--gc-sections', '-u', 'release', '-e', '0',
         '-T', script, obj, '/lib/x86_64-linux-gnu/libc.so.6', '-o', elf)
     check_slot(elf, 0x64ed290 + shift)
