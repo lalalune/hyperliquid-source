@@ -107,5 +107,11 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     result = _exact_int(
         selector(selector_obj, _signed32(index32), rec1, rec2),
         "selector result")
-    # 0x5ebd19b: `83 f0 01 xor $0x1,%eax` operates at 32-bit width and zero-extends into rax.
+    # The selector's pinned contract returns 0 or 1, and the
+    # wrapper's xor is exactly NOT only on that domain: a
+    # result of 2 came back as 3 and -1 as 2**64-2, returns
+    # no inversion of a predicate produces. Refuse a result
+    # outside the contract instead of flipping it.
+    if result not in (0, 1):
+        raise ValueError("selector result must be 0 or 1")
     return (result & MASK32) ^ 1
