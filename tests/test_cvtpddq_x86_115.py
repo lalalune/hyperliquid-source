@@ -52,6 +52,18 @@ class CvtPdDqTests(unittest.TestCase):
         self.assertEqual(run([0x66, 0x0F, 0xE6, 0xC1], src), want)
         self.assertEqual(run([0xF2, 0x0F, 0xE6, 0xC1], src), want)
 
+    def test_cvtdq2pd_memory_source_at_end_of_stack(self):
+        # f3 0f e6 03: cvtdq2pd xmm0, [rbx] with the m64 source as the
+        # last 8 readable bytes of the stack mapping.
+        machine = x86_115.Machine(None)
+        addr = x86_115.STACK_TOP - 8
+        machine.memory.write(addr, 8, 3 | 0xFFFFFFFC << 32)
+        machine.regs[x86_115.RBX] = addr
+        row = x86_115.decode(window([0xF3, 0x0F, 0xE6, 0x03]), 0)
+        self.assertEqual(row.width, 8)
+        machine.step(row)
+        self.assertEqual(machine.xmm[0], f64(3.0) | f64(-4.0) << 64)
+
     def test_plain_0f_e6_stays_undecodable(self):
         with self.assertRaises(x86_115.EvidenceError):
             x86_115.decode(window([0x0F, 0xE6, 0xC1]), 0)

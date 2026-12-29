@@ -626,7 +626,7 @@ def decode(read, va):
             # F3 0F E6 CVTDQ2PD, 66 0F E6 CVTTPD2DQ, F2 0F E6 CVTPD2DQ.
             reg, rm = modrm(True)
             return finish("cvtdq2pd" if rep else "cvttpd2dq" if opsize else "cvtpd2dq",
-                          ("x", reg), rm, 16)
+                          ("x", reg), rm, 8 if rep else 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1794,7 +1794,9 @@ class Machine:
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op in ("cvtdq2pd", "cvttpd2dq", "cvtpd2dq"):
-            source = self.vector(row.b)
+            # CVTDQ2PD's source is xmm/m64: read only the low qword, so a
+            # memory source at the end of a mapping is not over-read.
+            source = self.low(row.b) if op == "cvtdq2pd" else self.vector(row.b)
             if op == "cvtdq2pd":
                 lanes = []
                 for index in range(2):
