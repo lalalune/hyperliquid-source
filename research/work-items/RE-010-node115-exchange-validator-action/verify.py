@@ -112,8 +112,8 @@ def main():
     proof = {"target_sha256": base.TARGET, "rustc": "1.95.0", "records": rows, "library_control": library}
     for name, text in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", data.hex())):
         if args.save:
-            (HERE / name).write_text(text + "\n")
-        base.require((HERE / name).read_text() == text + "\n", "archive differs: " + name)
+            (HERE / name).write_text(text + "\n", encoding="utf-8")
+        base.require((HERE / name).read_text(encoding="utf-8") == text + "\n", "archive differs: " + name)
 
 
 if __name__ == "__main__":
