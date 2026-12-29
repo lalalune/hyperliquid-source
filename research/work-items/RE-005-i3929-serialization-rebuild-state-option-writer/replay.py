@@ -39,8 +39,8 @@ def run(args, cwd=ROOT, env=None):
 
 def keep(name, content):
     p = HERE / name
-    if RECORD: p.write_text(content)
-    else: assert p.read_text() == content, f'{name} differs'
+    if RECORD: p.write_text(content, encoding="utf-8")
+    else: assert p.read_text(encoding="utf-8") == content, f'{name} differs'
 
 def dump(obj): return json.dumps(obj,indent=2,sort_keys=True)+'\n'
 
@@ -122,13 +122,13 @@ def main():
         print(run(['cargo','+1.95.0','build','--offline','--locked','--jobs','2','--manifest-path',crate,*opts],env=env).strip())
         dep=WORK/'cargo'/profile
         wrapper=WORK/f'check-{profile}.rs'
-        wrapper.write_text('pub use bincode_fork::{Encode,EncodeError,EncoderImpl,Writer};\n'+f'#[path={json.dumps(str(source))}] mod recovered;\n'+f'include!({json.dumps(str(HERE/"checks.rs"))});\n')
+        wrapper.write_text('pub use bincode_fork::{Encode,EncodeError,EncoderImpl,Writer};\n'+f'#[path={json.dumps(str(source))}] mod recovered;\n'+f'include!({json.dumps(str(HERE/"checks.rs"))});\n', encoding="utf-8")
         flags=[] if profile=='debug' else ['-Copt-level=3','-Cpanic=abort']
         cmd=['rustc','+1.95.0','--edition=2021','--crate-name=checks',*flags,'--extern',f'bincode_fork={dep}/libbincode_fork.rlib','-L',f'dependency={dep}/deps']
         exe=WORK/f'checks-{profile}'
         run([*cmd,wrapper,'-o',exe]);print(profile+': '+run([exe]).strip())
         if profile=='debug':
-            original=source.read_text()
+            original=source.read_text(encoding="utf-8")
             mutations=[('wrong scalar','e.write_u64(self.scalar_at90)?;','e.write_u64(0)?;'),
                        ('missing count','e.write_usize(self.rows.len())?;',''),
                        ('wrong presence','None => e.write_u8(0)?','None => e.write_u8(1)?'),
@@ -136,8 +136,8 @@ def main():
                        ('ignored leaf error','self.field_at18.encode(e)?;','let _ = self.field_at18.encode(e);')]
             for j,(name,old,new) in enumerate(mutations):
                 assert old in original
-                mutant=WORK/f'mutant{j}.rs';mutant.write_text(original.replace(old,new))
-                wrapper.write_text('pub use bincode_fork::{Encode,EncodeError,EncoderImpl,Writer};\n'+f'#[path={json.dumps(str(mutant))}] mod recovered;\n'+f'include!({json.dumps(str(HERE/"checks.rs"))});\n')
+                mutant=WORK/f'mutant{j}.rs';mutant.write_text(original.replace(old,new), encoding="utf-8")
+                wrapper.write_text('pub use bincode_fork::{Encode,EncodeError,EncoderImpl,Writer};\n'+f'#[path={json.dumps(str(mutant))}] mod recovered;\n'+f'include!({json.dumps(str(HERE/"checks.rs"))});\n', encoding="utf-8")
                 run([*cmd,wrapper,'-o',exe]);r=subprocess.run([exe],capture_output=True,text=True)
                 assert r.returncode!=0 and 'panicked' in r.stderr,name
                 print('production mutation rejected: '+name)
