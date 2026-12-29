@@ -518,14 +518,14 @@ def analyze(data):
     require(spec_writes == [0x564d725, 0x564d72c], 'spec builder record store census changed')
     ctor_writes = store_census32(bodies['record_constructor'], CTOR[0], 7, (0x80, 0x90, 0xa0))
     require(ctor_writes == [0x163a4d0, 0x163a4db, 0x163a4e6], 'constructor store census changed')
-    require(abody.count(bytes.fromhex('4088ab90000000')) == 1, 'apply byte store is not unique')
-    require(refs['gb_b2'].count(bytes.fromhex('48898ba0000000')) == 1, 'B2 +0xa0 store is not unique')
-    require(refs['gb_b2'].count(bytes.fromhex('4088bbe8010000')) == 1, 'B2 +0x1e8 store is not unique')
-    require(refs['gb_b3'].count(bytes.fromhex('4188bde8010000')) == 1, 'B3 +0x1e8 store is not unique')
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(abody, bytes.fromhex('4088ab90000000')) == 1, 'apply byte store is not unique')
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(refs['gb_b2'], bytes.fromhex('48898ba0000000')) == 1, 'B2 +0xa0 store is not unique')
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(refs['gb_b2'], bytes.fromhex('4088bbe8010000')) == 1, 'B2 +0x1e8 store is not unique')
+    require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(refs['gb_b3'], bytes.fromhex('4188bde8010000')) == 1, 'B3 +0x1e8 store is not unique')
 
     # --- trail 2 negative: the +0xbd5 displacement bytes ---
-    z_bd5 = zbody.count(bytes.fromhex('d50b0000'))
-    b4_bd5 = refs['gb_b4'].count(bytes.fromhex('d50b0000'))
+    z_bd5 = (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(zbody, bytes.fromhex('d50b0000'))
+    b4_bd5 = (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(refs['gb_b4'], bytes.fromhex('d50b0000'))
     require(z_bd5 == 0, 'Z body gained a 0xbd5 displacement occurrence')
     require(b4_bd5 == 3, 'B4 body 0xbd5 occurrence count changed')
 
