@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 15 tests
+test tests::all_field_addresses_and_order ... ok
+test tests::bad_tag_after_each_key_panics_before_separator ... ok
+test tests::chn_error_precedes_tag_check ... ok
+test tests::depth_overflow_leaves_output_and_flags_untouched ... ok
+test tests::each_separator_fits_two_remaining_bytes ... ok
+test tests::each_separator_grows_a_full_buffer ... ok
+test tests::each_separator_grows_with_one_byte_left ... ok
+test tests::entry_resets_value_and_first_key_state_at_nested_depth ... ok
+test tests::every_writer_error_short_circuits_and_preserves_its_code ... ok
+test tests::exchange_projections ... ok
+test tests::grow_for_opening_brace_preserves_full_buffer ... ok
+test tests::largest_valid_depth_reaches_the_writer ... ok
+test tests::nonzero_tag_after_chn_returns_syntax_error_before_pdl ... ok
+test tests::preallocated_success_returns_ok_and_finishes_once ... ok
+test tests::serializer_map_and_result_layout ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Verified three GOT slots and two source pointers in .rela.dyn
+FDE [0x2a8b400, 0x2a8b85e) and 23 callee ranges verified
+Matching zR CIE and FDE instructions, no LSDA or exception table for serialize
+Key state, quote, closing brace and twelve outlined field keys verified
+Raw rustc SHA-256 4c02749fd89d92d2406a26b54e6a3dc06cba72e9f01fb498b2cb79787fc1ec12
+Before placement 139/1118 differing bytes
+Seven .rodata literals and two location records verified in node and object
+38 RELA fields placed (27 PLT32, 8 PC32, 3 GOTPCREL)
+Target SHA-256 1f43537a883564b50e84ab6162d2966eaf66143c6f162e9babcf0be76e1d05f1
+Placed SHA-256 1f43537a883564b50e84ab6162d2966eaf66143c6f162e9babcf0be76e1d05f1
+After placement 0/1118 differing bytes
+Rejected one-byte call opcode corruption at +0x345
+Rejected one-byte GOT displacement corruption at +0x45d
