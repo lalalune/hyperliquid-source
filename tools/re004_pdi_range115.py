@@ -106,10 +106,17 @@ def verify_cases(text: str) -> int:
     if reader.fieldnames != ["start", "end", "base", "index", "result", "value"]:
         raise ValueError("wrong case columns")
     rows = 0
+    seen_cases = set()
     for row in reader:
         values = [int(row[name]) for name in ("start", "end", "base", "index")]
         if any(value < 0 or value > MAX for value in values):
             raise ValueError(f"value outside u64: {row}")
+        # 49 copies of one valid row satisfied the count while
+        # the other pinned vectors went unchecked; each case
+        # tuple may appear only once.
+        if tuple(values) in seen_cases:
+            raise ValueError(f"duplicate case row: {row}")
+        seen_cases.add(tuple(values))
         expected = evaluate(*values)
         if (row["result"], row["value"]) != expected:
             raise ValueError(f"case mismatch: {row}")
