@@ -371,6 +371,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x60 != 0x60 and window[pos + 2] & 0x18 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] == 0x2D and window[pos + 4] >> 6 != 3:
+        # AVX512F VSCALEFSS, the masked
+        # scalar memory-source form
+        # (EVEX.NDS.LIG.66.0F38.W0 2D /r
+        # mem32, writemask aaa=k1-k7
+        # merging or zeroing, pp=66,
+        # m-mmmm=0F38; P0 low nibble 0010
+        # fixes reserved bits and
+        # m-mmmm=0F38, P1 masked 0x87 ==
+        # 0x05 fixes EVEX.W=0, EVEX.U=1
+        # and pp=66 with EVEX.vvvv the
+        # inverted first source, P2
+        # fixes EVEX.b=0 and EVEX.V'=1
+        # with aaa=1-7 and z either way,
+        # and EVEX.L'L != 11 as L'L is
+        # ignored (LIG) for 00/01/10; the
+        # first source is therefore
+        # xmm0-15): the destination is
+        # the ModRM reg field and the
+        # second source is memory only
+        # (mod != 3, disp8 scaled by 4),
+        # with no imm8; the first
+        # source, aaa and z pack into cc
+        # as src1 | aaa << 12 | z << 15.
+        # Registers above xmm15 (EVEX.R'
+        # extension for the destination,
+        # or EVEX.V'=0 for the first
+        # source) are rejected, as only
+        # xmm0-15 are modelled. The
+        # masked register form, the
+        # unmasked form, EVEX.b with a
+        # register operand (SAE), W=1
+        # (vscalefsd, whose masked form
+        # already includes its mem64
+        # source) and opcode 2C
+        # (vscalefps) execute natively
+        # as separate variants outside
+        # this scope; L'L=11, EVEX.b
+        # with a memory operand, z
+        # without a mask, pp other than
+        # 66, EVEX.U=0, m-mmmm other
+        # than 0F38, the reserved EVEX
+        # P0 bit, and a legacy prefix or
+        # REX before the EVEX prefix are
+        # native #UD.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        width = 4
+        src = (~(window[pos + 1] >> 3)) & 0x0F
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | evex_rr
+        if dest > 15:
+            raise EvidenceError("vscalefss register at %#x" % va)
+        operand = None
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * width
+                pos += 1
+            elif mod == 2 or rip:
+                if rip:
+                    rip_at = pos
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index, scale, disp, rip)
+        return finish("vscalefss", ("x", dest), operand, width,
+                      cc=src | aaa << 12 | z << 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -789,6 +880,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1432,6 +1524,128 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vscalefss":
+            # AVX512F VSCALEFSS, the masked
+            # scalar memory-source form
+            # (EVEX.NDS.LIG.66.0F38.W0 2D
+            # /r mem32): only the low
+            # float32 lane is computed,
+            # selected by writemask bit 0
+            # only. Bit 0 set: the low
+            # float32 of src1 (EVEX.vvvv)
+            # scaled by 2 ** floor(mem32
+            # second source) is written
+            # to dest bits 31:0. The
+            # exponent is floor, not
+            # truncation: a negative
+            # fractional or denormal scale
+            # rounds down, a positive
+            # fractional or denormal scale
+            # and scale -0 give exponent
+            # 0. Overflow gives infinity
+            # with the src1 sign; underflow
+            # rounds to a denormal or
+            # signed zero with
+            # round-to-nearest-even. A NaN
+            # src1 is returned first (SNaN
+            # quieted, sign and payload
+            # kept); otherwise a NaN scale
+            # is returned quieted, even
+            # for zero or inf src1. Src1
+            # zero with scale +inf and
+            # src1 inf with scale -inf
+            # give the indefinite QNaN
+            # 0xFFC00000; src1 zero or inf
+            # otherwise returns src1.
+            # Finite nonzero src1 with
+            # scale +inf gives signed inf,
+            # with scale -inf signed zero.
+            # Denormal src1 scales exactly.
+            # Bit 0 clear keeps the old
+            # destination low 32 bits
+            # under merging or zeroes them
+            # under z, with no SNaN
+            # quieting. Bits 127:32 of the
+            # destination are copied from
+            # src1 in every case. row.cc
+            # packs src1 (bits 3:0), aaa
+            # (bits 14:12) and z (bit 15).
+            # Mask bits above bit 0 are
+            # ignored. The writemask, src1
+            # and old destination are read
+            # before the destination
+            # write, so it may alias src1.
+            # Native-verified.
+            src1 = self.xmm[row.cc & 0x0F]
+            old = self.xmm[row.a[1]]
+            writemask = self.k[(row.cc >> 12) & 7]
+            if not writemask & 1:
+                lane = 0 if row.cc >> 15 else old & 0xFFFFFFFF
+            else:
+                a = src1 & 0xFFFFFFFF
+                b = self.vector(row.b) & 0xFFFFFFFF
+                sign = a & 0x80000000
+                a_exp = (a >> 23) & 0xFF
+                a_frac = a & 0x7FFFFF
+                b_exp = (b >> 23) & 0xFF
+                b_frac = b & 0x7FFFFF
+                if a_exp == 0xFF and a_frac:
+                    lane = a | 0x400000
+                elif b_exp == 0xFF and b_frac:
+                    lane = b | 0x400000
+                elif a_exp == 0 and a_frac == 0:
+                    lane = 0xFFC00000 if b == 0x7F800000 else a
+                elif a_exp == 0xFF:
+                    lane = 0xFFC00000 if b == 0xFF800000 else a
+                elif b == 0x7F800000:
+                    lane = sign | 0x7F800000
+                elif b == 0xFF800000:
+                    lane = sign
+                else:
+                    if b_exp == 0:
+                        floor_b = -1 if b & 0x80000000 and b_frac else 0
+                    else:
+                        b_sig = b_frac | 0x800000
+                        b_e = b_exp - 150
+                        if b_e >= 0:
+                            mag = b_sig << b_e
+                            rem = 0
+                        elif b_e < -24:
+                            mag = 0
+                            rem = b_sig
+                        else:
+                            mag = b_sig >> (-b_e)
+                            rem = b_sig & ((1 << (-b_e)) - 1)
+                        floor_b = (-mag - (1 if rem else 0)
+                                   if b & 0x80000000 else mag)
+                    floor_b = max(-400, min(400, floor_b))
+                    if a_exp == 0:
+                        sig = a_frac
+                        e = -149
+                    else:
+                        sig = a_frac | 0x800000
+                        e = a_exp - 150
+                    e += floor_b
+                    while sig < 0x800000:
+                        sig <<= 1
+                        e -= 1
+                    out_exp = e + 23
+                    if out_exp > 127:
+                        lane = sign | 0x7F800000
+                    elif out_exp >= -126:
+                        lane = sign | ((out_exp + 127) << 23) | (sig & 0x7FFFFF)
+                    else:
+                        shift = -(out_exp + 126)
+                        if shift > 24:
+                            lane = sign
+                        else:
+                            q = sig >> shift
+                            rem = sig & ((1 << shift) - 1)
+                            half = 1 << (shift - 1)
+                            if rem > half or (rem == half and q & 1):
+                                q += 1
+                            lane = sign | q
+            self.xmm[row.a[1]] = (src1 & ~0xFFFFFFFF) | lane
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
