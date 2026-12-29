@@ -360,6 +360,6 @@ if __name__=='__main__':
     data = run(Path(sys.argv[1]))
     path = P/'records.json'
     if sys.argv[2:]==['--write']:
-        path.write_text(data)
+        path.write_text(data, encoding="utf-8")
     else:
-        assert path.read_text()==data
+        assert path.read_text(encoding="utf-8")==data
