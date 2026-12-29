@@ -122,6 +122,22 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # can lie through __eq__/__hash__. Plain shapes only.
     if type(by_id) is not dict:
         raise ValueError("replacements must be a mapping by window id")
+    # json.dumps respells non-string dict keys as strings (1 -> "1",
+    # True -> "true", None -> "null"), so an entry carrying both
+    # spellings at any depth would be written with that key twice --
+    # a registry this module's own duplicate-key reader then refuses
+    # whole. Refuse non-string keys before reading or writing.
+    def _string_keys(value):
+        if type(value) is dict:
+            return all(type(key) is str and _string_keys(nested)
+                       for key, nested in value.items())
+        if type(value) is list:
+            return all(_string_keys(nested) for nested in value)
+        return True
+    for entry in by_id.values():
+        if type(entry) is dict and not _string_keys(entry):
+            raise ValueError(
+                "replacement entries must use string keys at every depth")
     for window_id, entry in by_id.items():
         if type(window_id) is not str or not window_id \
                 or type(entry) is not dict \
