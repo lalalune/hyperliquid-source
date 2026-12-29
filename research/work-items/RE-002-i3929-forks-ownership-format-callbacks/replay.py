@@ -83,7 +83,7 @@ def main():
     version=subprocess.check_output(['rustc','--version'],text=True).strip()
     require(version=='rustc 1.95.0 (59807616e 2026-04-14)','pinned compiler')
     blob=(ROOT/'artifacts/node/115/hl-node').read_bytes();require(sha(blob)==c.common.SHA,'target digest');im=c.Image(blob)
-    seeds=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text());require(seeds['binary_sha256']==c.common.SHA,'seed target')
+    seeds=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text(encoding="utf-8"));require(seeds['binary_sha256']==c.common.SHA,'seed target')
     w=ROOT/'work/worker47';w.mkdir(parents=True,exist_ok=True);tmp=Path(tempfile.mkdtemp(prefix='format-',dir=w))
     pos=build(tmp/'positive-a');pos2=build(tmp/'positive-b');neg=build(tmp/'lowercase-negative',True);exe=build(tmp/'executable-control',executable=True)
     require(pos==pos2,'two-build determinism')
@@ -131,6 +131,6 @@ def main():
     report['static_boundaries']=rows
     st,en=im.exact_fde(0x1680500);report['shared_core_helper']=dict(start=hex(st),end=hex(en),body_sha256=sha(read(im,st,en-st)),independently_compared=False)
     output=json.dumps(report,sort_keys=True,indent=2)+'\n'
-    if (P/'observations.json').exists():require(output==(P/'observations.json').read_text(),'recorded observations replay')
+    if (P/'observations.json').exists():require(output==(P/'observations.json').read_text(encoding="utf-8"),'recorded observations replay')
     print(output,end='')
 if __name__=='__main__':main()
