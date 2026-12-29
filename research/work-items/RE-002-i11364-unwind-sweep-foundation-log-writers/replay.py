@@ -187,9 +187,9 @@ def main():
     for file, data in [(path, json.dumps(doc, indent=2)+"\n"), (HERE/"results.tsv", ledger),
                        (HERE/"edges.json", json.dumps(observed, indent=2)+"\n")]:
         if args.write:
-            file.write_text(data)
+            file.write_text(data, encoding="utf-8")
         else:
-            require(file.read_text() == data, "replay differs "+file.name)
+            require(file.read_text(encoding="utf-8") == data, "replay differs "+file.name)
     print("node #115", uc.SHA256)
     print("matching bodies and unwind records", len(SIZES), "bytes", sum(SIZES.values()))
     print("placed fields", sum(len(r["relocations"]) for r in doc["rows"]), "padding controls", len(CONTROLS))
