@@ -148,6 +148,15 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
             applied[key] = _exact_str(value, "option value")
             continue
         if overflow is not None:
+            # The overflow map is a distinct map from the
+            # type-info table and the temporary parsed map:
+            # aliasing either one wrote each unknown key
+            # into that map, so a later lookup (or the
+            # caller's type table) gained entries nobody
+            # registered, while success was reported.
+            if overflow is parsed or overflow is type_info:
+                raise ValueError(
+                    "overflow map aliases the parsed/type-info map")
             _exact_dict(overflow, "overflow map")
             overflow[key] = _exact_str(value, "option value")
             continue
