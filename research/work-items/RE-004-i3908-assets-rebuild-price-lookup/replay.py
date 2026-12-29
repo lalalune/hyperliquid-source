@@ -12,7 +12,7 @@ START,END,SEARCH=0x3c48800,0x3c48912,0x45547e0
 W=ROOT/'work/price-lookup-replay';W.mkdir(parents=True,exist_ok=True)
 def run(args,**kw):return subprocess.run(list(map(str,args)),check=True,**kw)
 def digest(b):return hashlib.sha256(b).hexdigest()
-for name,sha in json.loads((P/'inputs.json').read_text())['files'].items():
+for name,sha in json.loads((P/'inputs.json').read_text(encoding="utf-8"))['files'].items():
     assert digest((ROOT/name).read_bytes())==sha,name
 image=x.load_image(ROOT/'artifacts/node/115/hl-node',SHA)
 assert image.exact_fde(START)==(START,END)
@@ -25,7 +25,7 @@ for i in ins:
         assert i.operands[0].type==2
         dst=i.operands[0].imm;assert dst in starts;edges.append([hex(i.address),hex(dst)])
 relative=image.relative();fallback=relative[0x64e7168]
-assert fallback==json.loads((P/'inputs.json').read_text())['fallback']
+assert fallback==json.loads((P/'inputs.json').read_text(encoding="utf-8"))['fallback']
 flags=['--edition=2024','-C','opt-level=3','-C','overflow-checks=yes','-C','codegen-units=16']
 def build(label):
     d=pathlib.Path(tempfile.mkdtemp(prefix=label+'-',dir=W))
