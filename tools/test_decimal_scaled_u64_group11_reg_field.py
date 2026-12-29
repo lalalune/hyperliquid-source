@@ -24,7 +24,7 @@ class CodeImage:
 
 def run(code_hex):
     machine = mod.Machine(CodeImage(bytes.fromhex(code_hex)))
-    machine.set_reg(mod.RAX, X)
+    machine.set_reg(mod.RAX, 0x1122334455667788)
     machine.pc = VA
     machine.step()
     return machine.regs[mod.RAX]
