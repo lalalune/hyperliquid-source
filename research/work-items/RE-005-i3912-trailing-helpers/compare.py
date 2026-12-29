@@ -75,7 +75,7 @@ def registration(record, raw):
     old = origin[src["offset"]:src["offset"] + len(raw)]
     assert raw == old and c.digest(raw) == src["body_sha256"]
     refs = prior["relocations"]
-    rows = json.loads((c.ROOT / refs["path"]).read_text())
+    rows = json.loads((c.ROOT / refs["path"]).read_text(encoding="utf-8"))
     for key in refs["pointer"]:
         rows = rows[key]
     assert rows == [{k: row[k] for k in ("kind", "offset", "width", "addend")}
@@ -84,7 +84,7 @@ def registration(record, raw):
 
 def associate(records):
     """Retain approved source and ownership metadata without touching any registry."""
-    windows = json.loads((c.ROOT / "research/byte-windows/fp-action-wire.json").read_text())["windows"]
+    windows = json.loads((c.ROOT / "research/byte-windows/fp-action-wire.json").read_text(encoding="utf-8"))["windows"]
     for r in records:
         if r["role"] in PREVIOUS_OBJECTS:
             w, = [w for w in windows if w["start"] == r["start"]]
@@ -95,7 +95,7 @@ def check(records, objects, local, placed, destinations, *, generate=False):
     # All source bytes, destinations and placements are ready before any
     # measured target function is read. Check all 61 writer fields as well.
     node = c.Image(NODE, SHA)
-    parent, = json.loads((PRIOR / "comparison.json").read_text())["records"]
+    parent, = json.loads((PRIOR / "comparison.json").read_text(encoding="utf-8"))["records"]
     writer = (PRIOR / "placed.bin").read_bytes()
     assert writer == node.body(START) and len(parent["placements"]) == 61
     raw_writer = (PRIOR / "object.bin").read_bytes()
@@ -240,7 +240,7 @@ def candidates():
     # No helper gains fixed-byte coverage. The prior writer does, so emit
     # just its unlinked object for review and retain the losing control.
     root = PRIOR.relative_to(c.ROOT)
-    original, = json.loads((PRIOR / "comparison.json").read_text())["records"]
+    original, = json.loads((PRIOR / "comparison.json").read_text(encoding="utf-8"))["records"]
     raw = (PRIOR / "object.bin").read_bytes()
     assert c.digest(raw) == original["source_body_sha256"]
     checked = COMPARE(raw, (PRIOR / "placed.bin").read_bytes(), original["relocations"])
@@ -257,7 +257,7 @@ def candidates():
                relocations=dict(path=file, pointer=["records", 0, "relocations"]))
     for filename, windows in (("candidate-unlinked.json", [row]), ("helpers-candidate.json", [])):
         (c.ROOT / "work" / filename).write_text(
-            json.dumps(dict(schema_version=1, windows=windows), indent=2) + "\n")
+            json.dumps(dict(schema_version=1, windows=windows), indent=2) + "\n", encoding="utf-8")
 
 
 def main():
@@ -284,7 +284,7 @@ def main():
         print("The two clean builds agree on all object, linked and placed bodies and metadata")
         records, *blobs = first
         if report.exists():
-            prior_rows = json.loads(report.read_text())["records"]
+            prior_rows = json.loads(report.read_text(encoding="utf-8"))["records"]
             for r, prior in zip(records, prior_rows, strict=True):
                 if r["role"] in PREVIOUS_OBJECTS:
                     assert prior["role"] == r["role"]
@@ -297,10 +297,10 @@ def main():
         result = dict(target_sha256=SHA, summary=summary, profiles=links,
                       controls=mutations, witnesses=witnesses, records=records)
         if args.write:
-            report.write_text(json.dumps(result, indent=1) + "\n")
+            report.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
             for f, data in zip(files, blobs, strict=True):
                 f.write_bytes(data)
-    doc = json.loads(report.read_text())
+    doc = json.loads(report.read_text(encoding="utf-8"))
     cached = [f.read_bytes() for f in files]
     assert doc["target_sha256"] == SHA and doc["witnesses"] == witnesses
     if args.builds:
