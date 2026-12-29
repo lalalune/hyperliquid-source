@@ -691,7 +691,7 @@ def analyze(data):
             ('field_one', 0x4d6d777, 'field_one_length', 0x916931),
             ('field_two', 0x4d6d7a4, 'field_two_length', 0x91693b),
             ('field_three', 0x4d6d7ca, 'field_three_length', 0x9160f9)):
-        if rip_lea(read, lea) != expected_va or operands[length_label] != next(x[2] for x in LITERALS if x[0] == label):
+        if rip_lea(read, lea) != expected_va or operands[length_label] != (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((x[2] for x in LITERALS if x[0] == label)), object()):
             raise ValueError('literal reference mismatch: ' + label)
 
     descriptor = 0x64471a0
