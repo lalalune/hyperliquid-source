@@ -109,6 +109,10 @@ def scan_list(nodes, root):
     Return (mn, mx) over the nonzero maxima of unflagged nodes.
     Return None for the empty path, including an all-ones minimum.
     """
+    # MASK64 is the qword width: rebound, the scan
+    # bounded at a foreign width.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not pinned")
     _exact_dict(nodes, "nodes")
     root = _token(root, "root")
     start = _field(_node(nodes, root), "next")
@@ -153,6 +157,11 @@ def quotient(min_value):
     result = (rdx:rax >> 64) >> 2. Ordinary values give
     floor((mn + 99) / 100); the wrap corner gives 0.
     """
+    # MAGIC/MASK64 are pinned: rebound, the quotient
+    # divided by a foreign constant.
+    if globals().get("MAGIC") != 0x28F5C28F5C28F5C3 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("minmax constants are not pinned")
     rbx = ((_exact(min_value, "min value") & MASK64) + 0x63) & MASK64
     rdx = rbx >> 2
     return ((MAGIC * rdx) >> 64) >> 2
