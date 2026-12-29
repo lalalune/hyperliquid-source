@@ -96,6 +96,8 @@ def leaf560(obj, refresh):
     # The pre-refresh head is validated (existence and shape)
     # before refresh runs, so a malformed record cannot run
     # the callee and only then refuse.
+    if "head_first" not in obj:
+        raise ValueError("obj is missing head_first")
     first = obj["head_first"]
     if first is not None:
         _exact_dict(first, "head_first", {"payload"})
@@ -106,10 +108,18 @@ def leaf560(obj, refresh):
     # it, so the head is re-read here: a refresh that
     # installs, clears or replaces the first node decides
     # the result, not the stale pre-refresh reference.
+    # Refresh may have deleted the head slot (or the payload
+    # inside it): that is the same malformed shape the
+    # pre-refresh check refuses, not a raw KeyError.
+    _exact_dict(obj, "obj", {"head_first"})
+    if "head_first" not in obj:
+        raise ValueError("obj is missing head_first")
     first = obj["head_first"]
     if first is None:
         return MASK64
     _exact_dict(first, "head_first", {"payload"})
+    if "payload" not in first:
+        raise ValueError("head_first is missing payload")
     # mov 0x10(%rax),%rax at 0x5e4b583: payload is a qword load.
     return _exact(first["payload"], "payload") & MASK64
 
