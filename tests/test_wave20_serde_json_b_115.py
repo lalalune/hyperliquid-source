@@ -146,6 +146,8 @@ class TestWave20SerdeJsonB115(unittest.TestCase):
             self.mod.verify(False, doc=shifted, bodies=self.bodies)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-wave20-serde-json-b-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_sjb/Cargo.toml', 'harness/bin_sjb/src/gen.rs', 'harness/bin_sjb/src/main.rs', 'harness/gen.py', 'licenses.json', 'windows.json'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         self.assertGreaterEqual(len(lines), 8)
         names = set()
