@@ -622,6 +622,11 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
+        if two == 0x5B and not repne and not (opsize and rep):
+            # 0F 5B CVTDQ2PS, 66 0F 5B CVTPS2DQ, F3 0F 5B CVTTPS2DQ.
+            reg, rm = modrm(True)
+            return finish("cvtps2dq" if opsize else "cvttps2dq" if rep else "cvtdq2ps",
+                          ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1788,6 +1793,23 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq"):
+            source = self.vector(row.b)
+            lanes = []
+            for index in range(4):
+                lane = (source >> (32 * index)) & MASK[4]
+                if op == "cvtdq2ps":
+                    signed = lane - (1 << 32) if lane & SIGN[4] else lane
+                    lanes.append(struct.unpack("<I", struct.pack("<f", float(signed)))[0])
+                else:
+                    value = struct.unpack("<f", struct.pack("<I", lane))[0]
+                    # MXCSR is not modelled; use its power-on rounding
+                    # (round-to-nearest-even) for CVTPS2DQ.  NaN, an
+                    # infinity or an out-of-range result gives the
+                    # integer indefinite value, as on hardware.
+                    result = int(value) if op == "cvttps2dq" and value == value and abs(value) != math.inf else round(value) if value == value and abs(value) != math.inf else None
+                    lanes.append(result & MASK[4] if result is not None and -(1 << 31) <= result < (1 << 31) else 0x80000000)
+            self.xmm[row.a[1]] = sum(lane << (32 * index) for index, lane in enumerate(lanes))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
