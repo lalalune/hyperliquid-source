@@ -357,6 +357,13 @@ def main():
     for line in man:
         h, path = line.split("  ", 1)
         full = os.path.normpath(os.path.join(PACKET, path))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(PACKET))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(full)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (path,))
         if not os.path.exists(full):
             ok(False, "MANIFEST file missing %s" % path)
             continue
