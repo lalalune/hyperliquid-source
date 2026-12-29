@@ -412,6 +412,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if (two == 0x00 and (window[pos] >> 3) & 7 == 4
+                and not opsize and not rep and not repne and not rex):
+            reg, rm = modrm()
+            return finish("verr", rm, ("r", 0), w=2)
         if two == 0x0B:
             return finish("ud2")
         if two == 0x50 and opsize:
@@ -1214,6 +1218,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "verr":
+            # No GDT is modeled, so no selector is readable.
+            self.zf = False
         else:
             self.step_vector(row, op)
         return row.next
