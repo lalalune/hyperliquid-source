@@ -34,6 +34,8 @@ class Wave20UnattributedBTest(unittest.TestCase):
         self.assertEqual(self.doc['target_sha256'], DIGEST)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-wave20-unattributed-b-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['./README.md', './bodies.bin', './census.py', './generators/gen_coll.py', './generators/gen_drops.py', './generators/gen_drops2.py', './generators/gen_probe.py', './harness/Cargo.lock', './harness/Cargo.toml', './harness/bin_w20/Cargo.toml', './harness/bin_w20/src/main.rs', './harness/lib_coll1/Cargo.toml', './harness/lib_coll2/Cargo.toml', './harness/lib_coll2/src/lib.rs', './harness/lib_probe/Cargo.toml', './harness/lib_probe/src/gen.rs', './harness/lib_probe/src/gen_drops2.rs', './harness/lib_probe/src/lib.rs', './harness/lib_w20/Cargo.toml', './harness/lib_w20/src/drops.rs', './harness/lib_w20/src/gen_drops.rs', './harness/lib_w20/src/lib.rs', './licenses.json', './windows.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             name = name.lstrip('*')
