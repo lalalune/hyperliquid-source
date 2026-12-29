@@ -50,6 +50,12 @@ import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_RIP
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -435,7 +441,7 @@ def analyze(data):
     # references to the slot, grouped by containing FDE body.
     slot_hits = [h for h in verify_rip_refs(data, exec_secs, SLOT, md)
                  if h['form'] == 'ripmem']
-    assert len(slot_hits) == 63 and all(
+    assert len(slot_hits) == 63 and _strict_all(
         h['mnemonic'] == 'call' for h in slot_hits)
     derived = {}
     for h in slot_hits:
@@ -548,7 +554,7 @@ def analyze(data):
     assert family_counts == {'flag_pair': 36,
                              'static_second_argument': 28,
                              'residual': 3}, family_counts
-    assert all(per_consumer_sites[t] for t in targets)
+    assert _strict_all(per_consumer_sites[t] for t in targets)
 
     consumers = []
     for start, end, digest in CONSUMERS_PINNED:
