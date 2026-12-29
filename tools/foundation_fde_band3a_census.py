@@ -86,7 +86,7 @@ def run(command):
             or any(not isinstance(part, str) or not part for part in command)):
         raise AssertionError('malformed command: %r' % (command,))
     process = subprocess.run(command, stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE)
+                             stderr=subprocess.PIPE, stdin=subprocess.DEVNULL)
     if process.returncode != 0:
         raise AssertionError('command failed: %s: %s' % (
             ' '.join(command),
