@@ -83,7 +83,7 @@ def candidate_trace(obj,fx):
  return events
 
 def main():
- inputs=json.loads((P/'inputs.json').read_text())
+ inputs=json.loads((P/'inputs.json').read_text(encoding="utf-8"))
  for name,digest in inputs['files'].items():require(sha((ROOT/name).read_bytes())==digest,'input '+name)
  blob=(ROOT/'artifacts/node/115/hl-node').read_bytes();require(sha(blob)==SHA,'target digest');im=Image(blob)
  require(im.exact_fde(A)==(A,E),'full FDE');body=read(im,A,E-A)
@@ -132,8 +132,8 @@ def main():
     if caught:break
    require(caught,'control '+label);controls.append({'address':hex(at),'replacement':value,'name':label,'rejected':True})
   require(sha(body[:-1])!=inputs['body_sha256'] and sha(body+b'\xcc')!=inputs['body_sha256'],'extent controls')
-  bad=(P/'model.rs').read_text().replace('BTreeMap<String,SocketAddr>','BTreeMap<String,[u8;16]>')
-  (d/'wrong.rs').write_text(bad)
+  bad=(P/'model.rs').read_text(encoding="utf-8").replace('BTreeMap<String,SocketAddr>','BTreeMap<String,[u8;16]>')
+  (d/'wrong.rs').write_text(bad, encoding="utf-8")
   subprocess.run(['rustc','--crate-name','wrong_map','--edition=2021','--emit=obj','-C','opt-level=3','-C','overflow-checks=yes','-C','llvm-args=--inline-threshold=600',str(d/'wrong.rs'),'-o',str(d/'wrong.o')],check=True,capture_output=True)
   wrong,wr=object_body(d/'wrong.o');wrong_obj=ObjectImage(wrong,wr);caught=False
   for fx,row in zip(fixtures,rows):
@@ -144,7 +144,7 @@ def main():
   result['wrong_rust_candidate']={'body_hex':wrong.hex(),'length':len(wrong),'rejected':caught,'relocations':wr}
   result['controls']=controls+['shortened_body_rejected','extended_body_rejected','wrong_Rust_value_layout_rejected']
  result=json.loads(json.dumps(result))
- if (P/'observations.json').exists():require(json.loads((P/'observations.json').read_text())==result,'saved observations')
- else:(P/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+ if (P/'observations.json').exists():require(json.loads((P/'observations.json').read_text(encoding="utf-8"))==result,'saved observations')
+ else:(P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
  print(f'PASS {len(result["cases"])} ownership fixtures; {len(result["controls"])} corruption controls; two identical builds; complete candidate mismatch {len(body)} vs {len(candidate)} bytes')
 if __name__=='__main__':main()
