@@ -12,6 +12,25 @@ import struct
 
 import elf_index
 from build_provenance import program_headers
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -96,7 +115,7 @@ class Image:
         self.shoff = struct.unpack_from('<Q', data, 40)[0]
         need(struct.unpack_from('<H', data, 58)[0] == 64, 'unsupported section header size')
         for index, section in enumerate(self.sections):
-            raw = struct.unpack_from('<IIQQQQIIQQ', data, self.shoff + 64 * index)
+            raw = _unpack_from_strict('<IIQQQQIIQQ', data, self.shoff + 64 * index)
             section.update(index=index, link=raw[6], info=raw[7], entry_size=raw[9],
                            header_file_offset=self.shoff + 64 * index)
 
@@ -132,7 +151,7 @@ class Image:
              and table['size'] % 24 == 0 and 0 <= index < table['size'] // 24,
              'invalid symbol entry')
         offset = table['offset'] + index * 24
-        name, info, other, section, value, size = struct.unpack_from('<IBBHQQ', self.data, offset)
+        name, info, other, section, value, size = _unpack_from_strict('<IBBHQQ', self.data, offset)
         need(table['link'] < len(self.sections), 'invalid symbol string table')
         strings = self.content(self.sections[table['link']]); end = strings.find(b'\0', name)
         need(0 <= name < len(strings) and end >= name, 'invalid symbol name')
@@ -144,7 +163,7 @@ class Image:
         need(section['type'] == 4 and section['entry_size'] == 24 and section['size'] % 24 == 0,
              'invalid RELA section')
         for offset in range(section['offset'], section['offset'] + section['size'], 24):
-            address, info, addend = struct.unpack_from('<QQq', self.data, offset)
+            address, info, addend = _unpack_from_strict('<QQq', self.data, offset)
             yield {'offset': address, 'type': info & 0xffffffff, 'symbol_index': info >> 32,
                    'addend': addend, 'record_file_offset': offset,
                    'relocation_section': section['name'], 'target_section_index': section['info'],
@@ -169,38 +188,38 @@ def selected_frame(image, expected_start, expected_size):
     low, high, probes = 0, count, []
     while low < high:
         index = (low + high) // 2
-        value = header['address'] + struct.unpack_from('<i', raw, 12 + index * 8)[0]
+        value = header['address'] + _unpack_from_strict('<i', raw, 12 + index * 8)[0]
         probes.append(index)
         if value < expected_start:
             low = index + 1
         else:
             high = index
     need(low < count, 'selected FDE start absent')
-    entry = 12 + low * 8; start_delta, frame_delta = struct.unpack_from('<ii', raw, entry)
+    entry = 12 + low * 8; start_delta, frame_delta = _unpack_from_strict('<ii', raw, entry)
     need(header['address'] + start_delta == expected_start, 'selected FDE start absent')
     # Local neighbors are checked; the full digest, not an invented global census,
     # binds the rest of the established index.
     for neighbor in (low - 1, low + 1):
         if 0 <= neighbor < count:
-            value = header['address'] + struct.unpack_from('<i', raw, 12 + neighbor * 8)[0]
+            value = header['address'] + _unpack_from_strict('<i', raw, 12 + neighbor * 8)[0]
             need(value < expected_start if neighbor < low else value > expected_start,
                  'selected unwind index neighborhood is not strict')
     fde_va = header['address'] + frame_delta
     fde_offset = frames['offset'] + fde_va - frames['address']
     need(frames['offset'] <= fde_offset and fde_offset + 4 <= frames['offset'] + frames['size'],
          'selected FDE outside .eh_frame')
-    length = struct.unpack_from('<I', image.data, fde_offset)[0]
+    length = _unpack_from_strict('<I', image.data, fde_offset)[0]
     # The supported zR record needs4B CIE displacement,4B begin,4B range,
     # and its one-byte zero augmentation length INSIDE the declared record.
     need(13 <= length < 0xffffffff and fde_offset + length + 4 <= frames['offset'] + frames['size'],
          'invalid selected FDE length')
-    cie_delta, begin_delta, size = struct.unpack_from('<IiI', image.data, fde_offset + 4)
+    cie_delta, begin_delta, size = _unpack_from_strict('<IiI', image.data, fde_offset + 4)
     need(image.data[fde_offset + 16] == 0, 'unsupported selected FDE augmentation length')
     need(fde_va + 8 + begin_delta == expected_start and size == expected_size,
          'selected FDE extent disagreement')
     cie_offset = fde_offset + 4 - cie_delta
     need(frames['offset'] <= cie_offset and cie_offset + 8 <= fde_offset, 'invalid selected CIE binding')
-    cie_length, cie_id = struct.unpack_from('<II', image.data, cie_offset)
+    cie_length, cie_id = _unpack_from_strict('<II', image.data, cie_offset)
     need(cie_id == 0 and cie_length > 0 and cie_offset + cie_length + 4 <= fde_offset,
          'invalid selected CIE')
     cie = image.data[cie_offset:cie_offset + cie_length + 4]
@@ -258,7 +277,7 @@ def derive(target, archive):
         section = source.sections[index]
         need(not excluded.intersection(range(offset, offset + 4)), 'source RELA fields overlap')
         excluded.update(range(offset, offset + 4))
-        destination = PARENT_START + offset + 4 + struct.unpack_from('<i', target_parent, offset)[0]
+        destination = PARENT_START + offset + 4 + _unpack_from_strict('<i', target_parent, offset)[0]
         field = {**row, 'role': role, 'field_width': 4,
                  'archive_record_file_offset': member_offset + row['record_file_offset'],
                  'target_field_file_offset': parent_offset + offset,
