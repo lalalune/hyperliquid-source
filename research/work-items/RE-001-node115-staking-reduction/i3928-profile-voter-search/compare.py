@@ -93,8 +93,8 @@ outputs = {'placed.hex': placed.hex()+'\n', 'object.hex': raw.hex()+'\n',
            'body.json': json.dumps(record, indent=2)+'\n'}
 for name, data in outputs.items():
     if sys.argv[1:] == ['--write']:
-        (here/name).write_text(data)
-    assert (here/name).read_text() == data
+        (here/name).write_text(data, encoding="utf-8")
+    assert (here/name).read_text(encoding="utf-8") == data
 print(check_output(['rustc', '-Vv'], text=True))
 print(check_output(['ld', '--version'], text=True).splitlines()[0])
 print(relocations, linked, line, sep='\n')
