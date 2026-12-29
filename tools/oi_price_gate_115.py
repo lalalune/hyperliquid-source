@@ -390,6 +390,10 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xD9 and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 7:
+            reg, rm = modrm()
+            return finish("fstcw", rm, ("r", 0), 2)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1243,6 +1247,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fstcw":
+            self.memory.write(self.address(row.a), 2, getattr(self, "x87_control", 0x037F))
         else:
             self.step_vector(row, op)
         return row.next
