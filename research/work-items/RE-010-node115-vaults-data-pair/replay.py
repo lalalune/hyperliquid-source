@@ -215,7 +215,7 @@ def main():
                   records=list(rows.values()), checks=tests)
     path = HERE / "records.json"
     if args.write:
-        path.write_text(json.dumps(report, indent=2) + "\n")
+        path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     check(json.loads(path.read_bytes()) == report, "saved comparison differs")
     print("RE-010 vaults #3925, Linux x86-64 node #115", TARGET)
     print(build["compiler"], "two identical objects", build["object_sha256"])
