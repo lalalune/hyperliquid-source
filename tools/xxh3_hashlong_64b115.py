@@ -419,6 +419,29 @@ def check_values():
     }
 
 
+# Oracle-confirmed check values (system libxxhash 0.8.2 at the
+# 64-bit entry points, see the module docstring), pinned so verify()
+# and --out anchor the constants/helpers shared by the implementation
+# and the reference (INIT_ACC, avalanche, custom-secret construction),
+# whose drift the impl-vs-reference case comparison cannot catch
+# because generate_cases() derives expected values from the
+# implementation itself.
+EXPECTED_CHECK_VALUES = {
+    "len241_zeros_seed0": 0x5C5B5D5D40C59CE3,
+    "len241_a_seed0": 0xF6CFEF5C5ACA1930,
+    "len512_pattern_seed0": 0xF58202B8D9019D1D,
+    "len1024_seq_seedP1": 0xC09766CEA347AAE6,
+    "len241_zeros_seed1": 0x8EF42DD2D1D7A75F,
+    "len2048_seq_seed7": 0x607B46EF2832250A,
+    "len300_pattern_seedDEAD": 0xB33F489CD50CCE5B,
+}
+
+
+def _check_value_mismatches(checks):
+    return sum(1 for key, value in EXPECTED_CHECK_VALUES.items()
+               if checks.get(key) != value)
+
+
 def verify():
     blob = _read_binary()
     verify_binary(blob)
@@ -434,6 +457,7 @@ def verify():
         if got != ref or ("%016x" % got) != case["expected_hex"]:
             mismatches += 1
     checks = check_values()
+    mismatches += _check_value_mismatches(checks)
     print("%d cases agree (%d mismatches)" % (len(cases), mismatches))
     for key, value in checks.items():
         print("  %s = 0x%016x" % (key, value))
@@ -459,6 +483,8 @@ def main():
                    else ref_hashlong_64b_with_seed(data, seed))
             if ("%016x" % ref) != case["expected_hex"]:
                 mismatches += 1
+        checks = check_values()
+        mismatches += _check_value_mismatches(checks)
         result = {
             "artifact": "node115",
             "artifact_sha256": ARTIFACT_DIGEST,
@@ -472,7 +498,7 @@ def main():
             "mismatches": mismatches,
             "check_values": {
                 key: "%016x" % value
-                for key, value in check_values().items()
+                for key, value in checks.items()
             },
         }
         args.out.mkdir(parents=True, exist_ok=True)
