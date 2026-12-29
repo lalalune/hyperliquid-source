@@ -114,13 +114,13 @@ assert (compiled,relocations)==build(P/'recovery.rs','funding_complete',W/'secon
 assert len(compiled)==240 and len(body)==246
 # Previous worker packet is absent at the refreshed base; preserve original raw
 # evidence and revalidate it without rewriting that previous evidence.
-prior=json.loads((P/'prior/report.json').read_text())
+prior=json.loads((P/'prior/report.json').read_text(encoding="utf-8"))
 prior_body=read(int(prior['target_start'],16),prior['target_length'])
-assert prior_body.hex()+'\n'==(P/'prior/target.hex').read_text()
+assert prior_body.hex()+'\n'==(P/'prior/target.hex').read_text(encoding="utf-8")
 assert sha(prior_body)==prior['target_body_sha256']
 assert sha((P/'prior/recovery.rs').read_bytes())==prior['source_sha256']
 prior_compiled,_=build(P/'prior/recovery.rs','serial_folder',W/'prior.o')
-assert prior_compiled.hex()+'\n'==(P/'prior/compiler.hex').read_text()
+assert prior_compiled.hex()+'\n'==(P/'prior/compiler.hex').read_text(encoding="utf-8")
 assert sha(prior_compiled)==prior['source_body_sha256']
 outputs=[]
 for opt in ['0','3']:
@@ -138,16 +138,16 @@ mutations=[
 # fail a runtime ABI assertion rather than merely fail type checking.
 for name,old,new in mutations:
     d=W/name;d.mkdir(exist_ok=True)
-    source=(P/'recovery.rs').read_text();assert old in source
-    (d/'recovery.rs').write_text(source.replace(old,new))
-    checks=(P/'check.rs').read_text()
+    source=(P/'recovery.rs').read_text(encoding="utf-8");assert old in source
+    (d/'recovery.rs').write_text(source.replace(old,new), encoding="utf-8")
+    checks=(P/'check.rs').read_text(encoding="utf-8")
     if name=='record-stride': checks=checks.replace('[j as u64; 5]','[j as u64; 6]')
     if name=='row-stride': checks=checks.replace('[i as u64; 6]','[i as u64; 7]')
-    (d/'check.rs').write_text(checks)
+    (d/'check.rs').write_text(checks, encoding="utf-8")
     run(['rustc','--edition=2021','-O',str(d/'check.rs'),'-o',str(d/'check')])
     p=subprocess.run([str(d/'check')],cwd=ROOT,capture_output=True,text=True)
     assert p.returncode!=0,name
-    (d/'failure.txt').write_text(p.stderr)
+    (d/'failure.txt').write_text(p.stderr, encoding="utf-8")
 report={
  'target_sha256':sha(raw),'target_range':[hex(start),hex(end)],'target_length':len(body),
  'target_body_sha256':sha(body),'source_length':len(compiled),'source_body_sha256':sha(compiled),
@@ -166,9 +166,9 @@ artifacts={'report.json':json.dumps(report,indent=2)+'\n','target.hex':body.hex(
  f'{i.address:08x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in ins+[xref]
  if i.address in facts or i.mnemonic=='call')+'\n'}
 for name,value in artifacts.items():
-    (W/name).write_text(value)
-    if '--record' in sys.argv: (P/name).write_text(value)
-    else: assert (P/name).read_text()==value,name
+    (W/name).write_text(value, encoding="utf-8")
+    if '--record' in sys.argv: (P/name).write_text(value, encoding="utf-8")
+    else: assert (P/name).read_text(encoding="utf-8")==value,name
 print('Prior serial mapper: original target and 1140-byte compiler output unchanged')
 print('Finalizer: 84 ownership cases at opt-level 0 and 3; 23 structural, 3 binding and 4 compiled controls rejected')
 print('Full-body comparison: target 246 bytes, Rust 240 bytes; no masks or identity credit')
