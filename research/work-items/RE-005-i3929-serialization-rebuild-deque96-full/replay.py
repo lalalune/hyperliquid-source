@@ -19,8 +19,8 @@ def run(args,cwd=ROOT,check=True):
  return r
 
 def keep(name,s):
- if RECORD:(P/name).write_text(s)
- else:assert (P/name).read_text()==s,name
+ if RECORD:(P/name).write_text(s, encoding="utf-8")
+ else:assert (P/name).read_text(encoding="utf-8")==s,name
 
 def dump(o):return json.dumps(o,indent=2,sort_keys=True)+'\n'
 def span(e,a,n):
@@ -68,7 +68,7 @@ def tests(d):
  for name,file,old,new in mutants:
   m=d/name;m.mkdir()
   for f in ['model.rs','probe.rs','checks.rs']:shutil.copyfile(P/f,m/f)
-  s=(m/file).read_text();assert old in s;(m/file).write_text(s.replace(old,new))
+  s=(m/file).read_text(encoding="utf-8");assert old in s;(m/file).write_text(s.replace(old,new), encoding="utf-8")
   run(['rustc','+1.95.0',*FLAGS,'-Copt-level=3','--crate-type=rlib','--crate-name=size_model','-o','libcheck.rlib','model.rs'],m)
   run(['rustc','+1.95.0',*FLAGS,'-Copt-level=3','--test','--extern','size_model=libcheck.rlib','checks.rs','-o','checks'],m)
   r=run([m/'checks','--test-threads=1'],m,False);assert r.returncode!=0,name
@@ -77,7 +77,7 @@ def tests(d):
 
 def main():
  if not RECORD:
-  entries=(P/'MANIFEST.sha256').read_text().splitlines()
+  entries=(P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
   for line in entries:
    digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
   assert {line.split('  ',1)[1] for line in entries}=={x.name for x in P.iterdir() if x.is_file() and x.name!='MANIFEST.sha256'}
