@@ -260,6 +260,13 @@ def main():
             man[p] = h
     for rel, want in man.items():
         full = os.path.normpath(os.path.join(PACKET, rel))
+        _strict_manifest_root = os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.realpath(PACKET))))
+        if os.path.commonpath([_strict_manifest_root,
+                                os.path.realpath(full)]) != _strict_manifest_root:
+            raise ValueError(
+                "MANIFEST entry escapes the repository "
+                "(strict-manifest-escape): %r" % (rel,))
         with open(full, "rb") as f:
             got = hashlib.sha256(f.read()).hexdigest()
         check(f"MANIFEST {rel}", got == want)
