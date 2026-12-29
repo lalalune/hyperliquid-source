@@ -29,7 +29,7 @@ def _qword(name, value):
     theirs.
     """
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
