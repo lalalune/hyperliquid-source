@@ -32,11 +32,11 @@ def build(d, harness, mutations):
         args+=["--extern",f"{name}={lib}"]
     for old,new in [("",""),*mutations]:
         for f in src.parent.glob("*.rs"):
-            data=f.read_text()
+            data=f.read_text(encoding="utf-8")
             if old and f.name=="reserve.rs":
                 assert data.count(old)==1
                 data=data.replace(old,new)
-            (d/f.name).write_text(data)
+            (d/f.name).write_text(data, encoding="utf-8")
         lib=d/"libmodel.rlib"
         run("rustc","--edition=2024","-O","--crate-type=lib","--crate-name=model",d/"lib.rs","-o",lib)
         run(*args,"--extern",f"model={lib}",harness,"-o",d/"trial")
