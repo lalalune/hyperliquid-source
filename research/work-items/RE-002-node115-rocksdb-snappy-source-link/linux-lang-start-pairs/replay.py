@@ -63,12 +63,12 @@ def build():
     check_call(['cargo','build','-j4','--locked','--offline','--release'],cwd=work)
     deps = Path('target/release/deps')
     lib, = (work/deps).glob('libtikv_jemallocator-*.rlib')
-    src = (here/'probe.rs').read_text()
+    src = (here/'probe.rs').read_text(encoding="utf-8")
     for name,code,mode in [
             ('jem',src,'thin'),('off',src,'off'),
             ('system',src[src.index('fn main'):],'thin'),
             ('no-process',src[:src.index('    let _ = std::hint::black_box(std::process')]+'}\n','thin')]:
-        (work/'driver.rs').write_text(code)
+        (work/'driver.rs').write_text(code, encoding="utf-8")
         check_call(['rustc','-O','-Ccodegen-units=16','-Coverflow-checks=yes','-Clto='+mode,
                     '-L','dependency='+str(deps),'--extern','tikv_jemallocator='+str(deps/lib.name),
                     'driver.rs','-o',name],cwd=work)
@@ -87,7 +87,7 @@ def main():
     print(digest,cs.__version__)
     for tool in ['cargo','rustc','gcc','nm','readelf']:
         print(run(tool,'--version')[0])
-    row, = [l for l in Path('work/index/node-115-fde.tsv').read_text().splitlines()
+    row, = [l for l in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()
             if l.startswith(hex(start)+'\t')]
     print(row)
     assert row.split()[1:4]==['0x5c9a045','1749','.text']
