@@ -17,6 +17,20 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-wrapped-key-probe'
@@ -50,7 +64,7 @@ def demand(condition, message):
 
 def reg(number, width, rex):
     if width == 8 and not rex and 4 <= number < 8:
-        return ('ah', 'ch', 'dh', 'bh')[number - 4]
+        return _strict_prev(('ah', 'ch', 'dh', 'bh'), number, 4)
     return REGS[width][number]
 
 
@@ -428,7 +442,7 @@ def rule_model(physical, raw_head, length, sought):
     if length > seam and logical[seam] == sought:
         return 0, seam
     after = bisect.bisect_right(logical, sought)
-    if after and logical[after - 1] == sought:
+    if after and _strict_prev(logical, after, 1) == sought:
         return 0, after - 1
     return 1, after
 
