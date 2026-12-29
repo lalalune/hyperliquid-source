@@ -106,8 +106,8 @@ def collect():
   assert result['builds']['on']['functions']['probe']==result['builds']['off']['functions']['probe'],'SLP unexpectedly changes holdout object functions'
   # Semantically wrong clone source must fail the same tests.
   bad=d/'bad';bad.mkdir()
-  text=(P/'probe.rs').read_text();assert text.count('deduction: self.deduction')==1
-  (bad/'probe.rs').write_text(text.replace('deduction: self.deduction','deduction: 0'))
+  text=(P/'probe.rs').read_text(encoding="utf-8");assert text.count('deduction: self.deduction')==1
+  (bad/'probe.rs').write_text(text.replace('deduction: self.deduction','deduction: 0'), encoding="utf-8")
   for name in ['tests.rs','calibration.rs']:(bad/name).write_bytes((P/name).read_bytes())
   exe=bad/'tests';run(['rustc','+1.95.0',*FLAGS,'--test',str(bad/'tests.rs'),'-o',str(exe)])
   r=subprocess.run([str(exe)],text=True,capture_output=True)
@@ -116,7 +116,7 @@ def collect():
  return result
 
 if __name__=='__main__':
- actual=collect();expected=json.loads((P/'observations.json').read_text())
+ actual=collect();expected=json.loads((P/'observations.json').read_text(encoding="utf-8"))
  assert actual==expected,'target, raw bodies, relocation records or controls drifted'
  print('PASS: target digest, complete FDE, caller/recursive edges, repeat builds, exact saved raw bytes/relocations, boundary/ownership tests, corruption controls')
  print('SLP on/off calibration: 20/25 bytes; holdout: 985/985 bytes, identical; target: 1037 bytes; neither matches; no normalization')
