@@ -14,7 +14,7 @@ def run(args, **kw): return subprocess.check_output([str(a) for a in args], **kw
 def require(ok, why):
     if not ok: raise AssertionError(why)
 def validate_target(data):
-    record=json.loads((P/'target.json').read_text())
+    record=json.loads((P/'target.json').read_text(encoding="utf-8"))
     require(sha(data)==record['sha256'], 'artifact digest')
     e=ELFFile(io.BytesIO(data))
     def body(va,n):
@@ -22,14 +22,14 @@ def validate_target(data):
         o=s['p_offset']+va-s['p_vaddr']; return data[o:o+n]
     b=body(record['start'],record['end']-record['start'])
     require(sha(b)==record['body_sha256'], 'decoder body')
-    require(b==bytes.fromhex((P/'target.hex').read_text()), 'retained decoder bytes')
+    require(b==bytes.fromhex((P/'target.hex').read_text(encoding="utf-8")), 'retained decoder bytes')
     for s in record['strings']:
         require(body(s['va'],len(bytes.fromhex(s['hex'])))==bytes.fromhex(s['hex']), 'literal')
     section=e.get_section_by_name('.eh_frame')
     cfi=CallFrameInfo(io.BytesIO(section.data()), section['sh_size'],section['sh_addr'], e.get_dwarf_info().structs, for_eh_frame=True)
     fde=cfi._parse_entry_at(record['fde']['entry_offset'])
     require(fde['initial_location']==record['start'] and fde['address_range']==285, 'FDE extent')
-    caller=json.loads((P/'caller.json').read_text())
+    caller=json.loads((P/'caller.json').read_text(encoding="utf-8"))
     require(sha(body(caller['start'],caller['end']-caller['start']))==caller['sha256'], 'caller body')
     for call in caller['calls']:
         raw=body(call['va'],5)
@@ -72,13 +72,13 @@ def main():
     print('pyelftools',elftools.__version__,'capstone',capstone.__version__)
     artifact=(R/'artifacts/node/115/hl-node').read_bytes()
     target=validate_target(artifact)
-    bad=bytearray(artifact); bad[json.loads((P/'target.json').read_text())['file_offset']] ^= 1
+    bad=bytearray(artifact); bad[json.loads((P/'target.json').read_text(encoding="utf-8"))['file_offset']] ^= 1
     for name,data in [('target-byte-flip',bad),('truncated-target',artifact[:-1])]:
         try: validate_target(data)
         except AssertionError as error: print('negative control',name,': rejected;',error)
         else: raise AssertionError('target corruption accepted')
     print('authenticated ELF, 285-byte FDE/body, four literals and BlobFileReader caller: PASS')
-    source_inputs=json.loads((P/'source-inputs.json').read_text())
+    source_inputs=json.loads((P/'source-inputs.json').read_text(encoding="utf-8"))
     for name,digest in source_inputs.items(): require(sha((R/name).read_bytes())==digest,'source '+name)
     print('source input hashes:',len(source_inputs),'PASS')
     cases=fixture_set()
@@ -127,7 +127,7 @@ def main():
         require(one(struct.pack('<IIIBBQQ',0,2,42,0,255,99,3))=='2 2 42 7 1 6 5|Corruption: Error while decoding blob log header: Magic number mismatch','partial writes / precedence')
         require(one(struct.pack('<IIIBBQQ',0x248f37,1,42,254,255,99,3))=='0 1 42 255 0 99 3|OK','unknown codec / flags / reversed range accepted')
         print('three independently specified boundary/state anchors: PASS')
-        src=(P/'candidate.rs').read_text()
+        src=(P/'candidate.rs').read_text(encoding="utf-8")
         mutations={
             'accept-trailing-byte':('bytes.len() != 30','bytes.len() < 30'),
             'wrong-magic':('[0x37, 0x8f, 0x24, 0]','[0x36, 0x8f, 0x24, 0]'),
@@ -137,7 +137,7 @@ def main():
         }
         for name,(old,new) in mutations.items():
             require(src.count(old)==1,'unique mutation site')
-            f=t/(name+'.rs');f.write_text(src.replace(old,new));build(f,t/name)
+            f=t/(name+'.rs');f.write_text(src.replace(old,new), encoding="utf-8");build(f,t/name)
             got=run([t/name],input=payload)
             mismatches=sum(a!=b for a,b in zip(got.splitlines(),expected.splitlines()))
             require(mismatches>0,'mutation undetected '+name)
