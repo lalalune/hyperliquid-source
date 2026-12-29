@@ -1069,6 +1069,12 @@ def _validate_records(rec):
     _exact_keys(census["handler_e8_modes"],
                 ["(0, 0)", "(0, 1)", "(1, 0)"],
                 "records census modes")
+    # Each mode distributes part of the EXPECT_E8 sites: a
+    # negative or over-total count can still sum to EXPECT_E8
+    # (1000 + -832 + 0) without being a possible census.
+    for _mode in ("(0, 0)", "(0, 1)", "(1, 0)"):
+        _int(census["handler_e8_modes"][_mode],
+             "records census mode " + _mode, 0, EXPECT_E8)
     if sum(census["handler_e8_modes"].values()) != EXPECT_E8:
         raise ValueError("records census modes do not sum to the census")
     sites = rec["census_e8_sites"]
