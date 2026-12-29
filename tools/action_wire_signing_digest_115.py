@@ -432,6 +432,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0x70 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshufwmm", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1265,6 +1269,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pshufwmm":
+            source = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
+            low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | low
         else:
             self.step_vector(row, op)
         return row.next
