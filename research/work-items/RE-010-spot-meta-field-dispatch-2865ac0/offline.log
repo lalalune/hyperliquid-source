@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 7 tests
+test tests::all_accepted_fields_and_aliases ... ok
+test tests::empty_through_one_past_max_len ... ok
+test tests::every_single_byte_substitution ... ok
+test tests::long_lengths_with_valid_low_bytes ... ok
+test tests::no_case_folding_whitespace_or_unknown_aliases ... ok
+test tests::only_the_delimited_subslice_matches ... ok
+test tests::proper_prefixes_and_suffixes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xbbf64 [0x2865ac0, 0x286645f), 2463 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Raw rustc SHA-256 dbddfedbfc06e203e3bad6fa59ffb12323fca9113cbbce05f71994f82c8667c7
+Before placement 4/2463 differing bytes
+Placed 1 text, 34 jump table and 1 unwind PC32 fields in memory
+Verified 34 destinations across 1 jump table(s) at 0x5f8124 with 0/136 differing jump table bytes
+Jump table SHA-256 1ebb97f9e0cd6cb14bc73422cd85ff72ca8f63f1f9dacf5d50f2a82129681350
+Accepted 14 field names/aliases -> tag 9, default -> (9, 14)
+Target SHA-256 d87e59317d43c0c94b9e566fec1eb88121de911ff0cd610eba10bf6f4fcbcaeb
+Placed SHA-256 d87e59317d43c0c94b9e566fec1eb88121de911ff0cd610eba10bf6f4fcbcaeb
+After placement 0/2463 differing bytes
+Rejected one-byte ta2/dtl literal corruption at +0x23
+Rejected one-byte PC32 displacement corruption at +0x14
