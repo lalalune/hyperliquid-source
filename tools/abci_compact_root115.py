@@ -311,7 +311,8 @@ def direct_transfer(read, addr):
     op = _exact_read(read, addr, 1)[0]
     names = {0x70: 'jo', 0x71: 'jno', 0x72: 'jb', 0x73: 'jae', 0x74: 'je',
              0x75: 'jne', 0x76: 'jbe', 0x77: 'ja', 0x78: 'js',
-             0x79: 'jns', 0x7c: 'jl', 0x7d: 'jge', 0x7e: 'jle', 0x7f: 'jg'}
+             0x79: 'jns', 0x7a: 'jp', 0x7b: 'jnp',
+             0x7c: 'jl', 0x7d: 'jge', 0x7e: 'jle', 0x7f: 'jg'}
     if op in (0xe8, 0xe9):
         raw = _exact_read(read, addr, 5)
         return ('call' if op == 0xe8 else 'jmp',
