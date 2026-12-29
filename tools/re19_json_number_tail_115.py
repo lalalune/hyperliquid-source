@@ -1034,6 +1034,7 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btsr":
+            self.of = self.sf = self.pf = self.af = None  # undefined after BTS (SDM)
             raw = self.get(row.b, width)
             if row.a[0] == "m":
                 bits = 8 * width
@@ -1049,6 +1050,7 @@ class Machine:
                 self.cf = bool(value >> bit & 1)
                 self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
+            self.of = self.sf = self.pf = self.af = None  # undefined after BT (SDM)
             raw = self.get(row.b, width)
             if row.a[0] == "m":
                 bits = 8 * width
@@ -1082,6 +1084,7 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            self.of = self.sf = self.pf = self.af = None  # undefined after BT (SDM)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -1235,11 +1238,13 @@ class Machine:
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
+            self.cf = self.of = self.sf = self.pf = self.af = None  # undefined after BSR (SDM)
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
+            self.of = self.sf = self.pf = self.af = None  # undefined after LZCNT (SDM)
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width
             self.cf = source == 0
@@ -1528,12 +1533,14 @@ class Machine:
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
         elif op == "tzcnt":
+            self.of = self.sf = self.pf = self.af = None  # undefined after TZCNT (SDM)
             source = self.get(row.b, row.width)
             count = (source & -source).bit_length() - 1 if source else row.width * 8
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, row.width, count)
         elif op == "bsf":
+            self.cf = self.of = self.sf = self.pf = self.af = None  # undefined after BSF (SDM)
             source = self.get(row.b, row.width)
             self.zf = source == 0
             if source:
