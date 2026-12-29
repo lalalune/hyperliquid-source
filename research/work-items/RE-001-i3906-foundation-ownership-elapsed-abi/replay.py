@@ -81,10 +81,10 @@ def main():
         target_constants=[image.blob[image.offset(a):image.offset(a)+n].hex() for a,n in [(0x451210,16),(0x450170,16),(0x458d50,8),(0x459010,8)]]
         need(constants==target_constants,'four constant pools bind without masks')
         run(cmd+[P/'probe.rs','-o',work/'probe']);print(run([work/'probe'],input=fixtures).decode().strip())
-        source=(P/'helper.rs').read_text();probe=(P/'probe.rs').read_text();(work/'probe.rs').write_text(probe)
+        source=(P/'helper.rs').read_text(encoding="utf-8");probe=(P/'probe.rs').read_text(encoding="utf-8");(work/'probe.rs').write_text(probe, encoding="utf-8")
         mutations=[('clock id','clock_sample(1)','clock_sample(0)'),('argument order','&now, &start','&start, &now'),('tag width','result.tag as u8 == 0','result.tag == 0'),('fraction signedness','(result.nanos as i32) as f64','result.nanos as f64'),('divisor','1_000_000_000.0','1_000_000.0'),('unsigned seconds','result.seconds as f64','(result.seconds as i64) as f64')]
         for label,old,new in mutations:
-            need(old in source,'mutation site');(work/'helper.rs').write_text(source.replace(old,new))
+            need(old in source,'mutation site');(work/'helper.rs').write_text(source.replace(old,new), encoding="utf-8")
             run(cmd+[work/'probe.rs','-o',work/'mutant']);r=subprocess.run([work/'mutant'],input=fixtures,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             need(r.returncode!=0,'undetected '+label)
         print('PASS six compiled source corruption controls')
@@ -94,13 +94,13 @@ def main():
     raw='\n'.join(f'{i.address:x} {bytes(i.bytes).hex()} {i.mnemonic} {i.op_str}' for i in instructions)+'\n\nSelected callers (bounded slices):\n'+'\n'.join(excerpts)+'\n'
     raw='\n'.join(line.rstrip() for line in raw.splitlines())+'\n'
     if record:
-        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(P/'target-disassembly.txt').write_text(raw);(P/'compiler-disassembly.txt').write_text(compiler_dis)
+        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'target-disassembly.txt').write_text(raw, encoding="utf-8");(P/'compiler-disassembly.txt').write_text(compiler_dis, encoding="utf-8")
     else:
-        need(json.loads((P/'observations.json').read_text())==result,'frozen full observations')
-        need((P/'target-disassembly.txt').read_text()==raw,'original instructions')
-        need((P/'compiler-disassembly.txt').read_text()==compiler_dis,'compiler disassembly')
+        need(json.loads((P/'observations.json').read_text(encoding="utf-8"))==result,'frozen full observations')
+        need((P/'target-disassembly.txt').read_text(encoding="utf-8")==raw,'original instructions')
+        need((P/'compiler-disassembly.txt').read_text(encoding="utf-8")==compiler_dis,'compiler disassembly')
     # Evidence integrity controls below the full-image authentication guard.
-    frozen=bytes.fromhex(json.loads((P/'observations.json').read_text())['target']['bytes'])
+    frozen=bytes.fromhex(json.loads((P/'observations.json').read_text(encoding="utf-8"))['target']['bytes'])
     for j in range(len(body)):
         bad=bytearray(body);bad[j]^=1;need(bytes(bad)!=frozen,'byte mutation')
     try:image.exact_fde(START+1)
