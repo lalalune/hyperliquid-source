@@ -45,10 +45,10 @@ def main():
     if EXPORTED:
         require(all(s == EXPORTED[0] for s in EXPORTED), 'the two rebuilds differ')
         if '--write' in sys.argv:
-            path.write_text(json.dumps(EXPORTED[0], indent=1) + '\n')
-        require(json.loads(path.read_text()) == EXPORTED[0], 'the control gives another function than exported.json')
+            path.write_text(json.dumps(EXPORTED[0], indent=1) + '\n', encoding="utf-8")
+        require(json.loads(path.read_text(encoding="utf-8")) == EXPORTED[0], 'the control gives another function than exported.json')
         print('rebuilt control equals exported.json')
-    row = json.loads(path.read_text())
+    row = json.loads(path.read_text(encoding="utf-8"))
     require(row['bytes'] == 1024, 'control: size')
     print('public modules: the compression getter has 1024 bytes, #115 has 1021')
     return code
