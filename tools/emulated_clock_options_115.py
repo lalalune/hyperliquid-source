@@ -175,11 +175,16 @@ class EmulatedClockOptions:
                                  "sleep_for_microseconds")
             if type(self.real_sleeps) is not list:
                 raise ValueError("real_sleeps must be an exact list")
+        # A real sleep that raises did not sleep: storing the
+        # count/offset first left both advanced (and no
+        # real_sleeps record) for a sleep that never happened.
+        # Run it before the stores so failure changes nothing.
+        if not mock:
+            real_sleep(duration_us)
         self.sleep_count = _u32(count + 1, "sleep count")
         if mock or elapse:
             self.offset_us = _i64(offset + duration_us, "offset")
         if not mock:
-            real_sleep(duration_us)
             self.real_sleeps.append(duration_us)
 
     def get_current_time(self):
