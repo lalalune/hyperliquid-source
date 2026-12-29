@@ -113,6 +113,14 @@ def nested_array_teardown(holder):
         except KeyError:
             raise ValueError("holder is missing 'buffer_bytes'")
         size = _qword("buffer_bytes", buffer_bytes)
+        # The buffer is the vector's pointer array: each
+        # walked element occupies an 8-byte slot, so a
+        # capacity smaller than 8 * len(elements) spells
+        # elements past the capacity end that were still
+        # disposed as if stored. Refuse it.
+        if size < len(elements) * 8:
+            raise ValueError(
+                "buffer capacity cannot hold the elements")
         ops.append(("free_buffer", size))
     ops.append(("free_inner", INNER_SIZE))
     return ops
