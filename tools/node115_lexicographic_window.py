@@ -6,6 +6,25 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -68,24 +87,24 @@ def frame(data):
     # .eh_frame_hdr uses data-relative sdata4 pairs; .eh_frame uses pcrel sdata4.
     hdr, end = 0xb9ea40, 0xca6ed4
     need(data[hdr:hdr+4] == bytes.fromhex('011b033b'), 'unwind encoding changed')
-    n = struct.unpack_from('<I',data,hdr+8)[0]
+    n = _unpack_from_strict('<I',data,hdr+8)[0]
     need(hdr+12+8*n <= end, 'bad unwind header size')
     lo, hi = 0, n
     while lo < hi:
         m = (lo+hi)//2
-        a = hdr+struct.unpack_from('<i',data,hdr+12+8*m)[0]
+        a = hdr+_unpack_from_strict('<i',data,hdr+12+8*m)[0]
         if a < START: lo = m+1
         else: hi = m
     need(0 < lo < n-1, 'missing selected FDE')
     entry = hdr+12+8*lo
-    begin, delta = struct.unpack_from('<ii',data,entry)
+    begin, delta = _unpack_from_strict('<ii',data,entry)
     need(hdr+begin == START, 'shifted FDE start')
-    prev = hdr+struct.unpack_from('<i',data,entry-8)[0]
-    following = hdr+struct.unpack_from('<i',data,entry+8)[0]
+    prev = hdr+_unpack_from_strict('<i',data,entry-8)[0]
+    following = hdr+_unpack_from_strict('<i',data,entry+8)[0]
     need(prev < START < following and following == 0x55ff9e0, 'index neighbors changed')
     fde = hdr+delta
     need(0xca6ed8 <= fde < 0x1418254, 'FDE outside frame section')
-    length, cp, displacement, extent = struct.unpack_from('<IIiI',data,fde)
+    length, cp, displacement, extent = _unpack_from_strict('<IIiI',data,fde)
     need(length == 16 and fde+8+displacement == START and extent == END-START, 'FDE start or extent changed')
     need(data[fde+16] == 0, 'unexpected FDE augmentation')
     cie = fde+4-cp
@@ -104,7 +123,7 @@ def caller_scan(data):
         p = data.find(bytes([opcode]),start,end-4)
         while p != -1:
             va = TEXT_START+p-start
-            target = va+5+struct.unpack_from('<i',data,p+1)[0]
+            target = va+5+_unpack_from_strict('<i',data,p+1)[0]
             if target == START:
                 result.append({'site':hex(va), 'kind':'call' if opcode == 0xe8 else 'jmp',
                                'bytes':data[p:p+5].hex()})
@@ -115,7 +134,7 @@ def caller_scan(data):
 def source_context(data):
     # Confirm the selected call and source Location reference in the same indexed FDE.
     fde = 0x13278b0
-    length, cie_delta, delta, size = struct.unpack_from('<IIiI',data,fde)
+    length, cie_delta, delta, size = _unpack_from_strict('<IIiI',data,fde)
     need(length == 80 and fde+8+delta == 0x517b760 and size == 0x8dd,
          'caller FDE changed')
     site, location = 0x517bd8f, 0x64768a8
