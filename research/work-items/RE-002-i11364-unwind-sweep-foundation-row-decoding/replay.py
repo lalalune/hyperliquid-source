@@ -137,8 +137,8 @@ def main():
     ledger = compare(doc, image)
     for file, data in ((path, json.dumps(doc, indent=2)+"\n"), (HERE / "results.tsv", ledger)):
         if args.write:
-            file.write_text(data)
-        require(file.read_text() == data, file.name)
+            file.write_text(data, encoding="utf-8")
+        require(file.read_text(encoding="utf-8") == data, file.name)
     print("Linux x86-64 #115", uc.SHA256)
     if args.objects:
         print("Base reader matches all eight probe bodies and frames. Staged Vault still differs at four offsets.")
