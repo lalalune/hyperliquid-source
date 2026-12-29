@@ -394,6 +394,10 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01 and window[pos + 1] == 0xca):
+        pos += 2
+        return finish("clac", ("r", 0), ("r", 0), w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1222,6 +1226,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "clac":
+            self.ac = False
         else:
             self.step_vector(row, op)
         return row.next
