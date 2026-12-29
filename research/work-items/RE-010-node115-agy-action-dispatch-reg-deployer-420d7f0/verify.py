@@ -275,7 +275,7 @@ def run_rebuild(records_doc: dict, rebuilt_blob: bytes) -> None:
             pass
         # Negative source-mutation control
         mut_main = td_path / "mut_main.rs"
-        mut_main.write_text((PKT / "main.rs").read_text().replace("active: true", "active: false"))
+        mut_main.write_text((PKT / "main.rs").read_text(encoding="utf-8").replace("active: true", "active: false"), encoding="utf-8")
         try:
             bm, _, _ = build_once(PKT / "types.rs", mut_main, td_path / "t_mut", None)
             if bm == rebuilt_blob:
@@ -371,7 +371,7 @@ def do_write(target_bytes: bytes) -> None:
             "placed_bin_sha256": sha256_bytes(placed),
             "records": [rec],
         }
-        (PKT / "records.json").write_text(json.dumps(records_doc, indent=2) + "\n")
+        (PKT / "records.json").write_text(json.dumps(records_doc, indent=2) + "\n", encoding="utf-8")
 
         rel_pkt = PKT.relative_to(ROOT).as_posix()
         shard_doc = {
@@ -425,7 +425,7 @@ def do_write(target_bytes: bytes) -> None:
                 }
             ],
         }
-        SHARD.write_text(json.dumps(shard_doc, indent=2) + "\n")
+        SHARD.write_text(json.dumps(shard_doc, indent=2) + "\n", encoding="utf-8")
         print(f"WROTE {PKT.name} + {SHARD.relative_to(ROOT)} ({SIZE}/{SIZE} B, {len(rel_entries)} relocs, unwind={unwind_res})")
 
 
@@ -448,7 +448,7 @@ def main() -> None:
         do_write(target_bytes)
         return
 
-    records_doc = json.loads((PKT / "records.json").read_text())
+    records_doc = json.loads((PKT / "records.json").read_text(encoding="utf-8"))
     rec = records_doc["records"][0]
     rebuilt_blob = (PKT / "rebuilt.bin").read_bytes()
     placed_blob = (PKT / "placed.bin").read_bytes()
