@@ -12,6 +12,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-format'
@@ -128,7 +147,7 @@ def scan_template(stream):
         elif b==0x80:
             if i+2>len(stream):
                 raise ValueError('template stream is truncated')
-            n=struct.unpack_from('<H',stream,i)[0]
+            n=_unpack_from_strict('<H',stream,i)[0]
             literal+=n;i+=n+2
         else:
             if literal==0:
@@ -188,19 +207,19 @@ def slot_call_census(data,fdes):
     ff15=[];index=body.find(b'\xff\x15')
     while index!=-1:
         va=base+index
-        if va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_SELF:
+        if va+6+_unpack_from_strict('<i',body,index+2)[0]==SLOT_SELF:
             ff15.append(va)
         index=body.find(b'\xff\x15',index+1)
     ff25=[];index=body.find(b'\xff\x25')
     while index!=-1:
         va=base+index
-        if va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_SELF:
+        if va+6+_unpack_from_strict('<i',body,index+2)[0]==SLOT_SELF:
             ff25.append(va)
         index=body.find(b'\xff\x25',index+1)
     direct=[];index=body.find(b'\xe8')
     while index!=-1:
         va=base+index
-        if va+5+struct.unpack_from('<i',body,index+1)[0]==CONSUMER:
+        if va+5+_unpack_from_strict('<i',body,index+1)[0]==CONSUMER:
             direct.append(va)
         index=body.find(b'\xe8',index+1)
     def owner_of(va):
@@ -230,7 +249,7 @@ def _rip(body,base,va,insn_len,disp_at):
     # insn_len=True silently moves the computed target.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
         raise ValueError('_rip requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
-    return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
+    return va+insn_len+_unpack_from_strict('<i',body,disp_at-base)[0]
 
 
 def _rip8(body,base,va,insn_len,disp_at):
@@ -239,7 +258,7 @@ def _rip8(body,base,va,insn_len,disp_at):
     # insn_len=True silently moves the computed target.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
         raise ValueError('_rip8 requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
-    return va+insn_len+struct.unpack_from('<b',body,disp_at-base)[0]
+    return va+insn_len+_unpack_from_strict('<b',body,disp_at-base)[0]
 
 
 def consumer_trace(data):
