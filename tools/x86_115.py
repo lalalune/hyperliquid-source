@@ -667,6 +667,16 @@ def decode(read, va):
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x12, 0x16) and (rep or repne) and not opsize:
+            # MOVSLDUP (F3 0F 12), MOVSHDUP (F3 0F 16) and MOVDDUP
+            # (F2 0F 12): duplicate the even/odd single-precision
+            # lanes, or the low doubleword pair. F2 0F 16 has no
+            # such form and stays undecodable.
+            if repne and two == 0x16:
+                raise EvidenceError("undecodable movdup form at %#x" % va)
+            reg, rm = modrm(True)
+            return finish("movddup" if repne else "movsldup" if two == 0x12 else "movshdup",
+                          ("x", reg), rm, 16)
         if two == 0x16 and not rep and not repne:
             reg, rm = modrm(True)
             if opsize:
@@ -1791,6 +1801,18 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("movsldup", "movshdup", "movddup"):
+            if op == "movddup":
+                # A memory source is m64; a register source keeps
+                # only its low qword. Either way it is duplicated.
+                low = self.low(row.b)
+                self.xmm[row.a[1]] = low | low << 64
+            else:
+                source = self.vector(row.b)
+                pick = 0 if op == "movsldup" else 1
+                lanes = [(source >> (32 * (2 * index + pick))) & MASK[4] for index in range(2)]
+                self.xmm[row.a[1]] = (lanes[0] | lanes[0] << 32
+                                      | lanes[1] << 64 | lanes[1] << 96)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
