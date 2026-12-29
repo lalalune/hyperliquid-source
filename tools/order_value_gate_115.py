@@ -1018,6 +1018,9 @@ class Case:
                  "text_len", "alloc", "key")
 
     def __init__(self, **kw):
+        _unknown = sorted(set(kw) - {'alloc', 'text_len', 'key', 'b9', 'count', 'b8', 'enabled', 'copy', 'market', 'kind', 't_margin', 'size', 'ident', 'elements', 'price', 't_check', 'limit', 'total0', 'reject', 'head', 't_resolve'})
+        if _unknown:
+            raise TypeError("unknown Case field(s): %r" % (_unknown,))
         for name in self.__slots__:
             setattr(self, name, kw.get(name, 0))
 
