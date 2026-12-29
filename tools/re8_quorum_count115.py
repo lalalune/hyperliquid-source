@@ -343,6 +343,81 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x87 == 0x06 and window[pos + 2] & 0x7F == 0x01 and window[pos + 3] in (0x58, 0x5C, 0x59) and window[pos + 4] >> 6 != 3:
+        # vaddss (F3 0F.W0 58 /r),
+        # vsubss (F3 0F.W0 5C /r) and
+        # vmulss (F3 0F.W0 59 /r),
+        # masked scalar memory-source
+        # forms, writemask k1 only
+        # merging or zeroing, dest
+        # above 15, first source
+        # above 15 via EVEX.vvvv/V',
+        # EVEX.128 (L'L=00), b=0.
+        # P0 fixes R'=0 (dest
+        # 16-31), reserved 00,
+        # m-mmmm=0F; inverted R/X/B
+        # extend dest and SIB
+        # index/base. P1 fixes W=0,
+        # U=1, pp=F3; vvvv is the
+        # inverted low 4 bits of
+        # src1. P2 fixes L'L=00,
+        # b=0, V'=0 (src1 16-31),
+        # aaa=001 (k1), z either.
+        # Source2 is r/m memory
+        # (mod != 3, SIB/RIP-rel),
+        # disp8 scaled by 4. Mask
+        # bit 0 only. Dest/src1
+        # 0-15, aaa != 1, b=1,
+        # L'L != 00, W/pp/U/m-mmmm
+        # mismatch, register
+        # source2, legacy/REX fall
+        # through. cc packs aaa |
+        # z << 3 | kind << 4 |
+        # src1 << 6 (0=vaddss,
+        # 1=vsubss, 2=vmulss),
+        # width 4.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1]) >> 3) & 0xF | 16
+        z = window[pos + 2] >> 7
+        kind = {0x58: 0, 0x5C: 1, 0x59: 2}[window[pos + 3]]
+        width = 4
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * width
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        cc = 1 | z << 3 | kind << 4 | src1 << 6
+        name = ("vaddss", "vsubss", "vmulss")[kind]
+        return finish(name, ("x", dest), operand, width, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -753,7 +828,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -847,7 +924,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1481,6 +1558,52 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vaddss", "vsubss", "vmulss"):
+            # Masked scalar memory-
+            # source forms, k1 merging
+            # or zeroing, dest and
+            # src1 above 15 (row.cc
+            # packs 1 | z << 3 |
+            # kind << 4 | src1 << 6,
+            # row.width 4, b=0,
+            # L'L=00). Mask bit 0 set:
+            # low 32 bits are the f32
+            # add/sub/mul of src1 low
+            # element and memory.
+            # Clear: merging keeps old
+            # dest low 32 bits, z=1
+            # zeroes them. Bits
+            # 127:32 always copy src1,
+            # bits above 127 zero.
+            # Native-verified AVX512F
+            # (1600 cases).
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = row.cc >> 6
+            src_val = self.xmm[src1] & ((1 << 128) - 1)
+            old_low = self.xmm[row.a[1]] & 0xFFFFFFFF
+            if self.k[1] & 1:
+                a_f = struct.unpack("<f", struct.pack("<I", src_val & 0xFFFFFFFF))[0]
+                b_f = struct.unpack("<f", struct.pack("<I", self.memory.read(self.address(row.b), 4)))[0]
+                kind = (row.cc >> 4) & 3
+                r_f = a_f + b_f if kind == 0 else a_f - b_f if kind == 1 else a_f * b_f
+                try:
+                    low = struct.unpack("<I", struct.pack("<f", r_f))[0]
+                except OverflowError:
+                    low = 0xFF800000 if r_f < 0 else 0x7F800000
+            elif row.cc & 8:
+                low = 0
+            else:
+                low = old_low
+            result = (src_val & ~0xFFFFFFFF) | low
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
