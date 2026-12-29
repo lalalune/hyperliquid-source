@@ -80,8 +80,8 @@ def main():
         t = Path(tmp).resolve()
         c['prepare'](t)
         with (t/'root.rs').open('a') as f:
-            print((D/'share.rs').read_text(), file=f)
-        (t/'top.rs').write_text((g['files'][0]).read_text() + (D/'exports.rs').read_text())
+            print((D/'share.rs').read_text(encoding="utf-8"), file=f)
+        (t/'top.rs').write_text((g['files'][0]).read_text(encoding="utf-8") + (D/'exports.rs').read_text(encoding="utf-8"), encoding="utf-8")
         build = p['build']
         build.__globals__['growth'] = t/'replay.py'
         obj = build(t, 'a', 'pic', 70)
@@ -89,7 +89,7 @@ def main():
         print('identical objects', sha256(obj.read_bytes()).hexdigest())
         compare(obj, blob)
         with (t/'votes.rs').open('a') as f:
-            print((D/'boundaries.rs').read_text(), file=f)
+            print((D/'boundaries.rs').read_text(encoding="utf-8"), file=f)
         p['prev']['tests'](t)
     require(sha256(node.read_bytes()).hexdigest() == c['SHA'], 'final digest')
 
