@@ -678,6 +678,13 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    # kind/form select which visitor family is modelled: an
+    # unknown spelling silently aliased the bytes/tagged arm
+    # (any non-'str' kind took the lossy path, any non-'result'
+    # form the tagged word), reporting an outcome no visitor
+    # produces. Refuse spellings naming no visitor.
+    if kind not in ('str', 'bytes') or form not in ('result', 'tagged'):
+        raise ValueError('unknown visitor kind/form')
     tag = classify(text, names)
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
