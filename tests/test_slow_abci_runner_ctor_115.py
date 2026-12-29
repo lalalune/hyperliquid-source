@@ -20,6 +20,8 @@ class SlowAbciRunnerCtor(unittest.TestCase):
         cls.fresh = [COMPARE.compare(m, c) for m, c in zip(cls.models, COMPARE.CASES["cases"])]
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-slow-abci-runner-ctor/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'cases.json', 'compare.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/boundary/Cargo.toml', 'harness/boundary/src/lib.rs', 'harness/src/main.rs', 'harness/src/runner.rs', 'harness/src/slow.rs', 'model.json', 'offline.log', 'records.json', 'result.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
