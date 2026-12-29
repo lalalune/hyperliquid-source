@@ -198,8 +198,8 @@ def main():
         rows = [analyze(i, model, previous[i], read) for i, model in enumerate(models)]
     payload = json.dumps(dict(target=SHA, rows=rows), indent=2) + "\n"
     if args.write:
-        output.write_text(payload)
-    require(output.read_text() == payload, "export drift")
+        output.write_text(payload, encoding="utf-8")
+    require(output.read_text(encoding="utf-8") == payload, "export drift")
 
 
 if __name__ == "__main__":
