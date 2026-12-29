@@ -33,7 +33,7 @@ assert bounds[caller] == (caller,0x5c3eff6)
 assert edge[:3] == bytes.fromhex("488d05")
 assert 0x5c3eecf+struct.unpack_from("<i",edge,3)[0] == marker
 print("parent FDE",bounds[caller],"0x5c3eec8",edge.hex(),hex(marker))
-registry = Path("research/byte-windows.json").read_text()
+registry = Path("research/byte-windows.json").read_text(encoding="utf-8")
 for addr, name in methods.items():
     at = registry.index('"start":'+str(addr)+',')
     record = json.JSONDecoder().raw_decode(registry,registry.rindex('{"id":',0,at))[0]
