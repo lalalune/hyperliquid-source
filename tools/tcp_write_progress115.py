@@ -56,7 +56,7 @@ def native_record(D):
         tables.append(dict(lea=hex(pc), table=hex(va), raw=raw.hex(), targets=[hex(t) for t in targets]))
     from capstone import Cs, CS_ARCH_X86, CS_MODE_64
     cs = Cs(CS_ARCH_X86, CS_MODE_64)
-    resume = list(cs.disasm(im.read(45593370, 12), 45593370))
+    resume = list((lambda _strict_disasm_fn, _strict_disasm_code, _strict_disasm_addr: (lambda _strict_disasm_rows: _strict_disasm_rows if sum(_strict_disasm_i.size for _strict_disasm_i in _strict_disasm_rows) == len(_strict_disasm_code) and (not _strict_disasm_rows or _strict_disasm_rows[0].address == _strict_disasm_addr) else (_ for _ in ()).throw(ValueError('strict-disasm-trailing: incomplete decode, trailing bytes unattested')))(list(_strict_disasm_fn(_strict_disasm_code, _strict_disasm_addr))))(cs.disasm, im.read(45593370, 12), 45593370))
     exact(0x2b7b31a, '488b8b38020000e98bfcffff')
     calls = []
     for pc, target in [(45592538, 97385616), (45592642, 44050128)]:
