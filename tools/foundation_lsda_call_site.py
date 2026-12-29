@@ -24,6 +24,12 @@ import re
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 TARGET = os.path.join('artifacts', 'node', '115', 'hl-node')
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGET_SIZE = 105896032
@@ -282,7 +288,7 @@ def parse_sections(data):
         if zero < 0:
             raise ValueError('unterminated section name')
         raw_name = table[section['name_off']:zero]
-        if not all(0x20 <= byte < 0x7F for byte in raw_name):
+        if not _strict_all(0x20 <= byte < 0x7F for byte in raw_name):
             raise ValueError('section name is not printable ASCII')
         name = raw_name.decode('ascii')
         if section['index'] > 0 and not name:
@@ -316,7 +322,7 @@ def parse_cie(blob, pos, base_va, record_end=None):
     if zero < 0:
         raise ValueError('unterminated CIE augmentation')
     raw_augmentation = blob[pos:zero]
-    if not all(0x20 <= byte < 0x7F for byte in raw_augmentation):
+    if not _strict_all(0x20 <= byte < 0x7F for byte in raw_augmentation):
         raise ValueError('CIE augmentation is not printable ASCII')
     augmentation = raw_augmentation.decode('ascii')
     if not _AUGMENTATION.match(augmentation):
