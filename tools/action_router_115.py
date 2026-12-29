@@ -971,10 +971,10 @@ def main(argv=None):
         'binary_sha256': DIGEST, 'arms': 92, 'instructions_reached': len(visited),
         'plus8_argument_arms': 92 - len(NO_EXTRA) - len(TAG_POINTER), 'tag_pointer_arms': len(TAG_POINTER), 'no_argument_arms': len(NO_EXTRA) - len(ARG_LOADS), 'loaded_argument_arms': len(ARG_LOADS), 'flag_gated_indices': [0, 2, 3, 4, 12, 14],
         'sentinel': REAL['sentinel'], 'flag_argument': REAL['flag_arg'], 'cases': cases,
-    }, indent=1, sort_keys=True) + '\n')
+    }, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (out / 'measure.json').write_text(json.dumps({
         'cases': cases, 'negative_controls': len(controls), 'negative_detected': detected,
-    }, indent=1, sort_keys=True) + '\n')
+    }, indent=1, sort_keys=True, allow_nan=False) + '\n')
     print('cases', cases, 'controls', len(controls), 'detected', detected)
 
 
