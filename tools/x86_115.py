@@ -462,6 +462,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x31 and not (opsize or rep or repne):
+            return finish("rdtsc", w=4)
+        if two == 0x01 and not (opsize or rep or repne) and window[pos] == 0xF9:
+            pos += 1
+            return finish("rdtscp", w=4)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -839,6 +844,8 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.tsc = 0
+        self.tsc_aux = 0
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -1522,6 +1529,17 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("rdtsc", "rdtscp"):
+            # The TSC is model state starting at zero and advancing
+            # by one per read, so reads are monotonic; RDTSCP also
+            # returns TSC_AUX in ECX. EDX:EAX are the 32-bit halves,
+            # zero-extended. Flags are unaffected.
+            value = self.tsc
+            self.tsc = (self.tsc + 1) & MASK[8]
+            self.put(("r", RAX), 4, value & MASK[4])
+            self.put(("r", RDX), 4, value >> 32)
+            if op == "rdtscp":
+                self.put(("r", RCX), 4, self.tsc_aux)
         else:
             self.step_vector(row, op)
         return row.next
