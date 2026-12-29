@@ -171,6 +171,7 @@ class Emu:
         self.sf = 0
         self.of = 0
         self.pf = 0
+        self.af = 0
         self.calls = []
         self.rip = 0
         self.done = False
@@ -237,6 +238,8 @@ class Emu:
         return val
 
     def flags_add(self, a, b, size):
+        # add defines AF as the bit-3 carry.
+        self.af = 1 if (a & 0xF) + (b & 0xF) > 0xF else 0
         mask = (1 << (8 * size)) - 1
         total = (a & mask) + (b & mask)
         self.cf = 1 if total > mask else 0
@@ -244,6 +247,8 @@ class Emu:
         return total & mask
 
     def flags_sub(self, a, b, size):
+        # sub/cmp define AF as the bit-3 borrow.
+        self.af = 1 if (a & 0xF) < (b & 0xF) else 0
         mask = (1 << (8 * size)) - 1
         a &= mask
         b &= mask
@@ -325,6 +330,9 @@ class Emu:
                 # bridge codec's test handler).
                 size = 1 if op == 0x84 else opsz
                 v = self.get(loc, size) & r[reg] & ((1 << (8 * size)) - 1)
+                # AF is undefined after TEST (Intel SDM); poison it
+                # instead of keeping the previous instruction's value.
+                self.af = None
                 self.zf = 1 if v == 0 else 0
                 self.sf = (v >> (8 * size - 1)) & 1
                 self.pf = 1 if bin(v & 0xFF).count('1') % 2 == 0 else 0
@@ -334,6 +342,7 @@ class Emu:
                 self.put(loc, opsz, self.flags_add(self.get(loc, opsz), r[reg], opsz))
             else:
                 v = (self.get(loc, opsz) ^ r[reg]) & ((1 << (8 * opsz)) - 1)
+                self.af = None  # AF is undefined after XOR
                 self.cf = 0
                 self.zf = 1 if v == 0 else 0
                 self.put(loc, opsz, v)
@@ -398,6 +407,7 @@ class Emu:
             if ext == 0:
                 imm = int.from_bytes(d[i:i + imm_size], 'little')
                 i += imm_size
+                self.af = None  # AF is undefined after TEST
                 self.cf = 0
                 self.zf = 1 if self.get(loc, size) & imm == 0 else 0
             elif ext == 2:
@@ -418,6 +428,7 @@ class Emu:
             # IMUL CF=1 iff the full product does not fit the truncated
             # sign-extended result; the cmovb form below reads CF.
             self.cf = 1 if full != (r - (1 << bits) if r >> (bits - 1) else r) else 0
+            self.af = None  # AF is undefined after imul
             self.put(('r', reg), opsz, r)
             return fin(i)
         if 0xB8 <= op <= 0xBF:
