@@ -11,7 +11,7 @@ spec=importlib.util.spec_from_file_location('storage_census',BASE/'census.py')
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 sha=lambda b:hashlib.sha256(b).hexdigest()
 data=(ROOT/m.TARGET).read_bytes(); assert sha(data)==m.TARGET_SHA256
-old=json.loads((BASE/'census.json').read_text()); bodies=(BASE/'bodies.bin').read_bytes()
+old=json.loads((BASE/'census.json').read_text(encoding="utf-8")); bodies=(BASE/'bodies.bin').read_bytes()
 assert sha(bodies)==old['bodies_sha256']
 text,locations,fdes,ends=m.load_node115_elf(data)
 BASE_REV='9228a69fadf2d3badc918016d2f1c26ffce01662'
@@ -94,7 +94,7 @@ changed_paths=set(subprocess.check_output(['git','diff','--name-only',BASE_REV,'
 for name in baseline_paths:
  if not name.endswith('.json') or len(pathlib.Path(name).parts)!=4: continue
  p=ROOT/name
- raw=(subprocess.check_output(['git','show',BASE_REV+':'+name],cwd=ROOT,text=True) if name in changed_paths or not p.exists() else p.read_text())
+ raw=(subprocess.check_output(['git','show',BASE_REV+':'+name],cwd=ROOT,text=True) if name in changed_paths or not p.exists() else p.read_text(encoding="utf-8"))
  pending=[r for r in rows if r['status']=='unregistered']
  if not any(str(r['start']) in raw or hex(r['start']) in raw for r in pending): continue
  try: doc=json.loads(raw)
@@ -113,9 +113,9 @@ for r in rows:
   r['status']='prior_packet_comparison'; counts['unregistered']-=1; counts['prior_packet_comparison']+=1
 summary={'target_sha256':sha(data),'baseline_commit':BASE_REV,'source_census_sha256':sha((BASE/'census.json').read_bytes()),'source_bodies_sha256':sha(bodies),'text':text,'text_fdes':len(ends),'counts':dict(counts),'new_windows':sum(x['status']=='unregistered' for x in rows),'new_bytes':sum(x['bytes'] for x in rows if x['status']=='unregistered'),'unique_retained_templates':len(seen),'records':rows,'controls':controls,'prior_comparisons':prior,'rejected_small_examples':rejected_small}
 if '--write' in sys.argv:
- (HERE/'measurements.json').write_text(json.dumps(summary,indent=2)+'\n')
+ (HERE/'measurements.json').write_text(json.dumps(summary,indent=2)+'\n', encoding="utf-8")
 else:
- expected=json.loads((HERE/'measurements.json').read_text())
+ expected=json.loads((HERE/'measurements.json').read_text(encoding="utf-8"))
  summary['baseline_commit']=expected['baseline_commit']
  assert summary==expected,'measurements differ'
 print(json.dumps({k:v for k,v in summary.items() if k not in ('records','controls','text','prior_comparisons','rejected_small_examples')},indent=2))
