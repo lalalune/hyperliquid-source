@@ -1143,6 +1143,10 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is undefined for a masked count above 1;
+                    # poison it rather than clearing it in set_logic.
+                    self.of = None
                 self.pf = bin(result & 0xFF).count("1") % 2 == 0
             self.put(row.a, width, result)
         elif op == "movx":
@@ -1217,6 +1221,10 @@ class Machine:
                 self.af = None  # AF undefined after shld/shrd
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    # OF is undefined for a masked count above 1;
+                    # poison it instead of keeping the previous OF.
+                    self.of = None
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
