@@ -11,6 +11,25 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-finite-ratio-clamp'
@@ -121,7 +140,7 @@ def decode(code, start):
             require(form is not None, f'unsupported instruction at {start + p:#x}')
             prefix, mnemonic, reg, n = form
             require(len(tail) >= n, 'truncated RIP-relative instruction')
-            target = start + p + n + struct.unpack_from('<i', tail, len(prefix))[0]
+            target = start + p + n + _unpack_from_strict('<i', tail, len(prefix))[0]
             row.update(mnemonic=mnemonic, operands=f'{reg + ", " if reg else ""}[rip -> {target:#x}]',
                        memory_va=target)
         row.update(size=n, bytes=code[p:p + n].hex())
@@ -183,7 +202,7 @@ def frame_record(data, secs, frame):
     for label in ('fde', 'cie'):
         va = frame[label]
         off = mapping(data, secs, va, 4)
-        size = 4 + struct.unpack_from('<I', data, off)[0]
+        size = 4 + _unpack_from_strict('<I', data, off)[0]
         raw = read_va(data, secs, va, size)
         result[label + '_file_offset'] = off
         result[label + '_bytes'] = raw.hex()
@@ -208,7 +227,7 @@ def scan_direct(data, text, target):
                 break
             count += 1
             va = text['address'] + pos - lo
-            destination = va + 5 + struct.unpack_from('<i', data, pos + 1)[0]
+            destination = va + 5 + _unpack_from_strict('<i', data, pos + 1)[0]
             if destination == target:
                 matches.append({'site': va, 'opcode': hex(opcode), 'target': destination,
                                 'bytes': data[pos:pos + 5].hex()})
@@ -224,7 +243,7 @@ def relocations(data, secs):
     require(section['size'] % 24 == 0, 'malformed RELA size')
     rows = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         require(slot not in rows, 'duplicate dynamic relocation destination')
         rows[slot] = {'slot': slot, 'info': info, 'addend': addend, 'file_offset': off,
                       'bytes': data[off:off + 24].hex()}
@@ -291,7 +310,7 @@ def inspect_static(data):
             if pos < 0:
                 break
             va = text['address'] + pos - lo
-            slot = va + 6 + struct.unpack_from('<i', data, pos + 2)[0]
+            slot = va + 6 + _unpack_from_strict('<i', data, pos + 2)[0]
             if slot == SLOT:
                 sites.append(va)
             pos += 1
