@@ -36,7 +36,7 @@ def open_body(value):
 
 
 def verify_export(path, fresh):
-    saved = path.read_text()
+    saved = path.read_text(encoding="utf-8")
     if saved == fresh:
         return
     if path.name != "records.json":
