@@ -120,7 +120,7 @@ if __name__ == '__main__':
     if args.write:
         require(len(args.builds) == 2 and args.builds[0].resolve() != args.builds[1].resolve(),
                 'two builds required')
-        records.write_text(json.dumps(proof, separators=(',', ':')) + chr(10))
+        records.write_text(json.dumps(proof, separators=(',', ':')) + chr(10), encoding="utf-8")
         bodies.write_bytes(image_of(models))
     require(json.loads(records.read_bytes()) == proof and bodies.read_bytes() == image_of(models), 'packet drift')
     rows = proof['records']
