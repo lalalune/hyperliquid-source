@@ -53,6 +53,11 @@ def _name(value):
 
 
 def _entries(value):
+    if type(value) is int and value < 0:
+        # An entry count is a cardinality, not a qword field:
+        # -1 wrapped through the 64-bit read into a map holding
+        # 2**64-1 entries, which no option map can spell.
+        raise ValueError("map_entries must not be negative")
     return None if value is None else _exact(value, 64, "map_entries")
 
 
