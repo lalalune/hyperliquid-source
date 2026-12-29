@@ -19,6 +19,8 @@ def load():
 
 class Hip3DeployClone(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-p08-hip3-deploy-clone/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'bodies.json', 'build.py', 'compare.json', 'harness.patch', 'offline.log'])
         for line in (P / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((P / name).read_bytes()).hexdigest(), digest, name)
