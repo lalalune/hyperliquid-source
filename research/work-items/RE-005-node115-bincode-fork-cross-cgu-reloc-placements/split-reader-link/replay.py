@@ -17,7 +17,7 @@ def run(out, *args):
 
 
 def compile_pair(out, body):
-    (out / "combined.rs").write_text((c.HARNESS / "caller_a.rs").read_text() + "\n" + body)
+    (out / "combined.rs").write_text((c.HARNESS / "caller_a.rs").read_text(encoding="utf-8") + "\n" + body, encoding="utf-8")
     flags = c.FLAGS + ["--extern", "bincode_fork=libbincode_fork.rlib"]
     run(out, *flags, "--emit=link,obj", HERE / "split.rs")
     run(out, *flags, "--extern", "split=libsplit.rlib", "--emit=obj", "combined.rs")
@@ -40,7 +40,7 @@ def main():
     for cmd in [c.RUST + ["-Vv"], [c.LLD, "-flavor", "gnu", "--version"]]:
         print(subprocess.check_output(cmd, text=True).strip())
     ends = {r["start"]: r["end"] for r in c.fde_extents(target)[1]}
-    body = (HERE / "lower.rs").read_text()
+    body = (HERE / "lower.rs").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir=c.ROOT / "work") as tmp:
         for i in range(2):
             out = Path(tmp) / str(i)
@@ -53,7 +53,7 @@ def main():
                 first = obj, helper, image
             else:
                 assert first == (obj, helper, image)
-        c.check(target, ends, obj, image, TEXT, TABLES, (HERE / "lower.ld").read_text())
+        c.check(target, ends, obj, image, TEXT, TABLES, (HERE / "lower.ld").read_text(encoding="utf-8"))
         slots = c.rows(image, 0x64e7f70, 0x64e7f90)
         assert slots[0x64e7f78] == slots[0x64e7f88] == (8, 0x5822700)
         reject, = [c.part(helper, s) for s in c.sections(helper)
@@ -61,8 +61,8 @@ def main():
         assert reject == c.part(image, next(s for s in c.sections(image) if s["name"] == ".err"))
         print("separate rejection object", reject.hex())
         # Removing ICF needs space for the second body beyond the first.
-        layout = (HERE / "lower.ld").read_text().replace("0x5822710", "0x5822730")
-        (out / "spaced.ld").write_text(layout)
+        layout = (HERE / "lower.ld").read_text(encoding="utf-8").replace("0x5822710", "0x5822730")
+        (out / "spaced.ld").write_text(layout, encoding="utf-8")
         run(out, c.LLD, "-flavor", "gnu", "-pie", "-e", "0", "--gc-sections",
             "--no-relax", "--icf=none", "-T", "spaced.ld", "-o", "separate",
             "combined.o", "split.o")
