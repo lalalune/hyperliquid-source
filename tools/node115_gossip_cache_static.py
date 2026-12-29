@@ -211,7 +211,7 @@ def main():
         path=PACKET/name
         if args.write:path.write_text(text)
         else:need(path.read_text()==text,'regeneration differs: '+name)
-    print(json.dumps({'bodies':len(record['bodies']),'bytes':record['primary_bytes'],'instructions':record['primary_instructions'],'callers':record['callers']}))
+    print(json.dumps({'bodies':len(record['bodies']),'bytes':record['primary_bytes'],'instructions':record['primary_instructions'],'callers':record['callers']}, sort_keys=True))
 
 
 if __name__=='__main__':main()
