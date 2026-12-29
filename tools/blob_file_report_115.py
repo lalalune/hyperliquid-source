@@ -121,6 +121,13 @@ def format_double(value):
     # (bool is already excluded, as type(True) is bool).
     if type(value) not in (int, float):
         raise ValueError("value must be a number")
+    # The native value is an IEEE double: an exact int beyond the
+    # double range has no such spelling, and formatting it raw
+    # crashed with OverflowError instead of refusing.
+    try:
+        value = float(value)
+    except OverflowError:
+        raise ValueError("value is outside the double range") from None
     return format(value, ".6g")
 
 
