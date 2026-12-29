@@ -77,7 +77,11 @@ def parse_decimal_u64(text):
     # different digits through __bytes__, and a memoryview over
     # wider elements reinterprets its storage as digit bytes;
     # neither is the byte view the parser reads.
-    if type(text) not in (bytes, bytearray, memoryview) or (
+    # Identity, not membership: tuple membership compares
+    # with ==, so a metaclass __eq__ answering True passed a
+    # foreign iterable as the decimal view bytes.
+    if (type(text) is not bytes and type(text) is not bytearray
+            and type(text) is not memoryview) or (
             type(text) is memoryview and (text.itemsize != 1
                                           or text.ndim != 1
                                           or not text.c_contiguous)):
