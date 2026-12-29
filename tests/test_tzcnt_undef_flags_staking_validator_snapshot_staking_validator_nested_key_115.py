@@ -88,6 +88,21 @@ class TzcntUndefFlags(unittest.TestCase):
             self.assertIs(m.pf, True, mod.__name__)
             self.assertTrue(m.condition(4), mod.__name__)  # je
 
+    def test_pushf_after_tzcnt_halts_and_af_roundtrips_both(self):
+        for mod in MODULES:
+            m = run_tzcnt(mod, 0x10)  # OF/SF/AF/PF poisoned
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                step(mod, m, "9c")  # pushf reads the poisoned flags
+            m = mod.Machine(None)
+            m.regs[mod.RSP] = mod.STACK_TOP - 0x100
+            m.af = True
+            step(mod, m, "9c")  # pushf carries AF in bit 4
+            self.assertTrue(m.memory.read(m.regs[mod.RSP], 8) & 0x10,
+                            mod.__name__)
+            m.af = False
+            step(mod, m, "9d")  # popf restores AF
+            self.assertIs(m.af, True, mod.__name__)
+
 
 if __name__ == "__main__":
     unittest.main()
