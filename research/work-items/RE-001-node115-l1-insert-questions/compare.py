@@ -188,7 +188,7 @@ def main():
     docs = []
     for name in ('210','questions'):
         work = ROOT/('work/l1-insert-'+name)
-        dirs = [ROOT/(work/(key+'.path')).read_text().strip()/'release/deps' for key in ('first','second')]
+        dirs = [ROOT/(work/(key+'.path')).read_text(encoding="utf-8").strip()/'release/deps' for key in ('first','second')]
         check(dirs[0]!=dirs[1],name)
         doc = run(dirs[0],name=='questions')
         check(doc==run(dirs[1],name=='questions'),name)
