@@ -1669,6 +1669,62 @@ class Machine:
 import argparse  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 TABLE_LO, TABLE_HI = 0x64EA840, 0x64EAB28   # relocated slot table: [message-hash fn, type builder] pairs
 SLOT_VALUE, SLOT_STRUCT, SLOT_UPDATE, SLOT_FINAL = 0x64E0138, 0x64E0140, 0x64E0148, 0x64E0150
@@ -2553,7 +2609,7 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
         str(out).encode("utf-8")
     except UnicodeEncodeError:
         raise EvidenceError("emit requires an exact out path")
-    (out / "labels.tsv").write_text("index\tlabel\n" + "".join("%d\t%s\n" % (i, v.decode()) for i, v in enumerate(labels)))
+    _atomic_write_text(out / "labels.tsv", "index\tlabel\n" + "".join("%d\t%s\n" % (i, v.decode()) for i, v in enumerate(labels)))
     rows = ["action\twrapper\thash_fn\tbuilder\tslot\tstatus\tfield_index\tfield\ttype_kind\trecord_offset\treads"]
     for s in specs:
         if s["status"] != "ok":
@@ -2564,20 +2620,20 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
             rows.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["hash"], "%#x" % s["builder"],
                                             "%#x" % s["slot"], s["status"], i, fname, ftype + "/" + kind, "%#x" % offset,
                                             " ".join("%#x/%d" % r for r in reads)))))
-    (out / "layouts.tsv").write_text("\n".join(rows) + "\n")
-    (out / "cases.tsv").write_text("action\tmode\tindex\tchain_index\tchain_id\tdigest\tresult\n" +
+    _atomic_write_text(out / "layouts.tsv", "\n".join(rows) + "\n")
+    _atomic_write_text(out / "cases.tsv", "action\tmode\tindex\tchain_index\tchain_id\tdigest\tresult\n" +
                                    "\n".join(lines["cases.tsv"]) + "\n")
     enc = ["action\twrapper\tcid_offset\tselector_labels\tsteps_zero_record\tencode_type"]
     for s in specs:
         if s["status"] == "ok":
             sel = ";".join("%s=%s" % (k, "|".join(v.decode() for v in vs)) for k, vs in sorted(s["enums"].items()))
             enc.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["cid_off"], sel, s["steps"], s["encode"].decode()))))
-    (out / "actions.tsv").write_text("\n".join(enc) + "\n")
+    _atomic_write_text(out / "actions.tsv", "\n".join(enc) + "\n")
     callees = ["target\tbytes"]
     for t in sorted(rig.real_extra):
         a, b = image.fde(t)
         callees.append("%#x\t%d" % (t, b - a))
-    (out / "callees.tsv").write_text("\n".join(callees) + "\n")
+    _atomic_write_text(out / "callees.tsv", "\n".join(callees) + "\n")
     ups = ["action\twrapper\tseq\tbytes\tabsorbed_prefix_hex\tkind"]
     sels = ["action\twrapper\tfield\tvalue\tlabel"]
     for s in specs:
@@ -2602,19 +2658,19 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
         for fname, labs in sorted(s["enums"].items()):
             for value, lab in enumerate(labs):
                 sels.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], fname, value, lab.decode()))))
-    (out / "updates.tsv").write_text("\n".join(ups) + "\n")
-    (out / "selectors.tsv").write_text("\n".join(sels) + "\n")
+    _atomic_write_text(out / "updates.tsv", "\n".join(ups) + "\n")
+    _atomic_write_text(out / "selectors.tsv", "\n".join(sels) + "\n")
     neg = ["control\tdetail\tresult"]
     for n, d, x in negatives:
         neg.append("%s\t%s\t%s" % (n, d, "equivalent" if x == "equivalent" else ("detected" if x else "MISSED")))
-    (out / "negatives.tsv").write_text("\n".join(neg) + "\n")
-    (out / "equivalent-mutants.tsv").write_text("mutant\taddress\treason\n" + "".join("%s\t%s\t%s\n" % row for row in equivalent))
+    _atomic_write_text(out / "negatives.tsv", "\n".join(neg) + "\n")
+    _atomic_write_text(out / "equivalent-mutants.tsv", "mutant\taddress\treason\n" + "".join("%s\t%s\t%s\n" % row for row in equivalent))
     detected = sum(1 for _, _, x in negatives if x is True)
     summary = dict(actions_found=len(specs), actions_resolved=sum(1 for s in specs if s["status"] == "ok"),
                    unresolved=sorted((s.get("name") or "%#x" % s["wrapper"]) + ":" + s["status"] for s in specs if s["status"] != "ok"),
                    labels=[v.decode() for v in labels], **stats)
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps(dict(cases=stats["cases"], negative_controls=len(negatives),
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(dict(cases=stats["cases"], negative_controls=len(negatives),
                                                       negative_detected=detected, equivalent=len(equivalent)), indent=1, sort_keys=True) + "\n")
     print(json.dumps(summary, sort_keys=True)[:600])
     print("negatives", detected, "+", len(equivalent), "equivalent /", len(negatives))
