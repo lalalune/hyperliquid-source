@@ -51,7 +51,7 @@ def location(read, pointers, addr):
 
 
 def compare(t, directory):
-    ref = json.loads((HERE.parent / "object.json").read_text())["functions"][KEY]
+    ref = json.loads((HERE.parent / "object.json").read_text(encoding="utf-8"))["functions"][KEY]
     elf, start, fn = read_image(directory, ref)
     ptrs = {r["r_offset"]: r["r_addend"] for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
             if r["r_info_type"] == 8}
