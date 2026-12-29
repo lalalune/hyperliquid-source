@@ -85,8 +85,8 @@ def main(record=False):
            0x353611b:'bf98010000',0x3536160:'bff8010000'}
     for a,h in sites.items():assert target.read(a,len(bytes.fromhex(h)))==bytes.fromhex(h)
     for a in [0x3c3b790,0x3cec4e0,BASE]:decode(target.read(a,fdes[a]['end']-a),a)
-    reg=json.loads((ROOT/'research/byte-windows.json').read_text());ws=reg['windows'][:]
-    for p in reg['shards']:ws+=json.loads((ROOT/p).read_text())['windows']
+    reg=json.loads((ROOT/'research/byte-windows.json').read_text(encoding="utf-8"));ws=reg['windows'][:]
+    for p in reg['shards']:ws+=json.loads((ROOT/p).read_text(encoding="utf-8"))['windows']
     overlap=[w['id'] for w in ws if w['start']<END and w['end']>BASE]
     assert not overlap,'target now registered; inspect duplicate before proceeding'
     info=dict(target_sha256=SHA,base_commit=run(['git','rev-parse','HEAD']),target=dict(start=hex(BASE),end=hex(END),fde=hex(fdes[BASE]['fde']),lsda=hex(fdes[BASE]['lsda']),sha256=sha(tb),bytes=tb.hex(),references=references(tb,BASE)),ownership_sites={hex(a):h for a,h in sites.items()},registered_overlap=overlap,tools=dict(rustc=run(['rustc','+1.95.0','-vV']),python=sys.version.split()[0],capstone=capstone.__version__,pyelftools=elftools.__version__,objdump=run(['objdump','--version']).splitlines()[0]),flags=FLAGS,source_sha256=sha((P/'probe.rs').read_bytes()),tests_sha256=sha((P/'tests.rs').read_bytes()),variants=[])
@@ -132,14 +132,14 @@ def main(record=False):
         subprocess.run(cmd,check=True,cwd=ROOT,capture_output=True)
         info['test_output']=run([str(exe),'--nocapture'])
         # Compile semantic mutations, retaining successful compilation separately from failure.
-        tests=(P/'tests.rs').read_text();source=(P/'probe.rs').read_text()
+        tests=(P/'tests.rs').read_text(encoding="utf-8");source=(P/'probe.rs').read_text(encoding="utf-8")
         mutants={
             'equal-cut-kept-left':source.replace('m.split_off(k)','m.split_off(&Key { fraction:k.fraction.wrapping_add(1), ..*k })'),
             'signed-day-as-unsigned':source.replace('Eq, PartialEq, Ord, PartialOrd','Eq, PartialEq')+'''\nimpl Ord for Key {fn cmp(&self,o:&Self)->std::cmp::Ordering {(self.day as u32,self.second,self.fraction).cmp(&(o.day as u32,o.second,o.fraction))}}\nimpl PartialOrd for Key {fn partial_cmp(&self,o:&Self)->Option<std::cmp::Ordering>{Some(self.cmp(o))}}\n''',
             'unsigned-subfields-as-signed':source.replace('Eq, PartialEq, Ord, PartialOrd','Eq, PartialEq')+'''\nimpl Ord for Key {fn cmp(&self,o:&Self)->std::cmp::Ordering {(self.day,self.second as i32,self.fraction as i32).cmp(&(o.day,o.second as i32,o.fraction as i32))}}\nimpl PartialOrd for Key {fn partial_cmp(&self,o:&Self)->Option<std::cmp::Ordering>{Some(self.cmp(o))}}\n'''}
         info['source_controls']={}
         for name,src in mutants.items():
-            mp=td/name;mp.mkdir();(mp/'probe.rs').write_text(src);(mp/'tests.rs').write_text(tests)
+            mp=td/name;mp.mkdir();(mp/'probe.rs').write_text(src, encoding="utf-8");(mp/'tests.rs').write_text(tests, encoding="utf-8")
             output=mp/'test';subprocess.run(['rustc','+1.95.0',str(mp/'tests.rs'),'--edition=2021','--test','-Copt-level=3','-o',str(output)],check=True,cwd=ROOT,capture_output=True)
             r=subprocess.run([str(output),'--nocapture'],capture_output=True,text=True,cwd=ROOT)
             assert r.returncode==101,'semantic mutation survived'
@@ -162,9 +162,9 @@ def main(record=False):
     # Baseline revision is provenance, not a replay-invariant after committing this packet.
     dest=P/'comparison.json'
     if record:
-        dest.write_text(json.dumps(info,indent=2)+'\n');(P/'target.tsv').write_text(disasm)
+        dest.write_text(json.dumps(info,indent=2)+'\n', encoding="utf-8");(P/'target.tsv').write_text(disasm, encoding="utf-8")
     else:
-        old=json.loads(dest.read_text());info['base_commit']=old['base_commit']
+        old=json.loads(dest.read_text(encoding="utf-8"));info['base_commit']=old['base_commit']
         # libtest wall time varies; its case count and successful outcome must remain exact.
         def stable(x):
             text=json.dumps(x,sort_keys=True)
@@ -173,7 +173,7 @@ def main(record=False):
             text=re.sub(r'\(\d+\)', '(<pid>)', text)
             return text
         assert stable(info)==stable(old),'recorded comparison changed'
-        assert (P/'target.tsv').read_text()==disasm
+        assert (P/'target.tsv').read_text(encoding="utf-8")==disasm
     print(json.dumps(dict(variants=[dict(name=v['name'],length=v['length'],comparison=v['comparison'],helpers=[dict(target=h['target'],status=h['comparison']['status'],residual=len(h['comparison'].get('residual_offsets',[]))) for h in v['helpers']]) for v in info['variants']],tests=info['test_output'],source_controls={k:v['exit'] for k,v in info['source_controls'].items()},controls=info['comparator_controls'],whole_root_identity=False),indent=2))
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--record',action='store_true');args=ap.parse_args();main(args.record)
