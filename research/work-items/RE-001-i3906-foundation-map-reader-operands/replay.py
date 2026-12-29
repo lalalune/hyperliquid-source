@@ -310,8 +310,8 @@ def main():
     for file, data in [(path, json.dumps(doc, indent=2)+'\n'), (HERE/'operands.tsv', text),
                        (ctrl, json.dumps(trial, indent=2)+'\n')]:
         if args.write:
-            file.write_text(data)
-        require(file.read_text() == data, file.name)
+            file.write_text(data, encoding="utf-8")
+        require(file.read_text(encoding="utf-8") == data, file.name)
     print('Linux x86-64 node #115', uc.SHA256)
     print('Rebuilt objects' if args.objects else 'Saved objects', len(models), 'models,',
           len({a for a, _, _, _ in sites}), 'readers,', len(sites), 'fields')
