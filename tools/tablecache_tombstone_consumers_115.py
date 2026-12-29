@@ -98,6 +98,14 @@ class FragmentedTombstoneIterator:
                 type(frag) is not Fragment for frag in fragments):
             raise ValueError("fragments must be exact Fragment records")
         self.fragments = list(fragments)
+        # Fragmented tombstones partition the key space: two
+        # fragments covering one key made the seek stop at the
+        # first and report its seqnum as the max, hiding a
+        # higher covering seqnum in the overlapping fragment.
+        # Refuse an unsorted or overlapping fragment list.
+        for prev, cur in zip(self.fragments, self.fragments[1:]):
+            if cur.start_key < prev.end_key:
+                raise ValueError("fragments must be sorted and non-overlapping")
         self.read_seq = read_seq
         self.seq_index = None  # index into the covering fragment's seqnums
         self.fragment = None
