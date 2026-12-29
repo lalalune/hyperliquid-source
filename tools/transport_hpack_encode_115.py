@@ -425,6 +425,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xF3 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psllqreg", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1247,6 +1250,14 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "psllqreg":
+            count = self.low(row.b)
+            value = self.xmm[row.a[1]]
+            result = 0
+            for index in range(2):
+                lane = (value >> (64 * index)) & 0xffffffffffffffff
+                result |= (0 if count > 63 else (lane << count) & 0xffffffffffffffff) << (64 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
