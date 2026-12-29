@@ -141,7 +141,7 @@ def main():
         corrupt.append(dict(va=hex(va),original=im.blob[im.offset(va)],replacement=value,detected=True))
     result=dict(records=records,rows=rows,capacity_controls=controls,corruptions=corrupt)
     dest=HERE/'measurements.json'
-    if '--record' in sys.argv: dest.write_text(json.dumps(result,indent=2)+'\n')
-    else: require(json.loads(dest.read_text())==result,'record drift')
+    if '--record' in sys.argv: dest.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else: require(json.loads(dest.read_text(encoding="utf-8"))==result,'record drift')
     print(f'PASS {len(rows)} Rust/target sizing and exact-wire pairs; {len(controls)} capacity stops; {len(corrupt)} corruptions')
 if __name__=='__main__': main()
