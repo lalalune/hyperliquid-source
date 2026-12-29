@@ -94,6 +94,13 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     # the same way malformed chains and callee results refuse.
     if type(header) is not ListHeader:
         raise ValueError("header is not an exact list header")
+    # MASK is the 64-bit wrapping width of both sums and of
+    # each callee component: rebound, the walk accumulated
+    # truncated components into truncated sums no register
+    # pair ever held.
+    if type(globals().get("MASK")) is not int or \
+            globals().get("MASK") != (1 << 64) - 1:
+        raise ValueError("mask constant is not the qword mask")
     scaled_sum = 0
     clamped_sum = 0
     node = _field(header, "first", "list header")
