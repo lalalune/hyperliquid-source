@@ -136,8 +136,8 @@ def alternate(tmp, cache):
             (dst.parent / sibling.name).symlink_to(sibling.resolve())
     for name in ("vendor", "src", "tests"):
         (dst / name).symlink_to((ROOT / name).resolve())
-    manifest = (ROOT / "Cargo.toml").read_text()
-    original = (ROOT / "Cargo.lock").read_text()
+    manifest = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    original = (ROOT / "Cargo.lock").read_text(encoding="utf-8")
     expected = original
     patches = tomllib.loads(manifest)["patch"]["crates-io"]
     sources, stock = graph(ROOT)
@@ -153,8 +153,8 @@ def alternate(tmp, cache):
         before = f'name = "{name}"\nversion = "{stock[name][0]}"'
         assert expected.count(before) == 1
         expected = expected.replace(before, f'name = "{name}"\nversion = "{version}"')
-    (dst / "Cargo.toml").write_text(manifest)
-    (dst / "Cargo.lock").write_text(expected)
+    (dst / "Cargo.toml").write_text(manifest, encoding="utf-8")
+    (dst / "Cargo.lock").write_text(expected, encoding="utf-8")
     paths, new = graph(dst)
     for k, (v, _) in CODECS.items():
         assert paths[k].resolve() == (tmp / "public" / f"{k}-{v}").resolve()
