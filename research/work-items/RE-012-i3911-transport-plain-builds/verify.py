@@ -25,7 +25,7 @@ NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PC32, PLT32, GOTPCREL, GOTTPOFF, ABS64 = 2, 4, 9, 22, 1
 KIND = {PC32: 'pc32', PLT32: 'plt32', GOTPCREL: 'gotpcrel', GOTTPOFF: 'gottpoff'}
-CASES = json.loads((HERE / 'cases.json').read_text())
+CASES = json.loads((HERE / 'cases.json').read_text(encoding="utf-8"))
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
@@ -204,11 +204,11 @@ def collect(name, folder, again=False):
     out = HERE / 'compiled'
     out.mkdir(exist_ok=True)
     if again:
-        first = json.loads((out / f'{name}.json').read_text())
+        first = json.loads((out / f'{name}.json').read_text(encoding="utf-8"))
         assert first == json.loads(json.dumps(done)), f'{name}: the second build differs from the first'
         print(name, 'second build equal to the first:', {k: v['size'] for k, v in done.items()})
         return
-    (out / f'{name}.json').write_text(json.dumps(done, indent=1) + '\n')
+    (out / f'{name}.json').write_text(json.dumps(done, indent=1) + '\n', encoding="utf-8")
     print(name, {k: v['size'] for k, v in done.items()})
 
 
@@ -267,8 +267,8 @@ def data_check(node, start, got, dest, size):
 def windows():
     code, data = [], []
     for index, out in (('research/byte-windows.json', code), ('research/data-windows.json', data)):
-        top = json.loads((ROOT / index).read_text())
-        for part in [top] + [json.loads((ROOT / p).read_text()) for p in top.get('shards', [])]:
+        top = json.loads((ROOT / index).read_text(encoding="utf-8"))
+        for part in [top] + [json.loads((ROOT / p).read_text(encoding="utf-8")) for p in top.get('shards', [])]:
             for w in (part.get('windows') or []) + (part.get('data_windows') or []):
                 if w.get('target', 'node115') == 'node115':
                     a = w['start'] if 'start' in w else w['address']
@@ -366,7 +366,7 @@ def place(node, case, built, reg):
 
 def run(reg, compiled=None):
     node = Node()
-    compiled = compiled or {p.stem: json.loads(p.read_text()) for p in sorted((HERE / 'compiled').glob('*.json'))}
+    compiled = compiled or {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((HERE / 'compiled').glob('*.json'))}
     rows, blob = [], b''
     for case in CASES:
         row, body = place(node, case, compiled[case['build']][case['address']], reg)
@@ -401,10 +401,10 @@ def main():
     if a.write:
         _, _, rows, blob = run(windows())
         show(rows)
-        (HERE / 'records.json').write_text(json.dumps(dict(target=SHA, functions=rows), indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(dict(target=SHA, functions=rows), indent=1) + '\n', encoding="utf-8")
         (HERE / 'placed.bin').write_bytes(blob)
         return
-    old = json.loads((HERE / 'records.json').read_text())['functions']
+    old = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['functions']
     if a.check:
         _, _, rows, blob = run(windows())
         show(rows)
