@@ -955,8 +955,8 @@ def generate(data, output):
     ]
     for name, columns, rows, keys in specs:
         (output / name).write_text(rows_tsv(columns, hexrows(rows, keys)), encoding='utf-8')
-    (output / 'constants.json').write_text(json.dumps(constants, indent=2, sort_keys=True) + '\n', encoding='utf-8')
-    (output / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (output / 'constants.json').write_text(json.dumps(constants, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
+    (output / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
     return summary
 
 
@@ -1018,7 +1018,7 @@ def main():
     args = parser.parse_args()
     historical = check_historical(args.old_elf.read_bytes()) if args.old_elf is not None else None
     result = generate(TARGET.read_bytes(), args.out)
-    print(json.dumps({'current': result, 'historical': historical}, sort_keys=True))
+    print(json.dumps({'current': result, 'historical': historical}, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
