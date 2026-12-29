@@ -49,7 +49,7 @@ def compile_object(out):
 
 
 def link(out, layout):
-    (out / "map.ld").write_text(layout)
+    (out / "map.ld").write_text(layout, encoding="utf-8")
     subprocess.run([LLD, "-flavor", "gnu", "-pie", "-e", "0", "--gc-sections",
                     "--no-relax", "-T", "map.ld", "-o", "probe", "a.o"], cwd=out, check=True)
     return (out / "probe").read_bytes()
@@ -117,7 +117,7 @@ def main():
     for cmd in [RUST + ["-Vv"], [LLD, "-flavor", "gnu", "--version"]]:
         print(subprocess.check_output(cmd, text=True).strip())
     ends = {r["start"]: r["end"] for r in fde_extents(target)[1]}
-    layout = (HERE / "layout.ld").read_text()
+    layout = (HERE / "layout.ld").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         for i in range(2):
             out = Path(tmp) / str(i)
