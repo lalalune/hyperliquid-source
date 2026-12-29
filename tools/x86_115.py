@@ -170,6 +170,88 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def fma_lane(a_bits, b_bits, c_bits, prec, exp_bits, neg_product, neg_addend):
+    """One FMA lane on raw bits with a single rounding: the exact
+    product-plus-addend is formed as a Fraction and rounded once to
+    the target precision (round-to-nearest-even, subnormals kept).
+    The first NaN operand (multiplicands, then addend) is quieted;
+    inf*0 and inf + -inf give the indefinite QNaN."""
+    from fractions import Fraction
+    total_bits = prec + exp_bits
+    sign_bit = 1 << (total_bits - 1)
+    bias = (1 << (exp_bits - 1)) - 1
+    indefinite = sign_bit | ((1 << exp_bits) - 1) << (prec - 1) | 1 << (prec - 2)
+
+    def parse(bits):
+        sign = bits >> (total_bits - 1) & 1
+        exp = bits >> (prec - 1) & ((1 << exp_bits) - 1)
+        frac = bits & ((1 << (prec - 1)) - 1)
+        return sign, exp, frac
+
+    parsed = [parse(bits) for bits in (a_bits, b_bits, c_bits)]
+    for bits, (sign, exp, frac) in zip((a_bits, b_bits, c_bits), parsed):
+        if exp == (1 << exp_bits) - 1 and frac:
+            return bits | 1 << (prec - 2)
+    (a_sign, a_exp, a_frac), (b_sign, b_exp, b_frac), (c_sign, c_exp, c_frac) = parsed
+    product_sign = a_sign ^ b_sign ^ neg_product
+    addend_sign = c_sign ^ neg_addend
+    a_inf = a_exp == (1 << exp_bits) - 1
+    b_inf = b_exp == (1 << exp_bits) - 1
+    c_inf = c_exp == (1 << exp_bits) - 1
+    a_zero = a_exp == 0 and a_frac == 0
+    b_zero = b_exp == 0 and b_frac == 0
+    if (a_inf and b_zero) or (b_inf and a_zero):
+        return indefinite
+    if a_inf or b_inf:
+        if c_inf and addend_sign != product_sign:
+            return indefinite
+        return product_sign << (total_bits - 1) | ((1 << exp_bits) - 1) << (prec - 1)
+    if c_inf:
+        return addend_sign << (total_bits - 1) | ((1 << exp_bits) - 1) << (prec - 1)
+
+    def value(sign, exp, frac):
+        if exp == 0:
+            mant, power = frac, 1 - bias - (prec - 1)
+        else:
+            mant, power = frac | 1 << (prec - 1), exp - bias - (prec - 1)
+        result = Fraction(mant)
+        result = result * (1 << power) if power >= 0 else result / (1 << -power)
+        return -result if sign else result
+
+    exact = value(a_sign, a_exp, a_frac) * value(b_sign, b_exp, b_frac)
+    if neg_product:
+        exact = -exact
+    exact += value(addend_sign, c_exp, c_frac)
+    if exact == 0:
+        # Exact cancellation rounds to +0; a signed zero product plus
+        # a same-signed zero addend keeps the sign.
+        negative = product_sign and addend_sign and c_exp == 0 and c_frac == 0 and (a_zero or b_zero)
+        return sign_bit if negative else 0
+    sign = 1 if exact < 0 else 0
+    magnitude = -exact if exact < 0 else exact
+    # exponent of the leading bit: 2**exp <= magnitude < 2**(exp+1)
+    exp = magnitude.numerator.bit_length() - magnitude.denominator.bit_length()
+    if Fraction(1 << exp) > magnitude if exp >= 0 else Fraction(1, 1 << -exp) > magnitude:
+        exp -= 1
+    emin = 1 - bias
+    quantum_exp = max(exp, emin) - (prec - 1)
+    scaled = magnitude / (1 << quantum_exp) if quantum_exp >= 0 else magnitude * (1 << -quantum_exp)
+    mant, remainder = divmod(scaled.numerator, scaled.denominator)
+    twice = remainder * 2
+    if twice > scaled.denominator or (twice == scaled.denominator and mant & 1):
+        mant += 1
+    if exp < emin:
+        if mant >= 1 << (prec - 1):
+            return sign << (total_bits - 1) | 1 << (prec - 1)
+        return sign << (total_bits - 1) | mant
+    if mant >= 1 << prec:
+        mant >>= 1
+        exp += 1
+    if exp > bias:
+        return sign << (total_bits - 1) | ((1 << exp_bits) - 1) << (prec - 1)
+    return sign << (total_bits - 1) | (exp + bias) << (prec - 1) | mant & ((1 << (prec - 1)) - 1)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +356,38 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and not vex_l and vex_pp == 1 and opcode in (0x96, 0x97, 0xA6, 0xA7, 0xB6, 0xB7):
+            reg, rm = modrm(True)
+            return finish("vfma", ("x", reg), rm, 16 if vex_w else 4,
+                          cc=vex_v, target=(opcode | 0x10) | (((opcode >> 4) & 3) - 1) << 8)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1905,45 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vfma":
+            form, opcode = row.target >> 8, row.target & 0xFF
+            dest = self.xmm[row.a[1]]
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            if form == 0:      # 132: dest*second + first
+                mul_a, mul_b, addend = dest, second, first
+            elif form == 1:    # 213: first*dest + second
+                mul_a, mul_b, addend = first, dest, second
+            else:              # 231: first*second + dest
+                mul_a, mul_b, addend = first, second, dest
+            kind = opcode & 0x0F
+            if kind in (6, 7):  # addsub / subadd, packed only
+                size = 8 if row.width == 16 and opcode & 0x10 else 4
+                prec, exp_bits = (53, 11) if size == 8 else (24, 8)
+                result = 0
+                for lane in range(16 // size):
+                    shift = 8 * size * lane
+                    mask = (1 << (8 * size)) - 1
+                    subtract = (lane % 2 == 0) == (kind == 6)
+                    result |= fma_lane((mul_a >> shift) & mask, (mul_b >> shift) & mask,
+                                       (addend >> shift) & mask, prec, exp_bits,
+                                       False, subtract) << shift
+                self.xmm[row.a[1]] = result
+            else:
+                neg_product = kind >= 0x0C
+                neg_addend = kind in (0x0A, 0x0B, 0x0C, 0x0D)
+                scalar = kind & 1
+                size = 8 if row.width == 16 else 4
+                prec, exp_bits = (53, 11) if size == 8 else (24, 8)
+                lanes = 1 if scalar else 16 // size
+                result = dest & ~((1 << (8 * size * lanes)) - 1) if scalar else 0
+                for lane in range(lanes):
+                    shift = 8 * size * lane
+                    mask = (1 << (8 * size)) - 1
+                    result |= fma_lane((mul_a >> shift) & mask, (mul_b >> shift) & mask,
+                                       (addend >> shift) & mask, prec, exp_bits,
+                                       neg_product, neg_addend) << shift
+                self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
