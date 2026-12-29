@@ -232,6 +232,13 @@ def main():
     ap.add_argument("--merge")
     ap.add_argument("--files", action="store_true", help="with --merge: also check every file by blob")
     a = ap.parse_args()
+    # --files only has meaning with --merge: accepting it beside two
+    # revisions silently dropped the file-loss check the caller asked
+    # for and reported the id comparison alone as a clean guard.
+    if a.files and not a.merge:
+        ap.error("--files requires --merge")
+    if a.merge and a.revs:
+        ap.error("give OLD NEW or --merge MERGE, not both")
     bad = False
     if a.merge:
         parents = subprocess.run(["git", "log", "-1", "--format=%P", a.merge], capture_output=True,
