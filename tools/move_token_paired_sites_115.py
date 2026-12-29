@@ -260,7 +260,7 @@ def render(result):
         raise ValueError('render requires exact evidence values')
 
     check(result)
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
@@ -290,7 +290,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print(json.dumps(result['shapes']), 'p_r9_is_cls_index', result['p_r9_is_cls_index'])
+    print(json.dumps(result['shapes'], allow_nan=False), 'p_r9_is_cls_index', result['p_r9_is_cls_index'])
     return 0
 
 
