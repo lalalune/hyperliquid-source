@@ -10,6 +10,62 @@ from fde_extents import eh_frame_records
 import evm_amount_scale as engine
 import ip_permit_state_static as native
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_REG, CS_OP_IMM, CS_OP_MEM
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -208,7 +264,7 @@ def verify(rustc, output):
         folder = output / label
         folder.mkdir()
         rust = folder / 'lib.rs'
-        rust.write_text(text, encoding='utf8', newline='\n')
+        _atomic_write_text(rust, text, encoding='utf8', newline='\n')
         obj = folder / 'own.o'
         subprocess.run([str(rustc), *flags, str(rust), '-o', str(obj)],
                        check=True, capture_output=True)
@@ -302,9 +358,7 @@ def verify(rustc, output):
         native_operand_controls=controls, repeated_objects_equal=True, captured_executed=False,
         scope='Finite scheduled same-word writes before own CAS attempts. No concurrency or native provider closure.',
     )
-    (output / 'rust-validation.json').write_text(
-        json.dumps(result, indent=2) + '\n', encoding='utf8', newline='\n',
-    )
+    _atomic_write_text(output / 'rust-validation.json', json.dumps(result, indent=2) + '\n', encoding='utf8', newline='\n')
     return result
 
 
