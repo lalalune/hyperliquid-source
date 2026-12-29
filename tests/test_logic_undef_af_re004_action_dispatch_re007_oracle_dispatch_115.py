@@ -22,6 +22,7 @@ import re004_action_dispatch_115 as transport  # noqa: E402
 import re007_oracle_dispatch_115 as vaults  # noqa: E402
 
 MODULES = (transport, vaults)
+BT_MODULES = MODULES
 
 
 def run_op(mod, op, left, right):
@@ -122,6 +123,29 @@ class LogicUndefAf(unittest.TestCase):
                 m.af = True
                 m.step(mod.Insn(0x1004, 4, op, ("r", 0), ("r", 1), 8, target=0))
                 self.assertIs(m.af, True, (mod.__name__, op))
+
+    def test_bt_bts_bsr_lzcnt_poison_undefined_flags(self):
+        for mod in BT_MODULES:
+            # BT (reg + imm) and BTS define only CF.
+            for op, b in (("btr", ("r", 1)), ("btsr", ("r", 1)), ("bt", ("i", 3))):
+                m = mod.Machine(None)
+                m.regs[0] = 0b1000
+                m.regs[1] = 3
+                m.cf = m.of = m.sf = m.zf = m.pf = m.af = True
+                m.step(mod.Insn(0x1000, 4, op, ("r", 0), b, 8))
+                self.assertIs(m.cf, True, (mod.__name__, op))
+                for flag in ("of", "sf", "pf", "af"):
+                    self.assertIsNone(getattr(m, flag), (mod.__name__, op, flag))
+            # BSR/BSF define only ZF; LZCNT/TZCNT define CF+ZF.
+            for op, defined in (("bsr", ("zf",)), ("bsf", ("zf",)),
+                                ("lzcnt", ("cf", "zf")), ("tzcnt", ("cf", "zf"))):
+                m = mod.Machine(None)
+                m.regs[1] = 0x10
+                m.cf = m.of = m.sf = m.zf = m.pf = m.af = True
+                m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("r", 1), 8))
+                for flag in ("cf", "of", "sf", "zf", "pf", "af"):
+                    if flag not in defined:
+                        self.assertIsNone(getattr(m, flag), (mod.__name__, op, flag))
 
 
 if __name__ == "__main__":

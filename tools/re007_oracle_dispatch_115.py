@@ -909,6 +909,15 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        # A poisoned (undefined) flag must not be read as False: refuse
+        # whenever a flag this condition actually reads is None.
+        reads = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                 4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                 7: ("zf", "sf", "of")}[code >> 1]
+        for flag in reads:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that leaves "
+                           "it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1059,6 +1068,7 @@ class Machine:
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btsr":
+            self.of = self.sf = self.pf = self.af = None  # undefined after BTS (SDM)
             if row.a[0] == "m":
                 # Memory destination: the register index is a signed
                 # bit offset from the base address, not masked to the
@@ -1076,6 +1086,7 @@ class Machine:
                 self.cf = bool(value >> bit & 1)
                 self.put(row.a, width, value | 1 << bit)
         elif op == "btr":
+            self.of = self.sf = self.pf = self.af = None  # undefined after BT (SDM)
             if row.a[0] == "m":
                 # Memory destination: the register index is a signed
                 # bit offset from the base address, not masked to the
@@ -1112,6 +1123,7 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            self.of = self.sf = self.pf = self.af = None  # undefined after BT (SDM)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -1265,11 +1277,13 @@ class Machine:
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
+            self.cf = self.of = self.sf = self.pf = self.af = None  # undefined after BSR (SDM)
             source = self.get(row.b, width)
             self.zf = source == 0
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
+            self.of = self.sf = self.pf = self.af = None  # undefined after LZCNT (SDM)
             source = self.get(row.b, width)
             count = 8 * width - source.bit_length() if source else 8 * width
             self.cf = source == 0
@@ -1555,12 +1569,14 @@ class Machine:
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
         elif op == "tzcnt":
+            self.of = self.sf = self.pf = self.af = None  # undefined after TZCNT (SDM)
             source = self.get(row.b, row.width)
             count = (source & -source).bit_length() - 1 if source else row.width * 8
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, row.width, count)
         elif op == "bsf":
+            self.cf = self.of = self.sf = self.pf = self.af = None  # undefined after BSF (SDM)
             source = self.get(row.b, row.width)
             self.zf = source == 0
             if source:
