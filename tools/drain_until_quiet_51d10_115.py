@@ -80,6 +80,13 @@ class DrainTrace:
                             ("dword_reads", dword_reads)):
             if type(value) is not int or value < 0:
                 raise ValueError("%s must be an exact count" % name)
+        # Every worker call follows one qword read and the run
+        # ends on one more, so qword_reads is calls + 1; the
+        # dword is read at most once per iteration and always
+        # on the final quiet one. Other triples (0,0,0) or
+        # (5,1,1) spell a trace no drain run can produce.
+        if qword_reads != calls + 1 or not 1 <= dword_reads <= qword_reads:
+            raise ValueError("trace counts no drain run can observe")
         self.calls = calls
         self.qword_reads = qword_reads
         self.dword_reads = dword_reads
