@@ -67,11 +67,11 @@ def record(args):
         for key, x, y in (('lost', base, n), ('gained', n, base)):
             row[key] = [{'body': h, 'size': have[x][h][0], 'symbol': have[x][h][1], 'first_in_115': hex(at[h][0][0]), 'count_in_115': len(at[h])}
                         for h in sorted(have[x].keys() - have[y].keys())]
-    (HERE / 'builds.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'builds.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
 
 
 def verify():
-    at, doc = target(), json.loads((HERE / 'builds.json').read_text())
+    at, doc = target(), json.loads((HERE / 'builds.json').read_text(encoding="utf-8"))
 
     def wrong(d):
         return [r['symbol'] for b in d.values() for r in b['lost'] + b['gained']
