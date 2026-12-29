@@ -154,7 +154,7 @@ def main():
         require(extract(image, targets, Path(sys.argv[1])) == rows, "fresh compiler export")
         print("Compiler records reproduced.")
     text = compare(image, targets, rows)
-    require(text == (HERE / "results.tsv").read_text(), "ledger mismatch")
+    require(text == (HERE / "results.tsv").read_text(encoding="utf-8"), "ledger mismatch")
     print("Linux x86-64 node #115", uc.SHA256)
     print(len(rows), "exact frames across", sum(r["frame"]["range"] for r in rows), "code bytes")
     print("Exception tables", sum(r["frame"]["lsda"] is not None for r in rows))
