@@ -33,9 +33,9 @@ def compile_record(dest):
  run(args,P);return object_record(dest)
 
 def main():
- obs=json.loads((P/'observations.json').read_text())
+ obs=json.loads((P/'observations.json').read_text(encoding="utf-8"))
  assert obs['target_sha256']==SHA
- for line in (P/'MANIFEST.sha256').read_text().splitlines():
+ for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
  artifact=P.parents[2]/'artifacts/node/115/hl-node'
  artifact=artifact if artifact.is_file() else None
@@ -76,10 +76,10 @@ def main():
    if r.stdout:print(r.stdout.strip())
    out=run([str(d/'test'),'--nocapture'],P).stdout;assert '336896 value/ring-wrap cases' in out;assert '1 passed; 0 failed' in out
    print('debug' if opt=='0' else 'optimized',': 336896 cases and boundary controls passed; expected bounds panics caught')
-  source=(P/'candidate.rs').read_text();(d/'checks.rs').write_bytes((P/'checks.rs').read_bytes())
+  source=(P/'candidate.rs').read_text(encoding="utf-8");(d/'checks.rs').write_bytes((P/'checks.rs').read_bytes())
   mutations=[('missing','flag==2','flag==3'),('wrap','physical >= rows.capacity','physical > rows.capacity'),('bit','flag&1 != 0','flag&2 != 0'),('tree-width','s.miss as u32 == 1','s.miss == 1'),('payload','out.tag=0x19d;return out','out.tag=0x19d;out.class=0;return out')]
   for label,old,new in mutations:
-   assert old in source;(d/'candidate.rs').write_text(source.replace(old,new))
+   assert old in source;(d/'candidate.rs').write_text(source.replace(old,new), encoding="utf-8")
    run(['rustc','--edition=2021','--test','-C','opt-level=0','-C','overflow-checks=yes','candidate.rs','-o',str(d/'mutant')],d)
    result=run([str(d/'mutant')],d,False);assert result.returncode!=0 and 'FAILED' in result.stdout,label
    print('Semantic mutant rejected:',label)
