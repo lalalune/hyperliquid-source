@@ -538,7 +538,7 @@ def select_relocations(data, secs):
 
 
 def location_record(data, secs, relocs):
-    relocation = next(r for r in relocs if r['label'] == 'state_location_path')
+    relocation = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in relocs if r['label'] == 'state_location_path')), object())
     address, path = 0x64767a8, int(relocation['addend'], 16)
     raw = read_va(data, secs, address, 24)
     length, line, column = struct.unpack_from('<QII', raw, 8)
