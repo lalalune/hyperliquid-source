@@ -146,8 +146,8 @@ def main():
     results = {'observations.json':json.dumps(report,indent=2)+'\n','raw.tsv':raw}
     for filename, text in results.items():
         path = HERE/filename
-        if '--record' in sys.argv and not path.exists(): path.write_text(text)
-        require(path.read_text() == text, f'{filename} drift')
+        if '--record' in sys.argv and not path.exists(): path.write_text(text, encoding="utf-8")
+        require(path.read_text(encoding="utf-8") == text, f'{filename} drift')
     print(f'Static PASS: {len(body)} target bytes, {len(FACTS)} instruction controls; caller binding and CFG checked')
     print(f'Compiler comparison: {len(candidate)} source bytes != {len(body)} target bytes; 0/1 raw equal; no masks; two builds identical')
 if __name__ == '__main__': main()
