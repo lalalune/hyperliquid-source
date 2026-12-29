@@ -137,6 +137,11 @@ def release_array(holder, single_threaded=True):
     if any(type(key) is not str or key not in
            {"elements", "buffer"} for key in holder):
         raise ValueError("holder carries undocumented keys")
+    if set(holder) != {"elements", "buffer"}:
+        # A missing documented slot crashed with a raw KeyError
+        # below instead of the ValueError shape refusal; the
+        # holder is exactly the pinned {elements, buffer} pair.
+        raise ValueError("holder must hold exactly elements and buffer")
     elements = holder["elements"]
     if type(elements) is not list:
         raise ValueError("elements must be an exact list")
