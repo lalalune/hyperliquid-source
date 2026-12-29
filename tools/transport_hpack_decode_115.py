@@ -16,6 +16,20 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2348,7 +2362,7 @@ STD_COUNT = 78
 
 def static_header(index):
     """Normalized static-table header for RFC index 1..61."""
-    name, value = STATIC_ROWS[index - 1]
+    name, value = _strict_prev(STATIC_ROWS, index, 1)
     if name == ":authority":
         return ("authority", value.encode())
     if name == ":method":
@@ -2778,7 +2792,7 @@ def write_static_rows(image, sink):
         header, _ = rig.run_get(index, empty)
         kind = rig.m.memory.read(OUT_AT + 0x40, 1)
         if 1 <= index <= 61:
-            name, value = STATIC_ROWS[index - 1]
+            name, value = _strict_prev(STATIC_ROWS, index, 1)
             match = "yes" if header == static_header(index) else "NO"
         else:
             name, value, match = "-", "-", "yes" if header == ("err", ERR_BAD_INDEX) else "NO"
