@@ -41,7 +41,7 @@ def rows(raw,ins,start,end):
     return result
 
 def target():
-    t=m.v.Target(); prior=json.loads((HERE/'prior-helper.json').read_text()); old=prior['helper']
+    t=m.v.Target(); prior=json.loads((HERE/'prior-helper.json').read_text(encoding="utf-8")); old=prior['helper']
     assert t.fde_extent(START)==SIZE
     b=t.read(START,SIZE); assert sha(b)==old['body_sha256']; ins=decode(b,START)
     with m.v.TARGET.open('rb') as h:
@@ -148,8 +148,8 @@ def main():
           ('wrong allocation guard','if m.size != 0','if m.size == 0'),
           ('lost alignment flags','m.align.trailing_zeros()','0')]
         for name,before,after in mutations:
-            text=source.read_text(); assert text.count(before)==1
-            mutant=tmp/'mutant.rs'; mutant.write_text(text.replace(before,after))
+            text=source.read_text(encoding="utf-8"); assert text.count(before)==1
+            mutant=tmp/'mutant.rs'; mutant.write_text(text.replace(before,after), encoding="utf-8")
             run(['rustc','+1.95.0',*FLAGS,'--test',str(mutant),'-o',str(exe)])
             p=subprocess.run([str(exe),'--test-threads=1'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
             assert p.returncode!=0 and 'test result: FAILED' in p.stdout, (name,p.stdout)
@@ -161,8 +161,8 @@ def main():
     assert len(bytes.fromhex(record['functions']['recover']['bytes']))!=len(body)
     original=''.join(f'{a:#x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}\n' for a,i in ins.items())
     for name,data in [('comparison.json',json.dumps(result,indent=2)+'\n'),('comparison.tsv','TARGET\n'+original+'SOURCE\n'+excerpt)]:
-        if '--write' in sys.argv: (HERE/name).write_text(data)
-        else: assert (HERE/name).read_text()==data,name+' drift'
+        if '--write' in sys.argv: (HERE/name).write_text(data, encoding="utf-8")
+        else: assert (HERE/name).read_text(encoding="utf-8")==data,name+' drift'
     print('PASS: original helper unchanged; two identical offline Rust object builds; target/static controls',len(t['static_controls']))
     print('Complete recover extents target/source:',SIZE,record['functions']['recover']['size'],'; no identity credit')
 if __name__=='__main__': main()
