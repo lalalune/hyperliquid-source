@@ -151,9 +151,9 @@ def main():
     result=analyze(data)
     encoded=json.dumps(result,indent=2,sort_keys=True)+'\n'
     path=PACKET/'measurements.json'
-    if '--write' in sys.argv:path.write_text(encoded)
+    if '--write' in sys.argv:path.write_text(encoded, encoding="utf-8")
     else:
-        assert path.read_text()==encoded, 'measurements differ'
+        assert path.read_text(encoding="utf-8")==encoded, 'measurements differ'
         corrupted=bytearray(data);corrupted[0]^=1
         try:analyze(corrupted)
         except AssertionError as e:assert str(e)=='artifact digest mismatch'
