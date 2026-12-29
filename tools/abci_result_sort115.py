@@ -14,6 +14,20 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -497,7 +511,7 @@ def scan_run(rows):
     descending = rows[1][0] < rows[0][0]
     i = 2
     while i < len(rows):
-        prev, curr = rows[i - 1][0], rows[i][0]
+        prev, curr = _strict_prev(rows, i, 1)[0], rows[i][0]
         if (curr >= prev) if descending else (curr < prev):
             break
         i += 1
@@ -511,7 +525,7 @@ def validate_sorted_rows(rows):
     for index, item in enumerate(rows):
         if type(item) not in (list, tuple) or len(item) != 2 or type(item[0]) is not int or not 0 <= item[0] <= U64_MAX:
             raise ValueError('invalid synthetic row')
-        if index and rows[index - 1][0] > item[0]:
+        if index and _strict_prev(rows, index, 1)[0] > item[0]:
             raise ValueError('synthetic run is not sorted')
 
 
