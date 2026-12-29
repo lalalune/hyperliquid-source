@@ -429,6 +429,8 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte in (0xFB, 0xFC) and not opsize and not rep and not repne and not rex:
+        return finish("cld" if byte == 0xFC else "sti")
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1261,10 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "cld":
+            self.df = False
+        elif op == "sti":
+            self.interrupt_flag = True
         else:
             self.step_vector(row, op)
         return row.next
