@@ -245,7 +245,7 @@ def data_role(obj, syms, sym, expected):
         path = obj.get_section(links[0]['st_shndx']).data()
         i = links[0]['st_value']
         check(path[i:i+n] == b'probe.rs', 'object path')
-        src = (HERE/'probe.rs').read_text().splitlines()
+        src = (HERE/'probe.rs').read_text(encoding="utf-8").splitlines()
         check(src[line-1][col-1:].startswith('unwrap()'), 'object unwrap position')
         func = next(row for row in reversed(src[:line-1]) if 'fn ' in row)
         method = 'remove'
@@ -478,9 +478,9 @@ def build(mode='main'):
         if mode == 'original':
             # Negative control for confusing the two quantity fields.
             probe = Path(d)/'probe.rs'
-            text = probe.read_text()
+            text = probe.read_text(encoding="utf-8")
             check(text.count('Some((order.terms, order.size))') == 1, 'quantity control site')
-            probe.write_text(text.replace('Some((order.terms, order.size))','Some((order.terms, order.original))'))
+            probe.write_text(text.replace('Some((order.terms, order.size))','Some((order.terms, order.original))'), encoding="utf-8")
         subprocess.run(COMMANDS[0],cwd=d,check=True)
         subprocess.run(COMMANDS[1]+([] if mode == 'plain' else [TAIL]),cwd=d,check=True)
         return load_objects(d)
