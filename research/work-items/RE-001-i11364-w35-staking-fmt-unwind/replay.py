@@ -143,9 +143,9 @@ def measure():
 
 def main():
     result = measure(); path = HERE/'measurements.json'
-    if sys.argv[1:] == ['--write']: path.write_text(json.dumps(result,indent=2)+'\n')
+    if sys.argv[1:] == ['--write']: path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     else:
         check(not sys.argv[1:], 'usage: replay.py [--write]')
-        check(json.loads(path.read_text()) == result, 'fresh results equal committed measurements')
+        check(json.loads(path.read_text(encoding="utf-8")) == result, 'fresh results equal committed measurements')
     print(json.dumps(result['summary'],sort_keys=True))
 if __name__ == '__main__': main()
