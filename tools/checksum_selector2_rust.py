@@ -3,6 +3,62 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -207,7 +263,7 @@ def native_record(data,listing=None):
             lines.append(f"\n{start:#x}..{end:#x}; {end-start} bytes/{len(ins)} instructions; SHA-256 "+row['sha256'])
             for kind,raw in row['frames'].items():lines.append(kind+' '+raw['va']+' '+raw['bytes_hex'])
             lines.extend(f'{i.address:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)
-        Path(listing).write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
+        _atomic_write_text(Path(listing), '\n'.join(lines)+'\n', encoding='utf8', newline='\n')
     parameters=dict(initial=oracle.initial,initial_lanes=oracle.initial_lanes,
                     lane_p2=oracle.p2,lane_p1=oracle.p1,lane_rotations=oracle.rotations,
                     combine_rotations=oracle.combine,word_p3=oracle.word_p3,
@@ -277,7 +333,7 @@ def verify(rustc,output):
            '-C','codegen-units=1','-C','debuginfo=0','-C','lto=off',
            '-C','no-vectorize-loops','-C','no-vectorize-slp']
     def build(name,text):
-        folder=output/name;folder.mkdir();path=folder/'lib.rs';path.write_text(text,encoding='utf8',newline='\n')
+        folder=output/name;folder.mkdir();path=folder/'lib.rs';_atomic_write_text(path, text, encoding='utf8', newline='\n')
         obj=folder/'checksum.o'
         subprocess.run([str(rustc),*flags,str(path),'-o',str(obj)],check=True,capture_output=True)
         return obj
@@ -333,10 +389,10 @@ def verify(rustc,output):
                 compiled_source_controls=controls,native_operand_controls=counterexamples,
                 captured_binary_executed=False,target_code_identity_measured=False,
                 scope='Only newly compiled own Rust is interpreted. Original leaf and selected dispatcher2 forwarding; finite valid-buffer/null comparisons. No streaming API, other selectors, source/compiler provenance or whole-node equivalence claimed.')
-    (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
+    _atomic_write_text(output/'rust-validation.json', json.dumps(record,indent=2)+'\n', encoding='utf8', newline='\n')
     lines=['Own compiled Rust checksum, function-relative offsets; not original target code.']
     lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
-    (output/'own-rust.capstone.txt').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
+    _atomic_write_text(output/'own-rust.capstone.txt', '\n'.join(lines)+'\n', encoding='utf8', newline='\n')
     return record
 
 if __name__=='__main__':
