@@ -21,7 +21,7 @@ RUSTC = ["rustc", "+1.95.0"]
 
 
 def build(archive, scratch):
-    packages = tomllib.loads(LOCK.read_text())["package"]
+    packages = tomllib.loads(LOCK.read_text(encoding="utf-8"))["package"]
     checksum, = [p["checksum"] for p in packages if p["name"] == "zmij" and p["version"] == "1.0.23"]
     need(sha(archive.read_bytes()) == checksum, "published zmij archive digest")
     with tarfile.open(archive) as source:
