@@ -1247,14 +1247,14 @@ def sl_run_case(m, c):
     m.reset()
     events = sl_setup(m, c)
     keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo not in (SL_INTERP_AT, SL_STK_AT, STACK_TOP - 0x10000)}
-    before = bytes(next(buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT))
-    stk_before = bytes(next(buf for lo, hi, buf in m.regions if lo == SL_STK_AT))
+    before = bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT)), object()))
+    stk_before = bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == SL_STK_AT)), object()))
     for k, v in zip((3, 12, 13, 14, 15, 5), SL_SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6] = SL_INTERP_AT, SL_HOST_AT
     got = {"events": events}
-    it = next(buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT)
-    stk = next(buf for lo, hi, buf in m.regions if lo == SL_STK_AT)
+    it = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT)), object())
+    stk = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == SL_STK_AT)), object())
     try:
         m.run(c["entry"], limit=20000)
     except Boundary as b:
@@ -2692,7 +2692,7 @@ def tw_setup(m, c):
 
 
 def tw_snapshot(m, base):
-    return bytes(next(buf for lo, hi, buf in m.regions if lo == base))
+    return bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == base)), object()))
 
 
 def tw_run_case(m, c):
