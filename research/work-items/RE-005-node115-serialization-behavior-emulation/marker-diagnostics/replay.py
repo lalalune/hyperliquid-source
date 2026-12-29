@@ -140,7 +140,7 @@ for marker, va in [(254, 0x5821309), (255, 0x5821321)]:
     print("rejected", hex(va), original[0].hex(), changed[0].hex(), changed[1:])
 
 # Bind the exercised sites back to prior independent compiled windows.
-registry = json.loads(Path("research/byte-windows/fp-serialization.json").read_text())
+registry = json.loads(Path("research/byte-windows/fp-serialization.json").read_text(encoding="utf-8"))
 windows = {w["start"]: w for w in registry["windows"]}
 compiled = {}
 for start in sorted({debug, *entries.values(), *edges.values()} - {0x167d950, 0x1686bd0}):
