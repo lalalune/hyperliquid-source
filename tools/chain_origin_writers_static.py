@@ -773,8 +773,8 @@ def analyze(data):
                  for k in range(4)]
         eff = []
         for k, word in enumerate(words):
-            entry = next((r for r in rel_by_slot.get(span + 8 * k, [])
-                          if r['type'] == 8), None)
+            entry = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r in rel_by_slot.get(span + 8 * k, [])
+                          if r['type'] == 8)), object())
             eff.append(entry['addend'] if entry is not None else word)
         require(eff == [0x450150, 0, 0, 0],
                 f'template span at {span:#x} changed')
@@ -856,8 +856,8 @@ def analyze(data):
             'registration record tail gained a relocation')
     rec_words = [struct.unpack('<Q', read(data, Z_RECORD + 8 * k, 8))[0]
                  for k in range(5)]
-    fn_entry = next(r for r in rels if r['slot'] == Z_SLOT)
-    file_entry = next(r for r in rels if r['slot'] == Z_LOCATION)
+    fn_entry = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rels if r['slot'] == Z_SLOT)), object())
+    file_entry = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in rels if r['slot'] == Z_LOCATION)), object())
     require(rec_words[0] == 8 and fn_entry['addend'] == Z[0]
             and file_entry['addend'] == Z_FILE_VA
             and rec_words[3] == 0xe and rec_words[4] == 0x1000000018,
@@ -871,7 +871,7 @@ def analyze(data):
     lu = [(r['record'], r['fn'], r['line'], r['col']) for r in reg
           if r['file'] == 'base/src/lu.rs']
     require(lu == LU_RS_RECORDS, 'lu.rs registration family changed')
-    z_rec = next(r for r in reg if r['record'] == Z_RECORD)
+    z_rec = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((r for r in reg if r['record'] == Z_RECORD)), object())
     require(z_rec['fn'] == Z[0] and z_rec['line'] == 24 and z_rec['col'] == 16,
             'Z registration record changed')
 
