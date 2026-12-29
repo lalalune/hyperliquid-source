@@ -60,7 +60,7 @@ def main():
                 locations.append({'instruction_va':hex(ins.address),'instruction_bytes':ins.bytes.hex(),'location':coord(dest,24),'raw':read(dest,24).hex(),'path_va':hex(fn),'path':path.decode(),'line':line,'column':col,'relocation':rel[dest]})
     assert {x['destination'] for x in references}=={hex(LVA),hex(PVA)}
     assert locations, 'missing independent fork Location witness'
-    seed=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text());assert seed['binary_sha256']==SHA
+    seed=json.loads((ROOT/'research/catalogue/seed-candidates.json').read_text(encoding="utf-8"));assert seed['binary_sha256']==SHA
     OUT.mkdir(parents=True,exist_ok=True)
     flags=['--edition=2021','--crate-type=lib','--emit=obj','-C','opt-level=3','-C','overflow-checks=yes']
     commands=[]
@@ -119,8 +119,8 @@ def main():
         'controls':{'string_single_bit_rejections':controls,'length_single_bit_rejections':len(lens),'shifted_destination_rejections':25,'extent_rejections':4,'equal_length_row_swap_rejected':True,'default_pic_pointer_extent':picps['sh_size'],'default_pic_target_extent':200,'default_pic_matches':False},
         'limits':['No text identity claimed; compiler function differs.','Static relocation-model probe is sufficient for these data objects, not proof of production flags.','No whole-crate, final-link, vtable, runtime or gate completion claim.','Names may be shared with public dependency copies; ownership is established by the fork consumer, not exclusive allocation.']}
     text=json.dumps(result,indent=2,sort_keys=True)+'\n'
-    if args.write: (P/'measurements.json').write_text(text)
-    else: assert (P/'measurements.json').read_text()==text,'measurements drift'
+    if args.write: (P/'measurements.json').write_text(text, encoding="utf-8")
+    else: assert (P/'measurements.json').read_text(encoding="utf-8")==text,'measurements drift'
     print(json.dumps({'target_sha256':SHA,'result':'PASS','totals':result['totals'],'controls':result['controls'],'fork_witnesses':len(locations)},sort_keys=True))
 
 if __name__=='__main__': main()
