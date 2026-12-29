@@ -35,7 +35,7 @@ def compare(im, va, body, obj, symbols=None, verbose=True):
 
 
 def registered(im,va):
-    windows = json.loads(Path("research/byte-windows/dep-rust-std.json").read_text())["windows"]
+    windows = json.loads(Path("research/byte-windows/dep-rust-std.json").read_text(encoding="utf-8"))["windows"]
     w, = [w for w in windows if w["start"] == va]
     src = w["source"]
     start = src["offset"]
@@ -43,7 +43,7 @@ def registered(im,va):
     t = im.body(va)
     assert digest(b) == src["body_sha256"] and digest(t) == w["target_body_sha256"]
     r = w["relocations"]
-    rows = json.loads(Path(r["path"]).read_text())
+    rows = json.loads(Path(r["path"]).read_text(encoding="utf-8"))
     for key in r["pointer"]:
         rows = rows[key]
     fields = {i for row in rows for i in range(row["offset"],row["offset"]+row["width"])}
