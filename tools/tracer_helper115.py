@@ -210,6 +210,9 @@ def decode_trace(data, trace):
         whose declared length disagrees with the actual trailing bytes
         still decodes, with the whole remainder as the payload.
     """
+    if isinstance(data, memoryview) and data.ndim == 1 \
+            and data.c_contiguous:
+        data = data.cast("B")
     if len(data) <= 7:
         return Status(K_INCOMPLETE, MSG_DECODE_TRACE_FAILED)
     # Past the no-read arm the record bytes are dereferenced: a
