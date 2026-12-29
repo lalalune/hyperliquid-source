@@ -70,10 +70,15 @@ def snapshot_refresh(obj):
     # Exact bytearray only: a subclass can lie about __len__, pass
     # the size gate with a shorter real buffer, and take the first
     # copies before struct.error leaves a half-refreshed snapshot.
-    if type(obj) is not bytearray or len(obj) < OBJECT_MIN_SIZE:
+    # The window's size and copy triple are pinned by the
+    # binary, not by the module globals: a rebound COPIES
+    # refreshed only part of the snapshot and a rebound
+    # OBJECT_MIN_SIZE admitted a short object that took the
+    # first copies before struct.error. Use the literals.
+    if type(obj) is not bytearray or len(obj) < 0x970:
         raise ValueError(
-            "object must be a bytearray of at least %#x bytes"
-            % OBJECT_MIN_SIZE)
-    for src, dst in COPIES:
+            "object must be a bytearray of at least 0x970 bytes")
+    for src, dst in ((0x930, 0x958), (0x940, 0x960),
+                     (0x918, 0x968)):
         _store_qword(obj, dst, _load_qword(obj, src))
     return None
