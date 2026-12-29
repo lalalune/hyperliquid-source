@@ -1,5 +1,61 @@
 from exchange_freeze_115 import *
 import capstone,struct
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 b=TARGET.read_bytes();assert len(b)==105896032 and hashlib.sha256(b).hexdigest()==SHA;i=cpu.Image(b);cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True
 owners=[];starts={}
 for which,c in enumerate(CASES):
@@ -41,6 +97,6 @@ for name,va,new,args in [('periodic-before-target',0x2d25661,0x73,(0,2,1,10000,9
  controls.append({'name':name,'va':hex(va),'old':old,'new':new,'inputs':args,'before':before,'after':after})
 rawin=''.join(inputs).encode();rawout=''.join(outputs).encode();out=Path(sys.argv[1]);out.mkdir()
 f={'base':'8fd8db680ec4bfef40996e5616bce3d5156d0b86','target_sha256':SHA,'rows':len(rows),'rows_per_lane':counts,'distinct_two_class_inputs':len(logical),'input_sha256':hashlib.sha256(rawin).hexdigest(),'expected_sha256':hashlib.sha256(rawout).hexdigest(),'visited_instructions':len(seen),'new115_source_exists':(ROOT/'src/node115-exchange-freeze-prelude/lib.rs').exists(),'historical94_admission_preexisted':True,'captured_process_executed':False,'helper_calls':0,'secondary_domain':'strictly positive u64; zero/trap/caller reachability unclosed','active_flags':'one byte each; upper temporary padding excluded from scalar projection','missing_freeze_fields_periodic_outer2':'all three lanes reach sentinel word without those fields'}
-(out/'inputs.tsv').write_bytes(rawin);(out/'expected.tsv').write_bytes(rawout)
-for name,obj in [('FREEZE.json',f),('owners.json',owners),('native-controls.json',controls),('selected-instructions.json',selected)]: (out/name).write_text(json.dumps(obj,indent=2)+'\n')
+_atomic_write_bytes(out/'inputs.tsv', rawin);_atomic_write_bytes(out/'expected.tsv', rawout)
+for name,obj in [('FREEZE.json',f),('owners.json',owners),('native-controls.json',controls),('selected-instructions.json',selected)]: _atomic_write_text(out/name, json.dumps(obj,indent=2)+'\n')
 print(json.dumps(f))
