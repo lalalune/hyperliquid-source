@@ -85,7 +85,18 @@ def secondary(image, objects, addr, name, target):
     return promotion["promotion_edges"](image, objects, addr, name, target)
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['float-c', '3 inserts, 3270 bytes, 3121 raw', 'Level 1 reproduced 14 distinct helpers', 'Level 2 reproduced 15 distinct helpers', 'Rejected integer ABI, 6 caller changes, 17 opcodes, 144 redirects.', '15 new, 17 rechecked, 20911 bytes total.', 'float-d', '3 inserts, 3270 bytes, 3121 raw', 'Level 1 reproduced 14 distinct helpers', 'Level 2 reproduced 15 distinct helpers', 'Rejected integer ABI, 6 caller changes, 17 opcodes, 144 redirects.', '15 new, 17 rechecked, 20911 bytes total.', '     Running tests/map_search.rs (work/foundation-wave20-integrated/test-liner/debug/deps/map_search-a77c6f49b16b0297)', '', 'running 5 tests', 'test insert_moves_float_bits_without_normalizing_the_value ... ok', 'test direct_removal_demotes_before_the_next_entry_lookup ... ok', 'test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok', 'test insertion_returns_previous_values_across_both_switches ... ok', 'test hit_and_insertion_point_across_every_split ... ok', '', 'test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(image, objects, roots):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     context(image)
     rows, code, unresolved = {}, bytearray(), set()
     slot = lookup["search"]["memcmp_slot"](image)
