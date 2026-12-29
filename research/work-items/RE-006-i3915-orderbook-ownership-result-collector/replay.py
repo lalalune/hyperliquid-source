@@ -127,10 +127,10 @@ def main():
     dec=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);dec.detail=True
     actual,rows=extract(im,dec,fs)
     if '--capture' in sys.argv:
-        (HERE/'records.json').write_text(json.dumps(actual,indent=2)+'\n')
-        (HERE/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
-    need(inputs==json.loads((HERE/'inputs.json').read_text()),'support hashes')
-    need(actual==json.loads((HERE/'records.json').read_text()),'raw evidence replay')
+        (HERE/'records.json').write_text(json.dumps(actual,indent=2)+'\n', encoding="utf-8")
+        (HERE/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n', encoding="utf-8")
+    need(inputs==json.loads((HERE/'inputs.json').read_text(encoding="utf-8")),'support hashes')
+    need(actual==json.loads((HERE/'records.json').read_text(encoding="utf-8")),'raw evidence replay')
     result=controls(im,dec,fs,actual,rows)
     version=subprocess.check_output(['rustc','--version'],text=True).strip()
     need(version.startswith('rustc 1.95.0 '),'rustc pin')
@@ -139,11 +139,11 @@ def main():
         exe=str(Path(td)/'model-tests')
         subprocess.run(['rustc','--edition=2021','--test','-C','opt-level=2',str(HERE/'model.rs'),'-o',exe],check=True,cwd=ROOT)
         subprocess.run([exe,'--test-threads=1'],check=True,cwd=ROOT)
-        source=(HERE/'model.rs').read_text()
+        source=(HERE/'model.rs').read_text(encoding="utf-8")
         mutants=[('cursor', 't.visits+=1;\n        match *item', 't.visits+=1;t.cursor+=1;\n        match *item'),('capacity','t.allocation=4*168','t.allocation=3*168')]
         for name,old,new in mutants:
             need(source.count(old)==1,'unique mutation')
-            path=Path(td)/(name+'.rs');path.write_text(source.replace(old,new))
+            path=Path(td)/(name+'.rs');path.write_text(source.replace(old,new), encoding="utf-8")
             mutant=str(Path(td)/name)
             subprocess.run(['rustc','--edition=2021','--test',str(path),'-o',mutant],check=True,cwd=ROOT)
             r=subprocess.run([mutant,'--test-threads=1'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,cwd=ROOT)
