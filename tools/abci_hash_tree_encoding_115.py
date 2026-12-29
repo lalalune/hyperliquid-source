@@ -189,10 +189,18 @@ def _enc_tree(tree, seen, depth):
     seen.add(id(tree))
     try:
         out = enc_array_len(len(tree))
+        seen_index = set()
         for entry in tree:
             if type(entry) is not tuple or len(entry) != 2:
                 raise ValueError('tree element requires an exact (index, subtree) tuple')
             index, child = entry
+            # Each element is one slot of the tree: two children
+            # under the same index encode a node no slot tree
+            # holds, and a reader keying by index silently drops
+            # the first child. Refuse the duplicate index.
+            if type(index) is int and index in seen_index:
+                raise ValueError('duplicate tree slot index')
+            seen_index.add(index) if type(index) is int else None
             out += enc_array_len(2) + enc_uint(index) + _enc_tree(child, seen, depth + 1)
         return out
     finally:
