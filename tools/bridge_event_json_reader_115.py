@@ -37,6 +37,19 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -682,7 +695,7 @@ def render(result):
         'visitor-call-sites.tsv': tsv(('call_site', 'visitor', 'host', 'host_bytes', 'host_lsda', 'decoded_here'), [
             ('0x%x' % a, '0x%x' % b, '0x%x' % c, d, e, 'yes' if c in decoded else 'no') for a, b, c, d, e in result['census']]),
         'cases.tsv': tsv(('function', 'input_hex', 'start', 'result_tag', 'result_word', 'reader_pos', 'scratch', 'calls', 'verdict'),
-                         [c.rstrip('\n').split('\t') for c in result['cases']]),
+                         [_strict_rstrip(c, '\n').split('\t') for c in result['cases']]),
         'paths.tsv': tsv(('function', 'steps', 'outcome', 'inputs'), result['paths']),
         'outcomes.tsv': tsv(('function', 'outcome', 'inputs'), result['outcomes']),
         'negative-controls.tsv': tsv(('family', 'control', 'detections', 'cases'), result['negatives']),
