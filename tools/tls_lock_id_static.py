@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-001: node115 TLS identity probe and two lazy-mutex-associated callers."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -49,7 +57,7 @@ def probe_layout(body):
         raise ValueError('probe layout requires the exact 299-byte probe body')
     fields=[]
     for at,opcode,width in [(0xc9,'4d397c1d',8),(0xd0,'4539641d',4),(0xd7,'4d39741d',8)]:
-        if body[at:at+4]!=bytes.fromhex(opcode):
+        if body[at:at+4]!=strict_fromhex(opcode):
             raise ValueError('identity comparison opcode changed')
         fields.append({'record_offset':body[at+4],'input_offset':{0xc9:24,0xd0:16,0xd7:8}[at],'width':width})
     return {'fields':fields,'stride_multiply':body[0x9d],'stride_increment':body[0xc3],
