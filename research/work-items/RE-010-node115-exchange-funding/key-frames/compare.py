@@ -66,7 +66,7 @@ def compare(va,label,pattern,faddr,laddr):
     assert frame == data(faddr,len(frame)) and table == data(laddr,len(table))
     assert faddr+4-int.from_bytes(frame[4:8],'little') == cie_va
     size = img.exact_fde(va)[1]-va
-    lines = (work/label).read_text().splitlines()
+    lines = (work/label).read_text(encoding="utf-8").splitlines()
     bodies = {bytes.fromhex(row[4:]) for row in lines if row.startswith('raw ') and len(row)==4+size*2}
     body, = bodies
     assert 'linked '+data(va,size).hex() in lines
