@@ -704,7 +704,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -748,8 +748,15 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        if code in (10, 11) and self.pf is None:
-            raise Halt("parity flag read after an instruction that leaves PF undefined")
+        # A poisoned (undefined) flag must not be read as False: refuse
+        # whenever a flag this condition actually reads is None.
+        reads = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                 4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                 7: ("zf", "sf", "of")}[code >> 1]
+        for flag in reads:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that leaves "
+                           "it undefined" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -757,6 +764,9 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        # AND/OR/XOR/TEST (and shifts sharing this helper) leave AF
+        # undefined; poison it instead of keeping a stale value.
+        self.af = None
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
@@ -776,6 +786,9 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        # AF is the carry/borrow out of bit 3 (defined for add/sub/cmp/
+        # inc/dec/neg, all of which route through here).
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value):
@@ -951,11 +964,15 @@ class Machine:
                 product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
+                # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+                self.sf = self.zf = self.pf = self.af = None
             else:
                 product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+                # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+                self.sf = self.zf = self.pf = self.af = None
         elif op == "imul3":
             self.put(row.a, width, self.signed_product(self.get(row.b, width), row.target, width))
         elif op in ("shl", "shr", "sar"):
@@ -1030,11 +1047,14 @@ class Machine:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "pushf":
             # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.
+            # ordinary CPL3 image; DF is not modelled and reads as 0.
+            # A poisoned flag has no defined image bit: refuse rather
+            # than fabricate 0 for it.
+            if None in (self.cf, self.pf, self.af, self.zf, self.sf, self.of):
+                raise Halt("pushf with an undefined status flag at %#x" % row.va)
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
-                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
-                     | int(self.of) << 11)
+                     | int(self.af) << 4 | int(self.zf) << 6
+                     | int(self.sf) << 7 | 1 << 9 | int(self.of) << 11)
             if width == 2:
                 self.regs[RSP] -= 2
                 self.memory.write(self.regs[RSP], 2, value)
@@ -1048,9 +1068,10 @@ class Machine:
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
             self.regs[RSP] += width
             # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
+            # cannot load at CPL3 and DF is not modelled here.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
+            self.af = bool(value & 0x010)
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)
@@ -1128,6 +1149,8 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> bits)
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+            self.sf = self.zf = self.pf = self.af = None
             self.pf = None  # PF is undefined after IMUL; a following jp/jnp must not read a stale value
         elif op == "div":
             divisor = self.get(row.a, width)
@@ -1146,6 +1169,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            # All status flags are undefined after div; poison them.
+            self.cf = self.of = self.sf = self.zf = self.pf = self.af = None
         elif op == "idiv":
             bits = 8 * width
             divisor = self.get(row.a, width)
@@ -1170,6 +1195,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
+            # All status flags are undefined after div; poison them.
+            self.cf = self.of = self.sf = self.zf = self.pf = self.af = None
         elif op == "movsxd":
             if width == 8:
                 value = self.get(row.b, 4)
@@ -1196,6 +1223,8 @@ class Machine:
         right = right - (1 << bits) if right >> (bits - 1) & 1 else right
         product = left * right
         self.cf = self.of = not -(1 << (bits - 1)) <= product < (1 << (bits - 1))
+        # SF/ZF/PF/AF are undefined after mul/imul; poison them.
+        self.sf = self.zf = self.pf = self.af = None
         self.pf = None  # PF is undefined after IMUL; a following jp/jnp must not read a stale value
         return product & MASK[width]
 
