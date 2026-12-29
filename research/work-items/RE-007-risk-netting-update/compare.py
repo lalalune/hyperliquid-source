@@ -187,8 +187,8 @@ def main(write):
     path = P / "comparison.json"
     record = json.dumps(result, indent=2) + "\n"
     if write:
-        path.write_text(record)
-    need(path.read_text() == record, "comparison drift")
+        path.write_text(record, encoding="utf-8")
+    need(path.read_text(encoding="utf-8") == record, "comparison drift")
     print("extent mismatch", len(code), "vs", len(raw), "no normalization")
 
 
