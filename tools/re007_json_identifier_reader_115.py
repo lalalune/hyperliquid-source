@@ -415,7 +415,7 @@ def classify_name(text, mode):
         return next((k for k, n in enumerate(NAMES) if text[:len(n)] == n), None)
     if mode == 'casefold':
         low = [n.lower() for n in NAMES]
-        return low.index(text.lower()) if text.lower() in low else None
+        return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(low, text.lower()) if text.lower() in low else None
     if mode == 'swap':
         k = classify_name(text, 'exact')
         return {0: 1, 1: 0}.get(k, k)
