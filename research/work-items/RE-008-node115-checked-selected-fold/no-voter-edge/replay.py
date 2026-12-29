@@ -40,12 +40,12 @@ def main():
         t = Path(tmp).resolve()
         # Keep every map, iterator and predicate unchanged. Only the empty key changes.
         old = '#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]\npub enum Never {}'
-        src = (V/'votes.rs').read_text()
+        src = (V/'votes.rs').read_text(encoding="utf-8")
         require(src.count(old) == 1, 'key definition')
-        (t/'votes.rs').write_text(src.replace(old, 'use hard_quorum_policy::NoVoter as Never;'))
-        root = (V/'root.rs').read_text().replace('../../../../src/', '../../src/').replace(
+        (t/'votes.rs').write_text(src.replace(old, 'use hard_quorum_policy::NoVoter as Never;'), encoding="utf-8")
+        root = (V/'root.rs').read_text(encoding="utf-8").replace('../../../../src/', '../../src/').replace(
             '../../RE-001-', '../../research/work-items/RE-001-')
-        (t/'root.rs').write_text(root)
+        (t/'root.rs').write_text(root, encoding="utf-8")
         obj = compile_pair(t/'a')
         require(obj.read_bytes() == compile_pair(t/'b').read_bytes(), 'repeat')
         print('identical objects', sha256(obj.read_bytes()).hexdigest())
