@@ -192,9 +192,9 @@ records=dict(implementation_sha256=hashlib.sha256((ROOT/'src/node-runtime/src/wr
 # Normal replay verifies committed observations; development capture writes only
 # ignored work output, never rewrites tracked evidence.
 text=json.dumps(records,indent=2)+'\n'
-(work/'results.json').write_text(text)
+(work/'results.json').write_text(text, encoding="utf-8")
 disasm='\n'.join(f'{i.address:#x} {i.bytes.hex():<30} {i.mnemonic} {i.op_str}'.rstrip() for i in ops.values())+'\n'
-(work/'instructions.txt').write_text(disasm)
-if (HERE/'results.json').exists(): assert json.loads((HERE/'results.json').read_text())==json.loads(text)
-if (HERE/'instructions.txt').exists(): assert (HERE/'instructions.txt').read_text()==disasm
+(work/'instructions.txt').write_text(disasm, encoding="utf-8")
+if (HERE/'results.json').exists(): assert json.loads((HERE/'results.json').read_text(encoding="utf-8"))==json.loads(text)
+if (HERE/'instructions.txt').exists(): assert (HERE/'instructions.txt').read_text(encoding="utf-8")==disasm
 print(json.dumps(dict(cases_per_profile=len(all_cases),checks=checks,negative_controls=len(mutations),executable_instructions=records['covered_executable_instructions']),indent=2))
