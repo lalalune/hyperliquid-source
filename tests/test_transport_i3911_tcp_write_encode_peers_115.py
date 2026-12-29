@@ -34,6 +34,7 @@ def _load_verify():
 
 class TestTransportTcpWriteEncodePeers115(unittest.TestCase):
     def test_manifest_and_committed_comparison_are_consistent(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'comparison.json', 'driver.rs', 'lib.rs', 'placed.bin', 'unlinked.bin', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing")
         entries = [
