@@ -260,7 +260,7 @@ def export(args):
     for start, (end, _, _) in BODIES.items():
         for name, exe in [('gnu', args.objdump), ('llvm', args.llvm_objdump)]:
             argv = [str(exe), '-d', '--start-address=' + hex(start), '--stop-address=' + hex(end), str(args.target)]
-            p = subprocess.run(argv, capture_output=True)
+            p = subprocess.run(argv, capture_output=True, stdin=subprocess.DEVNULL)
             need(p.returncode == 0, name + ' disassembler failed')
             stdout = p.stdout.replace(str(args.target).encode(), b'<authenticated-node115>')
             stderr = p.stderr.replace(str(args.target).encode(), b'<authenticated-node115>')
