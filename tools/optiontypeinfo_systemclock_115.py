@@ -87,6 +87,15 @@ SENTINEL_SLOT_0X90 = 0x5D2CA10
 ATOMICITY_SELECTOR = 0x64ED290
 
 
+def _exact_int(value, name):
+    # A native dword/byte field: True aliases 1, an int subclass
+    # masks through its own __and__/__or__, and a str/float/None
+    # spelling crashed raw on the mask instead of refusing.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def build_record(offset, verification, flags):
     """The 0xb8-byte record 0x5fd0180 writes (as a stack temporary).
 
@@ -107,7 +116,7 @@ def build_record(offset, verification, flags):
     the copy (out+0x8, temp+0x8, op 3) is a proven no-op, see
     builder_temp_cleanup().
     """
-    record = {"+0x00": offset & 0xFFFFFFFF}
+    record = {"+0x00": _exact_int(offset, "offset") & 0xFFFFFFFF}
     for off in range(0x08, 0x18, 8):
         record["+%#04x" % off] = 0
     record["+0x18"] = MANAGER
@@ -115,9 +124,9 @@ def build_record(offset, verification, flags):
     for off in range(0x28, 0xA8, 8):
         record["+%#04x" % off] = 0
     record["+0xa8"] = TYPE_CUSTOM_SHARED_PTR
-    record["+0xac"] = verification & 0xFFFFFFFF
+    record["+0xac"] = _exact_int(verification, "verification") & 0xFFFFFFFF
     # 0x5fd0189 or ch, 4 precedes the dword store at 0x5fd024c.
-    record["+0xb0"] = (flags | 0x400) & 0xFFFFFFFF
+    record["+0xb0"] = (_exact_int(flags, "flags") | 0x400) & 0xFFFFFFFF
     return record
 
 
@@ -238,7 +247,8 @@ def status_move(dst, src):
     # 0x5fcdf7d..0x5fcdf89: movzbl (%rsi),%eax; mov %al,(%rdi) and
     # movzbl 0x1(%rsi),%eax; mov %al,0x1(%rdi) copy both code and subcode
     # as single unsigned bytes.
-    dst.code, dst.subcode = src.code & 0xFF, src.subcode & 0xFF
+    dst.code = _exact_int(src.code, "code") & 0xFF
+    dst.subcode = _exact_int(src.subcode, "subcode") & 0xFF
     old_state = dst.state
     dst.state = src.state
     src.code = 0
@@ -262,7 +272,7 @@ class CountedBase:
         self.destroyed = False
 
     def packed(self):
-        return ((self.weak & 0xFFFFFFFF) << 32) | (self.use & 0xFFFFFFFF)
+        return ((_exact_int(self.weak, "weak") & 0xFFFFFFFF) << 32) | (_exact_int(self.use, "use") & 0xFFFFFFFF)
 
     def release(self, selector_zero, dispose_fn=None):
         """The counted release _M_release 0x5d350c0 (pinned by open
