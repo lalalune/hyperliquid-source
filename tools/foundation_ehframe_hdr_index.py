@@ -29,6 +29,20 @@ import os
 import struct
 import sys
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -386,13 +400,13 @@ def parse_eh_frame(buf, section_va):
     total = len(buf)
     while pos < total:
         if total - pos < 4:
-            need(buf[pos:] == b"\x00" * (total - pos),
+            need(buf[pos:] == _strict_repeat(b"\x00", total - pos),
                  "trailing non-zero bytes after the last .eh_frame record")
             break
         length = u32(buf, pos)
         body = pos + 4
         if length == 0:
-            need(buf[body:] == b"\x00" * (total - body),
+            need(buf[body:] == _strict_repeat(b"\x00", total - body),
                  "records follow the .eh_frame terminator")
             break
         if length == 0xFFFFFFFF:
