@@ -123,8 +123,8 @@ def main():
     disasm='\n'.join(f'{label}\n'+ '\n'.join(f'{i.address:08x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in decode(b,a)) for label,b,a in [('target',target,START),('compiler',source,0),('caller',caller,0x447ff6c)])+'\n'
     generated={'comparison.json':json.dumps(results,indent=2)+'\n','instructions.txt':disasm,'source.hex':source.hex()+'\n'}
     if '--record' in sys.argv:
-        for name,data in generated.items(): (HERE/name).write_text(data)
+        for name,data in generated.items(): (HERE/name).write_text(data, encoding="utf-8")
     else:
-        for name,data in generated.items(): require((HERE/name).read_text()==data, 'record replay '+name)
+        for name,data in generated.items(): require((HERE/name).read_text(encoding="utf-8")==data, 'record replay '+name)
     print('PASS: full extent mismatch retained; 4 relocation bindings; 10 corruption controls; two identical builds')
 if __name__=='__main__': main()
