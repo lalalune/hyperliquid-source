@@ -578,6 +578,14 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF6 and not repne and bool(opsize) != bool(rep):
+                # ADCX (66 0F 38 F6) adds with CF, ADOX (F3 0F 38 F6)
+                # adds with OF; each preserves every other flag. The
+                # operand width is 32, or 64 with REX.W (the 66/F3
+                # prefix selects the instruction, not the width).
+                reg, rm = modrm()
+                return finish("adcx" if opsize else "adox",
+                              ("r", reg), rm, 8 if wide else 4)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1791,6 +1799,14 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("adcx", "adox"):
+            flag = "cf" if op == "adcx" else "of"
+            self.require_flags((flag,))
+            total = (self.get(row.a, row.width) + self.get(row.b, row.width)
+                     + int(getattr(self, flag)))
+            setattr(self, flag, total > MASK[row.width])
+            self.unsupported_flags.discard(flag)
+            self.put(row.a, row.width, total)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
