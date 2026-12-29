@@ -44,7 +44,7 @@ def sha256_bytes(b: bytes) -> str:
 
 
 def check_lockfile_zero_registry() -> None:
-    lock = (CRATE / "Cargo.lock").read_text()
+    lock = (CRATE / "Cargo.lock").read_text(encoding="utf-8")
     if "registry+" in lock or "crates.io" in lock:
         raise ValueError("Cargo.lock contains forbidden crates.io/registry entry")
 
@@ -243,7 +243,7 @@ def write_outputs() -> None:
             }
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(f"WROTE_OK: 1 window (0x{VA:x}), {SIZE} B, {raw_eq} B raw-eq, {unmasked}/{unmasked} non-reloc, {len(r1)} relocs, 2x deterministic")
 
 
@@ -252,7 +252,7 @@ def verify_committed(rebuild: bool = False, self_test: bool = False) -> None:
     fdes, read_va = load_target_helpers()
     assert fdes.get(VA) == SIZE
     tb = read_va(VA, SIZE)
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     assert doc["target_sha256"] == TARGET_SHA256
     rec = doc["records"][0]
     body = (HERE / "bodies.bin").read_bytes()
