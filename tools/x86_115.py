@@ -932,8 +932,11 @@ class Machine:
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
-        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf"))
-        self.unsupported_flags.update(("af",))
+        self.unsupported_flags.difference_update(("cf", "of", "zf", "sf", "pf", "af"))
+        # AF is the carry/borrow out of bit 3, defined for every
+        # add/sub form routed here (add/adc/sub/sbb/cmp/inc/dec/neg,
+        # cmpxchg, xadd, cmps/scas); logic ops keep it undefined.
+        self.af = bool((left ^ right ^ result) & 0x10)
         self.pf = bin(result & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
