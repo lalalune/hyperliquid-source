@@ -2165,7 +2165,7 @@ def structural_controls(image, cases):
             return
         out.append((name, False, "no error"))
 
-    pick = lambda text: next(case for case in cases if case.name == text)
+    pick = lambda text: (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case in cases if case.name == text)), object())
     raises("wrong image digest", lambda: load_image(BINARY, "0" * 64), EvidenceError)
     raises("mid-function address is not an FDE start", lambda: image.exact_fde(LOOP + 1), EvidenceError)
     raises("address in a NOBITS section has no file bytes", lambda: image.offset(image.named[".bss"]["address"] + 8), EvidenceError)
