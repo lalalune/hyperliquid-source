@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 10 tests
+test tests::base_uses_house_zero_and_clamps_signed_quote ... ok
+test tests::bounds_unwind_drops_missing_once ... ok
+test tests::empty_tree_and_missing_account_default_to_zero ... ok
+test tests::mismatch_disposes_owned_message_without_quote ... ok
+test tests::null_allocator_uses_alignment_one_and_length_fourteen ... ok
+test tests::sentinel_bypasses_invalid_signed_total ... ok
+test tests::signed_cap_applies_to_both_branches_after_scaling ... ok
+test tests::signed_overflow_saturates_and_wei_underflow_reports_separately ... ok
+test tests::tree_descent_and_unsigned_division_boundaries ... ok
+test tests::wrapped_deque_hits_both_slices_and_rejects_invalid_search_index ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x2a88650, 0x2a88a1b), tail caller, 11 callees and 2 formatters verified
+LSDA 0x25570c matches rustc, cleanup +0x3b0 and terminate +0x3c5
+Tail jump 0x2a88aa1, seven GOT slots, panic data and _Unwind_Resume PLT verified
+Raw rustc SHA-256 b664ba5b522fc67cdb01ccec719b00d50562645c965bb48fa8b0f65dc02673b5
+Before placement 122/971 differing bytes
+31 RELA fields placed, including two LazyLock state references
+Target SHA-256 e6614a78f17c3f0e518beeb5f0dca9a6a594a3d350b346d55bf1ea668f839bc2
+Placed SHA-256 e6614a78f17c3f0e518beeb5f0dca9a6a594a3d350b346d55bf1ea668f839bc2
+After placement 0/971 differing bytes
+Rejected one-byte call opcode corruption at +0x46
+Rejected one-byte GOT displacement corruption at +0xd7
