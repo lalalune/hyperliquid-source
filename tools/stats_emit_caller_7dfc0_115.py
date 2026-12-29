@@ -280,8 +280,8 @@ def log_dispatch(level, sink, fmt, file_name, *varargs):
     """
     if _is_null_qword(sink):
         return None
-    lvl = level & 0xFF
-    sink_lvl = sink.get_level() & 0xFF
+    lvl = _byte(level, "level")
+    sink_lvl = _byte(sink.get_level(), "sink level")
     if sink_lvl > lvl:
         return None
     if lvl == 5:
