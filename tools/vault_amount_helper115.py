@@ -347,6 +347,14 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xDA and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 5:
+            reg, rm = modrm()
+            return finish("fisubr", rm, ("r", 0), 4)
+    if byte == 0xDE and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 5:
+            reg, rm = modrm()
+            return finish("fisubr", rm, ("r", 0), 2)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1120,6 +1128,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fisubr":
+            stack = getattr(self, "x87_stack", None)
+            if not stack:
+                raise EvidenceError("fisubr on an empty x87 stack")
+            bits = self.memory.read(self.address(row.a), width)
+            value = float(bits - (1 << (8 * width)) if bits & SIGN[width] else bits)
+            stack[-1] = value - stack[-1]
         else:
             self.step_vector(row, op)
         return row.next
