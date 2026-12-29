@@ -237,8 +237,8 @@ def dynamic_symbol_name(data, index):
     if type(data) is not bytes or type(index) is not int:
         raise ValueError('dynamic symbol lookup requires exact bytes data and int index')
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([s for s in secs if s['name'] == '.dynsym'])
+    dynstr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynstr'")))([s for s in secs if s['name'] == '.dynstr'])
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
     start = dynstr['offset'] + name_off
     return data[start:data.index(b'\0', start)]
@@ -261,7 +261,7 @@ def frame(fdes, va):
 def direct_callers(data, target):
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('direct-caller census requires exact bytes data and int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = [], 0
     while True:
