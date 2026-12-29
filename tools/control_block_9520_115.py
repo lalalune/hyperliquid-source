@@ -151,7 +151,15 @@ def reset_control_block(block):
     # the vptr rewrite below, after the count already moved.
     target = _field(block, "target", "block")
     freed = _field(block, "freed", "block")
-    _field(block, "vptr", "block")
+    vptr = _field(block, "vptr", "block")
+    # Presence is not construction: a fresh Block still carries
+    # vptr=None (make_control_block writes the vptr only after
+    # incrementing), and the sibling vtable's count lives at a
+    # different offset. Resetting either decremented a count
+    # this routine never incremented, wrapping it. Only the
+    # modelled vtable spells a constructed block here.
+    if type(vptr) is not int or vptr != VTABLE_ADDRESS:
+        raise ValueError("block vptr is not the modelled vtable")
     if type(target) is not Target:
         raise ValueError("block target must be an exact Target")
     if type(freed) is not bool:
