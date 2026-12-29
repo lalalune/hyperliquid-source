@@ -3559,7 +3559,7 @@ def _dynsym_name(data, secs, index):
     """Resolve a .dynsym index to its symbol name via sh_link."""
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
+    dynsym_idx = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, s in enumerate(secs) if s['type'] == 11)), object())
     link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     dynsym = secs[dynsym_idx]
     dynstr = secs[link]
@@ -3877,7 +3877,7 @@ def analyze(data):
             raise AssertionError(
                 f'{name} stores through its element register %{reg}: '
                 f'{stores!r}')
-        site = next(s['site'] for s in SITES if s['fde'] == name)
+        site = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((s['site'] for s in SITES if s['fde'] == name)), object())
         writes = _value_writes(rows, reg, site)
         if writes != bind_expect[name]:
             raise AssertionError(
@@ -3887,7 +3887,7 @@ def analyze(data):
             'stores_through_element_register': 0,
             'value_writes_before_site': [_hx(a) for a in writes]}
     for name in ('jc1', 'jc2', 'jc3'):
-        site = next(s['site'] for s in SITES if s['fde'] == name)
+        site = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((s['site'] for s in SITES if s['fde'] == name)), object())
         text = decoded[name][site + 5][1]
         if 'add' not in text or '0xb0' not in text or '%rbp' not in text:
             raise AssertionError(
