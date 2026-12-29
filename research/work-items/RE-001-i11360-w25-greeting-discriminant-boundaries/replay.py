@@ -117,9 +117,9 @@ def run():
     rendered=json.dumps(records,indent=2)+"\n"
     out=PACKET/"measurements.json"
     if "--record" in sys.argv:
-        out.write_text(rendered)
+        out.write_text(rendered, encoding="utf-8")
     else:
-        assert out.read_text()==rendered,"measurement drift"
+        assert out.read_text(encoding="utf-8")==rendered,"measurement drift"
     print(json.dumps({"vectors":len(rows),"roundtrips":len(roundtrips),"controls":len(controls),"fdes":len(fdes),
                       "instructions":len(seen),"status":"PASS"}))
 
