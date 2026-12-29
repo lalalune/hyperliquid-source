@@ -138,13 +138,13 @@ def main():
   except AssertionError:controls+=1
   else:raise AssertionError('landing pad mutation accepted')
  cases=fixtures();stdin='\n'.join(x for x,_ in cases)+'\n';expected=[y for _,y in cases]
- src=(HERE/'helper.rs').read_text()
+ src=(HERE/'helper.rs').read_text(encoding="utf-8")
  flags=['-C','opt-level=3','-C','panic=unwind']
  work=ROOT/'work';work.mkdir(exist_ok=True)
  with tempfile.TemporaryDirectory(prefix='niche-tail-',dir=work) as td:
   tmp=Path(td);builds=[]
   for name in ['a','different/path/b']:
-   d=tmp/name;d.mkdir(parents=True);(d/'helper.rs').write_text(src)
+   d=tmp/name;d.mkdir(parents=True);(d/'helper.rs').write_text(src, encoding="utf-8")
    run(['rustc','+1.95.0','--crate-name','niche_tail','--crate-type','lib','--emit=obj',*flags,str(d/'helper.rs'),'-o',str(d/'out.o')])
    builds.append(object_record(d/'out.o'))
   assert builds[0]==builds[1]
@@ -158,7 +158,7 @@ def main():
   mutation_counts={}
   for name,bad in mutations.items():
    assert bad!=src
-   path=tmp/(name+'.rs');path.write_text(bad)
+   path=tmp/(name+'.rs');path.write_text(bad, encoding="utf-8")
    run(['rustc','+1.95.0','--cfg','probe',*flags,str(path),'-o',str(tmp/name)])
    result=subprocess.run([str(tmp/name)],input=stdin,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
    actual=result.stdout.splitlines()
@@ -176,8 +176,8 @@ def main():
    'comparison':{'target_bytes':len(body),'source_bytes':len(raw),'complete_raw_equal':body==raw,'classification':'extent-mismatch' if len(body)!=len(raw) else 'unmatched','masks':[], 'prefix_equal_bytes_diagnostic_only':sum(a==c for a,c in zip(body,raw)), 'two_builds_equal':True},
    'probe_cases':len(cases),'fixture_input_sha256':sha(stdin.encode()),'fixture_output_sha256':sha(('\n'.join(expected)+'\n').encode()),'source_mutation_rejections':mutation_counts,'static_anchor_and_lsda_controls':controls,
    'rustc':run(['rustc','+1.95.0','--version']),'capstone':capstone.__version__,'python':sys.version.split()[0]}
- if '--write' in sys.argv:(HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n')
- else:assert record==json.loads((HERE/'observations.json').read_text()),'saved observations differ'
+ if '--write' in sys.argv:(HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+ else:assert record==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'saved observations differ'
  print(f'PASS #115: complete 200-byte target decode; 3 LSDA rows; {len(boundaries)} boundary checks; {controls} anchor/LSDA negative controls')
  print(f'PASS independent Rust: {len(cases)} static-oracle trace cases; four source mutations rejected; two fresh builds agree')
  print(f'COMPARISON: target 200 bytes, source {len(raw)} bytes; {record["comparison"]["classification"]}; no masks or identity credit')
