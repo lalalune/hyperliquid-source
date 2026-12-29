@@ -579,11 +579,16 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
-        if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
+        if two == 0xAE and not (opsize or rep or repne) \
+                and (0xE8 <= window[pos] <= 0xEF or window[pos] in (0xF0, 0xF8)):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
-            # in this single-threaded model. Other group-15 forms
-            # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
-            fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
+            # in this single-threaded model. The LFENCE r/m field is
+            # ignored by hardware (0F AE E8-EF all decode as LFENCE);
+            # MFENCE/SFENCE keep their exact E8-style encodings F0/F8.
+            # Other group-15 forms (fxsave, ldmxcsr, clflush, ...)
+            # stay undecodable.
+            fence = "lfence" if window[pos] <= 0xEF else \
+                {0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
         if two == 0x13:
