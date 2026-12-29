@@ -1660,6 +1660,62 @@ class Machine:
 import argparse
 import json
 import random
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ENTRY = 0x3EF20F0
 FINISH = 0x3EF229B
@@ -2641,16 +2697,16 @@ def main():
                  "table_is_powers_of_ten": all(env["table"][i] == float("1e%d" % i) for i in range(len(env["table"]))),
                  "sign_mask": "%#x" % env["sign"], "magic_a": env["magic_a"].hex(), "magic_b": env["magic_b"].hex(),
                  "accumulator_limit": "%#x" % LIMIT, "scale_threshold": "%#x" % TABLE_LEN}
-    (out / "constants.json").write_text(json.dumps(constants, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "constants.json", json.dumps(constants, indent=1, sort_keys=True) + "\n")
     rows = r["rows"]
     summary = {"entry": "%#x" % ENTRY, "finish_entry": "%#x" % FINISH, "body_bytes": rows[-1].next - rows[0].va, "instructions": len(rows),
                "executed": sum(1 for row in rows if row.va in r["union"]), "cases": r["total"], "full_function_cases": r["full"],
                "fragment_cases": r["frag"], "peek_entry": "%#x" % PEEK, "peek_cases": p["total"], "peek_instructions": len(p["rows"]),
                "peek_executed": sum(1 for row in p["rows"] if row.va in p["union"]), "binary_sha256": SHA256}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "summary.json", json.dumps(summary, indent=1, sort_keys=True) + "\n")
     measure = {"cases": r["total"] + p["total"], "negative_controls": r["negative"] + p["negative"], "negative_detected": r["found"] + p["found"],
                "equivalent": len(r["equivalent"]) + len(p["equivalent"])}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(measure, indent=1, sort_keys=True) + "\n")
     print(json.dumps(measure, sort_keys=True))
 
 
