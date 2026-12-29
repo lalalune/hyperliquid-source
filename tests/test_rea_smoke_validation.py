@@ -172,6 +172,24 @@ class MainTests(unittest.TestCase):
                     main(root)
             run.assert_not_called()
 
+    def test_main_refuses_symlinked_evidence_output(self):
+        # A pre-planted symlink at the evidence path would make the
+        # write truncate its target outside work/rea-smoke; refuse
+        # before launching REA and leave the target untouched.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.stage(tmp, json.dumps(CONFIG))
+            victim = Path(tmp) / 'victim.json'
+            victim.write_text('ORIGINAL', encoding='utf-8')
+            out = root / 'work/rea-smoke'
+            out.mkdir(parents=True)
+            (out / 'node-115-rust.json').symlink_to(victim)
+            with mock.patch.object(rea_smoke.subprocess, 'check_output') as run:
+                with self.assertRaisesRegex(SystemExit,
+                                            'evidence output file'):
+                    main(root)
+            run.assert_not_called()
+            self.assertEqual(victim.read_text(encoding='utf-8'), 'ORIGINAL')
+
     def test_main_refuses_bool_byte_evidence(self):
         bad = evidence()
         bad['normalized_result']['artifact']['bytes'] = True
