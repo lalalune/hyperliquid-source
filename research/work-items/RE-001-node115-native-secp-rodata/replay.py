@@ -198,11 +198,11 @@ def main():
         for path, data in outputs.items():
             (ROOT / path).write_bytes(data)
         (ROOT / SHARD).parent.mkdir(exist_ok=True)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=2) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=2) + "\n", encoding="utf-8")
         index["evidence_sha256"].update(pins)
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / DATA).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / DATA).write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     for path, data in outputs.items():
         require((ROOT / path).read_bytes() == data and index["evidence_sha256"][path] == pins[path],
                 "evidence drift: " + path)
