@@ -310,14 +310,40 @@ CALLERS = [
 ]
 
 
+def _qword(value, name):
+    # Alignment, readahead size and the allocation base are
+    # size_t qwords.  Unchecked spellings aliased them: a
+    # negative alignment wrapped a file into a buffer of
+    # capacity 0, alloc_size -4096 and bufstart 0 (offset
+    # -2**32 from the allocation), True read as alignment 1,
+    # a float readahead produced float capacity/alloc sizes,
+    # and a negative readahead took the move path.  Refuse
+    # anything no qword field can hold, before any move.
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError(
+            "%s must be exact int in qword range" % name)
+    return value
+
+
 def roundup(x, y):
     """Upstream Roundup (util/aligned_buffer.h:62):
     ((x + y - 1) / y) * y, computed by the binary as
     (x + y - 1) - (x + y - 1) % y. A zero alignment faults
     (#DE) in the binary; the model raises ZeroDivisionError."""
+    x = _qword(x, "roundup size")
+    y = _qword(y, "roundup alignment")
     if y == 0:
         raise ZeroDivisionError("Roundup by zero alignment")
-    return ((x + y - 1) // y) * y
+    result = ((x + y - 1) // y) * y
+    if result >= 1 << 64:
+        # The rounded size is itself stored in a qword field;
+        # past 2**64 the binary wraps it to a small capacity
+        # under a huge readahead, which no wrapped object here
+        # may claim.
+        raise ValueError(
+            "roundup result %d passes the qword size field"
+            % result)
+    return result
 
 
 def align_up(addr, alignment):
@@ -330,9 +356,15 @@ def align_up(addr, alignment):
     mask formula can even round DOWN (a negative offset). The
     model reproduces the binary's arithmetic exactly rather than
     a textbook AlignUp."""
+    addr = _qword(addr, "align_up address")
+    alignment = _qword(alignment, "align_up alignment")
     if alignment == 0:
         raise ZeroDivisionError("AlignUp by zero alignment")
-    return (addr + alignment - 1) & ~(alignment - 1)
+    result = (addr + alignment - 1) & ~(alignment - 1)
+    if result >= 1 << 64:
+        raise ValueError(
+            "align_up result passes the qword pointer field")
+    return result
 
 
 class FakeFSSequentialFile:
@@ -346,9 +378,13 @@ class FakeFSSequentialFile:
 
     def __init__(self, file_id, alignment, alignment2=None, data=b""):
         self.file_id = file_id
-        self.alignment = alignment
-        self.alignment2 = alignment if alignment2 is None else alignment2
-        self.data = bytes(data)
+        self.alignment = _qword(alignment, "alignment")
+        self.alignment2 = (self.alignment if alignment2 is None
+                           else _qword(alignment2, "alignment2"))
+        if type(data) is not bytes:
+            # bytes(5) would zero-fill five invented file bytes.
+            raise ValueError("data must be exact bytes")
+        self.data = data
         self.offset = 0
         self.calls = []
         self.ptr = file_id  # the unique_ptr's pointer; None after move
@@ -376,7 +412,7 @@ class RealFSSequentialFile:
     def __init__(self, path, file_id="real-file", alignment=4096):
         self.path = Path(path)
         self.file_id = file_id
-        self.alignment = alignment
+        self.alignment = _qword(alignment, "alignment")
         self.calls = []
         self.ptr = file_id
         self.fh = open(self.path, "rb")
@@ -400,9 +436,14 @@ def new_readahead_sequential_file(file, readahead_size,
     ``alloc_base`` is the deterministic fake heap base for the
     new char[] allocation (the model records sizes and the
     aligned start offset, never real pointers)."""
+    readahead_size = _qword(readahead_size, "readahead_size")
+    alloc_base = _qword(alloc_base, "alloc_base")
     trace = []
     # 1. Gate: alignment = file->GetRequiredBufferAlignment().
-    alignment_gate = file.get_required_buffer_alignment()
+    # A foreign file object can still return a non-qword
+    # alignment, so re-read it at qword width before the move.
+    alignment_gate = _qword(file.get_required_buffer_alignment(),
+                            "alignment")
     trace.append({"op": "get_alignment", "call": 1,
                   "value": alignment_gate})
     # 2. Move path: alignment >= readahead_size.
@@ -417,7 +458,8 @@ def new_readahead_sequential_file(file, readahead_size,
                 "readahead_size": readahead_size,
                 "trace": trace}
     # 5. Second alignment call (ctor init list).
-    alignment_ctor = file.get_required_buffer_alignment()
+    alignment_ctor = _qword(file.get_required_buffer_alignment(),
+                            "alignment")
     trace.append({"op": "get_alignment", "call": 2,
                   "value": alignment_ctor})
     # 6. readahead_size_ = Roundup(readahead_size, alignment_).
@@ -429,9 +471,23 @@ def new_readahead_sequential_file(file, readahead_size,
     #    Roundup(readahead_size_, alignment_) == rounded.
     capacity = roundup(rounded, alignment_ctor)
     alloc_size = capacity + alignment_ctor
+    if alloc_size >= 1 << 64:
+        raise ValueError(
+            "allocation size %d passes the qword size field"
+            % alloc_size)
     trace.append({"op": "allocate", "new_capacity": capacity,
                   "alloc_size": alloc_size})
     bufstart = align_up(alloc_base, alignment_ctor)
+    if not 0 <= bufstart - alloc_base \
+            or bufstart - alloc_base + capacity > alloc_size:
+        # The aligned start must name capacity bytes inside the
+        # allocation; the mask formula can round down for a
+        # non-power-of-two alignment, and a bufstart before (or
+        # too far into) the allocation is no buffer geometry.
+        raise ValueError(
+            "bufstart offset %d leaves no %d-byte capacity in "
+            "the %d-byte allocation"
+            % (bufstart - alloc_base, capacity, alloc_size))
     trace.append({"op": "bufstart", "buf_base": hex(alloc_base),
                   "bufstart": hex(bufstart),
                   "offset": bufstart - alloc_base})
@@ -472,6 +528,8 @@ def cold_cleanup(buf_set, file_set):
     0x80-byte object, _Unwind_Resume. The second pad
     (0x6048d5b -> 0x6048c0c) skips the buf_ delete[] because
     buf_ is still null at the ctor's alignment call."""
+    if type(buf_set) is not bool or type(file_set) is not bool:
+        raise ValueError("buf_set/file_set must be exact bools")
     steps = []
     if buf_set:
         steps.append("delete[] buffer_.buf_ (+0x50)")
