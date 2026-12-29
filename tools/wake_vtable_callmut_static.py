@@ -408,8 +408,7 @@ def analyze(data, artifact_path=None):
         'lea_sites': lea_sites,
         'all_in_registry_insert': bool(lea_sites) and all(
             ins[0] <= int(x, 16) < ins[1] for x in lea_sites),
-        'qword_occurrences_in_file': data.count(
-            struct.pack('<Q', WAKE_VTABLE)),
+        'qword_occurrences_in_file': (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(data, struct.pack('<Q', WAKE_VTABLE)),
         'rela_addend_occurrences': sum(
             1 for _t, add, _s in elf.rela.values() if add == WAKE_VTABLE),
     }
