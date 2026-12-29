@@ -258,7 +258,21 @@ def _read_file(path, what="file"):
                 or opened.st_ino != info.st_ino):
             raise ValueError("%s changed identity while opening: %r"
                              % (what, path))
-        return fh.read()
+        _strict_torn_before = (info.st_dev, info.st_ino, info.st_size,
+                               info.st_mtime_ns, info.st_ctime_ns)
+        _strict_torn_data = fh.read()
+        _strict_torn_after_info = os.fstat(fh.fileno())
+        _strict_torn_after = (_strict_torn_after_info.st_dev,
+                              _strict_torn_after_info.st_ino,
+                              _strict_torn_after_info.st_size,
+                              _strict_torn_after_info.st_mtime_ns,
+                              _strict_torn_after_info.st_ctime_ns)
+        if (_strict_torn_after != _strict_torn_before
+                or len(_strict_torn_data) != info.st_size):
+            raise ValueError(
+                "%s changed while reading (strict-torn-read): %r"
+                % (what, path))
+        return _strict_torn_data
 
 
 def _range_pair(lo, hi, what="range"):
