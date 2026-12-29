@@ -163,6 +163,35 @@ def _assigned_names(node):
     return names
 
 
+def _callable_ish(node):
+    return isinstance(node, (ast.Lambda, ast.Name, ast.Attribute,
+                             ast.Call, ast.Subscript))
+
+
+def _unpacks_test_callable(node):
+    """True for ``test_x, other = check, 1`` style tuple unpacking.
+
+    The paired element must be callable-ish, so a data-only unpack
+    (``test_data, other = 1, 2``) does not reroute a unittest file.
+    """
+    if not isinstance(node, ast.Assign):
+        return False
+    if not isinstance(node.value, (ast.Tuple, ast.List)):
+        return False
+    for target in node.targets:
+        if not isinstance(target, (ast.Tuple, ast.List)):
+            continue
+        if len(target.elts) != len(node.value.elts):
+            continue
+        for name_node, value in zip(target.elts, node.value.elts):
+            if (isinstance(name_node, ast.Name)
+                    and (name_node.id.startswith('test_')
+                         or name_node.id.startswith('Test'))
+                    and _callable_ish(value)):
+                return True
+    return False
+
+
 def test_command(python, start, path):
     """Keep unittest isolation while admitting function and script test suites.
 
@@ -253,8 +282,15 @@ def test_command(python, start, path):
                 for child in node.body)
         classes = [node for node in nodes if isinstance(node, ast.ClassDef)]
         functions = any(
-            (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-             and node.name.startswith('test_'))
+            _unpacks_test_callable(node)
+            or (isinstance(node, ast.Expr)
+                and isinstance(node.value, ast.NamedExpr)
+                and isinstance(node.value.target, ast.Name)
+                and (node.value.target.id.startswith('test_')
+                     or node.value.target.id.startswith('Test'))
+                and _callable_ish(node.value.value))
+            or (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and node.name.startswith('test_'))
             or (isinstance(node, ast.ImportFrom)
                 and any((alias.asname or alias.name).startswith('test_')
                         for alias in node.names))
