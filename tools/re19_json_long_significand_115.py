@@ -171,6 +171,12 @@ def finish_long_whole(data, cursor, coefficient, positive, env):
     _exact_cursor(data, cursor)
     _exact_coefficient(coefficient)
     _exact_positive(positive)
+    # The cursor names the first overflowing digit: at a
+    # non-digit (e.g. 'e') digit_end consumed nothing, scale
+    # stayed 0, and an exponent handoff was fabricated for a
+    # significand that never overflowed.
+    if cursor >= len(data) or not 48 <= data[cursor] <= 57:
+        raise ValueError("cursor must name an overflowing digit")
     end = digit_end(data, cursor)
     scale = end - cursor
     if data[end:end + 1] == b".":
