@@ -24,6 +24,6 @@ expected["pins"][TOOL] = NEW
 records, lines = scope["build"]()
 assert (here / "oracle.tsv").read_bytes() == ("\n".join(lines) + "\n").encode()
 actual = json.dumps(records, indent=1, sort_keys=True) + "\n"
-reference = (here / "records.json").read_text()
+reference = (here / "records.json").read_text(encoding="utf-8")
 assert reference.count(OLD) == 1 and actual == reference.replace(OLD, NEW)
 print(here.name, "equal records after exact interpreter pin substitution, oracle lines", len(lines))
