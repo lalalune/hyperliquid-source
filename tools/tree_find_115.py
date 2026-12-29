@@ -194,6 +194,14 @@ def tree_find(tree, key):
         raise ValueError("tree root must be an exact qword")
     if type(tree.nodes) is not dict:
         raise ValueError("tree nodes must be an exact dict")
+    # Node ids are exact qword addresses: a float/bool key
+    # hash-equal to an id (1.0 for node 1) was found by the
+    # walk's dict lookup and spelled a node registered under
+    # no address. Require exact qword keys for every node.
+    for node_key in tree.nodes:
+        if type(node_key) is not int or \
+                not 0 <= node_key <= (1 << 64) - 1:
+            raise ValueError("node id key is not an exact qword")
     sentinel = tree.sentinel
     candidate = sentinel
     node_id = _link(tree.root, "root")
