@@ -89,7 +89,7 @@ def main():
         script = scratch/'placement.ld'
         script.write_text('SECTIONS { .text 0x5ab7f10 : SUBALIGN(1) { *(.text.client_adapter) }\n'
                           '/DISCARD/ : { *(.eh_frame) *(.comment) *(.note*) } }\n'
-                          'decode_client = 0x4fbad90;\n')
+                          'decode_client = 0x4fbad90;\n', encoding="utf-8")
         bodies, objects = [], []
         for build in range(2):
             obj = scratch/f'build{build}.o'
@@ -130,7 +130,7 @@ def main():
         assert '16384 cases:' in behavior and '1 passed; 0 failed' in behavior
         # A changed semantic discriminator must fail independently compiled tests.
         mutant = scratch/'mutant.rs'
-        mutant.write_text((P/'adapter.rs').read_text().replace('if tag == 18 {','if tag == 17 {'))
+        mutant.write_text((P/'adapter.rs').read_text(encoding="utf-8").replace('if tag == 18 {','if tag == 17 {'), encoding="utf-8")
         mutant_obj = scratch/'mutant.o'
         run(['rustc',*FLAGS,mutant,'-o',mutant_obj])
         mutant_exe = scratch/'mutant-test'
@@ -168,8 +168,8 @@ def main():
         outputs = {'observations.json':json.dumps(report,indent=2,sort_keys=True)+'\n',
                    'instructions.tsv':raw_lines}
         for name,value in outputs.items():
-            if args.write: (P/name).write_text(value)
-            else: assert (P/name).read_text() == value, name
+            if args.write: (P/name).write_text(value, encoding="utf-8")
+            else: assert (P/name).read_text(encoding="utf-8") == value, name
     print('PASS: 74/74 raw-equal bytes, no masks; two identical objects; 16384 Rust boundary cases; 77 rejected controls')
 
 if __name__ == '__main__':
