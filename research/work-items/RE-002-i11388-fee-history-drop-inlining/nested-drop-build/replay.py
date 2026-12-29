@@ -48,12 +48,12 @@ with tempfile.TemporaryDirectory(dir="work") as root:
     assert a == b
     # Distinct valid enum domains can generate identical selectors.
     variant = "Other(Box<dyn std::error::Error>)"
-    original = (here/"probe.rs").read_text()
+    original = (here/"probe.rs").read_text(encoding="utf-8")
     assert original.count(variant) == 1
     alt = Path(root)/"alternate.rs"
-    alt.write_text(original.replace(variant, variant+" = 49"))
+    alt.write_text(original.replace(variant, variant+" = 49"), encoding="utf-8")
     assert build(Path(root)/"alternate.o", flags, alt) == a
-    alt.write_text(original.replace(variant, variant+", Extra(Box<dyn std::error::Error>) = 49"))
+    alt.write_text(original.replace(variant, variant+", Extra(Box<dyn std::error::Error>) = 49"), encoding="utf-8")
     both = build(Path(root)/"both.o", flags, alt)
     print("37 and 49 separately identical, combined size", len(both[0]), both[0].hex())
     assert len(both[0]) == 243
