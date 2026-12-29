@@ -1056,7 +1056,7 @@ def write_evidence(out, code):
     }
     for fname, content in files.items():
         (out / fname).write_text('\n'.join(content) + '\n')
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return measure
 
 
@@ -1066,7 +1066,7 @@ def main():
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args()
     code = build_context(args.binary)
-    print(json.dumps(write_evidence(args.out, code), sort_keys=True))
+    print(json.dumps(write_evidence(args.out, code), sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
