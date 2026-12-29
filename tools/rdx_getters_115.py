@@ -106,6 +106,11 @@ def leaf560(obj, refresh):
     # it, so the head is re-read here: a refresh that
     # installs, clears or replaces the first node decides
     # the result, not the stale pre-refresh reference.
+    # Refresh may delete the head field itself: re-check the
+    # exact key before the reload, refusing like a malformed
+    # record instead of crashing raw after the callee ran.
+    if not any(type(key) is str and key == "head_first" for key in obj):
+        raise ValueError("obj is missing head_first after refresh")
     first = obj["head_first"]
     if first is None:
         return MASK64
