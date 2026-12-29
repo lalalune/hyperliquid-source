@@ -75,6 +75,18 @@ def resolved(root, packet, relative):
     # unchecked. Retry with the lexically collapsed spelling when the
     # raw one resolves nowhere; the raw spelling still wins first, so
     # a symlinked intermediate keeps its filesystem meaning.
+    entry = _resolved_entry(root, packet, relative)
+    return entry[0] if entry is not None else None
+
+
+def _resolved_entry(root, packet, relative):
+    """(resolved target, lexical candidate) of resolved(), or None.
+
+    The lexical candidate is the path the manifest spelling names,
+    collapsed but not symlink-resolved: it is what the unlisted-file
+    check must credit, so a committed symlink alias of a listed file
+    is not itself listed merely because its target is.
+    """
     spellings = [relative]
     collapsed = os.path.normpath(relative)
     if collapsed != relative:
@@ -93,7 +105,7 @@ def resolved(root, packet, relative):
                 if not absolute.is_relative_to(root):
                     raise ValueError(
                         f'Manifest path outside the repository: {relative}')
-                return absolute
+                return absolute, Path(os.path.normpath(candidate))
     return None
 
 
@@ -179,8 +191,15 @@ def unlisted_files(root, manifested, pinned):
     found = []
     for name in query.stdout.split(b'\0'):
         path = root / os.fsdecode(name)
+        # A committed symlink is listed only by its own name: resolving
+        # it credited an unlisted alias with its target's manifest row,
+        # so retargeting the link to another pinned file stayed green
+        # while the link itself was pinned by no manifest. Regular
+        # files keep the resolved identity (a row may name them through
+        # a symlink spelling, which pinned records both ways).
+        listed = path if path.is_symlink() else path.resolve()
         if (name and path.name not in MANIFEST_NAMES and os.path.lexists(path)
-                and packet_name(root, path) in manifested and path.resolve() not in pinned):
+                and packet_name(root, path) in manifested and listed not in pinned):
             found.append(path)
     return found
 
@@ -195,7 +214,11 @@ def verify(root):
         manifested.add(packet_name(root, path))
         seen_targets = set()
         for want, relative in parse_manifest(path):
-            target = resolved(root, path.parent, relative)
+            entry = _resolved_entry(root, path.parent, relative)
+            if entry is None:
+                target = None
+            else:
+                target, lexical = entry
             if target is None:
                 dangling += 1  # Historical snapshot row; payload never committed.
                 continue
@@ -215,6 +238,7 @@ def verify(root):
             if digest(target) != want:
                 raise ValueError(f'Packet file digest mismatch: {relative}')
             pinned.add(target)
+            pinned.add(lexical)
             total += 1
     known = root / UNLISTED
     known = set(known.read_text().split('\n')) if known.is_file() else set()
