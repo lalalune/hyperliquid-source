@@ -383,6 +383,9 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0xE1 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psrawby", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1191,6 +1194,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "psrawby":
+            value = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            count = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            low = 0
+            for index in range(4):
+                lane = (value >> (16 * index)) & 0xffff
+                low |= ((0xffff if lane & 0x8000 else 0) if count > 15 else ((lane - 65536 if lane & 0x8000 else lane) >> count) & 0xffff) << (16 * index)
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | low
         else:
             self.step_vector(row, op)
         return row.next
