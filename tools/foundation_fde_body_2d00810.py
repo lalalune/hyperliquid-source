@@ -26,9 +26,24 @@ import re
 import subprocess
 import sys
 
+
+def _env_or_default(name, default=None):
+    """Return the environment override, or default when it is unset/empty.
+
+    environ.get(name, default) returns "" when the variable is set
+    but empty (a common CI misconfiguration), silently overriding the
+    default with an empty command/path instead of falling back to it.
+    An empty or whitespace-only override is treated as unset, matching
+    doctor.py and the existing `environ.get(...) or default` sites.
+    """
+    value = os.environ.get(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip()
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
-PACKET = os.environ.get(
+PACKET = _env_or_default(
     "FDE_BODY_PACKET_DIR",
     os.path.join(ROOT, "research", "work-items", "RE-001-node115-fde-body-2d00810"),
 )
