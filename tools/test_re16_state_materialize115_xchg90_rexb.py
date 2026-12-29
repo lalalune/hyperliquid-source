@@ -1,12 +1,14 @@
 import unittest
 import re16_state_materialize115 as m
 
+_Machine = m.Machine
+
 
 def _run_one(insn_bytes, rax, r8):
     va = 0x1000
     code = insn_bytes + bytes([0xc3])
     img = type("_Img", (), {"code": staticmethod(lambda a, n: code.ljust(n, bytes([0x90]))[:n])})()
-    mach = m.Machine(img)
+    mach = _Machine(img)
     mach.regs[0] = rax
     mach.regs[8] = r8
     mach.step(va)
