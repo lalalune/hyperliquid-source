@@ -13,7 +13,7 @@ from elftools.dwarf.callframe import FDE
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
 P = Path(__file__).resolve().parent
-INPUTS = json.loads((P / 'inputs.json').read_text())
+INPUTS = json.loads((P / 'inputs.json').read_text(encoding="utf-8"))
 CODE, TABLE, PREFIX, SUFFIX = 0x3b53fb0, 0x7adc04, 0x452d00, 0x4515c0
 FLAGS = ['--edition=2021', '-C', 'opt-level=3', '-C', 'panic=abort', '-C', 'codegen-units=1']
 
@@ -140,7 +140,7 @@ def main():
         # Compile a wrong source mapping to demonstrate that the comparator rejects
         # semantic changes before accepting a table/code pair.
         mutant = td/'wrong.rs'
-        mutant.write_text((P/'dispatch.rs').read_text().replace('"role" => 1','"role" => 7'))
+        mutant.write_text((P/'dispatch.rs').read_text(encoding="utf-8").replace('"role" => 1','"role" => 7'), encoding="utf-8")
         wrong, _, _ = build_link(mutant,td/'wrong.o')
         rejects(lambda: same(wrong['dispatch'],expected['dispatch']))
         tests = td/'tests'
