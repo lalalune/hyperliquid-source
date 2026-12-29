@@ -16,6 +16,12 @@ import sys
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -670,7 +676,7 @@ def derived(values, nested_prologue):
         'upper_cleanup_stack', 'upper_engine_result_stack', 'upper_prior_count_stack',
         'upper_prior_pointer_stack', 'upper_prior_release_stride', 'upper_prior_row_stride',
     ]
-    require(all(type(values.get(key)) is int and values[key] >= 0
+    require(_strict_all(type(values.get(key)) is int and values[key] >= 0
                 for key in required),
             'layout values must be present exact non-negative int')
     require(values['expanded_special_fill8'] < 1 << 64
