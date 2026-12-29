@@ -121,9 +121,9 @@ def main():
         if label in mutants:
             old, new = mutants[label]
             path = dest / 'lib.rs'
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             assert text.count(old) == 1
-            path.write_text(text.replace(old, new))
+            path.write_text(text.replace(old, new), encoding="utf-8")
         lib = dest / 'libnode115_read_precompile_result.rlib'
         run(['rustc', '--edition=2021', '--crate-type=rlib', '--crate-name=node115_read_precompile_result', '-C', 'opt-level=3', '--remap-path-prefix', f'{dest}=/recovered', str(dest / 'lib.rs'), '-o', str(lib)], cwd=dest)
         exe = dest / 'probe'
@@ -151,11 +151,11 @@ def main():
         assert length == n + len(bytes.fromhex(header))
         large.append(dict(length=n, header=header, events=events, final_length=length))
     raw = ''.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() + '\n' for i in insns)
-    (WORK / 'observations.txt').write_text(raw)
+    (WORK / 'observations.txt').write_text(raw, encoding="utf-8")
     if (PACKET / 'observations.txt').exists():
-        assert (PACKET / 'observations.txt').read_text() == raw
+        assert (PACKET / 'observations.txt').read_text(encoding="utf-8") == raw
     records = [dict(case=case, output_sha256=sha(bytes.fromhex(row[0].split('\t')[1])), capacity=int(row[0].split('\t')[0]), events=row[1]) for case, row in zip(cases, rows)]
-    (WORK / 'cases.json').write_text(json.dumps(records, indent=2) + '\n')
+    (WORK / 'cases.json').write_text(json.dumps(records, indent=2) + '\n', encoding="utf-8")
     result = dict(target_sha256=SHA, extent=[hex(START), hex(END)], body_sha256=sha(body), instructions=len(bounds), instructions_reached=len(cover), cases=len(cases), cases_sha256=sha(json.dumps(records, sort_keys=True).encode()), xrefs=xrefs, calls=[dict(site=hex(i.address), raw=i.bytes.hex(), target=i.op_str) for i in insns if i.mnemonic == 'call'], memcpy=dict(slot='0x64df508', relocation_type=6, symbol='memcpy', addend=0), builds=builds, synthetic_length_controls=large, target_corruption_rejected=True, compiler=run(['rustc', '--version']).stdout.strip(), capstone=capstone.__version__, sources={str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in [src / 'lib.rs', src / 'envelope.rs', PACKET / 'replay.py', PACKET / 'probe.rs', ROOT / 'tools/dex_registry_entry_stages_115.py', ROOT / 'tools/hip3_subrecord_helpers_115.py']})
     print(json.dumps(result, indent=2))
 
