@@ -18,6 +18,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -165,7 +184,7 @@ def relative_relocations(data):
         if section['name'] == '.rela.dyn':
             blob = data[section['offset']:section['offset'] + section['size']]
             for cursor in range(0, len(blob), 24):
-                offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+                offset, info, addend = _unpack_from_strict('<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
                     result[offset] = addend
     return result
@@ -230,15 +249,15 @@ def append_index(head, length, capacity):
 
 
 def call_target(body, base, offset):
-    return base + offset + 5 + struct.unpack_from('<i', body, offset + 1)[0]
+    return base + offset + 5 + _unpack_from_strict('<i', body, offset + 1)[0]
 
 
 def slot_target(body, base, offset):
-    return base + offset + 6 + struct.unpack_from('<i', body, offset + 2)[0]
+    return base + offset + 6 + _unpack_from_strict('<i', body, offset + 2)[0]
 
 
 def lea_target(body, base, offset):
-    return base + offset + 7 + struct.unpack_from('<i', body, offset + 3)[0]
+    return base + offset + 7 + _unpack_from_strict('<i', body, offset + 3)[0]
 
 
 def element0_origin(body, base):
@@ -369,7 +388,7 @@ def analyze(data):
         if text_body[cursor] != 0xE8:
             continue
         site = text['address'] + cursor
-        target = site + 5 + struct.unpack_from('<i', text_body, cursor + 1)[0]
+        target = site + 5 + _unpack_from_strict('<i', text_body, cursor + 1)[0]
         if target in census:
             census[target].append(site)
     for name, spec in OWNERS.items():
