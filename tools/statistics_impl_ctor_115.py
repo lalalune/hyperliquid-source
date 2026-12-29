@@ -103,7 +103,9 @@ def bucket_count(ncpu):
 
 def alloc_size(count):
     """Allocation size: count * 0xce40 + 0x40."""
-    return _exact(count, "count") * SHARD_STRIDE + 0x40
+    # Pin the 0xce40 shard stride as a literal at every use: a
+    # rebound SHARD_STRIDE global must not shrink the shards.
+    return _exact(count, "count") * 0xCE40 + 0x40
 
 
 def alloc_size_overflows(count):
@@ -117,7 +119,7 @@ def shard_record_addresses(records_base, count):
     records_base = _exact(records_base, "records base")
     out = []
     for shard in range(count):
-        base = (records_base + shard * SHARD_STRIDE) & MASK64
+        base = (records_base + shard * 0xCE40) & MASK64
         for i in range(RECORDS_PER_SHARD):
             out.append((base + SHARD_HEADER + i * RECORD_STRIDE) & MASK64)
     return out
@@ -130,7 +132,7 @@ def destroy_order(records_base, count):
     records_base = _exact(records_base, "records base")
     out = []
     for shard in reversed(range(count)):
-        base = (records_base + shard * SHARD_STRIDE) & MASK64
+        base = (records_base + shard * 0xCE40) & MASK64
         for i in range(RECORDS_PER_SHARD):
             out.append((base + 0xCA38 - i * RECORD_STRIDE) & MASK64)
     return out
