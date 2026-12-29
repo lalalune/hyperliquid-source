@@ -50,7 +50,12 @@ def advance_past(obj, value):
     _exact_obj(obj, (0xD8,))
     value = _u64(value, "value")
     if value >= _u64(obj[0xD8], "field 0xd8"):
-        obj[0xD8] = (value + 1) & MASK64
+        # Advance-past stores one past the value: at the top
+        # qword that wrapped to 0, rewinding the field below
+        # every value it had already advanced past.
+        if value == (1 << 64) - 1:
+            raise ValueError("advance past the top qword wraps to zero")
+        obj[0xD8] = value + 1
 
 
 def max_store(obj, value):
