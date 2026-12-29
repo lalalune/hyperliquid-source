@@ -76,6 +76,14 @@ def run_sentinel(receiver, slot_offset):
     """
     if type(slot_offset) is not int:
         raise ValueError("slot_offset must be an exact integer")
+    # The walk touches at most nine nodes and takes the ninth
+    # unconditionally: a rebound MAX_NODES=1 dispatched the
+    # first node even when its slot was still the sentinel,
+    # and a larger value walked past the ninth node the
+    # binary never reaches.
+    if type(globals().get("MAX_NODES")) is not int or \
+            globals().get("MAX_NODES") != 9:
+        raise ValueError("MAX_NODES constant is not the nine-node bound")
     sentinel = SENTINELS[slot_offset]
     # Nodes are the documented plain dicts: a dict subclass can
     # answer "next"/"slot_id"/"handler" differently from what it
