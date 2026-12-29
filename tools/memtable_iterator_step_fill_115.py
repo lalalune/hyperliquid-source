@@ -91,9 +91,15 @@ def parse_length_prefix(buf):
         raise ValueError("empty buffer")
     first = buf[0]
     if first < 0x80:
-        return 1, first
-    value, consumed = decode_varint(buf)
-    return consumed, value
+        offset, length = 1, first
+    else:
+        length, offset = decode_varint(buf)
+    # The prefix spells a slice of this buffer: a length running
+    # past the bytes actually present is a truncated slice, not
+    # a fill of `length` bytes the caller can read.
+    if offset + length > len(buf):
+        raise ValueError("length prefix exceeds the buffer")
+    return offset, length
 
 
 class StepFill:
