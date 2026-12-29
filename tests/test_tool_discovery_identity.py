@@ -247,6 +247,11 @@ class GhidraDiscoveryTests(unittest.TestCase):
             (b'application.version: 12.1\n', '12.1'),
             (b'\xef\xbb\xbfapplication.version=12.1\n', '12.1'),
             (b'#application.version=9.0\napplication.version=12.1\n', '12.1'),
+            (b'application.version 12.1\n', '12.1'),
+            (b'application.version\t12.1\n', '12.1'),
+            (b'application\\.version=12.1\n', '12.1'),
+            (b'application.version=12.\\\n 1\n', '12.1'),
+            (b'#application.version 9.0\napplication.version 12.1\n', '12.1'),
             (b'application.version=\n', None),
             (b'other=1\n', None),
         ]

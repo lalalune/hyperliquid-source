@@ -218,8 +218,12 @@ def _ghidra_version(ghidra):
 
     Optional whitespace and either separator, a BOM, non-UTF-8 bytes and a
     repeated key (last one wins, as in java.util.Properties) must not crash
-    the preflight or report a stale/empty version. The value itself stays
-    opaque: doctor reports what the installation claims, it does not
+    the preflight or report a stale/empty version. The separator may also
+    be bare whitespace (``application.version 12.1``), the key may escape
+    its dot (``application\\.version``), and a trailing backslash joins
+    the next line onto the value; those spellings reported no version, or
+    a truncated one ending in the continuation backslash. The value itself
+    stays opaque: doctor reports what the installation claims, it does not
     second-guess the spelling.
     """
     properties = ghidra / 'Ghidra/application.properties'
@@ -229,13 +233,47 @@ def _ghidra_version(ghidra):
         text = properties.read_text(encoding='utf-8-sig', errors='replace')
     except OSError:
         return None
-    version = None
+    # Logical lines first: an odd run of trailing backslashes continues
+    # the line, and the continuation's leading whitespace is not value.
+    logical, pending = [], None
     for line in text.splitlines():
-        match = re.match(r'\s*application\.version\s*[=:]\s*(.*?)\s*$', line)
-        if match:
-            version = match.group(1) or None
+        if pending is not None:
+            line = pending + line.lstrip(' \t\f')
+            pending = None
+        stripped = line.lstrip(' \t\f')
+        if stripped[:1] not in ('#', '!'):
+            trailing = len(line) - len(line.rstrip('\\'))
+            if trailing % 2:
+                pending = line[:-1]
+                continue
+        logical.append(line)
+    if pending is not None:
+        logical.append(pending)
+    version = None
+    for line in logical:
+        line = line.lstrip(' \t\f')
+        if not line or line[0] in '#!':
+            continue
+        key, index = [], 0
+        while index < len(line):
+            char = line[index]
+            if char == '\\' and index + 1 < len(line):
+                key.append({'t': '\t', 'n': '\n', 'r': '\r',
+                            'f': '\f'}.get(line[index + 1],
+                                            line[index + 1]))
+                index += 2
+            elif char in ' \t\f=:':
+                break
+            else:
+                key.append(char)
+                index += 1
+        if ''.join(key) != 'application.version':
+            continue
+        rest = line[index:].lstrip(' \t\f')
+        if rest[:1] in ('=', ':'):
+            rest = rest[1:].lstrip(' \t\f')
+        version = rest.strip() or None
     return version
-
 
 def report():
     required = [probe('python', [sys.executable, '--version'])]
