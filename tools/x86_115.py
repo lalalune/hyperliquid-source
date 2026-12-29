@@ -274,6 +274,39 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 3 and not vex_l and vex_pp == 1 and opcode in (0x20, 0x22, 0x14, 0x16, 0x17, 0x21):
+            # PINSR source and EXTR destination are r/m (GPR/memory);
+            # EXTR source is the reg field, INSERTPS source is xmm/m.
+            reg, rm = modrm(opcode == 0x21)
+            a, b = (rm, ("x", reg)) if opcode in (0x14, 0x16, 0x17) else (("x", reg), rm)
+            return finish("vpinsrextr", a, b, 16, cc=vex_v,
+                          target=immediate(1) & 0xFF | opcode << 8 | vex_w << 16)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1824,33 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vpinsrextr":
+            opcode, imm, wide = row.target >> 8 & 0xFF, row.target & 0xFF, row.target >> 16
+            if opcode in (0x20, 0x22):
+                size = 1 if opcode == 0x20 else 8 if wide else 4
+                index = imm & (15 if size == 1 else 1 if size == 8 else 3)
+                shift = 8 * size * index
+                value = self.get(row.b, size)
+                self.xmm[row.a[1]] = (self.xmm[row.cc] & ~(MASK[size] << shift)
+                                      | value << shift) & ((1 << 128) - 1)
+            elif opcode in (0x14, 0x16, 0x17):
+                size = 1 if opcode == 0x14 else 8 if wide and opcode == 0x16 else 4
+                index = imm & (15 if size == 1 else 1 if size == 8 else 3)
+                value = (self.xmm[row.b[1]] >> (8 * size * index)) & MASK[size]
+                if row.a[0] == "m":
+                    self.memory.write(self.address(row.a), size, value)
+                else:
+                    self.put(row.a, size, value)
+            else:
+                # VINSERTPS: imm[7:6] src lane, imm[5:4] dst lane,
+                # imm[3:0] zero mask applied after the insert.
+                left, right = self.xmm[row.cc], self.vector(row.b)
+                lane = (right >> (32 * (imm >> 6))) & MASK[4]
+                result = left & ~(MASK[4] << (32 * (imm >> 4 & 3))) | lane << (32 * (imm >> 4 & 3))
+                for index in range(4):
+                    if imm >> index & 1:
+                        result &= ~(MASK[4] << (32 * index))
+                self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
