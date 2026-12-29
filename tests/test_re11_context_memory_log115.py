@@ -46,6 +46,7 @@ class PacketTest(unittest.TestCase):
                 self.assertEqual((self.out / name).read_bytes(), (FOLDER / name).read_bytes())
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (FOLDER / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'context-reads-cases.tsv', 'context-reads-constants.json', 'context-reads-instructions.tsv', 'context-reads-negative-controls.tsv', 'context-reads-outcome-classes.tsv', 'context-reads-summary.json', 'log-emit-cases.tsv', 'log-emit-constants.json', 'log-emit-instructions.tsv', 'log-emit-negative-controls.tsv', 'log-emit-outcome-classes.tsv', 'log-emit-summary.json', 'memory-range-cases.tsv', 'memory-range-constants.json', 'memory-range-decoded-instructions.tsv', 'memory-range-functions.tsv', 'memory-range-negative-controls.tsv', 'memory-range-outcome-classes.tsv', 'memory-range-summary.json', 'summary.json'])
         rows = (FOLDER / "MANIFEST.sha256").read_text().splitlines()
         names = sorted(p.name for p in FOLDER.iterdir() if p.name != "MANIFEST.sha256")
         self.assertEqual(sorted(r.split("  ", 1)[1] for r in rows), names)
