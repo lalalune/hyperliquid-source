@@ -476,7 +476,7 @@ def _relocations(secs, data):
 
 def _dynsym_names(secs, data):
     all_secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(all_secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     dynsym = all_secs[ds_idx]
