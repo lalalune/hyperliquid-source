@@ -20,7 +20,7 @@ r=a['verify'](bounds,[(0x3cc9e56,0x3cc9e69),(0x3cca12d,0x3cca203),
  0x351a349:'cmp r13, 0xb',0x34fb56c:'cmp r12, 0xb',0x351a37c:'mov r13d, 4',
  0x351a40b:'mov r13d, 5',0x351a584:'mov r13d, 6',0x34fb58e:'mov r12d, 4',
  0x34fb5da:'mov r12d, 5',0x34fb6b1:'mov r12d, 6'})
-out=iter(a['common']['run_probe']((here/'probe.rs').read_text()).splitlines())
+out=iter(a['common']['run_probe']((here/'probe.rs').read_text(encoding="utf-8")).splitlines())
 
 def immediates(*addresses):
     return [r[pc].operands[-1].imm for pc in addresses]
