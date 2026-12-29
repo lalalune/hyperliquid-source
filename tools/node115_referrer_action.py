@@ -1115,7 +1115,7 @@ def collect(data):
         'synthetic_saturating_sum_vectors': len(sum_rows),
         'scope': 'Selected static paths and bounded synthetic models; not node execution or full CFG coverage.',
     }
-    files['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode()
+    files['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
     return files
 
 
