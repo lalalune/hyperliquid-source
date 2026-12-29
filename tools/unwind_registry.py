@@ -449,7 +449,7 @@ def main():
     args = ap.parse_args()
     target = uc.load_target()
     summary = summarize_registry_unwind(target, ROOT)
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
