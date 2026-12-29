@@ -405,7 +405,7 @@ def rela_entries(data):
 
 def direct_refs(data, target):
     """Direct relative call/jump sites to `target` in .text."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
     hits = []
@@ -422,7 +422,7 @@ def direct_refs(data, target):
 
 def rip_relative_refs(data, target):
     """Rip-relative slot/lea references to `target` in .text."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     va0, fo0, size = text['address'], text['offset'], text['size']
     blob = data[fo0:fo0 + size]
     starts = set()
