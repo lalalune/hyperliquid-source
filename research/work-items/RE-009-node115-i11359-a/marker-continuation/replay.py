@@ -14,7 +14,7 @@ digest = hashlib.sha256(data).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("RE-009 #115", digest)
 rows = {int(r[0], 16): r for r in (line.split("\t") for line in
-        Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:])}
+        Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:])}
 cs = Cs(CS_ARCH_X86, CS_MODE_64)
 cs.detail = True
 code = {}
@@ -134,7 +134,7 @@ def run(binary):
         assert actual.split()==[v,v],(k.hex(),v,actual)
         lines.append(f"{k.hex()} {actual.strip()}\n")
     log="".join(lines)
-    (binary.parent/"cases.log").write_text(log)
+    (binary.parent/"cases.log").write_text(log, encoding="utf-8")
     print("input, results",*(hashlib.sha256(x.encode()).hexdigest() for x in (inputs,log)))
     print("".join(lines[:9]+lines[-9:]),end="")
     print(len(lines),"maps x 2 modes",Counter(cases.values()))
