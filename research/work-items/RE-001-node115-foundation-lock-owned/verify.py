@@ -241,7 +241,19 @@ def cleanup(im, decoder, a, target, links):
     return dict(test_offset=ops[branch][0]-a, cleanup_offset=site, tail=target[site:].hex())
 
 
+EXPECTED_VALIDATION_TXT_SHA256 = '9a22815059488a041095da5045b1c7fc61bbf8869381238490d811cc8e59db6c'
+
+def validation_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_VALIDATION_TXT_SHA256 else 'validation.txt'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt', 'rb').read()):
+        raise AssertionError('validation.txt exact mismatch')
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     checks = worker['context'](im)
     collector = {r['address']:r for r in acquire['callers'](im)}
