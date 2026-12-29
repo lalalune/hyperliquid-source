@@ -123,7 +123,7 @@ rela, = [s for s in sections(target) if s["name"] == ".rela.dyn"]
 off = rela["offset"]
 slot, = [(k, a) for v, k, a in struct.iter_unpack("<QQq", target[off:off+rela["size"]]) if v == SLOT]
 assert slot == (8, ROUND)
-coverage = json.loads(Path("research/catalogue/byte-coverage.json").read_text())
+coverage = json.loads(Path("research/catalogue/byte-coverage.json").read_text(encoding="utf-8"))
 round_row, = [w for w in coverage["windows"] if w["id"] == "node115-std-63efe40"]
 assert round_row["raw_equal"] and ends[ROUND] == round_row["end"]
 assert sha(target[ROUND-4096:ends[ROUND]-4096]) == round_row["target_body_sha256"]
@@ -134,7 +134,7 @@ with tempfile.TemporaryDirectory(dir="work") as temp:
     for start, helper in EDGES.items():
         code = target[start-4096:ends[start]-4096]
         candidate = a[len(code)]
-        prior, = [w for w in json.loads((BASE / "windows.json").read_text())["windows"]
+        prior, = [w for w in json.loads((BASE / "windows.json").read_text(encoding="utf-8"))["windows"]
                   if w["start"] == start]
         assert sha(candidate[0]) == prior["source"]["body_sha256"]
         assert sha(code) == prior["target_body_sha256"]
