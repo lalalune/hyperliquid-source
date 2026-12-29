@@ -331,8 +331,8 @@ def generate(binary, output):
             (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
     (output/'frames.txt').write_bytes((rows[0]+'\n').encode('utf-8'))
     (output/'callee-effects.json').write_bytes((json.dumps({'store_base_registers': bases, 'r14': 'rbx+0x8 (lea at 0x3d3ba2f)',
-                                                           'direct_calls': ['0x' + c for c in calls], 'indirect_calls': 0}, indent=2)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report, indent=2)+'\n').encode('utf-8'))
+                                                           'direct_calls': ['0x' + c for c in calls], 'indirect_calls': 0}, indent=2, sort_keys=True)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report, indent=2, sort_keys=True)+'\n').encode('utf-8'))
     return report
 
 
@@ -342,4 +342,4 @@ if __name__ == '__main__':
     p.add_argument('--output', type=Path, default=gate.ROOT/'work/fee-schedule-finite115')
     args = p.parse_args()
     r = generate(args.binary, args.output)
-    print(json.dumps({'slices_finite': r['slices_fully_checked_finite'], 'executed': False}))
+    print(json.dumps({'slices_finite': r['slices_fully_checked_finite'], 'executed': False}, sort_keys=True))
