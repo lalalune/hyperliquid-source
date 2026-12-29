@@ -19,6 +19,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -101,7 +115,7 @@ class Machine(cpu.Machine):
             if key[1] == 0xdb:
                 self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src))
             else:
-                imm = self.image.data[insn.off + insn.size - 1]
+                imm = _strict_prev(self.image.data, insn.off + insn.size, 1)
                 words = struct.unpack("<4I", src)
                 self.xmm[reg] = struct.pack("<4I", *[words[(imm >> (2 * i)) & 3] for i in range(4)])
             return
