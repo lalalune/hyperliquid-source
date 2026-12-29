@@ -118,6 +118,11 @@ def location(data, rel, va):
         raise ValueError('location requires exact bytes, an exact relocation dict and a qword va')
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int or va < 0:
         raise ValueError('location requires exact bytes, an exact relocation dict and an int va')
+    if va not in rel:
+        # A slot with no RELATIVE record has no location
+        # string to attest: refuse with the ValueError every
+        # other malformed location gets, not a raw KeyError.
+        raise ValueError(f'no relocation for location slot {va:#x}')
     ptr = rel[va]
     if type(ptr) is not int or not 0 <= ptr <= MASK64:
         raise ValueError('location pointer must be an exact qword int')
