@@ -35,6 +35,12 @@ from elf_index import sections
 from fde_extents import fde_extents
 
 
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -349,7 +355,7 @@ def bind(data, fdes):
         'std_time_in_timer': [hex(v) for v in lea_refs(data, timer_lo, timer_hi, LOC_STD_TIME)],
         'sleep_in_poll': [hex(v) for v in lea_refs(data, poll_lo, poll_hi, LOC_SLEEP)],
     }
-    if not all(refs.values()):
+    if not _strict_all(refs.values()):
         raise ValueError('Location reference census changed')
 
     return {
