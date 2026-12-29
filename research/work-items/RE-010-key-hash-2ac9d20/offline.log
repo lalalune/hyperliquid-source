@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 12 tests
+test tests::fnv_compares_the_entire_mode_word ... ok
+test tests::fnv_every_remainder_before_the_unrolled_loop ... ok
+test tests::fnv_fallback_byte_is_zero_extended_to_a_word ... ok
+test tests::fnv_full_words_and_tail ... ok
+test tests::fnv_none_and_some_empty_have_different_encodings ... ok
+test tests::fnv_short_payload_includes_nuls_and_high_bytes ... ok
+test tests::nonzero_marker_value_is_ignored_by_both_hashers ... ok
+test tests::sip_all_fallback_bytes ... ok
+test tests::sip_none_and_some_empty_match_their_own_streams ... ok
+test tests::sip_short_binary_payloads_have_no_terminator ... ok
+test tests::sip_whole_words_and_every_tail_across_length_wrap ... ok
+test tests::state_and_payload_offsets ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xd6fc0 [0x2b41610, 0x2b417e7), 471 bytes
+FDE .eh_frame+0xd6a84 [0x2ac9d20, 0x2ac9fdd), 701 bytes
+Matching zR CIE and both FDE call-frame programs, no LSDA
+Both 16-byte XOR constants verified in node and object
+Raw rustc SHA-256 88e009379752c5124d0067ee238192d78216dd5aafdc6ab133cdd8efc66a116d
+Before placement 14/701 differing bytes
+4 RELA fields placed (2 PC32, 2 PLT32)
+Target SHA-256 d93e906ec691ab3f9fde750d6b9eae163311fe9320399dc12888764ed0fbad5d
+Placed SHA-256 d93e906ec691ab3f9fde750d6b9eae163311fe9320399dc12888764ed0fbad5d
+After placement 0/701 differing bytes
+Rejected one-byte call opcode corruption at +0x76
+Rejected one-byte PC32 displacement corruption at +0x34
