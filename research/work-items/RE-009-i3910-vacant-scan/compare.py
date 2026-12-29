@@ -212,6 +212,6 @@ if __name__=="__main__":
     text=json.dumps(dict(node_sha256=SHA,records=records),indent=2)+"\n"
     path=HERE/"records.json"
     if args.write:
-        path.write_text(text)
-    require(path.read_text()==text,"replay")
+        path.write_text(text, encoding="utf-8")
+    require(path.read_text(encoding="utf-8")==text,"replay")
     print("PASS three extent negatives, 18 instruction flips, no window credit",sha(text.encode()))
