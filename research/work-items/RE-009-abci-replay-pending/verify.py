@@ -33,11 +33,11 @@ def build(units, change=None):
         src = SOURCE
         if change:
             old, new = change
-            text = src.read_text()
+            text = src.read_text(encoding="utf-8")
             require(text.count(old) == 1, old)
             src = Path(tmp) / src.name
             src.write_text(text.replace(old, new).replace('../RE-009-node115-part',
-                           str(HERE.parent / 'RE-009-node115-part')))
+                           str(HERE.parent / 'RE-009-node115-part')), encoding="utf-8")
         cmd = ['rustc', '+1.95.0', '--edition=2024', '--target', 'x86_64-unknown-linux-gnu',
                '-O', '-Coverflow-checks=yes', '-Ccodegen-units='+str(units),
                '-Cllvm-args=-import-instr-limit=100', '--emit=obj', '--out-dir', tmp, str(src)]
