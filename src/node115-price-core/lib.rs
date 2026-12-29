@@ -32,7 +32,11 @@ pub fn quote_from_rounded_word(
     let factor = if raw_factor > 0.0 { raw_factor } else { 0.0 };
     let span = (start - floor) as f64;
     let product = saturated_elapsed(factor * span);
-    Ok(product.checked_add(floor).unwrap_or(floor))
+    // Saturate, then cap at `start`: binary64 span rounding can push the
+    // product past the span (or saturate it at u64::MAX for spans near
+    // 2^64), and the quote must stay within [floor, start] instead of
+    // falling back to `floor` on overflow.
+    Ok(product.saturating_add(floor).min(start))
 }
 
 #[cfg(test)]
