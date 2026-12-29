@@ -226,7 +226,7 @@ def render(result):
         raise ValueError('render requires an exact dict result')
     try:
         _exact_evidence(result)
-        return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+        return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
     except RecursionError:
         # Acyclic but nested past the interpreter recursion limit:
         # refuse as malformed evidence, not a raw crash.
