@@ -27,6 +27,19 @@ import json
 import pathlib
 import sys
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import rmp_map_pairs_115 as rm  # noqa: E402
@@ -252,9 +265,9 @@ class Env:
         self.ev("next_back", ptr, ln, tag, flags, absb)
         c = self.case
         path = self.mem.rd(ptr, ln)
-        parts = path.rstrip(b"/").split(b"/") if path.rstrip(b"/") else [b""]
+        parts = _strict_rstrip(path, b"/").split(b"/") if _strict_rstrip(path, b"/") else [b""]
         name = parts[-1]
-        off = len(path.rstrip(b"/")) - len(name)
+        off = len(_strict_rstrip(path, b"/")) - len(name)
         if c["comp"] == "whole":
             return 9, ptr, ln
         if c["comp"] == "dotdot":
