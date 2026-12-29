@@ -140,7 +140,11 @@ def _check_node(node):
     if type(_field(node, "heap_string")) is not bool:
         raise ValueError("heap_string must be a bool")
     if node.heap_string:
-        _qword("capacity", _field(node, "capacity"))
+        # The sized delete is capacity + 1: a capacity of
+        # 2**64 - 1 wrapped it to a zero-byte free for the
+        # largest string buffer the node can claim.
+        if _qword("capacity", _field(node, "capacity")) == MASK64:
+            raise ValueError("string capacity + 1 wraps the qword")
     ref = _null_to_none(node.ref)
     if ref is not None:
         _check_ref(ref)
