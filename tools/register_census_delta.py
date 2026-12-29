@@ -84,6 +84,28 @@ def _evidence(value, what):
 def _rows(rows, what):
     """Validate window rows the overlap/replacement logic relies on."""
     for row in rows:
+        # A delta row comes from packet code, not JSON: a non-string key
+        # (1 beside "1", True beside "true") is spelled by json.dumps as
+        # a second copy of the string key, so registration would write
+        # a duplicate-key registry its own reader refuses. Refuse any
+        # non-string key, nested included, before anything is written.
+        stack, seen = [row], set()
+        while stack:
+            value = stack.pop()
+            if isinstance(value, dict):
+                if id(value) in seen:
+                    continue
+                seen.add(id(value))
+                for key, item in value.items():
+                    if type(key) is not str:
+                        _fail("%s window record has a non-string key: %r"
+                              % (what, key))
+                    stack.append(item)
+            elif isinstance(value, (list, tuple)):
+                if id(value) in seen:
+                    continue
+                seen.add(id(value))
+                stack.extend(value)
         if type(row) is not dict \
                 or type(row.get("id")) is not str or not row["id"] \
                 or type(row.get("target")) is not str or not row["target"] \
