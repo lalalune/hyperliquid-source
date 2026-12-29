@@ -14,12 +14,12 @@ tables = Path(__file__).resolve().parents[1] / "handler-tables"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     env = runpy.run_path(str(tables / "compare.py"))
-assert log.getvalue() == (tables / "offline.log").read_text()
+assert log.getvalue() == (tables / "offline.log").read_text(encoding="utf-8")
 print("RE-010 #3920", env["digest"], "handler-tables replay exact")
 read, fdes, md, dyn = (env[k] for k in ("read", "fdes", "md", "dyn"))
 q = Path("research/work-items/RE-005-node115-wire-high-order-drop")
 src = (q / "bodies.bin").read_bytes()
-records = json.loads((q / "records.json").read_text())
+records = json.loads((q / "records.json").read_text(encoding="utf-8"))
 r = records["records"][0]
 assert records["target_sha256"] == env["digest"]
 assert len(src) == 61 and sha256(src).hexdigest() == r["source_body_sha256"]
@@ -89,7 +89,7 @@ for base, dest in zip(env["bases"], [0x2c9a9e0, 0x5636640, 0x5636640]):
 
 # Generate Rust checks from the decoded branch predicates and size operands.
 source = Path("src/node115-dex-registry-user-switch/tests/miss.rs")
-driver = source.read_text() + """
+driver = source.read_text(encoding="utf-8") + """
 fn main() {
     let check = |words, expected: &[(u64,u64,u32)], tags| {
         let mut events = Vec::new();
