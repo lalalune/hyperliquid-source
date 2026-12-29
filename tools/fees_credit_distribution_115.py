@@ -555,6 +555,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [[0, 0] for _ in range(16)]
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.stubs = {}
         self.slots = {}
         self.seen = set()
@@ -650,18 +651,24 @@ class Machine:
         b = self.rd(ins.ops[1]) & mask
         if op in ('add', 'adc'):
             c = self.cf if op == 'adc' else 0
+            self.af = (a & 0xF) + (b & 0xF) + c > 0xF  # add/adc define AF
             full = a + b + c
             res = full & mask
             self.cf = full > mask
             self.of = bool((~(a ^ b) & (a ^ res)) >> (bits - 1) & 1)
         elif op in ('sub', 'sbb', 'cmp'):
             c = self.cf if op == 'sbb' else 0
+            self.af = (a & 0xF) < (b & 0xF) + c  # sub/sbb/cmp define AF
             res = (a - b - c) & mask
             self.cf = a < b + c
             self.of = bool(((a ^ b) & (a ^ res)) >> (bits - 1) & 1)
         else:
             res = {'and': a & b, 'or': a | b, 'xor': a ^ b}[op]
+            # AF is undefined after AND/OR/XOR (Intel SDM: OF/CF
+            # cleared, SF/ZF/PF from the result); poison it instead
+            # of keeping the previous instruction's value.
             self.cf = self.of = False
+            self.af = None
         self.nz(res, bits)
         if op != 'cmp':
             self.wr(ins.ops[0], res)
@@ -748,7 +755,7 @@ class Machine:
             self.zf = un or a == b
             self.pf = un
             self.cf = un or a < b
-            self.of = self.sf = False
+            self.of = self.sf = self.af = False  # ucomisd clears AF
         elif op == 'cvttsd2si':
             x = b2f(self.xrd64(ops[1]))
             bits = ins.width
@@ -796,6 +803,7 @@ class Machine:
             elif op == 'test':
                 res = self.rd(ops[0]) & self.rd(ops[1])
                 self.cf = self.of = False
+                self.af = None  # AF undefined after TEST
                 self.nz(res, ins.width)
             elif op[0] == 'j' and op != 'jmp':
                 if self.cond(op[1:]):
@@ -858,6 +866,7 @@ class Machine:
                     self.wr(('r', 0, bits), full)
                     self.wr(('r', 2, bits), full >> bits)
                 self.cf = self.of = (full >> bits) != 0
+                self.af = None  # AF undefined after mul/imul
             elif op == 'not':
                 self.wr(ops[0], ~self.rd(ops[0]))
             elif op == 'imul1':
@@ -870,7 +879,9 @@ class Machine:
                     self.wr(('r', 0, bits), product)
                     self.wr(('r', 2, bits), product >> bits)
                 self.cf = self.of = not -(1 << (bits - 1)) <= product < (1 << (bits - 1))
+                self.af = None  # AF undefined after mul/imul
             elif op in ('div', 'idiv'):
+                self.af = None  # AF undefined after div/idiv
                 bits = ins.width
                 mask = (1 << bits) - 1
                 raw = self.rd(ops[0])
@@ -908,10 +919,12 @@ class Machine:
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
                 self.cf = self.of = v != signed(v & ((1 << ins.width) - 1), ins.width)
+                self.af = None  # AF undefined after mul/imul
             elif op == 'neg':
                 a = self.rd(ops[0])
                 res = -a & ((1 << ins.width) - 1)
                 self.cf = a != 0
+                self.af = (a & 0xF) != 0  # neg defines AF
                 self.of = a == 1 << (ins.width - 1)
                 self.nz(res, ins.width)
                 self.wr(ops[0], res)
@@ -919,6 +932,7 @@ class Machine:
                 a = self.rd(ops[0])
                 res = (a + 1) & ((1 << ins.width) - 1)
                 self.of = a == (1 << (ins.width - 1)) - 1
+                self.af = (a & 0xF) == 0xF  # inc defines AF
                 self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op in ('shl', 'shr', 'sar'):
@@ -929,6 +943,7 @@ class Machine:
                 else:
                     res = (a << n if op == 'shl' else a >> n) & ((1 << ins.width) - 1)
                 if n:
+                    self.af = None  # AF undefined after shifts
                     if op == 'shl':
                         self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
                     elif op == 'shr':
