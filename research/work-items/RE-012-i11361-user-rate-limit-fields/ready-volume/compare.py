@@ -90,7 +90,7 @@ def project(case, patches=None):
 
 
 def rust(inputs):
-    src = (ROOT / "src/hl-node/src/user_rate_limit.rs").read_text()
+    src = (ROOT / "src/hl-node/src/user_rate_limit.rs").read_text(encoding="utf-8")
     body = src[src.index("const BASE_REQUESTS"):src.index("/// The arm-22 writer")]
     print("Rust arithmetic fragment SHA256", hashlib.sha256(body.encode()).hexdigest())
     harness = body + r'''
