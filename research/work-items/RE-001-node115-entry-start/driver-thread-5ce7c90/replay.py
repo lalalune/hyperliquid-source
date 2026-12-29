@@ -11,7 +11,7 @@ prev = root.parent / "scheduler-owner-5ce86d0"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     owner = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+assert log.getvalue() == (prev / "offline.txt").read_text(encoding="utf-8")
 h = owner["h"]
 spawn = h["spawn"]
 ctx = owner["ctx"]
