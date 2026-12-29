@@ -347,6 +347,9 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xDB and not opsize and not rep and not repne and not rex and window[pos] == 0xE2:
+        pos += 1
+        return finish("fnclex", ("r", 0), ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1120,6 +1123,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fnclex":
+            self.x87_exceptions = 0
         else:
             self.step_vector(row, op)
         return row.next
