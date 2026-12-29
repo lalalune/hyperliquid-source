@@ -8,7 +8,7 @@ p = Path(__file__).resolve().parent
 for sibling in ('tree-cursor','tree-release-guards','tree-successor','tree-left-spine'):
     with contextlib.redirect_stdout(io.StringIO()) as out:
         data = runpy.run_path(str(p.parent/sibling/'replay.py'))
-    assert out.getvalue() == (p.parent/sibling/'trace.txt').read_text()
+    assert out.getvalue() == (p.parent/sibling/'trace.txt').read_text(encoding="utf-8")
     print(sibling,'trace reproduced')
 nav = data['nav']
 print('RE-010 #115',nav['base']['digest'])
@@ -56,7 +56,7 @@ def project(layout):
     return tree[0],list(visit(*tree))
 
 
-lines = (p/'observed.txt').read_text().splitlines()
+lines = (p/'observed.txt').read_text(encoding="utf-8").splitlines()
 cases = [(str(n),r) for n in (1,11,24,70,180,480,1400) for r in ('false','true')]
 total = nodes = inversions = 0
 for (n,r),before,after in zip(cases,lines[::2],lines[1::2],strict=True):
