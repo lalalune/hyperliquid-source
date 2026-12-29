@@ -415,6 +415,31 @@ def spec(case, layout, m=frozenset()):
 class ReplyMachine(Machine):
     """The shared interpreter plus the two forms this body needs and the shared module does not model."""
 
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.af = False
+
+    def set_logic(self, result, width):
+        # AF is undefined after AND/OR/XOR/TEST (and after a nonzero-count
+        # shift, which also lands here) -- Intel SDM: OF/CF cleared,
+        # SF/ZF/PF from the result. Poison it instead of keeping the
+        # previous instruction's value (or no value at all).
+        super().set_logic(result, width)
+        self.af = None
+
+    def add_sub(self, left, right, carry, width, subtract):
+        # add/adc/sub/sbb/cmp (and inc/dec/neg/cmpxchg/xadd through
+        # here) define AF as the bit-3 carry/borrow, carry-in included.
+        result = super().add_sub(left, right, carry, width, subtract)
+        if subtract:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        else:
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        unsupported = getattr(self, "unsupported_flags", None)
+        if unsupported is not None:
+            unsupported.discard("af")
+        return result
+
     def step(self, row):
         if row.op == "mul" and row.width == 8:
             # one-operand multiply: carry and overflow are set when the high half is not zero (read by the jo at 0x38e6bd3)

@@ -155,10 +155,39 @@ VARIANTS = {
 
 # ---- evaluator wiring -----------------------------------------------------------------------------------------------------------------
 
+class Machine(base.Machine):
+    """Shared evaluator plus defined/undefined AF tracking (see set_logic)."""
+
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.af = False
+
+    def set_logic(self, result, width):
+        # AF is undefined after AND/OR/XOR/TEST (and after a nonzero-count
+        # shift, which also lands here) -- Intel SDM: OF/CF cleared,
+        # SF/ZF/PF from the result. Poison it instead of keeping the
+        # previous instruction's value (or no value at all).
+        super().set_logic(result, width)
+        self.af = None
+
+    def add_sub(self, left, right, carry, width, subtract):
+        # add/adc/sub/sbb/cmp (and inc/dec/neg/cmpxchg/xadd through
+        # here) define AF as the bit-3 carry/borrow, carry-in included.
+        result = super().add_sub(left, right, carry, width, subtract)
+        if subtract:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        else:
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        unsupported = getattr(self, "unsupported_flags", None)
+        if unsupported is not None:
+            unsupported.discard("af")
+        return result
+
+
 class Harness:
     def __init__(self, image, patches=None):
         self.image = image
-        machine = base.Machine(image, patches)
+        machine = Machine(image, patches)
         self.machine = machine
         statics = machine.memory.statics
         for slot, hook in ((SLOT_DIV, self.on_div), (SLOT_PANIC, self.on_panic), (SLOT_PANIC3, self.on_panic3)):
