@@ -144,7 +144,7 @@ if __name__ == "__main__":
     if "--built" in sys.argv:
         new = extract(Path(sys.argv[2]))
         if "--write" in sys.argv:
-            path.write_text(json.dumps(new, indent=2)+"\n")
+            path.write_text(json.dumps(new, indent=2)+"\n", encoding="utf-8")
         require(json.loads(path.read_bytes()) == new, "compiler replay")
     code, report = replay(json.loads(path.read_bytes()))
     for r in report["records"]:
