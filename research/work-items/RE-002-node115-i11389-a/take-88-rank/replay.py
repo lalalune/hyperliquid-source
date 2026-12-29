@@ -6,15 +6,15 @@ import tempfile
 
 here = Path(__file__).resolve().parent
 e = runpy.run_path(str(here.parent/'descending-pivot-88/link.py'))
-take = (here.parent/'take-88-guards/take.rs').read_text()
-owners = (here.parent/'take-88-slice/owners.rs').read_text()
-rank = (here/'rank.rs').read_text()
+take = (here.parent/'take-88-guards/take.rs').read_text(encoding="utf-8")
+owners = (here.parent/'take-88-slice/owners.rs').read_text(encoding="utf-8")
+rank = (here/'rank.rs').read_text(encoding="utf-8")
 source = take.split('type Row =')[0] + 'type Prefix =' + take.split('type Prefix =')[1] + owners + rank
 small, pivot = 0x2eda1b0, e['pivot']
 
 
 def build(tmp, units, src=source):
-    Path(tmp,'k.rs').write_text(src)
+    Path(tmp,'k.rs').write_text(src, encoding="utf-8")
     cmd = f'rustc +1.95.0 -O -Coverflow-checks=yes -Ccodegen-units={units} --crate-type=lib --emit=obj k.rs'
     print(cmd,e['sha'](src.encode()))
     subprocess.run(cmd.split(),cwd=tmp,check=True)
@@ -59,7 +59,7 @@ def main():
         print('ascending',len(wrong),[i for i,(a,b) in enumerate(zip(wrong,pair[0])) if a!=b])
         assert wrong != pair[0]
         tests = 'use std::collections::{BTreeMap,VecDeque};\n'+owners.split('#[no_mangle]')[0]+rank
-        Path(tmp,'tests.rs').write_text(tests)
+        Path(tmp,'tests.rs').write_text(tests, encoding="utf-8")
         cmd = 'rustc +1.95.0 -O -Coverflow-checks=yes --test tests.rs'
         print(cmd,e['sha'](tests.encode()))
         subprocess.run(cmd.split(),cwd=tmp,check=True)
