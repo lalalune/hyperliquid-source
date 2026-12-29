@@ -459,6 +459,10 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0xda and not opsize and not rep and not repne
+            and window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 7):
+        _reg, rm = modrm()
+        return finish("fidivr32", rm, w=4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1526,14 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "fidivr32":
+            stack = getattr(self, "x87", None)
+            if stack is None:
+                stack = self.x87 = []
+            value = self.get(row.a, 4)
+            if value >= 0x80000000:
+                value -= 0x100000000
+            stack[-1] = value / stack[-1]
         else:
             self.step_vector(row, op)
         return row.next
