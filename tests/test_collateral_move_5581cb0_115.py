@@ -14,6 +14,24 @@ SPEC.loader.exec_module(V)
 DOC = json.loads((PACKET / "evidence.json").read_text())
 
 
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class CollateralMoveTest(unittest.TestCase):
     def test_comparison(self):
         result, callers, count = V.verify(controls=True)
@@ -53,8 +71,10 @@ class CollateralMoveTest(unittest.TestCase):
                 V.verify(mode="live", quiet=True)
 
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 11)
-        for line in lines:
-            digest, path = line.split(maxsplit=1)
-            self.assertEqual(hashlib.sha256((PACKET / path).read_bytes()).hexdigest(), digest)
+        entries = manifest_entries((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
