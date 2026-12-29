@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 source = Path(__file__).resolve().parents[2] / "RE-006-node115-book-level-ring-consume"
-window = json.loads((source / "records.json").read_text())["windows"][0]
+window = json.loads((source / "records.json").read_text(encoding="utf-8"))["windows"][0]
 import book_insert_ring_115 as b
 import capstone
 
