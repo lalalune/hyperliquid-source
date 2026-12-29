@@ -306,7 +306,7 @@ def _analyze(data):
         data = data[:]  # The ELF reader requires an immutable snapshot.
     secs = sections(data)
     require(len({s['name'] for s in secs}) == len(secs), 'Duplicate ELF section')
-    text = next(s for s in secs if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     require((text['address'], text['size'], text['flags']) == (TEXT_START, TEXT_END - TEXT_START, 6), 'Wrong .text')
     cies, fdes = eh_frame_records(data, secs)
     frame = frame_record(data, secs, cies, fdes, START, END, 0xfd1f08, 0xca6ed8)
@@ -361,7 +361,7 @@ def _analyze(data):
     loc = read_va(data, secs, LOCATION, 24)
     pointer, path_length, line, column = struct.unpack('<QQII', loc)
     require((pointer, path_length, line, column) == (0, len(SOURCE_PATH), 138, 29), 'Source Location changed')
-    relsec = next(s for s in secs if s['name'] == '.rela.dyn')
+    relsec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     require(relsec['size'] % 24 == 0, 'Truncated relocation table')
     rels = []
     for off in range(relsec['offset'], relsec['offset'] + relsec['size'], 24):
