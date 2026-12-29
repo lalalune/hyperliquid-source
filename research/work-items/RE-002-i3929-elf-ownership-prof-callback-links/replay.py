@@ -193,18 +193,18 @@ for prog in programs:
   else:raise AssertionError('missing mapped byte accepted')
 controls.append('four required-read deletions rejected; two skipped-read controls passed')
 # Actual Rust recompilation corruption, not expected-output editing.
-mut=(HERE/'model.rs').read_text().replace('index > 195','index >= 195');assert mut!=(HERE/'model.rs').read_text()
-(work/'bad.rs').write_text(mut);badout,_=run_driver(work/'bad.rs','bad-driver')
+mut=(HERE/'model.rs').read_text(encoding="utf-8").replace('index > 195','index >= 195');assert mut!=(HERE/'model.rs').read_text(encoding="utf-8")
+(work/'bad.rs').write_text(mut, encoding="utf-8");badout,_=run_driver(work/'bad.rs','bad-driver')
 assert badout!=output;controls.append('compiled Rust lextent equality rejected')
-mut=(HERE/'model.rs').read_text().replace('count:children.len()','count:children.len()+1');assert mut!=(HERE/'model.rs').read_text()
-(work/'bad-data.rs').write_text(mut);compile_obj(work/'bad-data.rs',work/'bad-data.o');badcontents=parse_obj((work/'bad-data.o').read_bytes())
+mut=(HERE/'model.rs').read_text(encoding="utf-8").replace('count:children.len()','count:children.len()+1');assert mut!=(HERE/'model.rs').read_text(encoding="utf-8")
+(work/'bad-data.rs').write_text(mut, encoding="utf-8");compile_obj(work/'bad-data.rs',work/'bad-data.o');badcontents=parse_obj((work/'bad-data.o').read_bytes())
 reject_data('compiled Rust child count rejected',{n:badcontents(n) for n in objects})
 result=dict(target_sha256=SHA,baseline='b659f4b9efc79b7f76fd80ae79360d08b696bdea',compiler=version,capstone=capstone.__version__,python=sys.version.split()[0],flags=flags,object_sha256=sha(obj),paths=paths,code=code,source_code=source_code,objects=[dict(symbol=n,va=hex(a),file_offset=hex(offset(a)),size=size,bytes=read(a,size).hex(),source_relocations=data_records[n][1],target_relocations=[rr(slot) for slot in sorted(rel) if a<=slot<a+size]) for n,(a,size) in objects.items()],external_symbols={n:hex(a) for n,a in external.items()},cases=len(cases),output_sha256=sha(output.encode()),visited_instructions=[len(v) for v in visits],branch_edges=[len(e) for e in edges],data_bytes=272,data_relocations=14,controls=controls)
 result=json.loads(json.dumps(result))
-if '--record' in sys.argv:(HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+if '--record' in sys.argv:(HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
 else:
- assert result==json.loads((HERE/'observations.json').read_text()),'frozen observations changed'
- for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
+ assert result==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'frozen observations changed'
+ for line in (HERE/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,name=line.split('  ',1);assert sha((HERE/name).read_bytes())==digest,('manifest',name)
 print(json.dumps({k:result[k] for k in ['target_sha256','object_sha256','cases','output_sha256','visited_instructions','branch_edges','data_bytes','data_relocations','controls']},indent=2))
 print('driver hashes (separate output paths):',h1,h2)
