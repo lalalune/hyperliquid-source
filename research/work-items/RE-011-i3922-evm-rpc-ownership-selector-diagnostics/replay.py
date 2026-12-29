@@ -151,7 +151,7 @@ def main():
     obs['rustc']=run(['rustc','+1.95.0','-vV']).strip()
     if '--record' in sys.argv:print(json.dumps(obs,indent=2))
     else:
-        need(obs==json.loads((HERE/'observations.json').read_text()),'recorded evidence')
+        need(obs==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'recorded evidence')
         print('PASS: two fresh Rust builds; 68/68 placed formatter bytes, five relocated message entries, exact diagnostics and controls')
         print(obs['fixture_output'],end='')
 if __name__=='__main__':main()
