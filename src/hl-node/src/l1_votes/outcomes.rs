@@ -123,8 +123,9 @@ pub(super) fn key(operation: OutcomeOperation<'_>) -> Option<OutcomeKey> {
 
 /// The outcome markets, their questions and the templates for both. It does
 /// not have the venues of their deployers, so [`Self::new`] takes no
-/// [`State`]. The fee scale of the tracker (`+0x248`) is not here either. A
-/// state with one of them cannot be given, and blocks make none.
+/// [`State`]. The addresses of the active ones are in the deployment inputs.
+/// Nothing tells of a deactivated one or of the fee scale of the tracker
+/// (`+0x248`). Blocks make none of them.
 #[derive(Debug)]
 pub struct Outcomes {
     state: State,

@@ -79,6 +79,7 @@ pub struct DeployInputs {
     pub classes: BTreeMap<Address, u8>,
     pub deployment_classes: BTreeMap<Address, Option<bool>>,
     pub aqav2_roles: BTreeSet<Address>,
+    /// The keys of the map at +0x218 whose row is active (`0x420e470`). The rows are not kept.
     pub active_outcome_deployers: BTreeSet<Address>,
     /// Additional name sets searched by the creation constructor.
     pub names_68: BTreeSet<String>,

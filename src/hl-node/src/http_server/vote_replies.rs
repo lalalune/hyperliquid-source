@@ -5,6 +5,8 @@
 //! `Err` is a value that no block writes: a text that is not UTF-8, an unknown number, or the
 //! settlement of a question, whose set #115 lists in an order that is not known (`0x38ff720`).
 
+use std::collections::BTreeSet;
+
 use action_dispatch::l1_vote::{
     InstanceKey, OutcomeArgsKey, OutcomeKey, PricedInstanceKey, SettlementKey, SubDeployerKey, TemplateKey,
     TemplateRole, TrackedVote, TrackerTime, VoteKey, VoteText,
@@ -240,11 +242,18 @@ fn token_name(market: &SpotMarketInputs, tokens: &[SpotTokenSpec], token: usize)
 ///
 /// `Err` is what this state does not have: the venue of a deployer, the outcomes that were settled,
 /// or one that a token of the spot market belongs to.
+///
+/// `deployers` are the active ones. `0x420e470` finds them in the map that this reply lists
+/// (`+0x218`), but their venues and sub-deployers are not kept.
 pub(crate) fn outcome_meta(
     outcomes: Option<&Outcomes>,
     market: Option<&SpotMarketInputs>,
     tokens: &[SpotTokenSpec],
+    deployers: Option<&BTreeSet<[u8; 20]>>,
 ) -> Read<OutcomeMetaSnapshot> {
+    if deployers.is_some_and(|active| !active.is_empty()) {
+        return Err("the venue of a deployer is not known");
+    }
     let rows = outcomes.map(Outcomes::listed).transpose()?;
     let is_known = |&id: &usize| rows.is_some_and(|(outcomes, _)| outcomes.contains_key(&(id as u64)));
     if market.is_some_and(|market| !market.outcome_links.values().all(is_known)) {
@@ -285,7 +294,7 @@ pub(crate) fn outcome_meta(
     Ok(OutcomeMetaSnapshot {
         outcomes: outcomes.iter().filter_map(|row| entry(row).transpose()).collect::<Read<_>>()?,
         questions: questions.iter().map(question).collect::<Read<_>>()?,
-        // No block makes a deployer or sets the fee scale.
+        // Nothing tells of a deactivated deployer or of the fee scale. No block makes them.
         ..Default::default()
     })
 }
@@ -438,6 +447,9 @@ mod tests {
     #[derive(Deserialize)]
     struct Meta {
         case: String,
+        /// The deployers that `0x420e470` takes.
+        #[serde(default)]
+        active: Vec<String>,
         state: MetaState,
         body: Option<String>,
     }
@@ -522,7 +534,8 @@ mod tests {
             | ("the last row takes the place of a settled one", 6..=10)
             | ("the last question takes the place of a settled one", 5..)
             | ("fourteen outcomes", 3..) => settled,
-            ("owners" | "fifteen deployers" | "deployers of outcomes, but no rows", _) => {
+            ("owners" | "fifteen deployers" | "deployers of outcomes, but no rows", _)
+            | ("a deployer without an outcome" | "deployers without outcomes", _) => {
                 Some("the venue of a deployer is not known")
             }
             ("a quote token of an outcome that is gone", _) => Some("the outcome of a spot token is not known"),
@@ -538,35 +551,38 @@ mod tests {
     fn outcomes_are_listed_as_node115_lists_them() {
         let vectors: Vec<Meta> =
             read(include_str!("../../../../research/work-items/RE-012-i11361-outcome-meta-live/states.jsonl"));
-        let (mut answered, mut refused, mut completed, mut step) = (0, 0, 0, 0);
-        for (i, Meta { case, state, body }) in vectors.iter().enumerate() {
+        let (mut answered, mut completed, mut refused, mut step) = (0, 0, 0, 0);
+        for (i, Meta { case, active, state, body }) in vectors.iter().enumerate() {
             step = if i > 0 && vectors[i - 1].case == *case { step + 1 } else { 0 };
             let bytes = Outcomes::encode(Some(&state.outcomes()));
             let kept = Outcomes::decode(&mut &bytes[..]).unwrap();
             let (market, tokens) = state.spot();
-            let reply = outcome_meta(kept.as_ref(), Some(&market), &tokens);
+            let active = active.iter().map(|user| address(user)).collect();
+            let reply = outcome_meta(kept.as_ref(), Some(&market), &tokens, Some(&active));
             if let Some(reason) = unknown(case, step) {
                 assert_eq!(reply, Err(reason), "{case} {step}");
                 refused += 1;
                 continue;
             }
             let mut meta = reply.unwrap();
-            // A state here has no place for these two.
+            // A state here does not tell of these two. The rest of the reply is right.
             assert!(meta.deployers.is_empty() && meta.fee_scale.to_bits() == 0);
             if !state.venues.is_empty() || state.fs != 0 {
+                assert_ne!(Some(outcome_meta_json(&meta)), *body, "{case} {step}");
                 meta.deployers = state.deployers();
                 meta.fee_scale = f64::from_bits(state.fs);
                 completed += 1;
+            } else {
+                answered += 1;
             }
             assert_eq!(Some(outcome_meta_json(&meta)), *body, "{case} {step}");
-            answered += 1;
         }
-        assert_eq!((answered, refused, completed), (69, 31, 16));
+        assert_eq!((answered, completed, refused), (53, 15, 33));
         let empty = r#"{"outcomes":[],"questions":[],"deployers":[]}"#;
-        assert_eq!(outcome_meta_json(&outcome_meta(None, None, &[]).unwrap()), empty);
+        assert_eq!(outcome_meta_json(&outcome_meta(None, None, &[], None).unwrap()), empty);
         // The market tells of outcomes that the engine was not given.
         let (market, tokens) = vectors.iter().find(|vector| vector.case == "one outcome").unwrap().state.spot();
-        assert_eq!(outcome_meta(None, Some(&market), &tokens), Err("the outcome of a spot token is not known"));
+        assert_eq!(outcome_meta(None, Some(&market), &tokens, None), Err("the outcome of a spot token is not known"));
     }
 
     /// Only a damaged ledger has these, and the request must not take the server down.

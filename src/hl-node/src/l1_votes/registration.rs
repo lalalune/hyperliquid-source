@@ -530,7 +530,7 @@ mod tests {
                     continue;
                 }
                 let _ = outcomes.apply(&vote(kind, list(values)), Ok(node.parts())).unwrap();
-                let meta = outcome_meta(Some(&outcomes), Some(&node.market), &node.spot.tokens).unwrap();
+                let meta = outcome_meta(Some(&outcomes), Some(&node.market), &node.spot.tokens, None).unwrap();
                 let body = &bodies["bodies"][number(replies.next().unwrap()) as usize];
                 assert_eq!(outcome_meta_json(&meta), body.as_str().unwrap(), "{} {votes}", given["name"]);
                 votes += 1;

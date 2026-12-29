@@ -601,6 +601,41 @@ fn an_outcome_that_is_gone_makes_the_reply_an_error() {
     drop(node);
 }
 
+/// What the state tells of but does not have: the rows of the deployers (`+0x218`), whose active keys are in the
+/// deployment inputs, whether an outcome of a question was settled, and the pairs of the tokens.
+#[test]
+fn the_reply_is_an_error_where_a_part_of_it_is_not_known() {
+    let ask = |change: &dyn Fn(&mut NodeEngine)| {
+        let home = Home::new("l1-outcome-unknown");
+        let mut node = engine(&home);
+        change(&mut node);
+        node.refresh_state_root();
+        let (_, [reply]) = asked(home.reopen(node), [OUTCOME_META]);
+        reply
+    };
+    let error = |reason: &str| (500, format!(r#"{{"error":"outcomeMeta: {reason}"}}"#));
+    let deployers = |active: &[Address]| {
+        ask(&|node| node.ledgers.deployment.as_mut().unwrap().inputs.active_outcome_deployers = active.iter().copied().collect())
+    };
+    assert_eq!(deployers(&[OTHER]), error("the venue of a deployer is not known"));
+    assert_eq!(deployers(&[]), (200, r#"{"outcomes":[],"questions":[],"deployers":[]}"#.to_owned()));
+
+    let outcomes = || {
+        let question = action_dispatch::outcome::Question { remaining: [1].into(), ..Default::default() };
+        Outcomes::new(false, [(0, Default::default()), (1, Default::default())].into(), [(0, question)].into(), vec![])
+    };
+    let counted = || outcomes().with_counters(Counters { next_outcome: 2, ..Default::default() });
+    let reply = ask(&|node| *node.outcomes_mut() = Some(outcomes()));
+    assert_eq!(reply, error("which outcomes were settled is not known"));
+    let (status, body) = ask(&|node| *node.outcomes_mut() = Some(counted()));
+    assert_eq!(status, 200, "{body}");
+    let reply = ask(&|node| {
+        *node.outcomes_mut() = Some(counted());
+        node.ledgers.deployment.as_mut().unwrap().spot_market = None;
+    });
+    assert_eq!(reply, error("the spot pairs are not known"));
+}
+
 #[test]
 fn a_vote_blocks_the_growth_mode_until_the_next_one_lifts_it() {
     use action_wire::user::nested::perp::DeployerFee;

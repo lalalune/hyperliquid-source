@@ -56,4 +56,8 @@ fault "an outcome of a deployer has no venue" $V 'matches!(outcome.owner, Owner:
 fault "an unknown outcome of a token is not noticed" $V 'rows.is_some_and(|(outcomes, _)| outcomes.contains_key(&(id as u64)))' 'id < usize::MAX'
 fault "a settled outcome is not noticed" $O '(is_whole || count < 2)' '(is_whole || count < 200)'
 fault "a settled outcome after the last one is not noticed" $O 'is_whole && self.counters.is_some_and(|counters| counters.next_outcome == count)' 'is_whole'
+fault "missing counters are not noticed" $O 'self.counters.is_some_and(|counters|' 'self.counters.is_none_or(|counters|'
+fault "an active deployer is not noticed" $V 'deployers.is_some_and(|active| !active.is_empty())' 'deployers.is_some_and(|_| false)'
+fault "the active deployers are not read" http_server.rs \
+    'deployment.map(|deployment| &deployment.inputs.active_outcome_deployers)' 'None'
 exit $STATUS

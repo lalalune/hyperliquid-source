@@ -11,6 +11,7 @@ direct calls of 0x3ed3fd0, its swap with the last row: 0x471615c
 direct calls of 0x47161b0, the removal of a question: 0x3c06490
 direct calls of 0x2a6a660, the query: 0x2a6a834, 0x2aed9d1
 direct calls of 0x2978090, the box of the query: 0x2cb8ff4
+direct calls of 0x420e470, the check of a deployer: 0x2c58ddf, 0x2c76cc2, 0x560e278, 0x560eff8, 0x5b0598e, 0x5b0604e
 nothing (rows, tree): 1 states, the last with 0 outcomes, 0 questions and 0 deployers: 45 bytes
 one outcome (rows): 1 states, the last with 1 outcomes, 0 questions and 0 deployers: 151 bytes
 three outcomes (rows): 1 states, the last with 3 outcomes, 0 questions and 0 deployers: 365 bytes
@@ -45,6 +46,7 @@ a quote token of an outcome with other tokens (rows): 1 states, the last with 1 
 owners (rows, rows_wrapped, tree, tree1): 1 states, the last with 6 outcomes, 0 questions and 3 deployers: 1741 bytes
 a deployer without an outcome (rows, rows_wrapped, tree, tree1): 1 states, the last with 1 outcomes, 0 questions and 1 deployers: 726 bytes
 deployers without outcomes (rows, rows_wrapped, tree, tree1): 1 states, the last with 0 outcomes, 0 questions and 3 deployers: 1060 bytes
+a deactivated deployer (rows, rows_wrapped, tree, tree1): 1 states, the last with 0 outcomes, 0 questions and 1 deployers: 395 bytes
 fifteen deployers (rows, rows_wrapped, tree, tree1): 1 states, the last with 1 outcomes, 0 questions and 15 deployers: 4613 bytes
 deployers of outcomes, but no rows (rows): 1 states, the last with 2 outcomes, 0 questions and 0 deployers: 258 bytes
 scales of outcomes (rows): 1 states, the last with 14 outcomes, 0 questions and 0 deployers: 1927 bytes
@@ -72,7 +74,8 @@ the last question takes the place of a settled one (rows): 9 states, the last wi
 fourteen outcomes (rows): 5 states, the last with 12 outcomes, 1 questions and 0 deployers: 1495 bytes
 the states of the ledger packet: 100 cases with 182 votes, 16 different replies
 read of the exchange by the replies: +0x98, +0xa0, +0xb0, +0xb8, +0xe0, +0xe8, +0xf0, +0xf8, +0x110, +0x118, +0x170, +0x178, +0x180, +0x188, +0x1a0, +0x1a8, +0x1b8, +0x1c0, +0x218, +0x220, +0x228, +0x230, +0x248
-stand-ins of the replies: 0x1680c10 panic 1, 0x1680cbf panic 1, 0x2a90a50 sleep 293, 0x6355830 alloc 7334, 0x635a7a0 realloc 833, 0x635de30 free 3158, clock 2764, memcmp 49, memcpy 25344, memset 22
+stand-ins of the check of a deployer: memcmp 424
+stand-ins of the replies: 0x1680c10 panic 1, 0x1680cbf panic 1, 0x2a90a50 sleep 297, 0x6355830 alloc 7378, 0x635a7a0 realloc 841, 0x635de30 free 3166, clock 2800, memcmp 49, memcpy 25416, memset 22
 stand-ins of the votes and settlements: 0x241a3c0 events 588, 0x3c6ddd0 find_holders 209, 0x3fbb2a0 sink 610, 0x4524e40 alert 12, 0x6355830 alloc 15879, 0x635a7a0 realloc 3819, 0x635de30 free 8097, memcmp 5600, memcpy 16383, memset 208
 control 0x46dfad2=0x2, side one must have two pairs: of 3 replies of 3 cases 3 differ, 0 cases fail
 control 0x46dfb12=0x2, side two must have two pairs: of 1 replies of 1 cases 1 differ, 0 cases fail
@@ -88,5 +91,6 @@ control 0x229b634=0x38, the named outcomes as the settled ones: of 2 replies of 
 control 0x2b91f36=0x38, the number of the next outcome as the fee scale: of 1 replies of 1 cases 1 differ, 0 cases fail
 control 0x2375189=0x0, first deployer: an active one is deactivated: of 4 replies of 1 cases 4 differ, 0 cases fail
 control 0x237559e=0x0, later deployers: an active one is deactivated: of 4 replies of 1 cases 4 differ, 0 cases fail
+control 0x420e618=0x4d, a deactivated deployer is taken as active: of 4 replies of 1 cases 4 differ, 0 cases fail
 control 0x3c06682=0x38, a settled outcome goes back to the named ones: of 11 replies of 1 cases 1 differ, 1 cases fail
 control 0x3ed418a=0x98, the last row moves without its number: of 13 replies of 1 cases 5 differ, 1 cases fail

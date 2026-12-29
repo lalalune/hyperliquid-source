@@ -11,6 +11,7 @@ Reads the pinned ELF as data and interprets its instructions; nothing of it is e
 - For each reply the refresh loop 0x2a6a7e0 resumes in its query, from there to the stored reply: 0x2a6a660,
   0x29780e0, 0x29d3de0, the closure 0x2a389f0 and the projection 0x2b91db0. Then 0x29d2af0, which the request calls,
   takes the stored reply, and the reply selector 0x2f00c30 makes the body.
+- 0x420e470, with which other actions ask whether an address is an active deployer, runs on the same deployers.
 - Python answers the allocator, memcpy, memcmp, the clock and the sleep of the loop; meta.txt lists each with its calls.
 - A reply leaves the bytes of the state as they were.
 
@@ -70,7 +71,7 @@ standalone, named, question = L.standalone, L.named, L.question
 
 LOOP, QUERY, POLL, SCOPE, CLOSURE, PROJECTION = 0x2A6A7E0, 0x2A6A660, 0x29780E0, 0x29D3DE0, 0x2A389F0, 0x2B91DB0
 READ, SELECTOR, WRITER = 0x29D2AF0, 0x2F00C30, 0x2EFECB0
-SLEEP, SETTLE = 0x2A90A50, 0x3C05BF0
+SLEEP, SETTLE, CHECK = 0x2A90A50, 0x3C05BF0, 0x420E470
 CLOCK_SLOT, CLOCK = 0x64E1248, 0xFEED4000
 TAG = 8                                                 # selector index 6 + 2
 BODY, BODY_LEN, STATUS = 0x70, 0x78, 0x88               # RE-015-i3921-info-reply-bytes-115
@@ -245,19 +246,19 @@ class Node(L.Ledger):
         return G.read_set(self.m, at, found) if self.m.memory.read(at, 8) else []
 
     # -- the reply ---------------------------------------------------------------------------------------------------
-    def interpret(self, entry, args, reached):
-        """One call of the handler, with a note of the stand-ins and of what it reads of the exchange."""
+    def interpret(self, entry, args, reached, name="the replies"):
+        """One call of the handler, with a note of the stand-ins and of what a reply reads of the exchange."""
         m, mem = self.m, self.m.memory
         calls, slots, seen, whole = m.calls, m.slots, m.seen, mem.bytes_at
 
         def noted(at, count):
-            if STATE <= at < STATE + 0x5900 + self.shift:
+            if name == "the replies" and STATE <= at < STATE + 0x5900 + self.shift:
                 READS.update(range((at - STATE) & ~7, at - STATE + count, 8))
             return whole(at, count)
         m.seen = set()
         if not self.patched:
             m.calls, m.slots, mem.bytes_at = dict(calls), dict(slots), noted
-            stand_ins.watch(m, TAKEN["the replies"])
+            stand_ins.watch(m, TAKEN[name])
         try:
             value = m.run(entry, args)
             require(self.patched or reached <= m.seen, "the functions of the chain are interpreted")
@@ -295,6 +296,17 @@ class Node(L.Ledger):
         for at in set(live) - before:                   # the response, which nobody sends
             del live[at]
         return mem.read(self.out + STATUS, 2), body
+
+    def active(self, users):
+        """Those that 0x420e470(out, user, exchange + 0xd8) takes as active deployers, as 0x2c58ddf and 0x2c76cc2 call it."""
+        out, key, found = self.block(0x18), self.block(0x18), []
+        for user in sorted(users):
+            self.m.memory.put_bytes(key, bytes.fromhex(user))
+            self.interpret(CHECK, {X.RDI: out, X.RSI: key, X.RDX: STATE + 0xD8}, set(), "the check of a deployer")
+            tag = self.m.memory.read(out, 2)
+            require(tag in (0x1A2, 0x191), "the check takes or refuses a deployer")
+            found += [user] if tag == 0x1A2 else []
+        return found
 
     def ask(self):
         self.refresh()
@@ -384,6 +396,7 @@ def cases():
     laid("owners", 6, FORMS, outcomes=owners, venues=venues)
     laid("a deployer without an outcome", 1, FORMS, outcomes=three[:1], venues=venues[:1])
     laid("deployers without outcomes", 0, FORMS, venues=venues)
+    laid("a deactivated deployer", 0, FORMS, venues=venues[2:])
     laid("fifteen deployers", 1, FORMS, outcomes=[outcome(0, owner="%02x" % 0x47 * 20)],
          venues=[["%02x" % (0x40 + i) * 20, "v%s" % "abcdefghijklmno"[i], int(i % 3 != 1), grants[:i % 6]] for i in range(15)])
     laid("deployers of outcomes, but no rows", 2, outcomes=owners[:2])
@@ -435,6 +448,8 @@ def answers(image, copy, patches=None, only=None, found=None):
                     row = dict(step=step, reply=node.vote(step))
                 if step:
                     require(node.request()[1] == found[-1][4], "a request before the next refresh gets the reply before")
+                if more:
+                    row["active"] = node.active({A, B, C, D, *(venue[0] for venue in case["venues"])})
                 state = None if node.patched else dict(node.read(), **more)
                 try:
                     body = node.ask()
@@ -523,6 +538,7 @@ CONTROLS = [
     (0x2B91F31 + 5, 0x38, "the number of the next outcome as the fee scale", "other words"),
     (0x2375187 + 2, 0x00, "first deployer: an active one is deactivated", "a deployer without an outcome"),
     (0x237559B + 3, 0x00, "later deployers: an active one is deactivated", "fifteen deployers"),
+    (0x420E615 + 3, 0x4D, "a deactivated deployer is taken as active", "a deactivated deployer"),
     (0x3C0667F + 3, 0x38, "a settled outcome goes back to the named ones", "a question loses its outcomes"),
     (0x3ED4189 + 1, 0x98, "the last row moves without its number", "the last row takes the place"),
 ]
@@ -536,7 +552,8 @@ ANCHORS = [
     (0x2C21514, "ff158e658c03", "a settlement calls 0x3c05bf0, slot 0x64e7aa8"),
 ]
 CALLED = {0x2B91DB0: "the projection", 0x4716070: "the removal of an outcome", 0x3ED3FD0: "its swap with the last row",
-          0x47161B0: "the removal of a question", 0x2A6A660: "the query", 0x2978090: "the box of the query"}
+          0x47161B0: "the removal of a question", 0x2A6A660: "the query", 0x2978090: "the box of the query",
+          CHECK: "the check of a deployer"}
 
 
 def direct_calls(image):
@@ -579,6 +596,8 @@ def main():
     for name, form, row, state, body in good:
         if body is not None:
             require(numbers(body) == model(state), "%s, %s: the model" % (name, form))
+        venues = [address for address, _, active, _ in sorted(state.get("venues", ())) if active]
+        require(row.get("active", []) == venues, "%s, %s: the active deployers" % (name, form))
         new = dict(case=name, forms=[form], **row, state=state, body=body)
         same = [old for old in states if old["case"] == name and form != old["forms"][0]]
         if same:
@@ -612,7 +631,7 @@ def main():
                 answers(image, copy, {at: value}, case, got)
             except FAILURES:
                 failed += 1
-            changed += sum(a[-1] != b[-1] for a, b in zip(got, want))
+            changed += sum((a[2].get("active"), a[4]) != (b[2].get("active"), b[4]) for a, b in zip(got, want))
         require(changed, "rejected: " + name)
         lines.append("control %#x=%#x, %s: of %d replies of %d cases %d differ, %d cases fail" % (
             at, value, name, total, len(chosen), changed, failed))

@@ -768,8 +768,10 @@ pub(crate) fn handle_info_request(
         },
         // `0x2a389f0` -> `0x2efecb0`.
         InfoRequest::OutcomeMeta => {
-            let market = eng.deployment().and_then(|deployment| deployment.spot_market.as_ref());
-            match vote_replies::outcome_meta(eng.outcomes(), market, eng.spot_tokens()) {
+            let deployment = eng.deployment();
+            let market = deployment.and_then(|deployment| deployment.spot_market.as_ref());
+            let deployers = deployment.map(|deployment| &deployment.inputs.active_outcome_deployers);
+            match vote_replies::outcome_meta(eng.outcomes(), market, eng.spot_tokens(), deployers) {
                 Ok(meta) => outcome_meta_json(&meta),
                 Err(reason) => return unanswered(wire_name, reason),
             }
