@@ -33,7 +33,7 @@ def analyze(data):
  need(len(data)==105896032 and sha(data)==SHA,'target identity differs')
  secs=sections(data);frames=eh_frame_records(data,secs)[1];bodies=[]
  for start,end in {**EXTENTS,**CONTEXT}.items():
-  f=next((f for f in frames if f['start']==start),None);need(f is not None and f['end']==end,'actual FDE bounds differ')
+  f=(lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((f for f in frames if f['start']==start)), object());need(f is not None and f['end']==end,'actual FDE bounds differ')
   off,raw=read(data,secs,start,end-start);unwind={}
   for name in ('fde','cie'):
    va=f[name];length=int.from_bytes(read(data,secs,va,4)[1],'little');need(0<length<4096,'unwind record length');unwind[name]={'imageVA':hex(va),'bytesHex':read(data,secs,va,length+4)[1].hex()}
