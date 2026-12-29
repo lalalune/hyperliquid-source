@@ -176,7 +176,7 @@ def replay(directory, node):
     with patch.object(check, 'examine', capture):
         bodies, records = check.pair(directory, node.data, {a: r['end'] for a, r in node.frames.items()})
     require(bodies == (check.HERE/'bodies.bin').read_bytes() and
-            records == json.loads((check.HERE/'records.json').read_text()), 'text replay drift')
+            records == json.loads((check.HERE/'records.json').read_text(encoding="utf-8")), 'text replay drift')
     require(len(rows) == 39 and rows.keys() == records['functions'].keys(), 'incomplete unwind set')
     return rows
 
@@ -204,8 +204,8 @@ def main():
     path = HERE/'records.json'
     content = json.dumps(dict(sha256=v.SHA, functions=rows), indent=2)+'\n'
     if args.write:
-        path.write_text(content)
-    require(content == path.read_text(), 'record drift')
+        path.write_text(content, encoding="utf-8")
+    require(content == path.read_text(encoding="utf-8"), 'record drift')
 
 
 if __name__ == '__main__':
