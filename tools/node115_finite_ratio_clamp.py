@@ -12,6 +12,12 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-finite-ratio-clamp'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -153,7 +159,7 @@ def certify_body(body):
             [(0x41, 0x458fa0), (0x4f, 0x459ba0), (0x67, 0x459ba0)],
             'constant reference changed')
     starts = {r['va'] for r in rows}
-    require(all(r['target'] in starts for r in rows if 'target' in r), 'branch enters instruction')
+    require(_strict_all(r['target'] in starts for r in rows if 'target' in r), 'branch enters instruction')
     require(sha(body) == BODY_SHA, 'body bytes changed')
     edges = []
     for row in rows:
@@ -165,7 +171,7 @@ def certify_body(body):
             dest = [row['va'] + row['size'], row['target']]
         else:
             dest = [row['va'] + row['size']]
-        require(all(v in starts for v in dest), 'control flow escapes body')
+        require(_strict_all(v in starts for v in dest), 'control flow escapes body')
         edges.append({'va': row['va'], 'successors': dest})
     seen, pending = set(), [START]
     graph = {r['va']: r['successors'] for r in edges}
