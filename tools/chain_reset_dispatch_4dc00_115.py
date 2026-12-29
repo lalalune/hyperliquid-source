@@ -142,6 +142,13 @@ def run(first_object, second_object, third_value, fourth_struct,
     # Validate the chain's string capacities before lookup/dispose so
     # a malformed spelling is refused with no callee run and no node
     # torn down; inline strings never read their capacity slot.
+    if not any(type(key) is str and key == "head"
+               for key in fourth_struct.__dict__):
+        # A deleted head slot crashed with a raw AttributeError
+        # on the validation walk instead of the ModelError
+        # shape refusal; only an exact str key is the stored
+        # +0x10 chain head.
+        raise ModelError("fourth struct is missing field 'head'")
     seen = set()
     node = _null_to_none(fourth_struct.head)
     while node is not None:
