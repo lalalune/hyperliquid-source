@@ -21,9 +21,9 @@ class CodeImage:
         return self.bytes[va - VA:va - VA + n]
 
 
-def run(code_hex, rax, rcx, slot):
+def run(code_hex, rax, rcx, slot, _CodeImage=CodeImage):
     """rcx also seeds the base register; [rsp-8] holds slot."""
-    machine = mod.Machine(CodeImage(bytes.fromhex(code_hex) + b'\xc3'), bytes(mod.PSIZE))
+    machine = mod.Machine(_CodeImage(bytes.fromhex(code_hex) + b'\xc3'), bytes(mod.PSIZE))
     machine.r[0], machine.r[1] = rax, rcx
     machine.write(mod.SP0 - 8, slot.to_bytes(8, 'little'))
     result = machine.run(VA)
