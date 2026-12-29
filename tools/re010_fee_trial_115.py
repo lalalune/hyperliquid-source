@@ -16,6 +16,12 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -357,14 +363,14 @@ def _seq(value, label, count=None):
 
 def _name(value, label):
     require(type(value) is str and bool(value)
-            and all(ch in _NAME_CHARS for ch in value),
+            and _strict_all(ch in _NAME_CHARS for ch in value),
             label + ' is not an exact name')
     return value
 
 
 def _digest(value, label='expected digest'):
     require(type(value) is str and len(value) == 64
-            and all(ch in _HEX for ch in value),
+            and _strict_all(ch in _HEX for ch in value),
             label + ' is not a canonical SHA-256 hex digest')
     return value
 
@@ -553,7 +559,7 @@ class Image:
             name = self.data[start:end].decode('ascii')
         except UnicodeDecodeError:
             raise ValueError('dynamic symbol name is not ASCII')
-        require(all(0x21 <= ord(ch) <= 0x7e for ch in name),
+        require(_strict_all(0x21 <= ord(ch) <= 0x7e for ch in name),
                 'dynamic symbol name is not exact printable ASCII')
         return name, index, rela_off, sym_off, start
 
@@ -1346,7 +1352,7 @@ def _validate_packet(files):
         value = summary[key]
         require(type(value) is str and value.startswith('0x')
                 and len(value) > 2
-                and all(ch in _HEX for ch in value[2:])
+                and _strict_all(ch in _HEX for ch in value[2:])
                 and (len(value) == 3 or value[2] != '0'),
                 'summary ' + key + ' is not canonical hex')
     expected = {
