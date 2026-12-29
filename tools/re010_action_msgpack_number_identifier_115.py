@@ -939,17 +939,17 @@ def image_mutants(img, copy):
     def at(ins, k):
         return img.off(ins.va) + k
 
-    first_ja = next(i for i in d if i.op == 'j' and i.a == 7)
-    cmp20 = next(i for i in d if i.op == 'cmp' and i.b == ('i', 0x20))
-    test = next(i for i in d if i.op == 'test')
+    first_ja = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in d if i.op == 'j' and i.a == 7)), object())
+    cmp20 = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in d if i.op == 'cmp' and i.b == ('i', 0x20))), object())
+    test = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in d if i.op == 'test')), object())
     bsw = [i for i in d if i.op == 'bswap']
-    rol = next(i for i in d if i.op == 'rol')
-    small_tag = [next(i for i in copy.funcs[copy.by_role[r]] if i.op == 'mov' and i.w == 8 and i.b[0] == 'i')
+    rol = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in d if i.op == 'rol')), object())
+    small_tag = [(lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in copy.funcs[copy.by_role[r]] if i.op == 'mov' and i.w == 8 and i.b[0] == 'i')), object())
                  for r in ('visit_i8', 'visit_f64', 'visit_unit', 'visit_bool')]
-    sxi = next(i for i in copy.funcs[copy.by_role['visit_i8']] if i.op == 'movsx')
-    eof_tag = next(i for i in d if i.op == 'mov' and i.w == 8 and i.b == ('i', 1))
-    pass_tag = next(i for i in d if i.op == 'mov' and i.w == 8 and i.b == ('i', 2))
-    cvt = next(i for i in copy.funcs[copy.by_role['visit_f32']] if i.op == 'cvtss2sd')
+    sxi = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in copy.funcs[copy.by_role['visit_i8']] if i.op == 'movsx')), object())
+    eof_tag = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in d if i.op == 'mov' and i.w == 8 and i.b == ('i', 1))), object())
+    pass_tag = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in d if i.op == 'mov' and i.w == 8 and i.b == ('i', 2))), object())
+    cvt = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in copy.funcs[copy.by_role['visit_f32']] if i.op == 'cvtss2sd')), object())
     tab0 = img.off(copy.marker_va + 4 * (0xcc - MARKER_LO))
     tab1 = img.off(copy.marker_va + 4 * (0xd0 - MARKER_LO))
     idx0 = img.off(copy.index_va + 4 * 1)
