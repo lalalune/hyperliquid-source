@@ -142,7 +142,7 @@ def main():
     old = (OLD / "offline.log").read_bytes()
     require(digest(old) == "75c790d33b18c84a179bc201f8bf48df5d9e6f7ac14245686d03ed2b07bfbab3", "prior log")
     lines = old.decode().splitlines()
-    require((HERE / "original.log").read_text() == "".join(lines[i-1]+"\n" for i in
+    require((HERE / "original.log").read_text(encoding="utf-8") == "".join(lines[i-1]+"\n" for i in
             (10, 23, 25, 26, 38, 50)), "original excerpt")
     with NODE.open("rb") as f, TemporaryDirectory() as name:
         h = sha256()
