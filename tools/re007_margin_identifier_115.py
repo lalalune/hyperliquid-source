@@ -948,9 +948,9 @@ def classify(text, flaws):
         low = [n.lower() for n in NAMES]
         t = low.index(text.lower()) if text.lower() in low else None
     elif 'length_only' in flaws:
-        t = next((k for k, n in enumerate(NAMES) if len(n) == len(text)), None)
+        t = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((k for k, n in enumerate(NAMES) if len(n) == len(text))), object())
     elif 'first4_only' in flaws:
-        t = next((k for k, n in enumerate(NAMES) if len(n) == len(text) and n[:4] == text[:4]), None)
+        t = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((k for k, n in enumerate(NAMES) if len(n) == len(text) and n[:4] == text[:4])), object())
     else:
         t = NAMES.index(text) if text in NAMES else None
     if t is not None and 'swap_first_two' in flaws:
@@ -1104,7 +1104,7 @@ def run_case(image, entry, form, stubs, rec, case):
         role = next((r for r in FILL_BASE if blob == fill_for(r)), None)
     else:
         word = m.load(OUT_BASE + 8, 8)
-        role = next((r for r, s in SENTINEL.items() if s == word), None)
+        role = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r, s in SENTINEL.items() if s == word)), object())
     if role is None:
         raise Reject('error payload is not one of the recorded error records')
     return ('err', role), list(rec.events), len(m.trace)
@@ -1129,11 +1129,11 @@ def gather_it_pool(rows, roles):
 
 def jump_table(image, rows):
     """(table va, [(tag, target va)] for tags 1..15, default target) from the body bytes."""
-    idx = next(i for i, r in enumerate(rows) if r.op == 'jmpind')
-    lea = next(q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5])
+    idx = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i, r in enumerate(rows) if r.op == 'jmpind')), object())
+    lea = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5])), object())
     table = lea.rm[4]
-    bound = next(q for q in rows[:idx] if q.op == 'cmp' and q.ext == 'imm' and q.imm == 0xe)
-    ja = next(q for q in rows[rows.index(bound):idx] if q.op == 'ja')
+    bound = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((q for q in rows[:idx] if q.op == 'cmp' and q.ext == 'imm' and q.imm == 0xe)), object())
+    ja = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((q for q in rows[rows.index(bound):idx] if q.op == 'ja')), object())
     entries = []
     for k in range(15):
         off = sx(struct.unpack('<I', image.read(table + 4 * k, 4))[0], 32)
