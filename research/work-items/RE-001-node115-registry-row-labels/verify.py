@@ -281,7 +281,19 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_COLLECTOR_GNU_TXT_SHA256 = '606f94b5dc9b8bf8af22a7549a95dcb0b542406cc5701ac2e0837df5c30e2f53'
+
+def collector_gnu_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_COLLECTOR_GNU_TXT_SHA256 else 'collector.gnu.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if collector_gnu_txt_exact_mismatch(open(_exact_dir / 'collector.gnu.txt', 'rb').read()):
+        raise AssertionError('collector.gnu.txt exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
