@@ -213,6 +213,12 @@ class Policy:
                 bits = float(bits)
             except OverflowError:
                 raise ValueError("bits must be a finite double")
+            # Bits-per-key is a count: a negative spelling
+            # (bloomfilter:-5) built a policy whose bits no
+            # filter allocation can spell, instead of
+            # refusing like the other malformed spellings.
+            if bits < 0:
+                raise ValueError("bits must not be negative")
         self.bits = bits            # the parsed double (second ':' part)
         self.int_param = (None if int_param is None
                           else _signed(int_param, "int param"))
