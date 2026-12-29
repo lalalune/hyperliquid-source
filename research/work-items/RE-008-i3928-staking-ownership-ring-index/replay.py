@@ -26,13 +26,13 @@ mutants={
  'wrap-boundary':('head+i >= cap','head+i > cap'),
  'last-key-byte-ignored':('rows[base].key.cmp(key)','rows[base].key[..19].cmp(&key[..19])'),
 }
-s=source.read_text()
+s=source.read_text(encoding="utf-8")
 for name,(old,new) in mutants.items():
     assert s.count(old)==1,(name,s.count(old))
-    path=OUT/(name+'.rs'); path.write_text(s.replace(old,new))
+    path=OUT/(name+'.rs'); path.write_text(s.replace(old,new), encoding="utf-8")
     run(['rustc','--edition=2021','-O',path,'-o',OUT/name])
     r=subprocess.run([str(OUT/name)],capture_output=True,text=True)
-    (OUT/(name+'.log')).write_text(r.stdout+r.stderr)
+    (OUT/(name+'.log')).write_text(r.stdout+r.stderr, encoding="utf-8")
     assert r.returncode==101,(name,r.returncode)
     assert 'panicked' in r.stderr,name
     print('REJECTED compiled model control:',name,'exit',r.returncode,flush=True)
