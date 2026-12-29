@@ -117,7 +117,16 @@ def bucket_index(hash_value, span_bytes):
 def entry_address(base, hash_value, span_bytes):
     """Entry address for a table base, hash value and span."""
     base = _exact(base, "base") & MASK64
-    return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
+    entry = base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)
+    # A table whose selected entry crosses 2**64 has no entry
+    # address to return: the masked sum wrapped to a low
+    # address far below the table, as if the bucket landed in
+    # unrelated low memory. Refuse the unspellable table, as
+    # _checked_span refuses unspellable spans; every entry
+    # inside the address space is unchanged.
+    if entry > MASK64:
+        raise ValueError("entry address wraps past 2**64")
+    return entry
 
 
 def project(host_base, host_end, key, hash_fn):
