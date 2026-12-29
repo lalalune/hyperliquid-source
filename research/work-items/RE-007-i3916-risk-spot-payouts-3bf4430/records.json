@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-i3916-risk-spot-payouts-3bf4430",
+  "component": "risk",
+  "target": "node115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": {
+    "opt_level": 3,
+    "overflow_checks": true,
+    "lto": "thin",
+    "codegen_units": 8,
+    "package_codegen_units": 256
+  },
+  "bodies_path": "research/work-items/RE-007-i3916-risk-spot-payouts-3bf4430/bodies.bin",
+  "bodies_sha256": "f8f786f8c09284ed34c4acc62cc3c247d4f0e54325e441a841788b7aa585d667",
+  "records": [
+    {
+      "id": "node115-risk-spot-payouts-3bf4430",
+      "name": "SpotClearinghouse::collect_payouts",
+      "symbol": "_RNvMCsc2mFZm5nv42_7payoutsNtB2_17SpotClearinghouse15collect_payouts",
+      "start": 62866480,
+      "end": 62867679,
+      "start_hex": "0x3bf4430",
+      "end_hex": "0x3bf48df",
+      "size": 1199,
+      "offset": 0,
+      "body_sha256": "f8f786f8c09284ed34c4acc62cc3c247d4f0e54325e441a841788b7aa585d667",
+      "target_body_sha256": "3d1613f43898fd4022a122419d71d870da74970af88a3f5836fc51dfea72f6f6",
+      "non_relocation_bytes": 1127,
+      "equal_non_relocation_bytes": 1127,
+      "raw_equal_bytes": 1137,
+      "relocation_bytes": 72,
+      "relocations": [
+        {
+          "offset": 96,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x47172c0",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 112,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x3ed2b10",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 251,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x47172c0",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 267,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x3ed2280",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 332,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x47172c0",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 348,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x3ed2280",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 591,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x3c6ddd0",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 932,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x37c2ef0",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 978,
+          "length": 4,
+          "elf_type": 2,
+          "addend": -4,
+          "section": ".data.rel.ro",
+          "target_va": "0x646e978",
+          "category": "content_verified_location"
+        },
+        {
+          "offset": 984,
+          "length": 4,
+          "elf_type": 9,
+          "addend": -4,
+          "section": ".got",
+          "target_va": "0x64e4ea8",
+          "category": "target_filled_got_relative"
+        },
+        {
+          "offset": 1032,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x3bf4950",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 1082,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x392e6b0",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 1139,
+          "length": 4,
+          "elf_type": 9,
+          "addend": -4,
+          "section": ".got",
+          "target_va": "0x64df4a0",
+          "category": "target_filled_got_relative"
+        },
+        {
+          "offset": 1151,
+          "length": 4,
+          "elf_type": 2,
+          "addend": -4,
+          "section": ".data.rel.ro",
+          "target_va": "0x6493b30",
+          "category": "content_verified_location"
+        },
+        {
+          "offset": 1166,
+          "length": 4,
+          "elf_type": 9,
+          "addend": -4,
+          "section": ".got",
+          "target_va": "0x64df620",
+          "category": "target_filled_got_relative"
+        },
+        {
+          "offset": 1181,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".text",
+          "target_va": "0x3cef2f0",
+          "category": "target_filled_text_callee"
+        },
+        {
+          "offset": 1189,
+          "length": 4,
+          "elf_type": 4,
+          "addend": -4,
+          "section": ".plt",
+          "target_va": "0x63f0a50",
+          "category": "predicted_dynamic_plt"
+        },
+        {
+          "offset": 1195,
+          "length": 4,
+          "elf_type": 9,
+          "addend": -4,
+          "section": ".got",
+          "target_va": "0x64df4c0",
+          "category": "target_filled_got_relative"
+        }
+      ],
+      "unwind": {
+        "result": "equal",
+        "record": "f3ea1d22d726864f",
+        "fde_bytes": 84,
+        "lsda_bytes": 45,
+        "evidence": "research/work-items/RE-007-i3916-risk-spot-payouts-3bf4430/records.json",
+        "harness": "research/work-items/RE-007-i3916-risk-spot-payouts-3bf4430/Cargo.toml",
+        "symbol": "_RNvMCsc2mFZm5nv42_7payoutsNtB2_17SpotClearinghouse15collect_payouts"
+      }
+    }
+  ]
+}

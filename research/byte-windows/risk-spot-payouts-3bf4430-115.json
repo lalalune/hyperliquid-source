@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-risk-spot-payouts-3bf4430",
+      "component": "risk",
+      "target": "node115",
+      "start": 62866480,
+      "end": 62867679,
+      "label": "SpotClearinghouse outcome payout collector and system-address covering guard: resolve outcome and token descriptors in IndexMap, collect per-user payout pairs via L1Map::from_par_iter, sum payout wei with saturating overflow_event, and verify available wei via 0x3bf4950 (0x3bf4430)",
+      "source_kind": "independent Rust rebuild",
+      "target_body_sha256": "3d1613f43898fd4022a122419d71d870da74970af88a3f5836fc51dfea72f6f6",
+      "boundary_basis": "Complete node #115 .text FDE body (1,199 B) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-007-i3916-risk-spot-payouts-3bf4430/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-spot-payouts-3bf4430/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1199,
+        "body_sha256": "f8f786f8c09284ed34c4acc62cc3c247d4f0e54325e441a841788b7aa585d667"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-spot-payouts-3bf4430/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "f3ea1d22d726864f",
+        "fde_bytes": 84,
+        "lsda_bytes": 45,
+        "evidence": "research/work-items/RE-007-i3916-risk-spot-payouts-3bf4430/records.json",
+        "harness": "research/work-items/RE-007-i3916-risk-spot-payouts-3bf4430/Cargo.toml",
+        "symbol": "_RNvMCsc2mFZm5nv42_7payoutsNtB2_17SpotClearinghouse15collect_payouts"
+      }
+    }
+  ]
+}
