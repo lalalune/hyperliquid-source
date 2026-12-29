@@ -33,11 +33,11 @@ def check(name, start, end, slot, table, thunk, stop, indirect, select, cold, fi
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for filename in ("amount.rs", "lib.rs"):
-                source = b["src"].with_name(filename).read_text()
+                source = b["src"].with_name(filename).read_text(encoding="utf-8")
                 if mutant and filename == "amount.rs":
                     assert source.count(field) == 1
                     source = source.replace(field, field[:-2]+"1,")
-                (root/filename).write_text(source)
+                (root/filename).write_text(source, encoding="utf-8")
             sp.run(["rustc", "--edition=2021", "-O", "--crate-type=lib", "--emit=obj",
                     "lib.rs", "-o", "weights.o"], cwd=root, check=True)
 
