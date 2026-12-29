@@ -145,7 +145,7 @@ def produce(data=None):
                   validated_owner_instructions=len(decoded_owner),
                   exported_instructions=sum(CALLER_START <= i.address < CALLER_END
                                             for i in decoded_owner))
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    rela = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.rela.dyn'")))([s for s in secs if s['name'] == '.rela.dyn'])
     relocs = list(struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']]))
     bindings = []
     for va in (0x644aed0, 0x644aee8, 0x644af00):
