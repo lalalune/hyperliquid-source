@@ -399,6 +399,14 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xD9 and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 3:
+            reg, rm = modrm()
+            return finish("fstp", rm, ("r", 0), 4)
+    if byte == 0xDD and not opsize and not rep and not repne and not rex:
+        if window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 3:
+            reg, rm = modrm()
+            return finish("fstp", rm, ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1247,6 +1255,12 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "fstp":
+            stack = getattr(self, "x87_stack", None)
+            if not stack:
+                raise EvidenceError("fstp on an empty x87 stack")
+            packed = struct.pack("<f" if width == 4 else "<d", stack.pop())
+            self.memory.write(self.address(row.a), width, int.from_bytes(packed, "little"))
         else:
             self.step_vector(row, op)
         return row.next
