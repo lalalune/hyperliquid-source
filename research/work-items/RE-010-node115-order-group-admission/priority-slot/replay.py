@@ -103,7 +103,7 @@ result=dict(target_sha256=target,address=hex(start),size=len(raw),target_body_sh
             label='priority::check',dependency=False,offset=0,source=str(source),
             source_sha256=digest(source.read_bytes()),compiler_size=len(built),compiler_sha256=digest(built),
             raw_equal=raw==built,mask=None,compiler_hex=built.hex())
-Path('work/priority.json').write_text(json.dumps(result,indent=2)+'\n')
+Path('work/priority.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
 if sys.argv[1]=='debug':
     print(sys.version,capstone.__version__)
     md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
