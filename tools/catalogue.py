@@ -12,6 +12,17 @@ import re
 import subprocess
 from byte_progress import fraction, load_coverage, summarize
 
+
+def _lazy_get(mapping, key, factory):
+    """Return mapping[key], building the default only when key is absent.
+
+    dict.get(key, default) evaluates default eagerly, so a default that can
+    raise (or has side effects) fires even when key is present. Passing a
+    factory keeps the present-key path free of that evaluation; the
+    absent-key result is exactly the old default.
+    """
+    return mapping[key] if key in mapping else factory()
+
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTANCE_GATES = frozenset({'mapped', 'built', 'behavior', 'identity'})
 PROGRESS_START = '<!-- BEGIN GENERATED PROGRESS -->'
@@ -106,7 +117,7 @@ def render_dependency_progress(coverage):
                       '| --- | --- | ---: | ---: | --- |']
             for row in coverage['extent_mismatches']:
                 lines.append(f"| {row['target']}: {row['label']} | "
-                             f"{row.get('dependency', row['component'])} | "
+                             f"{_lazy_get(row, 'dependency', lambda: row['component'])} | "
                              f"{row['target_bytes']:,} | {row['source_bytes']:,} | "
                              'Unmatched; no aligned-byte comparison |')
     return lines + ['']
