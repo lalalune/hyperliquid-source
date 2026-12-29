@@ -697,7 +697,7 @@ def wrong_prefix(text, names):
 
 def wrong_casefold(text, names):
     low = [n.lower() for n in names]
-    return low.index(text.lower()) if text.lower() in low else None
+    return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(low, text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text, names):
@@ -931,7 +931,7 @@ def build(data):
             raise Reject('visitor 0x%x does not reference one pool and one length table' % va)
         pools[va] = pool_leas[0].rm[4]
         var_rows.append(('0x%x' % va, codec, fam, kind, form, '0x%x' % pool_leas[0].va, '0x%x' % pools[va]))
-        head = rows[:rows.index(table_leas[0])]
+        head = rows[:(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(rows, table_leas[0])]
         bias = [r for r in head if r.op == 'lea' and not r.rm[5] and r.rm[1] == 2 and r.rm[2] is None]
         bound = [r for r in head if r.op == 'cmp' and r.ext == 'imm']
         miss = [r for r in head if r.target is not None]
