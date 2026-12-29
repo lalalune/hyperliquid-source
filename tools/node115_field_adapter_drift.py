@@ -13,6 +13,19 @@ import struct
 import elf_index
 from build_provenance import program_headers
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -75,7 +88,7 @@ def archive_member(data):
             need(0 <= index < len(names) and end >= index, 'invalid ar long name')
             name = names[index:end].decode('ascii')
         else:
-            name = name.rstrip('/')
+            name = _strict_rstrip(name, '/')
         if name == MEMBER:
             found.append((body, offset))
         cursor = offset + size + size % 2
