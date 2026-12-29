@@ -116,23 +116,32 @@ class FragmentedTombstoneIterator:
             raise ValueError("fragments must be exact Fragment records")
         self.fragment = None
         self.seq_index = None
-        for frag in self.fragments:
-            if frag.start_key <= user_key < frag.end_key:
-                self.fragment = frag
-                break
-        if self.fragment is None:
-            return (0, None, None)
-        # Fields may have been mutated since construction.
-        self.fragment._validate()
-        if self.fragment.start_key > user_key:
+        # MaxCovering means the maximum over EVERY fragment
+        # covering the key: stopping at the first covering
+        # fragment reported its (lower) seqnum as the cached
+        # max when a later overlapping fragment covered the
+        # same key with a higher tombstone seqnum, so the
+        # gate could admit a version the tombstone deletes.
+        covering = [frag for frag in self.fragments
+                    if frag.start_key <= user_key < frag.end_key]
+        if not covering:
             return (0, None, None)
         read_seq = _qword(self.read_seq, "read_seq")
-        for i, raw_seq in enumerate(self.fragment.seqnums):
-            seq = _qword(raw_seq, "seqnum")
-            if seq <= read_seq:
-                self.seq_index = i
-                return (seq, i, self.fragment)
-        return (0, None, self.fragment)
+        best = None
+        for frag in covering:
+            # Fields may have been mutated since construction.
+            frag._validate()
+            for i, raw_seq in enumerate(frag.seqnums):
+                seq = _qword(raw_seq, "seqnum")
+                if seq <= read_seq and (best is None or seq > best[0]):
+                    best = (seq, i, frag)
+                    break
+        if best is None:
+            self.fragment = covering[0]
+            return (0, None, self.fragment)
+        self.seq_index = best[1]
+        self.fragment = best[2]
+        return best
 
     def covering_key_entry(self):
         """The key-array Slice at the positioned seqnum's index:
