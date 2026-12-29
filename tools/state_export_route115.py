@@ -22,6 +22,62 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as base  # noqa: E402  (shared ELF image and x86 evaluator)
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 NODE_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 NODE_PATH = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -651,7 +707,7 @@ def generate(out_dir):
     out.mkdir(parents=True, exist_ok=True)
 
     def write(name, lines):
-        (out / name).write_text("\n".join(lines) + "\n")
+        _atomic_write_text(out / name, "\n".join(lines) + "\n")
 
     write("roles.tsv", role_rows(binary))
     write("sample_cases.tsv", rows)
@@ -665,7 +721,7 @@ def generate(out_dir):
     detected = sum(1 for _, d in controls if d)
     measure = {"cases": stats["cases"], "negative_controls": len(controls), "negative_detected": detected,
                "copies": len(COPIES), "cases_per_copy": CASES_PER_COPY, "probe_cases": PROBE_CASES}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    _atomic_write_text(out / "measure.json", json.dumps(measure, indent=1, sort_keys=True) + "\n")
     return measure
 
 
