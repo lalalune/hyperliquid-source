@@ -4,6 +4,14 @@
 Python 3.10+ standard library only. No captured code, native disassembler,
 emulator, network service or subprocess is invoked. New code is MIT.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import hashlib
@@ -215,7 +223,7 @@ def control_flow(rows):
     successors = {}
     for row in rows:
         op, at = row['mnemonic'], row['va']
-        following = at + len(bytes.fromhex(row['bytes']))
+        following = at + len(strict_fromhex(row['bytes']))
         require(op != 'call', 'Unexpected callee in leaf')
         if op in ('ret', 'ud2'):
             edges = []
