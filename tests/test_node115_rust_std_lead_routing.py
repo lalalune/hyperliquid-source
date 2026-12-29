@@ -10,6 +10,8 @@ PACKET = ROOT / 'research/work-items/RE-001-node115-rust-std-lead-routing'
 
 class RustStdLeadRouting(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-rust-std-lead-routing/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['./README.md', './leads.tsv', './offline.log', './route.py', './routes.tsv', './totals.py', './vtable.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             data = (PACKET / name).read_bytes()
