@@ -376,7 +376,7 @@ def relocations(data):
 
 def dynsym_name(data, index):
     secs = sections(data)
-    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    ds_idx = (lambda _m: _m[0] if len(_m) == 1 else None if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.dynsym'")))([i for i, s in enumerate(secs) if s['name'] == '.dynsym'])
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
     ds = secs[ds_idx]
@@ -449,7 +449,7 @@ def call_census(data, targets):
     containing FDE for each site. Raw byte-pattern hits; sites inside
     packet owners are additionally validated as instruction starts by
     generate()."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     owner = _fde_owner(data)
@@ -473,7 +473,7 @@ def call_census(data, targets):
 def slot_census(data, slot):
     """Every ff 15 / ff 25 RIP-relative reference to a slot in .text,
     with the containing FDE for each site."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     owner = _fde_owner(data)
@@ -502,7 +502,7 @@ def rip_relative_census(data, target):
     non-REX ModRM disp32 forms and the ff 15/25 forms; every candidate
     for a non-empty result is additionally validated as an instruction
     start (see generate()/the packet tests)."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     owner = _fde_owner(data)
@@ -597,8 +597,8 @@ def registration_census(data, rels):
     {8, fn ptr in .text, .rs file ptr, file len, packed line/col}
     with relocation-applied words."""
     secs = sections(data)
-    dr = next(s for s in secs if s['name'] == '.data.rel.ro')
-    text = next(s for s in secs if s['name'] == '.text')
+    dr = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.data.rel.ro'")))([s for s in secs if s['name'] == '.data.rel.ro'])
+    text = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in secs if s['name'] == '.text'])
     rel = {r['slot']: r for r in rels if r['type'] == 8}
 
     def eff(va):
