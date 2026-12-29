@@ -24,6 +24,20 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -446,7 +460,7 @@ def analyze(data: bytes) -> dict:
                 slot5_exceptions.append(
                     (base, g, glue5["dealloc_size"],
                      pair_sizes[g + 1]))
-        tail_target = parsed[k - 1].pop("_s5")
+        tail_target = _strict_prev(parsed, k, 1).pop("_s5")
         for g in range(k):
             if g < k - 1:
                 continue
