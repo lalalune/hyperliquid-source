@@ -227,6 +227,12 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
                     "q_a50": q1, "q_a58": q2, "bufsize": bufsize,
                     "cleanup": None, "cleanup_skipped": True}
     ptr, stored, end = triple
+    # The triple is (pointer, stored, end) of one buffer: an
+    # end below the pointer is an inverted range, yet the
+    # sized delete below wrapped (end - ptr) to a near-2**64
+    # byte span. Refuse it before the delete is emitted.
+    if ptr != 0 and end < ptr:
+        raise ValueError("cleanup end is before its pointer")
     cleanup = None
     if ptr != stored:
         stored = ptr
