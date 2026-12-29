@@ -372,6 +372,12 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC5 and not opsize and not rep and not repne and not rex
+            and window[pos] & 0x7B == 0x78 and window[pos + 1] == 0x2f):
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("vcomiss", ("x", reg), rm, w=4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1100,6 +1106,24 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vcomiss":
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 4))
+            left = struct.unpack("<f", struct.pack(
+                "<I", self.xmm[row.a[1]] & MASK[4]))[0]
+            right = struct.unpack("<f", struct.pack(
+                "<I", src & MASK[4]))[0]
+            if left != left or right != right:
+                self.zf = self.pf = self.cf = True
+            elif left > right:
+                self.zf = self.pf = self.cf = False
+            elif left < right:
+                self.zf = self.pf = False
+                self.cf = True
+            else:
+                self.zf = True
+                self.pf = self.cf = False
+            self.of = self.sf = self.af = False
         else:
             self.step_vector(row, op)
         return row.next
