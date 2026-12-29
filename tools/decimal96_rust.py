@@ -6,6 +6,61 @@ import os
 from pathlib import Path
 import subprocess
 import decimal96 as native
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT, COMPONENT, PACKET = native.ROOT, native.COMPONENT, native.PACKET
 CRATE = 'node115_decimal96_normalize'
@@ -77,17 +132,17 @@ def build(args):
     out = args.output
     out.mkdir(parents=True)
     inputs = b''.join(b'\t'.join(line.split(b'\t')[:4])+b'\n' for line in expected.splitlines())
-    (out/'inputs.tsv').write_bytes(inputs)
-    (out/'expected.tsv').write_bytes(expected)
-    (out/'driver.rs').write_text(DRIVER)
+    _atomic_write_bytes(out/'inputs.tsv', inputs)
+    _atomic_write_bytes(out/'expected.tsv', expected)
+    _atomic_write_text(out/'driver.rs', DRIVER)
     commands = []
 
     def execute(label, argv, expected_failure=False):
         argv = list(map(str, argv))
         print('PHASE:', label, flush=True)
         process = subprocess.run(argv, cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
-        (out/(label+'.stdout')).write_bytes(process.stdout)
-        (out/(label+'.stderr')).write_bytes(process.stderr)
+        _atomic_write_bytes(out/(label+'.stdout'), process.stdout)
+        _atomic_write_bytes(out/(label+'.stderr'), process.stderr)
         commands.append({'label': label, 'exitCode': process.returncode,
                          'argv': [a.replace(str(out), '$OUTPUT').replace(str(ROOT), '$REPO')
                                   .replace(str(args.rustc), '$RUSTC').replace(str(args.linker), '$LINKER') for a in argv],
@@ -129,11 +184,11 @@ def build(args):
         folder = out/('source-'+name)
         folder.mkdir()
         path = folder/'lib.rs'
-        path.write_text(text.replace(old, new))
-        (folder/'target-vectors.tsv').write_bytes(expected)
+        _atomic_write_text(path, text.replace(old, new))
+        _atomic_write_bytes(folder/'target-vectors.tsv', expected)
         if name == 'ignore-scale-cap':
             # Incorrect cap mutant must still finish normally for value comparison.
-            path.write_text(path.read_text().replace('scale -= 1;', 'scale = scale.saturating_sub(1);', 1))
+            _atomic_write_text(path, path.read_text().replace('scale -= 1;', 'scale = scale.saturating_sub(1);', 1))
         mutants.append(profile('mutant-'+name, path, 0, mutant=True))
     native.need(before == {p.name: native.digest(p.read_bytes()) for p in (source, args.rustc, args.linker, Path(__file__))}, 'build input changed')
     native.need(native.digest(args.binary.read_bytes()) == native.SHA, 'target input changed')
@@ -142,7 +197,7 @@ def build(args):
               'rust_mutants': mutants, 'operand_controls': controls(data), 'commands': commands,
               'captured_execution_or_emulation': False, 'abi_or_whole_function_equivalence': False,
               'component_gates_changed': False}
-    (out/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n')
+    _atomic_write_text(out/'RESULT.json', json.dumps(result, indent=2)+'\n')
     print(json.dumps({'status': 'PASS', 'cases': static['cases'], 'profiles': 3, 'compiled_mutants': len(mutants), 'operand_controls': 2}))
 
 if __name__ == '__main__':
