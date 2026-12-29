@@ -429,6 +429,12 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x3A and window[pos + 1] == 0x44):
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("pclmulqdq", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1265,18 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "pclmulqdq":
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            left = (self.xmm[row.a[1]] >> (64 if row.target & 0x10 else 0)) & ((1 << 64) - 1)
+            right = (src >> (64 if row.target & 0x01 else 0)) & ((1 << 64) - 1)
+            result = 0
+            while right:
+                if right & 1:
+                    result ^= left
+                left <<= 1
+                right >>= 1
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         else:
             self.step_vector(row, op)
         return row.next
