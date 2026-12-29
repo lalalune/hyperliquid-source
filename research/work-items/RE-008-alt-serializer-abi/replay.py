@@ -234,7 +234,7 @@ def replay(write=False):
         else:
             check((ROOT / path).read_bytes() == data and reg["evidence_sha256"][path] == sha(data), path)
     if write:
-        registry.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
+        registry.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
     print(HERE.name, DIGEST, dict(stats), dict(roles), "mutation and reversal controls passed")
     return report
 
