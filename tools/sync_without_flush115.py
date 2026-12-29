@@ -101,6 +101,25 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
 START = 0x604D500
@@ -412,7 +431,7 @@ def sync_without_flush(writer, use_fsync, sync_result=None,
             check("cold canary")
             raise BadAlloc("prev_error new[]")
         check("return canary")
-        return {"status": _fresh_error(5, PREV_ERROR_MSG), **effects}
+        return _strict_merge_pinned({"status": _fresh_error(5, PREV_ERROR_MSG)}, effects)
     effective, f = resolve_file(writer)
     effects["effective"] = effective
     if f is None:
@@ -427,8 +446,7 @@ def sync_without_flush(writer, use_fsync, sync_result=None,
             check("cold canary")
             raise BadAlloc("not_supported new[]")
         check("return canary")
-        return {"status": _fresh_error(3, NOT_SUPPORTED_MSG),
-                **effects}
+        return _strict_merge_pinned({"status": _fresh_error(3, NOT_SUPPORTED_MSG)}, effects)
     if sync_throws:
         raise SyncInternalThrew()
     effects["sync_internal_called"] = True
@@ -436,7 +454,7 @@ def sync_without_flush(writer, use_fsync, sync_result=None,
     if s["code"] != 0:
         effects["seen_error"] = True
     check("return canary")
-    return {"status": s, **effects}
+    return _strict_merge_pinned({"status": s}, effects)
 
 
 def run_case(inputs):
@@ -471,7 +489,7 @@ def run_case(inputs):
                "seen_error": writer["seen_error"],
                "effective": None, "sync_internal_called": False}
     except StackCheckFailed as failure:
-        out = {"outcome": "stack_check_failed", **failure.effects}
+        out = _strict_merge_pinned({"outcome": "stack_check_failed"}, failure.effects)
     if "invariant" in inputs:
         out["invariant"] = inputs["invariant"]
         out["invariant_expected"] = invariant_value(inputs["invariant"])
