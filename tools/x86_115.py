@@ -578,6 +578,15 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if opsize and not rep and not repne and \
+                    (0x20 <= three <= 0x25 or 0x30 <= three <= 0x35):
+                # PMOVSXBW/BD/BQ/WD/WQ/DQ (66 0F38 20-25) and
+                # PMOVZXBW/BD/BQ/WD/WQ/DQ (66 0F38 30-35): widen
+                # the low lanes of the source, sign- or
+                # zero-extending each into the next lane size.
+                reg, rm = modrm(True)
+                return finish("pmovsx" if three < 0x30 else "pmovzx",
+                              ("x", reg), rm, 16, target=three & 7)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1791,6 +1800,28 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pmovsx", "pmovzx"):
+            # target selects the widening: 0 byte->word (8 lanes),
+            # 1 byte->dword (4), 2 byte->qword (2), 3 word->dword
+            # (4), 4 word->qword (2), 5 dword->qword (2). The
+            # source is the low half/quarter of the operand; a
+            # memory source reads only the bytes consumed.
+            src_size, dst_size = ((1, 2), (1, 4), (1, 8),
+                                  (2, 4), (2, 8), (4, 8))[row.target]
+            count = 16 // dst_size
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]]
+            else:
+                source = int.from_bytes(
+                    self.memory.bytes_at(self.address(row.b),
+                                         src_size * count), "little")
+            value = 0
+            for index in range(count):
+                lane = (source >> (8 * src_size * index)) & MASK[src_size]
+                if op == "pmovsx" and lane & SIGN[src_size]:
+                    lane |= MASK[dst_size] ^ MASK[src_size]
+                value |= lane << (8 * dst_size * index)
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
