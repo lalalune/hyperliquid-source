@@ -144,6 +144,12 @@ def initial_state(case):
     _require_fields('INITIAL')
     st = bytearray(INITIAL)
     for offset, raw in case.pre:
+        # A write outside the PARSED_SIZE record slice-inserts into the
+        # bytearray, silently growing the state past the record the
+        # harness reads back (and writing outside it in the harness).
+        if type(offset) is not int or not 0 <= offset <= PARSED_SIZE - len(raw):
+            raise ValueError(
+                f'pre write at {offset!r} escapes the {PARSED_SIZE}-byte record')
         st[offset:offset + len(raw)] = raw
     return st
 
