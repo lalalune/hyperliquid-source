@@ -107,6 +107,15 @@ MSG_UNGUARDED = "Cannot make a shared Statistics from unguarded one "
 MASK64 = (1 << 64) - 1
 
 
+def _exact_int(value, name):
+    # A native dword/byte field: True aliases 1, an int subclass
+    # masks through its own __and__/__or__, and a str/float/None
+    # spelling crashed raw on the mask instead of refusing.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Verified byte-for-byte against the system libstdc++ for
@@ -173,7 +182,7 @@ class Status:
 
     def is_ok(self):
         # host.txt 0x60779b4 / translator.txt 0x6076c2e: cmpb $0x0,0x30(%rsp) / 0x40(%rsp)
-        return (self.code & 0xFF) == 0
+        return (_exact_int(self.code, "code") & 0xFF) == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -455,8 +464,8 @@ class CountedPtr:
         self.destroyed = False
 
     def release(self):
-        use = _field(self, "use_count") & 0xFFFFFFFF
-        weak = _field(self, "weak_count") & 0xFFFFFFFF
+        use = _exact_int(_field(self, "use_count"), "use_count") & 0xFFFFFFFF
+        weak = _exact_int(_field(self, "weak_count"), "weak_count") & 0xFFFFFFFF
         # 0x6077bbb / 0x6071c2b: packed (1, 1) == 0x100000001 fast-path zeroing before dispose.
         if ((weak << 32) | use) == 0x100000001:
             self.use_count = 0
@@ -473,7 +482,7 @@ class CountedPtr:
             if on_dispose is not None:
                 on_dispose(self)
             self.dispose()
-            post_weak = _field(self, "weak_count") & 0xFFFFFFFF
+            post_weak = _exact_int(_field(self, "weak_count"), "weak_count") & 0xFFFFFFFF
             self.weak_count = (post_weak - 1) & 0xFFFFFFFF
             if post_weak == 1:
                 self.destroyed = True
