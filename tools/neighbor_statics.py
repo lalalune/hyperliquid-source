@@ -89,6 +89,20 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -562,7 +576,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
                          'in_body': in_body(tb + m.start())})
     pat2 = re.compile(rb'(' + RIP_OPS + rb')(' + RIP_MODRM + rb')')
     for m in pat2.finditer(raw):
-        if m.start() > 0 and raw[m.start() - 1] in b'\x48\x49\x4c\x4d':
+        if m.start() > 0 and _strict_prev(raw, m.start(), 1) in b'\x48\x49\x4c\x4d':
             continue
         disp = struct.unpack_from('<i', raw, m.start() + 2)[0]
         target = tb + m.start() + 6 + disp
