@@ -638,7 +638,7 @@ their tags before assigning source-level type or signature-tracking meaning.
 
 
 def json_bytes(record):
-    return (json.dumps(record, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generated_files(data):
@@ -675,7 +675,7 @@ def main():
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, default=PACKET)
     args = parser.parse_args()
-    print(json.dumps(generate(args.binary, args.out), sort_keys=True))
+    print(json.dumps(generate(args.binary, args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
