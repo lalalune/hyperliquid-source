@@ -15,6 +15,8 @@ def sha(data):
 
 class SpawnWrapper(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-spawn-wrapper/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/src/main.rs', 'offline.log', 'replay.py', 'windows.json'])
         rows = [l.split() for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertEqual(len(rows), 8)
         for digest, rel in rows:
