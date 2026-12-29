@@ -221,7 +221,7 @@ def disp_count(data, lo, hi, disp):
     _exact_int(disp, 'disp')
     if not 0 <= disp < (1 << 32):
         raise ValueError('disp must be a u32')
-    return read_va(data, lo, hi - lo).count(struct.pack('<I', disp))
+    return (lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(read_va(data, lo, hi - lo), struct.pack('<I', disp))
 
 
 FUNCTIONS = {DRIVER: 0x5a07eb6, STEP: 0x5a08f7c, TAG0_FN: 0x548660e}
