@@ -217,7 +217,7 @@ def replay():
         sites = lsda.decode(data, pos, limit)[1] if pos else []
         edges = sites_for(code, b-a, sites)
         p, n = int(row['source_offset']), int(row['source_bytes'])
-        src = bytes.fromhex((HERE.parent/row['source_path']).read_text())[p:p+n]
+        src = bytes.fromhex((HERE.parent/row['source_path']).read_text(encoding="utf-8"))[p:p+n]
         require(len(src) == n != len(body) and digest(src) == row['source_sha256'], 'source extent')
         incoming = predecessors(code)
         for _, _, pad, action, filters in sites:
@@ -274,8 +274,8 @@ if __name__ == '__main__':
     result = replay()
     path = HERE/'records.json'
     if sys.argv[1:] == ['--write']:
-        path.write_text(json.dumps(result, separators=(',', ':'))+'\n')
-    require(json.dumps(result, separators=(',', ':'))+'\n' == path.read_text(), 'record drift')
+        path.write_text(json.dumps(result, separators=(',', ':'))+'\n', encoding="utf-8")
+    require(json.dumps(result, separators=(',', ':'))+'\n' == path.read_text(encoding="utf-8"), 'record drift')
     print(HERE.name, lsda.SHA, cs.__version__, result['totals'])
     for a, record in result['timers'].items():
         print(a, 'first difference', hex(record['first_difference']), 'pads', len(record['paths']))
