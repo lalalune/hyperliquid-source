@@ -20,6 +20,62 @@ import sys
 
 from artifacts import ROOT
 from mcp_stdio import JsonLineReader
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 PROTOCOL_VERSION = '2025-06-18'
 
@@ -209,17 +265,17 @@ def main(argv=None):
                 send({'jsonrpc':'2.0','id':4,'method':'tools/call','params':{
                     'name':'procedure_pseudo_code','arguments':{'procedure':f'file-offset:{entry_offset:#x}'}}})
                 native = receive(4, timeout=420)
-                (work / 'visor-native-call.json').write_text(json.dumps(native, indent=2) + '\n', encoding='utf-8', newline='\n')
+                _atomic_write_text(work / 'visor-native-call.json', json.dumps(native, indent=2) + '\n', encoding='utf-8', newline='\n')
                 record = validate_native_record(
                     extract_tool_result(
                         native, 'procedure_pseudo_code',
                         'Native smoke failed; inspect work/rea-smoke/visor-native-call.json'),
                     target_info['sha256'])
-                (work / 'visor-native-evidence.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
+                _atomic_write_text(work / 'visor-native-evidence.json', json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
                 report['entry_file_offset'] = hex(entry_offset)
                 report['native_evidence_id'] = record['evidence_id']
                 report['native_profile'] = 'native-smoke (reduced analysis)'
-            (work / 'mcp-handshake.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
+            _atomic_write_text(work / 'mcp-handshake.json', json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
             print(f"REA {expected} stdio MCP handshake passed; Ghidra {ghidra['availability']['status']}.")
         finally:
             cleanup_error = None
