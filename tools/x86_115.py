@@ -579,6 +579,17 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] in (0xC8, 0xC9, 0xFA, 0xFB):
+            # MONITOR (0F 01 C8) arms a store monitor on the
+            # address in RAX and MWAIT (0F 01 C9) waits for a
+            # store or interrupt; MONITORX/MWAITX (0F 01 FA/FB)
+            # are the AMD forms. In this single-threaded model
+            # the wait returns at once, as with UMONITOR/UMWAIT.
+            name = {0xC8: "monitor", 0xC9: "mwait",
+                    0xFA: "monitorx", 0xFB: "mwaitx"}[window[pos]]
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1802,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("monitor", "mwait", "monitorx", "mwaitx"):
+            pass
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
