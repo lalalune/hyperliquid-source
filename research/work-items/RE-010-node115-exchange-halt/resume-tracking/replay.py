@@ -33,8 +33,8 @@ def build():
         (root/part/"src").mkdir(exist_ok=True)
     with (root/"Cargo.toml").open("a") as manifest:
         manifest.write("\n[profile.release.package.hl_w12_coll_lib]\ncodegen-units = 16\n")
-    helper = (src/"resume.rs").read_text().split("static LAZY_308")[0]
-    (root/"lib_coll/src/lib.rs").write_text(helper)
+    helper = (src/"resume.rs").read_text(encoding="utf-8").split("static LAZY_308")[0]
+    (root/"lib_coll/src/lib.rs").write_text(helper, encoding="utf-8")
     shutil.copy(src/"resume_remove.rs", root/"bin_coll/src/main.rs")
     for f in sorted(root.glob("*/src/*.rs")) + [root/"Cargo.lock"]:
         print(f.name, sha(f.read_bytes()))
