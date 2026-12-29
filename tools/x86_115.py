@@ -579,6 +579,12 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x09 and rep and not (opsize or repne):
+            # WBNOINVD (F3 0F 09) writes back modified cache lines
+            # without invalidating them; like the fences it
+            # changes no interpreter state in this model. The
+            # plain WBINVD encoding stays undecodable.
+            return finish("wbnoinvd")
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1797,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "wbnoinvd":
+            pass
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
