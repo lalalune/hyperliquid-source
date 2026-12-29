@@ -97,7 +97,7 @@ def facts(data):
                     if s<=address<e),None)
         if owner is None: raise ValueError("Caller outside declared owners")
         rows=decoded(data,secs,owner["start"],owner["end"])
-        ins=next((r for r in rows if int(r["address"],16)==address),None)
+        ins=(lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((r for r in rows if int(r["address"],16)==address)), object())
         if ins is None or ins["mnemonic"]!="call" or ins["operands"]!=hex(target):
             raise ValueError("Unqualified direct call")
     literal=b"invalid bool value, must be 0 or 1"
