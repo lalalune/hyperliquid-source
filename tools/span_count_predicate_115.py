@@ -52,6 +52,13 @@ def span_count_predicate(obj):
     # offsets without being them.
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict: %r" % (obj,))
+    # The record is exactly the three qwords the predicate
+    # reads: an undocumented key (or a float/str spelling
+    # beside them) hid in the map and the predicate ran over
+    # a record that is not the modelled object.
+    if any(type(key) is not int for key in obj) or \
+            set(obj) != {0x00, 0x08, 0x10}:
+        raise ValueError("obj is not an exact three-field record")
     for offset in (0x00, 0x08, 0x10):
         if not any(type(key) is int and key == offset for key in obj):
             raise ValueError("obj is missing field %#x" % offset)
