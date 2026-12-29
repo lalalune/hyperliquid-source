@@ -327,6 +327,14 @@ def tree_bounds(height):
 
 
 def split_total(total, parts, low, high, rng):
+    # The distribution loop only terminates when the split is
+    # feasible: total above parts*high (or below parts*low, or
+    # low>high / parts<1) left extra units with nowhere to go
+    # and spun forever picking full slots. Refuse up front.
+    if any(type(v) is not int for v in (total, parts, low, high)) or \
+            parts < 1 or low < 0 or high < low or \
+            not parts * low <= total <= parts * high:
+        raise ValueError('split_total requires a feasible exact-int split')
     sizes = [low] * parts
     extra = total - low * parts
     for _ in range(extra):
