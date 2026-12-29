@@ -61,10 +61,26 @@ def teardown(holder):
         if type(elements) is not list:
             raise ValueError(
                 "vector %s elements is not a list" % name)
+        capacity_bytes = _qword("capacity_bytes", capacity_bytes)
         if not begin_present:
             if elements:
                 raise ValueError(f"vector {name}: null begin with elements")
+            if capacity_bytes:
+                # A null begin has no buffer to free: a nonzero
+                # capacity was silently dropped on this arm (a
+                # non-integer capacity was not even read).
+                raise ValueError(
+                    f"vector {name}: null begin with capacity")
             continue
+        if capacity_bytes % 32 or \
+                capacity_bytes < 32 * len(elements):
+            # Elements are 32-byte strings in this buffer: a
+            # capacity that is not a multiple of 32, or smaller
+            # than the elements it holds, is a buffer no such
+            # vector can have, yet it was recorded as the free.
+            raise ValueError(
+                f"vector {name}: capacity_bytes inconsistent "
+                "with elements")
         for index, element in enumerate(elements):
             if type(element) is not tuple or len(element) != 2:
                 raise ValueError(
@@ -79,6 +95,5 @@ def teardown(holder):
                 # sized delete takes (capacity + 1) modulo 2**64.
                 size = (_qword("capacity", capacity) + 1) & MASK64
                 frees.append(("elem", name, index, size))
-        frees.append(("buffer", name,
-                      _qword("capacity_bytes", capacity_bytes)))
+        frees.append(("buffer", name, capacity_bytes))
     return frees
