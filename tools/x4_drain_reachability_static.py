@@ -79,6 +79,25 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from elf_index import sections, unwind_index
@@ -540,7 +559,7 @@ def reference_census(data):
         for key in ('pointer_occurrences', 'immediate32_occurrences',
                     'relocation_addends', 'rip_relative'):
             check(got[key] == [], f'{role}: {key} not empty: {got[key]}')
-        records[role] = {'target': hex(t), **got}
+        records[role] = _strict_merge_pinned({'target': hex(t)}, got)
 
     # (f) fall-through into drain_x4: the preceding FDE must be
     # the pinned preceding body and the gap must be int3 fill
