@@ -156,7 +156,12 @@ def current_carve(end, remaining, size):
     size = _exact(size, "size")
     if remaining < size:
         return None
-    new_end = (end - size) & MASK64
+    # The carve is [end - size, end): an end below the size
+    # wrapped the result/new end to nearly 2**64, a pointer
+    # no block ending at end can contain.
+    if end < size:
+        raise ValueError("block end is below the carve size")
+    new_end = end - size
     return (new_end, new_end, (remaining - size) & MASK64)
 
 
