@@ -325,7 +325,7 @@ def generate(binary,output):
         specs+=[v['fde'][0:2] for v in CALLERS.values()]
         specs+=[v['fde'][0:2] for v in PARENTS.values()]
         for a,b in specs:
-            rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows=[l for l in native.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(a)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(b)}' in l]
             if len(rows)!=1:
                 raise ValueError('native priority supply FDE disagreement')
             lines.extend(rows)
