@@ -1102,7 +1102,7 @@ def write_outputs(record, out):
         ('envelope-paths.json', record['envelope']),
         ('open-case.json', record['open_case']),
     ):
-        (out/name).write_text(json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=True)+'\n',
+        (out/name).write_text(json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False)+'\n',
                               encoding='utf-8', newline='\n')
 
 
@@ -1114,7 +1114,7 @@ def main():
     image = Image(blob)
     record = collect(image)
     write_outputs(record, args.out)
-    print(json.dumps(record['metrics'], sort_keys=True))
+    print(json.dumps(record['metrics'], sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
