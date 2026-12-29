@@ -2200,7 +2200,7 @@ def edits_for(image, rows, seen):
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.op in ("cmov", "set"):
-            at = next(i for i in range(row.size) if data[i] == 0x0F) + 1
+            at = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in range(row.size) if data[i] == 0x0F)), object()) + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.imm_at is not None and row.op not in ("call", "jmp"):
@@ -2270,7 +2270,7 @@ def structural_controls(image, harness, cases):
             rows.append((label + " is refused as a function start", "detected"))
     for label, slot, target in (("rate slot against the integer rate", SLOT_RATE, RATE_INT), ("utilization slot against the rate", SLOT_UTIL_F64, RATE)):
         rows.append((label + " is not a relative slot to that target", "detected" if image.relative().get(slot) != target else "MISSED"))
-    probe = next(case for case in cases if case.name == "half used" and case.kind == RATE_INT)
+    probe = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((case for case in cases if case.name == "half used" and case.kind == RATE_INT)), object())
     wrong = Case("wrong kind", UTIL_WORD, rec=probe.rec)
     before, got = harness.run(wrong)
     rows.append(("result of one entry compared with the rule of another", "detected" if got != spec_run(probe, before) else "MISSED"))
