@@ -22,7 +22,7 @@ quota = r[0x3c199d4].operands[0].mem.disp-r[0x3c19991].operands[0].mem.disp
 assert quota == 72
 left = prior['ring'](0,104,16)
 right = prior['ring'](0,48,24)
-out = prior['common']['run_probe']((here/'probe.rs').read_text())
+out = prior['common']['run_probe']((here/'probe.rs').read_text(encoding="utf-8"))
 strings = b''
 for i,line in zip(range(64),out.splitlines(),strict=True):
     user = bytes([37*i%67])*20
