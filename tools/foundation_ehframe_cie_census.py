@@ -27,6 +27,25 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -158,7 +177,7 @@ def read_encoded(buf, off, enc, field_va, end=None):
             raise CheckError('truncated encoded pointer at 0x%x' % off)
         code = {0x00: 'Q', 0x02: 'H', 0x03: 'I', 0x04: 'Q',
                 0x0a: 'h', 0x0b: 'i', 0x0c: 'q'}[fmt]
-        val = struct.unpack_from('<' + code, buf, off)[0]
+        val = _unpack_from_strict('<' + code, buf, off)[0]
         off += size
     if app == 0x10:
         val = (val + field_va) & MASK64
@@ -202,7 +221,7 @@ def elf_sections(data):
         base = shoff + index * ELF64_SECTION
         if base + ELF64_SECTION > len(data):
             raise CheckError('section table past end of file')
-        return struct.unpack_from('<IIQQQQIIQQ', data, base)
+        return _unpack_from_strict('<IIQQQQIIQQ', data, base)
 
     first = raw_entry(0)
     if shnum == 0:
@@ -417,7 +436,7 @@ def parse_eh_frame(buf, eh_va):
     while pos < total:
         if total - pos < 4:
             raise CheckError('trailing partial .eh_frame record at 0x%x' % pos)
-        length = struct.unpack_from('<I', buf, pos)[0]
+        length = _unpack_from_strict('<I', buf, pos)[0]
         if length == 0:
             terminator = pos
             if buf[pos + 4:] != bytes(total - pos - 4):
@@ -433,7 +452,7 @@ def parse_eh_frame(buf, eh_va):
         if end > total:
             raise CheckError('record at 0x%x overruns .eh_frame' % pos)
         raw = buf[pos:end]
-        ident = struct.unpack_from('<I', buf, body)[0]
+        ident = _unpack_from_strict('<I', buf, body)[0]
         if ident == 0:
             entry = _parse_cie(buf, body + 4, end, eh_va)
             entry = dict({'section_offset': '0x%x' % pos}, **entry)
