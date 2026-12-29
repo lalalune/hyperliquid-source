@@ -11,7 +11,7 @@ import tempfile
 here = Path(__file__).parent
 m = runpy.run_path(str(here.parent / "ranked-insertion/replay.py"))
 read, sha = m["read"], m["sha"]
-source = m["model"].split("use std::collections::LinkedList")[0] + (here / "filter.rs").read_text()
+source = m["model"].split("use std::collections::LinkedList")[0] + (here / "filter.rs").read_text(encoding="utf-8")
 command = "cargo +1.95.0 rustc --offline --locked --release -- -Csave-temps"
 pattern = "13with_producer17|24bridge_producer_consumer6helper17|ListVecFolder.*8complete17|6Folder12consume_iter17"
 def build(test):
@@ -20,7 +20,7 @@ def build(test):
         root.mkdir()
         for src, dest in [("profile.toml", "Cargo.toml"), ("deps.lock", "Cargo.lock")]:
             (root / dest).write_bytes((here / src).read_bytes())
-        (root / "row.rs").write_text(source)
+        (root / "row.rs").write_text(source, encoding="utf-8")
         sp.run(command.split(), cwd=root, check=True)
         out = {}
         for obj in (root / "target/release/deps").glob("row.row*.o"):
@@ -95,6 +95,6 @@ if __name__ == "__main__":
     files={"records.json":json.dumps(result,indent=2)+"\n","bridge.hex":records[1]["source"]+"\n"}
     for f,data in files.items():
         if sys.argv[1:]==["--emit"]:
-            (here/f).write_text(data)
+            (here/f).write_text(data, encoding="utf-8")
         else:
-            assert (here/f).read_text()==data
+            assert (here/f).read_text(encoding="utf-8")==data
