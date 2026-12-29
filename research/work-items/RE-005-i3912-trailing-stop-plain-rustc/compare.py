@@ -293,8 +293,8 @@ def negative(node):
 def registry(record):
     """(address, what it reaches) of every referent, from the byte and data window registries."""
     def windows(index, key):
-        top = json.loads((ROOT / index).read_text())
-        for part in [top] + [json.loads((ROOT / p).read_text()) for p in top['shards']]:
+        top = json.loads((ROOT / index).read_text(encoding="utf-8"))
+        for part in [top] + [json.loads((ROOT / p).read_text(encoding="utf-8")) for p in top['shards']]:
             yield from (w for w in (part if isinstance(part, list) else part.get(key, [])) if w['target'] == 'node115')
     want = {int(r.get('slot_function', '0'), 16) or r['address'] for r in record['referents'].values()}
     code = {w['start']: w for w in windows('research/byte-windows.json', 'windows') if w['start'] in want}
@@ -330,8 +330,8 @@ def main():
         data = b''.join(body for _, body in built)
         if args.write and not k:
             (HERE / 'body.bin').write_bytes(data)
-            (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, records=[r for r, _ in built]), indent=1) + '\n')
-        stored = json.loads((HERE / 'records.json').read_text())['records']
+            (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, records=[r for r, _ in built]), indent=1) + '\n', encoding="utf-8")
+        stored = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']
         require([r for r, _ in built] == stored and data == (HERE / 'body.bin').read_bytes(), f'build {k + 1} differs from the stored records')
         print(f'build {k + 1}: the same bodies and records')
     whole = b''
@@ -357,7 +357,7 @@ def main():
 
 def load():
     data = (HERE / 'body.bin').read_bytes()
-    for r in json.loads((HERE / 'records.json').read_text())['records']:
+    for r in json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']:
         yield r, data[r['source_offset']:r['source_offset'] + r['end'] - r['start']]
 
 
