@@ -4,8 +4,8 @@
 import collections, copy, hashlib, json, os, pathlib, shutil, subprocess, sys, re
 P = pathlib.Path(__file__).resolve().parent
 ROOT = pathlib.Path.cwd()
-INPUTS = json.loads((P/'inputs.json').read_text())
-RECORDS = json.loads((P/'focused-records.json').read_text())
+INPUTS = json.loads((P/'inputs.json').read_text(encoding="utf-8"))
+RECORDS = json.loads((P/'focused-records.json').read_text(encoding="utf-8"))
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SOURCE = pathlib.Path('research/work-items/RE-008-fam-a-order-decoders/state')
 def digest(b): return hashlib.sha256(b).hexdigest()
@@ -90,7 +90,7 @@ def run_one(u):
     with (ROOT/'build.log').open('w') as log:
         proc=subprocess.run(cmd,cwd=ROOT/SOURCE,env=env,stdout=log,stderr=subprocess.STDOUT)
     if proc.returncode:
-        log=(ROOT/'build.log').read_text()
+        log=(ROOT/'build.log').read_text(encoding="utf-8")
         undefined=set(re.findall(r'undefined symbol: (\w+)',log))
         expected={'_rjem_malloc','_rjem_calloc','_rjem_mallocx','_rjem_rallocx','_rjem_realloc','_rjem_sdallocx'}
         require(proc.returncode==101 and undefined==expected and 'error[E' not in log,
@@ -100,8 +100,8 @@ def run_one(u):
     require(result['records'],'no bindings')
     result['link_exit_code']=proc.returncode
     expected=P/'measurements.json'
-    if expected.exists(): require(json.loads(expected.read_text())==stable(result),'committed measurements differ')
-    (ROOT/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+    if expected.exists(): require(json.loads(expected.read_text(encoding="utf-8"))==stable(result),'committed measurements differ')
+    (ROOT/'result.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     print(len(result['records']),'bindings; corruption controls passed',flush=True)
 
 def main():
@@ -119,10 +119,10 @@ def main():
         local=base/P.relative_to(ROOT); shutil.copytree(P,local,dirs_exist_ok=True)
         subprocess.run([sys.executable,str(local/'replay.py')],cwd=base,
                        env=dict(os.environ,W21_ISOLATED='1'),check=True)
-        results.append(json.loads((base/'result.json').read_text()))
+        results.append(json.loads((base/'result.json').read_text(encoding="utf-8")))
         print(label,'isolated replay passed',flush=True)
     require(stable(results[0])==stable(results[1]), 'absolute-path replay differs outside crate disambiguators')
-    (work/'result.json').write_text(json.dumps(stable(results[0]),indent=2)+'\n')
-    (work/'symbols.json').write_text(json.dumps([[{'start':r['start'],'symbol':r['symbol']} for r in result['records']] for result in results],indent=2)+'\n')
+    (work/'result.json').write_text(json.dumps(stable(results[0]),indent=2)+'\n', encoding="utf-8")
+    (work/'symbols.json').write_text(json.dumps([[{'start':r['start'],'symbol':r['symbol']} for r in result['records']] for result in results],indent=2)+'\n', encoding="utf-8")
     print('PASS: two isolated source builds, byte/FDE/LSDA comparisons and corruption controls; diagnostic crate hashes normalized')
 if __name__=='__main__': main()
