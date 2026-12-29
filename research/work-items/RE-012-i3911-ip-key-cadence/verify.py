@@ -365,10 +365,10 @@ def main():
     }
     blob = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if write:
-        (HERE / "vectors.tsv").write_text(tsv)
-        (HERE / "records.json").write_text(blob)
+        (HERE / "vectors.tsv").write_text(tsv, encoding="utf-8")
+        (HERE / "records.json").write_text(blob, encoding="utf-8")
     else:
-        if (HERE / "vectors.tsv").read_text() != tsv or (HERE / "records.json").read_text() != blob:
+        if (HERE / "vectors.tsv").read_text(encoding="utf-8") != tsv or (HERE / "records.json").read_text(encoding="utf-8") != blob:
             raise X.EvidenceError("retained vectors.tsv/records.json differ from the re-derivation")
     print("static key path: consensus_rpc, acquire, wrapper, provider, gossip_rpc OK")
     print("cadence rows=%d match_restored=%d match_92ba9612c0=%d controls_killed=%d/%d vectors_sha256=%s" % (
