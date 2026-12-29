@@ -554,10 +554,10 @@ def generate(out):
         "mismatches": bad,
     }
     with open(out / "summary.json", "w", newline="\n") as g:
-        json.dump(summary, g, indent=2, sort_keys=True)
+        json.dump(summary, g, indent=2, sort_keys=True, allow_nan=False)
         g.write("\n")
     with open(out / "measure.json", "w", newline="\n") as g:
-        json.dump({"cases": n, "negative_controls": neg, "negative_detected": det}, g, indent=2)
+        json.dump({"cases": n, "negative_controls": neg, "negative_detected": det}, g, indent=2, allow_nan=False)
         g.write("\n")
     for f in files.values():
         f.close()
@@ -569,7 +569,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     summary, neg, det = generate(Path(args.out))
-    print(json.dumps(summary, sort_keys=True), neg, det)
+    print(json.dumps(summary, sort_keys=True, allow_nan=False), neg, det)
     return 0
 
 
