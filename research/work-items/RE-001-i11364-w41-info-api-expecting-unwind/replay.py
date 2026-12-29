@@ -31,7 +31,7 @@ def main():
     target = uw['Target'](data)
     specs = [s for s in census['load_all_specs']() if s[2] == 'info-api' and s[-1] is not None]
     assert len(specs) == 41
-    registry = json.loads((ROOT / 'research/byte-windows/fp-info-api.json').read_text())['windows']
+    registry = json.loads((ROOT / 'research/byte-windows/fp-info-api.json').read_text(encoding="utf-8"))['windows']
     version = subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip()
     assert version == 'rustc 1.95.0 (59807616e 2026-04-14)'
     flags = census['RUSTC_FLAGS']
@@ -121,9 +121,9 @@ def main():
             rejected_controls=sum(len(r['rejected_controls']) for r in rows)))
     destination = HERE / 'measurements.json'
     if '--write' in sys.argv:
-        destination.write_text(json.dumps(doc, indent=2)+'\n')
+        destination.write_text(json.dumps(doc, indent=2)+'\n', encoding="utf-8")
     else:
-        assert json.loads(destination.read_text()) == doc, 'fresh build differs from measurements'
+        assert json.loads(destination.read_text(encoding="utf-8")) == doc, 'fresh build differs from measurements'
     print(json.dumps(doc['summary'], sort_keys=True))
 
 if __name__ == '__main__':
