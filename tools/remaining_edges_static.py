@@ -48,6 +48,17 @@ from .rela.dyn addends; the TLS facts come from the
 PT_TLS program header and the .tdata template bytes.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import re
@@ -593,8 +604,8 @@ def call_censuses(data):
     text = next(s for s in sections(data) if s['name'] == '.text')
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
-    wanted = {v: k for k, v in CALL_TARGETS.items()}
-    hits = {k: [] for k in CALL_TARGETS}
+    wanted = strict_dict_comp(((v), (k)) for k, v in (CALL_TARGETS.items()))
+    hits = strict_dict_comp(((k), ([])) for k in (CALL_TARGETS))
     for m in re.finditer(rb'[\xe8\xe9]', blob):
         i = m.start()
         rel = int.from_bytes(blob[i + 1:i + 5], 'little',
