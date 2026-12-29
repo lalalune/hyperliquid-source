@@ -101,11 +101,11 @@ with tempfile.TemporaryDirectory(dir='work') as t:
                 found.append(a)
     assert sorted(found)==[0x5c41140,0x5c41650]
     for file in Path('src/node115-owned-db-open').glob('*.rs'):
-        data = file.read_text()
+        data = file.read_text(encoding="utf-8")
         if file.name=='family.rs':
             assert data.count('pub(crate) fn wrap_families')==1
             data = data.replace('pub(crate) fn wrap_families','pub fn wrap_families')
-        (tmp/file.name).write_text(data)
+        (tmp/file.name).write_text(data, encoding="utf-8")
     for opt in (0,3):
         cmd = ['rustc','--edition=2021','-Cpanic=unwind',f'-Copt-level={opt}']
         lib = tmp/'libdb.rlib'
