@@ -108,7 +108,7 @@ doc = {"target_sha256": SHA, "rustc": run("rustc", "-V").strip(),
 text_doc = json.dumps(doc, indent=1) + "\n"
 if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(raw)
-    (HERE / "windows.json").write_text(text_doc)
-assert (HERE / "bodies.bin").read_bytes() == raw and (HERE / "windows.json").read_text() == text_doc
+    (HERE / "windows.json").write_text(text_doc, encoding="utf-8")
+assert (HERE / "bodies.bin").read_bytes() == raw and (HERE / "windows.json").read_text(encoding="utf-8") == text_doc
 print("bodies.bin", sha256(raw).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest())
 print("1 FDE, 196 target bytes, 144/144 non-relocation bytes equal, 13 relocation fields resolved")
