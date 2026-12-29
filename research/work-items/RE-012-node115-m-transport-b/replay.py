@@ -45,8 +45,8 @@ def build(tmp):
             lines.append(f"#[no_mangle] pub static {name}: &core::panic::Location<'static> =")
             lines.append(" " * (col - 1) + "core::panic::Location::caller();")
         (tmp/path).parent.mkdir(parents=True, exist_ok=True)
-        (tmp/path).write_text("\n".join(lines))
-    (tmp/"lib.rs").write_text("\n".join(modules))
+        (tmp/path).write_text("\n".join(lines), encoding="utf-8")
+    (tmp/"lib.rs").write_text("\n".join(modules), encoding="utf-8")
     rust = ["rustc", "+1.95.0"]
     subprocess.run(rust + ["--edition=2021", "--crate-type=lib", "--emit=obj",
                            "-Cpanic=abort", "-Crelocation-model=pic", "-O", "lib.rs"],
