@@ -73,12 +73,12 @@ def judge(image, case):
 
 def main():
     image = unwind.load_target()
-    cases = json.loads((HERE / "cases.json").read_text())
+    cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
     rows = [judge(image, case) for case in cases]
     text = json.dumps(rows, indent=1) + "\n"
     if "--write" in sys.argv:
-        (HERE / "results.json").write_text(text)
-    need((HERE / "results.json").read_text() == text, "results.json differs")
+        (HERE / "results.json").write_text(text, encoding="utf-8")
+    need((HERE / "results.json").read_text(encoding="utf-8") == text, "results.json differs")
     for case, row in zip(cases, rows):
         state = "EQUAL outside its relocation fields" if row["equal"] else \
             f"NOT equal: {row['different'][0]} of {row['instructions'][0]} node and {row['different'][1]} of {row['instructions'][1]} built instructions differ"\
