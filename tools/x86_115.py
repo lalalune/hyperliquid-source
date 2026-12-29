@@ -459,6 +459,21 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0xC4 and not (opsize or rep or repne) and not rex:
+        # BLSI/BLSMSK/BLSR (VEX3, m-mmmm=2, L=0, pp=00, opcode F3;
+        # ModRM reg field /3, /2, /1): the destination is VEX.vvvv
+        # (inverted) and the source is the r/m operand. The VEX
+        # R/X/B bits (inverted) play the REX role for ModRM/SIB.
+        vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
+        if vex2 & 31 != 2 or vex3 & 7 or opcode != 0xF3:
+            raise EvidenceError("undecodable vex3 opcode at %#x" % va)
+        pos += 3
+        rex = ((~vex2 & 0x80) >> 5) | ((~vex2 & 0x40) >> 5) | ((~vex2 & 0x20) >> 5)
+        reg, rm = modrm()
+        if reg & 7 not in (1, 2, 3):
+            raise EvidenceError("unsupported bmi1 group opcode at %#x" % va)
+        return finish({1: "blsr", 2: "blsmsk", 3: "blsi"}[reg & 7],
+                      ("r", (~vex3 >> 3) & 15), rm, 8 if vex3 & 0x80 else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1537,24 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("blsi", "blsmsk", "blsr"):
+            # BMI1 lowest-set-bit operations. CF is set exactly when
+            # the source is zero and ZF when the result is zero;
+            # OF/SF/PF/AF are undefined. The source is read before
+            # the destination write, so aliasing is safe.
+            source = self.get(row.b, width)
+            if op == "blsi":
+                result = source & -source
+            elif op == "blsmsk":
+                result = source ^ (source - 1)
+            else:
+                result = source & (source - 1)
+            result &= MASK[width]
+            self.cf = source == 0
+            self.zf = result == 0
+            self.unsupported_flags.difference_update(("cf", "zf"))
+            self.unsupported_flags.update(("of", "sf", "pf", "af"))
+            self.put(row.a, width, result)
         else:
             self.step_vector(row, op)
         return row.next
