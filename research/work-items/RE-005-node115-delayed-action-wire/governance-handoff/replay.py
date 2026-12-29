@@ -14,7 +14,7 @@ for va,n in [(0x2755d50,21),(0x2755f83,16),(0x2bccb4e,14),(0x2bcbfa0,14)]:
 
 source = here.parents[1]/'RE-005-node115-action-named-wire/governance-dispatch/target.log'
 count = 0
-for line in source.read_text().splitlines():
+for line in source.read_text(encoding="utf-8").splitlines():
     if not line.startswith('wire '):
         continue
     _,mode,raw,inner,base,data = line.split()
