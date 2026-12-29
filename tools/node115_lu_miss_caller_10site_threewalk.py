@@ -61,6 +61,20 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
                       "RE-001-node115-lu-miss-caller-10site-threewalk")
@@ -1378,7 +1392,7 @@ def _leb(data, p, signed):
     else:
         if result > _U64:
             raise ValueError("unsigned LEB128 value escapes u64")
-        if p - start > 1 and data[p - 1] == 0:
+        if p - start > 1 and _strict_prev(data, p, 1) == 0:
             raise ValueError("unsigned LEB128 value is not minimal")
     return result, p
 
@@ -1974,7 +1988,7 @@ def main():
     check("target FDE start", i < len(fdes) and fdes[i][0] == START)
     check("target FDE end", i < len(fdes) and fdes[i][1] == END)
     check("target FDE size 5175", END - START == 5175)
-    prev = fdes[i - 1]
+    prev = _strict_prev(fdes, i, 1)
     check("prev FDE 0x63d0080..0x63d0398",
           prev == (0x63D0080, 0x63D0398), str(prev))
     check("prev gap 8", START - prev[1] == 8)
