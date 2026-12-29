@@ -188,7 +188,7 @@ def body_roles(rows):
 
 
 def classify(text):
-    return NAMES.index(text) if text in NAMES else None
+    return (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(NAMES, text) if text in NAMES else None
 
 
 # ---------------------------------------------------------------- recording stubs
