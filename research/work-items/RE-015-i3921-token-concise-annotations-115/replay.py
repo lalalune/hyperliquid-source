@@ -193,7 +193,7 @@ def main():
         idx = ",".join(map(str, tokens))
         lines.append(f"{st:40} index [{idx}] cap {cap} head {head} -> {rows} rows; reply {status} {body}")
         tsv.append(f"{st}\t{idx}\t{rows}\t{status}\t{body}")
-    (HERE / "vectors.tsv").write_text("\n".join(tsv) + "\n")
+    (HERE / "vectors.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8")
     lines.append("# mutation controls")
     for label, patches in CONTROLS:
         try:
