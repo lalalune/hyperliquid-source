@@ -132,13 +132,13 @@ def main():
         doc = json.dumps(dict(target_sha256=uc.SHA256, records=records), separators=(',', ':')) + '\n'
         text = check(records, target)
         if args.write:
-            data.write_text(doc)
-            results.write_text(text)
-        require(doc == data.read_text(), 'compiler output changed')
+            data.write_text(doc, encoding="utf-8")
+            results.write_text(text, encoding="utf-8")
+        require(doc == data.read_text(encoding="utf-8"), 'compiler output changed')
     doc = json.loads(data.read_bytes())
     require(doc['target_sha256'] == uc.SHA256, 'input digest')
     rows = doc['records']
-    require(check(rows, target) == results.read_text(), 'unwind ledger changed')
+    require(check(rows, target) == results.read_text(encoding="utf-8"), 'unwind ledger changed')
     print('Linux x86-64 node #115', uc.SHA256)
     print(len(rows), 'exact frames;', sum(targets.values()), 'code bytes')
     print('relocations', sorted(Counter(k for r in rows for _, k in r['relocations']).items()))
