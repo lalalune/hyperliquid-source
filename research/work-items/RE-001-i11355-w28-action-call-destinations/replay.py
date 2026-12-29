@@ -25,7 +25,7 @@ EXPLICIT = ['RE-010-i3912-action-serializers-rmp0814',
             'RE-010-i3912-direct-action-decoders-wave2']
 def digest(b): return hashlib.sha256(b).hexdigest()
 def git(*args): return subprocess.check_output(['git', *args], cwd=ROOT)
-def save(p, x): p.write_text(json.dumps(x, sort_keys=True, separators=(',', ':')) + '\n')
+def save(p, x): p.write_text(json.dumps(x, sort_keys=True, separators=(',', ':')) + '\n', encoding="utf-8")
 
 class Audit:
     def __init__(self, revision):
@@ -291,7 +291,7 @@ def pair_table(result):
 def main():
     write='--write' in sys.argv
     meta_path=HERE/'inputs.json'
-    revision=git('rev-parse','origin/main').decode().strip() if write else json.loads(meta_path.read_text())['registry_revision']
+    revision=git('rev-parse','origin/main').decode().strip() if write else json.loads(meta_path.read_text(encoding="utf-8"))['registry_revision']
     a=Audit(revision)
     result=a.run()
     result['controls']=controls(a,result)
@@ -310,14 +310,14 @@ def main():
                   target_sha256=SHA)
     if write:
         save(HERE/'measurements.json',result);save(meta_path,metadata)
-        (HERE/'raw-objdump.txt').write_text(raw)
-        (HERE/'windows.tsv').write_text(table)
+        (HERE/'raw-objdump.txt').write_text(raw, encoding="utf-8")
+        (HERE/'windows.tsv').write_text(table, encoding="utf-8")
     else:
-        expected=json.loads((HERE/'measurements.json').read_text())
+        expected=json.loads((HERE/'measurements.json').read_text(encoding="utf-8"))
         assert result==expected,'measurement drift'
-        assert raw==(HERE/'raw-objdump.txt').read_text(),'objdump drift'
-        assert table==(HERE/'windows.tsv').read_text(),'pair table drift'
-        pinned=json.loads(meta_path.read_text());assert a.inputs==pinned['input_sha256'],'input drift'
+        assert raw==(HERE/'raw-objdump.txt').read_text(encoding="utf-8"),'objdump drift'
+        assert table==(HERE/'windows.tsv').read_text(encoding="utf-8"),'pair table drift'
+        pinned=json.loads(meta_path.read_text(encoding="utf-8"));assert a.inputs==pinned['input_sha256'],'input drift'
     print(json.dumps({k:v for k,v in result.items() if k!='windows'},sort_keys=True,indent=2))
     print('PASS static replay; captured binaries executed: false')
 
