@@ -214,7 +214,7 @@ def main():
     check(not args.export or args.objects or args.rebuild, "export requires compiler objects")
     node = Node()
     if not args.export:
-        old = json.loads((HERE / "records.json").read_text(), object_pairs_hook=unique_object)
+        old = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=unique_object)
         original = (HERE / "bodies.bin").read_bytes()
     records, blob = [], bytearray()
     for i, (key, (a, b, *_)) in enumerate(SPECS.items()):
@@ -242,8 +242,8 @@ def main():
         out = args.export
         out.mkdir(parents=True, exist_ok=False)
         (out / "bodies.bin").write_bytes(blob)
-        (out / "records.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
-        (out / SHARD).write_text(json.dumps(windows(doc), indent=2) + "\n")
+        (out / "records.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
+        (out / SHARD).write_text(json.dumps(windows(doc), indent=2) + "\n", encoding="utf-8")
     else:
         if args.objects or args.rebuild:
             check(comparable(doc) == comparable(old), "compiler records differ")
@@ -251,7 +251,7 @@ def main():
         else:
             check(doc == old, "committed compiler evidence differs")
         check(blob == original, "unlinked compiler bodies differ")
-        actual = json.loads((ROOT / "research/byte-windows" / SHARD).read_text(), object_pairs_hook=unique_object)
+        actual = json.loads((ROOT / "research/byte-windows" / SHARD).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
         check(actual == windows(doc), "registration differs")
     if args.self_test:
         print("Rejected opcode, extent, mask, symbol, LSDA, switch, literal and location mutations per FDE.")
