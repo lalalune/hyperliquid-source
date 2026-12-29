@@ -86,7 +86,7 @@ fde(0x11dd34c, owner, 5670)
 fde(0xdb6a40, 0x31d5e50, 1553)
 fde(0x11d9864, 0x326a460, 6358)
 body = at(owner, 5670)
-row, = [w for w in json.loads((prior/"census.json").read_text())["windows"] if w["start"] == owner]
+row, = [w for w in json.loads((prior/"census.json").read_text(encoding="utf-8"))["windows"] if w["start"] == owner]
 raw = (prior/"bodies.bin").read_bytes()[row["offset"]:row["offset"]+len(body)]
 assert sha(raw) == row["body_sha256"] and sha(body) == row["target_body_sha256"]
 fields = {r["offset"]: r for r in row["relocations"]}
