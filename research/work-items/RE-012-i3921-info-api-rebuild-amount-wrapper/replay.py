@@ -83,10 +83,10 @@ def place(body,records):
 def main():
     manifest=P/'MANIFEST.sha256'
     if manifest.exists():
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding="utf-8").splitlines():
             digest,name=line.split(maxsplit=1)
             assert sha((P/name.removeprefix('*')).read_bytes())==digest,name
-    record=json.loads((P/'target.json').read_text())
+    record=json.loads((P/'target.json').read_text(encoding="utf-8"))
     assert record['target_sha256']==SHA and record['seed_record']['binary_sha256']==SHA
     live=Path('artifacts/node/115/hl-node')
     data=live.read_bytes() if live.exists() else None
@@ -106,7 +106,7 @@ def main():
             e=ELFFile(f)
             actual={r['r_offset']:r['r_addend'] for r in e.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset'] in slots and r['r_info_type']==8}
             assert actual==slots
-    for h in json.loads((P/'helper-records.json').read_text()):
+    for h in json.loads((P/'helper-records.json').read_text(encoding="utf-8")):
         w=h['record']; b=bytes.fromhex(h['compiler_excerpt_hex'])
         assert sha(b)==w['target_body_sha256']==w['source']['body_sha256']
         assert len(b)==w['end']-w['start']==w['source']['length']
@@ -157,8 +157,8 @@ def main():
         output=run([str(test)]); assert '2 passed' in output
         # Source mutations must fail actual behavioral assertions; neither control is disabled.
         for name,old,new in [('quote',".write(b'\"')",".write(b'!')"),('return','    0\n}','    1\n}')]:
-            source=(P/'candidate.rs').read_text(); assert old in source
-            m=tmp/(name+'.rs');m.write_text(source.replace(old,new))
+            source=(P/'candidate.rs').read_text(encoding="utf-8"); assert old in source
+            m=tmp/(name+'.rs');m.write_text(source.replace(old,new), encoding="utf-8")
             exe=tmp/(name+'-tests')
             run(['rustc','--edition=2021','--test','-C','opt-level=3',str(m),'-o',str(exe)])
             result=subprocess.run([str(exe)],capture_output=True,text=True)
@@ -167,7 +167,7 @@ def main():
           unlinked_sha256=sha(body),linked_sha256=sha(linked),relocations=rels,controls=controls,
           fixture_cases=2160,helper_identity=False,full_identity=False)
         if (P/'comparison.json').exists():
-            assert result==json.loads((P/'comparison.json').read_text())
+            assert result==json.loads((P/'comparison.json').read_text(encoding="utf-8"))
         print(json.dumps(result,indent=2))
         print('live target authenticated' if data is not None else 'isolated sealed-excerpt replay; full target unavailable')
 def equal(a,b): assert a==b
