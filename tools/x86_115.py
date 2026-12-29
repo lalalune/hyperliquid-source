@@ -579,6 +579,13 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and not (opsize or rep or repne) and (window[pos] >> 3) & 7 in (2, 3):
+            # LDMXCSR/STMXCSR (0F AE /2, /3): memory-only m32 forms.
+            # The register forms and prefixed forms stay undecodable.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("mxcsr register operand at %#x" % va)
+            return finish("ldmxcsr" if reg & 7 == 2 else "stmxcsr", rm, w=4)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -839,6 +846,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.mxcsr = 0x1F80
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -1522,6 +1530,17 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("ldmxcsr", "stmxcsr"):
+            # MXCSR is model state starting at the power-on default
+            # 0x1F80. A load with a reserved bit (16-31) set faults
+            # on hardware, so it halts here as unmodelled.
+            if op == "stmxcsr":
+                self.put(row.a, 4, self.mxcsr)
+            else:
+                value = self.get(row.a, 4)
+                if value >> 16:
+                    raise Halt("unmodelled MXCSR reserved bits at %#x" % row.va)
+                self.mxcsr = value
         else:
             self.step_vector(row, op)
         return row.next
