@@ -1176,14 +1176,14 @@ def run_case(m, c):
     m.reset()
     events = setup(m, c)
     keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo not in (INTERP_AT, STK_AT, STACK_TOP - 0x10000)}
-    before = bytes(next(buf for lo, hi, buf in m.regions if lo == INTERP_AT))
-    stk_before = bytes(next(buf for lo, hi, buf in m.regions if lo == STK_AT))
+    before = bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == INTERP_AT)), object()))
+    stk_before = bytes((lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == STK_AT)), object()))
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6] = INTERP_AT, HOST_AT
     got = {"events": events}
-    it = next(buf for lo, hi, buf in m.regions if lo == INTERP_AT)
-    stk = next(buf for lo, hi, buf in m.regions if lo == STK_AT)
+    it = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == INTERP_AT)), object())
+    stk = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((buf for lo, hi, buf in m.regions if lo == STK_AT)), object())
     entry = TLOAD if c["op"] == TLOAD_OP else TSTORE
     try:
         m.run(entry, limit=20000)
