@@ -181,7 +181,7 @@ def extract(data):
             body=read(a,b-a);asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(path)],text=True)
             decode_export(asm,a,b,body);calls={};rip={};rows=[]
             for line in asm.splitlines():
-                m=re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(\S+)\s*(.*)$',line)
+                m=re.fullmatch(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(\S+)\s*(.*)$',line)
                 if not m:continue
                 va=int(m[1],16);raw=bytes.fromhex(m[2]);rows.append((va,raw))
                 if raw[:1]==b'\xe8':calls[str(va)]=va+len(raw)+int.from_bytes(raw[1:],'little',signed=True)
