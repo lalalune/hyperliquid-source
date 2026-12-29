@@ -144,7 +144,12 @@ def read_va(data, rows, va, size):
 def _relatives(data, rows):
     if type(data) is not bytes or type(rows) is not list:
         raise ValueError('_relatives requires exact bytes data and list rows')
-    section = next(row for row in rows if row["name"] == ".rela.dyn")
+    section = next((row for row in rows if row["name"] == ".rela.dyn"), None)
+    if section is None:
+        # A truncated/foreign image without the relocation
+        # section crashed raw StopIteration instead of the
+        # ValueError every other mismatch here raises.
+        raise ValueError("missing .rela.dyn section")
     if section["size"] % 24:
         raise ValueError("truncated relocation section")
     found = {}
@@ -160,7 +165,9 @@ def _relatives(data, rows):
 def _text(data, rows):
     if type(data) is not bytes or type(rows) is not list:
         raise ValueError('_text requires exact bytes data and list rows')
-    section = next(row for row in rows if row["name"] == ".text")
+    section = next((row for row in rows if row["name"] == ".text"), None)
+    if section is None:
+        raise ValueError("missing .text section")
     return data[section["offset"]:section["offset"] + section["size"]], section["address"]
 
 
