@@ -1646,6 +1646,62 @@ class Machine:
 
 import argparse
 import json
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 M64 = MASK[8]
 H = HEAP_BASE
@@ -2752,7 +2808,7 @@ def main(argv=None):
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (out / name).write_text(text)
+        _atomic_write_text(out / name, text)
     totals = json.loads(files["measure.json"])
     print(json.dumps(totals, sort_keys=True))
     bad = [m for m in result["mutants"] if m[3] is None and m[0] not in EQUIVALENT]
