@@ -118,10 +118,10 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
     lib = root / crate / "src/lib.rs"
-    original = lib.read_text()
+    original = lib.read_text(encoding="utf-8")
     guard = "!self.waiting && self.chunk_filled == 0"
     assert original.count(guard) == 1
-    lib.write_text(original.replace(guard, "self.chunk_filled == 0"))
+    lib.write_text(original.replace(guard, "self.chunk_filled == 0"), encoding="utf-8")
     result = subprocess.run(
         ["cargo", "+1.95.0", "test", "--offline", "--locked", "-j2",
          "--manifest-path", root / crate / "Cargo.toml", "--test", "poll_chunk",
