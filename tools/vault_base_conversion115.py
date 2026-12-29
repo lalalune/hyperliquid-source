@@ -372,6 +372,17 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 21 and window[pos + 1] & 0x87 == 4 and window[pos + 1] & 0x78 == 0x78
+            and window[pos + 2] & 0xEF == 8
+            and window[pos + 3] == 0x2e):
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 4
+        reg, rm = modrm(vector=True)
+        return finish("vucomish", ("x", reg), rm, w=16, cc=evex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1100,6 +1111,31 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vucomish":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            mask = (1 << bits) - 1
+            src1 = (ymm[row.cc] if row.width == 32 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if row.width == 32
+                        else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width) & mask
+            a = struct.unpack("<e", struct.pack("<H", self.xmm[row.a[1]] & 65535))[0]
+            b = struct.unpack("<e", struct.pack("<H", src2 & 65535))[0]
+            self.of = self.sf = self.af = False
+            if math.isnan(a) or math.isnan(b):
+                self.zf = self.pf = self.cf = True
+            elif a > b:
+                self.zf = self.pf = self.cf = False
+            elif a < b:
+                self.zf = self.pf = False
+                self.cf = True
+            else:
+                self.zf = True
+                self.pf = self.cf = False
         else:
             self.step_vector(row, op)
         return row.next
