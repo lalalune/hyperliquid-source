@@ -25,6 +25,19 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_rstrip(value, chars):
+    """strict-lstrip-rstrip: remove at most one trailing char from chars.
+
+    str.rstrip(chars) strips a repeated character set, so a doubled
+    terminator (blank-line TSV row, packet//, label::) silently
+    normalises onto the canonical value. Exactly one terminator is
+    expected; a second one is malformed input and must stay visible
+    so downstream checks refuse it. Identical to rstrip(chars) when
+    at most one terminator is present.
+    """
+    return value[:-1] if value[-1:] and value[-1:] in chars else value
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
     "HL272_PACKET_DIR",
@@ -237,7 +250,7 @@ def prior_ranges():
     seen_slugs = set()
     priors = []
     for d in dirs:
-        slug = os.path.basename(d.rstrip("/"))
+        slug = os.path.basename(_strict_rstrip(d, "/"))
         if slug == SLUG:
             continue
         if slug in seen_slugs:
