@@ -187,7 +187,7 @@ def analyze(d):
                 break
             va = t['address'] + p - lo
             if va + 5 + struct.unpack_from('<i', d, p+1)[0] == START:
-                hits.append({'site': va, 'opcode': f'{opcode:02x}'})
+                hits.append({'site': va, 'opcode': f'{(lambda _v: format(_v, '02x') if type(_v) is int and 0 <= _v < 16**2 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 02x')))(opcode)}'})
             p += 1
     hits.sort(key=lambda x: x['site'])
     if hits != [{'site': CALL, 'opcode': 'e8'}]:
