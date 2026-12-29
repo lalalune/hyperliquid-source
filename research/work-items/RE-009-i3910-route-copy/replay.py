@@ -294,7 +294,7 @@ def resolve_tree(w, peers, observed, dealloc):
     strides = [width(w.body(pc)) for pc in observed]
     assert strides[:2] == [width(w.body(pc)) for pc in peers]
     assert strides == [36, 48, 72]
-    data = bytes.fromhex((ITEMS/'RE-009-node115-pending-tree-release/rebuilt.hex').read_text())
+    data = bytes.fromhex((ITEMS/'RE-009-node115-pending-tree-release/rebuilt.hex').read_text(encoding="utf-8"))
     assert sha(data) == '32ff32bcb5d432d8b84b3288d79d941f97b2edffb17e7bf707eb00a3d93d769e'
     assert len(data) == 5*849
     chunks = {width(b): (n, b) for n in range(0, len(data), 849) for b in [data[n:n+849]]}
