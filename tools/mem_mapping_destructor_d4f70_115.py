@@ -112,9 +112,16 @@ def mem_mapping_release(mem, pair, env):
     # pointer word can compact to the null arm and skip the
     # munmap. Only a contiguous 1-D view spells model memory
     # (a wide-element one still reads as its storage).
-    if type(mem) is memoryview and (mem.ndim != 1
-                                    or not mem.c_contiguous):
-        raise ValueError("mem must be a bytes-like buffer")
+    if type(mem) is memoryview:
+        try:
+            shape_ok = mem.ndim == 1 and mem.c_contiguous
+        except ValueError:
+            # A released view raises ValueError from ndim
+            # itself; refuse it with the same static refusal
+            # as any other malformed buffer.
+            raise ValueError("mem must be a bytes-like buffer") from None
+        if not shape_ok:
+            raise ValueError("mem must be a bytes-like buffer")
     # Normalize so a multi-byte-format memoryview reads as its
     # underlying bytes; the length word stays unread when the
     # pointer word is null.
