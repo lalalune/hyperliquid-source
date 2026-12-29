@@ -4,6 +4,14 @@
 Byte reads only; never executes the node binary. ROOT is the worktree root
 (tools/ sits one level below it).
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import bisect
 import glob
 import hashlib
@@ -955,7 +963,7 @@ def main(argv=()):
         a = int(addr_hex, 16)
         for p in strict:
             if p[0] == addr_hex:
-                byts = bytes.fromhex(p[1].replace(" ", ""))
+                byts = strict_fromhex(p[1].replace(" ", ""))
                 if len(byts) < 5 or byts[0] != 0xE8:
                     raise ValueError("rel32 site is not a direct call: %r"
                                      % (addr_hex,))
