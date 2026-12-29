@@ -173,7 +173,7 @@ def replay(image, c, sites, p):
                 "single release " + scenario[0])
     require(covered == {s for s in sites if s[2]}, "every protected call-site range")
     legacy = [p.HEADER] + ["\t".join(r[:13]) for r in rows[:len(p.SCENARIOS)]]
-    require("\n".join(legacy) + "\n" == p.TABLE.read_text(), "exact legacy observations")
+    require("\n".join(legacy) + "\n" == p.TABLE.read_text(encoding="utf-8"), "exact legacy observations")
     header = p.HEADER + "\tword\ttext\talias_input\ttracker_input\tapply_input"
     tsv = "\n".join([header] + ["\t".join(r) for r in rows]) + "\n"
     controls = {}
