@@ -266,8 +266,7 @@ def body_start_of(extents, va):
 
 
 def rel32_census(data, targets, extents):
-    text_sec = next(s for s in sections(data)
-                    if s['name'] == '.text')
+    text_sec = (lambda _m: _m[0] if len(_m) == 1 else (_ for _ in ()).throw(StopIteration()) if not _m else (_ for _ in ()).throw(ValueError("duplicate section '.text'")))([s for s in sections(data) if s['name'] == '.text'])
     base = text_sec['address']
     raw = data[text_sec['offset']:text_sec['offset']
                + text_sec['size']]
