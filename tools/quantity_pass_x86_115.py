@@ -419,6 +419,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if (two == 0x01 and (window[pos] >> 3) & 7 == 7
+                and window[pos] >> 6 != 3 and not opsize and not rep
+                and not repne and not rex):
+            reg, rm = modrm()
+            return finish("invlpg", rm, ("r", 0), w=8)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1256,6 +1261,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "invlpg":
+            # TLB invalidation only; not modeled by the emulator.
+            pass
         else:
             self.step_vector(row, op)
         return row.next
