@@ -337,12 +337,14 @@ class SingletonFactory:
         if self.instance is not None:
             # Acquire returned 0: another thread initialized meanwhile.
             return self.instance
+        # allocations counts operator new calls, including the
+        # attempt that throws below.
+        self.allocations += 1
         if self.fail_alloc:
             # operator new threw: landing pad runs __cxa_guard_abort
             # then _Unwind_Resume. Guard stays 0, instance stays None.
             raise GuardAbort(
                 f"{self.family}: operator new threw; guard aborted")
-        self.allocations += 1
         obj = ComparatorObject(self.family)
         self.instance = obj
         # __cxa_guard_release(guard): guard byte becomes 1.
