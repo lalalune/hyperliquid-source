@@ -3,6 +3,62 @@ from pathlib import Path
 import hashlib, itertools, json, subprocess, time, struct
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+import os
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -200,7 +256,7 @@ def verify(rustc,output):
     flags=['--crate-name','node115_write_progress','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=2','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
     source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
     def build(name,text):
-        d=output/name;d.mkdir();p=d/'lib.rs';p.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o'
+        d=output/name;d.mkdir();p=d/'lib.rs';_atomic_write_text(p, text, encoding='utf8', newline='\n');obj=d/'own.o'
         subprocess.run([str(rustc),*flags,str(p),'-o',str(obj)],check=True,capture_output=True)
         return obj
     first=build('first',source);second=build('repeat',source)
@@ -233,10 +289,10 @@ def verify(rustc,output):
         rows=list(Cs(CS_ARCH_X86,CS_MODE_64).disasm(raw,va));require(sum(i.size for i in rows)==len(raw),'Incomplete original export')
         raw_frames={kind:dict(va=hex(f[kind]),bytes_hex=image.read(f[kind],int.from_bytes(image.read(f[kind],4),'little')+4).hex()) for kind in ('fde','cie')}
         owners.append(dict(frames=raw_frames,start=hex(va),end=hex(f['end']),fde=hex(f['fde']),cie=hex(f['cie']),bytes=len(raw),instructions=len(rows),sha256=hashlib.sha256(raw).hexdigest()))
-        (output/(hex(va)+'.capstone.txt')).write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in rows)+'\n',encoding='utf8')
+        _atomic_write_text(output/(hex(va)+'.capstone.txt'), '\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in rows)+'\n', encoding='utf8')
     result=dict(target_sha256=SHA256,native=record,owners=owners,cases=count,mismatches=0,source_sha256={name:hashlib.sha256((CRATE/name).read_bytes()).hexdigest() for name in ['Cargo.toml','Cargo.lock','src/lib.rs']},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),flags=flags,own_body_sha256=hashlib.sha256(body).hexdigest(),own_body_bytes=len(body),own_instruction_count=len(ins),repeated_objects_equal=True,compiled_source_controls=controls,native_operand_controls=counterexamples,captured_binary_executed=False,target_code_identity_measured=False,limits='Conditional single raw-helper transition and separate wrapping charge only. Unknown helper readiness/retry/CAS, scheduling, cancellation, error transformation, alias preservation, full future ABI and network delivery. Synthetic probe layout is not native ABI. Shared owner is contextual, not whole-function implementation credit.')
-    (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
-    (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins)+'\n',encoding='utf8')
+    _atomic_write_text(output/'rust-validation.json', json.dumps(result,indent=2)+'\n', encoding='utf8')
+    _atomic_write_text(output/'own-rust.capstone.txt', '\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins)+'\n', encoding='utf8')
     return result
 
 if __name__=='__main__':
