@@ -372,6 +372,12 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not opsize and not repne
+            and window[pos] in (0x52, 0x53)):
+        name = ("rsqrt" if window[pos] == 0x52 else "rcp") + ("ss" if rep else "ps")
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish(name, ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1100,6 +1106,21 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("rsqrtps", "rcpps", "rsqrtss", "rcpss"):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            count = 1 if op.endswith("ss") else 4
+            result = self.xmm[row.a[1]] if count == 1 else 0
+            for index in range(count):
+                lane = (src >> (32 * index)) & 0xFFFFFFFF
+                value = struct.unpack("<f", struct.pack("<I", lane))[0]
+                if op.startswith("rsqrt"):
+                    approx = 1.0 / math.sqrt(value) if value > 0 else float("inf") if value == 0 else float("nan")
+                else:
+                    approx = 1.0 / value if value != 0 else math.copysign(float("inf"), value)
+                bits = struct.unpack("<I", struct.pack("<f", approx))[0]
+                result = (result & ~(0xFFFFFFFF << (32 * index))) | (bits << (32 * index))
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
