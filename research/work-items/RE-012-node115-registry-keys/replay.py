@@ -283,9 +283,9 @@ if __name__ == '__main__':
     result, code = run(args.directory)
     for name, data in [('records.json', json.dumps(result, indent=2)+'\n'), ('rebuilt.hex', code)]:
         if args.write:
-            (HERE/name).write_text(data)
+            (HERE/name).write_text(data, encoding="utf-8")
         else:
-            require((HERE/name).read_text() == data, name+' differs')
+            require((HERE/name).read_text(encoding="utf-8") == data, name+' differs')
     print(SHA256, result['summary'], result['controls'])
     for item in result['records'] + result['alternatives']:
         print(hex(item['start']), item['binary'], item['end']-item['start'], item['source_size'],
