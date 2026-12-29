@@ -108,6 +108,61 @@ class LogicUndefAf(unittest.TestCase):
             for flag in ("cf", "of", "sf", "zf", "pf", "af"):
                 self.assertIsNone(getattr(m, flag), (mod.__name__, flag))
 
+    def test_shld_shrd_poison_af_both(self):
+        for mod in MODULES:
+            for op in ("shld", "shrd"):
+                m = mod.Machine(None)
+                m.regs[0] = 0x8000000000000000
+                m.regs[1] = 1
+                m.af = True  # defined by a preceding add/cmp
+                m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("r", 1), 8, target=1))
+                self.assertIsNone(m.af, (mod.__name__, op))
+                # A zero count preserves flags architecturally.
+                m.af = True
+                m.step(mod.Insn(0x1004, 4, op, ("r", 0), ("r", 1), 8, target=0))
+                self.assertIs(m.af, True, (mod.__name__, op))
+
+
+    def test_pushf_popf_af_bit_both(self):
+        for mod in MODULES:
+            m = mod.Machine(None)
+            m.regs[4] = mod.STACK_TOP  # RSP
+            m.add_sub(0xF, 1, 0, 8, False)
+            self.assertIs(m.af, True, mod.__name__)
+            m.step(mod.Insn(0x1000, 1, "pushf", None, None, 8))
+            image = m.memory.read(m.regs[4], 8)
+            self.assertTrue(image & 0x10, (mod.__name__, hex(image)))
+            m.af = False
+            m.step(mod.Insn(0x1001, 1, "popf", None, None, 8))
+            self.assertIs(m.af, True, mod.__name__)
+            # A poisoned AF has no defined image bit: pushf refuses.
+            m.af = None
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                m.step(mod.Insn(0x1002, 1, "pushf", None, None, 8))
+
+    def test_condition_refuses_poisoned_flags_both(self):
+        for mod in MODULES:
+            # div poisons every status flag; no condition may read one.
+            m = mod.Machine(None)
+            m.regs[0] = 13
+            m.regs[2] = 0
+            m.regs[1] = 4
+            m.step(mod.Insn(0x1000, 2, "div", ("r", 1), None, 8))
+            for code in range(16):
+                with self.assertRaises(mod.Halt, msg=(mod.__name__, code)):
+                    m.condition(code)
+            # mul poisons SF/ZF/PF/AF but defines CF/OF: CF/OF codes
+            # still answer, SF/ZF/PF codes refuse.
+            m = mod.Machine(None)
+            m.regs[0] = 3
+            m.regs[1] = 4
+            m.step(mod.Insn(0x1000, 2, "mul", ("r", 1), None, 8))
+            self.assertIs(m.condition(2), False, mod.__name__)  # jb: CF=0
+            self.assertIs(m.condition(0), False, mod.__name__)  # jo: OF=0
+            for code in (4, 8, 10, 12, 14):  # je/js/jp/jl/jle read poison
+                with self.assertRaises(mod.Halt, msg=(mod.__name__, code)):
+                    m.condition(code)
+
 
 if __name__ == "__main__":
     unittest.main()
