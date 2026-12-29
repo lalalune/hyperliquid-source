@@ -13,6 +13,20 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_repeat(seq, count):
+    """strict-repeat-negative: refuse a negative repeat count.
+
+    seq * count with a negative count silently yields an empty
+    sequence, so padding/growth computed as total - used masks an
+    overrun (used > total) by producing no padding at all instead
+    of refusing the malformed sizes. Identical to seq * count
+    whenever count >= 0.
+    """
+    if count < 0:
+        raise ValueError(f"strict-repeat-negative: negative repeat count {count}")
+    return seq * count
+
 # Existing ELF/FDE modules use sibling imports when run as scripts.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -322,7 +336,7 @@ def inspect(data):
     padding = []
     for a, b in ((0x24cdac6, START), (END, 0x24cdb40)):
         raw = image.read(a, b - a)
-        require(raw == b'\xcc' * (b - a), 'Adjacent INT3 padding changed')
+        require(raw == _strict_repeat(b'\xcc', b - a), 'Adjacent INT3 padding changed')
         padding.append({'start': a, 'end': b, 'size': b - a, 'bytes': raw.hex()})
     require(any(r['end'] == 0x24cdac6 for r in image.fdes), 'Previous FDE boundary changed')
     require(any(r['start'] == 0x24cdb40 for r in image.fdes), 'Next FDE boundary changed')
