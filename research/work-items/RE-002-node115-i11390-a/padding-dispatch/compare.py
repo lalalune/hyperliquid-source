@@ -12,7 +12,7 @@ with redirect_stdout(StringIO()) as log:
     parent = run_path(str(prior/'compare.py'))
 e = parent['env']
 require, check, sec, node, code = (e[k] for k in ('require','check','sec','node','code'))
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',sha256(node).hexdigest(),
       'parent',sha256(log.getvalue().encode()).hexdigest(),'capstone',cs.__version__)
 pcs = {215:0x167e9d0,249:0x167fa70,353:0x1681020,458:0x1686260}
