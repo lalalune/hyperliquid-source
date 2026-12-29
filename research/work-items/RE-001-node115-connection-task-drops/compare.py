@@ -311,6 +311,6 @@ if __name__=='__main__':
     data=run(Path(sys.argv[1]))
     output=HERE/'records.json'
     if sys.argv[2:]==['--write']:
-        output.write_text(data)
+        output.write_text(data, encoding="utf-8")
     else:
-        assert output.read_text()==data
+        assert output.read_text(encoding="utf-8")==data
