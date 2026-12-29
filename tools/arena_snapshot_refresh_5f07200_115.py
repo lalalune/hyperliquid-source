@@ -74,6 +74,13 @@ def snapshot_refresh(obj):
         raise ValueError(
             "object must be a bytearray of at least %#x bytes"
             % OBJECT_MIN_SIZE)
+    # COPIES is the window itself: the three member->snapshot
+    # qword copies in order. Rebound, the refresh copied
+    # arbitrary offsets and left the snapshot stale while
+    # still reporting the window ran.
+    if type(globals().get("COPIES")) is not tuple or globals().get("COPIES") != (
+            (0x930, 0x958), (0x940, 0x960), (0x918, 0x968)):
+        raise ValueError("COPIES is not the snapshot copy table")
     for src, dst in COPIES:
         _store_qword(obj, dst, _load_qword(obj, src))
     return None
