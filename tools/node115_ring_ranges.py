@@ -13,6 +13,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 # Existing ELF/FDE modules use sibling imports when run as scripts.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -186,7 +192,7 @@ def certify_body(code):
             'Function instruction contract changed')
     require(len(code) == END - START and digest(code) == BODY_SHA256, 'Function body identity changed')
     starts = {r['address'] for r in rows}
-    require(all(r['target'] in starts for r in rows if 'target' in r), 'Branch leaves function or splits instruction')
+    require(_strict_all(r['target'] in starts for r in rows if 'target' in r), 'Branch leaves function or splits instruction')
     require(rows[-1]['address'] + rows[-1]['size'] == END, 'Function does not end at RET')
     return rows
 
@@ -338,7 +344,7 @@ def inspect(data):
         # The return buffer's four qwords are loaded immediately after the call.
         at = next(i for i, r in enumerate(context) if r['address'] == site)
         following = context[at + 1:]
-        require(len(following) == 4 and all(r['mnemonic'] == 'mov' for r in following),
+        require(len(following) == 4 and _strict_all(r['mnemonic'] == 'mov' for r in following),
                 'Caller output loads changed')
         callers.append({'site': site, 'instruction': call, 'owner': owner_frame,
                         'context_start': lo, 'context_end': hi, 'instructions': context,
