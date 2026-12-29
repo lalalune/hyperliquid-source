@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 12 tests
+test tests::each_reserve_edge_and_exact_fit ... ok
+test tests::empty_indent_keeps_newline_and_maximum_successful_depth ... ok
+test tests::empty_indent_quote_at_capacity ... ok
+test tests::empty_vector_allocates_then_grows ... ok
+test tests::escape_special_bytes_and_reload_length ... ok
+test tests::exact_sequence_with_prefix_and_three_indents ... ok
+test tests::first_overflow_leaves_state_and_buffer_untouched ... ok
+test tests::layout ... ok
+test tests::loop_grows_repeatedly_and_copies_full_slices ... ok
+test tests::second_overflow_after_separator ... ok
+test tests::short_escapes_and_plain_runs ... ok
+test tests::writer_unwind_stops_before_closing_quote ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE .eh_frame+0xd83b8 [0x2b7bf40, 0x2b7c1f6), 694 bytes
+Matching zR CIE and FDE instructions, four extra zero padding bytes in object
+No LSDA or .gcc_except_table in target codegen unit
+Verified .rela.dyn Location (ser.rs:2022:9), memcpy@GOT, overflow@GOT, and direct callees
+Raw rustc SHA-256 c1c0d05ae7d962ff8cf8acaed44ebb62562bafdad530cdc4a6e4f350f31c28b1
+Before placement 44/694 differing bytes
+Placed 11 ELF RELA fields in memory (7 PLT32, 1 PC32, 2 GOTPCREL + Location R_X86_64_64)
+Target SHA-256 fe40ea09f25b4bd3bca09ff8e0143b24f7b57d04f813cd51f68fb39c4940be94
+Placed SHA-256 fe40ea09f25b4bd3bca09ff8e0143b24f7b57d04f813cd51f68fb39c4940be94
+After placement 0/694 differing bytes
+Rejected one-byte brace literal corruption at +0x46
+Rejected one-byte PLT32 displacement corruption at +0x123
