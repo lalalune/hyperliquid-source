@@ -99,7 +99,7 @@ def derive():
     # Checkout source availability, not inferred target dependencies/features.
     local = defaultdict(list)
     for p in sorted((ROOT/'src').glob('*/vendor/*/Cargo.toml')):
-        d = tomllib.loads(p.read_text())
+        d = tomllib.loads(p.read_text(encoding="utf-8"))
         pkg = d.get('package', {})
         if isinstance(pkg.get('version'), str):
             name = pkg.get('name')
