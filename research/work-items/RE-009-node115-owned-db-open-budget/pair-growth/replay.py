@@ -32,7 +32,7 @@ md.detail = True
 
 
 def body(a):
-    entry = next(line for line in Path('work/index/node-115-fde.tsv').read_text().splitlines()
+    entry = next(line for line in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()
                  if line.startswith(hex(a)+'\t'))
     print(entry)
     _, end, size, section, fde, *_ = entry.split('\t')
@@ -60,7 +60,7 @@ for a, start, call, target in [(0x5c416e0, 0x5c417d2, 0x5c417e2, 0x5c415c0),
 target = body(va)
 assert len(target) == 233
 print('target', sha(target), target.hex())
-prior = (here.parent/'pair-collector/offline.log').read_text().splitlines()[-1]
+prior = (here.parent/'pair-collector/offline.log').read_text(encoding="utf-8").splitlines()[-1]
 assert prior.startswith('unmatched finish_grow 266 ') and prior.endswith('233 '+sha(target))
 print('prior packet', prior)
 ins = decode(va, va, va+233)
