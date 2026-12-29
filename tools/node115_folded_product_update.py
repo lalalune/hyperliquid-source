@@ -116,8 +116,15 @@ def fold(a, b):
     return (p & mask) ^ (p >> 64)
 
 
+_PINNED_FOLD = fold
+
+
 def model(words, key, count, block):
     """Model the observed update; words are state +0,+8,+24 and key is *+16."""
+    # fold is pinned: rebound, a foreign fold updated
+    # the state.
+    if globals().get('fold') is not _PINNED_FOLD:
+        raise ValueError('fold helper is not pinned')
     mask = (1 << 64) - 1
     # words is the exact list/tuple of state qwords and block the
     # exact 20-byte span: len()/unpacking alone lets a dict spell
@@ -158,6 +165,11 @@ def model(words, key, count, block):
 
 
 def inspect(data):
+    # Digests are pinned: rebound, inspect bound
+    # foreign evidence.
+    if globals().get("SHA") != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301' or \
+            globals().get("BODY_SHA") != '25284b67050c3005c1a8984afde7cc6e9a1b1b0779a6920db014d1ea9b830d60':
+        raise ValueError("folded product constants are not pinned")
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
